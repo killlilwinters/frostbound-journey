@@ -1,0 +1,59 @@
+{
+  "wants": {
+    "id": "frostbound:festive_fair_token",
+    "count": 10
+  },
+  "gives": {
+    "id": "minecraft:firework_rocket",
+    "count": 4,
+    "components": {
+      "minecraft:fireworks": {
+        "flight_duration": 2,
+        "explosions": [
+          {
+            "shape": "star",
+            "colors": [
+              16765256,
+              16776946
+            ],
+            "fade_colors": [
+              14293305
+            ],
+            "has_trail": true,
+            "has_twinkle": true
+          },
+          {
+            "shape": "burst",
+            "colors": [
+              14293305,
+              1486427
+            ],
+            "fade_colors": [
+              16765256,
+              16776946
+            ],
+            "has_trail": true,
+            "has_twinkle": true
+          },
+          {
+            "shape": "large_ball",
+            "colors": [
+              16776946,
+              16765256,
+              1486427
+            ],
+            "fade_colors": [
+              14293305,
+              16765256
+            ],
+            "has_trail": true,
+            "has_twinkle": true
+          }
+        ]
+      }
+    }
+  },
+  "max_uses": 8,
+  "xp": 15,
+  "reputation_discount": 0
+}

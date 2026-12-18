@@ -1,0 +1,12 @@
+{
+  "minecraft:mineable/axe": [
+    "frostbound:winter_market_stall",
+    "frostbound:firework_workbench",
+    "frostbound:croupier_podium"
+  ],
+  "minecraft:acquirable_job_site": [
+    "frostbound:winter_merchant",
+    "frostbound:pyrotechnician",
+    "frostbound:fair_croupier"
+  ]
+}

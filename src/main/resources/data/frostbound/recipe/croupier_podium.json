@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "P": "#minecraft:planks",
+    "R": "minecraft:red_wool"
+  },
+  "pattern": [
+    " G ",
+    "PPP",
+    " R "
+  ],
+  "result": {
+    "id": "frostbound:croupier_podium",
+    "count": 1
+  }
+}

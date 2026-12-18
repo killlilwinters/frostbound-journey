@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "P": "minecraft:paper",
+    "G": "minecraft:gunpowder",
+    "D": "minecraft:yellow_dye"
+  },
+  "pattern": [
+    "PD",
+    "GP"
+  ],
+  "result": {
+    "id": "frostbound:party_popper",
+    "count": 4
+  }
+}

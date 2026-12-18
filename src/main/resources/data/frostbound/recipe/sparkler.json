@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "G": "minecraft:gunpowder",
+    "N": "minecraft:iron_nugget",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "G",
+    "N",
+    "S"
+  ],
+  "result": {
+    "id": "frostbound:sparkler",
+    "count": 2
+  }
+}

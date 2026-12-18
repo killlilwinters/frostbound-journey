@@ -1,0 +1,10 @@
+{
+  "amount": 3,
+  "trades": [
+    "frostbound:winter_merchant/2/emerald_pumpkin_pie",
+    "frostbound:winter_merchant/2/emerald_peppermint_bark",
+    "frostbound:winter_merchant/2/emerald_rabbit_hide",
+    "frostbound:winter_merchant/2/ice_solstice_shard_emerald"
+  ],
+  "random_sequence": "frostbound:trade_set/winter_merchant/level_2"
+}

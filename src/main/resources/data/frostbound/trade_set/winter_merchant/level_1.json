@@ -1,0 +1,10 @@
+{
+  "amount": 3,
+  "trades": [
+    "frostbound:winter_merchant/1/snowball_emerald",
+    "frostbound:winter_merchant/1/emerald_cookie",
+    "frostbound:winter_merchant/1/emerald_sweet_berries",
+    "frostbound:winter_merchant/1/emerald_hot_cocoa_mug"
+  ],
+  "random_sequence": "frostbound:trade_set/winter_merchant/level_1"
+}

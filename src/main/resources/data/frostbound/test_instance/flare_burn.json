@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "frostbound:flare_burn",
+  "structure": "minecraft:empty",
+  "max_ticks": 1240,
+  "setup_ticks": 1,
+  "required": true
+}

@@ -1,0 +1,10 @@
+{
+  "amount": 3,
+  "trades": [
+    "frostbound:winter_merchant/3/emerald_white_wool",
+    "frostbound:winter_merchant/3/emerald_leather",
+    "frostbound:winter_merchant/3/emerald_crystal_berries",
+    "frostbound:winter_merchant/3/ruby_solstice_shard_emerald"
+  ],
+  "random_sequence": "frostbound:trade_set/winter_merchant/level_3"
+}

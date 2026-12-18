@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "frostbound:festive_fair_token",
+    "count": 64
+  },
+  "gives": {
+    "id": "frostbound:gold_gift_block",
+    "count": 1
+  },
+  "max_uses": 2,
+  "xp": 30,
+  "reputation_discount": 0
+}
