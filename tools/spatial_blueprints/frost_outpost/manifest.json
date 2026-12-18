@@ -1,0 +1,559 @@
+[
+  {
+    "id": "frostbound:frost_outpost/outpost_fortress",
+    "size": [
+      47,
+      42,
+      48
+    ],
+    "ground_y": 6,
+    "ground_y_definition": "top supporting block, feet at ground_y + 1",
+    "offset_from_fortress": [
+      0,
+      0,
+      0
+    ],
+    "markers": [
+      {
+        "name": "war_banner",
+        "pos": [
+          19,
+          14,
+          3
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "war_banner",
+        "pos": [
+          27,
+          14,
+          3
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "spawn_frost_pillager",
+        "pos": [
+          23,
+          15,
+          8
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "war_banner",
+        "pos": [
+          5,
+          21,
+          1
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "ice_ballista",
+        "pos": [
+          5,
+          24,
+          7
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "spawn_frost_pillager",
+        "pos": [
+          7,
+          24,
+          9
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "war_banner",
+        "pos": [
+          41,
+          21,
+          1
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "ice_ballista",
+        "pos": [
+          41,
+          24,
+          7
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "spawn_frost_pillager",
+        "pos": [
+          39,
+          24,
+          9
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "war_banner",
+        "pos": [
+          5,
+          21,
+          47
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "ice_ballista",
+        "pos": [
+          5,
+          24,
+          41
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "spawn_frost_pillager",
+        "pos": [
+          7,
+          24,
+          39
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "war_banner",
+        "pos": [
+          41,
+          21,
+          47
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "ice_ballista",
+        "pos": [
+          41,
+          24,
+          41
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "spawn_frost_pillager",
+        "pos": [
+          39,
+          24,
+          39
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "war_banner",
+        "pos": [
+          19,
+          20,
+          22
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "war_banner",
+        "pos": [
+          27,
+          20,
+          22
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "spawn_frost_pillager",
+        "pos": [
+          23,
+          14,
+          23
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "weapon_rack",
+        "pos": [
+          15,
+          21,
+          29
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "weapon_rack",
+        "pos": [
+          15,
+          21,
+          33
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "weapon_rack",
+        "pos": [
+          15,
+          21,
+          37
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "spawn_frost_pillager",
+        "pos": [
+          27,
+          7,
+          31
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "squall_emitter",
+        "pos": [
+          23,
+          38,
+          33
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "spawn_ice_walker",
+        "pos": [
+          17,
+          7,
+          17
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "spawn_frost_pillager",
+        "pos": [
+          11,
+          7,
+          25
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "spawn_ice_walker",
+        "pos": [
+          7,
+          7,
+          35
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "squall_emitter",
+        "pos": [
+          10,
+          16,
+          19
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "spawn_ice_walker",
+        "pos": [
+          29,
+          7,
+          17
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "spawn_frost_pillager",
+        "pos": [
+          35,
+          7,
+          25
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "spawn_ice_walker",
+        "pos": [
+          39,
+          7,
+          35
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "squall_emitter",
+        "pos": [
+          36,
+          16,
+          19
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "spawn_frost_brute_gatekeeper",
+        "pos": [
+          23,
+          7,
+          21
+        ],
+        "facing": "north"
+      }
+    ],
+    "loot": [
+      {
+        "pos": [
+          21,
+          14,
+          40
+        ],
+        "facing": "north",
+        "LootTable": "frostbound:chests/outpost_barracks"
+      },
+      {
+        "pos": [
+          21,
+          21,
+          40
+        ],
+        "facing": "north",
+        "LootTable": "frostbound:chests/outpost_armory"
+      },
+      {
+        "pos": [
+          25,
+          14,
+          40
+        ],
+        "facing": "north",
+        "LootTable": "frostbound:chests/outpost_barracks"
+      },
+      {
+        "pos": [
+          25,
+          21,
+          40
+        ],
+        "facing": "north",
+        "LootTable": "frostbound:chests/outpost_armory"
+      },
+      {
+        "pos": [
+          16,
+          7,
+          39
+        ],
+        "facing": "north",
+        "LootTable": "frostbound:chests/outpost_keep"
+      },
+      {
+        "pos": [
+          30,
+          7,
+          39
+        ],
+        "facing": "north",
+        "LootTable": "frostbound:chests/outpost_keep"
+      }
+    ],
+    "placement": "surface",
+    "suggested_terrain_adaptation": "beard_thin",
+    "ground_offset": 6,
+    "shaft_offset": [
+      17,
+      -19,
+      25
+    ],
+    "entrance": [
+      23,
+      7,
+      0
+    ],
+    "reinforced_hatch": [
+      20,
+      6,
+      34
+    ],
+    "notes": "Place grade flush with snow-bearing ground. Rotate the shaft offset with the keep.",
+    "loot_tables": [
+      "frostbound:chests/outpost_armory",
+      "frostbound:chests/outpost_barracks",
+      "frostbound:chests/outpost_keep"
+    ],
+    "blocks": 94612,
+    "palette_size": 56
+  },
+  {
+    "id": "frostbound:frost_outpost/outpost_keep_shaft",
+    "size": [
+      15,
+      19,
+      17
+    ],
+    "ground_y": 1,
+    "ground_y_definition": "top supporting block, feet at ground_y + 1",
+    "offset_from_fortress": [
+      17,
+      -19,
+      25
+    ],
+    "markers": [
+      {
+        "name": "labyrinth_connector",
+        "pos": [
+          6,
+          2,
+          16
+        ],
+        "facing": "south"
+      }
+    ],
+    "loot": [],
+    "placement": "underground",
+    "suggested_terrain_adaptation": "none",
+    "vertical_drop": 24,
+    "notes": "Place directly under the skirt. The top six steps and hatch are part of the fortress.",
+    "loot_tables": [],
+    "blocks": 4845,
+    "palette_size": 18
+  },
+  {
+    "id": "frostbound:frost_outpost/outpost_vault_chamber",
+    "size": [
+      23,
+      14,
+      27
+    ],
+    "ground_y": 1,
+    "ground_y_definition": "top supporting block, feet at ground_y + 1",
+    "offset_from_fortress": null,
+    "markers": [
+      {
+        "name": "weapon_rack",
+        "pos": [
+          3,
+          2,
+          4
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "weapon_rack",
+        "pos": [
+          3,
+          2,
+          10
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "spawn_ice_walker",
+        "pos": [
+          5,
+          2,
+          7
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "war_banner",
+        "pos": [
+          6,
+          9,
+          24
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "weapon_rack",
+        "pos": [
+          19,
+          2,
+          4
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "weapon_rack",
+        "pos": [
+          19,
+          2,
+          10
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "spawn_ice_walker",
+        "pos": [
+          17,
+          2,
+          7
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "war_banner",
+        "pos": [
+          16,
+          9,
+          24
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "outpost_vault_chest",
+        "pos": [
+          10,
+          5,
+          20
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "cavern_breach",
+        "pos": [
+          11,
+          5,
+          25
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "labyrinth_connector",
+        "pos": [
+          11,
+          2,
+          0
+        ],
+        "facing": "north"
+      }
+    ],
+    "loot": [],
+    "placement": "underground",
+    "suggested_terrain_adaptation": "none",
+    "notes": "Variable labyrinth length. For a straight run of L intervening blocks use [12,-19,42+L].",
+    "chest_cells": [
+      [
+        10,
+        5,
+        20
+      ],
+      [
+        11,
+        5,
+        20
+      ]
+    ],
+    "breach_direction": [
+      0,
+      -1,
+      1
+    ],
+    "loot_tables": [],
+    "blocks": 8694,
+    "palette_size": 23
+  }
+]

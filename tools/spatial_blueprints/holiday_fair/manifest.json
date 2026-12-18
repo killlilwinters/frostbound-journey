@@ -1,0 +1,266 @@
+[
+  {
+    "id": "frostbound:holiday_fair/holiday_fair_plaza",
+    "size": [
+      41,
+      15,
+      41
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [
+      {
+        "name": "street_exit",
+        "pos": [
+          20,
+          2,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "street_exit",
+        "pos": [
+          40,
+          2,
+          20
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "street_exit",
+        "pos": [
+          20,
+          2,
+          40
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "street_exit",
+        "pos": [
+          0,
+          2,
+          20
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "aurora_slot_machine",
+        "pos": [
+          5,
+          2,
+          7
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "aurora_slot_machine",
+        "pos": [
+          8,
+          2,
+          7
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "aurora_slot_machine",
+        "pos": [
+          11,
+          2,
+          7
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "aurora_slot_machine",
+        "pos": [
+          14,
+          2,
+          7
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "snowball_target",
+        "pos": [
+          24,
+          3,
+          3
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "snowball_target",
+        "pos": [
+          27,
+          4,
+          3
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "snowball_target",
+        "pos": [
+          30,
+          3,
+          3
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "snowball_target",
+        "pos": [
+          33,
+          4,
+          3
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "snowball_target",
+        "pos": [
+          36,
+          3,
+          3
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "gallery_bell",
+        "pos": [
+          23,
+          4,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "fair_croupier",
+        "pos": [
+          5,
+          2,
+          15
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "cocoa_cauldron",
+        "pos": [
+          20,
+          4,
+          27
+        ],
+        "facing": "south"
+      }
+    ],
+    "cocoa_cauldron_offset_from_marker": [
+      0,
+      -1,
+      0
+    ],
+    "gallery_bell_offset_from_marker": [
+      0,
+      -1,
+      0
+    ]
+  },
+  {
+    "id": "frostbound:holiday_fair/village_square_tree",
+    "size": [
+      23,
+      32,
+      23
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [
+      {
+        "name": "street_exit",
+        "pos": [
+          11,
+          2,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "street_exit",
+        "pos": [
+          22,
+          2,
+          11
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "street_exit",
+        "pos": [
+          11,
+          2,
+          22
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "street_exit",
+        "pos": [
+          0,
+          2,
+          11
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "festive_snowman",
+        "pos": [
+          8,
+          2,
+          19
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "festive_snowman",
+        "pos": [
+          3,
+          2,
+          8
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "festive_snowman",
+        "pos": [
+          14,
+          2,
+          3
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "festive_snowman",
+        "pos": [
+          19,
+          2,
+          14
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "community_tree_star",
+        "pos": [
+          11,
+          31,
+          11
+        ],
+        "facing": "south"
+      }
+    ],
+    "star_center_offset_from_marker": [
+      0,
+      -3,
+      0
+    ]
+  }
+]

@@ -1,0 +1,1062 @@
+[
+  {
+    "id": "frostbound:frost_labyrinth/corridor_straight_a",
+    "size": [
+      9,
+      6,
+      9
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      },
+      {
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south"
+      }
+    ],
+    "loot": [],
+    "suggested_pool_weight": 10,
+    "loot_tables": [],
+    "blocks": 486,
+    "palette_size": 16
+  },
+  {
+    "id": "frostbound:frost_labyrinth/corridor_straight_b",
+    "size": [
+      9,
+      6,
+      9
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      },
+      {
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south"
+      }
+    ],
+    "loot": [],
+    "suggested_pool_weight": 10,
+    "loot_tables": [],
+    "blocks": 486,
+    "palette_size": 17
+  },
+  {
+    "id": "frostbound:frost_labyrinth/corridor_straight_c",
+    "size": [
+      9,
+      6,
+      9
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      },
+      {
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south"
+      }
+    ],
+    "loot": [],
+    "suggested_pool_weight": 10,
+    "loot_tables": [],
+    "blocks": 486,
+    "palette_size": 19
+  },
+  {
+    "id": "frostbound:frost_labyrinth/corridor_corner",
+    "size": [
+      9,
+      6,
+      9
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      },
+      {
+        "pos": [
+          8,
+          1,
+          4
+        ],
+        "facing": "east",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          8,
+          1,
+          4
+        ],
+        "facing": "east"
+      }
+    ],
+    "loot": [],
+    "suggested_pool_weight": 18,
+    "loot_tables": [],
+    "blocks": 486,
+    "palette_size": 18
+  },
+  {
+    "id": "frostbound:frost_labyrinth/corridor_t",
+    "size": [
+      9,
+      6,
+      9
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      },
+      {
+        "pos": [
+          8,
+          1,
+          4
+        ],
+        "facing": "east",
+        "y": 1
+      },
+      {
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          8,
+          1,
+          4
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south"
+      }
+    ],
+    "loot": [],
+    "suggested_pool_weight": 12,
+    "loot_tables": [],
+    "blocks": 486,
+    "palette_size": 18
+  },
+  {
+    "id": "frostbound:frost_labyrinth/corridor_cross",
+    "size": [
+      9,
+      6,
+      9
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      },
+      {
+        "pos": [
+          8,
+          1,
+          4
+        ],
+        "facing": "east",
+        "y": 1
+      },
+      {
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south",
+        "y": 1
+      },
+      {
+        "pos": [
+          0,
+          1,
+          4
+        ],
+        "facing": "west",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          8,
+          1,
+          4
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          0,
+          1,
+          4
+        ],
+        "facing": "west"
+      }
+    ],
+    "loot": [],
+    "suggested_pool_weight": 6,
+    "loot_tables": [],
+    "blocks": 486,
+    "palette_size": 18
+  },
+  {
+    "id": "frostbound:frost_labyrinth/end_cap",
+    "size": [
+      9,
+      6,
+      9
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north"
+      }
+    ],
+    "loot": [],
+    "suggested_pool_weight": 1,
+    "pool": "terminators",
+    "loot_tables": [],
+    "blocks": 486,
+    "palette_size": 13
+  },
+  {
+    "id": "frostbound:frost_labyrinth/corridor_stairs_down",
+    "size": [
+      9,
+      10,
+      9
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          5,
+          0
+        ],
+        "facing": "north",
+        "y": 5
+      },
+      {
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          5,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south"
+      }
+    ],
+    "loot": [],
+    "suggested_pool_weight": 4,
+    "vertical_drop": 4,
+    "loot_tables": [],
+    "blocks": 810,
+    "palette_size": 16
+  },
+  {
+    "id": "frostbound:frost_labyrinth/dead_end_cell_a",
+    "size": [
+      9,
+      6,
+      9
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north"
+      }
+    ],
+    "loot": [
+      {
+        "pos": [
+          5,
+          1,
+          7
+        ],
+        "facing": "north",
+        "LootTable": "frostbound:chests/labyrinth_cell"
+      }
+    ],
+    "suggested_pool_weight": 2,
+    "loot_tables": [
+      "frostbound:chests/labyrinth_cell"
+    ],
+    "blocks": 486,
+    "palette_size": 20
+  },
+  {
+    "id": "frostbound:frost_labyrinth/dead_end_cell_b",
+    "size": [
+      9,
+      6,
+      9
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north"
+      }
+    ],
+    "loot": [
+      {
+        "pos": [
+          3,
+          1,
+          7
+        ],
+        "facing": "north",
+        "LootTable": "frostbound:chests/labyrinth_cell"
+      }
+    ],
+    "suggested_pool_weight": 2,
+    "loot_tables": [
+      "frostbound:chests/labyrinth_cell"
+    ],
+    "blocks": 486,
+    "palette_size": 22
+  },
+  {
+    "id": "frostbound:frost_labyrinth/trap_corridor_darts",
+    "size": [
+      9,
+      6,
+      9
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      },
+      {
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "ice_dart_trap",
+        "pos": [
+          2,
+          2,
+          2
+        ],
+        "facing": "east",
+        "trigger": [
+          4,
+          1,
+          2
+        ]
+      },
+      {
+        "name": "ice_dart_trap",
+        "pos": [
+          6,
+          2,
+          6
+        ],
+        "facing": "west",
+        "trigger": [
+          4,
+          1,
+          6
+        ]
+      }
+    ],
+    "loot": [],
+    "suggested_pool_weight": 4,
+    "loot_tables": [],
+    "blocks": 486,
+    "palette_size": 18
+  },
+  {
+    "id": "frostbound:frost_labyrinth/trap_corridor_spikes",
+    "size": [
+      9,
+      6,
+      9
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      },
+      {
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          8
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "frost_spike_trap",
+        "pos": [
+          4,
+          0,
+          4
+        ],
+        "facing": "north",
+        "strip": [
+          [
+            3,
+            1,
+            4
+          ],
+          [
+            4,
+            1,
+            4
+          ],
+          [
+            5,
+            1,
+            4
+          ]
+        ],
+        "replacement": "minecraft:oxidized_copper_grate"
+      }
+    ],
+    "loot": [],
+    "suggested_pool_weight": 4,
+    "loot_tables": [],
+    "blocks": 486,
+    "palette_size": 17
+  },
+  {
+    "id": "frostbound:frost_labyrinth/guard_room",
+    "size": [
+      18,
+      7,
+      18
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      },
+      {
+        "pos": [
+          0,
+          1,
+          4
+        ],
+        "facing": "west",
+        "y": 1
+      },
+      {
+        "pos": [
+          13,
+          1,
+          17
+        ],
+        "facing": "south",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          0,
+          1,
+          4
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          13,
+          1,
+          17
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "spawn_ice_walker",
+        "pos": [
+          4,
+          1,
+          5
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "spawn_frost_skeleton",
+        "pos": [
+          9,
+          1,
+          9
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "spawn_ice_walker",
+        "pos": [
+          13,
+          1,
+          13
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "spawn_frost_skeleton",
+        "pos": [
+          14,
+          1,
+          5
+        ],
+        "facing": "west"
+      }
+    ],
+    "loot": [
+      {
+        "pos": [
+          14,
+          1,
+          9
+        ],
+        "facing": "north",
+        "LootTable": "frostbound:chests/labyrinth_supply"
+      },
+      {
+        "pos": [
+          15,
+          1,
+          9
+        ],
+        "facing": "north",
+        "LootTable": "frostbound:chests/labyrinth_supply"
+      }
+    ],
+    "suggested_pool_weight": 2,
+    "loot_tables": [
+      "frostbound:chests/labyrinth_supply"
+    ],
+    "blocks": 2268,
+    "palette_size": 22
+  },
+  {
+    "id": "frostbound:frost_labyrinth/hub_junction",
+    "size": [
+      18,
+      8,
+      18
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      },
+      {
+        "pos": [
+          17,
+          1,
+          13
+        ],
+        "facing": "east",
+        "y": 1
+      },
+      {
+        "pos": [
+          13,
+          1,
+          17
+        ],
+        "facing": "south",
+        "y": 1
+      },
+      {
+        "pos": [
+          0,
+          1,
+          4
+        ],
+        "facing": "west",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          4,
+          1,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          17,
+          1,
+          13
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          13,
+          1,
+          17
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "connector",
+        "pos": [
+          0,
+          1,
+          4
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "soul_brazier",
+        "pos": [
+          8,
+          2,
+          8
+        ],
+        "facing": "north"
+      }
+    ],
+    "loot": [],
+    "suggested_pool_weight": 5,
+    "loot_tables": [],
+    "blocks": 2592,
+    "palette_size": 20
+  },
+  {
+    "id": "frostbound:frost_labyrinth/warden_wing",
+    "size": [
+      27,
+      12,
+      27
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "lower support block, walking surface and feet at Y=1",
+    "joint_rule": "Place connector cells face-adjacent at equal world Y. A flat tile starts one block above either outpost template origin.",
+    "placement": "underground",
+    "connectors": [
+      {
+        "pos": [
+          13,
+          1,
+          0
+        ],
+        "facing": "north",
+        "y": 1
+      }
+    ],
+    "markers": [
+      {
+        "name": "connector",
+        "pos": [
+          13,
+          1,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "labyrinth_warden_spawn",
+        "pos": [
+          13,
+          1,
+          13
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "vault_key_pedestal",
+        "pos": [
+          13,
+          4,
+          22
+        ],
+        "facing": "north"
+      }
+    ],
+    "loot": [],
+    "suggested_pool_weight": 1,
+    "pool": "objective",
+    "min_per_labyrinth": 1,
+    "max_per_labyrinth": 1,
+    "notes": "Reserve one objective terminus. The lifted portcullis leaves a 3 x 4 passage.",
+    "loot_tables": [],
+    "blocks": 8748,
+    "palette_size": 24
+  }
+]

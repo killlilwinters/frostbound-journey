@@ -1,0 +1,114 @@
+"""Astra set-piece gallery: stamps NBT templates onto the flat dev world and photographs each one.
+
+Writes tools/autoshot/current.txt for `./gradlew runAutoshot -Pworld=frostbound_dev`.
+Flat world: snow surface at y=-60, so a template with walk-surface/ground y G sits at origin y -59-G
+(clamped to the bedrock floor at -64).
+"""
+import json
+import math
+import os
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+BP = os.path.join(ROOT, "tools", "spatial_blueprints")
+SURFACE = -59
+
+
+def manifest(group: str) -> dict:
+    with open(os.path.join(BP, group, "manifest.json"), encoding="utf-8") as f:
+        m = json.load(f)
+    items = m if isinstance(m, list) else m.get("templates", m.get("pieces", []))
+    out = {}
+    for t in items:
+        key = t.get("id") or t.get("name")
+        out[key.split("/")[-1]] = t
+    return out
+
+
+lines = ["cmd gamemode spectator @a", "cmd weather clear 1000000", "hud off"]
+x_cursor = 400
+
+
+def shot(name: str, stamps: list[tuple[str, int, int, int]], box: tuple[int, int, int, int, int, int],
+         dist_mul: float = 1.25, view: str = "front") -> None:
+    """stamps: (template id, x, y, z). box: x0 y0 z0 x1 y1 z1 of what to frame."""
+    lines.append("cmd time set 5000")
+    x0, y0, z0, x1, y1, z1 = box
+    cx, cy, cz = (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2
+    d = max(x1 - x0, y1 - y0, z1 - z0) * dist_mul + 12
+    ang = math.radians(35 if view == "front" else 145)
+    camx, camz = cx - math.sin(ang) * d, cz - math.cos(ang) * d
+    camy = cy + d * 0.45
+    yaw = math.degrees(math.atan2(-(cx - camx), cz - camz))
+    pitch = math.degrees(math.atan2(camy - cy, math.hypot(cx - camx, cz - camz)))
+    lines.append(f"cmd tp @a {camx:.1f} {camy:.1f} {camz:.1f} {yaw:.1f} {pitch:.1f}")
+    lines.append("wait 160")
+    for tid, x, y, z in stamps:
+        lines.append(f"cmd place template {tid} {x} {y} {z}")
+    lines.extend(["wait 200", "cmd time set 5000", f"shot {name}"])
+
+
+def at(size_y_ground: int) -> int:
+    return max(-64, SURFACE - size_y_ground)
+
+
+tc = manifest("toybox_candy")
+oc = manifest("ornament_canopy_caverns")
+
+x = x_cursor
+for name in ("nutcracker_leaning", "nutcracker_toppled", "nutcracker_sunken"):
+    s = tc[name]["size"]; g = tc[name]["ground_offset"]
+    shot(f"astra_{name}", [(tc[name]["id"], x, at(g), 400)], (x, SURFACE, 400, x + s[0], SURFACE + s[1] - g, 400 + s[2]))
+    x += 120
+
+s1 = tc["candy_cane_arch_30"]["size"]; s2 = tc["peppermint_pine_28"]["size"]
+shot("astra_candy_arch_and_pine", [(tc["candy_cane_arch_30"]["id"], x, at(4), 400), (tc["peppermint_pine_22"]["id"], x - 16, at(4), 404),
+                                    (tc["peppermint_pine_28"]["id"], x + 34, at(4), 398)],
+     (x - 16, SURFACE, 396, x + 48, SURFACE + 30, 412), 0.9)
+x += 140
+for name in ("geode_red", "tinsel_cascade", "spires_ruby"):
+    s = oc[name]["size"]; g = oc[name]["ground_offset"]
+    shot(f"astra_{name}", [(oc[name]["id"], x, at(g), 400)], (x, SURFACE, 400, x + s[0], SURFACE + s[1] - g, 400 + s[2]))
+    x += 120
+
+# holiday fair + square tree
+hf = "frostbound:holiday_fair/"
+shot("astra_holiday_fair_plaza", [(hf + "holiday_fair_plaza", x, SURFACE - 1, 400)], (x, SURFACE, 400, x + 41, SURFACE + 12, 441), 0.85)
+x += 120
+shot("astra_village_square_tree", [(hf + "village_square_tree", x, SURFACE - 1, 400)], (x, SURFACE, 400, x + 23, SURFACE + 30, 423))
+x += 120
+
+# alpine village row
+av = "frostbound:alpine_village/"
+row = ["alpine_cottage_small_a", "alpine_cottage_medium_a", "alpine_chalet_large", "pyrotechnician_workshop", "reindeer_stable"]
+stamps, cx = [], x
+for r in row:
+    stamps.append((av + r, cx, SURFACE - 1, 400)); cx += 20
+shot("astra_alpine_village_row", stamps, (x, SURFACE, 400, cx, SURFACE + 16, 416), 0.6)
+x += 200
+
+# frost raider outpost fortress (ground y 6)
+fo = "frostbound:frost_outpost/"
+shot("astra_outpost_fortress", [(fo + "outpost_fortress", x, at(6), 400)], (x, SURFACE, 400, x + 47, SURFACE + 36, 448), 1.0)
+x += 160
+
+# cloud realm cottages
+cr = "frostbound:cloud_realm/"
+stamps, cx = [], x
+for r in ("elf_cottage_a", "elf_cottage_b", "elf_cottage_c", "colossal_candy_cane_arch_cloud", "starlight_spruce_grove"):
+    stamps.append((cr + r, cx, SURFACE - 4, 400)); cx += 18
+shot("astra_cloud_realm_set", stamps, (x, SURFACE, 400, cx, SURFACE + 16, 413), 0.6)
+x += 220
+
+# citadel: 4 pieces on a shared origin; courtyard (template y 8) sinks into the flat floor
+ci = "frostbound:citadel/"
+oy = -64
+pieces = [("citadel_causeway_gate", 0, 0), ("citadel_west_factory", 0, 29), ("citadel_east_factory", 75, 29),
+          ("citadel_great_hall_core", 21, 29)]
+shot("astra_citadel", [(ci + p, x + ox, oy, 400 + oz) for p, ox, oz in pieces], (x, oy, 400, x + 96, oy + 64, 512), 0.85)
+shot("astra_citadel_rear", [], (x, oy, 400, x + 96, oy + 64, 512), 0.85, view="rear")
+
+lines.append("quit")
+out = os.path.join(os.path.dirname(__file__), "..", "current.txt")
+with open(out, "w", encoding="utf-8", newline="\n") as f:
+    f.write("# generated by scenes/astra_gallery.py\n" + "\n".join(lines) + "\n")
+print(f"wrote {len(lines)} steps")

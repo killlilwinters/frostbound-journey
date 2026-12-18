@@ -1,0 +1,707 @@
+[
+  {
+    "id": "frostbound:alpine_village/alpine_cottage_small_a",
+    "size": [
+      9,
+      10,
+      11
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [
+      {
+        "name": "building_entrance",
+        "pos": [
+          4,
+          2,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "festive_snowman",
+        "pos": [
+          7,
+          2,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          7,
+          9,
+          3
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "winter_villager",
+        "pos": [
+          4,
+          2,
+          4
+        ],
+        "facing": "south"
+      }
+    ],
+    "profession": "toolsmith",
+    "workstation": "minecraft:smithing_table",
+    "workstation_pos": [
+      6,
+      2,
+      7
+    ],
+    "loot_tables": [
+      "frostbound:chests/village_cottage"
+    ],
+    "containers": [
+      {
+        "pos": [
+          5,
+          2,
+          2
+        ],
+        "table": "frostbound:chests/village_cottage"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:alpine_village/alpine_cottage_small_b",
+    "size": [
+      9,
+      10,
+      11
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [
+      {
+        "name": "building_entrance",
+        "pos": [
+          3,
+          2,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "festive_snowman",
+        "pos": [
+          7,
+          2,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          6,
+          9,
+          9
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "winter_villager",
+        "pos": [
+          4,
+          2,
+          4
+        ],
+        "facing": "south"
+      }
+    ],
+    "profession": "cleric",
+    "workstation": "minecraft:brewing_stand",
+    "workstation_pos": [
+      6,
+      2,
+      7
+    ],
+    "loot_tables": [
+      "frostbound:chests/village_cottage"
+    ],
+    "containers": [
+      {
+        "pos": [
+          5,
+          2,
+          2
+        ],
+        "table": "frostbound:chests/village_cottage"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:alpine_village/alpine_cottage_medium_a",
+    "size": [
+      11,
+      14,
+      13
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [
+      {
+        "name": "building_entrance",
+        "pos": [
+          5,
+          2,
+          12
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "festive_snowman",
+        "pos": [
+          9,
+          2,
+          12
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "winter_villager",
+        "pos": [
+          5,
+          6,
+          3
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          8,
+          13,
+          2
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "winter_villager",
+        "pos": [
+          5,
+          2,
+          4
+        ],
+        "facing": "south"
+      }
+    ],
+    "profession": "cartographer",
+    "workstation": "minecraft:cartography_table",
+    "workstation_pos": [
+      8,
+      2,
+      9
+    ],
+    "loot_tables": [
+      "frostbound:chests/village_cottage"
+    ],
+    "containers": [
+      {
+        "pos": [
+          6,
+          2,
+          2
+        ],
+        "table": "frostbound:chests/village_cottage"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:alpine_village/alpine_cottage_medium_b",
+    "size": [
+      11,
+      14,
+      13
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [
+      {
+        "name": "building_entrance",
+        "pos": [
+          5,
+          2,
+          12
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "festive_snowman",
+        "pos": [
+          9,
+          2,
+          12
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "winter_villager",
+        "pos": [
+          5,
+          6,
+          3
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          2,
+          13,
+          2
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "winter_villager",
+        "pos": [
+          5,
+          2,
+          4
+        ],
+        "facing": "south"
+      }
+    ],
+    "profession": "librarian",
+    "workstation": "minecraft:lectern",
+    "workstation_pos": [
+      8,
+      2,
+      9
+    ],
+    "loot_tables": [
+      "frostbound:chests/village_cottage"
+    ],
+    "containers": [
+      {
+        "pos": [
+          6,
+          2,
+          2
+        ],
+        "table": "frostbound:chests/village_cottage"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:alpine_village/alpine_chalet_large",
+    "size": [
+      15,
+      17,
+      15
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [
+      {
+        "name": "building_entrance",
+        "pos": [
+          7,
+          2,
+          14
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "festive_snowman",
+        "pos": [
+          13,
+          2,
+          14
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "winter_villager",
+        "pos": [
+          8,
+          7,
+          5
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "winter_villager",
+        "pos": [
+          10,
+          7,
+          5
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          12,
+          16,
+          2
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "winter_villager",
+        "pos": [
+          7,
+          2,
+          4
+        ],
+        "facing": "south"
+      }
+    ],
+    "profession": "shepherd",
+    "workstation": "minecraft:loom",
+    "workstation_pos": [
+      12,
+      2,
+      11
+    ],
+    "loot_tables": [
+      "frostbound:chests/village_cottage"
+    ],
+    "containers": [
+      {
+        "pos": [
+          8,
+          2,
+          2
+        ],
+        "table": "frostbound:chests/village_cottage"
+      },
+      {
+        "pos": [
+          12,
+          2,
+          10
+        ],
+        "table": "frostbound:chests/village_cottage"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:alpine_village/winter_merchant_stall_house",
+    "size": [
+      11,
+      10,
+      11
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [
+      {
+        "name": "building_entrance",
+        "pos": [
+          2,
+          2,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "festive_snowman",
+        "pos": [
+          0,
+          2,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          8,
+          9,
+          1
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "winter_villager",
+        "pos": [
+          4,
+          2,
+          5
+        ],
+        "facing": "south"
+      }
+    ],
+    "profession": "butcher",
+    "workstation": "minecraft:smoker",
+    "workstation_pos": [
+      6,
+      2,
+      2
+    ],
+    "loot_tables": [
+      "frostbound:chests/village_cottage"
+    ],
+    "containers": [
+      {
+        "pos": [
+          8,
+          2,
+          5
+        ],
+        "table": "frostbound:chests/village_cottage"
+      },
+      {
+        "pos": [
+          8,
+          2,
+          9
+        ],
+        "table": "frostbound:chests/village_cottage"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:alpine_village/pyrotechnician_workshop",
+    "size": [
+      11,
+      12,
+      11
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [
+      {
+        "name": "building_entrance",
+        "pos": [
+          3,
+          2,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "festive_snowman",
+        "pos": [
+          9,
+          2,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          9,
+          11,
+          3
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "winter_villager",
+        "pos": [
+          5,
+          2,
+          5
+        ],
+        "facing": "south"
+      }
+    ],
+    "profession": "fletcher",
+    "workstation": "minecraft:fletching_table",
+    "workstation_pos": [
+      5,
+      2,
+      2
+    ],
+    "loot_tables": [
+      "frostbound:chests/village_cottage"
+    ],
+    "containers": [
+      {
+        "pos": [
+          2,
+          2,
+          5
+        ],
+        "table": "frostbound:chests/village_cottage"
+      },
+      {
+        "pos": [
+          2,
+          2,
+          6
+        ],
+        "table": "frostbound:chests/village_cottage"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:alpine_village/reindeer_stable",
+    "size": [
+      15,
+      9,
+      11
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [
+      {
+        "name": "building_entrance",
+        "pos": [
+          7,
+          2,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "festive_snowman",
+        "pos": [
+          13,
+          2,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "reindeer_spawn",
+        "pos": [
+          3,
+          2,
+          3
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "reindeer_spawn",
+        "pos": [
+          7,
+          2,
+          3
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "reindeer_spawn",
+        "pos": [
+          11,
+          2,
+          3
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          12,
+          8,
+          1
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "winter_villager",
+        "pos": [
+          6,
+          2,
+          7
+        ],
+        "facing": "south"
+      }
+    ],
+    "profession": "farmer",
+    "workstation": "minecraft:composter",
+    "workstation_pos": [
+      12,
+      2,
+      6
+    ],
+    "loot_tables": [
+      "frostbound:chests/village_stable"
+    ],
+    "containers": [
+      {
+        "pos": [
+          2,
+          2,
+          8
+        ],
+        "table": "frostbound:chests/village_stable"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:alpine_village/lamppost_a",
+    "size": [
+      3,
+      6,
+      3
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [],
+    "profession": null,
+    "workstation": null,
+    "workstation_pos": null,
+    "loot_tables": [],
+    "containers": []
+  },
+  {
+    "id": "frostbound:alpine_village/lamppost_b",
+    "size": [
+      3,
+      6,
+      3
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [],
+    "profession": null,
+    "workstation": null,
+    "workstation_pos": null,
+    "loot_tables": [],
+    "containers": []
+  },
+  {
+    "id": "frostbound:alpine_village/lamppost_c",
+    "size": [
+      3,
+      6,
+      3
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [],
+    "profession": null,
+    "workstation": null,
+    "workstation_pos": null,
+    "loot_tables": [],
+    "containers": []
+  },
+  {
+    "id": "frostbound:alpine_village/village_well_cocoa",
+    "size": [
+      7,
+      6,
+      7
+    ],
+    "surface_y": 1,
+    "feet_y": 2,
+    "markers": [
+      {
+        "name": "festive_snowman",
+        "pos": [
+          6,
+          2,
+          5
+        ],
+        "facing": "south"
+      }
+    ],
+    "profession": null,
+    "workstation": null,
+    "workstation_pos": null,
+    "loot_tables": [],
+    "containers": []
+  }
+]

@@ -1,0 +1,460 @@
+[
+  {
+    "id": "frostbound:cloud_realm/elf_cottage_a",
+    "size": [
+      11,
+      16,
+      11
+    ],
+    "placement": "island edge",
+    "floor_y": 4,
+    "feet_y": 5,
+    "title": "The Ribbon House",
+    "loot_table": "frostbound:chests/elf_cottage",
+    "align": "Set floor flush with island top, south porch toward island interior.",
+    "markers": [
+      {
+        "name": "cottage_entrance",
+        "pos": [
+          4,
+          5,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "workshop_elf",
+        "pos": [
+          7,
+          5,
+          4
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          8,
+          15,
+          2
+        ],
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:cloud_realm/elf_cottage_b",
+    "size": [
+      13,
+      16,
+      13
+    ],
+    "placement": "island edge",
+    "floor_y": 4,
+    "feet_y": 5,
+    "title": "Midnight Music",
+    "loot_table": "frostbound:chests/elf_cottage",
+    "align": "Set floor flush with island top, south porch toward island interior.",
+    "markers": [
+      {
+        "name": "cottage_entrance",
+        "pos": [
+          7,
+          5,
+          12
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "workshop_elf",
+        "pos": [
+          3,
+          5,
+          4
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          2,
+          15,
+          2
+        ],
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:cloud_realm/elf_cottage_c",
+    "size": [
+      13,
+      16,
+      11
+    ],
+    "placement": "island edge",
+    "floor_y": 4,
+    "feet_y": 5,
+    "title": "Twins' Toyshop",
+    "loot_table": "frostbound:chests/elf_cottage",
+    "align": "Set floor flush with island top, south porch toward island interior.",
+    "markers": [
+      {
+        "name": "cottage_entrance",
+        "pos": [
+          4,
+          5,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "workshop_elf",
+        "pos": [
+          9,
+          5,
+          4
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          9,
+          15,
+          2
+        ],
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:cloud_realm/elf_cottage_d",
+    "size": [
+      11,
+      16,
+      13
+    ],
+    "placement": "island edge",
+    "floor_y": 4,
+    "feet_y": 5,
+    "title": "The Cocoa Kettle",
+    "loot_table": "frostbound:chests/elf_cottage",
+    "align": "Set floor flush with island top, south porch toward island interior.",
+    "markers": [
+      {
+        "name": "cottage_entrance",
+        "pos": [
+          6,
+          5,
+          12
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "workshop_elf",
+        "pos": [
+          3,
+          5,
+          4
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          2,
+          15,
+          2
+        ],
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:cloud_realm/elf_cottage_e",
+    "size": [
+      13,
+      16,
+      13
+    ],
+    "placement": "island edge",
+    "floor_y": 4,
+    "feet_y": 5,
+    "title": "Starlight Bindery",
+    "loot_table": "frostbound:chests/elf_cottage",
+    "align": "Set floor flush with island top, south porch toward island interior.",
+    "markers": [
+      {
+        "name": "cottage_entrance",
+        "pos": [
+          5,
+          5,
+          12
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "workshop_elf",
+        "pos": [
+          9,
+          5,
+          4
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          10,
+          15,
+          2
+        ],
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:cloud_realm/elf_cottage_f",
+    "size": [
+      13,
+      16,
+      11
+    ],
+    "placement": "island edge",
+    "floor_y": 4,
+    "feet_y": 5,
+    "title": "The Mint Clock",
+    "loot_table": "frostbound:chests/elf_cottage",
+    "align": "Set floor flush with island top, south porch toward island interior.",
+    "markers": [
+      {
+        "name": "cottage_entrance",
+        "pos": [
+          8,
+          5,
+          10
+        ],
+        "facing": "south"
+      },
+      {
+        "name": "workshop_elf",
+        "pos": [
+          3,
+          5,
+          4
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "chimney_smoke",
+        "pos": [
+          2,
+          15,
+          2
+        ],
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:cloud_realm/bridge_end_post",
+    "size": [
+      7,
+      11,
+      4
+    ],
+    "placement": "island edge",
+    "deck_y": 4,
+    "feet_y": 5,
+    "deck_x": [
+      2,
+      3,
+      4
+    ],
+    "step_z": 4,
+    "align": "Chain along +Z, next origin at [0,0,step_z]. Skip both DATA cells.",
+    "markers": [
+      {
+        "name": "bridge_anchor",
+        "pos": [
+          3,
+          5,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "bridge_anchor",
+        "pos": [
+          3,
+          5,
+          3
+        ],
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:cloud_realm/bridge_segment_4",
+    "size": [
+      7,
+      8,
+      4
+    ],
+    "placement": "bridge chain",
+    "deck_y": 4,
+    "feet_y": 5,
+    "deck_x": [
+      2,
+      3,
+      4
+    ],
+    "step_z": 4,
+    "align": "Chain along +Z, next origin at [0,0,step_z]. Skip both DATA cells.",
+    "markers": [
+      {
+        "name": "bridge_anchor",
+        "pos": [
+          3,
+          5,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "bridge_anchor",
+        "pos": [
+          3,
+          5,
+          3
+        ],
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:cloud_realm/bridge_segment_8",
+    "size": [
+      7,
+      8,
+      8
+    ],
+    "placement": "bridge chain",
+    "deck_y": 4,
+    "feet_y": 5,
+    "deck_x": [
+      2,
+      3,
+      4
+    ],
+    "step_z": 8,
+    "align": "Chain along +Z, next origin at [0,0,step_z]. Skip both DATA cells.",
+    "markers": [
+      {
+        "name": "bridge_anchor",
+        "pos": [
+          3,
+          5,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "bridge_anchor",
+        "pos": [
+          3,
+          5,
+          7
+        ],
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:cloud_realm/bridge_sag_segment_8",
+    "size": [
+      7,
+      8,
+      8
+    ],
+    "placement": "bridge chain",
+    "deck_y": 4,
+    "feet_y": 5,
+    "deck_x": [
+      2,
+      3,
+      4
+    ],
+    "step_z": 8,
+    "align": "Chain along +Z, next origin at [0,0,step_z]. Skip both DATA cells.",
+    "markers": [
+      {
+        "name": "bridge_anchor",
+        "pos": [
+          3,
+          5,
+          0
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "bridge_anchor",
+        "pos": [
+          3,
+          5,
+          7
+        ],
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "frostbound:cloud_realm/colossal_candy_cane_arch_cloud",
+    "size": [
+      17,
+      22,
+      5
+    ],
+    "placement": "island top",
+    "floor_y": 2,
+    "align": "Align cloud roots to island top, path passes through X=8 along Z.",
+    "markers": []
+  },
+  {
+    "id": "frostbound:cloud_realm/peppermint_lamppost_a",
+    "size": [
+      3,
+      7,
+      3
+    ],
+    "placement": "island top",
+    "floor_y": 0,
+    "align": "Bury the cloud base flush with the island.",
+    "markers": []
+  },
+  {
+    "id": "frostbound:cloud_realm/peppermint_lamppost_b",
+    "size": [
+      3,
+      7,
+      3
+    ],
+    "placement": "island top",
+    "floor_y": 0,
+    "align": "Bury the cloud base flush with the island.",
+    "markers": []
+  },
+  {
+    "id": "frostbound:cloud_realm/starlight_spruce_grove",
+    "size": [
+      13,
+      18,
+      13
+    ],
+    "placement": "island top",
+    "floor_y": 3,
+    "align": "Embed the mound to Y=3, clearing space above the island.",
+    "markers": []
+  }
+]
