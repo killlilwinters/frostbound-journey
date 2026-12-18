@@ -19,6 +19,8 @@ GENERATORS = [
     "citadel/generate_citadel_nbt.py",
     "alpine_village/generate_alpine_village_nbt.py",
     "cloud_realm/generate_cloud_realm_nbt.py",
+    # Resolves both village kits after their source templates have been written.
+    "festive_village/generate.py",
 ]
 
 for g in GENERATORS:
