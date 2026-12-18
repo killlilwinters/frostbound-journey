@@ -1,0 +1,145 @@
+[
+  {
+    "id": "frostbound:toybox_candy/nutcracker_leaning",
+    "size": [
+      21,
+      31,
+      30
+    ],
+    "ground_offset": 4,
+    "placement": "surface",
+    "biome": "frostbound:frozen_toybox_valley",
+    "suggested_rarity_chunks": 95,
+    "notes": "Seated against a freestanding cliff with a 28-degree lean. Cache in the split left hip."
+  },
+  {
+    "id": "frostbound:toybox_candy/nutcracker_toppled",
+    "size": [
+      26,
+      12,
+      24
+    ],
+    "ground_offset": 4,
+    "placement": "surface",
+    "biome": "frostbound:frozen_toybox_valley",
+    "suggested_rarity_chunks": 84,
+    "notes": "Face up in a drift with the shako rolled to one side. Cache inside the torn belt."
+  },
+  {
+    "id": "frostbound:toybox_candy/nutcracker_sunken",
+    "size": [
+      20,
+      28,
+      12
+    ],
+    "ground_offset": 4,
+    "placement": "surface",
+    "biome": "frostbound:frozen_toybox_valley",
+    "suggested_rarity_chunks": 84,
+    "notes": "Waist-deep with a snapped sabre raised. Cache behind the cracked left flank."
+  },
+  {
+    "id": "frostbound:toybox_candy/candy_cane_arch_14",
+    "size": [
+      15,
+      17,
+      5
+    ],
+    "ground_offset": 4,
+    "placement": "surface",
+    "biome": "frostbound:candy_cane_canyon",
+    "suggested_rarity_chunks": 15,
+    "notes": "Striped 14-block arch between buried gingerbread footings. Chain lamp at the crown."
+  },
+  {
+    "id": "frostbound:toybox_candy/candy_cane_arch_22",
+    "size": [
+      23,
+      23,
+      7
+    ],
+    "ground_offset": 4,
+    "placement": "surface",
+    "biome": "frostbound:candy_cane_canyon",
+    "suggested_rarity_chunks": 23,
+    "notes": "Striped 22-block arch between buried gingerbread footings. Chain lamp at the crown."
+  },
+  {
+    "id": "frostbound:toybox_candy/candy_cane_arch_30",
+    "size": [
+      31,
+      28,
+      7
+    ],
+    "ground_offset": 4,
+    "placement": "surface",
+    "biome": "frostbound:candy_cane_canyon",
+    "suggested_rarity_chunks": 38,
+    "notes": "Striped 30-block arch between buried gingerbread footings. Chain lamp at the crown."
+  },
+  {
+    "id": "frostbound:toybox_candy/peppermint_pine_16",
+    "size": [
+      9,
+      22,
+      9
+    ],
+    "ground_offset": 4,
+    "placement": "surface",
+    "biome": "frostbound:candy_cane_canyon",
+    "suggested_rarity_chunks": 6,
+    "notes": "16-block pine with a 1x1 trunk, draped boughs and suspended lanterns."
+  },
+  {
+    "id": "frostbound:toybox_candy/peppermint_pine_22",
+    "size": [
+      12,
+      27,
+      12
+    ],
+    "ground_offset": 4,
+    "placement": "surface",
+    "biome": "frostbound:candy_cane_canyon",
+    "suggested_rarity_chunks": 10,
+    "notes": "22-block pine with a 2x2 trunk, draped boughs and suspended lanterns."
+  },
+  {
+    "id": "frostbound:toybox_candy/peppermint_pine_28",
+    "size": [
+      14,
+      34,
+      15
+    ],
+    "ground_offset": 4,
+    "placement": "surface",
+    "biome": "frostbound:candy_cane_canyon",
+    "suggested_rarity_chunks": 16,
+    "notes": "28-block pine with a 2x2 trunk, draped boughs and suspended lanterns."
+  },
+  {
+    "id": "frostbound:toybox_candy/toybox_tunnel",
+    "size": [
+      23,
+      18,
+      28
+    ],
+    "ground_offset": 4,
+    "placement": "surface",
+    "biome": "frostbound:frozen_toybox_valley",
+    "suggested_rarity_chunks": 46,
+    "notes": "Snow-covered outcrop enclosing a boarded railway cutting. Delivery chest under the east beam."
+  },
+  {
+    "id": "frostbound:toybox_candy/toybox_derailment",
+    "size": [
+      20,
+      13,
+      31
+    ],
+    "ground_offset": 4,
+    "placement": "surface",
+    "biome": "frostbound:frozen_toybox_valley",
+    "suggested_rarity_chunks": 53,
+    "notes": "A listing locomotive, overturned alphabet wagon and split gift carriage across a snowbound track."
+  }
+]

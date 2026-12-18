@@ -1,0 +1,276 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frostbound • Toybox Valley and Candy Cane Canyon</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 var(--font-sans,system-ui);color:var(--foreground,#18374f)}
+main{max-width:1020px;margin:auto}
+button{font:inherit;cursor:pointer;background:transparent;color:inherit;border:0;padding:0}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--ring,#478feb);outline-offset:2px}
+header,.controls,.label{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between;min-height:48px;margin-bottom:8px}
+h2{font-size:18px;letter-spacing:-.4px;line-height:1.15;margin:0 0 3px;font-weight:650}
+small,.hint{color:var(--muted-foreground,#60768b);font-size:12px}
+.controls{gap:5px}
+.controls button{width:32px;height:32px;display:grid;place-items:center;background:var(--secondary,#e8eff6);border:1px solid var(--border,#dae4eb);border-radius:9px}
+.controls button:hover{filter:brightness(.92)}
+svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#view{display:block;width:100%;aspect-ratio:1.46;height:auto;border-radius:var(--radius,14px);cursor:grab;touch-action:none;background:#bad7e8}
+#view:active{cursor:grabbing}
+.hint{margin:6px 0 13px;text-align:center}
+#strip{display:grid;grid-template-columns:3fr 3fr 3fr 2fr;gap:12px}
+section{display:grid;gap:4px;grid-template-columns:repeat(3,1fr);align-content:start}
+section:last-child{grid-template-columns:repeat(2,1fr)}
+h3{margin:0 0 3px;grid-column:1/-1;font-size:12px;font-weight:600}
+.pick{min-width:0;font-size:11px;color:var(--muted-foreground,#506479)}
+.pick canvas{display:block;width:100%;aspect-ratio:1;height:auto;border-radius:7px;margin-bottom:5px;outline:2px solid transparent;outline-offset:-2px}
+.pick[aria-pressed=true] canvas{outline:3px solid var(--primary,#196dad);outline-offset:-3px}
+.pick[aria-pressed=true]{font-weight:650;color:inherit}
+.pick:hover canvas{filter:brightness(1.08)}
+@media(max-width:600px){#strip{grid-template-columns:1fr 1fr}section:last-child{grid-template-columns:repeat(3,1fr)}#view{aspect-ratio:1.04}h2{font-size:15px}.controls{gap:3px}.controls button{width:28px;height:30px}.hint{font-size:11px}small{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h2 id="name">Leaning nutcracker</h2><small id="meta"></small></div>
+<div class="controls">
+<button id="out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<button id="home" title="Reset camera" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+<button id="save" title="Save PNG" aria-label="Save PNG"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
+</div>
+</header>
+<canvas id="view" tabindex="0" aria-label="3D model. Drag or use arrow keys to rotate, plus or minus to zoom."></canvas>
+<div class="hint">Drag to rotate · Shift-drag to pan · Double-click to reset</div>
+<div id="strip"></div>
+</main>
+<script>
+"use strict";
+const [scenes,models,atlas]=/*SCENES*/;
+const $=id=>document.getElementById(id), view=$('view'), RAD=Math.PI/180;
+const groups=['Nutcrackers','Candy arches','Peppermint pines','Railway'];
+const names=['Leaning nutcracker','Toppled nutcracker','Sunken nutcracker','Candy arch · 14','Candy arch · 22','Candy arch · 30','Peppermint pine · 16','Peppermint pine · 22','Peppermint pine · 28','Boarded tunnel','Derailed toy train'];
+const labels=['Leaning','Toppled','Sunken','14','22','30','16','22','28','Tunnel','Wreck'];
+const angles=[[24,14],[-23,54],[20,13],[27,19],[-23,17],[22,17],[29,19],[-25,18],[23,17],[22,19],[61,29]];
+let current=0, yaw, pitch, zoom, panX, panY, tex, scheduled=false;
+const cache=[], buttons=[], thumbs=[];
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const key=(x,y,z)=>(x+3)*4096+(y+3)*64+z+3;
+function mesh(idx){
+  if(cache[idx])return cache[idx];
+  const bytes=Uint8Array.from(atob(scenes[idx][2]),c=>c.charCodeAt(0));
+  const solid=new Set(), faces=[], lights=[], shadow=[];
+  for(let i=0;i<bytes.length;i+=4){
+    const x=bytes[i],y=bytes[i+1]-1,z=bytes[i+2],m=models[bytes[i+3]];
+    if(m[0])solid.add(key(x,y,z));
+    if(m[1])lights.push([x+.5,y+.5,z+.5]);
+  }
+  const has=(x,y,z)=>solid.has(key(x,y,z))?1:0;
+  for(let i=0;i<bytes.length;i+=4){
+    const x=bytes[i],y=bytes[i+1]-1,z=bytes[i+2],m=models[bytes[i+3]];
+    if(y>=0 && m[0] && !has(x,y+1,z)) shadow.push([x,y+1,z]);
+    for(const f of m[2]){
+      const p=f.slice(1,4),u=sub(f.slice(4,7),p),v=sub(f.slice(7,10),p);
+      const n=cross(v,u), length=Math.hypot(...n);
+      if(length<.0001)continue;
+      for(let j=0;j<3;j++)n[j]/=length;
+      if(y<0 && n[1]<.99)continue;
+      const corner=[x+p[0],y+p[1],z+p[2]];
+      let cx=x+n[0],cy=y+n[1],cz=z+n[2];
+      const flush=dot(n,p)===Math.max(0,...n) && n.some(c=>Math.abs(c)===1);
+      if(flush && has(cx,cy,cz))continue;
+      const mid=corner.map((a,j)=>a+(u[j]+v[j])*.5);
+      const ao=[1,1,1,1];
+      if(m[0]){
+        for(let j=0;j<4;j++){
+          const a=(j&1)?1:-1,b=(j&2)?1:-1;
+          const su=has(cx+a*u[0],cy+a*u[1],cz+a*u[2]);
+          const sv=has(cx+b*v[0],cy+b*v[1],cz+b*v[2]);
+          const cornerBlock=has(cx+a*u[0]+b*v[0],cy+a*u[1]+b*v[1],cz+a*u[2]+b*v[2]);
+          ao[j]=1-.115*(su+sv+(su&&sv?1:cornerBlock));
+        }
+      }
+      // Occlusion under overhangs and soft directional sun from the upper left.
+      let cover=0;
+      for(let j=1;j<=12;j++){
+        if(has(Math.floor(mid[0]+n[0]*.12+j*.52),Math.floor(mid[1]+n[1]*.12+j*.78),Math.floor(mid[2]+n[2]*.12-j*.39))){
+          cover=.20;break;
+        }
+      }
+      let warm=0;
+      for(const l of lights){
+        const a=sub(l,mid),dd=dot(a,a);
+        if(dd<18)warm+=Math.max(0,1-dd/18)*.36;
+      }
+      let light=.79+.205*n[1]+.13*n[0]-.12*n[2]-cover;
+      if(m[1])light=1.28;
+      if(!m[0] && !flush)light=Math.max(light,.82);
+      faces.push({corner,u,v,n,f,ao,light,warm});
+    }
+  }
+  return cache[idx]={faces,lights,shadow};
+}
+function render(canvas,idx,az,el,scale=1,dx=0,dy=0){
+  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d',{willReadFrequently:true}),{faces,lights,shadow}=mesh(idx);
+  const a=az*RAD,b=el*RAD,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  const right=[-ca,0,-sa], down=[sa*sb,-cb,-ca*sb], cam=[sa*cb,sb,-ca*cb];
+  const list=[];
+  let left=Infinity,top=Infinity,bottom=-Infinity,end=-Infinity;
+  for(const face of faces){
+    const {corner:p,u,v,n}=face;
+    if(dot(cam,n)<.00001)continue;
+    const x=dot(right,p),y=dot(down,p),ux=dot(right,u),uy=dot(down,u),vx=dot(right,v),vy=dot(down,v);
+    const x0=x+Math.min(0,ux)+Math.min(0,vx), x1=x+Math.max(0,ux)+Math.max(0,vx);
+    const y0=y+Math.min(0,uy)+Math.min(0,vy), y1=y+Math.max(0,uy)+Math.max(0,vy);
+    left=Math.min(left,x0);end=Math.max(end,x1);top=Math.min(top,y0);bottom=Math.max(bottom,y1);
+    list.push({face,x,y,ux,uy,vx,vy,x0,x1,y0,y1});
+  }
+  const unit=.89*scale*Math.min(w/(end-left),h/(bottom-top));
+  const ox=w*(.5+dx)-(left+end)*unit/2,oy=h*(.49+dy)-(top+bottom)*unit/2;
+  const bg=ctx.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,'#658aae');bg.addColorStop(.55,'#bed8e7');bg.addColorStop(.83,'#e0edf5');bg.addColorStop(1,'#c6dbe9');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  if(w>250){
+    ctx.fillStyle='rgba(255,255,255,.53)';
+    let seed=842;
+    const random=()=>((seed=seed*16807%2147483647)/2147483647);
+    for(let i=1;i<116;i++){
+      const r=(.00075+.0014*random())*w;
+      ctx.fillRect(random()*w,random()*h*.82,r,r);
+    }
+  }
+  // Cast projected silhouettes onto the snow under each footprint.
+  const mask=document.createElement('canvas');mask.width=w;mask.height=h;
+  const mc=mask.getContext('2d');mc.fillStyle='#315277';
+  for(const [x,y,z] of shadow){
+    const p=[x+.5-y*.32,0,z+.5+y*.24];
+    mc.beginPath();mc.ellipse(ox+dot(right,p)*unit,oy+dot(down,p)*unit,unit*.94,unit*.94*sb,0,0,Math.PI*2);mc.fill();
+  }
+  ctx.save();ctx.globalAlpha=.28;ctx.filter='blur('+Math.max(1,unit*.56)+'px)';ctx.drawImage(mask,0,0);ctx.restore();
+  const image=ctx.getImageData(0,0,w,h), pixels=image.data,depth=new Float32Array(w*h).fill(-1e6);
+  // Invert each projected parallelogram once and depth-test the covered texels.
+  for(const q of list){
+    const {face,x,y,ux,uy,vx,vy,x0,x1,y0,y1}=q,{corner,u,v,f,ao,light,warm}=face;
+    const ax=ox+x*unit,ay=oy+y*unit,inv=1/(unit*(ux*vy-uy*vx));
+    const startX=Math.max(0,Math.floor(ox+x0*unit)),stopX=Math.min(w,Math.ceil(ox+x1*unit));
+    const startY=Math.max(0,Math.floor(oy+y0*unit)),stopY=Math.min(h,Math.ceil(oy+y1*unit));
+    const dz=dot(cam,corner),du=dot(cam,u),dv=dot(cam,v);
+    const tile=((f[0]>>4)*4096+(f[0]&15)*16)*4;
+    for(let iy=startY;iy<stopY;iy++){
+      const ry=iy+.5-ay;
+      for(let ix=startX;ix<stopX;ix++){
+        const rx=ix+.5-ax;
+        const s=(rx*vy-ry*vx)*inv,t=(ry*ux-rx*uy)*inv;
+        if(s<-.00001||t<-.00001||s>1.00001||t>1.00001)continue;
+        const pos=iy*w+ix,z=dz+du*s+dv*t;
+        if(z<depth[pos])continue;
+        let S=s,T=t;
+        if(f[14]===90){S=t;T=1-s}
+        if(f[14]===180){S=1-s;T=1-t}
+        if(f[14]===270){S=1-t;T=s}
+        const tx=clamp(Math.floor(f[10]+(f[12]-f[10])*S),0,15);
+        const ty=clamp(Math.floor(f[11]+(f[13]-f[11])*T),0,15);
+        const k=tile+4*(ty*256+tx);
+        if(tex[k+3]<65)continue;
+        const ao0=ao[0]+(ao[1]-ao[0])*s,ao1=ao[2]+(ao[3]-ao[2])*s;
+        const shade=light*(ao0+(ao1-ao0)*t),ii=pos*4;
+        pixels[ii]=tex[k]*(shade+warm)+warm*50+2;
+        pixels[ii+1]=tex[k+1]*(shade+warm*.65)+warm*27+4;
+        pixels[ii+2]=tex[k+2]*(shade+warm*.2)+9;
+        depth[pos]=z;
+      }
+    }
+  }
+  ctx.putImageData(image,0,0);
+  for(const p of lights){
+    const x=ox+dot(right,p)*unit,y=oy+dot(down,p)*unit;
+    if(x<0||x>=w||y<0||y>=h||depth[(y|0)*w+(x|0)]>dot(cam,p)+.8)continue;
+    const glow=ctx.createRadialGradient(x,y,0,x,y,unit*1.65);
+    glow.addColorStop(0,'rgba(255,220,112,.46)');glow.addColorStop(1,'rgba(255,170,45,0)');
+    ctx.fillStyle=glow;ctx.fillRect(x-unit*2,y-unit*2,unit*4,unit*4);
+  }
+}
+
+function draw(){
+  if(!tex||scheduled)return;
+  scheduled=true;
+  requestAnimationFrame(()=>{
+    scheduled=false;
+    const size=view.getBoundingClientRect(),factor=drag?1:2;
+    view.width=Math.round(size.width*factor);view.height=Math.round(size.height*factor);
+    render(view,current,yaw,pitch,zoom,panX,panY);
+  });
+}
+function reset(){
+  [yaw,pitch]=angles[current];zoom=1;panX=panY=0;draw();
+}
+function choose(i){
+  current=i;
+  buttons.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
+  $('name').textContent=names[i];
+  $('meta').textContent=(i>=3 && i<9?'Candy Cane Canyon':'Frozen Toybox Valley')+' · '+scenes[i][1].join(' × ');
+  reset();
+}
+function magnify(delta){zoom=clamp(zoom*delta,.6,5);draw()}
+let drag=null;
+view.onpointerdown=e=>{
+  view.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,y:e.clientY,yaw,pitch,panX,panY,pan:e.shiftKey||e.button===2};
+};
+view.oncontextmenu=e=>e.preventDefault();
+view.onpointermove=e=>{
+  if(!drag)return;
+  const dx=(e.clientX-drag.x)/view.clientWidth,dy=(e.clientY-drag.y)/view.clientHeight;
+  if(drag.pan){panX=drag.panX+dx;panY=drag.panY+dy}
+  else{yaw=drag.yaw+dx*240;pitch=clamp(drag.pitch+dy*105,2,89.9)}
+  draw();
+};
+view.onlostpointercapture=()=>{drag=null;draw()};
+view.ondblclick=reset;
+view.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))return;
+  e.preventDefault();
+  if(e.key==='Home')return reset();
+  if(e.key==='+'||e.key==='=')return magnify(1.22);
+  if(e.key==='-')return magnify(.82);
+  yaw+=e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0;
+  pitch=clamp(pitch+(e.key==='ArrowUp'?6:e.key==='ArrowDown'?-6:0),2,89.9);draw();
+};
+$('in').onclick=()=>magnify(1.25);
+$('out').onclick=()=>magnify(.8);
+$('home').onclick=reset;
+$('save').onclick=()=>{
+  const c=document.createElement('canvas');c.width=2400;c.height=Math.round(2400*view.clientHeight/view.clientWidth);
+  render(c,current,yaw,pitch,zoom,panX,panY);
+  const link=document.createElement('a');link.download=scenes[current][0]+'.png';link.href=c.toDataURL();link.click();
+};
+for(let i=0;i<scenes.length;i++){
+  if(i%3===0){
+    const group=document.createElement('section'),head=document.createElement('h3');
+    head.textContent=groups[i/3];group.append(head);$('strip').append(group);
+  }
+  const btn=document.createElement('button'),preview=document.createElement('canvas');
+  btn.className='pick';btn.title=names[i];btn.setAttribute('aria-label',names[i]);
+  preview.width=preview.height=176;
+  btn.append(preview,labels[i]);btn.onclick=()=>choose(i);
+  $('strip').lastChild.append(btn);buttons.push(btn);thumbs.push(preview);
+}
+const img=new Image();
+img.onload=()=>{
+  const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+  const ctx=c.getContext('2d');ctx.drawImage(img,0,0);tex=ctx.getImageData(0,0,img.width,img.height).data;
+  choose(0);
+  thumbs.forEach((c,i)=>render(c,i,...angles[i]));
+};
+img.src='data:image/png;base64,'+atlas;
+window.addEventListener('resize',draw);
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+[
+  {
+    "id": "frostbound:ornament_canopy_caverns/geode_green",
+    "size": [
+      13,
+      18,
+      13
+    ],
+    "placement": "surface",
+    "biome": "frostbound:shattered_ornament_peaks",
+    "suggested_rarity_chunks": 32,
+    "notes": "13-block green bauble with a fractured south face, emerald lining and one bauble chest.",
+    "ground_offset": 3
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/geode_blue",
+    "size": [
+      19,
+      26,
+      19
+    ],
+    "placement": "surface",
+    "biome": "frostbound:shattered_ornament_peaks",
+    "suggested_rarity_chunks": 58,
+    "notes": "19-block blue bauble with a fractured south face, ice lining and one bauble chest.",
+    "ground_offset": 3
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/geode_red",
+    "size": [
+      25,
+      34,
+      25
+    ],
+    "placement": "surface",
+    "biome": "frostbound:shattered_ornament_peaks",
+    "suggested_rarity_chunks": 96,
+    "notes": "25-block red bauble with a fractured south face, ruby lining and one bauble chest.",
+    "ground_offset": 4
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/spires_ruby",
+    "size": [
+      19,
+      26,
+      15
+    ],
+    "placement": "surface",
+    "biome": "frostbound:shattered_ornament_peaks",
+    "suggested_rarity_chunks": 19,
+    "notes": "Faceted ruby fan on snow and gold-veined ice.",
+    "ground_offset": 3
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/spires_emerald",
+    "size": [
+      15,
+      21,
+      15
+    ],
+    "placement": "surface",
+    "biome": "frostbound:shattered_ornament_peaks",
+    "suggested_rarity_chunks": 14,
+    "notes": "Faceted emerald fan on snow and gold-veined ice.",
+    "ground_offset": 3
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/spires_ice",
+    "size": [
+      17,
+      25,
+      17
+    ],
+    "placement": "surface",
+    "biome": "frostbound:shattered_ornament_peaks",
+    "suggested_rarity_chunks": 20,
+    "notes": "Faceted ice fan on snow and gold-veined ice.",
+    "ground_offset": 3
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/spires_gold",
+    "size": [
+      19,
+      20,
+      15
+    ],
+    "placement": "surface",
+    "biome": "frostbound:shattered_ornament_peaks",
+    "suggested_rarity_chunks": 17,
+    "notes": "Faceted gold fan on snow and gold-veined ice.",
+    "ground_offset": 3
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/tinsel_spire",
+    "size": [
+      21,
+      35,
+      19
+    ],
+    "placement": "surface",
+    "biome": "frostbound:starlight_tinsel_canopy",
+    "suggested_rarity_chunks": 8,
+    "notes": "2x2 redwood trunk, 4 drooping whorls, gold and silver strands with lantern fruit.",
+    "ground_offset": 3
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/tinsel_parasol",
+    "size": [
+      25,
+      39,
+      25
+    ],
+    "placement": "surface",
+    "biome": "frostbound:starlight_tinsel_canopy",
+    "suggested_rarity_chunks": 12,
+    "notes": "3x3 redwood trunk, 4 drooping whorls, gold and silver strands with lantern fruit.",
+    "ground_offset": 3
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/tinsel_cascade",
+    "size": [
+      25,
+      40,
+      23
+    ],
+    "placement": "surface",
+    "biome": "frostbound:starlight_tinsel_canopy",
+    "suggested_rarity_chunks": 15,
+    "notes": "3x3 redwood trunk, 5 drooping whorls, gold and silver strands with lantern fruit.",
+    "ground_offset": 3
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/chandelier_frost",
+    "size": [
+      9,
+      9,
+      9
+    ],
+    "placement": "cave_ceiling",
+    "biome": "frostbound:solstice_crystal_caverns",
+    "suggested_rarity_chunks": 7,
+    "notes": "Calcite and deepslate socket with tiered crystal pendants and a luminous heart.",
+    "ceiling_offset": 3
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/chandelier_rose",
+    "size": [
+      9,
+      12,
+      11
+    ],
+    "placement": "cave_ceiling",
+    "biome": "frostbound:solstice_crystal_caverns",
+    "suggested_rarity_chunks": 11,
+    "notes": "Calcite and deepslate socket with tiered crystal pendants and a luminous heart.",
+    "ceiling_offset": 3
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/chandelier_aurora",
+    "size": [
+      15,
+      16,
+      15
+    ],
+    "placement": "cave_ceiling",
+    "biome": "frostbound:solstice_crystal_caverns",
+    "suggested_rarity_chunks": 16,
+    "notes": "Calcite and deepslate socket with tiered crystal pendants and a luminous heart.",
+    "ceiling_offset": 3
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/moss_cascade",
+    "size": [
+      19,
+      20,
+      19
+    ],
+    "placement": "cave_floor",
+    "biome": "frostbound:solstice_crystal_caverns",
+    "suggested_rarity_chunks": 12,
+    "notes": "Mixed crystal garden on terraced aurora moss with berry pockets.",
+    "ground_offset": 3
+  },
+  {
+    "id": "frostbound:ornament_canopy_caverns/moss_arc",
+    "size": [
+      19,
+      19,
+      19
+    ],
+    "placement": "cave_floor",
+    "biome": "frostbound:solstice_crystal_caverns",
+    "suggested_rarity_chunks": 14,
+    "notes": "Mixed crystal garden on terraced aurora moss with berry pockets.",
+    "ground_offset": 3
+  }
+]
