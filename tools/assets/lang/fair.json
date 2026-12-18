@@ -1,0 +1,15 @@
+{
+  "block.frostbound.aurora_slot_machine": "Aurora Slot Machine",
+  "block.frostbound.gallery_bell": "Gallery Bell",
+  "block.frostbound.snowball_target": "Snowball Target",
+  "block.frostbound.reindeer_plushie": "Reindeer Plushie",
+  "block.frostbound.snowman_plushie": "Snowman Plushie",
+  "block.frostbound.cocoa_cauldron": "Community Cocoa Cauldron",
+  "block.frostbound.festive_snowman": "Festive Snowman",
+  "item.frostbound.gingerbread": "Gingerbread",
+  "fair.frostbound.busy": "The reels are still spinning!",
+  "fair.frostbound.wager": "Insert an emerald, a diamond or a Festive Fair Token.",
+  "fair.frostbound.jackpot": "[Fairground] %s HIT THE AURORA JACKPOT!",
+  "fair.frostbound.score": "Snowball Gallery   %1$s hits   %2$s s left",
+  "fair.frostbound.round_busy": "A gallery round is already in progress."
+}

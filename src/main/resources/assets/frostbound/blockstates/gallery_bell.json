@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "frostbound:block/gallery_bell"
+    },
+    "facing=east": {
+      "model": "frostbound:block/gallery_bell",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "frostbound:block/gallery_bell",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "frostbound:block/gallery_bell",
+      "y": 270
+    }
+  }
+}

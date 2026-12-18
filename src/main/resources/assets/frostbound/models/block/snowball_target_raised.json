@@ -1,0 +1,67 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "cedar": "frostbound:block/fair_cedar",
+    "gold": "frostbound:block/fair_gold",
+    "stripe": "frostbound:block/fair_stripe",
+    "target": "frostbound:block/fair_target",
+    "particle": "#cedar"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 4], "to": [15, 2, 12],
+      "faces": {
+        "north": {"texture": "#stripe", "uv": [0, 0, 14, 2]},
+        "south": {"texture": "#cedar", "uv": [0, 0, 14, 2]},
+        "east": {"texture": "#cedar", "uv": [0, 0, 8, 2]},
+        "west": {"texture": "#cedar", "uv": [0, 0, 8, 2]},
+        "up": {"texture": "#cedar", "uv": [0, 0, 14, 8]},
+        "down": {"texture": "#cedar", "uv": [0, 0, 14, 8]}
+      }
+    },
+    {
+      "from": [0, 1, 6], "to": [2, 4, 10],
+      "faces": {
+        "north": {"texture": "#gold", "uv": [0, 0, 2, 3]},
+        "south": {"texture": "#gold", "uv": [0, 0, 2, 3]},
+        "east": {"texture": "#gold", "uv": [0, 0, 4, 3]},
+        "west": {"texture": "#gold", "uv": [0, 0, 4, 3]},
+        "up": {"texture": "#gold", "uv": [0, 0, 2, 4]},
+        "down": {"texture": "#gold", "uv": [0, 0, 2, 4]}
+      }
+    },
+    {
+      "from": [14, 1, 6], "to": [16, 4, 10],
+      "faces": {
+        "north": {"texture": "#gold", "uv": [0, 0, 2, 3]},
+        "south": {"texture": "#gold", "uv": [0, 0, 2, 3]},
+        "east": {"texture": "#gold", "uv": [0, 0, 4, 3]},
+        "west": {"texture": "#gold", "uv": [0, 0, 4, 3]},
+        "up": {"texture": "#gold", "uv": [0, 0, 2, 4]},
+        "down": {"texture": "#gold", "uv": [0, 0, 2, 4]}
+      }
+    },
+    {
+      "from": [6, 2, 7], "to": [10, 4, 9],
+      "faces": {
+        "north": {"texture": "#gold", "uv": [0, 0, 4, 2]},
+        "south": {"texture": "#gold", "uv": [0, 0, 4, 2]},
+        "east": {"texture": "#gold", "uv": [0, 0, 2, 2]},
+        "west": {"texture": "#gold", "uv": [0, 0, 2, 2]},
+        "up": {"texture": "#gold", "uv": [0, 0, 4, 2]},
+        "down": {"texture": "#gold", "uv": [0, 0, 4, 2]}
+      }
+    },
+    {
+      "from": [2, 4, 7], "to": [14, 16, 9],
+      "faces": {
+        "north": {"texture": "#target", "uv": [0, 0, 16, 16]},
+        "south": {"texture": "#target", "uv": [0, 0, 16, 16]},
+        "east": {"texture": "#cedar", "uv": [0, 0, 2, 12]},
+        "west": {"texture": "#cedar", "uv": [0, 0, 2, 12]},
+        "up": {"texture": "#cedar", "uv": [0, 0, 12, 2]},
+        "down": {"texture": "#cedar", "uv": [0, 0, 12, 2]}
+      }
+    }
+  ]
+}

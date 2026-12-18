@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SRS",
+    "SGS",
+    "SIS"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "R": "minecraft:red_wool",
+    "G": "minecraft:gold_block",
+    "I": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "frostbound:gallery_bell",
+    "count": 1
+  }
+}
