@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:hot_cocoa_bucket",
+    "frostbound:empty_mug",
+    "frostbound:empty_mug",
+    "frostbound:empty_mug"
+  ],
+  "result": {
+    "id": "frostbound:hot_cocoa_mug",
+    "count": 3
+  }
+}

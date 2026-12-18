@@ -44,6 +44,18 @@ public final class ModItems {
             Consumables.defaultFood()
                     .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 15, 0))).build());
 
+    // ---- Holiday Fair & cocoa (shared by the fair, the villagers and the warmth system) ---------
+    public static final DeferredItem<Item> FESTIVE_FAIR_TOKEN = item("festive_fair_token");
+    public static final DeferredItem<Item> EMPTY_MUG = item("empty_mug");
+    /** Filled at the Community Cocoa Cauldron or a Hot Cocoa Spring; drinking it warms you through. */
+    public static final DeferredItem<Item> HOT_COCOA_MUG = register(ITEMS.registerItem("hot_cocoa_mug", Item::new, p -> p
+            .stacksTo(16)
+            .usingConvertsTo(EMPTY_MUG.get())
+            .food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.5f).alwaysEdible().build(),
+                    Consumables.defaultDrink().consumeSeconds(1.2f)
+                            .onConsume(new ApplyStatusEffectsConsumeEffect(
+                                    new MobEffectInstance(ModEffects.COZY_REGENERATION, 20 * 30, 0))).build())));
+
     // ---- Fluids --------------------------------------------------------------------------------
     public static final DeferredItem<BucketItem> HOT_COCOA_BUCKET = register(ITEMS.registerItem("hot_cocoa_bucket",
             p -> new BucketItem(ModFluids.HOT_COCOA.get(), p), p -> p.craftRemainder(Items.BUCKET).stacksTo(1)));

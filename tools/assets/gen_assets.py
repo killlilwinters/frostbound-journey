@@ -146,6 +146,9 @@ ITEMS: list[tuple[str, str]] = [
     ("crystal_berries", "Crystal Berries"),
     ("starlight_fruit", "Starlight Fruit"),
     ("hot_cocoa_bucket", "Hot Cocoa Bucket"),
+    ("festive_fair_token", "Festive Fair Token"),
+    ("empty_mug", "Empty Mug"),
+    ("hot_cocoa_mug", "Mug of Hot Cocoa"),
 ]
 
 EXTRA_LANG = {
@@ -489,6 +492,8 @@ def recipes() -> None:
     shapeless("aurora_star_ingot_from_block", [n("aurora_star_block")], n("aurora_star_ingot"), 9)
     shapeless("peppermint_planks", [n("peppermint_log")], n("peppermint_planks"), 4, "building", "planks")
     shapeless("peppermint_planks_from_stripped", [n("stripped_peppermint_log")], n("peppermint_planks"), 4, "building", "planks")
+    shaped("empty_mug", ["# #", " # "], {"#": "minecraft:brick"}, n("empty_mug"), 3, "misc")
+    shapeless("hot_cocoa_mug", [n("hot_cocoa_bucket"), n("empty_mug"), n("empty_mug"), n("empty_mug")], n("hot_cocoa_mug"), 3, "misc")
     shaped("gingerbread_bricks", ["##", "##"], {"#": n("gingerbread_stone")}, n("gingerbread_bricks"), 4)
     cut("gingerbread_bricks_from_stonecutting", n("gingerbread_stone"), n("gingerbread_bricks"))
     shaped("chocolate_bricks", ["CC", "CC"], {"C": "minecraft:cocoa_beans"}, n("chocolate_bricks"))
@@ -539,6 +544,13 @@ def lang() -> None:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
     data.update(EXTRA_LANG)
+    # Feature modules keep their strings in tools/assets/lang/<module>.json; merge them all.
+    frag_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lang")
+    if os.path.isdir(frag_dir):
+        for frag in sorted(os.listdir(frag_dir)):
+            if frag.endswith(".json"):
+                with open(os.path.join(frag_dir, frag), encoding="utf-8") as f:
+                    data.update(json.load(f))
     for b in BLOCKS:
         data[f"block.{NS}.{b.id}"] = b.name
     for iid, name in ITEMS:

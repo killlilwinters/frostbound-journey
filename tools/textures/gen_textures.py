@@ -1292,6 +1292,47 @@ def peppermint_bark() -> Image.Image:
     return img
 
 
+def fair_token() -> Image.Image:
+    img = new()
+    disc(img, 7.5, 7.5, 6.4, lambda dx, dy, d: hx("fff3b0") if (dx < -2 and dy < -2) else mix(hx("f2c230"), hx("b07a12"), d))
+    disc(img, 7.5, 7.5, 4.2, lambda dx, dy, d: mix(hx("d8243a"), hx("9e1426"), d))
+    star = [(7, 4), (8, 4), (7, 5), (8, 5), (5, 6), (6, 6), (7, 6), (8, 6), (9, 6), (10, 6), (6, 7), (7, 7), (8, 7), (9, 7),
+            (6, 8), (7, 8), (8, 8), (9, 8), (5, 9), (6, 9), (9, 9), (10, 9), (5, 10), (10, 10)]
+    put(img, star, hx("fff6d6"))
+    put(img, [(3, 4), (4, 3)], hx("ffffff"))
+    return img
+
+
+def mug(filled: bool) -> Image.Image:
+    img = from_mask([
+        "................",
+        "................",
+        "................",
+        "................",
+        "...aaaaaaaaa....",
+        "...bccccccdb....",
+        "...bbbbbbbbbee..",
+        "...bbbbbbbbb..e.",
+        "...bwwbbbbbb..e.",
+        "...bbbbbbbbb..e.",
+        "...bbbbwwbbbee..",
+        "...bbbbbbbbb....",
+        "....bbbbbbb.....",
+        "....fffffff.....",
+        "................",
+        "................",
+    ], {"a": hx("f6f2ea"), "b": hx("c8343c"), "c": hx("9e1f2a"), "d": hx("9e1f2a"), "e": hx("a8262f"),
+        "w": hx("f6f2ea"), "f": hx("7d1820")})
+    if filled:
+        put(img, [(4, 5), (5, 5), (6, 5), (7, 5), (8, 5), (9, 5), (10, 5)], hx("6b3a1e"))
+        put(img, [(5, 5), (8, 5)], hx("8a5230"))
+        put(img, [(6, 4), (7, 4)], hx("ffffff"))  # marshmallow
+        put(img, [(5, 1), (6, 2), (8, 0), (8, 2), (9, 1)], hx("ffffff", 150))  # steam
+    else:
+        put(img, [(4, 5), (5, 5), (6, 5), (7, 5), (8, 5), (9, 5), (10, 5)], hx("5a1218"))
+    return img
+
+
 def crystal_berries() -> Image.Image:
     img = new()
     put(img, [(8, 3), (8, 4), (7, 5), (9, 5), (6, 6), (10, 6)], hx("3f7a4a"))
@@ -1450,6 +1491,9 @@ def main() -> None:
         "hot_cocoa_bucket": hot_cocoa_bucket(),
         "ice_lantern": lantern_item("9fd8f0", "bff4ff", "ffffff"),
         "star_lantern": lantern_item("e6b422", "fff2a8", "ffffff"),
+        "festive_fair_token": fair_token(),
+        "empty_mug": mug(False),
+        "hot_cocoa_mug": mug(True),
     }
     for name, img in items.items():
         save(img, "item", name)
