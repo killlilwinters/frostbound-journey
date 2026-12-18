@@ -1,6 +1,7 @@
 package dev.frostbound.block;
 
 import dev.frostbound.gift.GiftTier;
+import dev.frostbound.gift.LuckyGifts;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.Registries;
@@ -17,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A wrapped Lucky Gift. Breaking it in survival unwraps it (Lucky Gift events land in M2).
+ * A wrapped Lucky Gift. Breaking it in survival (without Silk Touch) unwraps it and fires a Lucky Gift event.
  * Silk Touch lifts the parcel intact so it can be carried home and opened with friends.
  */
 public class GiftBlock extends Block {
@@ -34,7 +35,12 @@ public class GiftBlock extends Block {
 
     @Override
     public void playerDestroy(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, @Nullable BlockEntity blockEntity, ItemStack tool) {
-        // Lucky Gift events arrive in M2; until then the parcel drops its loot table (Silk Touch keeps it whole).
+        if (!hasSilkTouch(level, tool)) {
+            player.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(this));
+            player.causeFoodExhaustion(0.005F);
+            LuckyGifts.open(level, pos, player, tier);
+            return;
+        }
         super.playerDestroy(level, player, pos, state, blockEntity, tool);
     }
 
