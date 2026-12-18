@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "GIG",
+    " G "
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "G": "minecraft:gold_nugget",
+    "I": "frostbound:ice_solstice_shard"
+  },
+  "result": {
+    "id": "frostbound:winter_charm",
+    "count": 1
+  }
+}

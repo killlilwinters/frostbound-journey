@@ -168,6 +168,7 @@ ITEMS: list[tuple[str, str]] = [
     ("aurora_infused_chestplate", "Aurora-Infused Chestplate"),
     ("aurora_infused_leggings", "Aurora-Infused Leggings"),
     ("aurora_infused_boots", "Aurora-Infused Boots"),
+    ("winter_charm", "Winter Charm"),
 ]
 
 HATS = ["red_pom_pom_beanie", "santa_hat", "fur_trapper_hat", "elf_cap", "woolen_ear_flap_hat"]
@@ -188,6 +189,12 @@ EXTRA_LANG = {
     "subtitles.frostbound.player.frostbite": "Frostbite bites",
     "death.attack.freeze.frostbound": "%1$s froze in the blizzard",
     "item.frostbound.aurora_upgrade_smithing_template.desc": "Aurora Upgrade",
+    "item.frostbound.winter_charm.desc": "Carried: 20% less warmth lost to the cold",
+    "effect.frostbound.frost_resistance": "Frost Resistance",
+    "item.minecraft.potion.effect.frost_resistance": "Potion of Frost Resistance",
+    "item.minecraft.splash_potion.effect.frost_resistance": "Splash Potion of Frost Resistance",
+    "item.minecraft.lingering_potion.effect.frost_resistance": "Lingering Potion of Frost Resistance",
+    "item.minecraft.tipped_arrow.effect.frost_resistance": "Arrow of Frost Resistance",
 }
 
 
@@ -479,7 +486,7 @@ def tags() -> None:
     # Hearths: real heat (lit campfires, fires, lava, lit furnaces, cocoa springs). Unlit blocks are ignored in code.
     block_tags.setdefault(f"{NS}:warmth_sources", []).extend([
         "#minecraft:campfires", "#minecraft:fire", "minecraft:lava", "minecraft:magma_block", "minecraft:furnace",
-        "minecraft:blast_furnace", "minecraft:smoker", f"{NS}:hot_cocoa"])
+        "minecraft:blast_furnace", "minecraft:smoker", f"{NS}:hot_cocoa", f"{NS}:cocoa_cauldron"])
     block_tags.setdefault(f"{NS}:mild_warmth_sources", []).extend([
         "minecraft:lantern", "minecraft:soul_lantern", "minecraft:torch", "minecraft:wall_torch",
         "minecraft:jack_o_lantern", "minecraft:glowstone", "minecraft:shroomlight", "#minecraft:candles"])
@@ -495,6 +502,9 @@ def tags() -> None:
         "minecraft:snow", "minecraft:snow_block", "minecraft:powder_snow", "minecraft:ice", "minecraft:packed_ice",
         "minecraft:blue_ice", f"{NS}:indigo_snow_block", f"{NS}:mirror_ice", f"{NS}:gold_veined_ice"])
     # Feature modules list extra tag members in tools/assets/tags/<module>.json: {"minecraft:mineable/axe": ["ns:id"], ...}
+    # A key without a prefix is a block tag; "<registry folder>|ns:tag" picks another registry, e.g.
+    # "item|frostbound:gifts" or "point_of_interest_type|minecraft:acquirable_job_site".
+    other_tags: dict[str, dict[str, list[str]]] = {}
     frag_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tags")
     if os.path.isdir(frag_dir):
         for frag in sorted(os.listdir(frag_dir)):
@@ -503,8 +513,17 @@ def tags() -> None:
             with open(os.path.join(frag_dir, frag), encoding="utf-8") as f:
                 for tag, values in json.load(f).items():
                     kind, _, tag_id = tag.partition("|") if "|" in tag else ("block", "", tag)
-                    target = item_tags if kind == "item" else block_tags
+                    if kind == "block":
+                        target = block_tags
+                    elif kind == "item":
+                        target = item_tags
+                    else:
+                        target = other_tags.setdefault(kind, {})
                     target.setdefault(tag_id, []).extend(v for v in values if v not in target.get(tag_id, []))
+    for kind, tags_of_kind in other_tags.items():
+        for tag, values in tags_of_kind.items():
+            ns, path = tag.split(":")
+            w(os.path.join(DATA, ns, "tags", kind, path + ".json"), {"replace": False, "values": values})
     for tag, values in block_tags.items():
         ns, path = tag.split(":")
         w(os.path.join(DATA, ns, "tags", "block", path + ".json"), {"replace": False, "values": values})
@@ -519,6 +538,29 @@ def tags() -> None:
 
 
 # --------------------------------------------------------------------------- recipes
+def brewing(r: str) -> None:
+    """Frost Resistance, written like the vanilla 26.4 data-driven brewing recipes (recipe/brewing/*.json)."""
+    def potion(container: str, name: str) -> dict:
+        return {"id": f"minecraft:{container}", "components": {"minecraft:potion_contents": {"potion": name}}}
+
+    def mix(container: str, base: str, reagent: str, out: str, out_container: str | None = None) -> None:
+        out_container = out_container or container
+        w(os.path.join(r, "brewing", f"{container}_{base.split(':')[1]}_{reagent.split(':')[1]}.json"), {
+            "type": "minecraft:brewing",
+            "input": {"item": f"minecraft:{container}", "potion_contents": {"potions": base}},
+            "reagent": {"item": reagent},
+            "output": potion(out_container, out),
+        })
+
+    frost, long_frost = f"{NS}:frost_resistance", f"{NS}:long_frost_resistance"
+    for container in ("potion", "splash_potion", "lingering_potion"):
+        mix(container, "minecraft:awkward", f"{NS}:crystal_berries", frost)
+        mix(container, frost, "minecraft:redstone", long_frost)
+    for p in (frost, long_frost):
+        mix("potion", p, "minecraft:gunpowder", p, "splash_potion")
+        mix("splash_potion", p, "minecraft:dragon_breath", p, "lingering_potion")
+
+
 def recipes() -> None:
     r = os.path.join(DATA, NS, "recipe")
 
@@ -561,6 +603,8 @@ def recipes() -> None:
     shaped("fur_lined_trousers", ["LWL", "H H", "L L"], {"H": "minecraft:rabbit_hide", "L": "minecraft:leather", "W": "#minecraft:wool"}, n("fur_lined_trousers"), 1, "equipment")
     shaped("fur_lined_boots", ["H H", "L L"], {"H": "minecraft:rabbit_hide", "L": "minecraft:leather"}, n("fur_lined_boots"), 1, "equipment")
     shaped("snowshoes", ["S S", "P P", "S S"], {"S": "minecraft:stick", "P": "minecraft:string"}, n("snowshoes"), 1, "equipment")
+    shaped("winter_charm", [" S ", "GIG", " G "], {"S": "minecraft:string", "G": "minecraft:gold_nugget", "I": n("ice_solstice_shard")}, n("winter_charm"), 1, "equipment")
+    brewing(r)
     shaped("aurora_upgrade_smithing_template", ["DAD", "DID", "DDD"], {"D": "minecraft:diamond", "A": n("aurora_star_ingot"), "I": "minecraft:blue_ice"}, n("aurora_upgrade_smithing_template"), 1, "misc")
     shaped("aurora_upgrade_smithing_template_duplicate", ["DTD", "DID", "DDD"], {"D": "minecraft:diamond", "T": n("aurora_upgrade_smithing_template"), "I": "minecraft:blue_ice"}, n("aurora_upgrade_smithing_template"), 2, "misc")
     for piece, vanilla in (("helmet", "helmet"), ("chestplate", "chestplate"), ("leggings", "leggings"), ("boots", "boots")):

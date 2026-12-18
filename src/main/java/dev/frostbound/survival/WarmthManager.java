@@ -122,12 +122,18 @@ public final class WarmthManager {
         cold = Math.max(0.0F, cold) * FrostboundConfig.SERVER.warmthDrainMultiplier.get().floatValue();
 
         float loss = cold * (1.0F - insulation(player));
+        if (WinterGear.carriesWinterCharm(player)) loss *= WinterGear.CHARM_LOSS_FACTOR;
         float heat = heat(level, player, exposure);
         if (ambientCold(level, pos, 1.0F) < 0.0F) heat += 0.6F; // warm climates thaw you
 
         if (player.hasEffect(ModEffects.COZY_REGENERATION)) {
             loss = 0.0F;
             heat += 0.5F;
+        }
+        if (player.hasEffect(ModEffects.FROST_RESISTANCE)) {
+            // Like Fire Resistance for lava: the cold is simply ignored, and a frozen drinker slowly thaws.
+            loss = 0.0F;
+            heat = Math.max(heat, 0.5F);
         }
         return heat - loss;
     }

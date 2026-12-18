@@ -54,6 +54,32 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:winter_charm",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potion",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:set_potion",
+              "id": "frostbound:frost_resistance"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:splash_potion",
+          "modifier": [
+            {
+              "type": "minecraft:set_potion",
+              "id": "frostbound:long_frost_resistance"
+            }
+          ]
         }
       ]
     }

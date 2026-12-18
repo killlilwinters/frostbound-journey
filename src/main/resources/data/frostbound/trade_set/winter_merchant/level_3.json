@@ -1,9 +1,12 @@
 {
   "amount": 3,
   "trades": [
-    "frostbound:winter_merchant/3/emerald_white_wool",
-    "frostbound:winter_merchant/3/emerald_leather",
-    "frostbound:winter_merchant/3/emerald_crystal_berries",
+    "frostbound:winter_merchant/3/emerald_fur_lined_parka",
+    "frostbound:winter_merchant/3/emerald_fur_lined_trousers",
+    "frostbound:winter_merchant/3/emerald_fur_lined_boots",
+    "frostbound:winter_merchant/3/emerald_snowshoes",
+    "frostbound:winter_merchant/3/emerald_fur_trapper_hat",
+    "frostbound:winter_merchant/3/emerald_mulled_cider",
     "frostbound:winter_merchant/3/ruby_solstice_shard_emerald"
   ],
   "random_sequence": "frostbound:trade_set/winter_merchant/level_3"

@@ -32,7 +32,7 @@ Every gameplay number in the spec (blizzard odds, casino weights, HP scaling, Ci
 
 - [x] **M1** Core foundation: Gradle workspace, registries, creative tab, core blocks/items, 16x16 texture + asset pipeline, AutoShot screenshot harness, FrostboundConfig / WorldData / Networking skeletons
 - [x] **M2** 11-biome worldgen + Lucky Gift event tables: TerraBlender winter region (vanilla region parked in slot 0), `tools/worldgen/gen_worldgen.py` (biomes, 65 features / 72 placed features, surface material rule, biome tags), 26 Astra set pieces placed through `minecraft:template`, Lucky Gift good/goofy/hostile events, AutoShot `goto <biome>` fly-bys
-- [ ] **M3** Blizzard/Warmth, festive villages, Aurora Slots casino
+- [x] **M3** Blizzard/Warmth, festive villages, Aurora Slots casino: `BlizzardManager` (dusk rolls, boss bar, blizzard spawns), `WarmthManager` (synced warmth attachment, insulation/warming-food data maps, hearths, frostbite), blizzard particles/fog/wind loops and the warmth HUD, winter gear (5 hats, fur-lined set, snowshoes, Aurora-Infused smithing set, Winter Charm), Frost Resistance effect and data-driven brewing, 3 villager professions (Astra), Holiday Fair games and Aurora Slots (Astra), `frostbound:festive_village` jigsaw village (Astra). Deferred: Frost Raider Explorer Maps (M5, with the outposts) and the sled (M4, with the rideable entities)
 - [ ] **M4** Wildlife, Nutcracker Golems, Frost Legion
 - [ ] **M5** 3-tier Frost Raider Outposts, Labyrinth, Vault, Aurora ore caverns
 - [ ] **M6** Frozen Nether
@@ -44,7 +44,7 @@ Every gameplay number in the spec (blizzard odds, casino weights, HP scaling, Ci
 | Set | Milestone | Templates | Still needs (runtime) |
 |---|---|---|---|
 | `toybox_candy`, `ornament_canopy_caverns` | M2 | 26 | done: wired into biomes |
-| `holiday_fair`, `alpine_village` | M3 | 2 + 12 | jigsaw pools, convert `building_entrance`/`street_exit` markers, slot machine block, `village_*` loot tables |
+| `holiday_fair`, `alpine_village`, `festive_village` | M3 | 2 + 12 + 15 | done: `frostbound:festive_village` jigsaw (20 pools), validated by `festive_village/validate.py` |
 | `frost_outpost`, `frost_labyrinth` | M5 | 3 + 15 | Structure + jigsaw labyrinth, vault chest, traps, Warden, `outpost_*`/`labyrinth_*` loot tables |
 | `cloud_realm`, `citadel` | M7 | 14 + 4 | Cloud Realm generator, bridge chaining, `FrostKingArenaManager` from `citadel_anchors.json`, `citadel_supplies`/`elf_cottage` loot tables |
 

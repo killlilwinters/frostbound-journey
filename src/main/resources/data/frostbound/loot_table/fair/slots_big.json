@@ -6,7 +6,48 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:diamond_helmet"
+          "name": "frostbound:fur_lined_parka",
+          "modifier": [
+            {
+              "type": "minecraft:enchant_randomly"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:fur_lined_trousers",
+          "modifier": [
+            {
+              "type": "minecraft:enchant_randomly"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:fur_lined_boots",
+          "modifier": [
+            {
+              "type": "minecraft:enchant_randomly"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:santa_hat",
+          "modifier": [
+            {
+              "type": "minecraft:enchant_randomly"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:fur_trapper_hat",
+          "modifier": [
+            {
+              "type": "minecraft:enchant_randomly"
+            }
+          ]
         },
         {
           "type": "minecraft:item",
@@ -14,21 +55,17 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:diamond_leggings"
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:diamond_boots"
+          "name": "minecraft:diamond_helmet"
         },
         {
           "type": "minecraft:item",
           "name": "frostbound:gold_gift_block",
-          "weight": 4
+          "weight": 5
         },
         {
           "type": "minecraft:item",
           "name": "frostbound:raw_aurora_star",
-          "weight": 4,
+          "weight": 5,
           "modifier": [
             {
               "type": "minecraft:set_count",

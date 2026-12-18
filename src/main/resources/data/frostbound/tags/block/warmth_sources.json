@@ -9,6 +9,7 @@
     "minecraft:furnace",
     "minecraft:blast_furnace",
     "minecraft:smoker",
-    "frostbound:hot_cocoa"
+    "frostbound:hot_cocoa",
+    "frostbound:cocoa_cauldron"
   ]
 }

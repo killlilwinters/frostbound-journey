@@ -764,8 +764,8 @@ def tags() -> None:
     tag("minecraft", "has_structure/ruined_portal_standard", [b for b in surface if b not in ("aurora_glacier",)])
     tag("minecraft", "has_structure/ruined_portal_mountain", ["aurora_glacier", "shattered_ornament_peaks"])
     tag("minecraft", "has_structure/igloo", ["gift_tundra", "frosted_pine_valley", "midnight_astral_snowfield"])
-    tag("minecraft", "has_structure/village_snowy", ["frosted_pine_valley", "gift_tundra"])
-    tag("minecraft", "has_structure/village_taiga", ["frozen_toybox_valley"])
+    # Villages: frostbound:festive_village (tags/worldgen/biome/has_structure/festive_village.json) replaces the
+    # vanilla snowy and taiga villages in our biomes.
     tag("minecraft", "spawns_snow_foxes", surface)
     tag("minecraft", "spawns_white_rabbits", surface)
     tag("minecraft", "spawns_cold_variant_farm_animals", surface)

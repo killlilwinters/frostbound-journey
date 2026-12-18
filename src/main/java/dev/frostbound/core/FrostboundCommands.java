@@ -1,7 +1,7 @@
 package dev.frostbound.core;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
+import net.minecraft.commands.arguments.FloatArgument;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.context.CommandContext;
 import dev.frostbound.config.FrostboundConfig;
@@ -32,7 +32,7 @@ public final class FrostboundCommands {
                 .then(Commands.literal("stop").executes(c -> setBlizzard(c, false))))
             .then(Commands.literal("warmth")
                 .executes(FrostboundCommands::showWarmth)
-                .then(Commands.argument("value", FloatArgumentType.floatArg(0, 100)).executes(FrostboundCommands::setWarmth))));
+                .then(Commands.argument("value", FloatArgument.floatArg(0.0F, 100.0F)).executes(FrostboundCommands::setWarmth))));
     }
 
     private static int info(CommandContext<CommandSourceStack> ctx) {
@@ -81,7 +81,7 @@ public final class FrostboundCommands {
 
     private static int setWarmth(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        float value = FloatArgumentType.getFloat(ctx, "value");
+        float value = FloatArgument.getFloat(ctx, "value");
         WarmthManager.set(player, value);
         ctx.getSource().sendSuccess(() -> Component.literal("Warmth set to " + value), true);
         return 1;

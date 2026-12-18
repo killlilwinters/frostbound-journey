@@ -5,7 +5,6 @@ import dev.frostbound.registry.ModItems;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -37,8 +36,6 @@ public final class HolidayFair {
     public static final DeferredBlock<Block> FESTIVE_SNOWMAN = block("festive_snowman",
             p -> new FairBlock(p, Block.box(2, 0, 2, 14, 24, 14)),
             p -> p.mapColor(MapColor.SNOW).sound(BlockSoundSets.SNOW).strength(0.5F));
-    public static final DeferredItem<Item> GINGERBREAD =
-            ITEMS.registerSimpleItem("gingerbread", p -> p.food(Foods.COOKIE));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AuroraSlotMachineBlockEntity>> SLOT_ENTITY =
             ENTITIES.register("aurora_slot_machine", () -> new BlockEntityType<>(AuroraSlotMachineBlockEntity::new, true, AURORA_SLOT_MACHINE.get()));
@@ -63,7 +60,6 @@ public final class HolidayFair {
     }
 
     public static void init(IEventBus modBus) {
-        ModItems.CREATIVE_ORDER.add(GINGERBREAD);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         ENTITIES.register(modBus);

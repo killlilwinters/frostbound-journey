@@ -13,11 +13,14 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -33,6 +36,10 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  *   hud off|on         # hide or show the HUD
  *   shot my_name       # save run/screenshots/my_name.png
  *   goto ns:biome [d]  # fly to the nearest biome of that id and frame it from d blocks back (default 26)
+ *   near ns:block [r] [back] [up] [yaw]
+ *                      # frame the nearest such block within r blocks (default 64) from back blocks away and up
+ *                      # blocks higher, looking along yaw, or "front"/"behind" for blocks with a facing
+ *                      # (default "front"; blocks without a facing are viewed from the player's side)
  *   quit               # close the game
  * </pre>
  */
@@ -88,6 +95,10 @@ public final class AutoShot {
                     String[] a = arg.split(" ");
                     double back = a.length > 1 ? Double.parseDouble(a[1]) : 26;
                     server.execute(() -> gotoBiome(server, a[0], back));
+                }
+                case "near" -> {
+                    String[] a = arg.split(" ");
+                    server.execute(() -> frameBlock(server, a));
                 }
                 case "quit" -> { Frostbound.LOGGER.info("[AutoShot] done"); mc.stop(); return; }
                 default -> Frostbound.LOGGER.warn("[AutoShot] unknown step: {}", line);
@@ -178,6 +189,48 @@ public final class AutoShot {
         float yaw = Float.isNaN(caveYaw) ? (float) Math.toDegrees(Math.atan2(-dx, dz)) : caveYaw;
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
                 String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", cx, cy, cz, yaw, pitch));
+    }
+
+    private static void frameBlock(IntegratedServer server, String[] a) {
+        ServerLevel level = server.overworld();
+        var players = server.getPlayerList().getPlayers();
+        if (players.isEmpty()) return;
+        Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(a[0]));
+        int radius = a.length > 1 ? Integer.parseInt(a[1]) : 64;
+        double back = a.length > 2 ? Double.parseDouble(a[2]) : 10;
+        double up = a.length > 3 ? Double.parseDouble(a[3]) : 4;
+        BlockPos from = players.getFirst().blockPosition();
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (BlockPos pos : BlockPos.betweenClosed(from.offset(-radius, -40, -radius), from.offset(radius, 40, radius))) {
+            if (level.getBlockState(pos).is(block)) {
+                double d = pos.distSqr(from);
+                if (d < bestDist) {
+                    bestDist = d;
+                    best = pos.immutable();
+                }
+            }
+        }
+        if (best == null) {
+            Frostbound.LOGGER.warn("[AutoShot] no {} within {} blocks of {}", a[0], radius, from);
+            return;
+        }
+        double tx = best.getX() + 0.5, ty = best.getY() + 0.5, tz = best.getZ() + 0.5;
+        // Blocks with a facing are shot from the front (or from behind with "behind"); others from the player's side.
+        var state = level.getBlockState(best);
+        boolean faced = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
+        String mode = a.length > 4 ? a[4] : "front";
+        float yaw;
+        if (faced && mode.equals("front")) yaw = state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite().toYRot();
+        else if (faced && mode.equals("behind")) yaw = state.getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot();
+        else if (!mode.equals("front") && !mode.equals("behind")) yaw = Float.parseFloat(mode);
+        else yaw = (float) Math.toDegrees(Math.atan2(-(tx - from.getX()), tz - from.getZ()));
+        double lx = -Math.sin(Math.toRadians(yaw)), lz = Math.cos(Math.toRadians(yaw));
+        double cx = tx - lx * back, cy = ty + up, cz = tz - lz * back;
+        float pitch = (float) Math.toDegrees(Math.atan2(up, back));
+        Frostbound.LOGGER.info("[AutoShot] {} found at {}; camera {} {} {}", a[0], best.toShortString(), (int) cx, (int) cy, (int) cz);
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+                String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", cx, cy - 1.62, cz, yaw, pitch));
     }
 
     /** An air block inside the biome with at least 4 air blocks above it and solid floor below. */

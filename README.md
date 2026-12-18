@@ -8,7 +8,7 @@
 
 ![NeoForge 26.4.1](https://img.shields.io/badge/NeoForge-26.4.1-c9652b?style=flat-square)
 ![Java 25](https://img.shields.io/badge/Java-25-5382a1?style=flat-square)
-![Milestone](https://img.shields.io/badge/milestone-2%20of%208-3a9e5c?style=flat-square)
+![Milestone](https://img.shields.io/badge/milestone-3%20of%208-3a9e5c?style=flat-square)
 
 ![The Starlight Tinsel Canopy at dusk](docs/devlog/hero/starlight_tinsel_canopy.jpg)
 
@@ -34,8 +34,8 @@ Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the c
 |---|---|---|
 | ✅ | **M1** Core foundation: blocks, items, textures, saved world state, screenshot director | [`m1-foundation`](../../tree/m1-foundation) |
 | ✅ | **M2** 11 hand-crafted winter biomes and Lucky Gift surprises | [`m2-biomes`](../../tree/m2-biomes) |
-| 🛠️ | **M3** Blizzards and warmth, festive villages, Holiday Fair and the Aurora Slots casino | |
-| ⏳ | **M4** Winter wildlife, Nutcracker Golems and the Frost Legion | |
+| ✅ | **M3** Blizzards and warmth, winter gear, festive villages, Holiday Fair and the Aurora Slots casino | [`m3-winter-villages`](../../tree/m3-winter-villages) |
+| 🛠️ | **M4** Winter wildlife, Nutcracker Golems and the Frost Legion | |
 | ⏳ | **M5** Three-tier Frost Raider Outposts, the Labyrinth, the Vault and the Aurora ore caverns | |
 | ⏳ | **M6** The Frozen Nether | |
 | ⏳ | **M7** North Star Portal, Santa's Cloud Realm, the Citadel, the Frost King and liberation | |
@@ -43,6 +43,7 @@ Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the c
 
 The full design lives in [`docs/spec/`](docs/spec) (with the original concept art in
 [`docs/reference_art/`](docs/reference_art)); [`docs/SPEC.md`](docs/SPEC.md) indexes it and tracks progress.
+Run `gen_assets.py` after the other generators: it merges their lang and tag fragments.
 
 ---
 
@@ -72,11 +73,44 @@ a fountain of loot, a pop-up igloo, a flock of festive sheep, a lump of coal... 
 | ![Clockwork Frostwood Gorge](docs/devlog/m2/clockwork_frostwood_gorge.jpg)<br>⚙️ **Clockwork Frostwood Gorge** | ![Frozen Toybox Valley](docs/devlog/m2/frozen_toybox_valley.jpg)<br>🧸 **Frozen Toybox Valley** |
 | ![Frosted Pine Valley](docs/devlog/m2/frosted_pine_valley.jpg)<br>🌲 **Frosted Pine Valley** | ![Solstice Crystal Caverns](docs/devlog/m2/solstice_crystal_caverns.jpg)<br>💎 **Solstice Crystal Caverns** |
 
+### 🏘️ M3: Blizzards, warmth and the Festive Village
+
+Every night after the first few days of grace, a **blizzard** may roll in at dusk: slanting snow, wind streaks, a
+whiteout that closes to about 30 blocks, wind that howls outdoors and muffles to a roar behind walls, and strays and
+frostbites prowling the drifts. Out in the cold your **warmth** drains; it shows as a little thermometer by your
+hearts, then as frost creeping over the screen and your hearts, and finally as frostbite. ❄️
+
+Stay warm the cozy way:
+
+- 🔥 Stand near a campfire, a furnace, a lantern or the village cocoa cauldron, or shelter in a heated room
+- ☕ Drink hot cocoa, mulled cider or eat a roast goose; bathe in a hot cocoa spring
+- 🧣 Wear knit hats (beanie, Santa hat, trapper hat, elf cap, ear-flap hat), the fur-lined set, or snowshoes that
+  stride over powder snow
+- 🧿 Carry a **Winter Charm**, brew a **Potion of Frost Resistance** (crystal berries in an awkward potion), or
+  smith your diamond gear into the blizzard-proof **Aurora-Infused** set
+
+The **Festive Village** replaces vanilla villages in the Gift Tundra, Frosted Pine Valley and Frozen Toybox Valley.
+Every one grows around a Community New Year's Tree, with a **Holiday Fair** attached to its square: a row of
+synchronized **Aurora Slots** (bet emeralds, diamonds or Fair Tokens; the jackpot is a whole Aurora Star block and a
+server-wide announcement), a Snowball Target Gallery, a prize stand and the cocoa cauldron. Three new villagers move
+in: the **Winter Merchant** (food, hats, the fur-lined outfit, snowshoes), the **Firework Pyrotechnician** (sparklers,
+party poppers, flare guns, New Year's rockets) and the **Fairground Croupier** (tokens, prizes and rumours). 🎪
+
+| | |
+|---|---|
+| ![A Festive Village from the air](docs/devlog/m3/village_aerial.jpg)<br>🏘️ **A Festive Village** | ![The Community New Year's Tree](docs/devlog/m3/village_tree.jpg)<br>🎄 **The Community New Year's Tree** |
+| ![Aurora Slots](docs/devlog/m3/fair_slots.jpg)<br>🎰 **The Aurora Slots** | ![The Fairground Croupier's podium](docs/devlog/m3/fair_croupier.jpg)<br>🎟️ **The Croupier's prize stand** |
+| ![Snowball Target Gallery](docs/devlog/m3/fair_gallery.jpg)<br>🎯 **Snowball Target Gallery** | ![The pyrotechnician's workshop](docs/devlog/m3/pyrotechnician.jpg)<br>🎆 **The Pyrotechnician's workshop** |
+| ![Warmth thermometer by the hearts](docs/devlog/m3/warmth_hud.jpg)<br>🌡️ **Warm and dressed for it** | ![A blizzard over the village square](docs/devlog/m3/blizzard_village.jpg)<br>🌨️ **A blizzard over the square** |
+| ![Frostbite](docs/devlog/m3/frostbite.jpg)<br>🥶 **Frostbite** | ![The winter outfits](docs/devlog/m3/outfits.jpg)<br>🧥 **The winter wardrobe** |
+| ![Knit hats and fur-lined gear](docs/devlog/m3/outfit_hats.jpg)<br>🧶 **Knit hats and fur-lined gear** | ![Aurora-Infused armour](docs/devlog/m3/outfit_aurora.jpg)<br>🌌 **Aurora-Infused armour** |
+
 ### 🏰 Big builds, by Astra
 
 The large structures are designed by a second AI builder, **Astra**, as generator scripts that write Minecraft
-structure templates. 76 templates so far: the M2 set pieces now spawn in the biomes, and the kits for villages,
-outposts, the Cloud Realm and Santa's Workshop Citadel are ready for their milestones.
+structure templates. 91 templates so far: the M2 set pieces spawn in the biomes, the Festive Village is a 20-pool
+jigsaw village, and the kits for outposts, the Cloud Realm and Santa's Workshop Citadel are ready for their
+milestones. Astra also built the M3 villagers and the Holiday Fair games.
 
 | | |
 |---|---|
@@ -104,7 +138,10 @@ Most content is generated by small Python 3 scripts (Pillow needed for textures)
 | `tools/textures/gen_textures.py` | Every block and item texture |
 | `tools/assets/gen_assets.py` | Blockstates, models, item definitions, loot tables, recipes, tags, lang |
 | `tools/worldgen/gen_worldgen.py` | Biomes, features, placed features, surface rules, biome tags |
-| `tools/spatial_blueprints/regen_all.py` | All of Astra's structure templates, in the 26.4 palette format |
+| `tools/survival/gen_survival_assets.py` | Winter gear icons and armour layers, HUD sprites, particles, warmth data maps |
+| `tools/survival/gen_sounds.py` | Synthesized blizzard wind, gusts and frostbite sounds (needs `numpy` and `soundfile`) |
+| `tools/villagers/gen_villager_assets.py`, `tools/fair/gen_fair_assets.py` | Villager trades and textures; fair blocks, models and payouts |
+| `tools/spatial_blueprints/regen_all.py` | All of Astra's structure templates and village pools, in the 26.4 palette format |
 
 **Screenshots without playing:** `AutoShot` is a dev-only director that flies a camera through scripted scenes. Write a
 scene with one of `tools/autoshot/scenes/*.py`, then run `./gradlew runAutoshot -Pworld=<save>`; PNGs land in

@@ -4,6 +4,9 @@ import dev.frostbound.Frostbound;
 import dev.frostbound.registry.ModItems;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -18,6 +21,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAsset;
@@ -68,6 +74,12 @@ public final class WinterGear {
     public static final DeferredItem<Item> AURORA_INFUSED_CHESTPLATE = armor("aurora_infused_chestplate", AURORA, ArmorType.CHESTPLATE);
     public static final DeferredItem<Item> AURORA_INFUSED_LEGGINGS = armor("aurora_infused_leggings", AURORA, ArmorType.LEGGINGS);
     public static final DeferredItem<SnowWalkerItem> AURORA_INFUSED_BOOTS = snowBoots("aurora_infused_boots", AURORA);
+
+    // ---- charms ----------------------------------------------------------------------------------------------------
+    /** Carried anywhere in the inventory, a Winter Charm cuts warmth loss by a fifth (see WarmthManager). */
+    public static final DeferredItem<WinterCharmItem> WINTER_CHARM = register(ITEMS.registerItem("winter_charm",
+            WinterCharmItem::new, p -> p.stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final float CHARM_LOSS_FACTOR = 0.8F;
 
     private static final Identifier SNOWSHOE_SPEED = Frostbound.id("snowshoe_speed");
 
@@ -142,6 +154,27 @@ public final class WinterGear {
 
     private static TagKey<Item> itemTag(String name) {
         return TagKey.create(Registries.ITEM, Frostbound.id(name));
+    }
+
+    public static boolean carriesWinterCharm(Player player) {
+        return player.getInventory().contains(stack -> stack.is(WINTER_CHARM.get()));
+    }
+
+    public static class WinterCharmItem extends Item {
+        public WinterCharmItem(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
+                                    Consumer<Component> builder, TooltipFlag flag) {
+            builder.accept(Component.translatable("item.frostbound.winter_charm.desc").withStyle(ChatFormatting.AQUA));
+        }
+
+        @Override
+        public boolean isFoil(ItemStack stack) {
+            return true;
+        }
     }
 
     /** Boots that let the wearer walk on powder snow, like leather boots. */

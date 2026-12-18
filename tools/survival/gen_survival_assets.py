@@ -8,6 +8,7 @@ Writes (all deterministic):
   equipment/<asset>.json                       equipment asset definitions
   textures/particle/blizzard_flake_*.png, wind_streak_*.png + particles/*.json
   textures/gui/sprites/hud/heart_frost.png, thermometer.png, textures/misc/frost_vignette.png
+  textures/mob_effect/frost_resistance.png, cozy_regeneration.png       18x18 status icons
   data/frostbound/data_maps/item/insulation.json, warming_food.json
   data/frostbound/tags/entity_type/blizzard_spawns.json
 
@@ -269,23 +270,23 @@ def icons() -> dict[str, Image.Image]:
     out["aurora_upgrade_smithing_template"] = recolor(template, ["101a2e", "23406e", "3fa4c0", "a8f4ec", "ffffff"], shimmer, 1.15)
 
     out["gingerbread_cookie"] = from_mask([
-        "................",
-        "......bbb.......",
-        ".....bBbBb......",
-        ".....bbwbb......",
-        "......bbb.......",
-        "..bbbbbbbbbbb...",
-        "..bwwbbrbbwwb...",
-        "...bbbbbbbbb....",
-        ".....bbgbb......",
-        ".....bbbbb......",
-        "....bbb.bbb.....",
-        "...bbb...bbb....",
-        "...bww...wwb....",
-        "................",
-        "................",
-        "................",
-    ], {"b": "a8642c", "B": "2a1a10", "w": "ffffff", "r": "d8243a", "g": "2fa84f"})
+        "......####......",
+        ".....#oooo#.....",
+        "....#o+oooo#....",
+        "....#oxooox#....",
+        "....#oo@@oo#....",
+        ".####oooooo####.",
+        "#o@ooooRooooo@o#",
+        "#oo@oooRoooo@oo#",
+        ".###oooooooo###.",
+        "....#ooGooo#....",
+        "....#oooooo#....",
+        "...#ooo##ooo#...",
+        "...#@@o##o@@#...",
+        "..#ooo#..#ooo#..",
+        "..#oo#....#oo#..",
+        "...##......##...",
+    ], {"#": "622a26", "o": "db7c37", "+": "ffbd71", "x": "231626", "@": "fff7df", "R": "e22241", "G": "00834e"})
     out["roast_goose"] = from_mask([
         "................",
         "................",
@@ -322,7 +323,81 @@ def icons() -> dict[str, Image.Image]:
         "................",
         "................",
     ], {"g": "cfe7ef", "k": "8a5a34", "a": "b8561c", "A": "e08a3a", "o": "f29a1e", "O": "ffd060", "s": "7a3a1a"})
+    out["winter_charm"] = winter_charm()
     return out
+
+
+def winter_charm() -> Image.Image:
+    """A gold-rimmed ice medallion with a white snowflake, hung on a red cord."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = img.load()
+    cord, cord_hi = hx("9e1b2a"), hx("d8343f")
+    for i, (x, y) in enumerate([(2, 0), (3, 1), (3, 2), (4, 3), (5, 4), (6, 5), (13, 0), (12, 1), (12, 2), (11, 3), (10, 4), (9, 5)]):
+        px[x, y] = cord_hi if i % 3 == 0 else cord
+    cx, cy, r = 7.5, 10.0, 4.6
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - cx, y - cy)
+            if d <= r - 1.2:
+                px[x, y] = lerp(hx("bfefff"), hx("4a9fd8"), min(1.0, (x - cx + y - cy + 5) / 10))
+            elif d <= r:
+                px[x, y] = hx("ffd257") if (x + y) % 3 else hx("b07a1e")
+    px[7, 5], px[8, 5] = hx("ffd257"), hx("b07a1e")  # bail
+    for x, y in [(7, 7), (8, 7), (7, 8), (8, 8), (7, 9), (8, 9), (7, 10), (8, 10), (7, 11), (8, 11), (7, 12), (8, 12),
+                 (5, 8), (6, 9), (10, 8), (9, 9), (5, 12), (6, 11), (10, 12), (9, 11)]:
+        px[x, y] = hx("ffffff")
+    px[5, 10], px[10, 10] = hx("ffffff"), hx("ffffff")
+    return img
+
+
+def mob_effects() -> None:
+    """18x18 status icons for the inventory and the top-right effect list."""
+    frost = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    px = frost.load()
+    for k in range(6):
+        ang = math.pi / 2 + k * math.pi / 3
+        dx, dy = math.cos(ang), -math.sin(ang)
+        for i in range(0, 33):
+            t = i / 4
+            x, y = round(8.5 + dx * t), round(8.5 + dy * t)
+            px[x, y] = hx("e9fbff") if t < 6 else hx("8fe3ff")
+        for side in (-1, 1):  # V branches two thirds out
+            bx, by = 8.5 + dx * 5, 8.5 + dy * 5
+            ba = ang + side * math.pi / 4
+            for i in range(1, 9):
+                t = i / 4
+                x, y = round(bx + math.cos(ba) * t), round(by - math.sin(ba) * t)
+                if 0 <= x < 18 and 0 <= y < 18:
+                    px[x, y] = hx("bdf1ff")
+    outline = frost.copy()
+    op, fp = outline.load(), frost.load()
+    for y in range(18):
+        for x in range(18):
+            if fp[x, y][3] == 0 and any(0 <= x + a < 18 and 0 <= y + b < 18 and fp[x + a, y + b][3] > 0
+                                        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                op[x, y] = hx("1d3d63")
+    px = outline.load()
+    px[8, 8], px[9, 9], px[8, 9], px[9, 8] = (hx("ffffff"),) * 4
+    save(outline, "textures", "mob_effect", "frost_resistance.png")
+
+    cozy = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    px = cozy.load()
+    rim, mug, mug_hi, cocoa = hx("3a1d12"), hx("b8562a"), hx("e07a3c"), hx("6b3416")
+    for y in range(8, 16):
+        for x in range(3, 12):
+            edge = x in (3, 11) or y == 15
+            px[x, y] = rim if edge else (mug_hi if x == 5 else mug)
+    for x in range(4, 11):
+        px[x, 8] = cocoa
+    px[4, 8], px[10, 8] = hx("f2d6b0"), hx("f2d6b0")
+    for x, y in [(12, 10), (13, 10), (14, 11), (14, 12), (13, 13), (12, 13)]:
+        px[x, y] = rim
+    for i, (x, y) in enumerate([(5, 6), (6, 5), (5, 4), (6, 3), (8, 6), (9, 5), (8, 4), (9, 3), (9, 2)]):
+        px[x, y] = hx("ffffff", 200 if i % 2 else 140)
+    for x, y in [(12, 2), (14, 2), (11, 3), (12, 3), (13, 3), (14, 3), (15, 3), (12, 4), (13, 4), (14, 4), (13, 5)]:
+        px[x, y] = hx("ff4d6d")
+    px[12, 3] = hx("ffb3c1")
+    save(cozy, "textures", "mob_effect", "cozy_regeneration.png")
 
 
 # ============================================================================================== armour layers
@@ -533,41 +608,45 @@ def hud() -> None:
     px[2, 1] = glass
     save(t, "textures", "gui", "sprites", "hud", "thermometer.png")
 
-    # frost vignette: crystalline rime that gathers at the screen edges
-    size = 256
+    # frost vignette: crystalline rime that gathers at the screen edges and leaves the middle clear.
+    # The texture is stretched over the whole screen, so every fern stays within the outer ~12%.
+    size = 512
     rnd = random.Random("frost_vignette")
     base = Image.new("L", (size, size), 0)
     bp = base.load()
     for y in range(size):
         for x in range(size):
             nx, ny = (x - size / 2) / (size / 2), (y - size / 2) / (size / 2)
-            d = max(abs(nx) ** 3 + abs(ny) ** 3, 0) ** (1 / 3)
-            v = max(0.0, (d - 0.62) / 0.38)
-            bp[x, y] = int(255 * min(1.0, v ** 1.6))
+            d = (abs(nx) ** 4 + abs(ny) ** 4) ** 0.25
+            v = max(0.0, (d - 0.8) / 0.2)
+            bp[x, y] = int(215 * min(1.0, v ** 1.8))
     draw = ImageDraw.Draw(base)
-    for _ in range(140):  # frost ferns growing inward from the edges
+    for _ in range(320):  # short frost ferns growing inward from the edges
         side = rnd.randrange(4)
         s = rnd.random() * size
         x, y = [(s, 0), (size - 1, s), (s, size - 1), (0, s)][side]
-        ang = [math.pi / 2, math.pi, -math.pi / 2, 0][side] + rnd.uniform(-0.7, 0.7)
-        length = rnd.uniform(18, 60)
-        for step in range(int(length)):
+        ang = [math.pi / 2, math.pi, -math.pi / 2, 0][side] + rnd.uniform(-0.6, 0.6)
+        length = int(rnd.uniform(10, 40))
+        for step in range(length):
             nx2, ny2 = x + math.cos(ang) * 1.5, y + math.sin(ang) * 1.5
-            draw.line([(x, y), (nx2, ny2)], fill=int(230 - step * 2.2), width=1)
-            if step % 6 == 3:
+            fade = 1.0 - step / length
+            draw.line([(x, y), (nx2, ny2)], fill=int(90 + 140 * fade), width=1)
+            if step % 5 == 2 and step < length - 3:
                 for sgn in (-1, 1):
-                    ba = ang + sgn * 0.9
-                    draw.line([(nx2, ny2), (nx2 + math.cos(ba) * 6, ny2 + math.sin(ba) * 6)], fill=int(200 - step * 2.5), width=1)
+                    ba = ang + sgn * 0.85
+                    reach = 3 + 5 * fade
+                    draw.line([(nx2, ny2), (nx2 + math.cos(ba) * reach, ny2 + math.sin(ba) * reach)],
+                              fill=int(70 + 120 * fade), width=1)
             x, y = nx2, ny2
-            ang += rnd.uniform(-0.15, 0.15)
-    base = base.filter(ImageFilter.GaussianBlur(0.6))
+            ang += rnd.uniform(-0.12, 0.12)
+    base = base.filter(ImageFilter.GaussianBlur(0.7))
     vig = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     vp, bp = vig.load(), base.load()
     for y in range(size):
         for x in range(size):
             a = bp[x, y]
             if a:
-                vp[x, y] = (226, 242, 255, min(235, a))
+                vp[x, y] = (232, 246, 255, min(235, a))
     save(vig, "textures", "misc", "frost_vignette.png")
 
 
@@ -633,6 +712,7 @@ def main() -> None:
 
     particles()
     hud()
+    mob_effects()
     data()
     print("survival assets written")
 

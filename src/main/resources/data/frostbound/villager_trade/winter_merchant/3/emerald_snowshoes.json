@@ -1,13 +1,13 @@
 {
   "wants": {
     "id": "minecraft:emerald",
-    "count": 1
+    "count": 5
   },
   "gives": {
-    "id": "minecraft:pumpkin_pie",
-    "count": 4
+    "id": "frostbound:snowshoes",
+    "count": 1
   },
-  "max_uses": 12,
-  "xp": 5,
+  "max_uses": 6,
+  "xp": 10,
   "reputation_discount": 0.05
 }

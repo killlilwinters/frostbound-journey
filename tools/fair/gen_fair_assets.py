@@ -42,7 +42,6 @@ def write(folder, path, obj):
 def data():
     write(ROOT, 'tools/assets/lang/fair', {
         **{'block.frostbound.' + key: name for key, name in NAMES.items()},
-        'item.frostbound.gingerbread': 'Gingerbread',
         'fair.frostbound.busy': 'The reels are still spinning!',
         'fair.frostbound.wager': 'Insert an emerald, a diamond or a Festive Fair Token.',
         'fair.frostbound.jackpot': '[Fairground] %s HIT THE AURORA JACKPOT!',
@@ -63,12 +62,19 @@ def data():
         })
     for prize, entries in {
         'bust': [item('minecraft:coal')],
-        'small': [item('frostbound:hot_cocoa_mug', 1, 2), item('frostbound:peppermint_bark', 2, 4),
-                  item('minecraft:firework_rocket', 2, 4), item('minecraft:snowball', 6, 12)],
+        'small': [item('frostbound:hot_cocoa_mug', 1, 2), item('frostbound:gingerbread_cookie', 4, 8),
+                  item('frostbound:peppermint_bark', 2, 4), item('minecraft:firework_rocket', 2, 4),
+                  item('minecraft:snowball', 6, 12), item('frostbound:mulled_cider', 1, 2),
+                  item('frostbound:roast_goose', 1, 2)],
         'medium': [item('minecraft:iron_' + tool, enchant=True) for tool in ('axe', 'pickaxe', 'shovel', 'hoe')]
-                  + [item('minecraft:emerald', 3, 6, weight=4)],
-        'big': [item('minecraft:diamond_' + part) for part in ('helmet', 'chestplate', 'leggings', 'boots')]
-               + [item('frostbound:gold_gift_block', weight=4), item('frostbound:raw_aurora_star', 1, 2, weight=4)],
+                  + [item('minecraft:emerald', 3, 6, weight=4), item('frostbound:winter_charm', weight=2),
+                     item('minecraft:potion', potion='frostbound:frost_resistance', weight=2),
+                     item('minecraft:splash_potion', potion='frostbound:long_frost_resistance')],
+        # Rare festive armour: the winter outfit, enchanted, plus the odd diamond piece.
+        'big': [item('frostbound:' + piece, enchant=True) for piece in
+                ('fur_lined_parka', 'fur_lined_trousers', 'fur_lined_boots', 'santa_hat', 'fur_trapper_hat')]
+               + [item('minecraft:diamond_chestplate'), item('minecraft:diamond_helmet'),
+                  item('frostbound:gold_gift_block', weight=5), item('frostbound:raw_aurora_star', 1, 2, weight=5)],
         'jackpot': [item('frostbound:aurora_star_block')],
     }.items():
         write(DATA, 'loot_table/fair/slots_' + prize, {
@@ -86,18 +92,21 @@ def data():
     recipe('cocoa_cauldron', ['C C', 'CBC', 'CCC'], C='copper_ingot', B='cocoa_beans')
     recipe('gallery_bell', ['SRS', 'SGS', 'SIS'], S='stick', R='red_wool', G='gold_block', I='iron_nugget')
     recipe('snowball_target', [' T ', 'SIS'], T='target', S='spruce_slab', I='iron_nugget')
-    recipe('gingerbread', [' S ', 'WBW'], 4, S='sugar', W='wheat', B='cocoa_beans')
 
 
-def item(name, lo=None, hi=None, weight=1, enchant=False):
+def item(name, lo=None, hi=None, weight=1, enchant=False, potion=None):
     result = {'type': 'minecraft:item', 'name': name}
     if weight != 1:
         result['weight'] = weight
-    if enchant:
-        result['modifier'] = [{'type': 'minecraft:enchant_randomly'}]
+    modifiers = []
     if lo:
-        result['modifier'] = [{'type': 'minecraft:set_count',
-                               'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}}]
+        modifiers.append({'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}})
+    if enchant:
+        modifiers.append({'type': 'minecraft:enchant_randomly'})
+    if potion:
+        modifiers.append({'type': 'minecraft:set_potion', 'id': potion})
+    if modifiers:
+        result['modifier'] = modifiers
     return result
 
 
@@ -237,20 +246,9 @@ def textures():
         r('#ffffff', x, y, x + 1, y + 1)
     r(3, 0, 12, 15, 13)
     r(4, 0, 14, 15, 14)
-    image = Image.new('RGBA', (16, 16))
-    pen = ImageDraw.Draw(image)
-    colors = dict(zip('#o+x@RG', ('#622a26', '#db7c37', '#ffbd71', '#231626', '#fff7df', '#e22241', '#00834e')))
-    for y, row in enumerate([
-        '......####......', '.....#oooo#.....', '....#o+oooo#....', '....#oxooox#....',
-        '....#oo@@oo#....', '.####oooooo####.', '#o@ooooRooooo@o#', '#oo@oooRoooo@oo#',
-        '.###oooooooo###.', '....#ooGooo#....', '....#oooooo#....', '...#ooo##ooo#...',
-        '...#@@o##o@@#...', '..#ooo#..#ooo#..', '..#oo#....#oo#..', '...##......##...']):
-        for x, pixel in enumerate(row):
-            if pixel != '.':
-                pen.point((x, y), colors[pixel])
-    TEXTURES['gingerbread'] = image
+    # The slot reel's gingerbread symbol is ModItems.GINGERBREAD_COOKIE, whose icon gen_textures.py draws.
     for key, tex in TEXTURES.items():
-        path = ASSETS / 'textures' / ('item/gingerbread.png' if key == 'gingerbread' else 'block/fair_' + key + '.png')
+        path = ASSETS / 'textures' / ('block/fair_' + key + '.png')
         path.parent.mkdir(parents=True, exist_ok=True)
         tex.save(path)
 
@@ -405,9 +403,7 @@ def models():
         if key == 'festive_snowman':
             model['display'] = {'gui': {'rotation': [15, 205, 0], 'scale': [0.45] * 3, 'translation': [0, -3, 0]}}
         write(ASSETS, 'models/item/' + key, model)
-    write(ASSETS, 'models/item/gingerbread', {'parent': 'minecraft:item/generated',
-                                               'textures': {'layer0': 'frostbound:item/gingerbread'}})
-    for key in [*NAMES, 'gingerbread']:
+    for key in NAMES:
         write(ASSETS, 'items/' + key, {'model': {'type': 'minecraft:model', 'model': 'frostbound:item/' + key}})
 
 

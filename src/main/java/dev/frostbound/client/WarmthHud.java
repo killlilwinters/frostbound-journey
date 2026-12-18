@@ -62,7 +62,7 @@ public final class WarmthHud {
         LocalPlayer player = survivalPlayer();
         if (player == null || !FrostboundConfig.CLIENT.frostVignette.get()) return;
         float cold = Math.clamp((WarmthManager.CHILLY - warmth(player)) / WarmthManager.CHILLY, 0.0F, 1.0F);
-        float alpha = Math.max(BlizzardClient.intensity() * BlizzardClient.exposure() * 0.5F, cold * 0.65F);
+        float alpha = Math.max(BlizzardClient.intensity() * BlizzardClient.exposure() * 0.3F, cold * cold * 0.85F);
         if (alpha <= 0.01F) return;
         g.blit(GuiPipeline.TEXTURED, VIGNETTE, 0, 0, 0.0F, 0.0F, g.guiWidth(), g.guiHeight(), g.guiWidth(), g.guiHeight(),
             ARGB.white(alpha));

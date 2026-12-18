@@ -4,7 +4,7 @@
     "frostbound:firework_workbench",
     "frostbound:croupier_podium"
   ],
-  "minecraft:acquirable_job_site": [
+  "point_of_interest_type|minecraft:acquirable_job_site": [
     "frostbound:winter_merchant",
     "frostbound:pyrotechnician",
     "frostbound:fair_croupier"

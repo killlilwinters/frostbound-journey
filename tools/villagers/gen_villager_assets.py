@@ -49,10 +49,10 @@ def names_and_tags():
     lang.update({f"chat.frostbound.croupier.{i}": f"<Fairground Croupier> {line}"
                  for i, line in enumerate(RUMOURS)})
     write(ROOT / "tools/assets/lang/villagers.json", lang)
-    # acquirable_job_site belongs in tags/point_of_interest_type, mineable/axe in tags/block.
+    # gen_assets.py routes the "point_of_interest_type|" key to tags/point_of_interest_type; plain keys are block tags.
     write(ROOT / "tools/assets/tags/villagers.json", {
         "minecraft:mineable/axe": ["frostbound:" + name for name in BLOCKS],
-        "minecraft:acquirable_job_site": ["frostbound:" + name for name in JOBS],
+        "point_of_interest_type|minecraft:acquirable_job_site": ["frostbound:" + name for name in JOBS],
     })
 
 
@@ -123,17 +123,21 @@ def rockets(price, count, flight, currency=EMERALD):
 
 def trades():
     merchant = [
-        [buy("minecraft:snowball", 16), sell("minecraft:cookie", 1, 12), sell("minecraft:sweet_berries", 1, 8),
-         sell("frostbound:hot_cocoa_mug", 1, 2)],
-        [sell("minecraft:pumpkin_pie", 1, 4), sell("frostbound:peppermint_bark", 1, 4),
-         sell("minecraft:rabbit_hide", 1, 4), buy("frostbound:ice_solstice_shard", 3, 2)],
-        # Journeyman slot: add winter clothing (parkas, hats, snowshoes) when those item IDs exist.
-        [sell("minecraft:white_wool", 1, 4), sell("minecraft:leather", 2, 3),
-         sell("frostbound:crystal_berries", 2, 4), buy("frostbound:ruby_solstice_shard", 3, 2)],
-        [sell("minecraft:powder_snow_bucket", 4), sell("minecraft:snowball", 1, 8),
-         buy("frostbound:emerald_solstice_shard", 3, 2)],
-        # Master slot: add Frost Raider Explorer Maps targeting the nearest unconquered outpost.
-        [sell("frostbound:starlight_fruit", 4, 3), buy("frostbound:gold_solstice_shard", 3, 2)],
+        [buy("minecraft:snowball", 16), sell("frostbound:gingerbread_cookie", 1, 6), sell("minecraft:sweet_berries", 1, 8),
+         sell("frostbound:hot_cocoa_mug", 1, 2), sell("frostbound:red_pom_pom_beanie", 3, uses=6)],
+        [sell("frostbound:roast_goose", 2, 2), sell("frostbound:peppermint_bark", 1, 4),
+         sell("minecraft:rabbit_hide", 1, 4), buy("frostbound:ice_solstice_shard", 3, 2),
+         sell("frostbound:santa_hat", 4, uses=6), sell("frostbound:elf_cap", 4, uses=6),
+         sell("frostbound:woolen_ear_flap_hat", 4, uses=6)],
+        # Journeyman: the cold-weather outfit. Frost Raider Explorer Maps join this level and Master with the outposts (M5).
+        [sell("frostbound:fur_lined_parka", 12, uses=4), sell("frostbound:fur_lined_trousers", 10, uses=4),
+         sell("frostbound:fur_lined_boots", 6, uses=4), sell("frostbound:snowshoes", 5, uses=6),
+         sell("frostbound:fur_trapper_hat", 6, uses=6), sell("frostbound:mulled_cider", 2, 2),
+         buy("frostbound:ruby_solstice_shard", 3, 2)],
+        [sell("minecraft:powder_snow_bucket", 4), sell("frostbound:crystal_berries", 2, 4),
+         sell("frostbound:gingerbread_cookie", 2, 16), buy("frostbound:emerald_solstice_shard", 3, 2)],
+        [sell("frostbound:starlight_fruit", 4, 3), sell("frostbound:roast_goose", 3, 6),
+         buy("frostbound:gold_solstice_shard", 3, 2)],
     ]
     pyro = [
         [buy("minecraft:paper", 24), sell("frostbound:sparkler")],
@@ -143,7 +147,7 @@ def trades():
         [rockets(5, 6, 3), sell("frostbound:flare", 4, 16)],
     ]
     croupier = [
-        [sell(TOKEN, 1, 4, 16), prize("minecraft:cookie", 1, 4, 16)],
+        [sell(TOKEN, 1, 4, 16), prize("frostbound:gingerbread_cookie", 1, 4, 16)],
         [(stack("minecraft:diamond"), stack(TOKEN, 12), 12), prize("frostbound:hot_cocoa_mug", 2)],
         [prize("minecraft:firework_rocket", 3, 4), prize("frostbound:party_popper", 2, 2)],
         [prize("frostbound:red_gift_block", 24, uses=4), rockets(10, 4, 2, TOKEN)],

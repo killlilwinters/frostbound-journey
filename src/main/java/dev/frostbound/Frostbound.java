@@ -41,6 +41,7 @@ public final class Frostbound {
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModEffects.EFFECTS.register(modBus);
+        ModEffects.POTIONS.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         ModParticles.PARTICLES.register(modBus);
         ModSounds.SOUNDS.register(modBus);

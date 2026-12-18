@@ -1,7 +1,8 @@
 {
-  "amount": 2,
+  "amount": 3,
   "trades": [
     "frostbound:winter_merchant/5/emerald_starlight_fruit",
+    "frostbound:winter_merchant/5/emerald_roast_goose",
     "frostbound:winter_merchant/5/gold_solstice_shard_emerald"
   ],
   "random_sequence": "frostbound:trade_set/winter_merchant/level_5"

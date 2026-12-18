@@ -10,7 +10,7 @@ import net.minecraft.world.item.Items;
 /** The visible line is also the payout record. All 6^3 possible lines fit in one block-event byte. */
 public record SlotLine(Symbol left, Symbol middle, Symbol right) {
     public enum Symbol {
-        COAL(() -> Items.COAL), SNOWBALL(() -> Items.SNOWBALL), GINGERBREAD(HolidayFair.GINGERBREAD),
+        COAL(() -> Items.COAL), SNOWBALL(() -> Items.SNOWBALL), GINGERBREAD(ModItems.GINGERBREAD_COOKIE),
         EMERALD(() -> Items.EMERALD), DIAMOND(() -> Items.DIAMOND), STAR(ModItems.RAW_AURORA_STAR);
 
         private final Supplier<Item> item;

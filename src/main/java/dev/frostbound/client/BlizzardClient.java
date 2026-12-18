@@ -21,7 +21,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
  * Client side of the blizzard: slanting wind-driven snow sheets and wind streaks, the whiteout fog clamped to about
- * 28 blocks, an icy fog tint, and layered wind that muffles into a dull roar indoors (spec section 7).
+ * 32 blocks, an icy fog tint, and layered wind that muffles into a dull roar indoors (spec section 7).
  * The server only says "a blizzard is on"; everything here eases in and out over a few seconds.
  */
 public final class BlizzardClient {
@@ -128,11 +128,11 @@ public final class BlizzardClient {
         float scale = FrostboundConfig.CLIENT.blizzardFogIntensity.get().floatValue();
         // Indoors you still see the whiteout through the windows, just less of it.
         float strength = intensity * (0.55F + 0.45F * exposure) * Math.min(1.0F, scale);
-        float targetFar = 28.0F / Math.max(0.1F, scale);
+        float targetFar = 32.0F / Math.max(0.1F, scale);
         var fog = event.getFogData();
         float far = Mth.lerp(strength, fog.environmentalEnd, Math.min(fog.environmentalEnd, targetFar));
         fog.environmentalEnd = far;
-        fog.environmentalStart = Mth.lerp(strength, fog.environmentalStart, Math.min(fog.environmentalStart, 1.5F));
+        fog.environmentalStart = Mth.lerp(strength, fog.environmentalStart, Math.min(fog.environmentalStart, 6.0F));
         fog.skyEnd = Math.min(fog.skyEnd, Mth.lerp(strength, fog.skyEnd, far));
         fog.cloudEnd = Math.min(fog.cloudEnd, Mth.lerp(strength, fog.cloudEnd, far));
     }
