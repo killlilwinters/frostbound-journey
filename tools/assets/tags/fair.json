@@ -1,0 +1,13 @@
+{
+  "minecraft:mineable/pickaxe": [
+    "frostbound:cocoa_cauldron",
+    "frostbound:gallery_bell"
+  ],
+  "minecraft:mineable/axe": [
+    "frostbound:aurora_slot_machine",
+    "frostbound:snowball_target"
+  ],
+  "minecraft:mineable/shovel": [
+    "frostbound:festive_snowman"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "parent": "frostbound:block/festive_snowman",
+  "display": {
+    "gui": {
+      "rotation": [
+        15,
+        205,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "translation": [
+        0,
+        -3,
+        0
+      ]
+    }
+  }
+}

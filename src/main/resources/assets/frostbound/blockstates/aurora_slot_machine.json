@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "frostbound:block/aurora_slot_machine"
+    },
+    "facing=east": {
+      "model": "frostbound:block/aurora_slot_machine",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "frostbound:block/aurora_slot_machine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "frostbound:block/aurora_slot_machine",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:aurora_star_block"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "frostbound:fair/slots_jackpot"
+}
