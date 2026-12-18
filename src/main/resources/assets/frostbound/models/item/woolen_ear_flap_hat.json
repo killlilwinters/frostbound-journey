@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "frostbound:item/woolen_ear_flap_hat"
+  }
+}

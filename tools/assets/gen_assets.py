@@ -149,12 +149,45 @@ ITEMS: list[tuple[str, str]] = [
     ("festive_fair_token", "Festive Fair Token"),
     ("empty_mug", "Empty Mug"),
     ("hot_cocoa_mug", "Mug of Hot Cocoa"),
+    # comfort food (warmth values: data/frostbound/data_maps/item/warming_food.json)
+    ("gingerbread_cookie", "Gingerbread Cookie"),
+    ("roast_goose", "Roast Goose"),
+    ("mulled_cider", "Mulled Cider"),
+    # winter gear (insulation values: data/frostbound/data_maps/item/insulation.json)
+    ("red_pom_pom_beanie", "Red Pom-Pom Beanie"),
+    ("santa_hat", "Santa Hat"),
+    ("fur_trapper_hat", "Fur Trapper Hat"),
+    ("elf_cap", "Elf Cap"),
+    ("woolen_ear_flap_hat", "Woolen Ear-Flap Hat"),
+    ("fur_lined_parka", "Fur-Lined Parka"),
+    ("fur_lined_trousers", "Fur-Lined Trousers"),
+    ("fur_lined_boots", "Fur-Lined Boots"),
+    ("snowshoes", "Snowshoes"),
+    ("aurora_upgrade_smithing_template", "Aurora Upgrade Smithing Template"),
+    ("aurora_infused_helmet", "Aurora-Infused Helmet"),
+    ("aurora_infused_chestplate", "Aurora-Infused Chestplate"),
+    ("aurora_infused_leggings", "Aurora-Infused Leggings"),
+    ("aurora_infused_boots", "Aurora-Infused Boots"),
 ]
+
+HATS = ["red_pom_pom_beanie", "santa_hat", "fur_trapper_hat", "elf_cap", "woolen_ear_flap_hat"]
+FUR_SET = ["fur_lined_parka", "fur_lined_trousers", "fur_lined_boots"]
+AURORA_SET = ["aurora_infused_helmet", "aurora_infused_chestplate", "aurora_infused_leggings", "aurora_infused_boots"]
 
 EXTRA_LANG = {
     "itemGroup.frostbound": "The Frostbound Journey",
     "effect.frostbound.cozy_regeneration": "Cozy Regeneration",
     "fluid_type.frostbound.hot_cocoa": "Hot Cocoa",
+    "frostbound.blizzard.bar": "\u2744 BLIZZARD IN PROGRESS \u2744",
+    "frostbound.blizzard.start": "\u00a7bThe wind is rising... a blizzard rolls in. Get indoors or get warm.",
+    "frostbound.blizzard.start_scenic": "\u00a77A gentle blizzard drifts across the land.",
+    "frostbound.blizzard.end": "\u00a7eThe blizzard dies down with the dawn.",
+    "subtitles.frostbound.ambient.blizzard.wind": "Blizzard howls",
+    "subtitles.frostbound.ambient.blizzard.wind_muffled": "Wind roars outside",
+    "subtitles.frostbound.ambient.blizzard.gust": "Wind gusts",
+    "subtitles.frostbound.player.frostbite": "Frostbite bites",
+    "death.attack.freeze.frostbound": "%1$s froze in the blizzard",
+    "item.frostbound.aurora_upgrade_smithing_template.desc": "Aurora Upgrade",
 }
 
 
@@ -443,11 +476,35 @@ def tags() -> None:
         "#minecraft:substrate_overworld", "#minecraft:base_stone_overworld", "#minecraft:sand", "#minecraft:terracotta",
         "minecraft:snow_block", "minecraft:powder_snow", "minecraft:gravel", "minecraft:ice", "minecraft:packed_ice",
         "minecraft:blue_ice", "minecraft:calcite", "minecraft:tuff", "minecraft:moss_block", "minecraft:mud"])
+    # Hearths: real heat (lit campfires, fires, lava, lit furnaces, cocoa springs). Unlit blocks are ignored in code.
     block_tags.setdefault(f"{NS}:warmth_sources", []).extend([
         "#minecraft:campfires", "#minecraft:fire", "minecraft:lava", "minecraft:magma_block", "minecraft:furnace",
-        "minecraft:blast_furnace", "minecraft:smoker", "minecraft:lantern", "minecraft:soul_lantern", "minecraft:torch",
-        "minecraft:wall_torch", "minecraft:jack_o_lantern", "minecraft:glowstone", "minecraft:shroomlight",
-        f"{NS}:hot_cocoa"])
+        "minecraft:blast_furnace", "minecraft:smoker", f"{NS}:hot_cocoa"])
+    block_tags.setdefault(f"{NS}:mild_warmth_sources", []).extend([
+        "minecraft:lantern", "minecraft:soul_lantern", "minecraft:torch", "minecraft:wall_torch",
+        "minecraft:jack_o_lantern", "minecraft:glowstone", "minecraft:shroomlight", "#minecraft:candles"])
+    item_tags.setdefault("minecraft:head_armor", []).extend([f"{NS}:{i}" for i in HATS] + [f"{NS}:aurora_infused_helmet"])
+    item_tags.setdefault("minecraft:chest_armor", []).extend([f"{NS}:fur_lined_parka", f"{NS}:aurora_infused_chestplate"])
+    item_tags.setdefault("minecraft:leg_armor", []).extend([f"{NS}:fur_lined_trousers", f"{NS}:aurora_infused_leggings"])
+    item_tags.setdefault("minecraft:foot_armor", []).extend([f"{NS}:fur_lined_boots", f"{NS}:snowshoes", f"{NS}:aurora_infused_boots"])
+    item_tags.setdefault("minecraft:trimmable_armor", []).extend([f"{NS}:{i}" for i in FUR_SET + AURORA_SET])
+    item_tags.setdefault("minecraft:freeze_immune_wearables", []).extend([f"{NS}:{i}" for i in HATS + FUR_SET + ["snowshoes"] + AURORA_SET])
+    item_tags.setdefault(f"{NS}:repairs_fur_lined_armor", []).extend(["minecraft:rabbit_hide", "minecraft:leather"])
+    item_tags.setdefault(f"{NS}:repairs_aurora_armor", []).extend([f"{NS}:aurora_star_ingot"])
+    block_tags.setdefault(f"{NS}:snowshoe_surfaces", []).extend([
+        "minecraft:snow", "minecraft:snow_block", "minecraft:powder_snow", "minecraft:ice", "minecraft:packed_ice",
+        "minecraft:blue_ice", f"{NS}:indigo_snow_block", f"{NS}:mirror_ice", f"{NS}:gold_veined_ice"])
+    # Feature modules list extra tag members in tools/assets/tags/<module>.json: {"minecraft:mineable/axe": ["ns:id"], ...}
+    frag_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tags")
+    if os.path.isdir(frag_dir):
+        for frag in sorted(os.listdir(frag_dir)):
+            if not frag.endswith(".json"):
+                continue
+            with open(os.path.join(frag_dir, frag), encoding="utf-8") as f:
+                for tag, values in json.load(f).items():
+                    kind, _, tag_id = tag.partition("|") if "|" in tag else ("block", "", tag)
+                    target = item_tags if kind == "item" else block_tags
+                    target.setdefault(tag_id, []).extend(v for v in values if v not in target.get(tag_id, []))
     for tag, values in block_tags.items():
         ns, path = tag.split(":")
         w(os.path.join(DATA, ns, "tags", "block", path + ".json"), {"replace": False, "values": values})
@@ -494,6 +551,28 @@ def recipes() -> None:
     shapeless("peppermint_planks_from_stripped", [n("stripped_peppermint_log")], n("peppermint_planks"), 4, "building", "planks")
     shaped("empty_mug", ["# #", " # "], {"#": "minecraft:brick"}, n("empty_mug"), 3, "misc")
     shapeless("hot_cocoa_mug", [n("hot_cocoa_bucket"), n("empty_mug"), n("empty_mug"), n("empty_mug")], n("hot_cocoa_mug"), 3, "misc")
+    # winter gear
+    shaped("red_pom_pom_beanie", [" S ", "RRR", "R R"], {"S": "minecraft:white_wool", "R": "minecraft:red_wool"}, n("red_pom_pom_beanie"), 1, "equipment")
+    shaped("santa_hat", ["  S", " R ", "WWW"], {"S": "minecraft:white_wool", "R": "minecraft:red_wool", "W": "minecraft:white_wool"}, n("santa_hat"), 1, "equipment")
+    shaped("fur_trapper_hat", ["LHL", "H H"], {"L": "minecraft:leather", "H": "minecraft:rabbit_hide"}, n("fur_trapper_hat"), 1, "equipment")
+    shaped("elf_cap", [" G ", "GRG", "R R"], {"G": "minecraft:green_wool", "R": "minecraft:red_wool"}, n("elf_cap"), 1, "equipment")
+    shaped("woolen_ear_flap_hat", ["BBB", "W W"], {"B": "minecraft:blue_wool", "W": "minecraft:white_wool"}, n("woolen_ear_flap_hat"), 1, "equipment")
+    shaped("fur_lined_parka", ["H H", "LWL", "LHL"], {"H": "minecraft:rabbit_hide", "L": "minecraft:leather", "W": "#minecraft:wool"}, n("fur_lined_parka"), 1, "equipment")
+    shaped("fur_lined_trousers", ["LWL", "H H", "L L"], {"H": "minecraft:rabbit_hide", "L": "minecraft:leather", "W": "#minecraft:wool"}, n("fur_lined_trousers"), 1, "equipment")
+    shaped("fur_lined_boots", ["H H", "L L"], {"H": "minecraft:rabbit_hide", "L": "minecraft:leather"}, n("fur_lined_boots"), 1, "equipment")
+    shaped("snowshoes", ["S S", "P P", "S S"], {"S": "minecraft:stick", "P": "minecraft:string"}, n("snowshoes"), 1, "equipment")
+    shaped("aurora_upgrade_smithing_template", ["DAD", "DID", "DDD"], {"D": "minecraft:diamond", "A": n("aurora_star_ingot"), "I": "minecraft:blue_ice"}, n("aurora_upgrade_smithing_template"), 1, "misc")
+    shaped("aurora_upgrade_smithing_template_duplicate", ["DTD", "DID", "DDD"], {"D": "minecraft:diamond", "T": n("aurora_upgrade_smithing_template"), "I": "minecraft:blue_ice"}, n("aurora_upgrade_smithing_template"), 2, "misc")
+    for piece, vanilla in (("helmet", "helmet"), ("chestplate", "chestplate"), ("leggings", "leggings"), ("boots", "boots")):
+        for tier in ("diamond", "netherite"):
+            w(os.path.join(r, f"aurora_infused_{piece}_from_{tier}.json"), {
+                "type": "minecraft:smithing_transform", "template": n("aurora_upgrade_smithing_template"),
+                "base": f"minecraft:{tier}_{vanilla}", "addition": n("aurora_star_ingot"),
+                "result": {"id": n(f"aurora_infused_{piece}")}})
+    # comfort food
+    shapeless("gingerbread_cookie", ["minecraft:wheat", "minecraft:wheat", "minecraft:sugar", "minecraft:honey_bottle"], n("gingerbread_cookie"), 6, "misc")
+    shapeless("roast_goose", ["minecraft:cooked_chicken", "minecraft:apple", "minecraft:honey_bottle", "minecraft:sweet_berries"], n("roast_goose"), 1, "misc")
+    shapeless("mulled_cider", ["minecraft:glass_bottle", "minecraft:apple", "minecraft:sweet_berries", "minecraft:sugar"], n("mulled_cider"), 1, "misc")
     shaped("gingerbread_bricks", ["##", "##"], {"#": n("gingerbread_stone")}, n("gingerbread_bricks"), 4)
     cut("gingerbread_bricks_from_stonecutting", n("gingerbread_stone"), n("gingerbread_bricks"))
     shaped("chocolate_bricks", ["CC", "CC"], {"C": "minecraft:cocoa_beans"}, n("chocolate_bricks"))

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S S",
+    "P P",
+    "S S"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "P": "minecraft:string"
+  },
+  "result": {
+    "id": "frostbound:snowshoes",
+    "count": 1
+  }
+}

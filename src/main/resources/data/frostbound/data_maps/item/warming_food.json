@@ -1,0 +1,16 @@
+{
+  "values": {
+    "frostbound:hot_cocoa_mug": 35,
+    "frostbound:mulled_cider": 30,
+    "frostbound:roast_goose": 20,
+    "frostbound:peppermint_bark": 10,
+    "frostbound:gingerbread_cookie": 5,
+    "minecraft:mushroom_stew": 10,
+    "minecraft:rabbit_stew": 15,
+    "minecraft:beetroot_soup": 10,
+    "minecraft:suspicious_stew": 8,
+    "minecraft:baked_potato": 4,
+    "minecraft:honey_bottle": 6,
+    "minecraft:cooked_porkchop": 3
+  }
+}

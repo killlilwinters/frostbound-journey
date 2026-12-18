@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:fur_lined_parka",
+    "frostbound:fur_lined_trousers",
+    "frostbound:fur_lined_boots",
+    "frostbound:aurora_infused_helmet",
+    "frostbound:aurora_infused_chestplate",
+    "frostbound:aurora_infused_leggings",
+    "frostbound:aurora_infused_boots"
+  ]
+}

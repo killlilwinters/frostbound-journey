@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " G ",
+    "GRG",
+    "R R"
+  ],
+  "key": {
+    "G": "minecraft:green_wool",
+    "R": "minecraft:red_wool"
+  },
+  "result": {
+    "id": "frostbound:elf_cap",
+    "count": 1
+  }
+}

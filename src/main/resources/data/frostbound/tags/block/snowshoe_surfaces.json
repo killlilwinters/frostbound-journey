@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:snow",
+    "minecraft:snow_block",
+    "minecraft:powder_snow",
+    "minecraft:ice",
+    "minecraft:packed_ice",
+    "minecraft:blue_ice",
+    "frostbound:indigo_snow_block",
+    "frostbound:mirror_ice",
+    "frostbound:gold_veined_ice"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "frostbound:aurora_infused"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "frostbound:aurora_infused"
+      }
+    ]
+  }
+}

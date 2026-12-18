@@ -14,6 +14,8 @@ public final class ModTags {
         public static final TagKey<Block> GIFTS = TagKey.create(Registries.BLOCK, Frostbound.id("gifts"));
         /** Blocks that feel warm to stand near (WarmthManager). */
         public static final TagKey<Block> WARMTH_SOURCES = TagKey.create(Registries.BLOCK, Frostbound.id("warmth_sources"));
+        /** Weak heat (torches, lanterns, glowstone): takes the edge off, will not thaw you in a blizzard. */
+        public static final TagKey<Block> MILD_WARMTH_SOURCES = TagKey.create(Registries.BLOCK, Frostbound.id("mild_warmth_sources"));
         /** Ground our landmark features may sit on or bury themselves into. */
         public static final TagKey<Block> FEATURE_GROUND = TagKey.create(Registries.BLOCK, Frostbound.id("feature_ground"));
         private Blocks() {}

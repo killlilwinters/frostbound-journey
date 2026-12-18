@@ -1,14 +1,20 @@
 package dev.frostbound.core;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.context.CommandContext;
 import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.network.FrostboundNetworking;
+import dev.frostbound.survival.BlizzardManager;
+import dev.frostbound.survival.Exposure;
+import dev.frostbound.survival.WarmthManager;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 
 /** {@code /frostbound} operator command: inspect and drive the world arc while testing. */
 public final class FrostboundCommands {
@@ -23,7 +29,10 @@ public final class FrostboundCommands {
                 .then(Commands.literal("liberated").executes(c -> setState(c, WorldState.LIBERATED_NEW_YEAR))))
             .then(Commands.literal("blizzard")
                 .then(Commands.literal("start").executes(c -> setBlizzard(c, true)))
-                .then(Commands.literal("stop").executes(c -> setBlizzard(c, false)))));
+                .then(Commands.literal("stop").executes(c -> setBlizzard(c, false))))
+            .then(Commands.literal("warmth")
+                .executes(FrostboundCommands::showWarmth)
+                .then(Commands.argument("value", FloatArgumentType.floatArg(0, 100)).executes(FrostboundCommands::setWarmth))));
     }
 
     private static int info(CommandContext<CommandSourceStack> ctx) {
@@ -55,10 +64,26 @@ public final class FrostboundCommands {
 
     private static int setBlizzard(CommandContext<CommandSourceStack> ctx, boolean active) {
         MinecraftServer server = ctx.getSource().getServer();
-        FrostboundWorldData d = FrostboundWorldData.get(server);
-        d.setBlizzard(active, FrostboundServerEvents.currentDay(server));
-        FrostboundNetworking.syncWorldState(server);
+        if (active) BlizzardManager.start(server);
+        else BlizzardManager.stop(server, true);
         ctx.getSource().sendSuccess(() -> Component.literal(active ? "Blizzard started" : "Blizzard stopped"), true);
+        return 1;
+    }
+
+    private static int showWarmth(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        float warmth = WarmthManager.get(player);
+        float insulation = WarmthManager.insulation(player);
+        ctx.getSource().sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT,
+            "Warmth %.1f / 100, insulation %.0f%%, exposure %.2f", warmth, insulation * 100, Exposure.of(player.level(), player))), false);
+        return Math.round(warmth);
+    }
+
+    private static int setWarmth(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        float value = FloatArgumentType.getFloat(ctx, "value");
+        WarmthManager.set(player, value);
+        ctx.getSource().sendSuccess(() -> Component.literal("Warmth set to " + value), true);
         return 1;
     }
 }

@@ -44,6 +44,20 @@ public final class ModItems {
             Consumables.defaultFood()
                     .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 15, 0))).build());
 
+    // Warmth restored by each food lives in data/frostbound/data_maps/item/warming_food.json.
+    public static final DeferredItem<Item> GINGERBREAD_COOKIE = food("gingerbread_cookie",
+            new FoodProperties.Builder().nutrition(2).saturationModifier(0.3f).build(),
+            Consumables.defaultFood().consumeSeconds(0.8f).build());
+    public static final DeferredItem<Item> ROAST_GOOSE = food("roast_goose",
+            new FoodProperties.Builder().nutrition(9).saturationModifier(0.8f).build(),
+            Consumables.defaultFood().consumeSeconds(2.0f).build());
+    public static final DeferredItem<Item> MULLED_CIDER = register(ITEMS.registerItem("mulled_cider", Item::new, p -> p
+            .stacksTo(16)
+            .usingConvertsTo(Items.GLASS_BOTTLE)
+            .food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.3f).alwaysEdible().build(),
+                    Consumables.defaultDrink().consumeSeconds(1.4f)
+                            .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20 * 20, 0))).build())));
+
     // ---- Holiday Fair & cocoa (shared by the fair, the villagers and the warmth system) ---------
     public static final DeferredItem<Item> FESTIVE_FAIR_TOKEN = item("festive_fair_token");
     public static final DeferredItem<Item> EMPTY_MUG = item("empty_mug");

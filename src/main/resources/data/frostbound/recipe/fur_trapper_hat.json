@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LHL",
+    "H H"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "H": "minecraft:rabbit_hide"
+  },
+  "result": {
+    "id": "frostbound:fur_trapper_hat",
+    "count": 1
+  }
+}

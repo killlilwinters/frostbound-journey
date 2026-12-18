@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DAD",
+    "DID",
+    "DDD"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "A": "frostbound:aurora_star_ingot",
+    "I": "minecraft:blue_ice"
+  },
+  "result": {
+    "id": "frostbound:aurora_upgrade_smithing_template",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DTD",
+    "DID",
+    "DDD"
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "T": "frostbound:aurora_upgrade_smithing_template",
+    "I": "minecraft:blue_ice"
+  },
+  "result": {
+    "id": "frostbound:aurora_upgrade_smithing_template",
+    "count": 2
+  }
+}
