@@ -31,10 +31,24 @@ Every gameplay number in the spec (blizzard odds, casino weights, HP scaling, Ci
 ## Milestone status
 
 - [x] **M1** Core foundation: Gradle workspace, registries, creative tab, core blocks/items, 16x16 texture + asset pipeline, AutoShot screenshot harness, FrostboundConfig / WorldData / Networking skeletons
-- [ ] **M2** 11-biome worldgen + Lucky Gift event tables
+- [x] **M2** 11-biome worldgen + Lucky Gift event tables: TerraBlender winter region (vanilla region parked in slot 0), `tools/worldgen/gen_worldgen.py` (biomes, 65 features / 72 placed features, surface material rule, biome tags), 26 Astra set pieces placed through `minecraft:template`, Lucky Gift good/goofy/hostile events, AutoShot `goto <biome>` fly-bys
 - [ ] **M3** Blizzard/Warmth, festive villages, Aurora Slots casino
 - [ ] **M4** Wildlife, Nutcracker Golems, Frost Legion
 - [ ] **M5** 3-tier Frost Raider Outposts, Labyrinth, Vault, Aurora ore caverns
 - [ ] **M6** Frozen Nether
 - [ ] **M7** Portal, Cloud Realm, Citadel (Astra), Frost King, liberation
 - [ ] **M8** NYE polish + dedicated-server QA
+
+### Structure templates already built (Astra, `data/frostbound/structure/`)
+
+| Set | Milestone | Templates | Still needs (runtime) |
+|---|---|---|---|
+| `toybox_candy`, `ornament_canopy_caverns` | M2 | 26 | done: wired into biomes |
+| `holiday_fair`, `alpine_village` | M3 | 2 + 12 | jigsaw pools, convert `building_entrance`/`street_exit` markers, slot machine block, `village_*` loot tables |
+| `frost_outpost`, `frost_labyrinth` | M5 | 3 + 15 | Structure + jigsaw labyrinth, vault chest, traps, Warden, `outpost_*`/`labyrinth_*` loot tables |
+| `cloud_realm`, `citadel` | M7 | 14 + 4 | Cloud Realm generator, bridge chaining, `FrostKingArenaManager` from `citadel_anchors.json`, `citadel_supplies`/`elf_cottage` loot tables |
+
+All templates use DATA-mode structure blocks as markers (listed in each set's `manifest.json`); placement code must
+consume and remove them. **Always rebuild templates with `tools/spatial_blueprints/regen_all.py`**: the generators
+write legacy `Name`/`Properties` palette keys and `fix_palette_26_4.py` must run after them, otherwise 26.4 loads
+every block as air.
