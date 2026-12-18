@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:brass_block"
+  ],
+  "result": {
+    "id": "frostbound:clockwork_scrap",
+    "count": 9
+  }
+}

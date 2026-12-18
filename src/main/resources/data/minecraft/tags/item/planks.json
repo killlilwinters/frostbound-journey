@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:peppermint_planks",
+    "frostbound:red_toy_planks",
+    "frostbound:blue_toy_planks",
+    "frostbound:yellow_toy_planks",
+    "frostbound:cream_toy_planks"
+  ]
+}

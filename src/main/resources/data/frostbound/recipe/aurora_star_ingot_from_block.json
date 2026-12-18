@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:aurora_star_block"
+  ],
+  "result": {
+    "id": "frostbound:aurora_star_ingot",
+    "count": 9
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:ruby_solstice_shard",
+    "frostbound:emerald_solstice_shard",
+    "frostbound:ice_solstice_shard",
+    "frostbound:gold_solstice_shard"
+  ]
+}

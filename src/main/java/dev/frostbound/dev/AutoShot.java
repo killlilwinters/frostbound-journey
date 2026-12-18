@@ -1,0 +1,219 @@
+package dev.frostbound.dev;
+
+import dev.frostbound.Frostbound;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import com.mojang.datafixers.util.Pair;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+
+/**
+ * Developer-only screenshot director. Inactive unless the JVM is started with
+ * {@code -Dfrostbound.autoshot=<script>} (the {@code runAutoshot} Gradle task does this).
+ *
+ * <p>Script lines, executed once the singleplayer world is loaded:
+ * <pre>
+ *   wait 40            # wait N client ticks
+ *   cmd time set 6000  # run a command on the integrated server (full permissions)
+ *   hud off|on         # hide or show the HUD
+ *   shot my_name       # save run/screenshots/my_name.png
+ *   goto ns:biome [d]  # fly to the nearest biome of that id and frame it from d blocks back (default 26)
+ *   quit               # close the game
+ * </pre>
+ */
+public final class AutoShot {
+    private final Deque<String> steps = new ArrayDeque<>();
+    private int waitTicks = 0;
+    private int warmup = 60;
+
+    private AutoShot(Path script) throws IOException {
+        for (String raw : Files.readAllLines(script)) {
+            String line = raw.strip();
+            if (!line.isEmpty() && !line.startsWith("#")) steps.add(line);
+        }
+    }
+
+    public static void installIfRequested(IEventBus gameBus) {
+        String path = System.getProperty("frostbound.autoshot");
+        if (path == null || path.isBlank()) return;
+        try {
+            AutoShot director = new AutoShot(Path.of(path));
+            gameBus.addListener(ClientTickEvent.Post.class, e -> director.tick());
+            Frostbound.LOGGER.info("[AutoShot] loaded {} steps from {}", director.steps.size(), path);
+        } catch (IOException e) {
+            Frostbound.LOGGER.error("[AutoShot] cannot read script {}", path, e);
+        }
+    }
+
+    private void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        IntegratedServer server = mc.getSingleplayerServer();
+        if (mc.level == null || mc.player == null || server == null) return;
+        if (warmup > 0) { warmup--; return; }
+        if (waitTicks > 0) { waitTicks--; return; }
+
+        while (!steps.isEmpty() && waitTicks == 0) {
+            String line = steps.poll();
+            String op = line.contains(" ") ? line.substring(0, line.indexOf(' ')) : line;
+            String arg = line.contains(" ") ? line.substring(line.indexOf(' ') + 1).strip() : "";
+            switch (op) {
+                case "wait" -> waitTicks = Integer.parseInt(arg);
+                case "cmd" -> server.execute(() -> server.getCommands()
+                        .performPrefixedCommand(source(server, arg), arg));
+                case "hud" -> {
+                    boolean wantHidden = arg.equals("off");
+                    if (mc.gui.hud.isHidden() != wantHidden) mc.gui.hud.toggle();
+                }
+                case "shot" -> {
+                    Screenshot.grab(mc.gameDirectory, arg + ".png", mc.gameRenderer.mainRenderTarget(), 1,
+                            msg -> Frostbound.LOGGER.info("[AutoShot] {}", msg.getString()));
+                    waitTicks = 5;
+                }
+                case "goto" -> {
+                    String[] a = arg.split(" ");
+                    double back = a.length > 1 ? Double.parseDouble(a[1]) : 26;
+                    server.execute(() -> gotoBiome(server, a[0], back));
+                }
+                case "quit" -> { Frostbound.LOGGER.info("[AutoShot] done"); mc.stop(); return; }
+                default -> Frostbound.LOGGER.warn("[AutoShot] unknown step: {}", line);
+            }
+        }
+    }
+
+    /** Server command source that echoes every command's feedback and failure into the log. */
+    private static net.minecraft.commands.CommandSourceStack source(IntegratedServer server, String cmd) {
+        net.minecraft.commands.CommandSource logger = new net.minecraft.commands.CommandSource() {
+            @Override public void sendSystemMessage(net.minecraft.network.chat.Component message) {
+                Frostbound.LOGGER.info("[AutoShot] /{} -> {}", cmd, message.getString());
+            }
+            @Override public boolean acceptsSuccess() { return true; }
+            @Override public boolean acceptsFailure() { return true; }
+            @Override public boolean shouldInformAdmins() { return false; }
+        };
+        return server.createCommandSourceStack().withSource(logger);
+    }
+
+    /** Teleports every player to a framed view of the nearest biome {@code id}; caverns get an open cave pocket. */
+    private static void gotoBiome(IntegratedServer server, String id, double back) {
+        ServerLevel level = server.overworld();
+        var players = server.getPlayerList().getPlayers();
+        if (players.isEmpty()) return;
+        ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, Identifier.parse(id));
+        boolean cave = id.endsWith("caverns");
+        BlockPos from = players.getFirst().blockPosition();
+        BlockPos origin = new BlockPos(from.getX(), cave ? 0 : 100, from.getZ());
+        Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(h -> h.is(key), origin, 6400, 32, cave ? 16 : 64);
+        if (found == null) {
+            Frostbound.LOGGER.warn("[AutoShot] biome {} not found", id);
+            return;
+        }
+        BlockPos p = found.getFirst();
+        double dx = p.getX() - origin.getX(), dz = p.getZ() - origin.getZ();
+        double len = Math.max(1, Math.sqrt(dx * dx + dz * dz));
+        dx /= len;
+        dz /= len;
+        if (len < 2) { dx = 0.7071; dz = 0.7071; }
+        double cx, cy, cz;
+        float pitch;
+        float caveYaw = Float.NaN;
+        if (cave) {
+            BlockPos air = findCavePocket(level, p, key);
+            if (air == null) air = p;
+            // face the longest open sightline from the pocket
+            int bestRun = -1;
+            for (int a = 0; a < 16; a++) {
+                double ang = a * Math.PI / 8;
+                double ux = -Math.sin(ang), uz = Math.cos(ang);
+                int run = 0;
+                while (run < 40 && level.getBlockState(BlockPos.containing(air.getX() + 0.5 + ux * (run + 1), air.getY() + 0.5,
+                        air.getZ() + 0.5 + uz * (run + 1))).isAir()) run++;
+                if (run > bestRun) { bestRun = run; caveYaw = (float) Math.toDegrees(ang); }
+            }
+            cx = air.getX() + 0.5;
+            cy = air.getY() + 0.6;
+            cz = air.getZ() + 0.5;
+            pitch = 12;
+        } else {
+            // the hit is the biome's near edge: walk inward while the surface biome still matches
+            int tx = p.getX(), tz = p.getZ();
+            for (int step = 64; step >= 16; step -= 16) {
+                int nx = (int) (p.getX() + dx * step), nz = (int) (p.getZ() + dz * step);
+                level.getChunk(nx >> 4, nz >> 4);
+                int ny = level.getHeight(Heightmap.Types.MOTION_BLOCKING, nx, nz);
+                if (level.getBiome(new BlockPos(nx, ny, nz)).is(key)) { tx = nx; tz = nz; break; }
+            }
+            level.getChunk(tx >> 4, tz >> 4);
+            int ty = level.getHeight(Heightmap.Types.MOTION_BLOCKING, tx, tz);
+            cx = tx - dx * back;
+            cz = tz - dz * back;
+            level.getChunk((int) Math.floor(cx) >> 4, (int) Math.floor(cz) >> 4);
+            int cyGround = level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(cx), (int) Math.floor(cz));
+            cy = Math.max(ty, cyGround) + back * 0.55;
+            // never start inside an overhang: climb until there are 3 free blocks
+            BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+            for (int i = 0; i < 80; i++) {
+                probe.set(Math.floor(cx), Math.floor(cy), Math.floor(cz));
+                if (level.getBlockState(probe).isAir() && level.getBlockState(probe.above()).isAir()
+                        && level.getBlockState(probe.above(2)).isAir()) break;
+                cy += 1;
+            }
+            pitch = (float) Math.toDegrees(Math.atan2(cy - ty - 4, back));
+            Frostbound.LOGGER.info("[AutoShot] {} framed at {} {} {} (target {} {} {})", id, (int) cx, (int) cy, (int) cz, tx, ty, tz);
+        }
+        float yaw = Float.isNaN(caveYaw) ? (float) Math.toDegrees(Math.atan2(-dx, dz)) : caveYaw;
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+                String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", cx, cy, cz, yaw, pitch));
+    }
+
+    /** An air block inside the biome with at least 4 air blocks above it and solid floor below. */
+    private static BlockPos findCavePocket(ServerLevel level, BlockPos near, ResourceKey<Biome> key) {
+        BlockPos best = null;
+        int bestScore = 0;
+        for (int r = 0; r <= 48; r += 4) {
+            for (int ox = -r; ox <= r; ox += 4) {
+                for (int oz = -r; oz <= r; oz += 4) {
+                    if (Math.max(Math.abs(ox), Math.abs(oz)) != r) continue;
+                    int x = near.getX() + ox, z = near.getZ() + oz;
+                    level.getChunk(x >> 4, z >> 4);
+                    int surface = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+                    for (int y = Math.max(level.getMinY() + 6, near.getY() - 32); y < Math.min(surface - 16, near.getY() + 32); y++) {
+                        BlockPos pos = new BlockPos(x, y, z);
+                        if (!level.getBlockState(pos).isAir() || level.getBlockState(pos.below()).isAir()) continue;
+                        int open = 0;
+                        while (open < 12 && level.getBlockState(pos.above(open + 1)).isAir()) open++;
+                        if (open < 4 || !level.getBiome(pos).is(key)) continue;
+                        BlockPos eye = pos.above(Math.min(open / 2, 3));
+                        int width = 0;
+                        for (var dir : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                            int run = 0;
+                            while (run < 24 && level.getBlockState(eye.relative(dir, run + 1)).isAir()) run++;
+                            width += run;
+                        }
+                        int score = open * 2 + width;
+                        if (score > bestScore) {
+                            best = eye;
+                            bestScore = score;
+                        }
+                    }
+                }
+            }
+            if (bestScore >= 70) break;
+        }
+        return best;
+    }
+}

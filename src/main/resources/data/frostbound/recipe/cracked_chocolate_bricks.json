@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "ingredient": "frostbound:chocolate_bricks",
+  "result": {
+    "id": "frostbound:cracked_chocolate_bricks"
+  },
+  "experience": 0.1,
+  "cookingtime": 200
+}

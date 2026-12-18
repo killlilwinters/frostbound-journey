@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": "minecraft:sugar"
+  },
+  "result": {
+    "id": "frostbound:white_icing_block",
+    "count": 1
+  }
+}

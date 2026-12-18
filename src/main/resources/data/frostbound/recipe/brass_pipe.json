@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#",
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": "frostbound:brass_block"
+  },
+  "result": {
+    "id": "frostbound:brass_pipe",
+    "count": 3
+  }
+}

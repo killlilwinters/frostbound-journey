@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:slime_ball",
+    "minecraft:sugar",
+    "minecraft:sugar",
+    "minecraft:lime_dye"
+  ],
+  "result": {
+    "id": "frostbound:lime_gumdrop_block",
+    "count": 2
+  }
+}

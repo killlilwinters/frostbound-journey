@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "PDP",
+    "PPP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "D": "minecraft:red_dye"
+  },
+  "result": {
+    "id": "frostbound:red_toy_planks",
+    "count": 8
+  }
+}

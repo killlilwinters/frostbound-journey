@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": "frostbound:aurora_moss_block"
+  },
+  "result": {
+    "id": "frostbound:aurora_moss_carpet",
+    "count": 3
+  }
+}

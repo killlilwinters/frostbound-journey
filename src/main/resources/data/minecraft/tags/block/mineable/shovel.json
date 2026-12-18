@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:white_icing_block",
+    "frostbound:icing_snow",
+    "frostbound:icing_drip",
+    "frostbound:red_gumdrop_block",
+    "frostbound:lime_gumdrop_block",
+    "frostbound:purple_gumdrop_block",
+    "frostbound:yellow_gumdrop_block",
+    "frostbound:indigo_snow_block",
+    "frostbound:cloud_block"
+  ]
+}

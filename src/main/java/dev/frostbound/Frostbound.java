@@ -1,9 +1,22 @@
 package dev.frostbound;
 
 import com.mojang.logging.LogUtils;
+import dev.frostbound.config.FrostboundConfig;
+import dev.frostbound.core.FrostboundServerEvents;
+import dev.frostbound.dev.DevServerHooks;
+import dev.frostbound.network.FrostboundNetworking;
+import dev.frostbound.registry.ModBlocks;
+import dev.frostbound.registry.ModCreativeTabs;
+import dev.frostbound.registry.ModItems;
+import dev.frostbound.registry.ModEffects;
+import dev.frostbound.registry.ModFluids;
+import dev.frostbound.core.ServerTasks;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 @Mod(Frostbound.MODID)
@@ -12,6 +25,20 @@ public final class Frostbound {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public Frostbound(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SYNCED, FrostboundConfig.SERVER_SPEC);
+        ModFluids.FLUIDS.register(modBus);
+        ModBlocks.BLOCKS.register(modBus);
+        ModItems.ITEMS.register(modBus);
+        ModEffects.EFFECTS.register(modBus);
+        ModCreativeTabs.TABS.register(modBus);
+        FrostboundNetworking.init(modBus);
+        FrostboundServerEvents.install(NeoForge.EVENT_BUS);
+        ServerTasks.install(NeoForge.EVENT_BUS);
+        DevServerHooks.install(NeoForge.EVENT_BUS);
         LOGGER.info("The Frostbound Journey is waking up...");
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MODID, path);
     }
 }

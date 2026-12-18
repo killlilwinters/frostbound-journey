@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "frostbound:ruby_solstice_shard"
+  },
+  "result": {
+    "id": "frostbound:ruby_solstice_crystal_block",
+    "count": 1
+  }
+}

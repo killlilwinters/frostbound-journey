@@ -1,0 +1,565 @@
+"""Generates client assets + server data JSON for Frostbound blocks/items.
+
+Single source of truth for block/item data: the BLOCKS / ITEMS tables below.
+The Java registrations in dev.frostbound.registry.ModBlocks / ModItems must
+use the same ids. Run:
+
+    python -I tools/assets/gen_assets.py
+"""
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass, field
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+RES = os.path.join(ROOT, "src", "main", "resources")
+ASSETS = os.path.join(RES, "assets", "frostbound")
+DATA = os.path.join(RES, "data")
+NS = "frostbound"
+
+
+@dataclass
+class B:
+    id: str
+    name: str
+    # cube | gift | icing | column | cube_bt | cross | cluster | lantern | carpet | fluid
+    model: str = "cube"
+    tool: str | None = "pickaxe"     # mineable/<tool>
+    tier: str | None = None          # needs_stone_tool / needs_iron_tool / needs_diamond_tool
+    # self | none | ore:<item> | silk:<fallback item or ''> | cluster:<shard> | leaves | shears | crop:<item>:<min>:<max>
+    loot: str = "self"
+    tags: list[str] = field(default_factory=list)
+    item_tags: list[str] = field(default_factory=list)
+    tex: dict[str, str] = field(default_factory=dict)   # texture overrides for multi-texture models
+    item: bool = True
+
+
+LOGS = ["minecraft:logs", "minecraft:logs_that_burn"]
+SNOWY = [f"{NS}:supports_frost_plants", f"{NS}:feature_ground"]
+
+BLOCKS: list[B] = [
+    # ---- Aurora Star progression
+    B("aurora_star_ore", "Aurora Star Ore", tier="needs_iron_tool", loot="ore:raw_aurora_star"),
+    B("deepslate_aurora_star_ore", "Deepslate Aurora Star Ore", tier="needs_iron_tool", loot="ore:raw_aurora_star"),
+    B("aurora_star_block", "Aurora Star Block", tier="needs_iron_tool", tags=["minecraft:beacon_base_blocks"]),
+    # ---- Lucky Gifts: breaking without Silk Touch opens the gift (GiftBlock), so loot is silk-only
+    B("red_gift_block", "Gift Block [Balanced]", model="gift", tool="axe", loot="silk:", tags=[f"{NS}:gifts"]),
+    B("green_gift_block", "Gift Block [Supplies]", model="gift", tool="axe", loot="silk:", tags=[f"{NS}:gifts"]),
+    B("blue_gift_block", "Gift Block [Chaos]", model="gift", tool="axe", loot="silk:", tags=[f"{NS}:gifts"]),
+    B("gold_gift_block", "Gift Block [Jackpot]", model="gift", tool="axe", loot="silk:", tags=[f"{NS}:gifts"]),
+    # ---- Candy Cane & Gingerbread Canyon
+    B("peppermint_log", "Peppermint Log", model="column", tool="axe", tags=LOGS, item_tags=LOGS),
+    B("stripped_peppermint_log", "Stripped Peppermint Log", model="column", tool="axe", tags=LOGS, item_tags=LOGS),
+    B("peppermint_planks", "Peppermint Planks", tool="axe", tags=["minecraft:planks"], item_tags=["minecraft:planks"]),
+    B("peppermint_leaves", "Peppermint Leaves", tool="hoe", loot="leaves", tags=["minecraft:leaves"], item_tags=["minecraft:leaves"]),
+    B("candy_cane_block", "Candy Cane Block", tags=[f"{NS}:feature_ground"]),
+    B("red_candy_block", "Red Hard Candy", tags=[f"{NS}:feature_ground"]),
+    B("white_candy_block", "White Hard Candy", tags=[f"{NS}:feature_ground"]),
+    B("white_icing_block", "White Icing Block", tool="shovel", tags=SNOWY),
+    B("cherry_syrup_ice", "Cherry Syrup Ice", tags=["minecraft:ice"]),
+    B("lollipop_red_swirl", "Red Lollipop Swirl"),
+    B("lollipop_yellow_swirl", "Yellow Lollipop Swirl"),
+    B("candy_stick", "Candy Stick", model="column"),
+    B("candy_cane_sprout", "Candy Cane Sprout", model="cross", tool=None),
+    B("peppermint_toadstool", "Peppermint Toadstool", model="cross", tool=None),
+    B("frosted_fern", "Frosted Fern", model="cross", tool=None, loot="shears"),
+    B("icing_snow", "White Icing Snow", model="icing", tool="shovel", tags=SNOWY),
+    B("gingerbread_stone", "Gingerbread Stone", tags=SNOWY),
+    B("gingerbread_bricks", "Gingerbread Bricks"),
+    # ---- Gingerbread & Hot Cocoa Canyon
+    B("wafer_block", "Wafer Block", model="column", tool="axe"),
+    B("chocolate_bricks", "Chocolate Bricks"),
+    B("cracked_chocolate_bricks", "Cracked Chocolate Bricks"),
+    B("icing_drip", "Icing Drip", model="cross", tool="shovel"),
+    B("red_gumdrop_block", "Red Gumdrop Block", tool="shovel"),
+    B("lime_gumdrop_block", "Lime Gumdrop Block", tool="shovel"),
+    B("purple_gumdrop_block", "Purple Gumdrop Block", tool="shovel"),
+    B("yellow_gumdrop_block", "Yellow Gumdrop Block", tool="shovel"),
+    B("hot_cocoa", "Hot Cocoa", model="fluid", tool=None, loot="none", item=False),
+    # ---- Shattered Ornament Peaks
+    B("gold_veined_ice", "Gold-Veined Ice", tags=["minecraft:ice", f"{NS}:feature_ground"]),
+    B("red_ornament_glass", "Red Ornament Glass", tool=None, loot="silk:"),
+    B("green_ornament_glass", "Green Ornament Glass", tool=None, loot="silk:"),
+    B("blue_ornament_glass", "Blue Ornament Glass", tool=None, loot="silk:"),
+    B("gold_ornament_glass", "Gold Ornament Glass", tool=None, loot="silk:"),
+    B("ornament_cap", "Ornament Cap", tier="needs_stone_tool"),
+    B("crystal_berry_bush", "Crystal Berry Bush", model="cross", tool=None, loot="crop:crystal_berries:1:3"),
+    B("ruby_solstice_crystal_block", "Ruby Solstice Crystal", tags=["minecraft:crystal_sound_blocks"]),
+    B("emerald_solstice_crystal_block", "Emerald Solstice Crystal", tags=["minecraft:crystal_sound_blocks"]),
+    B("ice_solstice_crystal_block", "Ice-Cyan Solstice Crystal", tags=["minecraft:crystal_sound_blocks"]),
+    B("gold_solstice_crystal_block", "Warm-Gold Solstice Crystal", tags=["minecraft:crystal_sound_blocks"]),
+    B("ruby_crystal_cluster", "Ruby Crystal Cluster", model="cluster", loot="cluster:ruby_solstice_shard"),
+    B("emerald_crystal_cluster", "Emerald Crystal Cluster", model="cluster", loot="cluster:emerald_solstice_shard"),
+    B("ice_crystal_cluster", "Ice-Cyan Crystal Cluster", model="cluster", loot="cluster:ice_solstice_shard"),
+    B("gold_crystal_cluster", "Warm-Gold Crystal Cluster", model="cluster", loot="cluster:gold_solstice_shard"),
+    # ---- Clockwork Frostwood Gorge
+    B("brass_block", "Brass Block", tier="needs_stone_tool"),
+    B("brass_pipe", "Brass Pipe", model="column", tier="needs_stone_tool"),
+    B("steam_vent", "Steam Vent", model="cube_bt", tier="needs_stone_tool",
+      tex={"top": "steam_vent_top", "bottom": "brass_block", "side": "steam_vent_side"}, tags=[f"{NS}:warmth_sources"]),
+    B("fairy_light_spruce_leaves", "Fairy-Light Spruce Leaves", tool="hoe", loot="leaves", tags=["minecraft:leaves"],
+      item_tags=["minecraft:leaves"]),
+    # ---- Starlight Tinsel Canopy
+    B("gold_tinsel_vine", "Gold Tinsel Vine", model="cross", tool=None, tags=["minecraft:climbable"]),
+    B("silver_tinsel_vine", "Silver Tinsel Vine", model="cross", tool=None, tags=["minecraft:climbable"]),
+    B("starlight_lantern_fruit", "Starlight Lantern Fruit", model="cross", tool=None, loot="crop:starlight_fruit:1:2"),
+    B("frost_poinsettia", "Frost Poinsettia", model="cross", tool=None),
+    # ---- Midnight Astral Snowfield
+    B("indigo_snow_block", "Indigo Snow", tool="shovel", tags=SNOWY),
+    B("mirror_ice", "Mirror Ice", tags=["minecraft:ice"]),
+    B("prism_crystal_block", "Prism Crystal", tags=["minecraft:crystal_sound_blocks"]),
+    B("runic_deepslate", "Runic Deepslate", tier="needs_stone_tool"),
+    B("star_lantern", "Star Lantern", model="lantern"),
+    # ---- Frozen Toybox Valley
+    B("toy_block_a", "Toy Block (A)", tool="axe"),
+    B("toy_block_b", "Toy Block (B)", tool="axe"),
+    B("toy_block_c", "Toy Block (C)", tool="axe"),
+    B("toy_block_d", "Toy Block (D)", tool="axe"),
+    B("red_toy_planks", "Red Toy Planks", tool="axe", tags=["minecraft:planks"], item_tags=["minecraft:planks"]),
+    B("blue_toy_planks", "Blue Toy Planks", tool="axe", tags=["minecraft:planks"], item_tags=["minecraft:planks"]),
+    B("yellow_toy_planks", "Yellow Toy Planks", tool="axe", tags=["minecraft:planks"], item_tags=["minecraft:planks"]),
+    B("cream_toy_planks", "Cream Toy Planks", tool="axe", tags=["minecraft:planks"], item_tags=["minecraft:planks"]),
+    # ---- Gift Tundra
+    B("holly_bush", "Holly Bush", tool="hoe", loot="leaves", tags=["minecraft:leaves"], item_tags=["minecraft:leaves"]),
+    B("ornament_spruce_leaves", "Ornament Spruce Leaves", tool="hoe", loot="leaves", tags=["minecraft:leaves"],
+      item_tags=["minecraft:leaves"]),
+    # ---- Aurora Glacier
+    B("ice_lantern", "Ice Lantern", model="lantern"),
+    # ---- Solstice Crystal Caverns
+    B("aurora_moss_block", "Aurora Moss Block", tool="hoe", tags=SNOWY),
+    B("aurora_moss_carpet", "Aurora Moss Carpet", model="carpet", tool="hoe", tex={"wool": "aurora_moss_block"}),
+    B("cryo_glowstone", "Cryo-Blue Glowstone", tool=None),
+    # ---- Santa's Cloud Realm
+    B("cloud_block", "Solidified Cloud", tool="shovel"),
+]
+
+ITEMS: list[tuple[str, str]] = [
+    ("raw_aurora_star", "Raw Aurora Star"),
+    ("aurora_star_ingot", "Aurora Star Ingot"),
+    ("ruby_solstice_shard", "Ruby Solstice Shard"),
+    ("emerald_solstice_shard", "Emerald Solstice Shard"),
+    ("ice_solstice_shard", "Ice-Cyan Solstice Shard"),
+    ("gold_solstice_shard", "Warm-Gold Solstice Shard"),
+    ("clockwork_scrap", "Clockwork Scrap"),
+    ("peppermint_bark", "Peppermint Bark"),
+    ("crystal_berries", "Crystal Berries"),
+    ("starlight_fruit", "Starlight Fruit"),
+    ("hot_cocoa_bucket", "Hot Cocoa Bucket"),
+]
+
+EXTRA_LANG = {
+    "itemGroup.frostbound": "The Frostbound Journey",
+    "effect.frostbound.cozy_regeneration": "Cozy Regeneration",
+    "fluid_type.frostbound.hot_cocoa": "Hot Cocoa",
+}
+
+
+def w(path: str, obj: object) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(obj, f, indent=2)
+        f.write("\n")
+
+
+def tex(name: str) -> str:
+    return f"{NS}:block/{name}"
+
+
+def ref(name: str) -> str:
+    return f"{NS}:block/{name}"
+
+
+def single(b: B) -> dict:
+    return {"variants": {"": {"model": ref(b.id)}}}
+
+
+# --------------------------------------------------------------------------- models
+def block_models(b: B) -> None:
+    m = os.path.join(ASSETS, "models", "block")
+    bs = os.path.join(ASSETS, "blockstates", b.id + ".json")
+    item_model = ref(b.id)
+    if b.model == "gift":
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_bottom_top", "textures": {
+            "top": tex(b.id + "_top"), "bottom": tex(b.id + "_bottom"), "side": tex(b.id + "_side")}})
+        w(bs, single(b))
+    elif b.model == "icing":
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_bottom_top", "textures": {
+            "top": tex("icing_snow"), "bottom": tex("gingerbread_stone"), "side": tex("icing_snow_side")}})
+        w(bs, single(b))
+    elif b.model == "cube_bt":
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_bottom_top", "textures": {
+            k: tex(v) for k, v in b.tex.items()}})
+        w(bs, single(b))
+    elif b.model == "column":
+        t = {"end": tex(b.id + "_top"), "side": tex(b.id)}
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_column", "textures": t})
+        w(os.path.join(m, b.id + "_horizontal.json"), {"parent": "minecraft:block/cube_column_horizontal", "textures": t})
+        mdl, hor = ref(b.id), ref(b.id + "_horizontal")
+        w(bs, {"variants": {"axis=y": {"model": mdl}, "axis=z": {"model": hor, "x": 90},
+                            "axis=x": {"model": hor, "x": 90, "y": 90}}})
+    elif b.model in ("cross", "cluster"):
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cross", "textures": {"cross": tex(b.id)}})
+        if b.model == "cross":
+            w(bs, single(b))
+        else:
+            mdl = ref(b.id)
+            w(bs, {"variants": {
+                "facing=down": {"model": mdl, "x": 180}, "facing=east": {"model": mdl, "x": 90, "y": 90},
+                "facing=north": {"model": mdl, "x": 90}, "facing=south": {"model": mdl, "x": 90, "y": 180},
+                "facing=up": {"model": mdl}, "facing=west": {"model": mdl, "x": 90, "y": 270}}})
+        item_model = generated_item(b.id, tex(b.id))
+    elif b.model == "lantern":
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/template_lantern", "textures": {"lantern": tex(b.id)}})
+        w(os.path.join(m, b.id + "_hanging.json"), {"parent": "minecraft:block/template_hanging_lantern",
+                                                     "textures": {"lantern": tex(b.id)}})
+        w(bs, {"variants": {"hanging=false": {"model": ref(b.id)}, "hanging=true": {"model": ref(b.id + "_hanging")}}})
+        item_model = generated_item(b.id, f"{NS}:item/{b.id}")
+    elif b.model == "carpet":
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/carpet", "textures": {"wool": tex(b.tex["wool"])}})
+        w(bs, single(b))
+    elif b.model == "fluid":
+        w(os.path.join(m, b.id + ".json"), {"textures": {"particle": tex(b.id + "_still")}})
+        w(bs, single(b))
+    else:
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": tex(b.id)}})
+        w(bs, single(b))
+    if b.item:
+        w(os.path.join(ASSETS, "items", b.id + ".json"), {"model": {"type": "minecraft:model", "model": item_model}})
+
+
+def generated_item(iid: str, layer0: str) -> str:
+    w(os.path.join(ASSETS, "models", "item", iid + ".json"),
+      {"parent": "minecraft:item/generated", "textures": {"layer0": layer0}})
+    return f"{NS}:item/{iid}"
+
+
+def item_models(iid: str) -> None:
+    model = generated_item(iid, f"{NS}:item/{iid}")
+    w(os.path.join(ASSETS, "items", iid + ".json"), {"model": {"type": "minecraft:model", "model": model}})
+
+
+# --------------------------------------------------------------------------- loot
+# 26.4 schema (entry/pool `condition`, entry `modifier` lists with `type`), checked against the
+# vanilla stone/diamond_ore/oak_leaves/amethyst_cluster tables in the 26.4.1 jar.
+SHEARS_OR_SILK = {"type": "minecraft:any_of", "terms": ["minecraft:tool/can_shear", "minecraft:tool/can_silk_touch"]}
+
+
+def table(block: str, pools: list[dict]) -> dict:
+    return {"type": "minecraft:block", "pools": pools, "random_sequence": block.replace(":", ":blocks/")}
+
+
+def loot(b: B) -> None:
+    if b.loot == "none":
+        return
+    path = os.path.join(DATA, NS, "loot_table", "blocks", b.id + ".json")
+    me = f"{NS}:{b.id}"
+    kind, _, arg = b.loot.partition(":")
+    if kind == "self":
+        w(path, table(me, [{"condition": {"type": "minecraft:survives_explosion"},
+                            "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1}]))
+    elif kind == "ore":
+        w(path, table(me, [{"entries": [{"type": "minecraft:alternatives", "children": [
+            {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": me},
+            {"type": "minecraft:item", "modifier": [
+                {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+                {"type": "minecraft:explosion_decay"}], "name": f"{NS}:{arg}"}]}], "rolls": 1}]))
+    elif kind == "silk":
+        w(path, table(me, [{"condition": "minecraft:tool/can_silk_touch",
+                            "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1}]))
+    elif kind == "shears":
+        w(path, table(me, [{"condition": SHEARS_OR_SILK, "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1}]))
+    elif kind == "leaves":
+        w(path, table(me, [
+            {"condition": SHEARS_OR_SILK, "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1},
+            {"condition": {"type": "minecraft:inverted", "term": SHEARS_OR_SILK}, "entries": [{
+                "type": "minecraft:item", "name": "minecraft:stick",
+                "condition": {"type": "minecraft:table_bonus", "enchantment": "minecraft:fortune",
+                              "chances": [0.02, 0.022222223, 0.025, 0.033333335, 0.1]},
+                "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}},
+                             {"type": "minecraft:explosion_decay"}]}], "rolls": 1}]))
+    elif kind == "cluster":
+        w(path, table(me, [{"entries": [{"type": "minecraft:alternatives", "children": [
+            {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": me},
+            {"type": "minecraft:item", "condition": {"type": "minecraft:match_tool",
+                                                     "predicate": {"items": "#minecraft:cluster_max_harvestables"}},
+             "modifier": [{"type": "minecraft:set_count", "count": 4},
+                          {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"}],
+             "name": f"{NS}:{arg}"},
+            {"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": 2},
+                                                    {"type": "minecraft:explosion_decay"}], "name": f"{NS}:{arg}"}]}],
+            "rolls": 1}]))
+    elif kind == "crop":
+        item, lo, hi = arg.split(":")
+        w(path, table(me, [
+            {"condition": SHEARS_OR_SILK, "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1},
+            {"entries": [{"type": "minecraft:item", "name": f"{NS}:{item}", "modifier": [
+                {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": int(lo), "max": int(hi)}},
+                {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune",
+                 "formula": "minecraft:uniform_bonus_count", "parameters": {"bonusMultiplier": 1}},
+                {"type": "minecraft:explosion_decay"}]}], "rolls": 1}]))
+    else:
+        raise ValueError(b.loot)
+
+
+def item_entry(item: str, weight: int, lo: int = 1, hi: int = 1, extra: list[dict] | None = None) -> dict:
+    e: dict = {"type": "minecraft:item", "name": item, "weight": weight}
+    mods: list[dict] = []
+    if hi > 1 or lo != 1:
+        mods.append({"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}})
+    mods += extra or []
+    if mods:
+        e["modifier"] = mods
+    return e
+
+
+ENCH = [{"type": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 10, "max": 30}}]
+ENCH_HI = [{"type": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 25, "max": 39}}]
+
+
+def chest(seq: str, pools: list[tuple[int, int, list[dict]]]) -> dict:
+    return {"type": "minecraft:chest", "pools": [
+        {"rolls": {"type": "minecraft:uniform", "min": lo, "max": hi}, "entries": entries} for lo, hi, entries in pools],
+        "random_sequence": seq}
+
+
+def gift_loot() -> None:
+    """Loot rolled by LuckyGifts: gifts/<tier>_good (supplies) and gifts/<tier>_gear (equipment)."""
+    d = os.path.join(DATA, NS, "loot_table", "gifts")
+    common = [
+        item_entry("minecraft:cookie", 20, 4, 12), item_entry("minecraft:bread", 14, 3, 8),
+        item_entry("minecraft:cooked_beef", 12, 3, 7), item_entry("minecraft:pumpkin_pie", 10, 2, 5),
+        item_entry(f"{NS}:peppermint_bark", 14, 2, 6), item_entry("minecraft:torch", 14, 8, 24),
+        item_entry("minecraft:coal", 12, 6, 16), item_entry("minecraft:iron_ingot", 10, 3, 8),
+        item_entry("minecraft:gold_ingot", 6, 2, 6), item_entry("minecraft:snowball", 8, 8, 16),
+        item_entry("minecraft:arrow", 8, 8, 24), item_entry("minecraft:campfire", 6, 1, 2),
+        item_entry(f"{NS}:crystal_berries", 8, 3, 8),
+    ]
+    rich = [
+        item_entry("minecraft:diamond", 8, 1, 3), item_entry("minecraft:emerald", 10, 3, 9),
+        item_entry(f"{NS}:raw_aurora_star", 6, 1, 3), item_entry("minecraft:golden_apple", 6, 1, 2),
+        item_entry("minecraft:experience_bottle", 8, 4, 10), item_entry("minecraft:name_tag", 3),
+        item_entry("minecraft:saddle", 3), item_entry("minecraft:ender_pearl", 5, 2, 4),
+    ]
+    gear = [
+        item_entry("minecraft:iron_sword", 12, extra=ENCH), item_entry("minecraft:iron_pickaxe", 12, extra=ENCH),
+        item_entry("minecraft:iron_axe", 8, extra=ENCH), item_entry("minecraft:bow", 10, extra=ENCH),
+        item_entry("minecraft:crossbow", 6, extra=ENCH), item_entry("minecraft:iron_helmet", 8, extra=ENCH),
+        item_entry("minecraft:iron_chestplate", 6, extra=ENCH), item_entry("minecraft:iron_leggings", 6, extra=ENCH),
+        item_entry("minecraft:iron_boots", 8, extra=ENCH), item_entry("minecraft:leather_boots", 8, extra=ENCH),
+        item_entry("minecraft:shield", 8),
+    ]
+    gear_rich = [
+        item_entry("minecraft:diamond_sword", 10, extra=ENCH_HI), item_entry("minecraft:diamond_pickaxe", 10, extra=ENCH_HI),
+        item_entry("minecraft:diamond_chestplate", 6, extra=ENCH_HI), item_entry("minecraft:diamond_boots", 6, extra=ENCH_HI),
+        item_entry("minecraft:trident", 2, extra=ENCH_HI), item_entry("minecraft:totem_of_undying", 2),
+    ]
+    tiers = {
+        # tier: (common rolls, rich rolls, gear pool, gear rolls)
+        "red": ((2, 4), (0, 1), gear, (1, 1)),
+        "green": ((4, 6), (0, 1), gear, (1, 2)),
+        "blue": ((2, 3), (1, 1), gear + gear_rich, (1, 1)),
+        "gold": ((2, 4), (2, 3), gear_rich, (1, 2)),
+    }
+    for t, (c, r, g, gr) in tiers.items():
+        w(os.path.join(d, f"{t}_good.json"), chest(f"{NS}:gifts/{t}_good", [(c[0], c[1], common), (r[0], r[1], rich)]))
+        w(os.path.join(d, f"{t}_gear.json"), chest(f"{NS}:gifts/{t}_gear", [(gr[0], gr[1], g)]))
+
+
+def chest_loot() -> None:
+    d = os.path.join(DATA, NS, "loot_table", "chests")
+    w(os.path.join(d, "ornament_bauble.json"), chest(f"{NS}:chests/ornament_bauble", [
+        (2, 4, [item_entry(f"{NS}:ruby_solstice_shard", 10, 2, 5), item_entry(f"{NS}:emerald_solstice_shard", 10, 2, 5),
+                item_entry(f"{NS}:ice_solstice_shard", 10, 2, 5), item_entry(f"{NS}:gold_solstice_shard", 10, 2, 5),
+                item_entry("minecraft:gold_ingot", 8, 2, 5), item_entry("minecraft:amethyst_shard", 6, 3, 8)]),
+        (1, 2, [item_entry("minecraft:diamond", 4, 1, 2), item_entry(f"{NS}:raw_aurora_star", 3, 1, 2),
+                item_entry("minecraft:golden_apple", 3), item_entry("minecraft:spyglass", 3),
+                item_entry("minecraft:music_disc_otherside", 1), item_entry("minecraft:book", 5, extra=ENCH)]),
+    ]))
+    w(os.path.join(d, "chocolate_ruin.json"), chest(f"{NS}:chests/chocolate_ruin", [
+        (3, 6, [item_entry("minecraft:cocoa_beans", 12, 3, 9), item_entry("minecraft:cookie", 12, 4, 12),
+                item_entry("minecraft:sugar", 10, 4, 10), item_entry("minecraft:milk_bucket", 4),
+                item_entry(f"{NS}:peppermint_bark", 8, 2, 5), item_entry("minecraft:cake", 3),
+                item_entry("minecraft:gold_nugget", 8, 4, 12)]),
+        (0, 1, [item_entry(f"{NS}:hot_cocoa_bucket", 4), item_entry("minecraft:golden_carrot", 4, 2, 5),
+                item_entry("minecraft:emerald", 4, 1, 4)]),
+    ]))
+    w(os.path.join(d, "toybox.json"), chest(f"{NS}:chests/toybox", [
+        (3, 6, [item_entry("minecraft:firework_rocket", 10, 3, 8), item_entry("minecraft:note_block", 6, 1, 2),
+                item_entry("minecraft:jukebox", 2), item_entry("minecraft:painting", 6), item_entry("minecraft:lead", 6, 1, 2),
+                item_entry("minecraft:music_disc_cat", 2), item_entry("minecraft:music_disc_mellohi", 2),
+                item_entry(f"{NS}:clockwork_scrap", 10, 2, 6), item_entry("minecraft:redstone", 8, 4, 12)]),
+        (1, 1, [item_entry(f"{NS}:red_gift_block", 6), item_entry(f"{NS}:green_gift_block", 6),
+                item_entry(f"{NS}:blue_gift_block", 4), item_entry(f"{NS}:gold_gift_block", 1)]),
+    ]))
+    w(os.path.join(d, "toy_delivery.json"), chest(f"{NS}:chests/toy_delivery", [
+        (4, 8, [item_entry("minecraft:coal", 12, 4, 12), item_entry("minecraft:rail", 10, 4, 16),
+                item_entry("minecraft:powered_rail", 4, 1, 4), item_entry("minecraft:cookie", 10, 3, 8),
+                item_entry(f"{NS}:clockwork_scrap", 8, 1, 4), item_entry("minecraft:iron_ingot", 8, 2, 6)]),
+        (1, 2, [item_entry(f"{NS}:red_gift_block", 5), item_entry(f"{NS}:green_gift_block", 5),
+                item_entry(f"{NS}:blue_gift_block", 4), item_entry(f"{NS}:gold_gift_block", 1)]),
+    ]))
+
+
+def interact_loot() -> None:
+    """Axe-stripping peppermint logs flakes off peppermint bark (block_interact table)."""
+    w(os.path.join(DATA, NS, "loot_table", "strip", "peppermint_log.json"), {
+        "type": "minecraft:block_interact", "pools": [{
+            "condition": {"type": "minecraft:random_chance", "chance": 0.35},
+            "entries": [{"type": "minecraft:item", "name": f"{NS}:peppermint_bark"}], "rolls": 1}],
+        "random_sequence": f"{NS}:strip/peppermint_log"})
+    w(os.path.join(DATA, "neoforge", "data_maps", "block", "transformables.json"), {"values": {
+        f"{NS}:peppermint_log": {"transformer": "minecraft:axe", "transform_data": {
+            "block_state_provider": {"type": "minecraft:rule_based", "rules": [{
+                "if_true": {"type": "minecraft:matching_blocks", "blocks": f"{NS}:peppermint_log"},
+                "then": {"type": "minecraft:copy_properties",
+                         "source": {"id": f"{NS}:stripped_peppermint_log", "properties": {"axis": "y"}}}}]},
+            "sound": "minecraft:item.axe.strip",
+            "item_damage_per_use": 1,
+            "loot": f"{NS}:strip/peppermint_log"}}}})
+
+
+# --------------------------------------------------------------------------- tags
+def tags() -> None:
+    block_tags: dict[str, list[str]] = {}
+    item_tags: dict[str, list[str]] = {}
+    for b in BLOCKS:
+        me = f"{NS}:{b.id}"
+        if b.tool:
+            block_tags.setdefault(f"minecraft:mineable/{b.tool}", []).append(me)
+        if b.tier:
+            block_tags.setdefault(f"minecraft:{b.tier}", []).append(me)
+        for t in b.tags:
+            block_tags.setdefault(t, []).append(me)
+        for t in b.item_tags:
+            item_tags.setdefault(t, []).append(me)
+    block_tags.setdefault(f"{NS}:supports_frost_plants", []).extend([
+        "#minecraft:substrate_overworld", "minecraft:snow_block", "minecraft:powder_snow", "minecraft:packed_ice",
+        f"{NS}:candy_cane_block", f"{NS}:red_candy_block", f"{NS}:white_candy_block", f"{NS}:gold_veined_ice"])
+    block_tags.setdefault(f"{NS}:feature_ground", []).extend([
+        "#minecraft:substrate_overworld", "#minecraft:base_stone_overworld", "#minecraft:sand", "#minecraft:terracotta",
+        "minecraft:snow_block", "minecraft:powder_snow", "minecraft:gravel", "minecraft:ice", "minecraft:packed_ice",
+        "minecraft:blue_ice", "minecraft:calcite", "minecraft:tuff", "minecraft:moss_block", "minecraft:mud"])
+    block_tags.setdefault(f"{NS}:warmth_sources", []).extend([
+        "#minecraft:campfires", "#minecraft:fire", "minecraft:lava", "minecraft:magma_block", "minecraft:furnace",
+        "minecraft:blast_furnace", "minecraft:smoker", "minecraft:lantern", "minecraft:soul_lantern", "minecraft:torch",
+        "minecraft:wall_torch", "minecraft:jack_o_lantern", "minecraft:glowstone", "minecraft:shroomlight",
+        f"{NS}:hot_cocoa"])
+    for tag, values in block_tags.items():
+        ns, path = tag.split(":")
+        w(os.path.join(DATA, ns, "tags", "block", path + ".json"), {"replace": False, "values": values})
+    item_tags.setdefault(f"{NS}:gifts", []).extend([f"{NS}:{c}_gift_block" for c in ("red", "green", "blue", "gold")])
+    item_tags.setdefault(f"{NS}:solstice_shards", []).extend(
+        [f"{NS}:{c}_solstice_shard" for c in ("ruby", "emerald", "ice", "gold")])
+    item_tags.setdefault(f"{NS}:toy_planks", []).extend(
+        [f"{NS}:{c}_toy_planks" for c in ("red", "blue", "yellow", "cream")])
+    for tag, values in item_tags.items():
+        ns, path = tag.split(":")
+        w(os.path.join(DATA, ns, "tags", "item", path + ".json"), {"replace": False, "values": values})
+
+
+# --------------------------------------------------------------------------- recipes
+def recipes() -> None:
+    r = os.path.join(DATA, NS, "recipe")
+
+    def shaped(name: str, pattern: list[str], key: dict[str, str], result: str, count: int = 1, cat: str = "building") -> None:
+        w(os.path.join(r, name + ".json"), {"type": "minecraft:crafting_shaped", "category": cat, "pattern": pattern,
+                                            "key": key, "result": {"id": result, "count": count}})
+
+    def shapeless(name: str, ingredients: list[str], result: str, count: int = 1, cat: str = "misc",
+                  group: str | None = None) -> None:
+        obj: dict = {"type": "minecraft:crafting_shapeless", "category": cat, "ingredients": ingredients,
+                     "result": {"id": result, "count": count}}
+        if group:
+            obj["group"] = group
+        w(os.path.join(r, name + ".json"), obj)
+
+    def cook(name: str, kind: str, ingredient: str, result: str, xp: float, time: int, cat: str = "misc") -> None:
+        w(os.path.join(r, name + ".json"), {"type": f"minecraft:{kind}", "category": cat, "ingredient": ingredient,
+                                            "result": {"id": result}, "experience": xp, "cookingtime": time})
+
+    def cut(name: str, ingredient: str, result: str, count: int = 1) -> None:
+        w(os.path.join(r, name + ".json"), {"type": "minecraft:stonecutting", "ingredient": ingredient,
+                                            "result": {"id": result, "count": count}})
+
+    n = lambda s: f"{NS}:{s}"  # noqa: E731
+    cook("aurora_star_ingot_from_smelting", "smelting", n("raw_aurora_star"), n("aurora_star_ingot"), 1.0, 200)
+    cook("aurora_star_ingot_from_blasting", "blasting", n("raw_aurora_star"), n("aurora_star_ingot"), 1.0, 100)
+    shaped("aurora_star_block", ["###", "###", "###"], {"#": n("aurora_star_ingot")}, n("aurora_star_block"))
+    shapeless("aurora_star_ingot_from_block", [n("aurora_star_block")], n("aurora_star_ingot"), 9)
+    shapeless("peppermint_planks", [n("peppermint_log")], n("peppermint_planks"), 4, "building", "planks")
+    shapeless("peppermint_planks_from_stripped", [n("stripped_peppermint_log")], n("peppermint_planks"), 4, "building", "planks")
+    shaped("gingerbread_bricks", ["##", "##"], {"#": n("gingerbread_stone")}, n("gingerbread_bricks"), 4)
+    cut("gingerbread_bricks_from_stonecutting", n("gingerbread_stone"), n("gingerbread_bricks"))
+    shaped("chocolate_bricks", ["CC", "CC"], {"C": "minecraft:cocoa_beans"}, n("chocolate_bricks"))
+    cook("cracked_chocolate_bricks", "smelting", n("chocolate_bricks"), n("cracked_chocolate_bricks"), 0.1, 200, "blocks")
+    shaped("wafer_block", ["WWW", "SSS", "WWW"], {"W": "minecraft:wheat", "S": "minecraft:sugar"}, n("wafer_block"), 4)
+    shaped("white_icing_block", ["SS", "SS"], {"S": "minecraft:sugar"}, n("white_icing_block"))
+    shaped("candy_cane_block", ["RW", "WR"], {"R": n("red_candy_block"), "W": n("white_candy_block")}, n("candy_cane_block"), 4)
+    shaped("red_candy_block", ["SSS", "SRS", "SSS"], {"S": "minecraft:sugar", "R": "minecraft:red_dye"}, n("red_candy_block"), 4)
+    shaped("white_candy_block", ["SSS", "SWS", "SSS"], {"S": "minecraft:sugar", "W": "minecraft:white_dye"},
+           n("white_candy_block"), 4)
+    for res in ("lollipop_red_swirl", "candy_stick"):
+        cut(res + "_from_stonecutting", n("candy_cane_block" if res != "candy_stick" else "white_candy_block"), n(res))
+    shapeless("lollipop_yellow_swirl", [n("white_candy_block"), "minecraft:yellow_dye"], n("lollipop_yellow_swirl"))
+    for c in ("red", "lime", "purple", "yellow"):
+        shapeless(f"{c}_gumdrop_block", ["minecraft:slime_ball", "minecraft:sugar", "minecraft:sugar", f"minecraft:{c}_dye"],
+                  n(f"{c}_gumdrop_block"), 2, "building")
+    for c in ("red", "green", "blue"):
+        shaped(f"{c}_ornament_glass", ["GGG", "GDG", "GGG"], {"G": "minecraft:glass", "D": f"minecraft:{c}_dye"},
+               n(f"{c}_ornament_glass"), 8)
+    shaped("gold_ornament_glass", ["GGG", "GDG", "GGG"], {"G": "minecraft:glass", "D": "minecraft:gold_nugget"},
+           n("gold_ornament_glass"), 8)
+    shaped("ornament_cap", ["NNN", "N N", "NNN"], {"N": "minecraft:gold_nugget"}, n("ornament_cap"), 2)
+    for c in ("ruby", "emerald", "ice", "gold"):
+        shaped(f"{c}_solstice_crystal_block", ["##", "##"], {"#": n(f"{c}_solstice_shard")}, n(f"{c}_solstice_crystal_block"))
+    shaped("brass_block", ["###", "###", "###"], {"#": n("clockwork_scrap")}, n("brass_block"))
+    shapeless("clockwork_scrap_from_brass", [n("brass_block")], n("clockwork_scrap"), 9)
+    shaped("brass_pipe", ["#", "#", "#"], {"#": n("brass_block")}, n("brass_pipe"), 3)
+    shaped("steam_vent", [" P ", "#F#", "###"], {"P": n("brass_pipe"), "#": n("brass_block"), "F": "minecraft:campfire"},
+           n("steam_vent"))
+    shaped("ice_lantern", ["NIN", "ITI", "NIN"], {"N": "minecraft:iron_nugget", "I": "minecraft:packed_ice",
+                                                   "T": "minecraft:torch"}, n("ice_lantern"))
+    shaped("star_lantern", ["NNN", "NCN", "NNN"], {"N": "minecraft:gold_nugget", "C": n("cryo_glowstone")}, n("star_lantern"))
+    shaped("aurora_moss_carpet", ["##"], {"#": n("aurora_moss_block")}, n("aurora_moss_carpet"), 3, "misc")
+    for c, dye in (("red", "red"), ("blue", "blue"), ("yellow", "yellow"), ("cream", "white")):
+        shaped(f"{c}_toy_planks", ["PPP", "PDP", "PPP"], {"P": "#minecraft:planks", "D": f"minecraft:{dye}_dye"},
+               n(f"{c}_toy_planks"), 8)
+    for letter, plank in (("a", "red"), ("b", "blue"), ("c", "yellow"), ("d", "cream")):
+        shaped(f"toy_block_{letter}", ["##", "##"], {"#": n(f"{plank}_toy_planks")}, n(f"toy_block_{letter}"), 4)
+    shapeless("peppermint_bark", ["minecraft:cocoa_beans", "minecraft:sugar", n("candy_cane_block")], n("peppermint_bark"),
+              4, "misc")
+
+
+# --------------------------------------------------------------------------- lang
+def lang() -> None:
+    path = os.path.join(ASSETS, "lang", "en_us.json")
+    data: dict[str, str] = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    data.update(EXTRA_LANG)
+    for b in BLOCKS:
+        data[f"block.{NS}.{b.id}"] = b.name
+    for iid, name in ITEMS:
+        data[f"item.{NS}.{iid}"] = name
+    w(path, dict(sorted(data.items())))
+
+
+def main() -> None:
+    for b in BLOCKS:
+        block_models(b)
+        loot(b)
+    for iid, _ in ITEMS:
+        item_models(iid)
+    gift_loot()
+    chest_loot()
+    interact_loot()
+    tags()
+    recipes()
+    lang()
+    print(f"generated assets for {len(BLOCKS)} blocks and {len(ITEMS)} items")
+
+
+if __name__ == "__main__":
+    main()

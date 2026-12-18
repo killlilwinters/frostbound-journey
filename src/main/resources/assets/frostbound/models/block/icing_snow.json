@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "frostbound:block/icing_snow",
+    "bottom": "frostbound:block/gingerbread_stone",
+    "side": "frostbound:block/icing_snow_side"
+  }
+}

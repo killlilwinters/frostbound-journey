@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GDG",
+    "GGG"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "D": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "frostbound:gold_ornament_glass",
+    "count": 8
+  }
+}

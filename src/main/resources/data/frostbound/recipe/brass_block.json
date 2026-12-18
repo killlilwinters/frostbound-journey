@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:clockwork_scrap"
+  },
+  "result": {
+    "id": "frostbound:brass_block",
+    "count": 1
+  }
+}

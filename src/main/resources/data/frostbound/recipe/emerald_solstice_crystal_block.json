@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "frostbound:emerald_solstice_shard"
+  },
+  "result": {
+    "id": "frostbound:emerald_solstice_crystal_block",
+    "count": 1
+  }
+}

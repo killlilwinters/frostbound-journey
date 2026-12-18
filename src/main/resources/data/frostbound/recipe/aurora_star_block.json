@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:aurora_star_ingot"
+  },
+  "result": {
+    "id": "frostbound:aurora_star_block",
+    "count": 1
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:red_gift_block",
+    "frostbound:green_gift_block",
+    "frostbound:blue_gift_block",
+    "frostbound:gold_gift_block"
+  ]
+}

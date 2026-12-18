@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:steam_vent",
+    "#minecraft:campfires",
+    "#minecraft:fire",
+    "minecraft:lava",
+    "minecraft:magma_block",
+    "minecraft:furnace",
+    "minecraft:blast_furnace",
+    "minecraft:smoker",
+    "minecraft:lantern",
+    "minecraft:soul_lantern",
+    "minecraft:torch",
+    "minecraft:wall_torch",
+    "minecraft:jack_o_lantern",
+    "minecraft:glowstone",
+    "minecraft:shroomlight",
+    "frostbound:hot_cocoa"
+  ]
+}

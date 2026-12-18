@@ -66,6 +66,20 @@ neoForge {
         // This run config launches GameTestServer and runs all registered gametests, then exits.
         // By default, the server will crash when no gametests are provided.
         // The gametest system is also enabled by default for other run configs under the /test command.
+        // Dev: generate the showcase world headlessly, then exit (see tools/autoshot/README.md)
+        worldgen {
+            server()
+            programArgument '--nogui'
+            systemProperty 'frostbound.worldgenAndExit', 'true'
+        }
+
+        // Dev: launch the client straight into the showcase world and run a screenshot script
+        autoshot {
+            client()
+            programArguments.addAll '--quickPlaySingleplayer', (project.findProperty('world') ?: 'frostbound_dev').toString(), '--width', '1920', '--height', '1080'
+            systemProperty 'frostbound.autoshot', project.file('tools/autoshot/current.txt').absolutePath
+        }
+
         gameTestServer {
             type = "gameTestServer"
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id

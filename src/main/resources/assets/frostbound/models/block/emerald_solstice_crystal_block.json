@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "frostbound:block/emerald_solstice_crystal_block"
+  }
+}

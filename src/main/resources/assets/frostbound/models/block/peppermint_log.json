@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "frostbound:block/peppermint_log_top",
+    "side": "frostbound:block/peppermint_log"
+  }
+}

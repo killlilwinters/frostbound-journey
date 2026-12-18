@@ -1,0 +1,1460 @@
+"""Procedural 16x16 pixel-art generator for The Frostbound Journey.
+
+Every texture is drawn from code with a per-name seed, so re-running the script
+reproduces the exact same art. Run:
+
+    python -I tools/textures/gen_textures.py
+
+Output goes straight into src/main/resources/assets/frostbound/textures/.
+"""
+from __future__ import annotations
+
+import colorsys
+import math
+import os
+import random
+import sys
+from typing import Callable, Iterable
+
+from PIL import Image
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT = os.path.join(ROOT, "src", "main", "resources", "assets", "frostbound", "textures")
+N = 16
+
+Color = tuple[int, int, int, int]
+
+
+# --------------------------------------------------------------------------- helpers
+def hx(h: str, a: int = 255) -> Color:
+    h = h.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+def shade(c: Color, f: float) -> Color:
+    """f < 1 darkens, f > 1 lightens (towards white)."""
+    r, g, b, a = c
+    if f <= 1:
+        return (int(r * f), int(g * f), int(b * f), a)
+    t = f - 1
+    return (int(r + (255 - r) * t), int(g + (255 - g) * t), int(b + (255 - b) * t), a)
+
+
+def mix(c1: Color, c2: Color, t: float) -> Color:
+    return tuple(int(c1[i] + (c2[i] - c1[i]) * t) for i in range(4))  # type: ignore[return-value]
+
+
+def new(fill: Color = (0, 0, 0, 0)) -> Image.Image:
+    return Image.new("RGBA", (N, N), fill)
+
+
+def rng_for(name: str) -> random.Random:
+    return random.Random(f"frostbound::{name}")
+
+
+def value_noise(rng: random.Random, cell: int = 4) -> list[list[float]]:
+    """Tileable smooth value noise in [0,1]."""
+    g = N // cell
+    grid = [[rng.random() for _ in range(g)] for _ in range(g)]
+    out = [[0.0] * N for _ in range(N)]
+    for y in range(N):
+        for x in range(N):
+            gx, gy = x / cell, y / cell
+            x0, y0 = int(gx) % g, int(gy) % g
+            x1, y1 = (x0 + 1) % g, (y0 + 1) % g
+            tx, ty = gx - int(gx), gy - int(gy)
+            tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+            a = grid[y0][x0] + (grid[y0][x1] - grid[y0][x0]) * tx
+            b = grid[y1][x0] + (grid[y1][x1] - grid[y1][x0]) * tx
+            out[y][x] = a + (b - a) * ty
+    return out
+
+
+def noisy_fill(img: Image.Image, rng: random.Random, palette: list[Color], cell: int = 4,
+               jitter: float = 0.35) -> None:
+    """Fill with clumpy palette noise (palette ordered dark -> light)."""
+    nz = value_noise(rng, cell)
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            v = nz[y][x] + (rng.random() - 0.5) * jitter
+            i = max(0, min(len(palette) - 1, int(v * len(palette))))
+            px[x, y] = palette[i]
+
+
+def put(img: Image.Image, pts: Iterable[tuple[int, int]], c: Color) -> None:
+    px = img.load()
+    for x, y in pts:
+        if 0 <= x < N and 0 <= y < N:
+            px[x, y] = c
+
+
+def save(img: Image.Image, kind: str, name: str) -> None:
+    d = os.path.join(OUT, kind)
+    os.makedirs(d, exist_ok=True)
+    img.save(os.path.join(d, name + ".png"))
+
+
+def from_mask(mask: list[str], colors: dict[str, Color]) -> Image.Image:
+    img = new()
+    px = img.load()
+    for y, row in enumerate(mask):
+        for x, ch in enumerate(row):
+            if ch in colors:
+                px[x, y] = colors[ch]
+    return img
+
+
+# --------------------------------------------------------------------------- palettes
+STONE = [hx("5f5f62"), hx("6e6e72"), hx("7c7c80"), hx("88888c"), hx("96969a")]
+DEEPSLATE = [hx("2f2f36"), hx("3a3a42"), hx("45454e"), hx("50505a"), hx("5b5b66")]
+AURORA = [hx("ff9ad5"), hx("ffd36e"), hx("9dffb0"), hx("7fe8ff"), hx("b59bff"), hx("ffffff")]
+
+
+def aurora_at(t: float) -> Color:
+    """Pastel rainbow ramp, t in [0,1] wraps."""
+    h = (0.92 + t * 0.85) % 1.0
+    r, g, b = colorsys.hls_to_rgb(h, 0.78, 0.85)
+    return (int(r * 255), int(g * 255), int(b * 255), 255)
+
+
+# --------------------------------------------------------------------------- block textures
+def stone_like(name: str, pal: list[Color]) -> Image.Image:
+    img = new()
+    noisy_fill(img, rng_for(name), pal, cell=4, jitter=0.5)
+    return img
+
+
+def ore(name: str, base_pal: list[Color]) -> Image.Image:
+    img = stone_like(name + "_base", base_pal)
+    rng = rng_for(name)
+    px = img.load()
+    # four crystal clusters, each a small diagonal shard with highlight + shadow
+    clusters = [(3, 3), (11, 2), (6, 9), (12, 11), (2, 13)]
+    for i, (cx, cy) in enumerate(clusters):
+        col = aurora_at(i / len(clusters) + rng.random() * 0.1)
+        shape = [(0, 0), (1, 0), (0, 1), (1, 1), (2, 1), (1, 2)] if i % 2 else [(0, 0), (1, 0), (1, 1), (2, 1), (2, 2)]
+        for dx, dy in shape:
+            px[(cx + dx) % N, (cy + dy) % N] = col
+        px[cx % N, cy % N] = shade(col, 1.55)  # sparkle highlight
+        sx, sy = (cx + shape[-1][0] + 1) % N, (cy + shape[-1][1]) % N
+        px[sx, sy] = shade(base_pal[0], 0.85)  # drop shadow
+    return img
+
+
+def aurora_block() -> Image.Image:
+    img = new()
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            px[x, y] = shade(aurora_at((x + y) / 30.0), 0.98 + ((x * 7 + y * 3) % 5) * 0.012)
+    # bevelled frame
+    for i in range(N):
+        for p, f in (((i, 0), 1.25), ((0, i), 1.2), ((i, 15), 0.78), ((15, i), 0.82)):
+            px[p] = shade(px[p], f)
+    # snowflake filigree
+    flake = [(7, 3), (8, 3), (7, 12), (8, 12), (3, 7), (3, 8), (12, 7), (12, 8)]
+    for k in range(4, 12):
+        flake += [(7, k), (8, k)] if k in (4, 5, 10, 11) else []
+        flake += [(k, 7), (k, 8)] if k in (4, 5, 10, 11) else []
+    flake += [(5, 5), (10, 5), (5, 10), (10, 10), (6, 6), (9, 6), (6, 9), (9, 9)]
+    flake += [(6, 4), (9, 4), (4, 6), (11, 6), (4, 9), (11, 9), (6, 11), (9, 11)]
+    put(img, flake, hx("ffffff"))
+    put(img, [(7, 7), (8, 7), (7, 8), (8, 8)], hx("7fe8ff"))
+    return img
+
+
+def gift(name: str, base: str, ribbon: str) -> dict[str, Image.Image]:
+    rng = rng_for(name)
+    b = hx(base)
+    r = hx(ribbon)
+    pal = [shade(b, 0.78), shade(b, 0.88), b, shade(b, 1.08)]
+
+    def paper() -> Image.Image:
+        img = new()
+        noisy_fill(img, rng, pal, cell=4, jitter=0.25)
+        px = img.load()
+        # festive paper dots
+        for (x, y) in [(2, 3), (12, 2), (4, 11), (13, 12), (2, 7), (13, 7)]:
+            px[x, y] = shade(r, 1.15)
+        return img
+
+    def ribbon_v(img: Image.Image) -> None:
+        px = img.load()
+        for y in range(N):
+            px[6, y] = shade(r, 0.82)
+            px[7, y] = shade(r, 1.18)
+            px[8, y] = r
+            px[9, y] = shade(r, 0.82)
+
+    def ribbon_h(img: Image.Image) -> None:
+        px = img.load()
+        for x in range(N):
+            px[x, 6] = shade(r, 0.82)
+            px[x, 7] = shade(r, 1.18)
+            px[x, 8] = r
+            px[x, 9] = shade(r, 0.82)
+
+    side = paper()
+    ribbon_v(side)
+    # box seam near top: lid edge
+    px = side.load()
+    for x in range(N):
+        if x not in (6, 7, 8, 9):
+            px[x, 3] = shade(pal[0], 0.85)
+
+    top = paper()
+    ribbon_v(top)
+    ribbon_h(top)
+    # bow loops
+    bow = from_mask([
+        "................",
+        "................",
+        "................",
+        "...aa......aa...",
+        "..abba....abba..",
+        "..abbba..abbba..",
+        "...abbbaabbba...",
+        "....abbccbba....",
+        "....abbccbba....",
+        "...abbbaabbba...",
+        "..abbba..abbba..",
+        "..abba....abba..",
+        "...aa......aa...",
+        "................",
+        "................",
+        "................",
+    ], {"a": shade(r, 0.7), "b": shade(r, 1.12), "c": shade(r, 1.4)})
+    top.alpha_composite(bow)
+
+    bottom = paper()
+    ribbon_v(bottom)
+    ribbon_h(bottom)
+    return {"side": side, "top": top, "bottom": bottom}
+
+
+def diagonal_stripes(name: str, c1: Color, c2: Color, period: int = 8, width: int = 4,
+                     flip: bool = False) -> Image.Image:
+    img = new()
+    px = img.load()
+    rng = rng_for(name)
+    for y in range(N):
+        for x in range(N):
+            k = ((x - y) if flip else (x + y)) % period
+            c = c1 if k < width else c2
+            # soft edge shading + slight grain
+            if k in (0, width):
+                c = shade(c, 0.9)
+            elif k in (width - 1, period - 1):
+                c = shade(c, 1.06)
+            c = shade(c, 0.97 + rng.random() * 0.05)
+            px[x, y] = c
+    return img
+
+
+def peppermint_log_top() -> Image.Image:
+    img = new()
+    px = img.load()
+    rings = [hx("f7e3ea"), hx("f2c5d2"), hx("f7e3ea"), hx("e79ab0"), hx("f7e3ea")]
+    for y in range(N):
+        for x in range(N):
+            d = max(abs(x - 7.5), abs(y - 7.5))
+            px[x, y] = rings[int(d) % len(rings)]
+    # bark ring: red/white stripes around border
+    for i in range(N):
+        for p in ((i, 0), (i, 15), (0, i), (15, i)):
+            px[p] = hx("d8243a") if (i // 2) % 2 == 0 else hx("f4f0f0")
+    return img
+
+
+def leaves(name: str, pal: list[Color], blossom: Color) -> Image.Image:
+    img = new()
+    rng = rng_for(name)
+    noisy_fill(img, rng, pal, cell=2, jitter=0.6)
+    px = img.load()
+    for _ in range(14):
+        x, y = rng.randrange(N), rng.randrange(N)
+        px[x, y] = blossom
+    # a few transparent holes like vanilla leaves
+    for _ in range(10):
+        px[rng.randrange(N), rng.randrange(N)] = (0, 0, 0, 0)
+    return img
+
+
+def planks(name: str, base: Color) -> Image.Image:
+    img = new()
+    px = img.load()
+    rng = rng_for(name)
+    for y in range(N):
+        board = y // 4
+        for x in range(N):
+            c = shade(base, 0.92 + 0.08 * ((x * 5 + board * 11) % 7) / 6)
+            if y % 4 == 3:
+                c = shade(base, 0.7)
+            px[x, y] = shade(c, 0.97 + rng.random() * 0.05)
+        # board end seams, staggered
+        seam = (board * 7 + 3) % N
+        if y % 4 != 3:
+            px[seam, y] = shade(base, 0.72)
+    return img
+
+
+def bricks(name: str, base: Color, mortar: Color) -> Image.Image:
+    img = new()
+    px = img.load()
+    rng = rng_for(name)
+    for y in range(N):
+        row = y // 4
+        off = 4 if row % 2 else 0
+        for x in range(N):
+            if y % 4 == 3 or (x + off) % 8 == 7:
+                px[x, y] = mortar
+            else:
+                f = 1.08 if y % 4 == 0 else (0.9 if y % 4 == 2 else 1.0)
+                px[x, y] = shade(shade(base, f), 0.95 + rng.random() * 0.08)
+    return img
+
+
+def gingerbread() -> Image.Image:
+    img = new()
+    rng = rng_for("gingerbread_stone")
+    noisy_fill(img, rng, [hx("7b4520"), hx("8d5227"), hx("9d5e2e"), hx("ad6b36")], cell=4, jitter=0.5)
+    px = img.load()
+    for _ in range(9):  # sugar crystals
+        px[rng.randrange(N), rng.randrange(N)] = hx("f1e2c2")
+    return img
+
+
+def icing() -> dict[str, Image.Image]:
+    rng = rng_for("icing_snow")
+    top = new()
+    noisy_fill(top, rng, [hx("e9eef5"), hx("f1f5fa"), hx("f8fbff"), hx("ffffff")], cell=4, jitter=0.3)
+    side = gingerbread()
+    px = side.load()
+    tp = top.load()
+    drips = [5, 3, 7, 4, 2, 6, 3, 8, 4, 2, 5, 7, 3, 4, 6, 3]
+    for x in range(N):
+        for y in range(drips[x]):
+            px[x, y] = tp[x, y]
+        px[x, drips[x]] = hx("cfd8e3")  # drip shadow
+    return {"top": top, "side": side}
+
+
+def glossy(name: str, base: str, translucent: bool = False) -> Image.Image:
+    b = hx(base, 200 if translucent else 255)
+    img = new()
+    rng = rng_for(name)
+    noisy_fill(img, rng, [shade(b, 0.82), shade(b, 0.92), b, shade(b, 1.1)], cell=8, jitter=0.2)
+    px = img.load()
+    for i in range(N):  # frame
+        px[i, 0] = px[0, i] = shade(b, 1.25)
+        px[i, 15] = px[15, i] = shade(b, 0.7)
+    for p in [(2, 2), (3, 2), (2, 3), (4, 2), (2, 4)]:  # glint
+        px[p] = shade(b, 1.6)
+    for _ in range(6):  # sugar sparkle
+        px[rng.randrange(2, 14), rng.randrange(2, 14)] = hx("ffffff", 230)
+    return img
+
+
+def crystal_block(name: str, base: str) -> Image.Image:
+    b = hx(base)
+    img = new()
+    px = img.load()
+    rng = rng_for(name)
+    # faceted diamond tiling
+    for y in range(N):
+        for x in range(N):
+            u, v = (x + y) % 8, (x - y) % 8
+            f = 0.7 + 0.08 * min(u, 7 - u) + 0.05 * min(v, 7 - v)
+            px[x, y] = shade(b, f + rng.random() * 0.05)
+    for (x, y) in [(3, 3), (11, 3), (7, 7), (3, 11), (11, 11)]:
+        px[x, y] = shade(b, 1.7)
+        put(img, [(x + 1, y), (x, y + 1)], shade(b, 1.35))
+    return img
+
+
+def cryo_glowstone() -> Image.Image:
+    img = new()
+    rng = rng_for("cryo_glowstone")
+    noisy_fill(img, rng, [hx("1d5b7a"), hx("2b86a8"), hx("53c3e0"), hx("9cecff"), hx("e8fdff")], cell=2, jitter=0.7)
+    return img
+
+
+def cloud() -> Image.Image:
+    img = new()
+    rng = rng_for("cloud_block")
+    noisy_fill(img, rng, [hx("d9e6f2"), hx("e6eff8"), hx("f0f6fc"), hx("f8fbff"), hx("ffffff")], cell=8, jitter=0.25)
+    return img
+
+
+# --------------------------------------------------------------------------- item textures
+def raw_aurora() -> Image.Image:
+    img = from_mask([
+        "................",
+        "................",
+        "................",
+        "......aaa.......",
+        "....aabbbaa.....",
+        "...abbcbbbba....",
+        "...abcbbbcbba...",
+        "..abbbbbbbbba...",
+        "..abbcbbbbcbba..",
+        "..abbbbbcbbbba..",
+        "...abbbbbbbba...",
+        "...aabbcbbbaa...",
+        ".....aabbaa.....",
+        ".......aa.......",
+        "................",
+        "................",
+    ], {"a": hx("5d5a6b"), "b": hx("a9a6b8"), "c": hx("dcd8ec")})
+    px = img.load()
+    for i, (x, y) in enumerate([(6, 5), (10, 6), (5, 8), (9, 9), (7, 11), (11, 8)]):
+        px[x, y] = aurora_at(i / 6)
+    return img
+
+
+def ingot() -> Image.Image:
+    mask = [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "......aaaaaaa...",
+        "....aaHHHHHHHa..",
+        "..aaHHHHHHHHba..",
+        ".aHHHHHHHHHbba..",
+        ".abbbbbbbbbbba..",
+        ".abbbbbbbbbba...",
+        ".aaaaaaaaaaa....",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]
+    img = new()
+    px = img.load()
+    for y, row in enumerate(mask):
+        for x, ch in enumerate(row):
+            if ch == ".":
+                continue
+            c = aurora_at((x * 1.4 + y) / 22.0)
+            px[x, y] = {"a": shade(c, 0.55), "b": shade(c, 0.85), "H": shade(c, 1.12)}[ch]
+    put(img, [(5, 7), (6, 7), (4, 8)], hx("ffffff"))
+    return img
+
+
+# =========================================================================== M2 art
+def stroke(img: Image.Image, pts: list[tuple[float, float]], width: int,
+           color_fn: Callable[[float, float], Color]) -> None:
+    """Paints a `width`-pixel ribbon along a polyline; color_fn(arc_length, side in [-1, 1])."""
+    px = img.load()
+    s = 0.0
+    for i in range(len(pts) - 1):
+        (x0, y0), (x1, y1) = pts[i], pts[i + 1]
+        seg = math.hypot(x1 - x0, y1 - y0)
+        if seg < 1e-6:
+            continue
+        nx, ny = -(y1 - y0) / seg, (x1 - x0) / seg
+        steps = max(1, int(seg * 4))
+        for k in range(steps + 1):
+            t = k / steps
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            for w in range(width):
+                off = w - (width - 1) / 2
+                ix, iy = int(math.floor(x + nx * off)), int(math.floor(y + ny * off))
+                if 0 <= ix < N and 0 <= iy < N:
+                    px[ix, iy] = color_fn(s + seg * t, off / max((width - 1) / 2, 0.5))
+        s += seg
+
+
+def disc(img: Image.Image, cx: float, cy: float, r: float, fn: Callable[[float, float, float], Color]) -> None:
+    """fn(dx, dy, d/r) for every pixel centre inside the circle."""
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            d = math.hypot(dx, dy)
+            if d <= r:
+                px[x, y] = fn(dx, dy, d / r)
+
+
+def voronoi(name: str, cells: int):
+    """Tileable voronoi: returns seeds (x, y, rnd) and a lookup giving (cell index, edge distance)."""
+    rng = rng_for(name + "_vor")
+    seeds = [(rng.uniform(0, N), rng.uniform(0, N), rng.random()) for _ in range(cells)]
+
+    def look(x: float, y: float) -> tuple[int, float]:
+        ds = []
+        for i, (sx, sy, _) in enumerate(seeds):
+            dx = min(abs(x - sx), N - abs(x - sx))
+            dy = min(abs(y - sy), N - abs(y - sy))
+            ds.append((math.hypot(dx, dy), i))
+        ds.sort()
+        return ds[0][1], ds[1][0] - ds[0][0]
+    return seeds, look
+
+
+def rgba(c: Color, a: int) -> Color:
+    return (c[0], c[1], c[2], a)
+
+
+# ---- M1 polish ----------------------------------------------------------------------------------
+def crystal_facets(name: str, base: str) -> Image.Image:
+    """Flat-shaded crystal facets with bright ridges (replaces the 'cushion' look)."""
+    b = hx(base)
+    seeds, look = voronoi(name, 7)
+    img = new()
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            i, edge = look(x + 0.5, y + 0.5)
+            sx, sy, r = seeds[i]
+            f = 0.7 + r * 0.55 + ((sx - (x + 0.5)) + (sy - (y + 0.5))) * 0.012
+            c = shade(b, f)
+            if edge < 0.75:
+                c = shade(b, 1.5)
+            px[x, y] = c
+    rng = rng_for(name)
+    for _ in range(3):
+        px[rng.randrange(N), rng.randrange(N)] = hx("ffffff")
+    return img
+
+
+def leaf_cluster(name: str, pal: list[Color], holes: int = 7) -> Image.Image:
+    """Vanilla-style leaves: soft clumps (pal = 4 colours dark->light) with a few see-through gaps."""
+    img = new()
+    px = img.load()
+    rng = rng_for(name)
+    nz = value_noise(rng, 8)
+    for y in range(N):
+        for x in range(N):
+            px[x, y] = pal[1] if nz[y][x] < 0.5 else pal[2]
+    for _ in range(20):
+        x, y = rng.randrange(N), rng.randrange(N)
+        px[x, y] = pal[3]
+        px[(x + 1) % N, y] = pal[2]
+        px[x, (y + 1) % N] = pal[2]
+        px[(x + 1) % N, (y + 1) % N] = pal[0]
+    for _ in range(holes):
+        px[rng.randrange(N), rng.randrange(N)] = (0, 0, 0, 0)
+    return img
+
+
+def spruce_needles(name: str, pal: list[Color], holes: int = 6) -> Image.Image:
+    img = new(pal[1])
+    px = img.load()
+    rng = rng_for(name)
+    for _ in range(34):
+        x, y = rng.randrange(N), rng.randrange(N)
+        c = pal[rng.choice((0, 2, 3))]
+        d = rng.choice((-1, 1))
+        for k in range(3):
+            px[(x + k * d) % N, (y + k) % N] = c
+    for _ in range(holes):
+        px[rng.randrange(N), rng.randrange(N)] = (0, 0, 0, 0)
+    return img
+
+
+def aurora_block_v2() -> Image.Image:
+    img = new()
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            px[x, y] = shade(aurora_at((x + y) / 30.0), 0.97 + ((x * 7 + y * 3) % 5) * 0.012)
+    for i in range(N):
+        for p, f in (((i, 0), 1.25), ((0, i), 1.2), ((i, 15), 0.76), ((15, i), 0.8)):
+            px[p] = shade(px[p], f)
+    white = hx("ffffff", 235)
+    flake: set[tuple[int, int]] = set()
+    for k in range(3, 13):
+        flake |= {(7, k), (8, k), (k, 7), (k, 8)}
+    for k in range(4, 12):
+        flake |= {(k, k), (15 - k, k)}
+    for (a, b) in [(6, 4), (5, 3), (9, 4), (10, 3)]:
+        for (x, y) in [(a, b), (15 - b, a), (15 - a, 15 - b), (b, 15 - a)]:
+            flake.add((x, y))
+    for (x, y) in flake:
+        px[x, y] = white
+    for (x, y) in [(7, 7), (8, 7), (7, 8), (8, 8)]:
+        px[x, y] = hx("7fe8ff")
+    return img
+
+
+# ---- Candy Cane & Gingerbread -------------------------------------------------------------------
+def stripped_peppermint() -> dict[str, Image.Image]:
+    rng = rng_for("stripped_peppermint_log")
+    side = new()
+    px = side.load()
+    base = hx("f3d1da")
+    col_f = [0.94 + rng.random() * 0.1 for _ in range(N)]
+    for y in range(N):
+        for x in range(N):
+            px[x, y] = shade(base, col_f[x] + rng.random() * 0.03)
+    for x in (3, 9, 13):
+        for y in range(N):
+            if rng.random() < 0.8:
+                px[x, y] = hx("e3a7b7")
+    top = new()
+    tp = top.load()
+    rings = [hx("f7e3ea"), hx("f0c8d3"), hx("f7e3ea"), hx("eab3c2")]
+    for y in range(N):
+        for x in range(N):
+            d = max(abs(x - 7.5), abs(y - 7.5))
+            tp[x, y] = rings[int(d) % len(rings)]
+    for i in range(N):
+        for p in ((i, 0), (i, 15), (0, i), (15, i)):
+            tp[p] = hx("e3a7b7")
+    return {"side": side, "top": top}
+
+
+def candy_glossy(name: str, base: str, streak: str) -> Image.Image:
+    img = glossy(name, base)
+    px = img.load()
+    s = hx(streak, 235)
+    for x in range(N):
+        y = int(4 + 5 * math.sin((x / 15) * math.pi))
+        if 0 < x < 15 and 0 < y < 15:
+            px[x, y] = s
+            if x % 3:
+                px[x, y + 1] = shade(hx(base), 1.25)
+    return img
+
+
+def white_icing_block() -> Image.Image:
+    img = new()
+    px = img.load()
+    rng = rng_for("white_icing_block")
+    for y in range(N):
+        for x in range(N):
+            w = math.sin((y + 1.5 * math.sin(x * math.pi / 4)) * math.pi / 2)
+            f = 1.0 + 0.25 * max(0.0, w) - (0.08 if w < -0.6 else 0.0) + rng.random() * 0.02
+            px[x, y] = shade(hx("e9eef6"), f)
+    return img
+
+
+def cherry_syrup_ice() -> Image.Image:
+    img = new()
+    rng = rng_for("cherry_syrup_ice")
+    noisy_fill(img, rng, [hx("c93a55", 185), hx("dc4d68", 175), hx("e8637c", 165), hx("f28aa0", 160)], cell=8, jitter=0.3)
+    px = img.load()
+    x, y = 2, 0
+    for _ in range(26):
+        px[x % N, y % N] = hx("ffd6df", 225)
+        x += rng.choice((1, 1, 0))
+        y += rng.choice((1, 0, 1))
+    for p in [(2, 2), (3, 2), (2, 3)]:
+        px[p] = (255, 255, 255, 220)
+    return img
+
+
+def candy_stick() -> dict[str, Image.Image]:
+    side = new()
+    px = side.load()
+    prof = [0.78, 0.86, 0.93, 0.98, 1.04, 1.1, 1.12, 1.08, 1.03, 1.0, 0.97, 0.94, 0.9, 0.86, 0.82, 0.76]
+    rng = rng_for("candy_stick")
+    for y in range(N):
+        for x in range(N):
+            px[x, y] = shade(hx("eeeae0"), prof[x] + rng.random() * 0.02)
+    top = new(hx("d9d3c4"))
+    disc(top, 8, 8, 7.6, lambda dx, dy, t: shade(hx("f4f1e8"), 1.05 - 0.2 * t))
+    return {"side": side, "top": top}
+
+
+def candy_cane_sprout() -> Image.Image:
+    img = new()
+    pts: list[tuple[float, float]] = [(9.5, 16.0), (9.5, 6.0)]
+    pts += [(7.0 + 2.5 * math.cos(a), 6.0 - 2.5 * math.sin(a)) for a in [i * math.pi / 12 for i in range(13)]]
+    pts += [(4.5, 7.8)]
+    red, white = hx("d8243a"), hx("f7f3f3")
+
+    def col(s: float, side: float) -> Color:
+        c = red if int(s / 2.0) % 2 == 0 else white
+        return shade(c, 1.12 if side < 0 else 0.85)
+    stroke(img, pts, 2, col)
+    put(img, [(6, 15), (7, 14), (7, 15), (5, 14), (12, 15), (11, 14), (12, 14), (13, 13)], hx("3f9e4d"))
+    put(img, [(6, 14), (12, 13), (4, 13)], hx("74cf7c"))
+    return img
+
+
+def peppermint_toadstool() -> Image.Image:
+    img = new()
+    px = img.load()
+    for y in range(9, 16):
+        for x in (6, 7, 8, 9):
+            px[x, y] = hx("cbbd9e") if x == 9 else (hx("fbf5e6") if x == 6 else hx("efe6d2"))
+    widths = {3: 3, 4: 5, 5: 6, 6: 7, 7: 7, 8: 7, 9: 6}
+    for y, hw in widths.items():
+        for x in range(N):
+            dx = x + 0.5 - 8
+            if abs(dx) <= hw:
+                ang = math.atan2(y - 9.5, dx)
+                c = hx("d8243a") if int(ang / math.pi * 8 + 16) % 2 else hx("f7f3f3")
+                if y == 9:
+                    c = shade(c, 0.72)
+                elif abs(dx) > hw - 1:
+                    c = shade(c, 0.86)
+                elif y <= 4:
+                    c = shade(c, 1.1)
+                px[x, y] = c
+    put(img, [(5, 5), (6, 4), (5, 6)], hx("ffffff"))
+    return img
+
+
+def frosted_fern() -> Image.Image:
+    img = new()
+    dark, mid, light, frost = hx("3d7a6a"), hx("5fa58e"), hx("98d6c0"), hx("f0fbff")
+    for ang, length in [(-64, 8), (-38, 11), (-12, 13), (14, 12), (40, 11), (66, 8)]:
+        a = math.radians(ang - 90)
+        bend = 0.5 if ang > 0 else -0.5
+        for i in range(length + 1):
+            t = i / length
+            aa = a + bend * t * t
+            x, y = 8 + math.cos(aa) * i, 15.6 + math.sin(aa) * i
+            c = frost if t > 0.8 else (light if t > 0.5 else mid)
+            put(img, [(int(x), int(y))], c)
+            if 2 <= i < length and i % 2 == 0:
+                nx, ny = -math.sin(aa), math.cos(aa)
+                for sg in (-1, 1):
+                    put(img, [(int(x + nx * sg * 1.4), int(y + ny * sg * 1.4))], frost if t > 0.7 else dark)
+    return img
+
+
+def crystal_berry_bush() -> Image.Image:
+    img = new()
+    px = img.load()
+    rng = rng_for("crystal_berry_bush")
+    pal = [hx("123d45"), hx("1b5560"), hx("246d78"), hx("2f8790")]
+    for y in range(3, 16):
+        for x in range(N):
+            dx, dy = (x + 0.5 - 8) / 7.6, (y + 0.5 - 10.5) / 6.4
+            d = dx * dx + dy * dy
+            if d < 1.0 and rng.random() > d * 0.5:
+                px[x, y] = pal[min(3, int((1 - d) * 3 + rng.random()))]
+    for bx, by in [(4, 6), (9, 4), (11, 9), (6, 10), (2, 11), (12, 13), (8, 7)]:
+        put(img, [(bx, by), (bx + 1, by), (bx, by + 1), (bx + 1, by + 1)], hx("5fe6ff"))
+        put(img, [(bx, by)], hx("e6fdff"))
+        put(img, [(bx + 1, by + 1)], hx("2aa9d0"))
+    return img
+
+
+def frost_poinsettia() -> Image.Image:
+    img = new()
+    put(img, [(7, y) for y in range(10, 16)], hx("2e6b34"))
+    put(img, [(8, 12), (9, 11), (10, 11), (11, 10), (6, 13), (5, 12), (4, 12), (3, 11)], hx("3f8a45"))
+    cx, cy = 8.0, 6.5
+    for k in range(6):
+        a = k * math.pi / 3 + 0.26
+        for i in range(1, 7):
+            for w in (-0.7, 0.0, 0.7):
+                ww = w if 1 < i < 6 else 0.0
+                x = cx + math.cos(a) * i - math.sin(a) * ww
+                y = cy + math.sin(a) * i + math.cos(a) * ww
+                c = hx("f4fbff") if i == 6 else (hx("d4202e") if w <= 0 else hx("9e1622"))
+                put(img, [(int(x), int(y))], c)
+    put(img, [(7, 6), (8, 6), (7, 7), (8, 7)], hx("f2c335"))
+    put(img, [(7, 6)], hx("fff2a8"))
+    return img
+
+
+def icing_drip() -> Image.Image:
+    img = new()
+    px = img.load()
+    icing, shadow = hx("f6f8fc"), hx("c9d3df")
+    lengths = [3, 6, 4, 9, 5, 3, 11, 6, 4, 8, 3, 5, 10, 4, 6, 3]
+    for x in range(N):
+        for y in range(lengths[x]):
+            px[x, y] = icing if y else hx("ffffff")
+        px[x, lengths[x]] = shadow
+    for x in range(1, 15):
+        L = lengths[x]
+        if L >= 8:
+            put(img, [(x - 1, L - 1), (x + 1, L - 1), (x, L)], icing)
+            put(img, [(x - 1, L), (x + 1, L), (x, L + 1)], shadow)
+    return img
+
+
+def wafer() -> dict[str, Image.Image]:
+    rng = rng_for("wafer_block")
+    side = new()
+    px = side.load()
+    base = hx("d9a35b")
+    for y in range(N):
+        for x in range(N):
+            if x % 4 == 0 or y % 4 == 0:
+                c = shade(base, 0.74)
+            elif x % 4 == 1 or y % 4 == 1:
+                c = shade(base, 1.12)
+            else:
+                c = base
+            px[x, y] = shade(c, 0.97 + rng.random() * 0.05)
+    top = new()
+    tp = top.load()
+    for y in range(N):
+        for x in range(N):
+            c = hx("f3e6cf") if y % 3 == 2 else shade(base, 1.0 if y % 3 == 0 else 0.88)
+            tp[x, y] = shade(c, 0.97 + rng.random() * 0.05)
+    return {"side": side, "top": top}
+
+
+def chocolate_bar(name: str, cracked: bool = False) -> Image.Image:
+    base = hx("5a2e16")
+    img = new()
+    px = img.load()
+    rng = rng_for(name)
+    for y in range(N):
+        for x in range(N):
+            u, v = x % 8, y % 8
+            if u == 0 or v == 0:
+                c = shade(base, 1.28)
+            elif u == 7 or v == 7:
+                c = shade(base, 0.62)
+            elif u == 1 or v == 1:
+                c = shade(base, 1.1)
+            else:
+                c = base
+            px[x, y] = shade(c, 0.96 + rng.random() * 0.06)
+    if cracked:
+        for sx, sy in [(2, 3), (10, 9), (12, 1)]:
+            x, y = sx, sy
+            for _ in range(7):
+                px[x % N, y % N] = hx("2b140a")
+                x += rng.choice((1, 0, 1))
+                y += rng.choice((1, 1, 0, -1))
+    return img
+
+
+def cocoa_frames() -> tuple[Image.Image, Image.Image]:
+    def tile_noise(rng: random.Random, size: int, cx: int, cy: int) -> Callable[[float, float], float]:
+        gx_n, gy_n = size // cx, size // cy
+        grid = [[rng.random() for _ in range(gx_n)] for _ in range(gy_n)]
+
+        def f(x: float, y: float) -> float:
+            gx, gy = (x / cx) % gx_n, (y / cy) % gy_n
+            x0, y0 = int(gx), int(gy)
+            x1, y1 = (x0 + 1) % gx_n, (y0 + 1) % gy_n
+            tx, ty = gx - x0, gy - y0
+            tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+            a = grid[y0][x0] + (grid[y0][x1] - grid[y0][x0]) * tx
+            b = grid[y1][x0] + (grid[y1][x1] - grid[y1][x0]) * tx
+            return a + (b - a) * ty
+        return f
+    pal = [hx("4a2511"), hx("5c2f16"), hx("6e3a1c"), hx("7f4623"), hx("92542c"), hx("b07444"), hx("dcb88c")]
+    frames = 32
+    a = tile_noise(rng_for("cocoa_a"), 16, 4, 4)
+    b = tile_noise(rng_for("cocoa_b"), 16, 8, 8)
+    still = Image.new("RGBA", (16, 16 * frames))
+    sp = still.load()
+    for f in range(frames):
+        t = f / frames
+        for y in range(16):
+            for x in range(16):
+                v = 0.6 * a(x + t * 16, y + t * 16) + 0.4 * b(x - t * 16, y + t * 32)
+                v = v * 1.25 - 0.12
+                sp[x, y + f * 16] = pal[max(0, min(len(pal) - 1, int(v * len(pal))))]
+    fa = tile_noise(rng_for("cocoa_flow_a"), 32, 4, 16)
+    fb = tile_noise(rng_for("cocoa_flow_b"), 32, 8, 8)
+    flow = Image.new("RGBA", (32, 32 * frames))
+    fp = flow.load()
+    for f in range(frames):
+        t = f / frames
+        for y in range(32):
+            for x in range(32):
+                v = 0.65 * fa(x, y - t * 32) + 0.35 * fb(x, y - t * 64)
+                v = v * 1.2 - 0.1
+                fp[x, y + f * 32] = pal[max(0, min(len(pal) - 2, int(v * (len(pal) - 1))))]
+    return still, flow
+
+
+# ---- Shattered Ornament Peaks -------------------------------------------------------------------
+def gold_veined_ice() -> Image.Image:
+    img = new()
+    rng = rng_for("gold_veined_ice")
+    noisy_fill(img, rng, [hx("8ec3ec"), hx("a6d1f2"), hx("bfdff7"), hx("d6ebfb")], cell=8, jitter=0.3)
+    px = img.load()
+    for sx, sy in [(0, 4), (5, 15), (15, 9)]:
+        x, y = sx, sy
+        for _ in range(20):
+            px[x % N, y % N] = hx("e3b23c")
+            if rng.random() < 0.35:
+                px[(x + 1) % N, y % N] = hx("f7dc84")
+            x += rng.choice((1, 1, 0, -1))
+            y += rng.choice((-1, 0, 1, 1))
+    for p in [(3, 2), (4, 2), (3, 3), (11, 10)]:
+        px[p] = hx("f4fbff")
+    return img
+
+
+def ornament_glass(name: str, base: str) -> Image.Image:
+    b = hx(base)
+    img = new()
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            d = math.hypot(x - 4.5, y - 4.5) / 16
+            px[x, y] = rgba(shade(b, 1.28 - d * 0.65), 150)
+    for i in range(N):
+        for p in ((i, 0), (0, i), (i, 15), (15, i)):
+            px[p] = rgba(shade(b, 0.72), 238)
+    for x in range(1, 15):
+        if x % 3 == 1:
+            px[x, 7] = hx("f2c94c", 240)
+            px[x, 8] = hx("c9982a", 240)
+    for p in [(3, 2), (4, 2), (2, 3), (2, 4), (3, 3)]:
+        px[p] = (255, 255, 255, 225)
+    return img
+
+
+def ornament_cap() -> Image.Image:
+    img = new()
+    px = img.load()
+    g = hx("dcae3c")
+    rng = rng_for("ornament_cap")
+    for y in range(N):
+        for x in range(N):
+            f = 0.66 if x % 4 == 0 else (1.18 if x % 4 == 1 else 1.0)
+            if y in (0, 1):
+                f += 0.15
+            if y == 15:
+                f = 0.6
+            px[x, y] = shade(g, f + rng.random() * 0.04)
+    for x in range(N):
+        px[x, 8] = shade(g, 0.75)
+    return img
+
+
+def crystal_cluster(name: str, base: str) -> Image.Image:
+    img = new()
+    px = img.load()
+    b = hx(base)
+    spikes = [(8.0, 1, 2.4, 0.0), (4.0, 6, 1.8, -0.18), (12.0, 5, 1.9, 0.2), (6.0, 9, 1.4, -0.08), (10.4, 10, 1.3, 0.12)]
+    for (cx, top, hw, lean) in spikes:
+        for y in range(top, N):
+            depth = y - top
+            w = min(hw, 0.6 + depth * 0.7)
+            c0 = cx + lean * (15 - y)
+            for x in range(N):
+                dx = x + 0.5 - c0
+                if abs(dx) <= w:
+                    f = 1.38 if dx < -w * 0.3 else (0.74 if dx > w * 0.35 else 1.0)
+                    if depth == 0:
+                        f = 1.65
+                    px[x, y] = shade(b, f)
+    return img
+
+
+# ---- Clockwork Frostwood Gorge -------------------------------------------------------------------
+BRASS = [hx("6e4b1c"), hx("94692d"), hx("b3863b"), hx("cfa250"), hx("e9c676")]
+
+
+def rivet(img: Image.Image, x: int, y: int) -> None:
+    put(img, [(x, y)], BRASS[4])
+    put(img, [(x + 1, y + 1)], BRASS[0])
+
+
+def brass_plate(name: str, seam: bool = True) -> Image.Image:
+    img = new()
+    noisy_fill(img, rng_for(name), BRASS[1:4], cell=8, jitter=0.25)
+    px = img.load()
+    for i in range(N):
+        px[i, 0] = px[0, i] = BRASS[4]
+        px[i, 15] = px[15, i] = BRASS[0]
+        if seam:
+            px[i, 7] = BRASS[0]
+            px[i, 8] = BRASS[4]
+    for (x, y) in [(2, 2), (12, 2), (2, 12), (12, 12)]:
+        rivet(img, x, y)
+    return img
+
+
+def brass_pipe() -> dict[str, Image.Image]:
+    prof = [0.6, 0.72, 0.86, 1.0, 1.14, 1.26, 1.3, 1.22, 1.1, 1.02, 0.96, 0.9, 0.84, 0.77, 0.7, 0.6]
+    side = new()
+    px = side.load()
+    rng = rng_for("brass_pipe")
+    for y in range(N):
+        for x in range(N):
+            f = prof[x] * (0.82 if y in (0, 1, 14, 15) else 1.0)
+            px[x, y] = shade(BRASS[2], f + rng.random() * 0.03)
+    for x in range(N):
+        px[x, 0] = BRASS[4]
+        px[x, 15] = BRASS[0]
+    for x in (3, 8, 12):
+        rivet(side, x, 1 if x != 8 else 13)
+    top = new()
+    tp = top.load()
+    for y in range(N):
+        for x in range(N):
+            d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
+            if d < 3.6:
+                tp[x, y] = mix(hx("1b120a"), hx("3a2814"), d / 3.6)
+            elif d < 4.6:
+                tp[x, y] = BRASS[0]
+            elif d < 7.2:
+                tp[x, y] = shade(BRASS[3], 1.12 - (d - 4.6) * 0.1)
+            else:
+                tp[x, y] = BRASS[1]
+    return {"side": side, "top": top}
+
+
+def steam_vent() -> dict[str, Image.Image]:
+    top = brass_plate("steam_vent_top", seam=False)
+    px = top.load()
+    for y in (4, 7, 10):
+        for x in range(3, 13):
+            px[x, y] = hx("1d140b")
+            px[x, y + 1] = BRASS[4]
+    side = brass_plate("steam_vent_side")
+    disc(side, 8, 5.5, 3.6, lambda dx, dy, t: BRASS[0] if t > 0.78 else hx("f4f0e0"))
+    sp = side.load()
+    for k in range(3):
+        sp[8 + k, 5 - k] = hx("c8202f")
+    sp[7, 5] = hx("2a2a2a")
+    return {"top": top, "side": side}
+
+
+def clockwork_scrap() -> Image.Image:
+    img = new()
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            dx, dy = x + 0.5 - 8, y + 0.5 - 8
+            d = math.hypot(dx, dy)
+            a = math.atan2(dy, dx)
+            tooth = (int((a + math.pi) / (2 * math.pi) * 16) % 2) == 0
+            if 2.2 <= d <= 5.2 or (5.2 < d <= 7.0 and tooth):
+                light = -(dx + dy) / (d + 1e-6)
+                px[x, y] = shade(BRASS[2], 1.0 + light * 0.22)
+    put(img, [(11, 12), (12, 13), (13, 14)], hx("9aa1aa"))
+    return img
+
+
+# ---- Starlight Tinsel Canopy --------------------------------------------------------------------
+def tinsel(name: str, base: str, hi: str) -> Image.Image:
+    img = new()
+    px = img.load()
+    rng = rng_for(name)
+    b, h = hx(base), hx(hi)
+    for x0 in (1, 4, 7, 10, 13):
+        phase = rng.random() * 6.28
+        for y in range(N):
+            x = int(round(x0 + math.sin(y * math.pi / 4 + phase) * 0.9)) % N
+            px[x, y] = h if (y + x0) % 3 == 0 else b
+            if rng.random() < 0.35:
+                px[(x + rng.choice((-1, 1))) % N, y] = shade(b, 0.78)
+    for _ in range(7):
+        x, y = rng.randrange(N), rng.randrange(N)
+        if px[x, y][3]:
+            px[x, y] = hx("ffffff")
+    return img
+
+
+def starlight_lantern_fruit() -> Image.Image:
+    img = new()
+    put(img, [(7, y) for y in range(0, 5)] + [(8, 4)], hx("4a3a22"))
+    put(img, [(9, 2), (10, 2), (10, 3), (11, 3)], hx("4f8f3a"))
+    disc(img, 8, 10, 4.4, lambda dx, dy, t: mix(hx("fff8c8"), hx("ee9a1c"), t ** 1.4))
+    put(img, [(6, 8), (7, 8), (6, 9)], hx("ffffff"))
+    put(img, [(8, 6), (8, 14)], hx("c9771a"))
+    return img
+
+
+# ---- Midnight Astral Snowfield ------------------------------------------------------------------
+def indigo_snow() -> Image.Image:
+    img = new()
+    rng = rng_for("indigo_snow_block")
+    noisy_fill(img, rng, [hx("2a2f6b"), hx("34397d"), hx("3f4590"), hx("4b52a3")], cell=4, jitter=0.35)
+    px = img.load()
+    for _ in range(7):
+        px[rng.randrange(N), rng.randrange(N)] = rng.choice((hx("ffffff"), hx("a9e6ff"), hx("ffe9a8")))
+    return img
+
+
+def mirror_ice() -> Image.Image:
+    img = new()
+    px = img.load()
+    rng = rng_for("mirror_ice")
+    for y in range(N):
+        for x in range(N):
+            k = (x - y) % 16
+            c = hx("26357a")
+            if k in (3, 4):
+                c = hx("dce6ff")
+            elif k == 9:
+                c = hx("8aa2e6")
+            px[x, y] = rgba(shade(c, 0.95 + rng.random() * 0.08), 228 if k in (3, 4) else 200)
+    return img
+
+
+def prism_crystal() -> Image.Image:
+    seeds, look = voronoi("prism_crystal_block", 6)
+    img = new()
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            i, edge = look(x + 0.5, y + 0.5)
+            c = aurora_at(seeds[i][2])
+            px[x, y] = (255, 255, 255, 235) if edge < 0.7 else rgba(shade(c, 0.95 + (x + y) * 0.006), 185)
+    return img
+
+
+RUNE = ["...#....", "..###...", ".#.#.#..", "...#....", "...##...", "...#.#..", "..##..#.", "...#....", "..#.#...", ".#...#.."]
+
+
+def runic_deepslate() -> Image.Image:
+    img = stone_like("runic_deepslate", DEEPSLATE)
+    px = img.load()
+    glyph = {(x + 4, y + 3) for y, row in enumerate(RUNE) for x, ch in enumerate(row) if ch == "#"}
+    for (x, y) in glyph:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                p = (x + dx, y + dy)
+                if p not in glyph and 0 <= p[0] < N and 0 <= p[1] < N:
+                    px[p] = mix(px[p], hx("2a8aa8"), 0.55)
+    for p in glyph:
+        px[p] = hx("7ff4ff")
+    for i in range(N):
+        for p in ((i, 0), (0, i)):
+            px[p] = shade(px[p], 1.15)
+        for p in ((i, 15), (15, i)):
+            px[p] = shade(px[p], 0.75)
+    return img
+
+
+def lantern_sheet(frame: str, glow: str, core: str) -> Image.Image:
+    """Texture in the vanilla lantern UV layout (body, plates, cap, handle)."""
+    img = new()
+    px = img.load()
+    f = hx(frame)
+    fd, fl = shade(f, 0.68), shade(f, 1.28)
+    g, gc = hx(glow), hx(core)
+    for x in range(6):
+        for y in range(2, 9):
+            if x in (0, 5) or y in (2, 8):
+                px[x, y] = fd if (x == 5 or y == 8) else f
+            else:
+                px[x, y] = gc if (x in (2, 3) and y in (4, 5, 6)) else g
+    for x in range(6):
+        for y in range(9, 15):
+            px[x, y] = f if (x in (0, 5) or y in (9, 14)) else fd
+    for x in range(1, 5):
+        px[x, 0] = fl
+        px[x, 1] = f
+        for y in range(10, 14):
+            px[x, y] = shade(f, 0.9)
+    for yy, row in enumerate(["###", "#.#", "#.#", "###"]):
+        for xx, ch in enumerate(row):
+            if ch == "#":
+                px[11 + xx, 1 + yy] = shade(f, 0.85)
+    for yy, row in enumerate(["#.#", "###", "...", "...", "###", "#.#"]):
+        for xx, ch in enumerate(row):
+            if ch == "#":
+                px[11 + xx, 6 + yy] = shade(f, 0.85)
+    return img
+
+
+def lantern_item(frame: str, glow: str, core: str) -> Image.Image:
+    return from_mask([
+        "................",
+        "......aaaa......",
+        "......a..a......",
+        ".....cccccc.....",
+        "......cccc......",
+        "....ffffffff....",
+        "....fggggggd....",
+        "....fgGGGGgd....",
+        "....fgGGGGgd....",
+        "....fgGGGGgd....",
+        "....fggggggd....",
+        "....fddddddd....",
+        ".....cccccc.....",
+        "................",
+        "................",
+        "................",
+    ], {"a": shade(hx(frame), 0.8), "c": shade(hx(frame), 0.7), "f": hx(frame), "d": shade(hx(frame), 0.62),
+        "g": hx(glow), "G": hx(core)})
+
+
+# ---- Frozen Toybox Valley -----------------------------------------------------------------------
+LETTERS = {
+    "A": ["..###..", ".##.##.", "##...##", "##...##", "#######", "##...##", "##...##", "##...##", "##...##"],
+    "B": ["######.", "##...##", "##...##", "######.", "######.", "##...##", "##...##", "##...##", "######."],
+    "C": [".#####.", "##...##", "##.....", "##.....", "##.....", "##.....", "##.....", "##...##", ".#####."],
+    "D": ["#####..", "##..##.", "##...##", "##...##", "##...##", "##...##", "##...##", "##..##.", "#####.."],
+}
+
+
+def toy_block(name: str, base: str, letter: str, ch: str) -> Image.Image:
+    b, l = hx(base), hx(letter)
+    img = new()
+    px = img.load()
+    rng = rng_for(name)
+    for y in range(N):
+        for x in range(N):
+            c = shade(b, 0.97 + rng.random() * 0.05)
+            if x == 0 or y == 0:
+                c = shade(b, 1.32)
+            elif x == 15 or y == 15:
+                c = shade(b, 0.6)
+            elif x == 1 or y == 1:
+                c = shade(b, 1.12)
+            elif x == 14 or y == 14:
+                c = shade(b, 0.8)
+            px[x, y] = c
+    cells = [(xx, yy) for yy, row in enumerate(LETTERS[ch]) for xx, c in enumerate(row) if c == "#"]
+    put(img, [(4 + x + 1, 3 + y + 1) for x, y in cells], shade(b, 0.55))
+    put(img, [(4 + x, 3 + y) for x, y in cells], l)
+    return img
+
+
+# ---- Gift Tundra / Glacier / Caverns ------------------------------------------------------------
+def holly() -> Image.Image:
+    img = leaf_cluster("holly_bush", [hx("0f3a1a"), hx("1a5229"), hx("246b35"), hx("3f8f4c")], holes=5)
+    rng = rng_for("holly_berries")
+    for _ in range(4):
+        x, y = rng.randrange(1, 14), rng.randrange(1, 14)
+        put(img, [(x, y), (x + 1, y), (x, y + 1)], hx("d3202e"))
+        put(img, [(x, y)], hx("ff8a8a"))
+    return img
+
+
+def decorated_spruce(name: str, lights: list[str], baubles: bool) -> Image.Image:
+    img = spruce_needles(name, [hx("10281a"), hx("1a3b27"), hx("245034"), hx("2f6643")])
+    px = img.load()
+    spots = [(3, 3), (11, 2), (7, 7), (2, 11), (13, 10), (8, 13), (12, 6)]
+    for i, (x, y) in enumerate(spots):
+        c = hx(lights[i % len(lights)])
+        if baubles and i % 2 == 0:
+            put(img, [(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)], c)
+            put(img, [(x, y)], shade(c, 1.6))
+            put(img, [(x + 1, y + 1)], shade(c, 0.65))
+        else:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                p = ((x + dx) % N, (y + dy) % N)
+                px[p] = mix(px[p], c, 0.45)
+            px[x, y] = shade(c, 1.25)
+    return img
+
+
+def aurora_moss() -> Image.Image:
+    img = new()
+    rng = rng_for("aurora_moss_block")
+    noisy_fill(img, rng, [hx("17524f"), hx("1f6e6a"), hx("2a8a80"), hx("36a596"), hx("4cc2ad")], cell=4, jitter=0.5)
+    px = img.load()
+    for i in range(9):
+        px[rng.randrange(N), rng.randrange(N)] = aurora_at(i / 9)
+    return img
+
+
+# ---- items --------------------------------------------------------------------------------------
+def shard(base: str) -> Image.Image:
+    b = hx(base)
+    return from_mask([
+        "................",
+        "................",
+        "..........ab....",
+        ".........abbc...",
+        "........abbbc...",
+        ".......abbbcc...",
+        "......abbbcc....",
+        ".....abbbcc.....",
+        "....abbbcc......",
+        "...abbbcc...ab..",
+        "...abbcc...abbc.",
+        "....acc....abc..",
+        "...........ac...",
+        "................",
+        "................",
+        "................",
+    ], {"a": shade(b, 1.55), "b": b, "c": shade(b, 0.65)})
+
+
+def peppermint_bark() -> Image.Image:
+    img = from_mask([
+        "................",
+        "................",
+        "................",
+        "................",
+        "...wwwww........",
+        "..wwrwwwwww.....",
+        "..wwwwwwrwwwww..",
+        ".wwrwwwwwwwwrww.",
+        ".wwwwwrwwwwwwww.",
+        ".wwwwwwwwrwwww..",
+        "..wwrwwwwwwwww..",
+        "..cccccccccccc..",
+        "..dddddddddddd..",
+        "...dddd.dddd....",
+        "................",
+        "................",
+    ], {"w": hx("f4f1ea"), "r": hx("d8243a"), "c": hx("7a4322"), "d": hx("4f2a14")})
+    put(img, [(3, 5), (4, 4)], hx("ffffff"))
+    return img
+
+
+def crystal_berries() -> Image.Image:
+    img = new()
+    put(img, [(8, 3), (8, 4), (7, 5), (9, 5), (6, 6), (10, 6)], hx("3f7a4a"))
+    for (cx, cy) in [(5.5, 9.0), (10.5, 8.5), (8.0, 11.5), (11.5, 12.5), (4.5, 12.5)]:
+        sub = new()
+        disc(sub, cx, cy, 2.3, lambda dx, dy, t: hx("e6fdff") if (dx < -0.6 and dy < -0.6) else mix(hx("6ff0ff"), hx("1e8fb8"), t))
+        img.alpha_composite(sub)
+    return img
+
+
+def starlight_fruit_item() -> Image.Image:
+    img = new()
+    disc(img, 8, 9, 5.4, lambda dx, dy, t: mix(hx("fff8c8"), hx("e48a12"), t ** 1.3))
+    put(img, [(8, 2), (8, 3), (9, 2), (10, 1)], hx("4f8f3a"))
+    put(img, [(5, 6), (6, 6), (5, 7)], hx("ffffff"))
+    put(img, [(13, 3), (2, 13), (14, 12)], hx("fff2a8"))
+    return img
+
+
+def hot_cocoa_bucket() -> Image.Image:
+    return from_mask([
+        "................",
+        "....aaaaaaaa....",
+        "...a........a...",
+        "...a........b...",
+        "...aaaaaaaaab...",
+        "..accffcccccb...",
+        "..accccfcccccb..",
+        "..abbbbbbbbbbb..",
+        "...ammmmmmmmb...",
+        "...ammmmmmmmb...",
+        "....ammmmmmb....",
+        "....ammmmmmb....",
+        "....ammmmmmb....",
+        ".....abbbbb.....",
+        "................",
+        "................",
+    ], {"a": hx("eef2f6"), "b": hx("7d8590"), "m": hx("c6ccd4"), "c": hx("6b3a1f"), "f": hx("e2c29a")})
+
+
+# --------------------------------------------------------------------------- main
+def main() -> None:
+    blocks: dict[str, Image.Image] = {}
+    blocks["aurora_star_ore"] = ore("aurora_star_ore", STONE)
+    blocks["deepslate_aurora_star_ore"] = ore("deepslate_aurora_star_ore", DEEPSLATE)
+    blocks["aurora_star_block"] = aurora_block_v2()
+
+    for color, base, ribbon in [("red", "c8202f", "f2c335"), ("green", "2f8a35", "f2c335"),
+                                ("blue", "2a4fb0", "f2c335"), ("gold", "e6b422", "d8243a")]:
+        for face, img in gift(f"{color}_gift", base, ribbon).items():
+            blocks[f"{color}_gift_block_{face}"] = img
+
+    # Candy Cane & Gingerbread Canyon
+    blocks["peppermint_log"] = diagonal_stripes("peppermint_log", hx("d8243a"), hx("f4f0f0"), 8, 4)
+    blocks["peppermint_log_top"] = peppermint_log_top()
+    sp = stripped_peppermint()
+    blocks["stripped_peppermint_log"], blocks["stripped_peppermint_log_top"] = sp["side"], sp["top"]
+    blocks["peppermint_planks"] = planks("peppermint_planks", hx("e9a3b4"))
+    blocks["peppermint_leaves"] = leaf_cluster("peppermint_leaves", [hx("b5566c"), hx("cf7389"), hx("e597aa"), hx("f6d3db")])
+    blocks["candy_cane_block"] = diagonal_stripes("candy_cane_block", hx("d8243a"), hx("f7f3f3"), 8, 4, flip=True)
+    blocks["red_candy_block"] = candy_glossy("red_candy_block", "d32335", "ffd9de")
+    blocks["white_candy_block"] = candy_glossy("white_candy_block", "efebe4", "ffffff")
+    blocks["white_icing_block"] = white_icing_block()
+    blocks["cherry_syrup_ice"] = cherry_syrup_ice()
+    blocks["lollipop_red_swirl"] = candy_glossy("lollipop_red_swirl", "e0303f", "ffe5ea")
+    blocks["lollipop_yellow_swirl"] = candy_glossy("lollipop_yellow_swirl", "f4c62e", "fff7d0")
+    cs = candy_stick()
+    blocks["candy_stick"], blocks["candy_stick_top"] = cs["side"], cs["top"]
+    blocks["candy_cane_sprout"] = candy_cane_sprout()
+    blocks["peppermint_toadstool"] = peppermint_toadstool()
+    blocks["frosted_fern"] = frosted_fern()
+    blocks["gingerbread_stone"] = gingerbread()
+    blocks["gingerbread_bricks"] = bricks("gingerbread_bricks", hx("8d4f24"), hx("efe3cf"))
+    ic = icing()
+    blocks["icing_snow"] = ic["top"]
+    blocks["icing_snow_side"] = ic["side"]
+
+    # Gingerbread & Hot Cocoa Canyon
+    wf = wafer()
+    blocks["wafer_block"], blocks["wafer_block_top"] = wf["side"], wf["top"]
+    blocks["chocolate_bricks"] = chocolate_bar("chocolate_bricks")
+    blocks["cracked_chocolate_bricks"] = chocolate_bar("cracked_chocolate_bricks", cracked=True)
+    blocks["icing_drip"] = icing_drip()
+    for color, base in [("red", "e0303f"), ("lime", "6fd23f"), ("purple", "9a46d6"), ("yellow", "f2cf2e")]:
+        blocks[f"{color}_gumdrop_block"] = glossy(f"{color}_gumdrop", base)
+
+    # Shattered Ornament Peaks
+    blocks["gold_veined_ice"] = gold_veined_ice()
+    for color, base in [("red", "d8243a"), ("green", "2c9a48"), ("blue", "2f6fe0"), ("gold", "e6b422")]:
+        blocks[f"{color}_ornament_glass"] = ornament_glass(f"{color}_ornament_glass", base)
+    blocks["ornament_cap"] = ornament_cap()
+    blocks["crystal_berry_bush"] = crystal_berry_bush()
+    for color, base in [("ruby", "d9253c"), ("emerald", "27c25a"), ("ice", "4fd6f0"), ("gold", "f0b52a")]:
+        blocks[f"{color}_solstice_crystal_block"] = crystal_facets(f"{color}_solstice", base)
+        blocks[f"{color}_crystal_cluster"] = crystal_cluster(f"{color}_cluster", base)
+
+    # Clockwork Frostwood Gorge
+    blocks["brass_block"] = brass_plate("brass_block")
+    bp = brass_pipe()
+    blocks["brass_pipe"], blocks["brass_pipe_top"] = bp["side"], bp["top"]
+    sv = steam_vent()
+    blocks["steam_vent_top"], blocks["steam_vent_side"] = sv["top"], sv["side"]
+    blocks["fairy_light_spruce_leaves"] = decorated_spruce("fairy_light_spruce_leaves",
+                                                           ["ff5a5a", "ffd84a", "6ad1ff", "7dff8a", "ff8af0"], False)
+
+    # Starlight Tinsel Canopy
+    blocks["gold_tinsel_vine"] = tinsel("gold_tinsel_vine", "e0b33c", "fff0a8")
+    blocks["silver_tinsel_vine"] = tinsel("silver_tinsel_vine", "b9c4d0", "ffffff")
+    blocks["starlight_lantern_fruit"] = starlight_lantern_fruit()
+    blocks["frost_poinsettia"] = frost_poinsettia()
+
+    # Midnight Astral Snowfield
+    blocks["indigo_snow_block"] = indigo_snow()
+    blocks["mirror_ice"] = mirror_ice()
+    blocks["prism_crystal_block"] = prism_crystal()
+    blocks["runic_deepslate"] = runic_deepslate()
+    blocks["star_lantern"] = lantern_sheet("e6b422", "fff2a8", "ffffff")
+
+    # Frozen Toybox Valley
+    for (bid, base, letter, ch) in [("toy_block_a", "d23a3a", "f6d23c", "A"), ("toy_block_b", "2f62c8", "ffffff", "B"),
+                                    ("toy_block_c", "f0c030", "d23a3a", "C"), ("toy_block_d", "2f9a4a", "ffffff", "D")]:
+        blocks[bid] = toy_block(bid, base, letter, ch)
+    for color, base in [("red", "c8333a"), ("blue", "3462c0"), ("yellow", "e8b830"), ("cream", "eedcb8")]:
+        blocks[f"{color}_toy_planks"] = planks(f"{color}_toy_planks", hx(base))
+
+    # Gift Tundra / Glacier / Caverns / Cloud
+    blocks["holly_bush"] = holly()
+    blocks["ornament_spruce_leaves"] = decorated_spruce("ornament_spruce_leaves", ["d8243a", "e6b422", "2a6fe0"], True)
+    blocks["ice_lantern"] = lantern_sheet("9fd8f0", "bff4ff", "ffffff")
+    blocks["aurora_moss_block"] = aurora_moss()
+    blocks["cryo_glowstone"] = cryo_glowstone()
+    blocks["cloud_block"] = cloud()
+
+    for name, img in blocks.items():
+        save(img, "block", name)
+
+    still, flow = cocoa_frames()
+    still.save(os.path.join(OUT, "block", "hot_cocoa_still.png"))
+    flow.save(os.path.join(OUT, "block", "hot_cocoa_flow.png"))
+    for name, meta in (("hot_cocoa_still", '{\n  "animation": {\n    "frametime": 2\n  }\n}\n'),
+                       ("hot_cocoa_flow", '{\n  "animation": {}\n}\n')):
+        with open(os.path.join(OUT, "block", name + ".png.mcmeta"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(meta)
+
+    items: dict[str, Image.Image] = {
+        "raw_aurora_star": raw_aurora(),
+        "aurora_star_ingot": ingot(),
+        "ruby_solstice_shard": shard("d9253c"),
+        "emerald_solstice_shard": shard("27c25a"),
+        "ice_solstice_shard": shard("4fd6f0"),
+        "gold_solstice_shard": shard("f0b52a"),
+        "clockwork_scrap": clockwork_scrap(),
+        "peppermint_bark": peppermint_bark(),
+        "crystal_berries": crystal_berries(),
+        "starlight_fruit": starlight_fruit_item(),
+        "hot_cocoa_bucket": hot_cocoa_bucket(),
+        "ice_lantern": lantern_item("9fd8f0", "bff4ff", "ffffff"),
+        "star_lantern": lantern_item("e6b422", "fff2a8", "ffffff"),
+    }
+    for name, img in items.items():
+        save(img, "item", name)
+    print(f"wrote {len(blocks) + 2} block textures + {len(items)} item textures to {OUT}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

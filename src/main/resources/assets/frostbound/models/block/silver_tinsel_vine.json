@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "frostbound:block/silver_tinsel_vine"
+  }
+}

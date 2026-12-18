@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:cocoa_beans",
+    "minecraft:sugar",
+    "frostbound:candy_cane_block"
+  ],
+  "result": {
+    "id": "frostbound:peppermint_bark",
+    "count": 4
+  }
+}

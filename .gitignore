@@ -38,3 +38,13 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+### Local logs ###
+*.log
+
+### Python ###
+__pycache__/
+*.pyc
+
+### AutoShot (generated per run) ###
+tools/autoshot/current.txt

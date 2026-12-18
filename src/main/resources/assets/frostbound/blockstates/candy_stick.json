@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "frostbound:block/candy_stick"
+    },
+    "axis=z": {
+      "model": "frostbound:block/candy_stick_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "frostbound:block/candy_stick_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

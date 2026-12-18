@@ -1,0 +1,66 @@
+package dev.frostbound.client;
+
+import dev.frostbound.Frostbound;
+import dev.frostbound.config.FrostboundConfig;
+import dev.frostbound.dev.AutoShot;
+import dev.frostbound.network.WorldStatePayload;
+import dev.frostbound.registry.ModFluids;
+import net.minecraft.client.Camera;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.fog.FogData;
+import net.minecraft.client.renderer.fog.environment.FogEnvironment;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
+
+/** Client-only entry point; never loaded on a dedicated server. */
+@Mod(value = Frostbound.MODID, dist = Dist.CLIENT)
+public final class FrostboundClient {
+    public FrostboundClient(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, FrostboundConfig.CLIENT_SPEC);
+        modBus.addListener(FrostboundClient::registerPayloadHandlers);
+        modBus.addListener(FrostboundClient::registerFluidModels);
+        modBus.addListener(FrostboundClient::registerClientExtensions);
+        AutoShot.installIfRequested(NeoForge.EVENT_BUS);
+    }
+
+    private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
+        event.register(WorldStatePayload.TYPE, (payload, ctx) -> ClientFrostState.accept(payload));
+    }
+
+    private static void registerFluidModels(RegisterFluidModelsEvent event) {
+        event.register(ModFluids.HOT_COCOA, new FluidModel.Unbaked(
+                new Material(Frostbound.id("block/hot_cocoa_still")),
+                new Material(Frostbound.id("block/hot_cocoa_flow")),
+                null,
+                (net.neoforged.neoforge.client.fluid.FluidTintSource) null));
+    }
+
+    private static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerFluid(new IClientFluidExtensions() {
+            @Override
+            public void modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance,
+                                       float darkenWorldAmount, Vector4f fluidFogColor) {
+                fluidFogColor.set(0.36f, 0.19f, 0.09f, 1.0f);
+            }
+
+            @Override
+            public void modifyFogRender(Camera camera, @Nullable FogEnvironment environment, float renderDistance,
+                                        float partialTick, FogData fogData) {
+                fogData.environmentalStart = 0.0f;
+                fogData.environmentalEnd = 2.5f;
+            }
+        }, ModFluids.HOT_COCOA.get());
+    }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "SWS",
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:sugar",
+    "W": "minecraft:white_dye"
+  },
+  "result": {
+    "id": "frostbound:white_candy_block",
+    "count": 4
+  }
+}

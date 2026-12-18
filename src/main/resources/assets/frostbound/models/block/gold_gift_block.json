@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "frostbound:block/gold_gift_block_top",
+    "bottom": "frostbound:block/gold_gift_block_bottom",
+    "side": "frostbound:block/gold_gift_block_side"
+  }
+}

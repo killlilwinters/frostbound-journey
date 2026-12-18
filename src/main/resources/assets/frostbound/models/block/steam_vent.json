@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "frostbound:block/steam_vent_top",
+    "bottom": "frostbound:block/brass_block",
+    "side": "frostbound:block/steam_vent_side"
+  }
+}

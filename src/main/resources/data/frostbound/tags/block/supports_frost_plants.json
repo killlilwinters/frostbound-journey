@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:white_icing_block",
+    "frostbound:icing_snow",
+    "frostbound:gingerbread_stone",
+    "frostbound:indigo_snow_block",
+    "frostbound:aurora_moss_block",
+    "#minecraft:substrate_overworld",
+    "minecraft:snow_block",
+    "minecraft:powder_snow",
+    "minecraft:packed_ice",
+    "frostbound:candy_cane_block",
+    "frostbound:red_candy_block",
+    "frostbound:white_candy_block",
+    "frostbound:gold_veined_ice"
+  ]
+}

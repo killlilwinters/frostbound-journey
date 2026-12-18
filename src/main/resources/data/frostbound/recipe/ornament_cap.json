@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NNN",
+    "N N",
+    "NNN"
+  ],
+  "key": {
+    "N": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "frostbound:ornament_cap",
+    "count": 2
+  }
+}

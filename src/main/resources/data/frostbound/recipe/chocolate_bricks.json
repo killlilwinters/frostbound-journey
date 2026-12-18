@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CC",
+    "CC"
+  ],
+  "key": {
+    "C": "minecraft:cocoa_beans"
+  },
+  "result": {
+    "id": "frostbound:chocolate_bricks",
+    "count": 1
+  }
+}

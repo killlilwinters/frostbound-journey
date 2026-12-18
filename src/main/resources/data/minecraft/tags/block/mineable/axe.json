@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:red_gift_block",
+    "frostbound:green_gift_block",
+    "frostbound:blue_gift_block",
+    "frostbound:gold_gift_block",
+    "frostbound:peppermint_log",
+    "frostbound:stripped_peppermint_log",
+    "frostbound:peppermint_planks",
+    "frostbound:wafer_block",
+    "frostbound:toy_block_a",
+    "frostbound:toy_block_b",
+    "frostbound:toy_block_c",
+    "frostbound:toy_block_d",
+    "frostbound:red_toy_planks",
+    "frostbound:blue_toy_planks",
+    "frostbound:yellow_toy_planks",
+    "frostbound:cream_toy_planks"
+  ]
+}

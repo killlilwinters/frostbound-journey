@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:peppermint_leaves",
+    "frostbound:fairy_light_spruce_leaves",
+    "frostbound:holly_bush",
+    "frostbound:ornament_spruce_leaves",
+    "frostbound:aurora_moss_block",
+    "frostbound:aurora_moss_carpet"
+  ]
+}

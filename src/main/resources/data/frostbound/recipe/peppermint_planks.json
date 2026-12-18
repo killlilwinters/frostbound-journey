@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "frostbound:peppermint_log"
+  ],
+  "result": {
+    "id": "frostbound:peppermint_planks",
+    "count": 4
+  },
+  "group": "planks"
+}

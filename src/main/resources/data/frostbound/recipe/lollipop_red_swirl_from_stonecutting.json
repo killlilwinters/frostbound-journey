@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "frostbound:candy_cane_block",
+  "result": {
+    "id": "frostbound:lollipop_red_swirl",
+    "count": 1
+  }
+}

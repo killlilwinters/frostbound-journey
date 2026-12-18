@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "frostbound:white_candy_block",
+  "result": {
+    "id": "frostbound:candy_stick",
+    "count": 1
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "frostbound:gingerbread_stone",
+  "result": {
+    "id": "frostbound:gingerbread_bricks",
+    "count": 1
+  }
+}

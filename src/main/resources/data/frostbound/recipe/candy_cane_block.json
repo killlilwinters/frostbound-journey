@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RW",
+    "WR"
+  ],
+  "key": {
+    "R": "frostbound:red_candy_block",
+    "W": "frostbound:white_candy_block"
+  },
+  "result": {
+    "id": "frostbound:candy_cane_block",
+    "count": 4
+  }
+}

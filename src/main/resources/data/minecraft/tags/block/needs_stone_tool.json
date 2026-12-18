@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:ornament_cap",
+    "frostbound:brass_block",
+    "frostbound:brass_pipe",
+    "frostbound:steam_vent",
+    "frostbound:runic_deepslate"
+  ]
+}

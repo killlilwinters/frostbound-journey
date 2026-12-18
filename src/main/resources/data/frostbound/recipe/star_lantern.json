@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NNN",
+    "NCN",
+    "NNN"
+  ],
+  "key": {
+    "N": "minecraft:gold_nugget",
+    "C": "frostbound:cryo_glowstone"
+  },
+  "result": {
+    "id": "frostbound:star_lantern",
+    "count": 1
+  }
+}

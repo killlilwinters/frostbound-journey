@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " P ",
+    "#F#",
+    "###"
+  ],
+  "key": {
+    "P": "frostbound:brass_pipe",
+    "#": "frostbound:brass_block",
+    "F": "minecraft:campfire"
+  },
+  "result": {
+    "id": "frostbound:steam_vent",
+    "count": 1
+  }
+}

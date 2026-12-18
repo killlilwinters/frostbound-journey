@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GDG",
+    "GGG"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "D": "minecraft:green_dye"
+  },
+  "result": {
+    "id": "frostbound:green_ornament_glass",
+    "count": 8
+  }
+}
