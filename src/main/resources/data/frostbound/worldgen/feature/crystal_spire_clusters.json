@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:template",
+  "templates": [
+    {
+      "data": {
+        "id": "frostbound:ornament_canopy_caverns/spires_ruby"
+      },
+      "weight": 1
+    },
+    {
+      "data": {
+        "id": "frostbound:ornament_canopy_caverns/spires_emerald"
+      },
+      "weight": 1
+    },
+    {
+      "data": {
+        "id": "frostbound:ornament_canopy_caverns/spires_ice"
+      },
+      "weight": 1
+    },
+    {
+      "data": {
+        "id": "frostbound:ornament_canopy_caverns/spires_gold"
+      },
+      "weight": 1
+    }
+  ]
+}

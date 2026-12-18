@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:template",
+  "templates": [
+    {
+      "data": {
+        "id": "frostbound:ornament_canopy_caverns/geode_red"
+      },
+      "weight": 1
+    }
+  ]
+}

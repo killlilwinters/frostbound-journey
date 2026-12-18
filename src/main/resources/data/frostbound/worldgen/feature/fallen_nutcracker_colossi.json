@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:template",
+  "templates": [
+    {
+      "data": {
+        "id": "frostbound:toybox_candy/nutcracker_leaning"
+      },
+      "weight": 3
+    },
+    {
+      "data": {
+        "id": "frostbound:toybox_candy/nutcracker_toppled"
+      },
+      "weight": 2
+    },
+    {
+      "data": {
+        "id": "frostbound:toybox_candy/nutcracker_sunken"
+      },
+      "weight": 2
+    }
+  ]
+}

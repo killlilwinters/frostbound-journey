@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:red_gift_block"
+        },
+        "weight": 40
+      },
+      {
+        "data": {
+          "id": "frostbound:green_gift_block"
+        },
+        "weight": 30
+      },
+      {
+        "data": {
+          "id": "frostbound:blue_gift_block"
+        },
+        "weight": 20
+      },
+      {
+        "data": {
+          "id": "frostbound:gold_gift_block"
+        },
+        "weight": 6
+      }
+    ]
+  }
+}

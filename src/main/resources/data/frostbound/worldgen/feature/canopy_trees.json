@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:random_selector",
+  "default": "frostbound:tinsel_spruce_checked",
+  "features": [
+    {
+      "chance": 0.55,
+      "feature": "frostbound:tinsel_mega_spruce_checked"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "frostbound:floating_lanterns",
+  "lantern": {
+    "id": "frostbound:star_lantern"
+  },
+  "count": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 5
+  },
+  "radius": 7
+}

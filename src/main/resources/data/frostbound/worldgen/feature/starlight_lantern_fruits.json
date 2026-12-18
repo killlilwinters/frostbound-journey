@@ -1,0 +1,15 @@
+{
+  "type": "frostbound:hanging_decor",
+  "block": {
+    "id": "frostbound:starlight_lantern_fruit"
+  },
+  "length": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 1
+  },
+  "tries": 20,
+  "radius": 7,
+  "chain": false,
+  "leaves_only": true
+}

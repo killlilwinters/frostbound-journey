@@ -1,0 +1,76 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": {
+    "type": "minecraft:rule_based",
+    "rules": []
+  },
+  "decorators": [
+    {
+      "type": "minecraft:attached_to_leaves",
+      "block_provider": {
+        "id": "frostbound:starlight_lantern_fruit"
+      },
+      "directions": [
+        "down"
+      ],
+      "exclusion_radius_xz": 1,
+      "exclusion_radius_y": 0,
+      "probability": 0.05,
+      "required_empty_blocks": 2
+    },
+    {
+      "type": "minecraft:alter_ground",
+      "provider": "minecraft:podzol_beneath_tree"
+    }
+  ],
+  "foliage_placer": {
+    "type": "minecraft:mega_pine_foliage_placer",
+    "crown_height": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 14,
+      "max_inclusive": 20
+    },
+    "offset": 0,
+    "radius": 0
+  },
+  "foliage_provider": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "minecraft:spruce_leaves",
+          "properties": {
+            "distance": "7",
+            "persistent": "false",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 8
+      },
+      {
+        "data": {
+          "id": "frostbound:fairy_light_spruce_leaves"
+        },
+        "weight": 1
+      }
+    ]
+  },
+  "ignore_vines": true,
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size",
+    "lower_size": 1,
+    "upper_size": 2
+  },
+  "trunk_placer": {
+    "type": "minecraft:giant_trunk_placer",
+    "base_height": 18,
+    "height_rand_a": 6,
+    "height_rand_b": 10
+  },
+  "trunk_provider": {
+    "id": "minecraft:spruce_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

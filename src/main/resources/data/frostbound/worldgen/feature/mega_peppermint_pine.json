@@ -1,0 +1,71 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": {
+    "type": "minecraft:rule_based",
+    "rules": []
+  },
+  "decorators": [
+    {
+      "type": "minecraft:attached_to_leaves",
+      "block_provider": {
+        "id": "minecraft:lantern",
+        "properties": {
+          "hanging": "true",
+          "waterlogged": "false"
+        }
+      },
+      "directions": [
+        "down"
+      ],
+      "exclusion_radius_xz": 1,
+      "exclusion_radius_y": 0,
+      "probability": 0.07,
+      "required_empty_blocks": 2
+    }
+  ],
+  "foliage_placer": {
+    "type": "minecraft:mega_pine_foliage_placer",
+    "crown_height": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 8,
+      "max_inclusive": 12
+    },
+    "offset": 0,
+    "radius": 0
+  },
+  "foliage_provider": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:peppermint_leaves"
+        },
+        "weight": 7
+      },
+      {
+        "data": {
+          "id": "frostbound:white_icing_block"
+        },
+        "weight": 1
+      }
+    ]
+  },
+  "ignore_vines": true,
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size",
+    "lower_size": 1,
+    "upper_size": 2
+  },
+  "trunk_placer": {
+    "type": "minecraft:giant_trunk_placer",
+    "base_height": 12,
+    "height_rand_a": 3,
+    "height_rand_b": 6
+  },
+  "trunk_provider": {
+    "id": "frostbound:peppermint_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

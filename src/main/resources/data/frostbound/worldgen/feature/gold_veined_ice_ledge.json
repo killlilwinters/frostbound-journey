@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:disk",
+  "half_height": 2,
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 5
+  },
+  "state_provider": {
+    "type": "minecraft:rule_based",
+    "fallback": {
+      "type": "minecraft:weighted",
+      "entries": [
+        {
+          "data": {
+            "id": "frostbound:gold_veined_ice"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "id": "minecraft:packed_ice"
+          },
+          "weight": 2
+        }
+      ]
+    },
+    "rules": []
+  },
+  "target": {
+    "type": "minecraft:matching_blocks",
+    "blocks": [
+      "minecraft:snow_block",
+      "minecraft:packed_ice",
+      "minecraft:stone"
+    ]
+  }
+}

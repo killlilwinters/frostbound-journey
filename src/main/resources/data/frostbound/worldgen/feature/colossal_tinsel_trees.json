@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:template",
+  "templates": [
+    {
+      "data": {
+        "id": "frostbound:ornament_canopy_caverns/tinsel_spire"
+      },
+      "weight": 3
+    },
+    {
+      "data": {
+        "id": "frostbound:ornament_canopy_caverns/tinsel_parasol"
+      },
+      "weight": 2
+    },
+    {
+      "data": {
+        "id": "frostbound:ornament_canopy_caverns/tinsel_cascade"
+      },
+      "weight": 2
+    }
+  ]
+}

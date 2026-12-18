@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:template",
+  "templates": [
+    {
+      "data": {
+        "id": "frostbound:toybox_candy/toybox_tunnel"
+      },
+      "weight": 1
+    },
+    {
+      "data": {
+        "id": "frostbound:toybox_candy/toybox_derailment"
+      },
+      "weight": 1
+    }
+  ]
+}

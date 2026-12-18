@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:candy_cane_sprout"
+        },
+        "weight": 5
+      },
+      {
+        "data": {
+          "id": "frostbound:peppermint_toadstool"
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "frostbound:frosted_fern"
+        },
+        "weight": 3
+      }
+    ]
+  }
+}

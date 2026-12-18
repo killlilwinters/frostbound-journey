@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:template",
+  "templates": [
+    {
+      "data": {
+        "id": "frostbound:toybox_candy/candy_cane_arch_14"
+      },
+      "weight": 3
+    },
+    {
+      "data": {
+        "id": "frostbound:toybox_candy/candy_cane_arch_22"
+      },
+      "weight": 2
+    },
+    {
+      "data": {
+        "id": "frostbound:toybox_candy/candy_cane_arch_30"
+      },
+      "weight": 1
+    }
+  ]
+}

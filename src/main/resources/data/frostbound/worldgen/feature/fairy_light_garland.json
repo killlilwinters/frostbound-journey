@@ -1,0 +1,10 @@
+{
+  "type": "frostbound:leaf_decorator",
+  "targets": "minecraft:spruce_leaves",
+  "replacement": {
+    "id": "frostbound:fairy_light_spruce_leaves"
+  },
+  "chance": 0.08,
+  "radius": 8,
+  "height": 20
+}

@@ -1,0 +1,48 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:ruby_crystal_cluster",
+          "properties": {
+            "facing": "down",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:emerald_crystal_cluster",
+          "properties": {
+            "facing": "down",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:ice_crystal_cluster",
+          "properties": {
+            "facing": "down",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:gold_crystal_cluster",
+          "properties": {
+            "facing": "down",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

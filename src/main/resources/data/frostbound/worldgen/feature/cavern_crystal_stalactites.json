@@ -1,0 +1,24 @@
+{
+  "type": "frostbound:crystal_spire",
+  "crystals": [
+    "frostbound:ruby_solstice_crystal_block",
+    "frostbound:emerald_solstice_crystal_block",
+    "frostbound:ice_solstice_crystal_block",
+    "frostbound:gold_solstice_crystal_block"
+  ],
+  "clusters": [
+    "frostbound:ruby_crystal_cluster",
+    "frostbound:emerald_crystal_cluster",
+    "frostbound:ice_crystal_cluster",
+    "frostbound:gold_crystal_cluster"
+  ],
+  "height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 3,
+    "max_inclusive": 8
+  },
+  "base_radius": 1.0,
+  "hanging": true,
+  "satellites": 2,
+  "tilt": 0.15
+}

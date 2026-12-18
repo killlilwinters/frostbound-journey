@@ -1,0 +1,60 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:aurora_moss_carpet"
+        },
+        "weight": 24
+      },
+      {
+        "data": {
+          "id": "frostbound:crystal_berry_bush"
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "frostbound:ruby_crystal_cluster",
+          "properties": {
+            "facing": "up",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:emerald_crystal_cluster",
+          "properties": {
+            "facing": "up",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:ice_crystal_cluster",
+          "properties": {
+            "facing": "up",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:gold_crystal_cluster",
+          "properties": {
+            "facing": "up",
+            "waterlogged": "false"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

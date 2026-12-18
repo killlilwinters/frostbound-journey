@@ -1,0 +1,15 @@
+{
+  "type": "frostbound:candy_cane_arch",
+  "span": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 10,
+    "max_inclusive": 22
+  },
+  "tube_radius": 1.4,
+  "red": {
+    "id": "frostbound:red_candy_block"
+  },
+  "white": {
+    "id": "frostbound:white_candy_block"
+  }
+}

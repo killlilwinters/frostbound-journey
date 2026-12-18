@@ -1,0 +1,122 @@
+package dev.frostbound.worldgen.feature;
+
+import dev.frostbound.block.DecorLeavesBlock;
+import dev.frostbound.block.HangingDecorBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IcicleBlock;
+import net.minecraft.world.level.block.SpeleothemBlock;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
+import net.minecraft.world.level.storage.loot.LootTable;
+
+/** Shared helpers for Frostbound landmark features. All writes are guarded against leaving the decoration region. */
+public final class FeatureUtil {
+    private FeatureUtil() {}
+
+    public static boolean set(WorldGenLevel level, BlockPos pos, BlockState state) {
+        if (pos.getY() <= level.getMinY() || pos.getY() >= level.getMaxY() || !level.ensureCanWrite(pos)) return false;
+        level.setBlock(pos, state, 2);
+        return true;
+    }
+
+    /** Place only where nothing solid stands (air, snow layers, grass, flowers...). */
+    public static boolean setIfOpen(WorldGenLevel level, BlockPos pos, BlockState state) {
+        if (!level.ensureCanWrite(pos)) return false;
+        BlockState here = level.getBlockState(pos);
+        if (isOpen(here)) return set(level, pos, state);
+        return false;
+    }
+
+    /** Overwrite anything except bedrock and block entities. */
+    public static boolean setForce(WorldGenLevel level, BlockPos pos, BlockState state) {
+        if (!level.ensureCanWrite(pos)) return false;
+        BlockState here = level.getBlockState(pos);
+        if (here.is(Blocks.BEDROCK) || here.hasBlockEntity()) return false;
+        return set(level, pos, state);
+    }
+
+    public static boolean isOpen(BlockState s) {
+        return s.isAir() || (s.canBeReplaced() && s.getFluidState().isEmpty());
+    }
+
+    public static boolean isFoliage(BlockState s) {
+        return s.is(BlockTags.LEAVES) || s.getBlock() instanceof DecorLeavesBlock;
+    }
+
+    /** Natural ground: solid, not foliage, logs, plants or fluid. */
+    public static boolean isGround(BlockState s) {
+        return !s.isAir() && !s.canBeReplaced() && s.getFluidState().isEmpty() && !isFoliage(s)
+            && !s.is(BlockTags.LOGS) && !(s.getBlock() instanceof HangingDecorBlock);
+    }
+
+    /** Y of the topmost ground block in this column (ignores trees), or Integer.MIN_VALUE if none nearby. */
+    public static int groundY(WorldGenLevel level, int x, int z) {
+        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, top, z);
+        for (int y = top; y > Math.max(level.getMinY(), top - 48); y--) {
+            m.setY(y);
+            if (isGround(level.getBlockState(m))) return y;
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    public static BlockPos ground(WorldGenLevel level, BlockPos at) {
+        int y = groundY(level, at.getX(), at.getZ());
+        return y == Integer.MIN_VALUE ? null : new BlockPos(at.getX(), y, at.getZ());
+    }
+
+    public static BlockState pick(Holder<BlockStateProvider> provider, WorldGenLevel level, RandomSource random, BlockPos pos) {
+        return provider.value().getState(level, random, pos);
+    }
+
+    public static void stockContainer(WorldGenLevel level, BlockPos pos, ResourceKey<LootTable> table, RandomSource random) {
+        if (level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity container) {
+            container.setLootTable(table, random.nextLong());
+        }
+    }
+
+    /** A dangling icicle of the given length under {@code below}'s position (which must be air). */
+    public static void hangIcicle(WorldGenLevel level, BlockPos top, int length) {
+        BlockState base = Blocks.ICICLE.defaultBlockState().setValue(SpeleothemBlock.TIP_DIRECTION, Direction.DOWN);
+        for (int i = 0; i < length; i++) {
+            BlockPos p = top.below(i);
+            if (!level.getBlockState(p).isAir()) return;
+            SpeleothemThickness t = i == length - 1 ? SpeleothemThickness.TIP
+                : (i == length - 2 ? SpeleothemThickness.FRUSTUM : (i == 0 ? SpeleothemThickness.BASE : SpeleothemThickness.MIDDLE));
+            set(level, p, base.setValue(SpeleothemBlock.THICKNESS, t));
+        }
+    }
+
+    /** Dust every exposed top face in a box with a snow layer. */
+    public static void snowOver(WorldGenLevel level, BlockPos min, BlockPos max, RandomSource random, float chance) {
+        for (int x = min.getX(); x <= max.getX(); x++) {
+            for (int z = min.getZ(); z <= max.getZ(); z++) {
+                for (int y = max.getY(); y >= min.getY(); y--) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    BlockState s = level.getBlockState(p);
+                    if (s.isAir()) continue;
+                    BlockPos up = p.above();
+                    if (random.nextFloat() < chance && level.getBlockState(up).isAir()
+                        && s.isFaceSturdy(level, p, Direction.UP)) {
+                        set(level, up, Blocks.SNOW.defaultBlockState());
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    public static boolean isIcicle(BlockState s) {
+        return s.getBlock() instanceof IcicleBlock;
+    }
+}

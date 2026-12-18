@@ -1,0 +1,8 @@
+{
+  "type": "frostbound:meteor_crater",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 5,
+    "max_inclusive": 12
+  }
+}
