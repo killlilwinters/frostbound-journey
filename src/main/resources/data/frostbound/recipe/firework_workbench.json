@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "G": "minecraft:gunpowder",
+    "F": "minecraft:firework_rocket",
+    "S": "minecraft:string",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "GFS",
+    "PPP",
+    "P P"
+  ],
+  "result": {
+    "id": "frostbound:firework_workbench",
+    "count": 1
+  }
+}

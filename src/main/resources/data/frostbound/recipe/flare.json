@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "R": "minecraft:red_dye",
+    "G": "minecraft:gunpowder",
+    "P": "minecraft:paper"
+  },
+  "pattern": [
+    "R",
+    "G",
+    "P"
+  ],
+  "result": {
+    "id": "frostbound:flare",
+    "count": 4
+  }
+}

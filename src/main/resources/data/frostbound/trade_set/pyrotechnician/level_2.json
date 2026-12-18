@@ -1,0 +1,8 @@
+{
+  "amount": 2,
+  "trades": [
+    "frostbound:pyrotechnician/2/gunpowder_emerald",
+    "frostbound:pyrotechnician/2/emerald_party_popper"
+  ],
+  "random_sequence": "frostbound:trade_set/pyrotechnician/level_2"
+}

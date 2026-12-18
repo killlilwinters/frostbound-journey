@@ -1,0 +1,8 @@
+{
+  "amount": 2,
+  "trades": [
+    "frostbound:fair_croupier/5/festive_fair_token_gold_gift_block",
+    "frostbound:fair_croupier/5/festive_fair_token_firework_rocket"
+  ],
+  "random_sequence": "frostbound:trade_set/fair_croupier/level_5"
+}

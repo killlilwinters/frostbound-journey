@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "R": "minecraft:red_wool",
+    "W": "minecraft:white_wool",
+    "S": "minecraft:stick",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "RWR",
+    "S S",
+    "PPP"
+  ],
+  "result": {
+    "id": "frostbound:winter_market_stall",
+    "count": 1
+  }
+}
