@@ -211,6 +211,7 @@
     "frostbound:blue_ornament_glass",
     "frostbound:blue_toy_planks",
     "frostbound:brass_block",
+    "frostbound:candlelit_glass",
     "frostbound:candy_cane_block",
     "frostbound:chocolate_bricks",
     "frostbound:cocoa_cauldron",
@@ -305,6 +306,7 @@
     "minecraft:furnace[facing=south]",
     "minecraft:furnace[facing=west]",
     "minecraft:glass",
+    "minecraft:glass_pane",
     "minecraft:gold_block",
     "minecraft:green_bed[facing=north,part=foot]",
     "minecraft:green_bed[facing=north,part=head]",
@@ -391,7 +393,6 @@
     "minecraft:waxed_cut_copper",
     "minecraft:waxed_cut_copper_slab",
     "minecraft:white_concrete",
-    "minecraft:white_wool",
-    "minecraft:yellow_stained_glass"
+    "minecraft:white_wool"
   ]
 }

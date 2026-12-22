@@ -1,0 +1,8 @@
+{
+  "sound_event": "frostbound:music_disc.clockwork_toybox",
+  "description": {
+    "translate": "jukebox_song.frostbound.clockwork_toybox"
+  },
+  "length_in_seconds": 149,
+  "comparator_output": 12
+}

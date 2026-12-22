@@ -421,6 +421,7 @@ def gift_loot() -> None:
         item_entry("minecraft:experience_bottle", 8, 4, 10), item_entry("minecraft:name_tag", 3),
         item_entry("minecraft:saddle", 3), item_entry("minecraft:ender_pearl", 5, 2, 4),
     ]
+    records = [item_entry(f"{NS}:music_disc_{song}", 2) for song in ("midnight_aurora", "peppermint_waltz", "clockwork_toybox")]
     gear = [
         item_entry("minecraft:iron_sword", 12, extra=ENCH), item_entry("minecraft:iron_pickaxe", 12, extra=ENCH),
         item_entry("minecraft:iron_axe", 8, extra=ENCH), item_entry("minecraft:bow", 10, extra=ENCH),
@@ -442,7 +443,7 @@ def gift_loot() -> None:
         "gold": ((2, 4), (2, 3), gear_rich, (1, 2)),
     }
     for t, (c, r, g, gr) in tiers.items():
-        w(os.path.join(d, f"{t}_good.json"), chest(f"{NS}:gifts/{t}_good", [(c[0], c[1], common), (r[0], r[1], rich)]))
+        w(os.path.join(d, f"{t}_good.json"), chest(f"{NS}:gifts/{t}_good", [(c[0], c[1], common), (r[0], r[1], rich + (records if t == "gold" else []))]))
         w(os.path.join(d, f"{t}_gear.json"), chest(f"{NS}:gifts/{t}_gear", [(gr[0], gr[1], g)]))
 
 
@@ -462,12 +463,12 @@ def chest_loot() -> None:
                 item_entry(f"{NS}:peppermint_bark", 8, 2, 5), item_entry("minecraft:cake", 3),
                 item_entry("minecraft:gold_nugget", 8, 4, 12)]),
         (0, 1, [item_entry(f"{NS}:hot_cocoa_bucket", 4), item_entry("minecraft:golden_carrot", 4, 2, 5),
-                item_entry("minecraft:emerald", 4, 1, 4)]),
+                item_entry("minecraft:emerald", 4, 1, 4), item_entry(f"{NS}:music_disc_peppermint_waltz", 2)]),
     ]))
     w(os.path.join(d, "toybox.json"), chest(f"{NS}:chests/toybox", [
         (3, 6, [item_entry("minecraft:firework_rocket", 10, 3, 8), item_entry("minecraft:note_block", 6, 1, 2),
                 item_entry("minecraft:jukebox", 2), item_entry("minecraft:painting", 6), item_entry("minecraft:lead", 6, 1, 2),
-                item_entry("minecraft:music_disc_cat", 2), item_entry("minecraft:music_disc_mellohi", 2),
+                item_entry("minecraft:music_disc_cat", 2), item_entry(f"{NS}:music_disc_clockwork_toybox", 3),
                 item_entry(f"{NS}:clockwork_scrap", 10, 2, 6), item_entry("minecraft:redstone", 8, 4, 12)]),
         (1, 1, [item_entry(f"{NS}:red_gift_block", 6), item_entry(f"{NS}:green_gift_block", 6),
                 item_entry(f"{NS}:blue_gift_block", 4), item_entry(f"{NS}:gold_gift_block", 1)]),

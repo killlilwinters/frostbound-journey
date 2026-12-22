@@ -711,14 +711,14 @@ def candy_cane_sprout() -> Image.Image:
     pts: list[tuple[float, float]] = [(9.5, 16.0), (9.5, 6.0)]
     pts += [(7.0 + 2.5 * math.cos(a), 6.0 - 2.5 * math.sin(a)) for a in [i * math.pi / 12 for i in range(13)]]
     pts += [(4.5, 7.8)]
-    red, white = hx("d8243a"), hx("f7f3f3")
+    red, white = hx("b4343c"), hx("e6ddd6")
 
     def col(s: float, side: float) -> Color:
         c = red if int(s / 2.0) % 2 == 0 else white
         return shade(c, 1.12 if side < 0 else 0.85)
     stroke(img, pts, 2, col)
-    put(img, [(6, 15), (7, 14), (7, 15), (5, 14), (12, 15), (11, 14), (12, 14), (13, 13)], hx("3f9e4d"))
-    put(img, [(6, 14), (12, 13), (4, 13)], hx("74cf7c"))
+    put(img, [(6, 15), (7, 14), (7, 15), (5, 14), (12, 15), (11, 14), (12, 14), (13, 13)], hx("4c7f46"))
+    put(img, [(6, 14), (12, 13), (4, 13)], hx("77a768"))
     return img
 
 
@@ -734,7 +734,7 @@ def peppermint_toadstool() -> Image.Image:
             dx = x + 0.5 - 8
             if abs(dx) <= hw:
                 ang = math.atan2(y - 9.5, dx)
-                c = hx("d8243a") if int(ang / math.pi * 8 + 16) % 2 else hx("f7f3f3")
+                c = hx("b4343c") if int(ang / math.pi * 8 + 16) % 2 else hx("e6ddd6")
                 if y == 9:
                     c = shade(c, 0.72)
                 elif abs(dx) > hw - 1:
@@ -795,9 +795,9 @@ def frost_poinsettia() -> Image.Image:
                 ww = w if 1 < i < 6 else 0.0
                 x = cx + math.cos(a) * i - math.sin(a) * ww
                 y = cy + math.sin(a) * i + math.cos(a) * ww
-                c = hx("f4fbff") if i == 6 else (hx("d4202e") if w <= 0 else hx("9e1622"))
+                c = hx("f4fbff") if i == 6 else (hx("b52d2d") if w <= 0 else hx("862120"))
                 put(img, [(int(x), int(y))], c)
-    put(img, [(7, 6), (8, 6), (7, 7), (8, 7)], hx("f2c335"))
+    put(img, [(7, 6), (8, 6), (7, 7), (8, 7)], hx("d9b04a"))
     put(img, [(7, 6)], hx("fff2a8"))
     return img
 
@@ -1481,7 +1481,7 @@ def main() -> None:
     blocks["mirror_ice"] = mirror_ice()
     blocks["prism_crystal_block"] = prism_crystal()
     blocks["runic_deepslate"] = runic_deepslate()
-    blocks["star_lantern"] = lantern_sheet("e6b422", "fff2a8", "ffffff")
+    blocks["star_lantern"] = lantern_sheet("b88f42", "f6d58c", "fff3cf")
 
     # Frozen Toybox Valley
     for (bid, base, letter, ch) in [("toy_block_a", "d23a3a", "f6d23c", "A"), ("toy_block_b", "2f62c8", "ffffff", "B"),
@@ -1493,7 +1493,7 @@ def main() -> None:
     # Gift Tundra / Glacier / Caverns / Cloud
     blocks["holly_bush"] = holly()
     blocks["ornament_spruce_leaves"] = decorated_spruce("ornament_spruce_leaves", ["d8243a", "e6b422", "2a6fe0"], True)
-    blocks["ice_lantern"] = lantern_sheet("9fd8f0", "bff4ff", "ffffff")
+    blocks["ice_lantern"] = lantern_sheet("86b4d6", "bfe6f2", "f4fcff")
     blocks["aurora_moss_block"] = aurora_moss()
     blocks["cryo_glowstone"] = cryo_glowstone()
     blocks["cloud_block"] = cloud()
@@ -1521,8 +1521,8 @@ def main() -> None:
         "crystal_berries": crystal_berries(),
         "starlight_fruit": starlight_fruit_item(),
         "hot_cocoa_bucket": hot_cocoa_bucket(),
-        "ice_lantern": lantern_item("9fd8f0", "bff4ff", "ffffff"),
-        "star_lantern": lantern_item("e6b422", "fff2a8", "ffffff"),
+        "ice_lantern": lantern_item("86b4d6", "bfe6f2", "f4fcff"),
+        "star_lantern": lantern_item("b88f42", "f6d58c", "fff3cf"),
         "festive_fair_token": fair_token(),
         "empty_mug": mug(False),
         "hot_cocoa_mug": mug(True),

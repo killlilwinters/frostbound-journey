@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "frostbound:midnight",
+  "environment": "frostbound:alone",
+  "structure": "minecraft:empty",
+  "max_ticks": 160,
+  "setup_ticks": 1,
+  "required": true
+}

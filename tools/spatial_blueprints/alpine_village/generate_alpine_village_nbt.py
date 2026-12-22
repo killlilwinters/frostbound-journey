@@ -317,7 +317,8 @@ def shell(b):
                 if y == 2:
                     spec = "stone_bricks"
                 if y in (3, 4, 7, 8) and u % 4 in (2, 3):
-                    spec = "yellow_stained_glass"
+                    # Clear panes towards the street and the garden to look out of; the others glow.
+                    spec = "candlelit_glass" if side or y > 4 else "glass_pane"
                 if y == 5 or (y == 6 and name == CHALET):
                     spec = b.log + (" axis=z" if side else " axis=x")
                 if post:
@@ -365,7 +366,7 @@ def gable(b, center, top, z, radius):
     for x in span(center-radius, center+radius):
         y = top-abs(x-center)
         for j in span(top-radius, y-1):
-            b.put(x, j, z, "yellow_stained_glass" if x != center else b.log)
+            b.put(x, j, z, "candlelit_glass" if x != center else b.log)
         if x == center:
             b.put(x, y, z, "ochre_froglight")
         else:
@@ -409,7 +410,7 @@ def upper_floor(b):
             b.put(x, deck+1, b.front+1, "dark_oak_fence")
             for y in span(deck+1, 10):
                 b.put(x, y, end+1, b.log if x % 3 == 1 else
-                      "yellow_stained_glass" if y <= 8 else "calcite")
+                      "candlelit_glass" if y <= 8 else "calcite")
             if x in (1, b.w-2):
                 for z in span(end+1, b.front+1):
                     b.put(x, deck+1, z, "dark_oak_fence")
@@ -507,7 +508,7 @@ def merchant():
     b.box(5, 2, 7, 9, 5, 9, "air")
     b.box(5, 2, 7, 9, 4, 7, "calcite")
     b.box(5, 2, 8, 5, 4, 9, b.log)
-    b.box(7, 3, 7, 8, 3, 7, "yellow_stained_glass")
+    b.box(7, 3, 7, 8, 3, 7, "glass_pane")
     for y, half in ((2, "lower"), (3, "upper")):
         b.put(6, y, 7, "spruce_door facing=north half="+half)
     b.box(5, 5, 7, 9, 5, 7, "dark_oak_log axis=x")
@@ -782,7 +783,7 @@ PAINT = {
     "spruce_fence_gate":"ac734a", "spruce_stairs":"a36342", "spruce_slab":"a96e45",
     "dark_oak_planks":"583638", "dark_oak_fence":"5f3e35", "dark_oak_log":"4d3230",
     "dark_oak_stairs":"57312b", "dark_oak_slab":"5b4032", "dark_oak_door":"94502e",
-    "calcite":"f4e8d8", "white_concrete":"f4f1e9", "yellow_stained_glass":"ffcc64",
+    "calcite":"f4e8d8", "white_concrete":"f4f1e9", "candlelit_glass":"ffcc64", "glass_pane":"cfe4ea",
     "ochre_froglight":"fff4ac", "lantern":"ffb541", "star_lantern":"ffe266",
     "ice_lantern":"8deeff", "icing_drip":"bce4ff", "iron_chain":"465472",
     "red_wool":"ce2443", "green_wool":"19704b", "white_wool":"fff2dc",
@@ -911,7 +912,7 @@ def isometric(b):
                     draw.ellipse((px-radius,py-radius,px+radius,py+radius), color)
         elif k == "campfire":
             block(x+.18,y+.5,z+.18,.64,.55,.64,"lantern",1.22)
-        elif k == "yellow_stained_glass":
+        elif k in ("candlelit_glass", "glass_pane"):
             for dx,dz in ((1,0),(0,1)):
                 block(x+dx,y+.45,z+dz,1-.98*dx,.08,1-.98*dz,b.log)
                 block(x+dx+.46*dz,y,z+dz+.46*dx,.08,1,.08,b.log)

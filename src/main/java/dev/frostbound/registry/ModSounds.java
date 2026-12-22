@@ -13,6 +13,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> BLIZZARD_WIND_MUFFLED = sound("ambient.blizzard.wind_muffled");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLIZZARD_GUST = sound("ambient.blizzard.gust");
     public static final DeferredHolder<SoundEvent, SoundEvent> FROSTBITE = sound("player.frostbite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEEP_SNOW_STEP = sound("block.deep_snow.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_HISS = sound("block.steam_vent.hiss");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEAR_TICK = sound("block.clockwork_gear.tick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEAR_CLACK = sound("block.clockwork_gear.clack");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VAULT_UNLOCK = sound("block.outpost_vault.unlock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VAULT_GRIND = sound("block.outpost_vault.grind");
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String path) {
         return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(Frostbound.id(path)));

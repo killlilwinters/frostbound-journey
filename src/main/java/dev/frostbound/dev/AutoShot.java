@@ -47,6 +47,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  *   hold up jump|none  # hold keys down (up, down, left, right, jump, sneak, sprint, use, attack) until the next hold
  *   view first|back|front
  *                      # camera perspective, like F5
+ *   press Start        # push the button with this label on the open screen; "press" alone closes the screen
  *   quit               # close the game
  * </pre>
  */
@@ -77,7 +78,7 @@ public final class AutoShot {
     private void tick() {
         Minecraft mc = Minecraft.getInstance();
         IntegratedServer server = mc.getSingleplayerServer();
-        if (mc.level == null || mc.player == null || server == null) return;
+        if (mc.level == null || mc.player == null) return;
         if (warmup > 0) { warmup--; return; }
         if (waitTicks > 0) { waitTicks--; return; }
 
@@ -85,10 +86,17 @@ public final class AutoShot {
             String line = steps.poll();
             String op = line.contains(" ") ? line.substring(0, line.indexOf(' ')) : line;
             String arg = line.contains(" ") ? line.substring(line.indexOf(' ') + 1).strip() : "";
+            if (server == null && java.util.Set.of("goto", "near", "struct").contains(op)) {
+                Frostbound.LOGGER.warn("[AutoShot] only in single player: {}", line);
+                continue;
+            }
             switch (op) {
                 case "wait" -> waitTicks = Integer.parseInt(arg);
-                case "cmd" -> server.execute(() -> server.getCommands()
-                        .performPrefixedCommand(source(server, arg), arg));
+                case "cmd" -> {
+                    // On somebody else's server the player has to type it; the answer comes back as chat.
+                    if (server == null) mc.player.connection.sendCommand(arg);
+                    else server.execute(() -> server.getCommands().performPrefixedCommand(source(server, arg), arg));
+                }
                 case "hud" -> {
                     boolean wantHidden = arg.equals("off");
                     if (mc.gui.hud.isHidden() != wantHidden) mc.gui.hud.toggle();
@@ -117,6 +125,7 @@ public final class AutoShot {
                     default -> net.minecraft.client.CameraType.FIRST_PERSON;
                 });
                 case "hold" -> holdKeys(mc, java.util.List.of(arg.split(" ")));
+                case "press" -> press(mc, arg);
                 case "mods" -> mc.gui.setScreen(net.neoforged.neoforge.client.gui.modlist.ModListScreen.create(null));
                 case "quit" -> { Frostbound.LOGGER.info("[AutoShot] done"); mc.stop(); return; }
                 default -> Frostbound.LOGGER.warn("[AutoShot] unknown step: {}", line);
@@ -207,6 +216,19 @@ public final class AutoShot {
         float yaw = Float.isNaN(caveYaw) ? (float) Math.toDegrees(Math.atan2(-dx, dz)) : caveYaw;
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level),
                 String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", cx, cy, cz, yaw, pitch));
+    }
+
+    private static void press(Minecraft mc, String label) {
+        var screen = mc.gui.screen();
+        if (screen == null) { Frostbound.LOGGER.warn("[AutoShot] no screen to press {} on", label); return; }
+        if (label.isEmpty() || label.equals("press")) { screen.onClose(); return; }
+        for (var child : screen.children()) {
+            if (child instanceof net.minecraft.client.gui.components.Button button && button.active && button.getMessage().getString().equals(label)) {
+                button.onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0, false));
+                return;
+            }
+        }
+        Frostbound.LOGGER.warn("[AutoShot] no button {} on this screen", label);
     }
 
     private static void holdKeys(Minecraft mc, java.util.List<String> keys) {

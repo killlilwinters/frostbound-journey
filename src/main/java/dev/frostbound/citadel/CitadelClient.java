@@ -87,8 +87,7 @@ public final class CitadelClient {
             if (out.gear) {
                 out.size = state.getValue(ClockworkGearBlock.SIZE);
                 out.axis = state.getValue(ClockworkGearBlock.AXIS);
-                // Every rim moves at the same speed, so large wheels turn slowly.
-                double period = 100.0 * out.size;
+                double period = ClockworkGearBlock.period(out.size);
                 float turned = (float)(((time % (long)period) + partialTicks) / period * 360);
                 out.angle = state.getValue(ClockworkGearBlock.REVERSED) ? -turned : turned;
                 return;
@@ -143,7 +142,7 @@ public final class CitadelClient {
     private record Wheel(int size, int light, TextureAtlasSprite wood, TextureAtlasSprite copper, TextureAtlasSprite brass) {
         void draw(PoseStack.Pose pose, VertexConsumer out) {
             float r = size - 0.35F, thick = 0.22F + size * 0.03F, deep = 0.35F + size * 0.07F;
-            int teeth = Math.max(8, Math.round(r * 2.6F) / 2 * 2);
+            int teeth = ClockworkGearBlock.teeth(size);
             ring(pose, out, r - deep, deep, thick, teeth, copper);
             if (size > 6) ring(pose, out, r * 0.5F, 0.5F, thick * 0.8F, 12, wood);
             float tooth = (float)(Math.PI * r / teeth) * 0.95F, height = 0.35F + size * 0.05F;

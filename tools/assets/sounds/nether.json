@@ -7,36 +7,6 @@
       }
     ]
   },
-  "entity.ice_blaze.ambient": {
-    "subtitle": "subtitles.frostbound.entity.ice_blaze.ambient",
-    "sounds": [
-      {
-        "name": "minecraft:entity.blaze.ambient",
-        "type": "event",
-        "pitch": 1.45
-      }
-    ]
-  },
-  "entity.ice_blaze.hurt": {
-    "subtitle": "subtitles.frostbound.entity.ice_blaze.hurt",
-    "sounds": [
-      {
-        "name": "minecraft:entity.blaze.hurt",
-        "type": "event",
-        "pitch": 1.45
-      }
-    ]
-  },
-  "entity.ice_blaze.death": {
-    "subtitle": "subtitles.frostbound.entity.ice_blaze.death",
-    "sounds": [
-      {
-        "name": "minecraft:entity.blaze.death",
-        "type": "event",
-        "pitch": 1.45
-      }
-    ]
-  },
   "entity.frost_ghast.ambient": {
     "subtitle": "subtitles.frostbound.entity.frost_ghast.ambient",
     "sounds": [

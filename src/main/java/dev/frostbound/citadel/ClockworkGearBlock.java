@@ -1,5 +1,6 @@
 package dev.frostbound.citadel;
 
+import dev.frostbound.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -15,6 +16,8 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -27,7 +30,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class ClockworkGearBlock extends RotatedPillarBlock implements EntityBlock {
     public static final IntegerProperty SIZE = IntegerProperty.create("size", 1, 10);
     public static final BooleanProperty REVERSED = BooleanProperty.create("reversed");
-    private static final int LARGEST_BY_HAND = 5;
+    private static final int LARGEST_BY_HAND = 5, EARSHOT = 20;
 
     public ClockworkGearBlock(Properties properties) {
         super(properties);
@@ -63,10 +66,26 @@ public class ClockworkGearBlock extends RotatedPillarBlock implements EntityBloc
         return InteractionResult.SUCCESS;
     }
 
+    /** Every rim moves at the same speed, so large wheels turn slowly. In ticks. */
+    static long period(int size) { return 100L * size; }
+
+    static int teeth(int size) { return Math.max(8, Math.round((size - 0.35F) * 2.6F) / 2 * 2); }
+
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(6) == 0)
-            level.playLocalSound(pos, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.12F, 0.5F + 0.5F / state.getValue(SIZE), false);
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide() ? (world, pos, wheel, entity) -> tick(world, pos, wheel) : null;
+    }
+
+    /** One tick of the clockwork for each tooth that comes round. */
+    private static void tick(Level level, BlockPos pos, BlockState state) {
+        int size = state.getValue(SIZE);
+        // Wheels do not start together, or a room full of them would tick as one.
+        long turned = (level.getGameTime() + (pos.asLong() * 31 & 31)) % period(size) * teeth(size);
+        if (turned % period(size) >= teeth(size) || !level.hasNearbyAlivePlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, EARSHOT)) return;
+        boolean large = size > 3;
+        RandomSource random = level.getRandom();
+        level.playLocalSound(pos, large ? ModSounds.GEAR_CLACK.get() : ModSounds.GEAR_TICK.get(), SoundSource.BLOCKS, large ? 0.25F + size * 0.05F : 0.3F,
+            (large ? 1.25F - size * 0.05F : 1.3F - size * 0.12F) + random.nextFloat() * 0.04F, false);
     }
 
     @Override

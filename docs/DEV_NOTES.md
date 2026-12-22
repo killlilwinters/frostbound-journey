@@ -73,8 +73,11 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
 - **Mute it.** Vanilla blocks have few colours of nearly the same brightness. Measure it: the standard deviation of a texture's luminance
   should be close to the vanilla block it stands beside (usually 10 to 22). `settle()` and the `CALM` table in
   `tools/textures/gen_textures.py` do this when a texture is saved.
+- **Items may have a rim**, but of their own colour, as vanilla's do: `relief()` in `tools/realm/generate.py` shades any shape that way.
+- **The spiral North Star Portal stays as it is.** It is the user's favourite texture.
 - **No ink outlines, no painted highlights, no pupils in skulls.** Form comes from two or three shades and noise.
-- **One texture pixel is one model pixel.** `tools/assets/boxmodel.py` keeps UVs on the pixel grid. Use vanilla textures where they fit.
+- **One texture pixel is one model pixel.** `tools/assets/boxmodel.py` keeps UVs on the pixel grid. Use vanilla textures where they fit:
+  the Holiday Fair and the villagers' workstations are spruce, brass, wool, copper and redstone lamps, named in a `MATERIALS` table.
 - **Pieces must join.** Pipes have elbows (`BrassPipeBlock.between(a, b)` picks the piece), racks merge, furniture stands on the room's axis.
 - **Detailed furniture is an entity-style model.** `RigMesh.load(name)` turns a riglib rig into a vanilla `LayerDefinition`, so a block
   entity renderer can draw it (see `outpost/OutpostClient`).
@@ -131,3 +134,19 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
 - Villages need a bell: the celebration looks for one (`PoiTypes.MEETING`), and villagers gather round it. It hangs in the south gateway of
   `village_square_tree`. Where a village has none, the fireworks go up over the houses.
 - `tools/autoshot/scenes/m7_portal.py` walks through the portal and back as a real player.
+
+## New Year's Eve and the server
+- `party/` holds the countdown clock, the firework racks, sparklers and poppers; its data comes from `tools/party/gen_party.py`. The clock keeps the
+  time zone of the player who set it, so a rented server on another continent still strikes at *their* midnight. The year comes from the calendar
+  unless somebody chose one.
+- **Records** live as scores in `tools/music/<song>/compose.py`. Render them with the music skill, then `tools/music/export.py`, `gen_party.py`
+  and `gen_assets.py`. The jukebox needs the length, which `export.py` writes to `tools/party/songs.json`.
+- `tools/spatial_blueprints/regen_all.py` adds new blocks of the mod to the list its generators check against, so they can be built with at once.
+- **Sounds**: `tools/soundscape/gen_soundscape.py` (snow, steam, clockwork, padlock, Ice Blaze) aims at the loudness of vanilla's own files. A
+  vanilla snow step peaks near 0.2, a chest near 1.0. `survival/SnowSteps` swaps the snow step through `PlayLevelSoundEvent`; the player at the
+  computer arrives there as `AtEntity`, everybody else as `AtPosition`.
+- **Test with two processes.** `tools/dev/two_sides.sh prepare`, `server`, then `client` plays `tools/autoshot/current.txt` over the network
+  (scene `m8_remote.py`). In single player both sides share their static fields, so a value that is never sent looks fine there.
+- Hosting: a new 26.4 server starts with its **whitelist on** (`white-list=true`), so add everyone with `whitelist add <name>` or turn it off.
+  With `online-mode=false`, `op <name>` before the player's first visit picks the account of that name at Mojang, not the one that will join.
+- Starting the game without Gradle needs `-Dfml.modFolders=...`. Without it the game runs, but as plain Minecraft, and says nothing.

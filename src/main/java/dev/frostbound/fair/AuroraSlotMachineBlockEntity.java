@@ -121,10 +121,16 @@ public final class AuroraSlotMachineBlockEntity extends BlockEntity {
                 .create(LootContextParamSets.CHEST);
         server.getServer().reloadableRegistries().getLootTable(key).getRandomItems(params)
                 .forEach(stack -> Block.popResourceFromFace(server, worldPosition, front, stack));
-        if (prize == SlotLine.Prize.BUST) {
-            riff(server, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), 1, 0.89F, 0.75F, 0.5F);
-        } else if (prize == SlotLine.Prize.JACKPOT) {
-            jackpot(server, front);
+        switch (prize) {
+            case BUST -> riff(server, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), BEAT, 1, 0.89F, 0.75F, 0.5F);
+            case SMALL -> riff(server, SoundEvents.NOTE_BLOCK_CHIME.value(), BEAT, 1, 1.5F);
+            case MEDIUM -> riff(server, SoundEvents.NOTE_BLOCK_CHIME.value(), BEAT, 1, 1.26F, 1.5F);
+            case BIG -> riff(server, SoundEvents.NOTE_BLOCK_CHIME.value(), BEAT, 1, 1.26F, 1.5F, 2);
+            case JACKPOT -> jackpot(server, front);
+        }
+        if (prize != SlotLine.Prize.BUST) {
+            Vec3 tray = Vec3.atCenterOf(worldPosition).relative(front, 0.6);
+            server.sendParticles(ParticleTypes.HAPPY_VILLAGER, tray.x, tray.y, tray.z, 8 + 8 * prize.ordinal(), 0.35, 0.35, 0.35, 0);
         }
     }
 
@@ -177,7 +183,11 @@ public final class AuroraSlotMachineBlockEntity extends BlockEntity {
         if (FrostboundConfig.SERVER.broadcastJackpots.get()) {
             server.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("fair.frostbound.jackpot", winner), false);
         }
-        riff(server, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.75F, 1, 1.26F, 1.5F, 1.26F, 1.5F, 2);
+        // A fanfare for a small band: the tune on chimes, a harp a third and a sixth below, and a drum that hurries it home.
+        riff(server, SoundEvents.NOTE_BLOCK_CHIME.value(), BEAT, 0.75F, 1, 1.26F, 1.5F, 1.26F, 1.5F, 2);
+        riff(server, SoundEvents.NOTE_BLOCK_HARP.value(), BEAT, 0.63F, 0.75F, 1, 1.26F, 1, 1.26F, 1.5F);
+        riff(server, SoundEvents.NOTE_BLOCK_BASS.value(), 2 * BEAT, 1, 1, 1.5F, 1);
+        riff(server, SoundEvents.NOTE_BLOCK_SNARE.value(), BEAT / 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
         FireworkExplosion burst = new FireworkExplosion(FireworkExplosion.Shape.STAR,
                 IntList.of(0x59FFD6, 0x9A69FF, 0xFFD54F), IntList.of(0xFFFFFF), true, true);
         for (int i = -1; i <= 1; i++) {
@@ -188,10 +198,10 @@ public final class AuroraSlotMachineBlockEntity extends BlockEntity {
         }
     }
 
-    private void riff(ServerLevel server, SoundEvent instrument, float... pitches) {
+    private void riff(ServerLevel server, SoundEvent instrument, int gap, float... pitches) {
         for (int i = 0; i < pitches.length; i++) {
             float pitch = pitches[i];
-            ServerTasks.schedule(1 + i * BEAT, () -> note(server, instrument, pitch));
+            ServerTasks.schedule(1 + i * gap, () -> note(server, instrument, pitch));
         }
     }
 

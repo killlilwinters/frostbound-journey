@@ -1,6 +1,7 @@
 package dev.frostbound.outpost;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -113,7 +114,7 @@ final class VaultBlock extends BaseEntityBlock {
         level.setBlock(pos, state.setValue(STAGE, 1), 2);
         key.shrink(1);
         level.scheduleTick(pos, this, 2);
-        level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1.4F, 0.53F);
+        level.playSound(null, pos, ModSounds.VAULT_UNLOCK.get(), SoundSource.BLOCKS, 1.5F, 1.0F);
         level.sendParticles(ParticleTypes.SNOWFLAKE, pos.getX()+0.5, pos.getY()+0.5, pos.getZ()-0.2, 72, 0.23, 0.18, 0.1, 0.18);
         OutpostTracker.conquer(level, pos);
         return true;
@@ -124,7 +125,7 @@ final class VaultBlock extends BaseEntityBlock {
         if (stage <= 0 || stage >= OPEN || state.getValue(SIDE) != Side.MIDDLE) return;
         level.setBlock(pos, state.setValue(STAGE, stage + 1), 2);
         if (stage + 1 < OPEN) {
-            if (stage % 5 == 0) level.playSound(null, pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.6F, 0.6F);
+            if (stage == 10) level.playSound(null, pos, ModSounds.VAULT_GRIND.get(), SoundSource.BLOCKS, 1.2F, 1.0F);
             level.scheduleTick(pos, this, 2);
         } else if (level.getBlockEntity(pos) instanceof VaultEntity chest) {
             for (BlockPos side : new BlockPos[]{pos.west(), pos.east()})

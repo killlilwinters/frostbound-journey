@@ -109,6 +109,15 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "frostbound:music_disc_midnight_aurora"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
           "name": "frostbound:tablet_hearth"
         }
       ]

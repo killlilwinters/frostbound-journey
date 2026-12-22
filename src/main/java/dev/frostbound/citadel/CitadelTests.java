@@ -39,11 +39,12 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Fights the Frost King from the first step into the hall to Santa's thanks, on a bare stage with the hall's measurements. */
-final class CitadelTests {
+public final class CitadelTests {
     static void init(IEventBus bus) {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
         tests.register("frost_king", () -> CitadelTests::king);
         tests.register("frost_king_sleeps", () -> CitadelTests::sleep);
+        tests.register("frost_king_friends", () -> CitadelTests::friends);
         tests.register("citadel_folk", () -> CitadelTests::folk);
         tests.register("aftermath", () -> CitadelTests::aftermath);
         tests.register(bus);
@@ -70,7 +71,8 @@ final class CitadelTests {
         level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
-    private static ServerPlayer fighter(GameTestHelper t, Vec3 at) {
+    /** A real player of the server, connected to nothing. {@link #leave} takes them out again. */
+    public static ServerPlayer fighter(GameTestHelper t, Vec3 at) {
         ServerLevel level = t.getLevel();
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-fighter"), false);
         ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
@@ -87,7 +89,7 @@ final class CitadelTests {
         return player;
     }
 
-    private static void leave(ServerPlayer player) {
+    public static void leave(ServerPlayer player) {
         player.level().getServer().getPlayerList().remove(player);
     }
 
@@ -169,6 +171,54 @@ final class CitadelTests {
 
     private static boolean drops(ServerLevel level, AABB where, Item item) {
         return !level.getEntitiesOfClass(ItemEntity.class, where, e -> e.getItem().is(item)).isEmpty();
+    }
+
+    /** Two friends start, a third comes late, one falls and misses the end. All three are heroes; somebody who only watched is not. */
+    private static void friends(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        Arena arena = stage(level, 3800, 3000, true);
+        FrostKing king = king(level, arena);
+        SantaClaus santa = CitadelModule.SANTA.get().spawn(level, arena.at(SantaCitadel.SANTA), EntitySpawnReason.EVENT);
+        Vec3 door = Vec3.atBottomCenterOf(arena.at(new int[]{0, 1, 10})), away = door.add(400.0, 0.0, 0.0);
+        ServerPlayer first = fighter(t, door), falls = fighter(t, door.add(2.0, 0.0, 0.0)), late = fighter(t, away), watcher = fighter(t, away);
+        AABB hall = arena.hall().inflate(8.0);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(king.mood() == FrostKing.Mood.FIGHTING, "He does not wake: " + king.mood()))
+            .thenExecute(() -> {
+                t.assertTrue(king.headCount() == 2 && king.getMaxHealth() == 725.0F, "Health for two: " + king.getMaxHealth());
+                late.teleportTo(door.x, door.y, door.z);
+            })
+            .thenExecuteAfter(25, () -> {
+                t.assertTrue(king.headCount() == 3 && king.getMaxHealth() == 950.0F && king.getHealth() > 900.0F, "Health for three: " + king.getHealth() + " of " + king.getMaxHealth());
+                falls.teleportTo(away.x, away.y, away.z);
+                hit(level, king, first, 9000.0F);
+                arena.pylons(level).forEach(pylon -> { for (int i = 0; i < 4; i++) hit(level, pylon, late, 9000.0F); });
+            })
+            .thenWaitUntil(() -> t.assertTrue(king.mood() == FrostKing.Mood.STUNNED, "He stands: " + king.mood() + ", pylons " + arena.pylons(level).size()))
+            .thenExecute(() -> {
+                t.assertTrue(king.getMaxHealth() == 950.0F, "He weakens when somebody falls");
+                hit(level, king, first, 9000.0F);
+            })
+            .thenExecuteAfter(5, () -> hit(level, king, late, 9000.0F))
+            .thenExecuteAfter(5, () -> hit(level, king, late, 9000.0F))
+            .thenWaitUntil(() -> t.assertTrue(santa.isFree(), "Santa is still in the ice, the king has " + king.getHealth()))
+            .thenExecute(() -> List.of(first, falls, late, watcher).forEach(p -> p.teleportTo(santa.getX(), santa.getY(), santa.getZ() - 3.0)))
+            .thenWaitUntil(() -> {
+                int scepters = level.getEntitiesOfClass(ItemEntity.class, hall, e -> e.getItem().is(CitadelModule.SCEPTER)).size();
+                for (ServerPlayer hero : List.of(first, falls, late)) {
+                    t.assertTrue(hero.getData(ModAttachments.BLESSED), "A hero goes without a blessing");
+                    scepters += hero.getInventory().countItem(CitadelModule.SCEPTER.get());
+                }
+                t.assertTrue(scepters + watcher.getInventory().countItem(CitadelModule.SCEPTER.get()) == 3, "Scepters: " + scepters);
+            })
+            .thenExecuteAfter(40, () -> t.assertTrue(!watcher.getData(ModAttachments.BLESSED), "A bystander is blessed"))
+            .thenExecute(() -> {
+                level.getEntitiesOfClass(NutcrackerGolem.class, hall.inflate(24.0)).forEach(NutcrackerGolem::discard);
+                santa.discard();
+                List.of(first, falls, late, watcher).forEach(CitadelTests::leave);
+                stage(level, 3800, 3000, false);
+            })
+            .thenSucceed();
     }
 
     /** When everyone has fled he heals, his guard goes and the hall is as it was. */

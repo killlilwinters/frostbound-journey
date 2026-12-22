@@ -1,0 +1,63 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "frostbound:block/firework_rack"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "frostbound:block/firework_rack",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "frostbound:block/firework_rack",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "frostbound:block/firework_rack",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "rockets": "1|2|3"
+      },
+      "apply": {
+        "model": "frostbound:block/firework_rack_rockets_1"
+      }
+    },
+    {
+      "when": {
+        "rockets": "2|3"
+      },
+      "apply": {
+        "model": "frostbound:block/firework_rack_rockets_2"
+      }
+    },
+    {
+      "when": {
+        "rockets": "3"
+      },
+      "apply": {
+        "model": "frostbound:block/firework_rack_rockets_3"
+      }
+    }
+  ]
+}

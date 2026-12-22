@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -19,6 +20,7 @@ final class WinterVillagerTests {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
         tests.register("winter_villagers", () -> WinterVillagerTests::trades);
         tests.register("flare_burn", () -> WinterVillagerTests::flare);
+        tests.register("village_piers", () -> WinterVillagerTests::piers);
         tests.register(modBus);
     }
 
@@ -48,6 +50,28 @@ final class WinterVillagerTests {
                 test.assertTrue(!offer.getCostA().isEmpty() && !offer.getResult().isEmpty(), "Empty trade for " + job);
             }
         }
+    }
+
+    /** Half of the floor hangs over a low step, the other half over a drop. */
+    private static void piers(GameTestHelper test) {
+        BlockPos floor = test.absolutePos(new BlockPos(0, 14, 0));
+        var level = test.getLevel();
+        BoundingBox box = BoundingBox.fromCorners(floor, floor.offset(10, 4, 10));
+        for (int x = 0; x <= 10; x++) for (int z = 0; z <= 10; z++) {
+            for (int y = 0; y <= 18; y++) test.setBlock(new BlockPos(x, y, z), y == 14 ? Blocks.STONE_BRICKS : y == 0 || x < 5 && y <= 11 ? Blocks.PACKED_ICE : Blocks.AIR);
+        }
+        // Two halves, as two chunks would place them.
+        StiltVillageStructure.support(level, box, BoundingBox.fromCorners(floor.offset(0, -14, 0), floor.offset(10, 4, 5)));
+        StiltVillageStructure.support(level, box, BoundingBox.fromCorners(floor.offset(0, -14, 6), floor.offset(10, 4, 10)));
+        test.assertBlockPresent(Blocks.STONE_BRICKS, new BlockPos(2, 12, 2));
+        for (BlockPos post : new BlockPos[]{new BlockPos(5, 0, 0), new BlockPos(10, 0, 0), new BlockPos(10, 0, 10), new BlockPos(5, 0, 5)}) {
+            test.assertBlockPresent(Blocks.STONE_BRICKS, post.above(1));
+            for (int y = 3; y <= 13; y++) test.assertBlockPresent(Blocks.SPRUCE_LOG, post.above(y));
+        }
+        test.assertBlockPresent(Blocks.STRIPPED_SPRUCE_LOG, new BlockPos(7, 13, 0));
+        test.assertBlockPresent(Blocks.SPRUCE_STAIRS, new BlockPos(9, 12, 10));
+        test.assertBlockPresent(Blocks.AIR, new BlockPos(7, 13, 7));
+        test.succeed();
     }
 
     private static void flare(GameTestHelper test) {

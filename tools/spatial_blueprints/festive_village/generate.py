@@ -360,7 +360,7 @@ def registries():
         values=[FB+b for b in ("gift_tundra", "frosted_pine_valley", "frozen_toybox_valley")]))
     # The square has one more foundation layer than a vanilla meeting point.
     save(WORLD / "structure/festive_village.json", dict(
-        type=MC+"jigsaw", biomes="#frostbound:has_structure/festive_village",
+        type=FB+"stilt_village", biomes="#frostbound:has_structure/festive_village",
         max_distance_from_center=80, project_start_to_heightmap="WORLD_SURFACE_WG",
         size=6, spawn_overrides={}, start_height={"absolute": -1}, start_pool=FB+V+"square",
         step="surface_structures", terrain_adaptation="beard_thin", use_expansion_hack=True))

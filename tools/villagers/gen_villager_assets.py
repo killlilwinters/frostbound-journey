@@ -4,11 +4,15 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 import json
 import random
+import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageColor
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE.parent / "assets"))
+from boxmodel import brick as box, used  # noqa: E402
+
 RES = ROOT / "src/main/resources"
 ASSETS = RES / "assets/frostbound"
 DATA = RES / "data/frostbound"
@@ -83,7 +87,7 @@ def recipes_and_loot():
                        "entries": [{"type": "minecraft:item", "name": "frostbound:" + name}], "rolls": 1}],
             "random_sequence": "frostbound:blocks/" + name,
         })
-    for test, ticks in (("winter_villagers", 20), ("flare_burn", 1240)):
+    for test, ticks in (("winter_villagers", 20), ("flare_burn", 1240), ("village_piers", 20)):
         write(DATA / f"test_instance/{test}.json", {
             "type": "minecraft:function", "environment": "minecraft:default", "function": "frostbound:" + test,
             "structure": "minecraft:empty", "max_ticks": ticks, "setup_ticks": 1, "required": True,
@@ -143,8 +147,8 @@ def trades():
         [buy("minecraft:paper", 24), sell("frostbound:sparkler")],
         [buy("minecraft:gunpowder", 12), sell("frostbound:party_popper", 1, 4), sell("frostbound:snowball_grenade", 2, 3)],
         [sell("frostbound:flare", 2, 6), rockets(3, 4, 2)],
-        [sell("frostbound:flare_gun", 14, uses=3), sell("minecraft:firework_rocket", 1, 6)],
-        [rockets(5, 6, 3), sell("frostbound:flare", 4, 16)],
+        [sell("frostbound:flare_gun", 14, uses=3), sell("minecraft:firework_rocket", 1, 6), sell("frostbound:firework_rack", 4, uses=6)],
+        [rockets(5, 6, 3), sell("frostbound:flare", 4, 16), sell("frostbound:countdown_clock", 24, uses=2)],
     ]
     croupier = [
         [sell(TOKEN, 1, 4, 16), prize("frostbound:gingerbread_cookie", 1, 4, 16)],
@@ -186,12 +190,12 @@ def trades():
 
 
 # Three-shade ramps shared by the awning, the clothing, the token stacks and the items.
+# The tones of vanilla's wool, wood and dyes, so that nothing here is louder than the blocks around it.
 PALETTE = dict(zip(
     "kbcdfgGWhriRxnmtuopqsav",
-    ("#291f2b", "#542f2d", "#784334", "#a3643e", "#ce9156", "#bd741c", "#f5c844", "#fff4d6",
-     "#d5bda0", "#88132c", "#c52538", "#ef5050", "#193837", "#185a46", "#29855c", "#57b781",
-     "#27425e", "#356e8d", "#51adc2", "#a1e3e2", "#62616c", "#a7b1bb", "#ff8c23")))
-PREVIEWS = {}
+    ("#2a2220", "#4a3524", "#684a2e", "#8a6641", "#b18e60", "#a87a2e", "#dcb452", "#ece5d3",
+     "#c3b49b", "#7a2024", "#a02b2b", "#b8433c", "#24382c", "#2f5238", "#44714a", "#6b9468",
+     "#2f4258", "#456a86", "#6e9db4", "#b5d0d6", "#5f6064", "#a3a9ad", "#dc8a35")))
 
 
 def rect(im, x, y, w, h, color):
@@ -216,10 +220,9 @@ def cloth(im, box, ramp, seed=13):
             rect(im, x+col, y+row, 1, 1, ramp[tone])
 
 
-def save(im, path, label):
+def save(im, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     im.save(path)
-    PREVIEWS[label] = im
 
 
 def icons():
@@ -228,6 +231,11 @@ def icons():
             ".........G", ".....v...W..G", "......G..W.G", ".......WWWG..v", "....G.GWWWWGG",
             ".......GWWG", ".....v.aG.W.G", "......as..G", ".....as.....v", "....as", "...as",
             "..as", ".as", "as",
+        ]),
+        # Before it burns: a bare wire below, the grey powder above.
+        "sparkler_unlit": (1, 0, [
+            "", ".............c", "............cb", "...........cb", "..........cb", ".........cb", "........cb", ".......cb", "......as",
+            ".....as", "....as", "...as", "..as", ".as", "as",
         ]),
         "party_popper": (1, 0, [
             ".........G..R", ".....t..GG....G", ".......W..q.i", "...G.ii..p..im", "......i.m.G..m",
@@ -247,132 +255,77 @@ def icons():
     for name, (x, y, rows) in designs.items():
         im = Image.new("RGBA", (16, 16))
         pixels(im, x, y, *rows)
-        save(im, ASSETS / f"textures/item/{name}.png", name)
-        parent = "handheld" if name == "sparkler" else "generated"
+        save(im, ASSETS / f"textures/item/{name}.png")
+        parent = "handheld" if name.startswith("sparkler") else "generated"
         write(ASSETS / f"models/item/{name}.json", {
             "parent": "minecraft:item/" + parent, "textures": {"layer0": "frostbound:item/" + name},
         })
-    for name in [*BLOCKS, *ITEMS]:
+    # Lighting it takes the first point of durability.
+    burning, cold = ({"type": "minecraft:model", "model": "frostbound:item/" + name} for name in ("sparkler", "sparkler_unlit"))
+    write(ASSETS / "items/sparkler.json", {"model": {"type": "minecraft:condition", "property": "minecraft:damaged", "on_true": burning, "on_false": cold}})
+    for name in [*BLOCKS, *(set(ITEMS) - {"sparkler"})]:
         category = "block" if name in BLOCKS else "item"
         write(ASSETS / f"items/{name}.json", {
             "model": {"type": "minecraft:model", "model": f"frostbound:{category}/{name}"},
         })
 
 
-def workstation_textures():
-    wood = Image.new("RGBA", (16, 16))
-    for row in range(4):
-        cloth(wood, (0, row*4, 16, 4), "cdf", row)
-        rect(wood, 0, row*4+3, 16, 1, "b")
-        rect(wood, (3+row*7) % 16, row*4, 1, 3, "c")
-    canopy = Image.new("RGBA", (16, 16))
-    for col in range(4):
-        cloth(canopy, (4*col, 0, 4, 16), "riR" if col % 2 == 0 else "hWW", col+2)
-    rect(canopy, 0, 14, 16, 1, "G")
-    apron = wood.copy()
-    cloth(apron, (2, 1, 12, 6), "xnm")
-    pixels(apron, 3, 1, "....GG....", "G..WGGW..G", ".GGGWWGGG.", "...WGGW...", "..GG..GG..")
-    rect(apron, 2, 6, 12, 1, "G")
-    # Individual UV patches for red cloth, brass, paper, pine felt, wound fuse and striped rockets.
-    detail = Image.new("RGBA", (16, 16))
-    for idx, ramp in enumerate(("riR", "gGG", "hWW", "nmt", "bcd", "dfh", "ksa", "uop")):
-        cloth(detail, (4*(idx % 4), 4*(idx // 4), 4, 4), ramp, idx)
-    pixels(detail, 4, 0, "WGGg", "GWGg", "GGGg", "gggg")
-    pixels(detail, 4, 4, "hfhf", "dfdf", "fhfh", "cddd")
-    for x, colors in enumerate(("iR", "op", "mt", "Gg")):
-        for row in range(8):
-            for col in range(4):
-                rect(detail, 4*x+col, 8+row, 1, 1, "W" if (col+row) % 4 == 1 else colors[col % 2])
-    for name, im in (("market_timber", wood), ("striped_awning", canopy), ("fair_inlay", apron),
-                     ("workstation_details", detail)):
-        save(im, ASSETS / f"textures/block/{name}.png", name)
+MATERIALS = {
+    "wood": "minecraft:block/spruce_planks", "dark": "minecraft:block/dark_oak_planks", "post": "minecraft:block/stripped_spruce_log",
+    "awning": "frostbound:block/striped_awning", "red": "minecraft:block/red_wool", "green": "minecraft:block/green_wool",
+    "paper": "minecraft:block/white_wool", "brass": "frostbound:block/brass_block", "steel": "frostbound:block/worn_iron",
+    "fuse": "minecraft:block/brown_wool", "powder": "minecraft:block/black_wool", "amber": "minecraft:block/yellow_terracotta",
+    "red_rocket": "frostbound:block/firework_paper_red", "blue_rocket": "frostbound:block/firework_paper_blue",
+    "green_rocket": "frostbound:block/firework_paper_green",
+}
+
+
+def awning():
+    """Woven stripes, four pixels each: short threads a shade lighter or darker, row by row, like vanilla's wool."""
+    im, rng = Image.new("RGBA", (16, 16)), random.Random(4)
+    for stripe in range(4):
+        tones = (("#8f2321", "#9d2826", "#a92f2a"), ("#d3d6d5", "#e0e3e2", "#eaecec"))[stripe % 2]
+        for y in range(16):
+            thread = rng.randrange(3)
+            for x in range(4):
+                if rng.random() < 0.45:
+                    thread = min(2, max(0, thread + rng.choice((-1, 1))))
+                im.putpixel((4*stripe + x, y), ImageColor.getrgb(tones[thread if y % 2 else min(thread, 1)]) + (255,))
+    save(im, ASSETS / "textures/block/striped_awning.png")
 
 
 def workstations():
-    workstation_textures()
-    textures = {"particle": "frostbound:block/market_timber", "wood": "frostbound:block/market_timber",
-                "detail": "frostbound:block/workstation_details", "front": "frostbound:block/fair_inlay",
-                "awning": "frostbound:block/striped_awning"}
-    patches = {"red": (0, 0), "gold": (4, 0), "paper": (8, 0), "green": (12, 0), "bark": (0, 4),
-               "fuse": (4, 4), "steel": (8, 4), "candy": (0, 8), "blue": (4, 8), "mint": (8, 8)}
+    awning()
+    stall = [box("wood", 1, 0, 3, 15, 7, 14), box("dark", 0, 7, 2, 16, 8, 15), box("dark", 1, 0, 2, 15, 1, 3)]
+    stall += [box("post", x, 8, 12, x + 2, 15, 14) for x in (1, 13)]
+    stall += [box("awning", 0, 14, 0, 16, 15, 8), box("awning", 0, 15, 8, 16, 16, 16), box("awning", 0, 12, 0, 16, 14, 1)]
+    stall += [box("awning", x, 11, 0, x + 2, 12, 1) for x in (1, 5, 9, 13)]
+    for x, paper in ((3, "red"), (8, "green")):
+        stall += [box(paper, x, 8, 7, x + 4, 11, 11), box("amber", x + 1, 8, 6.95, x + 2, 11.05, 11.05)]
 
-    def box(start, end, material="wood", front=False):
-        w, h, d = (a-b for a, b in zip(end, start))
-        faces = {}
-        for side in ("north", "south", "east", "west", "up", "down"):
-            top = side in ("up", "down")
-            a, b = (w, d) if top else (w if side in ("north", "south") else d, h)
-            texture = material
-            if material in patches:
-                texture = "detail"
-                u, v = patches[material]
-                a, b = min(4, a), min(4, b)
-            elif material == "awning":
-                u, v = start[0], 0 if top else 16-b
-                if side in ("east", "west"):
-                    u = 0
-            else:
-                u, v = 0, 0 if top else 16-b
-            if side == "north" and front:
-                texture, u, v, a, b = "front", 0, 0, 16, 8
-            faces[side] = {"texture": "#" + texture, "uv": [u, v, u+a, v+b]}
-        parts.append({"from": start, "to": end, "faces": faces})
+    bench = [box("post", x, 0, z, x + 3, 6, z + 3) for x in (1, 12) for z in (1, 12)]
+    bench += [box("wood", 1, 6, 1, 15, 9, 15), box("dark", 0, 9, 0, 16, 11, 16)]
+    for x, z, paper in ((2, 10, "red_rocket"), (5, 8, "green_rocket"), (7, 11, "blue_rocket")):
+        bench += [box(paper, x, 11, z, x + 2, 15, z + 2), box("red", x, 15, z, x + 2, 16, z + 2)]
+    bench += [box("wood", 11, y, 4, 15, y + 1, 8) for y in (11, 14)]
+    bench += [box("fuse", 12, 12, 5, 14, 14, 7), box("paper", 4, 11, 2, 10, 11.25, 6), box("powder", 6, 11.25, 3, 8, 12, 5)]
 
-    def finish(name):
+    podium = [box("dark", 1, 0, 1, 15, 2, 15), box("wood", 3, 2, 3, 13, 9, 13), box("brass", 2, 9, 2, 14, 10, 14),
+              box("dark", 0, 10, 0, 16, 12, 16, up="green")]
+    for x, z, height in ((2, 5, 3), (6, 8, 2), (2, 9, 1)):
+        for y in range(12, 12 + height):
+            podium.append(box(("red", "amber", "paper")[(x + y) % 3], x, y, z, x + 3, y + 1, z + 3))
+    podium += [box("dark", 10, 12, 5, 15, 13, 10), box("brass", 11, 13, 6, 14, 15, 9), box("steel", 12, 15, 7, 13, 16, 8)]
+
+    for name, parts in (("winter_market_stall", stall), ("firework_workbench", bench), ("croupier_podium", podium)):
         model = "frostbound:block/" + name
         write(ASSETS / f"models/block/{name}.json", {
-            "parent": "minecraft:block/block", "textures": textures, "elements": parts,
+            "parent": "minecraft:block/block", "textures": used(parts, MATERIALS), "elements": parts,
         })
         write(ASSETS / f"blockstates/{name}.json", {
             "variants": {f"facing={side}": {"model": model, "y": i*90}
                          for i, side in enumerate(("north", "east", "south", "west"))},
         })
-        parts.clear()
-
-    parts = []
-    box((1, 0, 3), (15, 7, 14), front=True)
-    box((0, 7, 2), (16, 8, 15))
-    for x in (1, 13):
-        box((x, 8, 12), (x+2, 15, 14), "bark")
-    box((0, 14, 0), (16, 15, 8), "awning")
-    box((0, 15, 8), (16, 16, 16), "awning")
-    for x in range(0, 16, 4):
-        box((x, 12, 0), (x+4, 14, 1), "awning")
-        box((x+1, 11, 0), (x+3, 12, 1), "awning")
-    for x, paper in ((3, "red"), (8, "green")):
-        box((x, 8, 7), (x+4, 11, 11), paper)
-        box((x+1, 8, 6.95), (x+2, 11.05, 11.05), "gold")
-    finish("winter_market_stall")
-
-    for x in (1, 12):
-        for z in (1, 12):
-            box((x, 0, z), (x+3, 9, z+3), "bark")
-    box((1, 6, 1), (15, 9, 15))
-    box((0, 9, 0), (16, 11, 16))
-    for x, z, stripe in ((2, 10, "candy"), (5, 8, "mint"), (7, 11, "blue")):
-        box((x, 11, z), (x+2, 14, z+2), stripe)
-        box((x-0.5, 14, z-0.5), (x+2.5, 15, z+2.5), "red")
-        box((x+0.5, 15, z+0.5), (x+1.5, 16, z+1.5), "gold")
-    for y in (11, 13.5):
-        box((11, y, 4), (15, y+0.5, 8), "bark")
-    box((11.5, 11.5, 4.5), (14.5, 13.5, 7.5), "fuse")
-    box((4, 11, 2), (10, 11.2, 6), "paper")
-    finish("firework_workbench")
-
-    box((1, 0, 1), (15, 2, 15))
-    box((3, 2, 3), (13, 10, 13), front=True)
-    box((0, 10, 0), (16, 11, 16), "gold")
-    box((0, 11, 0), (16, 12, 16), "green")
-    for x, z, height in ((2, 5, 3), (5, 7, 2), (4, 10, 1)):
-        for layer in range(height):
-            y = 12+layer
-            box((x, y, z), (x+3, y+0.5, z+3), "red")
-            box((x, y+0.5, z), (x+3, y+1, z+3), "gold")
-    box((10, 12, 5), (15, 13, 10), "bark")
-    box((10.5, 13, 5.5), (14.5, 14, 9.5), "gold")
-    box((11, 14, 6), (14, 15, 9), "gold")
-    box((12, 15, 7), (13, 16, 8), "steel")
-    finish("croupier_podium")
 
 
 def hood(im, job):
@@ -494,44 +447,8 @@ def outfits():
                 root = ASSETS if job != "snow" else RES / "assets/minecraft"
                 name = "type/snow" if job == "snow" else "profession/" + job
                 path = root / f"textures/entity/{mob}/{name}.png"
-                save(im, path, f"{mob}/{job}")
+                save(im, path)
                 write(path.with_suffix(".png.mcmeta"), {"villager": {"hat": "full"}})
-
-
-def contact_sheet():
-    sheet = Image.new("RGB", (2208, 1384), "#111c2c")
-    draw = ImageDraw.Draw(sheet)
-    font = ImageFont.load_default(size=20)
-    draw.text((28, 18), "FROSTBOUND    /    WINTER VILLAGERS                                      8x   PIXEL STUDIES",
-              fill="#f8d477", font=ImageFont.load_default(size=28))
-
-    def tile(label, x, y):
-        im = PREVIEWS[label]
-        w, h = im.width*8, im.height*8
-        draw.rectangle((x, y, x+w-1, y+h-1), fill="#253647")
-        for r in range(0, h, 32):
-            for c in range((r // 32 % 2)*32, w, 64):
-                draw.rectangle((x+c, y+r, x+c+31, y+r+31), fill="#293d50")
-        sheet.paste(im.resize((w, h), Image.Resampling.NEAREST), (x, y),
-                    im.getchannel("A").resize((w, h), Image.Resampling.NEAREST))
-        draw.text((x, y+h+6), label.replace("_", " "), font=font, fill="#d3e9ea")
-
-    tile("villager/snow", 32, 76)
-    for col, job in enumerate(JOBS):
-        tile("villager/" + job, 576+544*col, 76)
-        tile("zombie_villager/" + job, 576+544*col, 635)
-    for idx, label in enumerate([*ITEMS, "market_timber", "striped_awning", "fair_inlay", "workstation_details"]):
-        tile(label, 32+270*idx, 1200)
-    # Show the eight-pixel-wide front islands together, at the same scale as the UV sheets.
-    draw.text((36, 668), "HOODS AND TORSOS", font=font, fill="#f8d477")
-    for idx, job in enumerate(["snow", *JOBS]):
-        im = PREVIEWS["villager/" + job]
-        for y, region in ((744, (40, 8, 48, 18)), (824, (6, 44, 14, 64))):
-            crop = im.crop(region)
-            crop = crop.resize((64, crop.height*8), Image.Resampling.NEAREST)
-            sheet.paste(crop, (65+124*idx, y), crop)
-    (HERE / "previews").mkdir(exist_ok=True)
-    sheet.save(HERE / "previews/winter_villagers_8x.png")
 
 
 if __name__ == "__main__":
@@ -541,4 +458,3 @@ if __name__ == "__main__":
     icons()
     workstations()
     outfits()
-    contact_sheet()

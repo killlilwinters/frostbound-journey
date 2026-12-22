@@ -1,0 +1,54 @@
+{
+  "block.countdown_clock.toll": {
+    "subtitle": "subtitles.frostbound.block.countdown_clock.toll",
+    "sounds": [
+      "frostbound:party/toll1",
+      "frostbound:party/toll2"
+    ]
+  },
+  "block.countdown_clock.peal": {
+    "subtitle": "subtitles.frostbound.block.countdown_clock.peal",
+    "sounds": [
+      "frostbound:party/peal"
+    ]
+  },
+  "block.countdown_clock.tick": {
+    "subtitle": "subtitles.frostbound.block.countdown_clock.tick",
+    "sounds": [
+      "frostbound:party/tick1",
+      "frostbound:party/tick2"
+    ]
+  },
+  "item.party_popper.pop": {
+    "subtitle": "subtitles.frostbound.item.party_popper.pop",
+    "sounds": [
+      "frostbound:party/pop1",
+      "frostbound:party/pop2",
+      "frostbound:party/pop3"
+    ]
+  },
+  "music_disc.midnight_aurora": {
+    "sounds": [
+      {
+        "name": "frostbound:records/midnight_aurora",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.peppermint_waltz": {
+    "sounds": [
+      {
+        "name": "frostbound:records/peppermint_waltz",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.clockwork_toybox": {
+    "sounds": [
+      {
+        "name": "frostbound:records/clockwork_toybox",
+        "stream": true
+      }
+    ]
+  }
+}

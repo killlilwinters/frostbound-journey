@@ -1,6 +1,416 @@
 {
  "_note": "Valid block ids for Minecraft 26.4.1 + The Frostbound Journey, with property names -> allowed values (derived from blockstate files; properties not listed may still exist with defaults, e.g. waterlogged).",
  "blocks": {
+  "frostbound:aurora_moss_block": {},
+  "frostbound:aurora_moss_carpet": {},
+  "frostbound:aurora_portal": {
+   "axis": [
+    "x",
+    "z"
+   ]
+  },
+  "frostbound:aurora_slot_machine": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:aurora_star_block": {},
+  "frostbound:aurora_star_ore": {},
+  "frostbound:blue_gift_block": {},
+  "frostbound:blue_ornament_glass": {},
+  "frostbound:blue_toy_planks": {},
+  "frostbound:brass_block": {},
+  "frostbound:brass_pipe": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:candlelit_glass": {},
+  "frostbound:candy_cane_block": {},
+  "frostbound:candy_cane_sprout": {},
+  "frostbound:candy_stick": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:carved_holiday_pumpkin": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:cherry_syrup_ice": {},
+  "frostbound:chocolate_bricks": {},
+  "frostbound:clockwork_gear": {},
+  "frostbound:cloud_block": {},
+  "frostbound:cocoa_cauldron": {},
+  "frostbound:countdown_clock": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:cracked_chocolate_bricks": {},
+  "frostbound:cracked_glacial_wall": {},
+  "frostbound:cream_toy_planks": {},
+  "frostbound:croupier_podium": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:cryo_glowstone": {},
+  "frostbound:crystal_berry_bush": {},
+  "frostbound:deepslate_aurora_star_ore": {},
+  "frostbound:elf_gift_crate": {},
+  "frostbound:emerald_crystal_cluster": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ],
+   "waterlogged": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:emerald_solstice_crystal_block": {},
+  "frostbound:everfrost_icicle": {
+   "attached": [
+    "false",
+    "true"
+   ],
+   "thickness": [
+    "base",
+    "frustum",
+    "middle",
+    "tip",
+    "tip_merge"
+   ],
+   "vertical_direction": [
+    "down",
+    "up"
+   ]
+  },
+  "frostbound:fairy_light_spruce_leaves": {},
+  "frostbound:festive_garland": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:festive_snowman": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:firework_rack": {},
+  "frostbound:firework_workbench": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:frost_crack": {},
+  "frostbound:frost_poinsettia": {},
+  "frostbound:frost_shards": {},
+  "frostbound:frost_spike_trap": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "phase": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  "frostbound:frost_tuft": {},
+  "frostbound:frosted_fern": {},
+  "frostbound:gallery_bell": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:gingerbread_bricks": {},
+  "frostbound:gingerbread_stone": {},
+  "frostbound:gold_crystal_cluster": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ],
+   "waterlogged": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:gold_gift_block": {},
+  "frostbound:gold_ornament_glass": {},
+  "frostbound:gold_solstice_crystal_block": {},
+  "frostbound:gold_tinsel_vine": {},
+  "frostbound:gold_veined_ice": {},
+  "frostbound:green_gift_block": {},
+  "frostbound:green_ornament_glass": {},
+  "frostbound:hearth_brazier": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:holly_bush": {},
+  "frostbound:hot_cocoa": {},
+  "frostbound:ice_ballista": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "phase": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  "frostbound:ice_crystal_cluster": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ],
+   "waterlogged": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:ice_dart_trap": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "phase": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  "frostbound:ice_lantern": {
+   "hanging": [
+    "false",
+    "true"
+   ],
+   "waterlogged": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:ice_solstice_crystal_block": {},
+  "frostbound:icing_drip": {},
+  "frostbound:icing_snow": {},
+  "frostbound:indigo_snow_block": {},
+  "frostbound:lime_gumdrop_block": {},
+  "frostbound:lollipop_red_swirl": {},
+  "frostbound:lollipop_yellow_swirl": {},
+  "frostbound:mine_icicle": {},
+  "frostbound:mirror_ice": {},
+  "frostbound:ornament_cap": {},
+  "frostbound:ornament_spruce_leaves": {},
+  "frostbound:outpost_sentry": {},
+  "frostbound:outpost_vault_chest": {},
+  "frostbound:peppermint_leaves": {},
+  "frostbound:peppermint_log": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:peppermint_planks": {},
+  "frostbound:peppermint_toadstool": {},
+  "frostbound:prism_crystal_block": {},
+  "frostbound:purple_gumdrop_block": {},
+  "frostbound:red_candy_block": {},
+  "frostbound:red_gift_block": {},
+  "frostbound:red_gumdrop_block": {},
+  "frostbound:red_ornament_glass": {},
+  "frostbound:red_toy_planks": {},
+  "frostbound:reindeer_glow": {},
+  "frostbound:reindeer_plushie": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:ruby_crystal_cluster": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ],
+   "waterlogged": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:ruby_solstice_crystal_block": {},
+  "frostbound:runic_deepslate": {},
+  "frostbound:santa_ice_cage": {},
+  "frostbound:silver_tinsel_vine": {},
+  "frostbound:snow_lichen": {},
+  "frostbound:snowball_target": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "raised": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:snowman_plushie": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:solstice_chandelier": {},
+  "frostbound:squall_emitter": {},
+  "frostbound:star_lantern": {
+   "hanging": [
+    "false",
+    "true"
+   ],
+   "waterlogged": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:starlight_lantern_fruit": {},
+  "frostbound:steam_vent": {},
+  "frostbound:stripped_peppermint_log": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:toy_block_a": {},
+  "frostbound:toy_block_b": {},
+  "frostbound:toy_block_c": {},
+  "frostbound:toy_block_d": {},
+  "frostbound:toy_conveyor": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:vault_key_pedestal": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "phase": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  "frostbound:wafer_block": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:war_banner": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "phase": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  "frostbound:waystone_bell": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:weapon_rack": {},
+  "frostbound:white_candy_block": {},
+  "frostbound:white_icing_block": {},
+  "frostbound:winter_market_stall": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:yellow_gumdrop_block": {},
+  "frostbound:yellow_toy_planks": {},
   "minecraft:acacia_button": {
    "face": [
     "ceiling",
@@ -10190,182 +10600,6 @@
    ]
   },
   "minecraft:zombie_head": {},
-  "minecraft:zombie_wall_head": {},
-  "frostbound:aurora_moss_block": {},
-  "frostbound:aurora_moss_carpet": {},
-  "frostbound:aurora_star_block": {},
-  "frostbound:aurora_star_ore": {},
-  "frostbound:blue_gift_block": {},
-  "frostbound:blue_ornament_glass": {},
-  "frostbound:blue_toy_planks": {},
-  "frostbound:brass_block": {},
-  "frostbound:brass_pipe": {
-   "axis": [
-    "x",
-    "y",
-    "z"
-   ]
-  },
-  "frostbound:candy_cane_block": {},
-  "frostbound:candy_cane_sprout": {},
-  "frostbound:candy_stick": {
-   "axis": [
-    "x",
-    "y",
-    "z"
-   ]
-  },
-  "frostbound:cherry_syrup_ice": {},
-  "frostbound:chocolate_bricks": {},
-  "frostbound:cloud_block": {},
-  "frostbound:cracked_chocolate_bricks": {},
-  "frostbound:cream_toy_planks": {},
-  "frostbound:cryo_glowstone": {},
-  "frostbound:crystal_berry_bush": {},
-  "frostbound:deepslate_aurora_star_ore": {},
-  "frostbound:emerald_crystal_cluster": {
-   "facing": [
-    "down",
-    "east",
-    "north",
-    "south",
-    "up",
-    "west"
-   ],
-   "waterlogged": [
-    "false",
-    "true"
-   ]
-  },
-  "frostbound:emerald_solstice_crystal_block": {},
-  "frostbound:fairy_light_spruce_leaves": {},
-  "frostbound:frost_poinsettia": {},
-  "frostbound:frosted_fern": {},
-  "frostbound:gingerbread_bricks": {},
-  "frostbound:gingerbread_stone": {},
-  "frostbound:gold_crystal_cluster": {
-   "facing": [
-    "down",
-    "east",
-    "north",
-    "south",
-    "up",
-    "west"
-   ],
-   "waterlogged": [
-    "false",
-    "true"
-   ]
-  },
-  "frostbound:gold_gift_block": {},
-  "frostbound:gold_ornament_glass": {},
-  "frostbound:gold_solstice_crystal_block": {},
-  "frostbound:gold_tinsel_vine": {},
-  "frostbound:gold_veined_ice": {},
-  "frostbound:green_gift_block": {},
-  "frostbound:green_ornament_glass": {},
-  "frostbound:holly_bush": {},
-  "frostbound:ice_crystal_cluster": {
-   "facing": [
-    "down",
-    "east",
-    "north",
-    "south",
-    "up",
-    "west"
-   ],
-   "waterlogged": [
-    "false",
-    "true"
-   ]
-  },
-  "frostbound:ice_lantern": {
-   "hanging": [
-    "false",
-    "true"
-   ],
-   "waterlogged": [
-    "false",
-    "true"
-   ]
-  },
-  "frostbound:ice_solstice_crystal_block": {},
-  "frostbound:icing_drip": {},
-  "frostbound:icing_snow": {},
-  "frostbound:indigo_snow_block": {},
-  "frostbound:lime_gumdrop_block": {},
-  "frostbound:lollipop_red_swirl": {},
-  "frostbound:lollipop_yellow_swirl": {},
-  "frostbound:mirror_ice": {},
-  "frostbound:ornament_cap": {},
-  "frostbound:ornament_spruce_leaves": {},
-  "frostbound:peppermint_leaves": {},
-  "frostbound:peppermint_log": {
-   "axis": [
-    "x",
-    "y",
-    "z"
-   ]
-  },
-  "frostbound:peppermint_planks": {},
-  "frostbound:peppermint_toadstool": {},
-  "frostbound:prism_crystal_block": {},
-  "frostbound:purple_gumdrop_block": {},
-  "frostbound:red_candy_block": {},
-  "frostbound:red_gift_block": {},
-  "frostbound:red_gumdrop_block": {},
-  "frostbound:red_ornament_glass": {},
-  "frostbound:red_toy_planks": {},
-  "frostbound:ruby_crystal_cluster": {
-   "facing": [
-    "down",
-    "east",
-    "north",
-    "south",
-    "up",
-    "west"
-   ],
-   "waterlogged": [
-    "false",
-    "true"
-   ]
-  },
-  "frostbound:ruby_solstice_crystal_block": {},
-  "frostbound:runic_deepslate": {},
-  "frostbound:silver_tinsel_vine": {},
-  "frostbound:star_lantern": {
-   "hanging": [
-    "false",
-    "true"
-   ],
-   "waterlogged": [
-    "false",
-    "true"
-   ]
-  },
-  "frostbound:starlight_lantern_fruit": {},
-  "frostbound:steam_vent": {},
-  "frostbound:stripped_peppermint_log": {
-   "axis": [
-    "x",
-    "y",
-    "z"
-   ]
-  },
-  "frostbound:toy_block_a": {},
-  "frostbound:toy_block_b": {},
-  "frostbound:toy_block_c": {},
-  "frostbound:toy_block_d": {},
-  "frostbound:wafer_block": {
-   "axis": [
-    "x",
-    "y",
-    "z"
-   ]
-  },
-  "frostbound:white_candy_block": {},
-  "frostbound:white_icing_block": {},
-  "frostbound:yellow_gumdrop_block": {},
-  "frostbound:yellow_toy_planks": {}
+  "minecraft:zombie_wall_head": {}
  }
 }

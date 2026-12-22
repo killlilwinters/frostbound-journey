@@ -70,8 +70,8 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:music_disc_mellohi",
-          "weight": 2
+          "name": "frostbound:music_disc_clockwork_toybox",
+          "weight": 3
         },
         {
           "type": "minecraft:item",

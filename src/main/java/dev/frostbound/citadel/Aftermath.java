@@ -132,7 +132,7 @@ public final class Aftermath {
         return up;
     }
 
-    static ItemStack rocket(RandomSource random) {
+    public static ItemStack rocket(RandomSource random) {
         List<FireworkExplosion> stars = new ArrayList<>();
         for (int i = 0; i < 1 + random.nextInt(2); i++) {
             int[] pair = COLOURS[random.nextInt(COLOURS.length)];

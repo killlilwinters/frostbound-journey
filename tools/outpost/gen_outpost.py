@@ -51,7 +51,7 @@ def data():
         "worldgen/structure|frostbound:on_frost_raider_maps": [NS + STRUCTURE],
         "worldgen/biome|frostbound:has_structure/" + STRUCTURE: [
             NS+p.stem for p in sorted((DATA / "worldgen/biome").glob("*.json"))
-            if p.stem != "solstice_crystal_caverns" and "river" not in p.stem and "ocean" not in p.stem],
+            if p.stem not in ("solstice_crystal_caverns", "santas_realm") and "river" not in p.stem and "ocean" not in p.stem],
     })
     write(DATA / f"worldgen/structure/{STRUCTURE}.json",
           dict(type=NS+STRUCTURE, biomes="#frostbound:has_structure/"+STRUCTURE, step="top_layer_modification",
@@ -89,7 +89,7 @@ def loot():
         "outpost_vault": [pool(*(NS+w for w in WEAPONS)), pool(entry("potion",potion="frost_resistance")),
                           pool(entry("potion",potion="long_frost_resistance")), pool(entry("golden_apple",2,4)),
                           pool("totem_of_undying"), pool(entry(NS+"aurora_star_ingot",2,4)),
-                          pool("diamond_boots", "diamond_helmet", "diamond_leggings"),
+                          pool("diamond_boots", "diamond_helmet", "diamond_leggings"), pool(NS+"music_disc_midnight_aurora"),
                           *(pool(NS+"tablet_"+t) for t in TABLETS)],
     }
     for name, pools in tables.items():

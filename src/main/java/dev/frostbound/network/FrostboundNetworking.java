@@ -1,6 +1,7 @@
 package dev.frostbound.network;
 
 import dev.frostbound.core.FrostboundWorldData;
+import dev.frostbound.party.ClockSettingsPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
@@ -24,6 +25,7 @@ public final class FrostboundNetworking {
     private static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar r = event.registrar(PROTOCOL);
         r.playToClient(WorldStatePayload.TYPE, WorldStatePayload.STREAM_CODEC);
+        r.playToServer(ClockSettingsPayload.TYPE, ClockSettingsPayload.STREAM_CODEC, ClockSettingsPayload::handle);
     }
 
     public static WorldStatePayload snapshot(MinecraftServer server) {

@@ -111,55 +111,62 @@ def make_item(name, image):
     art("items/"+name, dict(model=item_model(name, image)))
 
 
-ink, gold, pearl, teal = "#352945", "#f5b64e", "#ffedab", "#68ffe7"
+ink, gold, pearl, teal = "#4a3a22", "#cfa552", "#f0e3bd", "#86cfc0"
+
+
+def relief(d, mask, ramp, seed=0):
+    """Shades a shape as vanilla draws its items: a dark rim of its own colour, darkest below and right, light along the upper left."""
+    rng, inside = random.Random(seed), set(mask)
+    rim = {p: 0 if {(p[0]+1, p[1]), (p[0], p[1]+1)} - inside else 1 for p in inside
+           if {(p[0]+1, p[1]), (p[0], p[1]+1), (p[0]-1, p[1]), (p[0], p[1]-1)} - inside}
+    for x, y in sorted(inside):
+        tone = rim.get((x, y))
+        if tone is None:
+            lit, shaded = rim.keys() & {(x-1, y), (x, y-1)}, rim.keys() & {(x+1, y), (x, y+1)}
+            tone = 5 if lit and not shaded else 2 if shaded and not lit else rng.choice((3, 3, 4))
+        d.point((x, y), ramp[tone] if isinstance(ramp, list) else ramp(x, y)[tone])
+
+
+BRASS = ["#4f3516", "#6f4d20", "#97702f", "#b98f42", "#caa254", "#ecd08a"]
+STEEL = ["#2b3138", "#434c56", "#66727e", "#8794a0", "#99a6b1", "#c9d3da"]
+
 im, d = canvas()
-for w, c in [(5, ink), (3, "#735aa2"), (1, teal)]:
-    d.line((3, 13, 10, 6), c, w)
-    d.line((3, 13, 2, 8, 5, 5), c, w)
-d.polygon([(6, 6), (11, 4), (12, 0), (13, 4), (15, 5), (12, 7), (10, 11), (9, 7)], gold)
-spark(d, 11, 5)
-spark(d, 4, 11, teal)
+horn = {(x, y) for x in range(16) for y in range(16) if 3.2 <= math.hypot(x-5.5, y-9.5) <= 5.9 and not (x > 6 and y < 10)}
+relief(d, horn, STEEL)
+star = {(x, y) for x in range(16) for y in range(16) if (abs(x-10)/5)**.75 + (abs(y-5)/5)**.75 <= 1.02}
+relief(d, star, ["#8a6a2c", "#b18a3c", "#d0a850", "#e6c772", "#efd68c", "#fff3cc"])
+d.point((10, 5), "#fffbea")
 make_item("north_star_igniter", im)
 im, d = canvas()
-for x, y, r in [(5, 9, 4), (8, 6, 5), (11, 9, 4), (8, 11, 4)]:
-    for offset, color in [(0, "#5275a7"), (1, "#a4d5f2"), (2, "#f2ffff")]:
-        d.ellipse((x-r+offset, y-r+offset, x+r-offset, y+r-offset), color)
-spark(d, 5, 6, teal)
+relief(d, {(x, y) for x in range(16) for y in range(16) if any(math.hypot(x-a, y-b) < r for a, b, r in ((4.5, 9.5, 3.6), (6, 6, 3.4), (10.5, 5.5, 3.2), (11.5, 9.5, 3.5), (8, 11, 3.6)))},
+       ["#8ba0b5", "#a9bccd", "#c4d3df", "#dde7ee", "#e8eff4", "#fbfdfe"], 3)
 make_item("cloud_wool", im)
 im, d = canvas()
-for x, y, h in [(5, 10, 6), (11, 11, 6), (8, 14, 10)]:
-    d.polygon([(x-3,y), (x-3,y-h), (x,y-h-3), (x+2,y-h), (x+2,y), (x,y+1)], "#8e284c")
-    d.rectangle((x-2,y-h,x+1,y-1), "#ef4258")
-    for k in range(y-h+1, y, 4):
-        d.line((x-2,k+1,x+1,k-1), "#ffe9e9", 2)
-    d.line((x-2,y-h,x,y-h-2), "white")
+RED, WHITE = ["#5f1a1e", "#7c2325", "#96302e", "#ad3f39", "#ba4c44", "#d0776a"], ["#8d8279", "#a99e94", "#c5bbb0", "#dbd3c9", "#e4ddd4", "#f7f3ec"]
+for x0, y0, h in ((4, 12, 6), (12, 13, 6), (8, 15, 12)):
+    relief(d, {(x, y) for y in range(y0-h, y0+1) for x in range(x0-2, x0+3) if abs(x-x0) <= min(2, y-(y0-h)) and abs(x-x0) <= y0-y+1},
+           lambda x, y: RED if (x+y) // 2 % 2 else WHITE, h)
 make_item("peppermint_crystals", im)
 im, d = canvas()
-for x, y in [(2,6), (6,1), (11,6), (6,11), (3,3), (10,3), (3,10), (10,10)]:
-    d.rectangle((x-1,y-1,x+3,y+3), "#803c29")
-    d.rectangle((x,y,x+2,y+2), gold)
-d.ellipse((2,2,13,13), "#ad5928", ink)
-d.ellipse((3,3,12,12), gold, pearl)
-d.ellipse((5,5,10,10), ink, "#b06131")
-d.ellipse((6,6,9,9), (0,0,0,0))
+gear = {(x, y) for x in range(16) for y in range(16)
+        if 2 < math.hypot(x-7.5, y-7.5) < (7.9 if math.cos(8*math.atan2(y-7.5, x-7.5)) > .1 else 6)}
+relief(d, gear, BRASS, 5)
 make_item("clockwork_brass", im)
 im, d = canvas()
-for x,y,c in [(4,6,teal), (11,3,pearl), (12,9,"#bb91ff"), (8,7,pearl)]:
-    spark(d,x,y,c)
-for y in range(10,15):
-    for x in range(13-y,3+y):
-        d.point((x,y), ["#67469d","#9777ef","#50d6c7",teal][(x*7+y*3)%4])
+AURORA = [["#2d5a5c", "#3b7a78", "#549c93", "#79bfae", "#8ccdb9", "#c4eede"], ["#3d3560", "#544a80", "#6f649e", "#8c82b8", "#9a90c4", "#c9c2e4"]]
+heap = {(x, y) for y in range(7, 15) for x in range(16) if abs(x-7.5) <= (y-6)*.95 + (y*5 % 3)*.5}
+relief(d, heap | {(3, 7), (12, 5), (10, 3)}, lambda x, y: AURORA[(x*5+y*3) % 7 < 3], 7)
 make_item("aurora_dust", im)
 
 entries = []
 for n in range(32):
     im, d = canvas()
-    for j,c in enumerate([ink, "#a76437", pearl, "#215573", "#14304e"]):
+    for j,c in enumerate([ink, "#a07a3a", "#d9bd7c", "#2f4656", "#24333f"]):
         d.ellipse((j,j,15-j,15-j), c)
     for x,y in [(1,7),(7,1),(13,7),(7,13)]:
         d.rectangle((x,y,x+1,y+1), gold)
     a = math.tau*n/32
-    for sign,c in [(-1, "#af88ff"), (1, teal)]:
+    for sign,c in [(-1, "#8b7bb5"), (1, teal)]:
         # CompassAngle returns zero turns when the target is straight ahead.
         dx,dy = math.sin(a)*sign, -math.cos(a)*sign
         d.polygon([(round(7.5+dx*k+dy*w),round(7.5+dy*k-dx*w)) for k,w in [(6,0),(0,1.8),(-1,0),(0,-1.8)]], c)
@@ -176,18 +183,22 @@ def plane(name, z0, z1):
                 elements=[{"from":[0,0,z0], "to":[16,16,z1], "shade":False, "faces":faces}])
 
 
+# A rope of spruce twigs: loose needles at its edges, dark underneath, three small baubles hung in it.
 rng = random.Random(731)
 im,d = canvas()
+needles = ["#24402b", "#2f5236", "#3b6341", "#4a7450"]
 for x in range(16):
     y = round(2+4*math.sin(math.pi*x/15))
-    d.line((x,y,x,y+4), "#123b32")
-    d.line((x,y+1,x,y+2), rng.choice(["#217452", "#389756", "#58ad67"]))
-    if x%2 == 0:
-        d.point((x,y), "#ceffef")
-for x,y,c in [(3,8,"#da2f48"),(8,10,gold),(13,8,"#d93252")]:
-    d.ellipse((x-2,y-1,x+2,y+3), c, ink)
-    d.point((x-1,y), "white")
-    d.point((x,y-2), pearl)
+    for k in range(-1, 6):
+        if k in (-1, 5) and rng.random() < .5:
+            continue
+        d.point((x,y+k), needles[min(3, max(0, 3-(k+1)//2 + rng.choice((-1,0,0,1))))])
+for x,y,dark,mid,light in [(3,8,"#7a2220","#9e2f2a","#bf5a4c"),(8,10,"#97712c","#bf9640","#dcbd70"),(12,8,"#7a2220","#9e2f2a","#bf5a4c")]:
+    d.rectangle((x-1,y,x+1,y+2), mid)
+    d.line((x-1,y+2,x+1,y+2), dark)
+    d.point((x+1,y+1), dark)
+    d.point((x-1,y), light)
+    d.point((x,y-1), "#8d8a80")
 texture("block/festive_garland", im)
 art("models/block/festive_garland", plane("festive_garland", 14, 15))
 art("blockstates/festive_garland", dict(variants={"facing="+face:dict(model=NS+"block/festive_garland", y=i*90)
@@ -204,20 +215,18 @@ spark(d,9,6)
 texture("block/frost_tuft",im)
 art("models/block/frost_tuft", dict(parent="minecraft:block/cross", textures=dict(cross=NS+"block/frost_tuft")))
 art("items/frost_tuft", dict(model=item_model("frost_tuft",im)))
+# A spruce crate wrapped in red felt, held by a brass band with a plain round clasp.
 im,d = canvas()
 for x in range(16):
     for y in range(16):
-        d.point((x,y), "#7b302c" if y%5==0 else rng.choice(["#ba4340","#cb5640","#b53b38"]))
-d.rectangle((0,0,15,15), outline=ink)
-for x in (1,12):
-    d.rectangle((x,0,x+2,15), "#18504d")
-    d.line((x+1,0,x+1,15), "#37a27c")
-    for y in (1,14):
-        d.point((x+1,y), pearl)
-d.rectangle((0,5,15,7), "#874321")
-d.line((0,5,15,5), gold)
-d.polygon([(7,3),(9,6),(12,7),(9,8),(8,12),(6,8),(4,7),(6,6)], gold)
-spark(d,7,7)
+        d.point((x,y), "#6e2422" if y%4==3 and rng.random()<.7 else rng.choice(["#852a28","#8f302c","#97352f"]))
+for k in range(16):
+    for x,y in ((k,0),(k,15),(0,k),(15,k),(1,k),(14,k)):
+        d.point((x,y), rng.choice(["#5a4127","#664a2d","#6f5232"]))
+for x in range(16):
+    d.point((x,6), "#caa254"); d.point((x,7), rng.choice(["#a87e38","#b08640"])); d.point((x,8), "#7d5a26")
+for x,y in ((x,y) for x in range(6,10) for y in range(5,10) if (x,y) not in ((6,5),(9,5),(6,9),(9,9))):
+    d.point((x,y), BRASS[5 if y==5 or x==6 else 1 if y==9 or x==9 else 3])
 texture("block/elf_gift_crate", im)
 art("models/block/elf_gift_crate", dict(parent="minecraft:block/cube_all", textures=dict(all=NS+"block/elf_gift_crate")))
 art("items/elf_gift_crate", dict(model=dict(type="minecraft:model", model=NS+"block/elf_gift_crate")))

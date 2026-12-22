@@ -830,36 +830,6 @@
       }
     ]
   },
-  "entity.ice_blaze.ambient": {
-    "subtitle": "subtitles.frostbound.entity.ice_blaze.ambient",
-    "sounds": [
-      {
-        "name": "minecraft:entity.blaze.ambient",
-        "type": "event",
-        "pitch": 1.45
-      }
-    ]
-  },
-  "entity.ice_blaze.hurt": {
-    "subtitle": "subtitles.frostbound.entity.ice_blaze.hurt",
-    "sounds": [
-      {
-        "name": "minecraft:entity.blaze.hurt",
-        "type": "event",
-        "pitch": 1.45
-      }
-    ]
-  },
-  "entity.ice_blaze.death": {
-    "subtitle": "subtitles.frostbound.entity.ice_blaze.death",
-    "sounds": [
-      {
-        "name": "minecraft:entity.blaze.death",
-        "type": "event",
-        "pitch": 1.45
-      }
-    ]
-  },
   "entity.frost_ghast.ambient": {
     "subtitle": "subtitles.frostbound.entity.frost_ghast.ambient",
     "sounds": [
@@ -1033,6 +1003,129 @@
         "type": "event",
         "pitch": 0.6
       }
+    ]
+  },
+  "block.countdown_clock.toll": {
+    "subtitle": "subtitles.frostbound.block.countdown_clock.toll",
+    "sounds": [
+      "frostbound:party/toll1",
+      "frostbound:party/toll2"
+    ]
+  },
+  "block.countdown_clock.peal": {
+    "subtitle": "subtitles.frostbound.block.countdown_clock.peal",
+    "sounds": [
+      "frostbound:party/peal"
+    ]
+  },
+  "block.countdown_clock.tick": {
+    "subtitle": "subtitles.frostbound.block.countdown_clock.tick",
+    "sounds": [
+      "frostbound:party/tick1",
+      "frostbound:party/tick2"
+    ]
+  },
+  "item.party_popper.pop": {
+    "subtitle": "subtitles.frostbound.item.party_popper.pop",
+    "sounds": [
+      "frostbound:party/pop1",
+      "frostbound:party/pop2",
+      "frostbound:party/pop3"
+    ]
+  },
+  "music_disc.midnight_aurora": {
+    "sounds": [
+      {
+        "name": "frostbound:records/midnight_aurora",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.peppermint_waltz": {
+    "sounds": [
+      {
+        "name": "frostbound:records/peppermint_waltz",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.clockwork_toybox": {
+    "sounds": [
+      {
+        "name": "frostbound:records/clockwork_toybox",
+        "stream": true
+      }
+    ]
+  },
+  "block.deep_snow.step": {
+    "subtitle": "subtitles.frostbound.block.deep_snow.step",
+    "sounds": [
+      "frostbound:block/deep_snow/crunch1",
+      "frostbound:block/deep_snow/crunch2",
+      "frostbound:block/deep_snow/crunch3",
+      "frostbound:block/deep_snow/crunch4",
+      "frostbound:block/deep_snow/crunch5",
+      "frostbound:block/deep_snow/crunch6"
+    ]
+  },
+  "block.steam_vent.hiss": {
+    "subtitle": "subtitles.frostbound.block.steam_vent.hiss",
+    "sounds": [
+      "frostbound:block/steam_vent/hiss1",
+      "frostbound:block/steam_vent/hiss2",
+      "frostbound:block/steam_vent/hiss3"
+    ]
+  },
+  "block.clockwork_gear.tick": {
+    "subtitle": "subtitles.frostbound.block.clockwork_gear.tick",
+    "sounds": [
+      "frostbound:block/clockwork_gear/small1",
+      "frostbound:block/clockwork_gear/small2",
+      "frostbound:block/clockwork_gear/small3"
+    ]
+  },
+  "block.clockwork_gear.clack": {
+    "subtitle": "subtitles.frostbound.block.clockwork_gear.clack",
+    "sounds": [
+      "frostbound:block/clockwork_gear/large1",
+      "frostbound:block/clockwork_gear/large2",
+      "frostbound:block/clockwork_gear/large3"
+    ]
+  },
+  "block.outpost_vault.unlock": {
+    "subtitle": "subtitles.frostbound.block.outpost_vault.unlock",
+    "sounds": [
+      "frostbound:block/outpost_vault/padlock1"
+    ]
+  },
+  "block.outpost_vault.grind": {
+    "subtitle": "subtitles.frostbound.block.outpost_vault.grind",
+    "sounds": [
+      "frostbound:block/outpost_vault/grind1",
+      "frostbound:block/outpost_vault/grind2"
+    ]
+  },
+  "entity.ice_blaze.ambient": {
+    "subtitle": "subtitles.frostbound.entity.ice_blaze.ambient",
+    "sounds": [
+      "frostbound:entity/ice_blaze/breath1",
+      "frostbound:entity/ice_blaze/breath2",
+      "frostbound:entity/ice_blaze/breath3",
+      "frostbound:entity/ice_blaze/breath4"
+    ]
+  },
+  "entity.ice_blaze.hurt": {
+    "subtitle": "subtitles.frostbound.entity.ice_blaze.hurt",
+    "sounds": [
+      "frostbound:entity/ice_blaze/hurt1",
+      "frostbound:entity/ice_blaze/hurt2",
+      "frostbound:entity/ice_blaze/hurt3"
+    ]
+  },
+  "entity.ice_blaze.death": {
+    "subtitle": "subtitles.frostbound.entity.ice_blaze.death",
+    "sounds": [
+      "frostbound:entity/ice_blaze/death1"
     ]
   },
   "ambient.blizzard.wind": {

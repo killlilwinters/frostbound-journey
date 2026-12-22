@@ -223,6 +223,7 @@ public class FrostKing extends LegionMob {
         if (tickCount % 20 == 0) {
             List<ServerPlayer> present = arena.fighters(level);
             for (ServerPlayer p : present) fighters.add(p.getUUID());
+            if (present.size() > headCount) gather(present.size());
             empty = present.isEmpty() ? empty + 20 : 0;
             if (empty >= PATIENCE) { sleep(level); return; }
             if (!arena.holds(this)) blink(level, Vec3.atBottomCenterOf(arena.at(SantaCitadel.KING)));
@@ -260,12 +261,21 @@ public class FrostKing extends LegionMob {
         cavalryCame = false;
         empty = 0;
         fighters.clear();
-        double most = 500.0 + (headCount - 1) * 225.0;
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(most);
-        setHealth((float) most);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(might(headCount));
+        setHealth(getMaxHealth());
         mood(Mood.AWAKENING);
         playSound(CitadelSounds.KING_WARNS.get(), 3.0F, 0.6F);
         Advances.grant(arena().fighters(level), "great_hall");
+    }
+
+    private static double might(int heads) { return 500.0 + (heads - 1) * 225.0; }
+
+    /** Friends who come late make him stronger, by as much as he has left. Those who fall do not make him weaker. */
+    private void gather(int heads) {
+        float left = getHealth() / getMaxHealth();
+        headCount = heads;
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(might(heads));
+        setHealth(left * getMaxHealth());
     }
 
     /** Nobody is left to fight. He heals, his guard melts away and the hall goes quiet. */

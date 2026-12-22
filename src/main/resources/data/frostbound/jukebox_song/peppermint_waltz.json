@@ -1,0 +1,8 @@
+{
+  "sound_event": "frostbound:music_disc.peppermint_waltz",
+  "description": {
+    "translate": "jukebox_song.frostbound.peppermint_waltz"
+  },
+  "length_in_seconds": 137,
+  "comparator_output": 10
+}

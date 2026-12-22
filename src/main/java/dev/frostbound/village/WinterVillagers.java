@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import dev.frostbound.Frostbound;
 import dev.frostbound.registry.ModItems;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -25,6 +26,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
+import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class WinterVillagers {
@@ -35,6 +37,8 @@ public final class WinterVillagers {
             DeferredRegister.create(Registries.POINT_OF_INTEREST_TYPE, Frostbound.MODID);
     private static final DeferredRegister<VillagerProfession> JOBS =
             DeferredRegister.create(Registries.VILLAGER_PROFESSION, Frostbound.MODID);
+    private static final DeferredRegister<StructureType<?>> STRUCTURES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Frostbound.MODID);
+    static final Supplier<StructureType<StiltVillageStructure>> STILT_VILLAGE = STRUCTURES.register("stilt_village", () -> () -> StiltVillageStructure.CODEC);
 
     static final DeferredItem<Item> FLARE = ITEMS.registerSimpleItem("flare");
     public static final DeferredHolder<EntityType<?>, EntityType<FlareProjectile>> FLARE_ENTITY =
@@ -57,6 +61,7 @@ public final class WinterVillagers {
         ITEMS.register(modBus);
         SITES.register(modBus);
         JOBS.register(modBus);
+        STRUCTURES.register(modBus);
         ENTITIES.register(modBus);
         FlareBurns.init(modBus);
         WinterVillagerTests.init(modBus);

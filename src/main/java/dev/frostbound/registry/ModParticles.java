@@ -25,5 +25,13 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STEAM =
         PARTICLES.register("steam", () -> new SimpleParticleType(true));
 
+    /** Off the tip of a sparkler. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GOLDEN_SPARK =
+        PARTICLES.register("golden_spark", () -> new SimpleParticleType(false));
+
+    /** Paper from a party popper, or thrown by the clock at midnight. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CONFETTI =
+        PARTICLES.register("confetti", () -> new SimpleParticleType(true));
+
     private ModParticles() {}
 }

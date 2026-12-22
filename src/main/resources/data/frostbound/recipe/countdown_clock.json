@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "BGB",
+    "PCP",
+    "PRP"
+  ],
+  "key": {
+    "B": "frostbound:clockwork_brass",
+    "G": "minecraft:bell",
+    "P": "minecraft:dark_oak_planks",
+    "C": "minecraft:clock",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "frostbound:countdown_clock"
+  }
+}

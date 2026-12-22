@@ -1,0 +1,6 @@
+{
+  "minecraft:mineable/axe": [
+    "frostbound:countdown_clock",
+    "frostbound:firework_rack"
+  ]
+}

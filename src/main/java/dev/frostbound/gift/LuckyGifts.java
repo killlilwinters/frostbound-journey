@@ -72,7 +72,7 @@ public final class LuckyGifts {
         add("loot", Kind.GOOD, 50, ALL, LuckyGifts::lootFountain);
         add("gear", Kind.GOOD, 14, ALL, (l, p, pl, t, r) -> {
             popLoot(l, p, pl, t.lootTable("gear"), 1);
-            return Component.literal("A shiny, enchanted surprise!");
+            return Component.translatable("gift.frostbound.enchanted");
         });
         add("xp", Kind.GOOD, 12, ALL, (l, p, pl, t, r) -> {
             int total = 25 + r.nextInt(40) + (t == GiftTier.GOLD ? 60 : 0);
@@ -80,7 +80,7 @@ public final class LuckyGifts {
                 int delay = i * 3;
                 ServerTasks.schedule(delay + 1, () -> ExperienceOrb.award(l, Vec3.atCenterOf(p).add(0, 0.5, 0), total / 6));
             }
-            return Component.literal("Sparkling festive wisdom!");
+            return Component.translatable("gift.frostbound.wisdom");
         });
         add("blessing", Kind.GOOD, 10, ALL, (l, p, pl, t, r) -> {
             int secs = t == GiftTier.GOLD ? 300 : 120;
@@ -88,14 +88,14 @@ public final class LuckyGifts {
             pl.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
             pl.addEffect(new MobEffectInstance(MobEffects.SPEED, secs * 20, 0));
             l.sendParticles(ParticleTypes.HAPPY_VILLAGER, pl.getX(), pl.getY() + 1, pl.getZ(), 30, 0.6, 0.8, 0.6, 0.1);
-            return Component.literal("The festive spirit fills you!");
+            return Component.translatable("gift.frostbound.spirit");
         });
         add("igloo", Kind.GOOD, 7, EnumSet.of(GiftTier.RED, GiftTier.GREEN, GiftTier.GOLD), LuckyGifts::igloo);
         add("jackpot", Kind.GOOD, 25, EnumSet.of(GiftTier.GOLD), (l, p, pl, t, r) -> {
             popLoot(l, p, pl, t.lootTable("good"), 3);
             fireworks(l, p, r, 4);
             l.playSound(null, p, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.0f, 0.8f);
-            return Component.literal("JACKPOT! The gift overflows with treasure!");
+            return Component.translatable("gift.frostbound.jackpot");
         });
 
         // ---- GOOFY ----------------------------------------------------------------------------
@@ -110,7 +110,7 @@ public final class LuckyGifts {
                 spawnAround(l, sheep, p, r, 2.5);
             }
             confetti(l, p, r);
-            return Component.literal("Baa-rilliant! A flock of festive sheep!");
+            return Component.translatable("gift.frostbound.sheep");
         });
         add("snowball_rain", Kind.GOOFY, 12, ALL, (l, p, pl, t, r) -> {
             for (int i = 0; i < 36; i++) {
@@ -122,7 +122,7 @@ public final class LuckyGifts {
                     l.addFreshEntity(ball);
                 });
             }
-            return Component.literal("Incoming! A sudden snowball shower!");
+            return Component.translatable("gift.frostbound.snowballs");
         });
         add("sleigh_ride", Kind.GOOFY, 10, ALL, (l, p, pl, t, r) -> {
             pl.setDeltaMovement(pl.getDeltaMovement().x, 1.6, pl.getDeltaMovement().z);
@@ -133,12 +133,12 @@ public final class LuckyGifts {
                 ServerTasks.schedule(1 + i * 4, () -> l.playSound(null, pl.blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(),
                     SoundSource.PLAYERS, 0.8f, pitch));
             }
-            return Component.literal("Whee! An invisible sleigh gives you a lift!");
+            return Component.translatable("gift.frostbound.lift");
         });
         add("cookies", Kind.GOOFY, 12, ALL, (l, p, pl, t, r) -> {
             pop(l, p, new ItemStack(Items.COOKIE, 8 + r.nextInt(9)));
             pop(l, p, new ItemStack(Items.MILK_BUCKET));
-            return Component.literal("Milk and cookies, straight from Santa's kitchen!");
+            return Component.translatable("gift.frostbound.cookies");
         });
         add("nested", Kind.GOOFY, 8, ALL, (l, p, pl, t, r) -> {
             Block next = switch (r.nextInt(4)) {
@@ -150,22 +150,22 @@ public final class LuckyGifts {
             ServerTasks.schedule(2, () -> {
                 if (l.getBlockState(p).isAir()) l.setBlockAndUpdate(p, next.defaultBlockState());
             });
-            return Component.literal("...it's another gift inside the gift!");
+            return Component.translatable("gift.frostbound.nested");
         });
         add("coal", Kind.GOOFY, 7, ALL, (l, p, pl, t, r) -> {
             pop(l, p, new ItemStack(Items.COAL, 3));
             l.playSound(null, p, SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 1.0f, 1.0f);
-            return Component.literal("Lumps of coal. Someone's been on the naughty list!");
+            return Component.translatable("gift.frostbound.coal");
         });
         add("party_chickens", Kind.GOOFY, 8, ALL, (l, p, pl, t, r) -> {
             for (int i = 0; i < 5; i++) {
                 Mob chicken = EntityTypes.CHICKEN.create(l, EntitySpawnReason.EVENT);
                 if (chicken == null) continue;
-                chicken.setCustomName(Component.literal("Party Chicken"));
+                chicken.setCustomName(Component.translatable("gift.frostbound.party_chicken"));
                 spawnAround(l, chicken, p, r, 2.0);
             }
             fireworks(l, p, r, 2);
-            return Component.literal("Party chickens have entered the chat!");
+            return Component.translatable("gift.frostbound.party_chickens");
         });
         add("blink", Kind.GOOFY, 12, EnumSet.of(GiftTier.BLUE), (l, p, pl, t, r) -> {
             for (int attempt = 0; attempt < 16; attempt++) {
@@ -174,7 +174,7 @@ public final class LuckyGifts {
                 double y = Math.min(pl.getY() + 8, l.getMaxY() - 1);
                 if (pl.randomTeleport(x, y, z, true, state -> false)) break;
             }
-            return Component.literal("Chaos magic! Where are you now?");
+            return Component.translatable("gift.frostbound.teleport");
         });
 
         // ---- HOSTILE --------------------------------------------------------------------------
@@ -185,7 +185,7 @@ public final class LuckyGifts {
                 if (mob != null) spawnAround(l, mob, p, r, 3.5);
             }
             l.playSound(null, p, SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 0.8f, 1.6f);
-            return Component.literal("It's a trap! Snowball Goblins burst out!");
+            return Component.translatable("gift.frostbound.goblins");
         });
         add("mini_blizzard", Kind.HOSTILE, 30, ALL, (l, p, pl, t, r) -> {
             pl.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20 * 10, 1));
@@ -204,7 +204,7 @@ public final class LuckyGifts {
                     pl.getZ(), 80, 2.5, 1.5, 2.5, 0.15));
             }
             place(l, p, SoundEvents.POWDER_SNOW, 1.0f, 0.6f);
-            return Component.literal("A pocket blizzard erupts from the box!");
+            return Component.translatable("gift.frostbound.blizzard");
         });
         add("mimic", Kind.HOSTILE, 15, ALL, (l, p, pl, t, r) -> {
             EntityType<?> mimicType = BuiltInRegistries.ENTITY_TYPE.getOptional(Frostbound.id("gift_mimic")).orElse(null);
@@ -215,11 +215,11 @@ public final class LuckyGifts {
                 for (int i = 0; i < 4; i++) {
                     Mob gremlin = EntityTypes.SILVERFISH.create(l, EntitySpawnReason.EVENT);
                     if (gremlin == null) continue;
-                    gremlin.setCustomName(Component.literal("Wrapping Gremlin"));
+                    gremlin.setCustomName(Component.translatable("gift.frostbound.gremlin"));
                     spawnAround(l, gremlin, p, r, 1.0);
                 }
             }
-            return Component.literal("The gift BITES! It was a mimic!");
+            return Component.translatable("gift.frostbound.mimic");
         });
         add("ice_trap", Kind.HOSTILE, 15, ALL, (l, p, pl, t, r) -> {
             BlockPos base = pl.blockPosition();
@@ -234,7 +234,7 @@ public final class LuckyGifts {
                 }
             }
             place(l, base, SoundEvents.GLASS, 1.0f, 0.5f);
-            return Component.literal("Frozen solid! Dig yourself out!");
+            return Component.translatable("gift.frostbound.frozen");
         });
     }
 
@@ -252,7 +252,7 @@ public final class LuckyGifts {
         GiftEvent event = pick(kind, tier, random);
         if (event == null) return;
         Component text = event.action().run(level, pos, player, tier, random);
-        player.sendOverlayMessage(Component.literal(tier.flavour + " Gift: ").withStyle(tier.colour).append(text));
+        player.sendOverlayMessage(Component.translatable("gift.frostbound.tier." + tier.id).withStyle(tier.colour).append(text));
         Frostbound.LOGGER.debug("Lucky gift {} -> {} ({})", tier, event.id(), kind);
     }
 
@@ -293,12 +293,7 @@ public final class LuckyGifts {
 
     private static Component lootFountain(ServerLevel level, BlockPos pos, Player player, GiftTier tier, RandomSource random) {
         popLoot(level, pos, player, tier.lootTable("good"), tier == GiftTier.GREEN ? 2 : 1);
-        return Component.literal(switch (tier) {
-            case GREEN -> "Supplies for the long winter!";
-            case BLUE -> "Something wonderful (and a little weird)!";
-            case GOLD -> "Glittering treasure!";
-            default -> "Festive goodies!";
-        });
+        return Component.translatable("gift.frostbound.loot." + tier.id);
     }
 
     private static void popLoot(ServerLevel level, BlockPos pos, Player player, net.minecraft.resources.ResourceKey<LootTable> key, int rolls) {
@@ -376,7 +371,7 @@ public final class LuckyGifts {
             });
         }
         confetti(level, pos, random);
-        return Component.literal("Jingle bells, jingle bells...");
+        return Component.translatable("gift.frostbound.jingle");
     }
 
     /** A cosy snow igloo pops up around the gift spot, with a stocked chest and a warm campfire. */
@@ -413,6 +408,6 @@ public final class LuckyGifts {
         }
         level.setBlockAndUpdate(floor, Blocks.CAMPFIRE.defaultBlockState());
         place(level, pos, SoundEvents.SNOW, 1.0f, 0.8f);
-        return Component.literal("A cosy igloo, complete with a stocked chest!");
+        return Component.translatable("gift.frostbound.igloo");
     }
 }

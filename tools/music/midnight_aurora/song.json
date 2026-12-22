@@ -1,0 +1,5881 @@
+{
+  "schema": "music-production/v1",
+  "title": "Midnight Aurora",
+  "version": "1.0",
+  "clock": {
+    "bars": 40,
+    "meter": [
+      4,
+      4
+    ],
+    "tail_seconds": 9,
+    "tempo": [
+      [
+        0,
+        66
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "id": "street",
+      "start_bar": 0,
+      "bars": 4,
+      "intent": "the thread and a breath of choir"
+    },
+    {
+      "id": "walk",
+      "start_bar": 4,
+      "bars": 8,
+      "intent": "the tune, low and alone"
+    },
+    {
+      "id": "birdbath",
+      "start_bar": 12,
+      "bars": 8,
+      "intent": "borrowed from the minor: ice over dark water"
+    },
+    {
+      "id": "sky",
+      "start_bar": 20,
+      "bars": 12,
+      "intent": "the light opens"
+    },
+    {
+      "id": "home",
+      "start_bar": 32,
+      "bars": 8,
+      "intent": "the tune again, and the thread let go"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "bells",
+      "role": "melody",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "bells_b005_t048_p69",
+          "on": 17.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b005_t096_p76",
+          "on": 18.0,
+          "duration": 1.5,
+          "pitch": 76
+        },
+        {
+          "id": "bells_b005_t168_p74",
+          "on": 19.5,
+          "duration": 0.5,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b006_t000_p73",
+          "on": 20.0,
+          "duration": 2.5,
+          "pitch": 73
+        },
+        {
+          "id": "bells_b006_t120_p69",
+          "on": 22.5,
+          "duration": 0.5,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b006_t144_p73",
+          "on": 23.0,
+          "duration": 1.0,
+          "pitch": 73
+        },
+        {
+          "id": "bells_b007_t000_p74",
+          "on": 24.0,
+          "duration": 3.0,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b007_t144_p73",
+          "on": 27.0,
+          "duration": 1.0,
+          "pitch": 73
+        },
+        {
+          "id": "bells_b008_t000_p78",
+          "on": 28.0,
+          "duration": 3.0,
+          "pitch": 78
+        },
+        {
+          "id": "bells_b009_t048_p69",
+          "on": 33.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b009_t096_p74",
+          "on": 34.0,
+          "duration": 1.5,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b009_t168_p71",
+          "on": 35.5,
+          "duration": 0.5,
+          "pitch": 71
+        },
+        {
+          "id": "bells_b010_t000_p69",
+          "on": 36.0,
+          "duration": 2.5,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b010_t120_p66",
+          "on": 38.5,
+          "duration": 0.5,
+          "pitch": 66
+        },
+        {
+          "id": "bells_b010_t144_p69",
+          "on": 39.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b011_t000_p67",
+          "on": 40.0,
+          "duration": 1.0,
+          "pitch": 67
+        },
+        {
+          "id": "bells_b011_t048_p69",
+          "on": 41.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b011_t096_p71",
+          "on": 42.0,
+          "duration": 2.0,
+          "pitch": 71
+        },
+        {
+          "id": "bells_b012_t000_p69",
+          "on": 44.0,
+          "duration": 3.0,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b013_t000_p74",
+          "on": 48.0,
+          "duration": 1.5,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b013_t072_p77",
+          "on": 49.5,
+          "duration": 0.5,
+          "pitch": 77
+        },
+        {
+          "id": "bells_b013_t096_p81",
+          "on": 50.0,
+          "duration": 2.0,
+          "pitch": 81
+        },
+        {
+          "id": "bells_b014_t000_p79",
+          "on": 52.0,
+          "duration": 0.5,
+          "pitch": 79
+        },
+        {
+          "id": "bells_b014_t024_p77",
+          "on": 52.5,
+          "duration": 0.5,
+          "pitch": 77
+        },
+        {
+          "id": "bells_b014_t048_p72",
+          "on": 53.0,
+          "duration": 2.5,
+          "pitch": 72
+        },
+        {
+          "id": "bells_b015_t000_p70",
+          "on": 56.0,
+          "duration": 1.5,
+          "pitch": 70
+        },
+        {
+          "id": "bells_b015_t072_p74",
+          "on": 57.5,
+          "duration": 0.5,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b015_t096_p77",
+          "on": 58.0,
+          "duration": 2.0,
+          "pitch": 77
+        },
+        {
+          "id": "bells_b016_t000_p76",
+          "on": 60.0,
+          "duration": 0.5,
+          "pitch": 76
+        },
+        {
+          "id": "bells_b016_t024_p74",
+          "on": 60.5,
+          "duration": 0.5,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b016_t048_p69",
+          "on": 61.0,
+          "duration": 2.5,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b017_t000_p74",
+          "on": 64.0,
+          "duration": 1.5,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b017_t072_p77",
+          "on": 65.5,
+          "duration": 0.5,
+          "pitch": 77
+        },
+        {
+          "id": "bells_b017_t096_p81",
+          "on": 66.0,
+          "duration": 1.0,
+          "pitch": 81
+        },
+        {
+          "id": "bells_b017_t144_p77",
+          "on": 67.0,
+          "duration": 1.0,
+          "pitch": 77
+        },
+        {
+          "id": "bells_b018_t000_p76",
+          "on": 68.0,
+          "duration": 3.0,
+          "pitch": 76
+        },
+        {
+          "id": "bells_b019_t000_p74",
+          "on": 72.0,
+          "duration": 2.0,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b019_t096_p76",
+          "on": 74.0,
+          "duration": 2.0,
+          "pitch": 76
+        },
+        {
+          "id": "bells_b020_t000_p73",
+          "on": 76.0,
+          "duration": 3.0,
+          "pitch": 73
+        },
+        {
+          "id": "bells_b020_t144_p69",
+          "on": 79.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b021_t000_p69",
+          "on": 80.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b021_t048_p76",
+          "on": 81.0,
+          "duration": 1.5,
+          "pitch": 76
+        },
+        {
+          "id": "bells_b021_t120_p74",
+          "on": 82.5,
+          "duration": 0.5,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b021_t144_p78",
+          "on": 83.0,
+          "duration": 1.0,
+          "pitch": 78
+        },
+        {
+          "id": "bells_b022_t000_p76",
+          "on": 84.0,
+          "duration": 3.0,
+          "pitch": 76
+        },
+        {
+          "id": "bells_b022_t144_p73",
+          "on": 87.0,
+          "duration": 0.5,
+          "pitch": 73
+        },
+        {
+          "id": "bells_b022_t168_p74",
+          "on": 87.5,
+          "duration": 0.5,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b023_t000_p78",
+          "on": 88.0,
+          "duration": 1.0,
+          "pitch": 78
+        },
+        {
+          "id": "bells_b023_t048_p83",
+          "on": 89.0,
+          "duration": 2.0,
+          "pitch": 83
+        },
+        {
+          "id": "bells_b023_t144_p81",
+          "on": 91.0,
+          "duration": 1.0,
+          "pitch": 81
+        },
+        {
+          "id": "bells_b024_t000_p81",
+          "on": 92.0,
+          "duration": 1.5,
+          "pitch": 81
+        },
+        {
+          "id": "bells_b024_t072_p78",
+          "on": 93.5,
+          "duration": 0.5,
+          "pitch": 78
+        },
+        {
+          "id": "bells_b024_t096_p73",
+          "on": 94.0,
+          "duration": 2.0,
+          "pitch": 73
+        },
+        {
+          "id": "bells_b025_t000_p74",
+          "on": 96.0,
+          "duration": 1.0,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b025_t048_p81",
+          "on": 97.0,
+          "duration": 1.5,
+          "pitch": 81
+        },
+        {
+          "id": "bells_b025_t120_p79",
+          "on": 98.5,
+          "duration": 0.5,
+          "pitch": 79
+        },
+        {
+          "id": "bells_b025_t144_p83",
+          "on": 99.0,
+          "duration": 1.0,
+          "pitch": 83
+        },
+        {
+          "id": "bells_b026_t000_p81",
+          "on": 100.0,
+          "duration": 3.0,
+          "pitch": 81
+        },
+        {
+          "id": "bells_b026_t144_p78",
+          "on": 103.0,
+          "duration": 0.5,
+          "pitch": 78
+        },
+        {
+          "id": "bells_b026_t168_p81",
+          "on": 103.5,
+          "duration": 0.5,
+          "pitch": 81
+        },
+        {
+          "id": "bells_b027_t000_p78",
+          "on": 104.0,
+          "duration": 1.5,
+          "pitch": 78
+        },
+        {
+          "id": "bells_b027_t072_p79",
+          "on": 105.5,
+          "duration": 0.5,
+          "pitch": 79
+        },
+        {
+          "id": "bells_b027_t096_p76",
+          "on": 106.0,
+          "duration": 1.0,
+          "pitch": 76
+        },
+        {
+          "id": "bells_b027_t144_p71",
+          "on": 107.0,
+          "duration": 1.0,
+          "pitch": 71
+        },
+        {
+          "id": "bells_b028_t000_p74",
+          "on": 108.0,
+          "duration": 2.0,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b028_t096_p76",
+          "on": 110.0,
+          "duration": 2.0,
+          "pitch": 76
+        },
+        {
+          "id": "bells_b029_t000_p74",
+          "on": 112.0,
+          "duration": 1.0,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b029_t048_p83",
+          "on": 113.0,
+          "duration": 1.5,
+          "pitch": 83
+        },
+        {
+          "id": "bells_b029_t120_p81",
+          "on": 114.5,
+          "duration": 0.5,
+          "pitch": 81
+        },
+        {
+          "id": "bells_b029_t144_p86",
+          "on": 115.0,
+          "duration": 1.0,
+          "pitch": 86
+        },
+        {
+          "id": "bells_b030_t000_p85",
+          "on": 116.0,
+          "duration": 3.0,
+          "pitch": 85
+        },
+        {
+          "id": "bells_b030_t144_p81",
+          "on": 119.0,
+          "duration": 0.5,
+          "pitch": 81
+        },
+        {
+          "id": "bells_b030_t168_p83",
+          "on": 119.5,
+          "duration": 0.5,
+          "pitch": 83
+        },
+        {
+          "id": "bells_b031_t000_p85",
+          "on": 120.0,
+          "duration": 1.5,
+          "pitch": 85
+        },
+        {
+          "id": "bells_b031_t072_p81",
+          "on": 121.5,
+          "duration": 0.5,
+          "pitch": 81
+        },
+        {
+          "id": "bells_b031_t096_p78",
+          "on": 122.0,
+          "duration": 1.0,
+          "pitch": 78
+        },
+        {
+          "id": "bells_b031_t144_p76",
+          "on": 123.0,
+          "duration": 1.0,
+          "pitch": 76
+        },
+        {
+          "id": "bells_b032_t000_p74",
+          "on": 124.0,
+          "duration": 4.0,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b033_t048_p69",
+          "on": 129.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b033_t096_p74",
+          "on": 130.0,
+          "duration": 1.5,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b033_t168_p71",
+          "on": 131.5,
+          "duration": 0.5,
+          "pitch": 71
+        },
+        {
+          "id": "bells_b034_t000_p69",
+          "on": 132.0,
+          "duration": 2.5,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b034_t120_p66",
+          "on": 134.5,
+          "duration": 0.5,
+          "pitch": 66
+        },
+        {
+          "id": "bells_b034_t144_p69",
+          "on": 135.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b035_t000_p67",
+          "on": 136.0,
+          "duration": 1.0,
+          "pitch": 67
+        },
+        {
+          "id": "bells_b035_t048_p69",
+          "on": 137.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b035_t096_p71",
+          "on": 138.0,
+          "duration": 2.0,
+          "pitch": 71
+        },
+        {
+          "id": "bells_b036_t000_p69",
+          "on": 140.0,
+          "duration": 1.5,
+          "pitch": 69
+        },
+        {
+          "id": "bells_b036_t072_p74",
+          "on": 141.5,
+          "duration": 0.5,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b036_t096_p76",
+          "on": 142.0,
+          "duration": 2.0,
+          "pitch": 76
+        },
+        {
+          "id": "bells_b037_t000_p78",
+          "on": 144.0,
+          "duration": 4.0,
+          "pitch": 78
+        },
+        {
+          "id": "bells_b038_t000_p76",
+          "on": 148.0,
+          "duration": 1.5,
+          "pitch": 76
+        },
+        {
+          "id": "bells_b038_t072_p74",
+          "on": 149.5,
+          "duration": 0.5,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b038_t096_p70",
+          "on": 150.0,
+          "duration": 2.0,
+          "pitch": 70
+        },
+        {
+          "id": "bells_b039_t000_p69",
+          "on": 152.0,
+          "duration": 4.0,
+          "pitch": 69
+        }
+      ],
+      "performance": {
+        "notes": {
+          "bells_b005_t048_p69": {
+            "velocity": 62,
+            "timing_ms": -2.44,
+            "gate": 1.0152
+          },
+          "bells_b005_t096_p76": {
+            "velocity": 76,
+            "timing_ms": -5.01,
+            "gate": 1.074
+          },
+          "bells_b005_t168_p74": {
+            "velocity": 65,
+            "timing_ms": -15.2,
+            "gate": 0.9489
+          },
+          "bells_b006_t000_p73": {
+            "velocity": 64,
+            "timing_ms": -15.32,
+            "gate": 1.0029
+          },
+          "bells_b006_t120_p69": {
+            "velocity": 66,
+            "timing_ms": -8.59,
+            "gate": 0.9962
+          },
+          "bells_b006_t144_p73": {
+            "velocity": 67,
+            "timing_ms": -2.5,
+            "gate": 1.0344
+          },
+          "bells_b007_t000_p74": {
+            "velocity": 69,
+            "timing_ms": -4.6,
+            "gate": 1.0381
+          },
+          "bells_b007_t144_p73": {
+            "velocity": 66,
+            "timing_ms": 3.88,
+            "gate": 1.0041
+          },
+          "bells_b008_t000_p78": {
+            "velocity": 79,
+            "timing_ms": -2.65,
+            "gate": 0.9932
+          },
+          "bells_b009_t048_p69": {
+            "velocity": 61,
+            "timing_ms": 6.91,
+            "gate": 0.9929
+          },
+          "bells_b009_t096_p74": {
+            "velocity": 61,
+            "timing_ms": 4.7,
+            "gate": 1.0024
+          },
+          "bells_b009_t168_p71": {
+            "velocity": 60,
+            "timing_ms": 2.08,
+            "gate": 0.9521
+          },
+          "bells_b010_t000_p69": {
+            "velocity": 64,
+            "timing_ms": 5.96,
+            "gate": 1.0354
+          },
+          "bells_b010_t120_p66": {
+            "velocity": 64,
+            "timing_ms": -1.2,
+            "gate": 0.9347
+          },
+          "bells_b010_t144_p69": {
+            "velocity": 64,
+            "timing_ms": 11.23,
+            "gate": 0.9738
+          },
+          "bells_b011_t000_p67": {
+            "velocity": 70,
+            "timing_ms": 3.32,
+            "gate": 1.0053
+          },
+          "bells_b011_t048_p69": {
+            "velocity": 71,
+            "timing_ms": 4.57,
+            "gate": 0.9855
+          },
+          "bells_b011_t096_p71": {
+            "velocity": 66,
+            "timing_ms": 7.06,
+            "gate": 1.0006
+          },
+          "bells_b012_t000_p69": {
+            "velocity": 68,
+            "timing_ms": -0.14,
+            "gate": 0.9903
+          },
+          "bells_b013_t000_p74": {
+            "velocity": 57,
+            "timing_ms": 0.81,
+            "gate": 0.9896
+          },
+          "bells_b013_t072_p77": {
+            "velocity": 57,
+            "timing_ms": -8.91,
+            "gate": 0.9605
+          },
+          "bells_b013_t096_p81": {
+            "velocity": 64,
+            "timing_ms": -7.73,
+            "gate": 1.0289
+          },
+          "bells_b014_t000_p79": {
+            "velocity": 65,
+            "timing_ms": -7.7,
+            "gate": 0.9305
+          },
+          "bells_b014_t024_p77": {
+            "velocity": 59,
+            "timing_ms": -13.57,
+            "gate": 0.8957
+          },
+          "bells_b014_t048_p72": {
+            "velocity": 57,
+            "timing_ms": -6.24,
+            "gate": 0.975
+          },
+          "bells_b015_t000_p70": {
+            "velocity": 64,
+            "timing_ms": 3.5,
+            "gate": 1.0191
+          },
+          "bells_b015_t072_p74": {
+            "velocity": 62,
+            "timing_ms": 0.99,
+            "gate": 0.9725
+          },
+          "bells_b015_t096_p77": {
+            "velocity": 62,
+            "timing_ms": -5.85,
+            "gate": 1.0328
+          },
+          "bells_b016_t000_p76": {
+            "velocity": 64,
+            "timing_ms": 4.09,
+            "gate": 0.964
+          },
+          "bells_b016_t024_p74": {
+            "velocity": 60,
+            "timing_ms": 5.47,
+            "gate": 0.9633
+          },
+          "bells_b016_t048_p69": {
+            "velocity": 59,
+            "timing_ms": -2.33,
+            "gate": 1.0393
+          },
+          "bells_b017_t000_p74": {
+            "velocity": 63,
+            "timing_ms": 14.34,
+            "gate": 1.045
+          },
+          "bells_b017_t072_p77": {
+            "velocity": 62,
+            "timing_ms": 0.92,
+            "gate": 0.984
+          },
+          "bells_b017_t096_p81": {
+            "velocity": 71,
+            "timing_ms": -1.18,
+            "gate": 1.0212
+          },
+          "bells_b017_t144_p77": {
+            "velocity": 59,
+            "timing_ms": -1.96,
+            "gate": 1.0152
+          },
+          "bells_b018_t000_p76": {
+            "velocity": 60,
+            "timing_ms": 2.4,
+            "gate": 1.0672
+          },
+          "bells_b019_t000_p74": {
+            "velocity": 58,
+            "timing_ms": -10.35,
+            "gate": 1.0201
+          },
+          "bells_b019_t096_p76": {
+            "velocity": 57,
+            "timing_ms": 0.45,
+            "gate": 1.0286
+          },
+          "bells_b020_t000_p73": {
+            "velocity": 57,
+            "timing_ms": -4.12,
+            "gate": 1.0369
+          },
+          "bells_b020_t144_p69": {
+            "velocity": 55,
+            "timing_ms": -4.46,
+            "gate": 1.0046
+          },
+          "bells_b021_t000_p69": {
+            "velocity": 82,
+            "timing_ms": 5.03,
+            "gate": 1.0
+          },
+          "bells_b021_t048_p76": {
+            "velocity": 91,
+            "timing_ms": -1.26,
+            "gate": 1.0288
+          },
+          "bells_b021_t120_p74": {
+            "velocity": 82,
+            "timing_ms": 2.45,
+            "gate": 0.9584
+          },
+          "bells_b021_t144_p78": {
+            "velocity": 82,
+            "timing_ms": 1.47,
+            "gate": 1.0046
+          },
+          "bells_b022_t000_p76": {
+            "velocity": 81,
+            "timing_ms": 0.29,
+            "gate": 1.0309
+          },
+          "bells_b022_t144_p73": {
+            "velocity": 77,
+            "timing_ms": -2.36,
+            "gate": 0.9684
+          },
+          "bells_b022_t168_p74": {
+            "velocity": 80,
+            "timing_ms": 0.95,
+            "gate": 0.9449
+          },
+          "bells_b023_t000_p78": {
+            "velocity": 80,
+            "timing_ms": 1.81,
+            "gate": 0.9933
+          },
+          "bells_b023_t048_p83": {
+            "velocity": 89,
+            "timing_ms": -0.76,
+            "gate": 1.0104
+          },
+          "bells_b023_t144_p81": {
+            "velocity": 83,
+            "timing_ms": 1.46,
+            "gate": 0.9545
+          },
+          "bells_b024_t000_p81": {
+            "velocity": 85,
+            "timing_ms": 3.95,
+            "gate": 0.9879
+          },
+          "bells_b024_t072_p78": {
+            "velocity": 81,
+            "timing_ms": 12.35,
+            "gate": 0.9189
+          },
+          "bells_b024_t096_p73": {
+            "velocity": 79,
+            "timing_ms": 13.02,
+            "gate": 1.0019
+          },
+          "bells_b025_t000_p74": {
+            "velocity": 83,
+            "timing_ms": 2.67,
+            "gate": 0.9989
+          },
+          "bells_b025_t048_p81": {
+            "velocity": 94,
+            "timing_ms": -5.47,
+            "gate": 1.0078
+          },
+          "bells_b025_t120_p79": {
+            "velocity": 81,
+            "timing_ms": -11.83,
+            "gate": 0.958
+          },
+          "bells_b025_t144_p83": {
+            "velocity": 83,
+            "timing_ms": -9.88,
+            "gate": 1.0112
+          },
+          "bells_b026_t000_p81": {
+            "velocity": 83,
+            "timing_ms": -7.75,
+            "gate": 1.0284
+          },
+          "bells_b026_t144_p78": {
+            "velocity": 82,
+            "timing_ms": 0.52,
+            "gate": 0.9634
+          },
+          "bells_b026_t168_p81": {
+            "velocity": 85,
+            "timing_ms": 5.51,
+            "gate": 0.9833
+          },
+          "bells_b027_t000_p78": {
+            "velocity": 89,
+            "timing_ms": 3.99,
+            "gate": 1.034
+          },
+          "bells_b027_t072_p79": {
+            "velocity": 84,
+            "timing_ms": -2.72,
+            "gate": 0.9928
+          },
+          "bells_b027_t096_p76": {
+            "velocity": 84,
+            "timing_ms": -2.72,
+            "gate": 1.0271
+          },
+          "bells_b027_t144_p71": {
+            "velocity": 80,
+            "timing_ms": -3.65,
+            "gate": 1.0276
+          },
+          "bells_b028_t000_p74": {
+            "velocity": 84,
+            "timing_ms": -8.74,
+            "gate": 1.0279
+          },
+          "bells_b028_t096_p76": {
+            "velocity": 80,
+            "timing_ms": -5.99,
+            "gate": 1.0057
+          },
+          "bells_b029_t000_p74": {
+            "velocity": 82,
+            "timing_ms": -3.49,
+            "gate": 1.0018
+          },
+          "bells_b029_t048_p83": {
+            "velocity": 89,
+            "timing_ms": 1.26,
+            "gate": 0.9963
+          },
+          "bells_b029_t120_p81": {
+            "velocity": 81,
+            "timing_ms": 0.64,
+            "gate": 0.9621
+          },
+          "bells_b029_t144_p86": {
+            "velocity": 91,
+            "timing_ms": -2.86,
+            "gate": 1.008
+          },
+          "bells_b030_t000_p85": {
+            "velocity": 92,
+            "timing_ms": -1.26,
+            "gate": 1.0305
+          },
+          "bells_b030_t144_p81": {
+            "velocity": 80,
+            "timing_ms": 4.05,
+            "gate": 0.9465
+          },
+          "bells_b030_t168_p83": {
+            "velocity": 80,
+            "timing_ms": -3.91,
+            "gate": 0.9531
+          },
+          "bells_b031_t000_p85": {
+            "velocity": 86,
+            "timing_ms": -3.9,
+            "gate": 0.9946
+          },
+          "bells_b031_t072_p81": {
+            "velocity": 79,
+            "timing_ms": -0.35,
+            "gate": 0.9497
+          },
+          "bells_b031_t096_p78": {
+            "velocity": 83,
+            "timing_ms": 1.0,
+            "gate": 1.0141
+          },
+          "bells_b031_t144_p76": {
+            "velocity": 84,
+            "timing_ms": 3.85,
+            "gate": 1.0139
+          },
+          "bells_b032_t000_p74": {
+            "velocity": 81,
+            "timing_ms": -5.42,
+            "gate": 1.0003
+          },
+          "bells_b033_t048_p69": {
+            "velocity": 55,
+            "timing_ms": 6.03,
+            "gate": 0.9994
+          },
+          "bells_b033_t096_p74": {
+            "velocity": 60,
+            "timing_ms": 2.88,
+            "gate": 1.0463
+          },
+          "bells_b033_t168_p71": {
+            "velocity": 55,
+            "timing_ms": -2.67,
+            "gate": 0.9817
+          },
+          "bells_b034_t000_p69": {
+            "velocity": 59,
+            "timing_ms": -6.1,
+            "gate": 1.0578
+          },
+          "bells_b034_t120_p66": {
+            "velocity": 54,
+            "timing_ms": 4.88,
+            "gate": 0.9513
+          },
+          "bells_b034_t144_p69": {
+            "velocity": 56,
+            "timing_ms": 6.22,
+            "gate": 0.9905
+          },
+          "bells_b035_t000_p67": {
+            "velocity": 61,
+            "timing_ms": 2.12,
+            "gate": 1.0354
+          },
+          "bells_b035_t048_p69": {
+            "velocity": 61,
+            "timing_ms": 2.4,
+            "gate": 1.0049
+          },
+          "bells_b035_t096_p71": {
+            "velocity": 62,
+            "timing_ms": -0.54,
+            "gate": 1.0305
+          },
+          "bells_b036_t000_p69": {
+            "velocity": 65,
+            "timing_ms": 12.84,
+            "gate": 1.0418
+          },
+          "bells_b036_t072_p74": {
+            "velocity": 62,
+            "timing_ms": 2.92,
+            "gate": 0.9505
+          },
+          "bells_b036_t096_p76": {
+            "velocity": 63,
+            "timing_ms": 4.18,
+            "gate": 1.0021
+          },
+          "bells_b037_t000_p78": {
+            "velocity": 76,
+            "timing_ms": 3.42,
+            "gate": 1.0108
+          },
+          "bells_b038_t000_p76": {
+            "velocity": 67,
+            "timing_ms": 7.23,
+            "gate": 1.0225
+          },
+          "bells_b038_t072_p74": {
+            "velocity": 62,
+            "timing_ms": 11.93,
+            "gate": 0.9632
+          },
+          "bells_b038_t096_p70": {
+            "velocity": 61,
+            "timing_ms": 3.85,
+            "gate": 1.0215
+          },
+          "bells_b039_t000_p69": {
+            "velocity": 57,
+            "timing_ms": 5.9,
+            "gate": 1.0524
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -20,
+        "reverb_db": -9.5,
+        "pan": 0.0
+      },
+      "surge": {
+        "preset": "fantasy_bell"
+      }
+    },
+    {
+      "id": "choir",
+      "role": "texture",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "choir_b001_t000_p64",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 64
+        },
+        {
+          "id": "choir_b003_t000_p59",
+          "on": 8.0,
+          "duration": 4,
+          "pitch": 59
+        },
+        {
+          "id": "choir_b001_t000_p57",
+          "on": 0.0,
+          "duration": 16,
+          "pitch": 57
+        },
+        {
+          "id": "choir_b001_t000_p66",
+          "on": 0.0,
+          "duration": 16,
+          "pitch": 66
+        },
+        {
+          "id": "choir_b001_t000_p62",
+          "on": 0.0,
+          "duration": 16,
+          "pitch": 62
+        },
+        {
+          "id": "choir_b004_t000_p64",
+          "on": 12.0,
+          "duration": 4,
+          "pitch": 64
+        },
+        {
+          "id": "choir_b005_t000_p64",
+          "on": 16.0,
+          "duration": 8,
+          "pitch": 64
+        },
+        {
+          "id": "choir_b005_t000_p61",
+          "on": 16.0,
+          "duration": 8,
+          "pitch": 61
+        },
+        {
+          "id": "choir_b005_t000_p66",
+          "on": 16.0,
+          "duration": 12,
+          "pitch": 66
+        },
+        {
+          "id": "choir_b005_t000_p57",
+          "on": 16.0,
+          "duration": 16,
+          "pitch": 57
+        },
+        {
+          "id": "choir_b007_t000_p59",
+          "on": 24.0,
+          "duration": 8,
+          "pitch": 59
+        },
+        {
+          "id": "choir_b008_t000_p73",
+          "on": 28.0,
+          "duration": 4,
+          "pitch": 73
+        },
+        {
+          "id": "choir_b009_t000_p71",
+          "on": 32.0,
+          "duration": 4,
+          "pitch": 71
+        },
+        {
+          "id": "choir_b007_t000_p62",
+          "on": 24.0,
+          "duration": 16,
+          "pitch": 62
+        },
+        {
+          "id": "choir_b009_t000_p54",
+          "on": 32.0,
+          "duration": 8,
+          "pitch": 54
+        },
+        {
+          "id": "choir_b009_t000_p57",
+          "on": 32.0,
+          "duration": 16,
+          "pitch": 57
+        },
+        {
+          "id": "choir_b010_t000_p74",
+          "on": 36.0,
+          "duration": 12,
+          "pitch": 74
+        },
+        {
+          "id": "choir_b011_t000_p64",
+          "on": 40.0,
+          "duration": 8,
+          "pitch": 64
+        },
+        {
+          "id": "choir_b011_t000_p55",
+          "on": 40.0,
+          "duration": 8,
+          "pitch": 55
+        },
+        {
+          "id": "choir_b013_t000_p58",
+          "on": 48.0,
+          "duration": 4,
+          "pitch": 58
+        },
+        {
+          "id": "choir_b013_t000_p62",
+          "on": 48.0,
+          "duration": 4,
+          "pitch": 62
+        },
+        {
+          "id": "choir_b013_t000_p69",
+          "on": 48.0,
+          "duration": 8,
+          "pitch": 69
+        },
+        {
+          "id": "choir_b014_t000_p57",
+          "on": 52.0,
+          "duration": 4,
+          "pitch": 57
+        },
+        {
+          "id": "choir_b014_t000_p60",
+          "on": 52.0,
+          "duration": 4,
+          "pitch": 60
+        },
+        {
+          "id": "choir_b015_t000_p58",
+          "on": 56.0,
+          "duration": 4,
+          "pitch": 58
+        },
+        {
+          "id": "choir_b015_t000_p67",
+          "on": 56.0,
+          "duration": 4,
+          "pitch": 67
+        },
+        {
+          "id": "choir_b013_t000_p65",
+          "on": 48.0,
+          "duration": 16,
+          "pitch": 65
+        },
+        {
+          "id": "choir_b016_t000_p57",
+          "on": 60.0,
+          "duration": 4,
+          "pitch": 57
+        },
+        {
+          "id": "choir_b016_t000_p72",
+          "on": 60.0,
+          "duration": 4,
+          "pitch": 72
+        },
+        {
+          "id": "choir_b017_t000_p65",
+          "on": 64.0,
+          "duration": 4,
+          "pitch": 65
+        },
+        {
+          "id": "choir_b017_t000_p58",
+          "on": 64.0,
+          "duration": 4,
+          "pitch": 58
+        },
+        {
+          "id": "choir_b015_t000_p62",
+          "on": 56.0,
+          "duration": 16,
+          "pitch": 62
+        },
+        {
+          "id": "choir_b017_t000_p69",
+          "on": 64.0,
+          "duration": 8,
+          "pitch": 69
+        },
+        {
+          "id": "choir_b018_t000_p60",
+          "on": 68.0,
+          "duration": 4,
+          "pitch": 60
+        },
+        {
+          "id": "choir_b019_t000_p62",
+          "on": 72.0,
+          "duration": 4,
+          "pitch": 62
+        },
+        {
+          "id": "choir_b018_t000_p64",
+          "on": 68.0,
+          "duration": 12,
+          "pitch": 64
+        },
+        {
+          "id": "choir_b019_t000_p57",
+          "on": 72.0,
+          "duration": 8,
+          "pitch": 57
+        },
+        {
+          "id": "choir_b019_t000_p67",
+          "on": 72.0,
+          "duration": 8,
+          "pitch": 67
+        },
+        {
+          "id": "choir_b020_t000_p61",
+          "on": 76.0,
+          "duration": 4,
+          "pitch": 61
+        },
+        {
+          "id": "choir_b021_t000_p66",
+          "on": 80.0,
+          "duration": 4,
+          "pitch": 66
+        },
+        {
+          "id": "choir_b021_t000_p64",
+          "on": 80.0,
+          "duration": 8,
+          "pitch": 64
+        },
+        {
+          "id": "choir_b021_t000_p61",
+          "on": 80.0,
+          "duration": 8,
+          "pitch": 61
+        },
+        {
+          "id": "choir_b022_t000_p69",
+          "on": 84.0,
+          "duration": 4,
+          "pitch": 69
+        },
+        {
+          "id": "choir_b023_t000_p73",
+          "on": 88.0,
+          "duration": 4,
+          "pitch": 73
+        },
+        {
+          "id": "choir_b023_t000_p59",
+          "on": 88.0,
+          "duration": 4,
+          "pitch": 59
+        },
+        {
+          "id": "choir_b023_t000_p62",
+          "on": 88.0,
+          "duration": 4,
+          "pitch": 62
+        },
+        {
+          "id": "choir_b021_t000_p57",
+          "on": 80.0,
+          "duration": 16,
+          "pitch": 57
+        },
+        {
+          "id": "choir_b024_t000_p76",
+          "on": 92.0,
+          "duration": 4,
+          "pitch": 76
+        },
+        {
+          "id": "choir_b024_t000_p61",
+          "on": 92.0,
+          "duration": 4,
+          "pitch": 61
+        },
+        {
+          "id": "choir_b025_t000_p71",
+          "on": 96.0,
+          "duration": 4,
+          "pitch": 71
+        },
+        {
+          "id": "choir_b025_t000_p57",
+          "on": 96.0,
+          "duration": 8,
+          "pitch": 57
+        },
+        {
+          "id": "choir_b025_t000_p62",
+          "on": 96.0,
+          "duration": 8,
+          "pitch": 62
+        },
+        {
+          "id": "choir_b024_t000_p66",
+          "on": 92.0,
+          "duration": 16,
+          "pitch": 66
+        },
+        {
+          "id": "choir_b026_t000_p74",
+          "on": 100.0,
+          "duration": 8,
+          "pitch": 74
+        },
+        {
+          "id": "choir_b027_t000_p64",
+          "on": 104.0,
+          "duration": 8,
+          "pitch": 64
+        },
+        {
+          "id": "choir_b027_t000_p55",
+          "on": 104.0,
+          "duration": 8,
+          "pitch": 55
+        },
+        {
+          "id": "choir_b028_t000_p69",
+          "on": 108.0,
+          "duration": 4,
+          "pitch": 69
+        },
+        {
+          "id": "choir_b028_t000_p62",
+          "on": 108.0,
+          "duration": 4,
+          "pitch": 62
+        },
+        {
+          "id": "choir_b029_t000_p66",
+          "on": 112.0,
+          "duration": 4,
+          "pitch": 66
+        },
+        {
+          "id": "choir_b029_t000_p59",
+          "on": 112.0,
+          "duration": 4,
+          "pitch": 59
+        },
+        {
+          "id": "choir_b029_t000_p62",
+          "on": 112.0,
+          "duration": 4,
+          "pitch": 62
+        },
+        {
+          "id": "choir_b030_t000_p57",
+          "on": 116.0,
+          "duration": 4,
+          "pitch": 57
+        },
+        {
+          "id": "choir_b029_t000_p69",
+          "on": 112.0,
+          "duration": 12,
+          "pitch": 69
+        },
+        {
+          "id": "choir_b030_t000_p64",
+          "on": 116.0,
+          "duration": 8,
+          "pitch": 64
+        },
+        {
+          "id": "choir_b030_t000_p61",
+          "on": 116.0,
+          "duration": 8,
+          "pitch": 61
+        },
+        {
+          "id": "choir_b031_t000_p54",
+          "on": 120.0,
+          "duration": 8,
+          "pitch": 54
+        },
+        {
+          "id": "choir_b032_t000_p62",
+          "on": 124.0,
+          "duration": 4,
+          "pitch": 62
+        },
+        {
+          "id": "choir_b032_t000_p57",
+          "on": 124.0,
+          "duration": 4,
+          "pitch": 57
+        },
+        {
+          "id": "choir_b032_t000_p71",
+          "on": 124.0,
+          "duration": 4,
+          "pitch": 71
+        },
+        {
+          "id": "choir_b033_t000_p71",
+          "on": 128.0,
+          "duration": 4,
+          "pitch": 71
+        },
+        {
+          "id": "choir_b033_t000_p62",
+          "on": 128.0,
+          "duration": 8,
+          "pitch": 62
+        },
+        {
+          "id": "choir_b033_t000_p54",
+          "on": 128.0,
+          "duration": 8,
+          "pitch": 54
+        },
+        {
+          "id": "choir_b033_t000_p57",
+          "on": 128.0,
+          "duration": 16,
+          "pitch": 57
+        },
+        {
+          "id": "choir_b034_t000_p74",
+          "on": 132.0,
+          "duration": 12,
+          "pitch": 74
+        },
+        {
+          "id": "choir_b035_t000_p55",
+          "on": 136.0,
+          "duration": 8,
+          "pitch": 55
+        },
+        {
+          "id": "choir_b037_t000_p57",
+          "on": 144.0,
+          "duration": 4,
+          "pitch": 57
+        },
+        {
+          "id": "choir_b037_t000_p54",
+          "on": 144.0,
+          "duration": 4,
+          "pitch": 54
+        },
+        {
+          "id": "choir_b037_t000_p73",
+          "on": 144.0,
+          "duration": 4,
+          "pitch": 73
+        },
+        {
+          "id": "choir_b035_t000_p64",
+          "on": 136.0,
+          "duration": 16,
+          "pitch": 64
+        },
+        {
+          "id": "choir_b038_t000_p58",
+          "on": 148.0,
+          "duration": 4,
+          "pitch": 58
+        },
+        {
+          "id": "choir_b038_t000_p55",
+          "on": 148.0,
+          "duration": 4,
+          "pitch": 55
+        },
+        {
+          "id": "choir_b038_t000_p74",
+          "on": 148.0,
+          "duration": 12,
+          "pitch": 74
+        },
+        {
+          "id": "choir_b039_t000_p64",
+          "on": 152.0,
+          "duration": 8,
+          "pitch": 64
+        },
+        {
+          "id": "choir_b039_t000_p57",
+          "on": 152.0,
+          "duration": 8,
+          "pitch": 57
+        },
+        {
+          "id": "choir_b039_t000_p54",
+          "on": 152.0,
+          "duration": 8,
+          "pitch": 54
+        }
+      ],
+      "performance": {
+        "notes": {
+          "choir_b001_t000_p64": {
+            "velocity": 52,
+            "timing_ms": -6.56,
+            "gate": 0.993
+          },
+          "choir_b003_t000_p59": {
+            "velocity": 55,
+            "timing_ms": 2.21,
+            "gate": 1.0062
+          },
+          "choir_b001_t000_p57": {
+            "velocity": 52,
+            "timing_ms": 0.4,
+            "gate": 0.993
+          },
+          "choir_b001_t000_p66": {
+            "velocity": 52,
+            "timing_ms": -10.63,
+            "gate": 0.993
+          },
+          "choir_b001_t000_p62": {
+            "velocity": 52,
+            "timing_ms": -7.64,
+            "gate": 0.993
+          },
+          "choir_b004_t000_p64": {
+            "velocity": 55,
+            "timing_ms": 3.86,
+            "gate": 1.0357
+          },
+          "choir_b005_t000_p64": {
+            "velocity": 53,
+            "timing_ms": 8.24,
+            "gate": 1.025
+          },
+          "choir_b005_t000_p61": {
+            "velocity": 53,
+            "timing_ms": 4.93,
+            "gate": 1.025
+          },
+          "choir_b005_t000_p66": {
+            "velocity": 53,
+            "timing_ms": 1.4,
+            "gate": 1.025
+          },
+          "choir_b005_t000_p57": {
+            "velocity": 53,
+            "timing_ms": 2.73,
+            "gate": 1.025
+          },
+          "choir_b007_t000_p59": {
+            "velocity": 57,
+            "timing_ms": -1.55,
+            "gate": 1.0413
+          },
+          "choir_b008_t000_p73": {
+            "velocity": 54,
+            "timing_ms": -3.77,
+            "gate": 1.0178
+          },
+          "choir_b009_t000_p71": {
+            "velocity": 53,
+            "timing_ms": -11.49,
+            "gate": 1.0151
+          },
+          "choir_b007_t000_p62": {
+            "velocity": 57,
+            "timing_ms": -8.0,
+            "gate": 1.0413
+          },
+          "choir_b009_t000_p54": {
+            "velocity": 53,
+            "timing_ms": -7.4,
+            "gate": 1.0151
+          },
+          "choir_b009_t000_p57": {
+            "velocity": 53,
+            "timing_ms": -5.58,
+            "gate": 1.0151
+          },
+          "choir_b010_t000_p74": {
+            "velocity": 54,
+            "timing_ms": -4.27,
+            "gate": 0.9936
+          },
+          "choir_b011_t000_p64": {
+            "velocity": 54,
+            "timing_ms": -3.54,
+            "gate": 1.0314
+          },
+          "choir_b011_t000_p55": {
+            "velocity": 54,
+            "timing_ms": -0.06,
+            "gate": 1.0314
+          },
+          "choir_b013_t000_p58": {
+            "velocity": 43,
+            "timing_ms": -1.09,
+            "gate": 0.9443
+          },
+          "choir_b013_t000_p62": {
+            "velocity": 43,
+            "timing_ms": -7.21,
+            "gate": 0.9443
+          },
+          "choir_b013_t000_p69": {
+            "velocity": 43,
+            "timing_ms": -7.45,
+            "gate": 0.9443
+          },
+          "choir_b014_t000_p57": {
+            "velocity": 48,
+            "timing_ms": -2.36,
+            "gate": 0.9728
+          },
+          "choir_b014_t000_p60": {
+            "velocity": 48,
+            "timing_ms": -9.14,
+            "gate": 0.9728
+          },
+          "choir_b015_t000_p58": {
+            "velocity": 46,
+            "timing_ms": -4.32,
+            "gate": 1.0315
+          },
+          "choir_b015_t000_p67": {
+            "velocity": 46,
+            "timing_ms": -10.71,
+            "gate": 1.0315
+          },
+          "choir_b013_t000_p65": {
+            "velocity": 43,
+            "timing_ms": -4.88,
+            "gate": 0.9443
+          },
+          "choir_b016_t000_p57": {
+            "velocity": 48,
+            "timing_ms": 6.73,
+            "gate": 1.0149
+          },
+          "choir_b016_t000_p72": {
+            "velocity": 48,
+            "timing_ms": -3.05,
+            "gate": 1.0149
+          },
+          "choir_b017_t000_p65": {
+            "velocity": 44,
+            "timing_ms": 7.9,
+            "gate": 0.9704
+          },
+          "choir_b017_t000_p58": {
+            "velocity": 44,
+            "timing_ms": 2.63,
+            "gate": 0.9704
+          },
+          "choir_b015_t000_p62": {
+            "velocity": 46,
+            "timing_ms": -6.14,
+            "gate": 1.0315
+          },
+          "choir_b017_t000_p69": {
+            "velocity": 44,
+            "timing_ms": 2.14,
+            "gate": 0.9704
+          },
+          "choir_b018_t000_p60": {
+            "velocity": 43,
+            "timing_ms": -8.78,
+            "gate": 1.0416
+          },
+          "choir_b019_t000_p62": {
+            "velocity": 42,
+            "timing_ms": -6.85,
+            "gate": 1.0269
+          },
+          "choir_b018_t000_p64": {
+            "velocity": 43,
+            "timing_ms": -18.5,
+            "gate": 1.0416
+          },
+          "choir_b019_t000_p57": {
+            "velocity": 42,
+            "timing_ms": -13.39,
+            "gate": 1.0269
+          },
+          "choir_b019_t000_p67": {
+            "velocity": 42,
+            "timing_ms": -13.7,
+            "gate": 1.0269
+          },
+          "choir_b020_t000_p61": {
+            "velocity": 42,
+            "timing_ms": -3.81,
+            "gate": 0.9926
+          },
+          "choir_b021_t000_p66": {
+            "velocity": 70,
+            "timing_ms": -8.66,
+            "gate": 0.9803
+          },
+          "choir_b021_t000_p64": {
+            "velocity": 70,
+            "timing_ms": -6.85,
+            "gate": 0.9803
+          },
+          "choir_b021_t000_p61": {
+            "velocity": 70,
+            "timing_ms": -0.06,
+            "gate": 0.9803
+          },
+          "choir_b022_t000_p69": {
+            "velocity": 73,
+            "timing_ms": -0.86,
+            "gate": 1.0015
+          },
+          "choir_b023_t000_p73": {
+            "velocity": 71,
+            "timing_ms": -0.3,
+            "gate": 0.9786
+          },
+          "choir_b023_t000_p59": {
+            "velocity": 71,
+            "timing_ms": 1.11,
+            "gate": 0.9786
+          },
+          "choir_b023_t000_p62": {
+            "velocity": 71,
+            "timing_ms": 6.85,
+            "gate": 0.9786
+          },
+          "choir_b021_t000_p57": {
+            "velocity": 70,
+            "timing_ms": -0.09,
+            "gate": 0.9803
+          },
+          "choir_b024_t000_p76": {
+            "velocity": 71,
+            "timing_ms": -14.55,
+            "gate": 1.0463
+          },
+          "choir_b024_t000_p61": {
+            "velocity": 71,
+            "timing_ms": -8.94,
+            "gate": 1.0463
+          },
+          "choir_b025_t000_p71": {
+            "velocity": 68,
+            "timing_ms": -8.51,
+            "gate": 0.9546
+          },
+          "choir_b025_t000_p57": {
+            "velocity": 68,
+            "timing_ms": -8.05,
+            "gate": 0.9546
+          },
+          "choir_b025_t000_p62": {
+            "velocity": 68,
+            "timing_ms": -2.01,
+            "gate": 0.9546
+          },
+          "choir_b024_t000_p66": {
+            "velocity": 71,
+            "timing_ms": -3.16,
+            "gate": 1.0463
+          },
+          "choir_b026_t000_p74": {
+            "velocity": 70,
+            "timing_ms": 2.67,
+            "gate": 0.9551
+          },
+          "choir_b027_t000_p64": {
+            "velocity": 72,
+            "timing_ms": -7.2,
+            "gate": 0.9899
+          },
+          "choir_b027_t000_p55": {
+            "velocity": 72,
+            "timing_ms": 2.96,
+            "gate": 0.9899
+          },
+          "choir_b028_t000_p69": {
+            "velocity": 72,
+            "timing_ms": -6.6,
+            "gate": 1.0224
+          },
+          "choir_b028_t000_p62": {
+            "velocity": 72,
+            "timing_ms": 2.48,
+            "gate": 1.0224
+          },
+          "choir_b029_t000_p66": {
+            "velocity": 66,
+            "timing_ms": 0.83,
+            "gate": 1.0015
+          },
+          "choir_b029_t000_p59": {
+            "velocity": 66,
+            "timing_ms": -7.73,
+            "gate": 1.0015
+          },
+          "choir_b029_t000_p62": {
+            "velocity": 66,
+            "timing_ms": -1.92,
+            "gate": 1.0015
+          },
+          "choir_b030_t000_p57": {
+            "velocity": 66,
+            "timing_ms": 1.02,
+            "gate": 1.0225
+          },
+          "choir_b029_t000_p69": {
+            "velocity": 66,
+            "timing_ms": -10.52,
+            "gate": 1.0015
+          },
+          "choir_b030_t000_p64": {
+            "velocity": 66,
+            "timing_ms": -4.32,
+            "gate": 1.0225
+          },
+          "choir_b030_t000_p61": {
+            "velocity": 66,
+            "timing_ms": 5.5,
+            "gate": 1.0225
+          },
+          "choir_b031_t000_p54": {
+            "velocity": 71,
+            "timing_ms": 6.65,
+            "gate": 1.0198
+          },
+          "choir_b032_t000_p62": {
+            "velocity": 70,
+            "timing_ms": 12.56,
+            "gate": 0.979
+          },
+          "choir_b032_t000_p57": {
+            "velocity": 70,
+            "timing_ms": 8.68,
+            "gate": 0.979
+          },
+          "choir_b032_t000_p71": {
+            "velocity": 70,
+            "timing_ms": 2.04,
+            "gate": 0.979
+          },
+          "choir_b033_t000_p71": {
+            "velocity": 55,
+            "timing_ms": -3.61,
+            "gate": 0.9727
+          },
+          "choir_b033_t000_p62": {
+            "velocity": 55,
+            "timing_ms": -0.82,
+            "gate": 0.9727
+          },
+          "choir_b033_t000_p54": {
+            "velocity": 55,
+            "timing_ms": -1.82,
+            "gate": 0.9727
+          },
+          "choir_b033_t000_p57": {
+            "velocity": 55,
+            "timing_ms": -0.26,
+            "gate": 0.9727
+          },
+          "choir_b034_t000_p74": {
+            "velocity": 54,
+            "timing_ms": 0.27,
+            "gate": 0.9773
+          },
+          "choir_b035_t000_p55": {
+            "velocity": 55,
+            "timing_ms": -16.61,
+            "gate": 0.987
+          },
+          "choir_b037_t000_p57": {
+            "velocity": 51,
+            "timing_ms": 6.58,
+            "gate": 0.987
+          },
+          "choir_b037_t000_p54": {
+            "velocity": 51,
+            "timing_ms": 4.41,
+            "gate": 0.987
+          },
+          "choir_b037_t000_p73": {
+            "velocity": 51,
+            "timing_ms": 3.77,
+            "gate": 0.987
+          },
+          "choir_b035_t000_p64": {
+            "velocity": 55,
+            "timing_ms": -20.66,
+            "gate": 0.987
+          },
+          "choir_b038_t000_p58": {
+            "velocity": 55,
+            "timing_ms": -1.0,
+            "gate": 0.9457
+          },
+          "choir_b038_t000_p55": {
+            "velocity": 55,
+            "timing_ms": -0.28,
+            "gate": 0.9457
+          },
+          "choir_b038_t000_p74": {
+            "velocity": 55,
+            "timing_ms": -10.59,
+            "gate": 0.9457
+          },
+          "choir_b039_t000_p64": {
+            "velocity": 53,
+            "timing_ms": 1.99,
+            "gate": 1.0065
+          },
+          "choir_b039_t000_p57": {
+            "velocity": 53,
+            "timing_ms": 8.03,
+            "gate": 1.0065
+          },
+          "choir_b039_t000_p54": {
+            "velocity": 53,
+            "timing_ms": 2.84,
+            "gate": 1.0065
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -29,
+        "reverb_db": -9.5,
+        "highpass": 160
+      },
+      "surge": {
+        "preset": "factory/pads/synth_choir_mw_o_ah"
+      }
+    },
+    {
+      "id": "ground",
+      "role": "bass",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "ground_b001_t000_p38",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 38
+        },
+        {
+          "id": "ground_b002_t000_p38",
+          "on": 4.0,
+          "duration": 4,
+          "pitch": 38
+        },
+        {
+          "id": "ground_b003_t000_p43",
+          "on": 8.0,
+          "duration": 4,
+          "pitch": 43
+        },
+        {
+          "id": "ground_b004_t000_p38",
+          "on": 12.0,
+          "duration": 4,
+          "pitch": 38
+        },
+        {
+          "id": "ground_b005_t000_p38",
+          "on": 16.0,
+          "duration": 4,
+          "pitch": 38
+        },
+        {
+          "id": "ground_b006_t000_p42",
+          "on": 20.0,
+          "duration": 4,
+          "pitch": 42
+        },
+        {
+          "id": "ground_b007_t000_p35",
+          "on": 24.0,
+          "duration": 4,
+          "pitch": 35
+        },
+        {
+          "id": "ground_b008_t000_p33",
+          "on": 28.0,
+          "duration": 4,
+          "pitch": 33
+        },
+        {
+          "id": "ground_b009_t000_p43",
+          "on": 32.0,
+          "duration": 4,
+          "pitch": 43
+        },
+        {
+          "id": "ground_b010_t000_p42",
+          "on": 36.0,
+          "duration": 4,
+          "pitch": 42
+        },
+        {
+          "id": "ground_b011_t000_p40",
+          "on": 40.0,
+          "duration": 4,
+          "pitch": 40
+        },
+        {
+          "id": "ground_b012_t000_p33",
+          "on": 44.0,
+          "duration": 4,
+          "pitch": 33
+        },
+        {
+          "id": "ground_b013_t000_p34",
+          "on": 48.0,
+          "duration": 4,
+          "pitch": 34
+        },
+        {
+          "id": "ground_b014_t000_p33",
+          "on": 52.0,
+          "duration": 4,
+          "pitch": 33
+        },
+        {
+          "id": "ground_b015_t000_p43",
+          "on": 56.0,
+          "duration": 4,
+          "pitch": 43
+        },
+        {
+          "id": "ground_b016_t000_p41",
+          "on": 60.0,
+          "duration": 4,
+          "pitch": 41
+        },
+        {
+          "id": "ground_b017_t000_p34",
+          "on": 64.0,
+          "duration": 4,
+          "pitch": 34
+        },
+        {
+          "id": "ground_b018_t000_p36",
+          "on": 68.0,
+          "duration": 4,
+          "pitch": 36
+        },
+        {
+          "id": "ground_b019_t000_p33",
+          "on": 72.0,
+          "duration": 4,
+          "pitch": 33
+        },
+        {
+          "id": "ground_b020_t000_p33",
+          "on": 76.0,
+          "duration": 4,
+          "pitch": 33
+        },
+        {
+          "id": "ground_b021_t000_p38",
+          "on": 80.0,
+          "duration": 4,
+          "pitch": 38
+        },
+        {
+          "id": "ground_b021_t000_p50",
+          "on": 80.0,
+          "duration": 4,
+          "pitch": 50
+        },
+        {
+          "id": "ground_b022_t000_p37",
+          "on": 84.0,
+          "duration": 4,
+          "pitch": 37
+        },
+        {
+          "id": "ground_b022_t000_p49",
+          "on": 84.0,
+          "duration": 4,
+          "pitch": 49
+        },
+        {
+          "id": "ground_b023_t000_p35",
+          "on": 88.0,
+          "duration": 4,
+          "pitch": 35
+        },
+        {
+          "id": "ground_b023_t000_p47",
+          "on": 88.0,
+          "duration": 4,
+          "pitch": 47
+        },
+        {
+          "id": "ground_b024_t000_p33",
+          "on": 92.0,
+          "duration": 4,
+          "pitch": 33
+        },
+        {
+          "id": "ground_b024_t000_p45",
+          "on": 92.0,
+          "duration": 4,
+          "pitch": 45
+        },
+        {
+          "id": "ground_b025_t000_p43",
+          "on": 96.0,
+          "duration": 4,
+          "pitch": 43
+        },
+        {
+          "id": "ground_b025_t000_p55",
+          "on": 96.0,
+          "duration": 4,
+          "pitch": 55
+        },
+        {
+          "id": "ground_b026_t000_p42",
+          "on": 100.0,
+          "duration": 4,
+          "pitch": 42
+        },
+        {
+          "id": "ground_b026_t000_p54",
+          "on": 100.0,
+          "duration": 4,
+          "pitch": 54
+        },
+        {
+          "id": "ground_b027_t000_p40",
+          "on": 104.0,
+          "duration": 4,
+          "pitch": 40
+        },
+        {
+          "id": "ground_b027_t000_p52",
+          "on": 104.0,
+          "duration": 4,
+          "pitch": 52
+        },
+        {
+          "id": "ground_b028_t000_p33",
+          "on": 108.0,
+          "duration": 4,
+          "pitch": 33
+        },
+        {
+          "id": "ground_b028_t000_p45",
+          "on": 108.0,
+          "duration": 4,
+          "pitch": 45
+        },
+        {
+          "id": "ground_b029_t000_p43",
+          "on": 112.0,
+          "duration": 4,
+          "pitch": 43
+        },
+        {
+          "id": "ground_b029_t000_p55",
+          "on": 112.0,
+          "duration": 4,
+          "pitch": 55
+        },
+        {
+          "id": "ground_b030_t000_p43",
+          "on": 116.0,
+          "duration": 4,
+          "pitch": 43
+        },
+        {
+          "id": "ground_b030_t000_p55",
+          "on": 116.0,
+          "duration": 4,
+          "pitch": 55
+        },
+        {
+          "id": "ground_b031_t000_p42",
+          "on": 120.0,
+          "duration": 4,
+          "pitch": 42
+        },
+        {
+          "id": "ground_b031_t000_p54",
+          "on": 120.0,
+          "duration": 4,
+          "pitch": 54
+        },
+        {
+          "id": "ground_b032_t000_p35",
+          "on": 124.0,
+          "duration": 4,
+          "pitch": 35
+        },
+        {
+          "id": "ground_b032_t000_p47",
+          "on": 124.0,
+          "duration": 4,
+          "pitch": 47
+        },
+        {
+          "id": "ground_b033_t000_p43",
+          "on": 128.0,
+          "duration": 4,
+          "pitch": 43
+        },
+        {
+          "id": "ground_b034_t000_p42",
+          "on": 132.0,
+          "duration": 4,
+          "pitch": 42
+        },
+        {
+          "id": "ground_b035_t000_p40",
+          "on": 136.0,
+          "duration": 4,
+          "pitch": 40
+        },
+        {
+          "id": "ground_b036_t000_p33",
+          "on": 140.0,
+          "duration": 4,
+          "pitch": 33
+        },
+        {
+          "id": "ground_b037_t000_p38",
+          "on": 144.0,
+          "duration": 4,
+          "pitch": 38
+        },
+        {
+          "id": "ground_b038_t000_p38",
+          "on": 148.0,
+          "duration": 4,
+          "pitch": 38
+        },
+        {
+          "id": "ground_b039_t000_p38",
+          "on": 152.0,
+          "duration": 4,
+          "pitch": 38
+        },
+        {
+          "id": "ground_b040_t000_p38",
+          "on": 156.0,
+          "duration": 4,
+          "pitch": 38
+        }
+      ],
+      "performance": {
+        "notes": {
+          "ground_b001_t000_p38": {
+            "velocity": 50,
+            "timing_ms": 3.02,
+            "gate": 0.935
+          },
+          "ground_b002_t000_p38": {
+            "velocity": 53,
+            "timing_ms": 2.82,
+            "gate": 1.0026
+          },
+          "ground_b003_t000_p43": {
+            "velocity": 56,
+            "timing_ms": 3.72,
+            "gate": 1.0027
+          },
+          "ground_b004_t000_p38": {
+            "velocity": 56,
+            "timing_ms": 3.7,
+            "gate": 0.9965
+          },
+          "ground_b005_t000_p38": {
+            "velocity": 62,
+            "timing_ms": -4.78,
+            "gate": 1.0039
+          },
+          "ground_b006_t000_p42": {
+            "velocity": 68,
+            "timing_ms": 2.02,
+            "gate": 0.9992
+          },
+          "ground_b007_t000_p35": {
+            "velocity": 66,
+            "timing_ms": 6.76,
+            "gate": 0.9956
+          },
+          "ground_b008_t000_p33": {
+            "velocity": 67,
+            "timing_ms": 13.04,
+            "gate": 0.9834
+          },
+          "ground_b009_t000_p43": {
+            "velocity": 63,
+            "timing_ms": 6.92,
+            "gate": 0.9957
+          },
+          "ground_b010_t000_p42": {
+            "velocity": 65,
+            "timing_ms": -2.8,
+            "gate": 0.9963
+          },
+          "ground_b011_t000_p40": {
+            "velocity": 63,
+            "timing_ms": 1.92,
+            "gate": 0.9756
+          },
+          "ground_b012_t000_p33": {
+            "velocity": 63,
+            "timing_ms": 2.7,
+            "gate": 0.9803
+          },
+          "ground_b013_t000_p34": {
+            "velocity": 52,
+            "timing_ms": 5.01,
+            "gate": 0.9946
+          },
+          "ground_b014_t000_p33": {
+            "velocity": 55,
+            "timing_ms": 5.93,
+            "gate": 1.0348
+          },
+          "ground_b015_t000_p43": {
+            "velocity": 54,
+            "timing_ms": 6.98,
+            "gate": 1.0406
+          },
+          "ground_b016_t000_p41": {
+            "velocity": 56,
+            "timing_ms": 11.63,
+            "gate": 1.0191
+          },
+          "ground_b017_t000_p34": {
+            "velocity": 54,
+            "timing_ms": 4.06,
+            "gate": 1.0196
+          },
+          "ground_b018_t000_p36": {
+            "velocity": 53,
+            "timing_ms": 2.8,
+            "gate": 1.0251
+          },
+          "ground_b019_t000_p33": {
+            "velocity": 54,
+            "timing_ms": -0.7,
+            "gate": 1.0133
+          },
+          "ground_b020_t000_p33": {
+            "velocity": 55,
+            "timing_ms": 4.65,
+            "gate": 1.0207
+          },
+          "ground_b021_t000_p38": {
+            "velocity": 61,
+            "timing_ms": -0.88,
+            "gate": 0.9827
+          },
+          "ground_b021_t000_p50": {
+            "velocity": 30,
+            "timing_ms": -0.88,
+            "gate": 0.9827
+          },
+          "ground_b022_t000_p37": {
+            "velocity": 65,
+            "timing_ms": 1.09,
+            "gate": 1.0113
+          },
+          "ground_b022_t000_p49": {
+            "velocity": 32,
+            "timing_ms": 1.09,
+            "gate": 1.0113
+          },
+          "ground_b023_t000_p35": {
+            "velocity": 66,
+            "timing_ms": 10.28,
+            "gate": 1.0318
+          },
+          "ground_b023_t000_p47": {
+            "velocity": 34,
+            "timing_ms": 10.28,
+            "gate": 1.0318
+          },
+          "ground_b024_t000_p33": {
+            "velocity": 67,
+            "timing_ms": -4.98,
+            "gate": 1.0086
+          },
+          "ground_b024_t000_p45": {
+            "velocity": 34,
+            "timing_ms": -4.98,
+            "gate": 1.0086
+          },
+          "ground_b025_t000_p43": {
+            "velocity": 59,
+            "timing_ms": 5.11,
+            "gate": 0.9969
+          },
+          "ground_b025_t000_p55": {
+            "velocity": 29,
+            "timing_ms": 5.11,
+            "gate": 0.9969
+          },
+          "ground_b026_t000_p42": {
+            "velocity": 62,
+            "timing_ms": 0.85,
+            "gate": 1.0038
+          },
+          "ground_b026_t000_p54": {
+            "velocity": 31,
+            "timing_ms": 0.85,
+            "gate": 1.0038
+          },
+          "ground_b027_t000_p40": {
+            "velocity": 69,
+            "timing_ms": 8.24,
+            "gate": 1.0101
+          },
+          "ground_b027_t000_p52": {
+            "velocity": 35,
+            "timing_ms": 8.24,
+            "gate": 1.0101
+          },
+          "ground_b028_t000_p33": {
+            "velocity": 70,
+            "timing_ms": 1.07,
+            "gate": 0.9817
+          },
+          "ground_b028_t000_p45": {
+            "velocity": 35,
+            "timing_ms": 1.07,
+            "gate": 0.9817
+          },
+          "ground_b029_t000_p43": {
+            "velocity": 62,
+            "timing_ms": 1.43,
+            "gate": 1.0077
+          },
+          "ground_b029_t000_p55": {
+            "velocity": 30,
+            "timing_ms": 1.43,
+            "gate": 1.0077
+          },
+          "ground_b030_t000_p43": {
+            "velocity": 63,
+            "timing_ms": 1.92,
+            "gate": 1.0284
+          },
+          "ground_b030_t000_p55": {
+            "velocity": 32,
+            "timing_ms": 1.92,
+            "gate": 1.0284
+          },
+          "ground_b031_t000_p42": {
+            "velocity": 65,
+            "timing_ms": 7.85,
+            "gate": 0.9846
+          },
+          "ground_b031_t000_p54": {
+            "velocity": 33,
+            "timing_ms": 7.85,
+            "gate": 0.9846
+          },
+          "ground_b032_t000_p35": {
+            "velocity": 65,
+            "timing_ms": 4.18,
+            "gate": 0.9925
+          },
+          "ground_b032_t000_p47": {
+            "velocity": 33,
+            "timing_ms": 4.18,
+            "gate": 0.9925
+          },
+          "ground_b033_t000_p43": {
+            "velocity": 65,
+            "timing_ms": 7.05,
+            "gate": 0.9847
+          },
+          "ground_b034_t000_p42": {
+            "velocity": 65,
+            "timing_ms": 6.65,
+            "gate": 0.9869
+          },
+          "ground_b035_t000_p40": {
+            "velocity": 65,
+            "timing_ms": 3.9,
+            "gate": 0.9751
+          },
+          "ground_b036_t000_p33": {
+            "velocity": 66,
+            "timing_ms": -1.99,
+            "gate": 0.9901
+          },
+          "ground_b037_t000_p38": {
+            "velocity": 62,
+            "timing_ms": 5.87,
+            "gate": 1.0034
+          },
+          "ground_b038_t000_p38": {
+            "velocity": 63,
+            "timing_ms": 2.96,
+            "gate": 0.9617
+          },
+          "ground_b039_t000_p38": {
+            "velocity": 67,
+            "timing_ms": 2.08,
+            "gate": 1.0115
+          },
+          "ground_b040_t000_p38": {
+            "velocity": 65,
+            "timing_ms": 5.5,
+            "gate": 0.9757
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -25,
+        "reverb_db": -24,
+        "lowpass": 900
+      },
+      "surge": {
+        "preset": "moody_pad"
+      }
+    },
+    {
+      "id": "thread",
+      "role": "harmony",
+      "engine": "synth",
+      "notes": [
+        {
+          "id": "thread_b001_t000_p69",
+          "on": 0.0,
+          "duration": 16,
+          "pitch": 69
+        },
+        {
+          "id": "thread_b005_t000_p69",
+          "on": 16.0,
+          "duration": 32,
+          "pitch": 69
+        },
+        {
+          "id": "thread_b013_t000_p81",
+          "on": 48.0,
+          "duration": 32,
+          "pitch": 81
+        },
+        {
+          "id": "thread_b021_t000_p81",
+          "on": 80.0,
+          "duration": 48,
+          "pitch": 81
+        },
+        {
+          "id": "thread_b021_t000_p69",
+          "on": 80.0,
+          "duration": 48,
+          "pitch": 69
+        },
+        {
+          "id": "thread_b033_t000_p69",
+          "on": 128.0,
+          "duration": 20,
+          "pitch": 69
+        },
+        {
+          "id": "thread_b039_t000_p69",
+          "on": 152.0,
+          "duration": 8,
+          "pitch": 69
+        }
+      ],
+      "performance": {
+        "notes": {
+          "thread_b001_t000_p69": {
+            "velocity": 67,
+            "timing_ms": 2.72,
+            "gate": 1.015
+          },
+          "thread_b005_t000_p69": {
+            "velocity": 65,
+            "timing_ms": 4.01,
+            "gate": 1.015
+          },
+          "thread_b013_t000_p81": {
+            "velocity": 50,
+            "timing_ms": 4.91,
+            "gate": 1.015
+          },
+          "thread_b021_t000_p81": {
+            "velocity": 67,
+            "timing_ms": -15.18,
+            "gate": 1.015
+          },
+          "thread_b021_t000_p69": {
+            "velocity": 59,
+            "timing_ms": -7.55,
+            "gate": 1.015
+          },
+          "thread_b033_t000_p69": {
+            "velocity": 72,
+            "timing_ms": 11.17,
+            "gate": 1.015
+          },
+          "thread_b039_t000_p69": {
+            "velocity": 60,
+            "timing_ms": 5.54,
+            "gate": 1.015
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -33,
+        "reverb_db": -10,
+        "pan": 0.15
+      },
+      "synth": {
+        "oscillators": [
+          {
+            "wave": "sine",
+            "level": 1.0
+          },
+          {
+            "wave": "triangle",
+            "level": 0.25,
+            "octave": 1
+          }
+        ],
+        "amp": {
+          "attack": 1.4,
+          "decay": 0.5,
+          "sustain": 0.9,
+          "release": 2.5
+        }
+      }
+    },
+    {
+      "id": "keys",
+      "role": "rhythm",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "keys_b005_t000_p57",
+          "on": 16.0,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b005_t000_p64",
+          "on": 16.0,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "keys_b005_t072_p61",
+          "on": 17.5,
+          "duration": 1.5,
+          "pitch": 61
+        },
+        {
+          "id": "keys_b005_t144_p66",
+          "on": 19.0,
+          "duration": 1,
+          "pitch": 66
+        },
+        {
+          "id": "keys_b006_t000_p57",
+          "on": 20.0,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b006_t000_p64",
+          "on": 20.0,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "keys_b006_t072_p61",
+          "on": 21.5,
+          "duration": 1.5,
+          "pitch": 61
+        },
+        {
+          "id": "keys_b006_t144_p66",
+          "on": 23.0,
+          "duration": 1,
+          "pitch": 66
+        },
+        {
+          "id": "keys_b006_t168_p61",
+          "on": 23.5,
+          "duration": 0.5,
+          "pitch": 61
+        },
+        {
+          "id": "keys_b007_t000_p57",
+          "on": 24.0,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b007_t000_p62",
+          "on": 24.0,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "keys_b007_t072_p59",
+          "on": 25.5,
+          "duration": 1.5,
+          "pitch": 59
+        },
+        {
+          "id": "keys_b007_t144_p66",
+          "on": 27.0,
+          "duration": 1,
+          "pitch": 66
+        },
+        {
+          "id": "keys_b008_t000_p57",
+          "on": 28.0,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b008_t000_p62",
+          "on": 28.0,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "keys_b008_t072_p59",
+          "on": 29.5,
+          "duration": 1.5,
+          "pitch": 59
+        },
+        {
+          "id": "keys_b008_t144_p73",
+          "on": 31.0,
+          "duration": 1,
+          "pitch": 73
+        },
+        {
+          "id": "keys_b008_t168_p59",
+          "on": 31.5,
+          "duration": 0.5,
+          "pitch": 59
+        },
+        {
+          "id": "keys_b009_t000_p54",
+          "on": 32.0,
+          "duration": 1.5,
+          "pitch": 54
+        },
+        {
+          "id": "keys_b009_t000_p62",
+          "on": 32.0,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "keys_b009_t072_p57",
+          "on": 33.5,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b009_t144_p71",
+          "on": 35.0,
+          "duration": 1,
+          "pitch": 71
+        },
+        {
+          "id": "keys_b010_t000_p54",
+          "on": 36.0,
+          "duration": 1.5,
+          "pitch": 54
+        },
+        {
+          "id": "keys_b010_t000_p62",
+          "on": 36.0,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "keys_b010_t072_p57",
+          "on": 37.5,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b010_t144_p74",
+          "on": 39.0,
+          "duration": 1,
+          "pitch": 74
+        },
+        {
+          "id": "keys_b010_t168_p57",
+          "on": 39.5,
+          "duration": 0.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b011_t000_p55",
+          "on": 40.0,
+          "duration": 1.5,
+          "pitch": 55
+        },
+        {
+          "id": "keys_b011_t000_p64",
+          "on": 40.0,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "keys_b011_t072_p57",
+          "on": 41.5,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b011_t144_p74",
+          "on": 43.0,
+          "duration": 1,
+          "pitch": 74
+        },
+        {
+          "id": "keys_b012_t000_p55",
+          "on": 44.0,
+          "duration": 1.5,
+          "pitch": 55
+        },
+        {
+          "id": "keys_b012_t000_p64",
+          "on": 44.0,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "keys_b012_t072_p57",
+          "on": 45.5,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b021_t000_p57",
+          "on": 80.0,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b021_t000_p64",
+          "on": 80.0,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "keys_b021_t072_p61",
+          "on": 81.5,
+          "duration": 1.5,
+          "pitch": 61
+        },
+        {
+          "id": "keys_b021_t144_p66",
+          "on": 83.0,
+          "duration": 1,
+          "pitch": 66
+        },
+        {
+          "id": "keys_b022_t000_p57",
+          "on": 84.0,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b022_t000_p64",
+          "on": 84.0,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "keys_b022_t072_p61",
+          "on": 85.5,
+          "duration": 1.5,
+          "pitch": 61
+        },
+        {
+          "id": "keys_b022_t144_p69",
+          "on": 87.0,
+          "duration": 1,
+          "pitch": 69
+        },
+        {
+          "id": "keys_b022_t168_p61",
+          "on": 87.5,
+          "duration": 0.5,
+          "pitch": 61
+        },
+        {
+          "id": "keys_b023_t000_p57",
+          "on": 88.0,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b023_t000_p62",
+          "on": 88.0,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "keys_b023_t072_p59",
+          "on": 89.5,
+          "duration": 1.5,
+          "pitch": 59
+        },
+        {
+          "id": "keys_b023_t144_p73",
+          "on": 91.0,
+          "duration": 1,
+          "pitch": 73
+        },
+        {
+          "id": "keys_b024_t000_p57",
+          "on": 92.0,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b024_t000_p66",
+          "on": 92.0,
+          "duration": 1.5,
+          "pitch": 66
+        },
+        {
+          "id": "keys_b024_t072_p61",
+          "on": 93.5,
+          "duration": 1.5,
+          "pitch": 61
+        },
+        {
+          "id": "keys_b024_t144_p76",
+          "on": 95.0,
+          "duration": 1,
+          "pitch": 76
+        },
+        {
+          "id": "keys_b024_t168_p61",
+          "on": 95.5,
+          "duration": 0.5,
+          "pitch": 61
+        },
+        {
+          "id": "keys_b025_t000_p57",
+          "on": 96.0,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b025_t000_p66",
+          "on": 96.0,
+          "duration": 1.5,
+          "pitch": 66
+        },
+        {
+          "id": "keys_b025_t072_p62",
+          "on": 97.5,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "keys_b025_t144_p71",
+          "on": 99.0,
+          "duration": 1,
+          "pitch": 71
+        },
+        {
+          "id": "keys_b026_t000_p57",
+          "on": 100.0,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b026_t000_p66",
+          "on": 100.0,
+          "duration": 1.5,
+          "pitch": 66
+        },
+        {
+          "id": "keys_b026_t072_p62",
+          "on": 101.5,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "keys_b026_t144_p74",
+          "on": 103.0,
+          "duration": 1,
+          "pitch": 74
+        },
+        {
+          "id": "keys_b026_t168_p62",
+          "on": 103.5,
+          "duration": 0.5,
+          "pitch": 62
+        },
+        {
+          "id": "keys_b027_t000_p55",
+          "on": 104.0,
+          "duration": 1.5,
+          "pitch": 55
+        },
+        {
+          "id": "keys_b027_t000_p66",
+          "on": 104.0,
+          "duration": 1.5,
+          "pitch": 66
+        },
+        {
+          "id": "keys_b027_t072_p64",
+          "on": 105.5,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "keys_b027_t144_p74",
+          "on": 107.0,
+          "duration": 1,
+          "pitch": 74
+        },
+        {
+          "id": "keys_b028_t000_p55",
+          "on": 108.0,
+          "duration": 1.5,
+          "pitch": 55
+        },
+        {
+          "id": "keys_b028_t000_p64",
+          "on": 108.0,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "keys_b028_t072_p62",
+          "on": 109.5,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "keys_b029_t000_p59",
+          "on": 112.0,
+          "duration": 1.5,
+          "pitch": 59
+        },
+        {
+          "id": "keys_b029_t000_p66",
+          "on": 112.0,
+          "duration": 1.5,
+          "pitch": 66
+        },
+        {
+          "id": "keys_b029_t072_p62",
+          "on": 113.5,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "keys_b029_t144_p69",
+          "on": 115.0,
+          "duration": 1,
+          "pitch": 69
+        },
+        {
+          "id": "keys_b030_t000_p57",
+          "on": 116.0,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b030_t000_p64",
+          "on": 116.0,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "keys_b030_t072_p61",
+          "on": 117.5,
+          "duration": 1.5,
+          "pitch": 61
+        },
+        {
+          "id": "keys_b030_t144_p69",
+          "on": 119.0,
+          "duration": 1,
+          "pitch": 69
+        },
+        {
+          "id": "keys_b030_t168_p61",
+          "on": 119.5,
+          "duration": 0.5,
+          "pitch": 61
+        },
+        {
+          "id": "keys_b031_t000_p54",
+          "on": 120.0,
+          "duration": 1.5,
+          "pitch": 54
+        },
+        {
+          "id": "keys_b031_t000_p64",
+          "on": 120.0,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "keys_b031_t072_p61",
+          "on": 121.5,
+          "duration": 1.5,
+          "pitch": 61
+        },
+        {
+          "id": "keys_b031_t144_p69",
+          "on": 123.0,
+          "duration": 1,
+          "pitch": 69
+        },
+        {
+          "id": "keys_b032_t000_p54",
+          "on": 124.0,
+          "duration": 1.5,
+          "pitch": 54
+        },
+        {
+          "id": "keys_b032_t000_p62",
+          "on": 124.0,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "keys_b032_t072_p57",
+          "on": 125.5,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b032_t144_p71",
+          "on": 127.0,
+          "duration": 1,
+          "pitch": 71
+        },
+        {
+          "id": "keys_b032_t168_p57",
+          "on": 127.5,
+          "duration": 0.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b033_t000_p54",
+          "on": 128.0,
+          "duration": 1.5,
+          "pitch": 54
+        },
+        {
+          "id": "keys_b033_t000_p62",
+          "on": 128.0,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "keys_b033_t072_p57",
+          "on": 129.5,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b033_t144_p71",
+          "on": 131.0,
+          "duration": 1,
+          "pitch": 71
+        },
+        {
+          "id": "keys_b034_t000_p54",
+          "on": 132.0,
+          "duration": 1.5,
+          "pitch": 54
+        },
+        {
+          "id": "keys_b034_t000_p62",
+          "on": 132.0,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "keys_b034_t072_p57",
+          "on": 133.5,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b034_t144_p74",
+          "on": 135.0,
+          "duration": 1,
+          "pitch": 74
+        },
+        {
+          "id": "keys_b034_t168_p57",
+          "on": 135.5,
+          "duration": 0.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b035_t000_p55",
+          "on": 136.0,
+          "duration": 1.5,
+          "pitch": 55
+        },
+        {
+          "id": "keys_b035_t000_p64",
+          "on": 136.0,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "keys_b035_t072_p57",
+          "on": 137.5,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "keys_b035_t144_p74",
+          "on": 139.0,
+          "duration": 1,
+          "pitch": 74
+        },
+        {
+          "id": "keys_b036_t000_p55",
+          "on": 140.0,
+          "duration": 1.5,
+          "pitch": 55
+        },
+        {
+          "id": "keys_b036_t000_p64",
+          "on": 140.0,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "keys_b036_t072_p57",
+          "on": 141.5,
+          "duration": 1.5,
+          "pitch": 57
+        }
+      ],
+      "performance": {
+        "notes": {
+          "keys_b005_t000_p57": {
+            "velocity": 64,
+            "timing_ms": 1.88,
+            "gate": 1.0479
+          },
+          "keys_b005_t000_p64": {
+            "velocity": 55,
+            "timing_ms": 1.88,
+            "gate": 1.0479
+          },
+          "keys_b005_t072_p61": {
+            "velocity": 48,
+            "timing_ms": 1.22,
+            "gate": 1.0616
+          },
+          "keys_b005_t144_p66": {
+            "velocity": 51,
+            "timing_ms": -6.99,
+            "gate": 1.0471
+          },
+          "keys_b006_t000_p57": {
+            "velocity": 66,
+            "timing_ms": -3.66,
+            "gate": 1.0324
+          },
+          "keys_b006_t000_p64": {
+            "velocity": 57,
+            "timing_ms": -3.66,
+            "gate": 1.0324
+          },
+          "keys_b006_t072_p61": {
+            "velocity": 51,
+            "timing_ms": 2.57,
+            "gate": 1.037
+          },
+          "keys_b006_t144_p66": {
+            "velocity": 52,
+            "timing_ms": 9.91,
+            "gate": 1.0046
+          },
+          "keys_b006_t168_p61": {
+            "velocity": 44,
+            "timing_ms": 9.64,
+            "gate": 0.9811
+          },
+          "keys_b007_t000_p57": {
+            "velocity": 63,
+            "timing_ms": 8.19,
+            "gate": 1.0035
+          },
+          "keys_b007_t000_p62": {
+            "velocity": 55,
+            "timing_ms": 8.19,
+            "gate": 1.0035
+          },
+          "keys_b007_t072_p59": {
+            "velocity": 49,
+            "timing_ms": -0.92,
+            "gate": 0.9984
+          },
+          "keys_b007_t144_p66": {
+            "velocity": 51,
+            "timing_ms": 1.79,
+            "gate": 1.0078
+          },
+          "keys_b008_t000_p57": {
+            "velocity": 65,
+            "timing_ms": -1.84,
+            "gate": 0.9982
+          },
+          "keys_b008_t000_p62": {
+            "velocity": 56,
+            "timing_ms": -1.84,
+            "gate": 0.9982
+          },
+          "keys_b008_t072_p59": {
+            "velocity": 51,
+            "timing_ms": 2.66,
+            "gate": 1.0552
+          },
+          "keys_b008_t144_p73": {
+            "velocity": 51,
+            "timing_ms": -0.94,
+            "gate": 1.0446
+          },
+          "keys_b008_t168_p59": {
+            "velocity": 41,
+            "timing_ms": -1.61,
+            "gate": 0.9953
+          },
+          "keys_b009_t000_p54": {
+            "velocity": 61,
+            "timing_ms": -5.61,
+            "gate": 1.0236
+          },
+          "keys_b009_t000_p62": {
+            "velocity": 53,
+            "timing_ms": -5.61,
+            "gate": 1.0236
+          },
+          "keys_b009_t072_p57": {
+            "velocity": 49,
+            "timing_ms": -4.13,
+            "gate": 1.0266
+          },
+          "keys_b009_t144_p71": {
+            "velocity": 50,
+            "timing_ms": -4.93,
+            "gate": 0.9744
+          },
+          "keys_b010_t000_p54": {
+            "velocity": 63,
+            "timing_ms": -3.68,
+            "gate": 0.9511
+          },
+          "keys_b010_t000_p62": {
+            "velocity": 55,
+            "timing_ms": -3.68,
+            "gate": 0.9511
+          },
+          "keys_b010_t072_p57": {
+            "velocity": 50,
+            "timing_ms": -1.03,
+            "gate": 0.9551
+          },
+          "keys_b010_t144_p74": {
+            "velocity": 51,
+            "timing_ms": 1.54,
+            "gate": 0.9815
+          },
+          "keys_b010_t168_p57": {
+            "velocity": 42,
+            "timing_ms": -2.96,
+            "gate": 0.9687
+          },
+          "keys_b011_t000_p55": {
+            "velocity": 61,
+            "timing_ms": 2.35,
+            "gate": 1.0144
+          },
+          "keys_b011_t000_p64": {
+            "velocity": 54,
+            "timing_ms": 2.35,
+            "gate": 1.0144
+          },
+          "keys_b011_t072_p57": {
+            "velocity": 49,
+            "timing_ms": -6.57,
+            "gate": 1.0221
+          },
+          "keys_b011_t144_p74": {
+            "velocity": 51,
+            "timing_ms": -4.46,
+            "gate": 1.0068
+          },
+          "keys_b012_t000_p55": {
+            "velocity": 66,
+            "timing_ms": -2.92,
+            "gate": 1.0102
+          },
+          "keys_b012_t000_p64": {
+            "velocity": 57,
+            "timing_ms": -2.92,
+            "gate": 1.0102
+          },
+          "keys_b012_t072_p57": {
+            "velocity": 50,
+            "timing_ms": -2.38,
+            "gate": 1.0287
+          },
+          "keys_b021_t000_p57": {
+            "velocity": 69,
+            "timing_ms": 0.55,
+            "gate": 1.0587
+          },
+          "keys_b021_t000_p64": {
+            "velocity": 61,
+            "timing_ms": 0.55,
+            "gate": 1.0587
+          },
+          "keys_b021_t072_p61": {
+            "velocity": 55,
+            "timing_ms": -3.68,
+            "gate": 1.0374
+          },
+          "keys_b021_t144_p66": {
+            "velocity": 57,
+            "timing_ms": 1.21,
+            "gate": 1.0134
+          },
+          "keys_b022_t000_p57": {
+            "velocity": 71,
+            "timing_ms": -1.22,
+            "gate": 1.0179
+          },
+          "keys_b022_t000_p64": {
+            "velocity": 62,
+            "timing_ms": -1.22,
+            "gate": 1.0179
+          },
+          "keys_b022_t072_p61": {
+            "velocity": 56,
+            "timing_ms": -0.46,
+            "gate": 1.0039
+          },
+          "keys_b022_t144_p69": {
+            "velocity": 56,
+            "timing_ms": -2.86,
+            "gate": 1.0277
+          },
+          "keys_b022_t168_p61": {
+            "velocity": 50,
+            "timing_ms": 0.57,
+            "gate": 0.9886
+          },
+          "keys_b023_t000_p57": {
+            "velocity": 69,
+            "timing_ms": 1.88,
+            "gate": 1.0387
+          },
+          "keys_b023_t000_p62": {
+            "velocity": 61,
+            "timing_ms": 1.88,
+            "gate": 1.0387
+          },
+          "keys_b023_t072_p59": {
+            "velocity": 57,
+            "timing_ms": -10.19,
+            "gate": 1.0185
+          },
+          "keys_b023_t144_p73": {
+            "velocity": 56,
+            "timing_ms": -8.87,
+            "gate": 1.0453
+          },
+          "keys_b024_t000_p57": {
+            "velocity": 69,
+            "timing_ms": -6.98,
+            "gate": 1.0535
+          },
+          "keys_b024_t000_p66": {
+            "velocity": 61,
+            "timing_ms": -6.98,
+            "gate": 1.0535
+          },
+          "keys_b024_t072_p61": {
+            "velocity": 54,
+            "timing_ms": -3.52,
+            "gate": 1.0453
+          },
+          "keys_b024_t144_p76": {
+            "velocity": 54,
+            "timing_ms": 0.98,
+            "gate": 0.9963
+          },
+          "keys_b024_t168_p61": {
+            "velocity": 48,
+            "timing_ms": 1.22,
+            "gate": 0.9722
+          },
+          "keys_b025_t000_p57": {
+            "velocity": 66,
+            "timing_ms": -1.79,
+            "gate": 1.0376
+          },
+          "keys_b025_t000_p66": {
+            "velocity": 59,
+            "timing_ms": -1.79,
+            "gate": 1.0376
+          },
+          "keys_b025_t072_p62": {
+            "velocity": 52,
+            "timing_ms": 3.63,
+            "gate": 1.0465
+          },
+          "keys_b025_t144_p71": {
+            "velocity": 57,
+            "timing_ms": 1.08,
+            "gate": 0.9806
+          },
+          "keys_b026_t000_p57": {
+            "velocity": 67,
+            "timing_ms": 0.99,
+            "gate": 1.0273
+          },
+          "keys_b026_t000_p66": {
+            "velocity": 59,
+            "timing_ms": 0.99,
+            "gate": 1.0273
+          },
+          "keys_b026_t072_p62": {
+            "velocity": 57,
+            "timing_ms": 1.96,
+            "gate": 1.0012
+          },
+          "keys_b026_t144_p74": {
+            "velocity": 60,
+            "timing_ms": 4.69,
+            "gate": 0.9591
+          },
+          "keys_b026_t168_p62": {
+            "velocity": 52,
+            "timing_ms": -0.25,
+            "gate": 0.9373
+          },
+          "keys_b027_t000_p55": {
+            "velocity": 72,
+            "timing_ms": -6.76,
+            "gate": 0.9884
+          },
+          "keys_b027_t000_p66": {
+            "velocity": 64,
+            "timing_ms": -6.76,
+            "gate": 0.9884
+          },
+          "keys_b027_t072_p64": {
+            "velocity": 54,
+            "timing_ms": -0.03,
+            "gate": 1.0322
+          },
+          "keys_b027_t144_p74": {
+            "velocity": 58,
+            "timing_ms": 1.15,
+            "gate": 0.9892
+          },
+          "keys_b028_t000_p55": {
+            "velocity": 70,
+            "timing_ms": -2.69,
+            "gate": 0.993
+          },
+          "keys_b028_t000_p64": {
+            "velocity": 62,
+            "timing_ms": -2.69,
+            "gate": 0.993
+          },
+          "keys_b028_t072_p62": {
+            "velocity": 54,
+            "timing_ms": 3.05,
+            "gate": 1.0049
+          },
+          "keys_b029_t000_p59": {
+            "velocity": 64,
+            "timing_ms": 6.3,
+            "gate": 1.0259
+          },
+          "keys_b029_t000_p66": {
+            "velocity": 57,
+            "timing_ms": 6.3,
+            "gate": 1.0259
+          },
+          "keys_b029_t072_p62": {
+            "velocity": 57,
+            "timing_ms": -2.8,
+            "gate": 1.0458
+          },
+          "keys_b029_t144_p69": {
+            "velocity": 58,
+            "timing_ms": -5.38,
+            "gate": 1.0273
+          },
+          "keys_b030_t000_p57": {
+            "velocity": 70,
+            "timing_ms": -7.35,
+            "gate": 1.0319
+          },
+          "keys_b030_t000_p64": {
+            "velocity": 62,
+            "timing_ms": -7.35,
+            "gate": 1.0319
+          },
+          "keys_b030_t072_p61": {
+            "velocity": 56,
+            "timing_ms": -7.89,
+            "gate": 0.9886
+          },
+          "keys_b030_t144_p69": {
+            "velocity": 59,
+            "timing_ms": -3.72,
+            "gate": 0.9871
+          },
+          "keys_b030_t168_p61": {
+            "velocity": 49,
+            "timing_ms": 0.54,
+            "gate": 0.9278
+          },
+          "keys_b031_t000_p54": {
+            "velocity": 69,
+            "timing_ms": 1.8,
+            "gate": 0.9838
+          },
+          "keys_b031_t000_p64": {
+            "velocity": 61,
+            "timing_ms": 1.8,
+            "gate": 0.9838
+          },
+          "keys_b031_t072_p61": {
+            "velocity": 57,
+            "timing_ms": 2.94,
+            "gate": 0.9805
+          },
+          "keys_b031_t144_p69": {
+            "velocity": 60,
+            "timing_ms": -5.49,
+            "gate": 0.9363
+          },
+          "keys_b032_t000_p54": {
+            "velocity": 71,
+            "timing_ms": 0.57,
+            "gate": 0.9443
+          },
+          "keys_b032_t000_p62": {
+            "velocity": 63,
+            "timing_ms": 0.57,
+            "gate": 0.9443
+          },
+          "keys_b032_t072_p57": {
+            "velocity": 58,
+            "timing_ms": 6.61,
+            "gate": 0.9469
+          },
+          "keys_b032_t144_p71": {
+            "velocity": 59,
+            "timing_ms": 1.12,
+            "gate": 0.9705
+          },
+          "keys_b032_t168_p57": {
+            "velocity": 50,
+            "timing_ms": 1.42,
+            "gate": 0.9403
+          },
+          "keys_b033_t000_p54": {
+            "velocity": 69,
+            "timing_ms": 0.34,
+            "gate": 0.9708
+          },
+          "keys_b033_t000_p62": {
+            "velocity": 61,
+            "timing_ms": 0.34,
+            "gate": 0.9708
+          },
+          "keys_b033_t072_p57": {
+            "velocity": 56,
+            "timing_ms": 4.66,
+            "gate": 1.0758
+          },
+          "keys_b033_t144_p71": {
+            "velocity": 56,
+            "timing_ms": -2.76,
+            "gate": 1.0444
+          },
+          "keys_b034_t000_p54": {
+            "velocity": 68,
+            "timing_ms": 2.9,
+            "gate": 1.0477
+          },
+          "keys_b034_t000_p62": {
+            "velocity": 60,
+            "timing_ms": 2.9,
+            "gate": 1.0477
+          },
+          "keys_b034_t072_p57": {
+            "velocity": 57,
+            "timing_ms": 3.47,
+            "gate": 1.0204
+          },
+          "keys_b034_t144_p74": {
+            "velocity": 57,
+            "timing_ms": 2.31,
+            "gate": 0.9999
+          },
+          "keys_b034_t168_p57": {
+            "velocity": 52,
+            "timing_ms": 0.26,
+            "gate": 0.9543
+          },
+          "keys_b035_t000_p55": {
+            "velocity": 72,
+            "timing_ms": -4.89,
+            "gate": 1.0207
+          },
+          "keys_b035_t000_p64": {
+            "velocity": 64,
+            "timing_ms": -4.89,
+            "gate": 1.0207
+          },
+          "keys_b035_t072_p57": {
+            "velocity": 57,
+            "timing_ms": -2.82,
+            "gate": 1.0108
+          },
+          "keys_b035_t144_p74": {
+            "velocity": 59,
+            "timing_ms": 4.57,
+            "gate": 1.0002
+          },
+          "keys_b036_t000_p55": {
+            "velocity": 71,
+            "timing_ms": 3.17,
+            "gate": 1.0648
+          },
+          "keys_b036_t000_p64": {
+            "velocity": 63,
+            "timing_ms": 3.17,
+            "gate": 1.0648
+          },
+          "keys_b036_t072_p57": {
+            "velocity": 58,
+            "timing_ms": 2.09,
+            "gate": 1.0788
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -26,
+        "reverb_db": -13,
+        "pan": -0.2,
+        "space": "hall"
+      },
+      "surge": {
+        "preset": "soft_suitcase"
+      }
+    },
+    {
+      "id": "harp",
+      "role": "harmony",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "harp_b021_t000_p57",
+          "on": 80.0,
+          "duration": 1.0,
+          "pitch": 57
+        },
+        {
+          "id": "harp_b021_t024_p64",
+          "on": 80.5,
+          "duration": 1.0,
+          "pitch": 64
+        },
+        {
+          "id": "harp_b021_t048_p61",
+          "on": 81.0,
+          "duration": 1.0,
+          "pitch": 61
+        },
+        {
+          "id": "harp_b021_t072_p66",
+          "on": 81.5,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b021_t096_p64",
+          "on": 82.0,
+          "duration": 1.0,
+          "pitch": 64
+        },
+        {
+          "id": "harp_b021_t120_p69",
+          "on": 82.5,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b021_t144_p66",
+          "on": 83.0,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b021_t168_p73",
+          "on": 83.5,
+          "duration": 1.0,
+          "pitch": 73
+        },
+        {
+          "id": "harp_b022_t000_p69",
+          "on": 84.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b022_t024_p69",
+          "on": 84.5,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b022_t048_p64",
+          "on": 85.0,
+          "duration": 1.0,
+          "pitch": 64
+        },
+        {
+          "id": "harp_b022_t072_p61",
+          "on": 85.5,
+          "duration": 1.0,
+          "pitch": 61
+        },
+        {
+          "id": "harp_b022_t096_p57",
+          "on": 86.0,
+          "duration": 1.0,
+          "pitch": 57
+        },
+        {
+          "id": "harp_b022_t120_p61",
+          "on": 86.5,
+          "duration": 1.0,
+          "pitch": 61
+        },
+        {
+          "id": "harp_b022_t144_p64",
+          "on": 87.0,
+          "duration": 1.0,
+          "pitch": 64
+        },
+        {
+          "id": "harp_b022_t168_p69",
+          "on": 87.5,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b023_t000_p57",
+          "on": 88.0,
+          "duration": 1.0,
+          "pitch": 57
+        },
+        {
+          "id": "harp_b023_t024_p59",
+          "on": 88.5,
+          "duration": 1.0,
+          "pitch": 59
+        },
+        {
+          "id": "harp_b023_t048_p73",
+          "on": 89.0,
+          "duration": 1.0,
+          "pitch": 73
+        },
+        {
+          "id": "harp_b023_t072_p62",
+          "on": 89.5,
+          "duration": 1.0,
+          "pitch": 62
+        },
+        {
+          "id": "harp_b023_t096_p69",
+          "on": 90.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b023_t120_p71",
+          "on": 90.5,
+          "duration": 1.0,
+          "pitch": 71
+        },
+        {
+          "id": "harp_b023_t144_p69",
+          "on": 91.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b023_t168_p62",
+          "on": 91.5,
+          "duration": 1.0,
+          "pitch": 62
+        },
+        {
+          "id": "harp_b024_t000_p57",
+          "on": 92.0,
+          "duration": 1.0,
+          "pitch": 57
+        },
+        {
+          "id": "harp_b024_t024_p61",
+          "on": 92.5,
+          "duration": 1.0,
+          "pitch": 61
+        },
+        {
+          "id": "harp_b024_t048_p66",
+          "on": 93.0,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b024_t072_p76",
+          "on": 93.5,
+          "duration": 1.0,
+          "pitch": 76
+        },
+        {
+          "id": "harp_b024_t096_p69",
+          "on": 94.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b024_t120_p76",
+          "on": 94.5,
+          "duration": 1.0,
+          "pitch": 76
+        },
+        {
+          "id": "harp_b024_t144_p66",
+          "on": 95.0,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b024_t168_p61",
+          "on": 95.5,
+          "duration": 1.0,
+          "pitch": 61
+        },
+        {
+          "id": "harp_b025_t000_p57",
+          "on": 96.0,
+          "duration": 1.0,
+          "pitch": 57
+        },
+        {
+          "id": "harp_b025_t024_p66",
+          "on": 96.5,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b025_t048_p62",
+          "on": 97.0,
+          "duration": 1.0,
+          "pitch": 62
+        },
+        {
+          "id": "harp_b025_t072_p71",
+          "on": 97.5,
+          "duration": 1.0,
+          "pitch": 71
+        },
+        {
+          "id": "harp_b025_t096_p66",
+          "on": 98.0,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b025_t120_p69",
+          "on": 98.5,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b025_t144_p71",
+          "on": 99.0,
+          "duration": 1.0,
+          "pitch": 71
+        },
+        {
+          "id": "harp_b025_t168_p74",
+          "on": 99.5,
+          "duration": 1.0,
+          "pitch": 74
+        },
+        {
+          "id": "harp_b026_t000_p69",
+          "on": 100.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b026_t024_p74",
+          "on": 100.5,
+          "duration": 1.0,
+          "pitch": 74
+        },
+        {
+          "id": "harp_b026_t048_p66",
+          "on": 101.0,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b026_t072_p62",
+          "on": 101.5,
+          "duration": 1.0,
+          "pitch": 62
+        },
+        {
+          "id": "harp_b026_t096_p57",
+          "on": 102.0,
+          "duration": 1.0,
+          "pitch": 57
+        },
+        {
+          "id": "harp_b026_t120_p62",
+          "on": 102.5,
+          "duration": 1.0,
+          "pitch": 62
+        },
+        {
+          "id": "harp_b026_t144_p66",
+          "on": 103.0,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b026_t168_p74",
+          "on": 103.5,
+          "duration": 1.0,
+          "pitch": 74
+        },
+        {
+          "id": "harp_b027_t000_p55",
+          "on": 104.0,
+          "duration": 1.0,
+          "pitch": 55
+        },
+        {
+          "id": "harp_b027_t024_p64",
+          "on": 104.5,
+          "duration": 1.0,
+          "pitch": 64
+        },
+        {
+          "id": "harp_b027_t048_p74",
+          "on": 105.0,
+          "duration": 1.0,
+          "pitch": 74
+        },
+        {
+          "id": "harp_b027_t072_p66",
+          "on": 105.5,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b027_t096_p67",
+          "on": 106.0,
+          "duration": 1.0,
+          "pitch": 67
+        },
+        {
+          "id": "harp_b027_t120_p76",
+          "on": 106.5,
+          "duration": 1.0,
+          "pitch": 76
+        },
+        {
+          "id": "harp_b027_t144_p67",
+          "on": 107.0,
+          "duration": 1.0,
+          "pitch": 67
+        },
+        {
+          "id": "harp_b027_t168_p66",
+          "on": 107.5,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b028_t000_p55",
+          "on": 108.0,
+          "duration": 1.0,
+          "pitch": 55
+        },
+        {
+          "id": "harp_b028_t024_p62",
+          "on": 108.5,
+          "duration": 1.0,
+          "pitch": 62
+        },
+        {
+          "id": "harp_b028_t048_p64",
+          "on": 109.0,
+          "duration": 1.0,
+          "pitch": 64
+        },
+        {
+          "id": "harp_b028_t072_p69",
+          "on": 109.5,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b028_t096_p67",
+          "on": 110.0,
+          "duration": 1.0,
+          "pitch": 67
+        },
+        {
+          "id": "harp_b028_t120_p69",
+          "on": 110.5,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b028_t144_p64",
+          "on": 111.0,
+          "duration": 1.0,
+          "pitch": 64
+        },
+        {
+          "id": "harp_b028_t168_p62",
+          "on": 111.5,
+          "duration": 1.0,
+          "pitch": 62
+        },
+        {
+          "id": "harp_b029_t000_p59",
+          "on": 112.0,
+          "duration": 1.0,
+          "pitch": 59
+        },
+        {
+          "id": "harp_b029_t024_p66",
+          "on": 112.5,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b029_t048_p62",
+          "on": 113.0,
+          "duration": 1.0,
+          "pitch": 62
+        },
+        {
+          "id": "harp_b029_t072_p69",
+          "on": 113.5,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b029_t096_p66",
+          "on": 114.0,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b029_t120_p71",
+          "on": 114.5,
+          "duration": 1.0,
+          "pitch": 71
+        },
+        {
+          "id": "harp_b029_t144_p69",
+          "on": 115.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b029_t168_p74",
+          "on": 115.5,
+          "duration": 1.0,
+          "pitch": 74
+        },
+        {
+          "id": "harp_b030_t000_p69",
+          "on": 116.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b030_t024_p69",
+          "on": 116.5,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b030_t048_p64",
+          "on": 117.0,
+          "duration": 1.0,
+          "pitch": 64
+        },
+        {
+          "id": "harp_b030_t072_p61",
+          "on": 117.5,
+          "duration": 1.0,
+          "pitch": 61
+        },
+        {
+          "id": "harp_b030_t096_p57",
+          "on": 118.0,
+          "duration": 1.0,
+          "pitch": 57
+        },
+        {
+          "id": "harp_b030_t120_p61",
+          "on": 118.5,
+          "duration": 1.0,
+          "pitch": 61
+        },
+        {
+          "id": "harp_b030_t144_p64",
+          "on": 119.0,
+          "duration": 1.0,
+          "pitch": 64
+        },
+        {
+          "id": "harp_b030_t168_p69",
+          "on": 119.5,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b031_t000_p54",
+          "on": 120.0,
+          "duration": 1.0,
+          "pitch": 54
+        },
+        {
+          "id": "harp_b031_t024_p61",
+          "on": 120.5,
+          "duration": 1.0,
+          "pitch": 61
+        },
+        {
+          "id": "harp_b031_t048_p69",
+          "on": 121.0,
+          "duration": 1.0,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b031_t072_p64",
+          "on": 121.5,
+          "duration": 1.0,
+          "pitch": 64
+        },
+        {
+          "id": "harp_b031_t096_p66",
+          "on": 122.0,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b031_t120_p73",
+          "on": 122.5,
+          "duration": 1.0,
+          "pitch": 73
+        },
+        {
+          "id": "harp_b031_t144_p66",
+          "on": 123.0,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b031_t168_p64",
+          "on": 123.5,
+          "duration": 1.0,
+          "pitch": 64
+        },
+        {
+          "id": "harp_b032_t000_p54",
+          "on": 124.0,
+          "duration": 1.0,
+          "pitch": 54
+        },
+        {
+          "id": "harp_b032_t024_p57",
+          "on": 124.5,
+          "duration": 1.0,
+          "pitch": 57
+        },
+        {
+          "id": "harp_b032_t048_p62",
+          "on": 125.0,
+          "duration": 1.0,
+          "pitch": 62
+        },
+        {
+          "id": "harp_b032_t072_p71",
+          "on": 125.5,
+          "duration": 1.0,
+          "pitch": 71
+        },
+        {
+          "id": "harp_b032_t096_p66",
+          "on": 126.0,
+          "duration": 1.0,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b032_t120_p71",
+          "on": 126.5,
+          "duration": 1.0,
+          "pitch": 71
+        },
+        {
+          "id": "harp_b032_t144_p62",
+          "on": 127.0,
+          "duration": 1.0,
+          "pitch": 62
+        },
+        {
+          "id": "harp_b032_t168_p57",
+          "on": 127.5,
+          "duration": 1.0,
+          "pitch": 57
+        },
+        {
+          "id": "harp_b033_t000_p54",
+          "on": 128.0,
+          "duration": 1.5,
+          "pitch": 54
+        },
+        {
+          "id": "harp_b033_t048_p57",
+          "on": 129.0,
+          "duration": 1.5,
+          "pitch": 57
+        },
+        {
+          "id": "harp_b033_t096_p62",
+          "on": 130.0,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "harp_b033_t144_p71",
+          "on": 131.0,
+          "duration": 1.5,
+          "pitch": 71
+        },
+        {
+          "id": "harp_b034_t000_p66",
+          "on": 132.0,
+          "duration": 1.5,
+          "pitch": 66
+        },
+        {
+          "id": "harp_b034_t048_p62",
+          "on": 133.0,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "harp_b034_t096_p54",
+          "on": 134.0,
+          "duration": 1.5,
+          "pitch": 54
+        },
+        {
+          "id": "harp_b034_t144_p62",
+          "on": 135.0,
+          "duration": 1.5,
+          "pitch": 62
+        },
+        {
+          "id": "harp_b035_t000_p55",
+          "on": 136.0,
+          "duration": 1.5,
+          "pitch": 55
+        },
+        {
+          "id": "harp_b035_t048_p74",
+          "on": 137.0,
+          "duration": 1.5,
+          "pitch": 74
+        },
+        {
+          "id": "harp_b035_t096_p67",
+          "on": 138.0,
+          "duration": 1.5,
+          "pitch": 67
+        },
+        {
+          "id": "harp_b035_t144_p67",
+          "on": 139.0,
+          "duration": 1.5,
+          "pitch": 67
+        },
+        {
+          "id": "harp_b036_t000_p55",
+          "on": 140.0,
+          "duration": 1.5,
+          "pitch": 55
+        },
+        {
+          "id": "harp_b036_t048_p64",
+          "on": 141.0,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "harp_b036_t096_p67",
+          "on": 142.0,
+          "duration": 1.5,
+          "pitch": 67
+        },
+        {
+          "id": "harp_b036_t144_p64",
+          "on": 143.0,
+          "duration": 1.5,
+          "pitch": 64
+        },
+        {
+          "id": "harp_b013_t000_p81",
+          "on": 48.0,
+          "duration": 1.5,
+          "pitch": 81
+        },
+        {
+          "id": "harp_b013_t120_p74",
+          "on": 50.5,
+          "duration": 1.5,
+          "pitch": 74
+        },
+        {
+          "id": "harp_b014_t048_p77",
+          "on": 53.0,
+          "duration": 1.5,
+          "pitch": 77
+        },
+        {
+          "id": "harp_b014_t168_p69",
+          "on": 55.5,
+          "duration": 0.5,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b015_t000_p79",
+          "on": 56.0,
+          "duration": 1.5,
+          "pitch": 79
+        },
+        {
+          "id": "harp_b015_t120_p74",
+          "on": 58.5,
+          "duration": 1.5,
+          "pitch": 74
+        },
+        {
+          "id": "harp_b016_t048_p77",
+          "on": 61.0,
+          "duration": 1.5,
+          "pitch": 77
+        },
+        {
+          "id": "harp_b016_t168_p69",
+          "on": 63.5,
+          "duration": 0.5,
+          "pitch": 69
+        },
+        {
+          "id": "harp_b017_t000_p81",
+          "on": 64.0,
+          "duration": 1.5,
+          "pitch": 81
+        },
+        {
+          "id": "harp_b017_t120_p74",
+          "on": 66.5,
+          "duration": 1.5,
+          "pitch": 74
+        },
+        {
+          "id": "harp_b018_t048_p76",
+          "on": 69.0,
+          "duration": 1.5,
+          "pitch": 76
+        },
+        {
+          "id": "harp_b018_t168_p72",
+          "on": 71.5,
+          "duration": 0.5,
+          "pitch": 72
+        },
+        {
+          "id": "harp_b019_t000_p79",
+          "on": 72.0,
+          "duration": 1.5,
+          "pitch": 79
+        },
+        {
+          "id": "harp_b019_t120_p74",
+          "on": 74.5,
+          "duration": 1.5,
+          "pitch": 74
+        },
+        {
+          "id": "harp_b020_t048_p76",
+          "on": 77.0,
+          "duration": 1.5,
+          "pitch": 76
+        },
+        {
+          "id": "harp_b020_t168_p69",
+          "on": 79.5,
+          "duration": 0.5,
+          "pitch": 69
+        }
+      ],
+      "performance": {
+        "notes": {
+          "harp_b021_t000_p57": {
+            "velocity": 65,
+            "timing_ms": -2.81,
+            "gate": 1
+          },
+          "harp_b021_t024_p64": {
+            "velocity": 57,
+            "timing_ms": -6.32,
+            "gate": 1
+          },
+          "harp_b021_t048_p61": {
+            "velocity": 58,
+            "timing_ms": -5.78,
+            "gate": 1
+          },
+          "harp_b021_t072_p66": {
+            "velocity": 59,
+            "timing_ms": 3.87,
+            "gate": 1
+          },
+          "harp_b021_t096_p64": {
+            "velocity": 65,
+            "timing_ms": 5.98,
+            "gate": 1
+          },
+          "harp_b021_t120_p69": {
+            "velocity": 59,
+            "timing_ms": -3.76,
+            "gate": 1
+          },
+          "harp_b021_t144_p66": {
+            "velocity": 60,
+            "timing_ms": -3.29,
+            "gate": 1
+          },
+          "harp_b021_t168_p73": {
+            "velocity": 58,
+            "timing_ms": -5.43,
+            "gate": 1
+          },
+          "harp_b022_t000_p69": {
+            "velocity": 70,
+            "timing_ms": 3.59,
+            "gate": 1
+          },
+          "harp_b022_t024_p69": {
+            "velocity": 60,
+            "timing_ms": 0.93,
+            "gate": 1
+          },
+          "harp_b022_t048_p64": {
+            "velocity": 61,
+            "timing_ms": 10.22,
+            "gate": 1
+          },
+          "harp_b022_t072_p61": {
+            "velocity": 62,
+            "timing_ms": 6.0,
+            "gate": 1
+          },
+          "harp_b022_t096_p57": {
+            "velocity": 73,
+            "timing_ms": 6.07,
+            "gate": 1
+          },
+          "harp_b022_t120_p61": {
+            "velocity": 59,
+            "timing_ms": 2.67,
+            "gate": 1
+          },
+          "harp_b022_t144_p64": {
+            "velocity": 60,
+            "timing_ms": 4.73,
+            "gate": 1
+          },
+          "harp_b022_t168_p69": {
+            "velocity": 62,
+            "timing_ms": -2.98,
+            "gate": 1
+          },
+          "harp_b023_t000_p57": {
+            "velocity": 72,
+            "timing_ms": -0.07,
+            "gate": 1
+          },
+          "harp_b023_t024_p59": {
+            "velocity": 60,
+            "timing_ms": 4.1,
+            "gate": 1
+          },
+          "harp_b023_t048_p73": {
+            "velocity": 60,
+            "timing_ms": -2.02,
+            "gate": 1
+          },
+          "harp_b023_t072_p62": {
+            "velocity": 61,
+            "timing_ms": 3.52,
+            "gate": 1
+          },
+          "harp_b023_t096_p69": {
+            "velocity": 72,
+            "timing_ms": 7.47,
+            "gate": 1
+          },
+          "harp_b023_t120_p71": {
+            "velocity": 61,
+            "timing_ms": 6.73,
+            "gate": 1
+          },
+          "harp_b023_t144_p69": {
+            "velocity": 62,
+            "timing_ms": -6.35,
+            "gate": 1
+          },
+          "harp_b023_t168_p62": {
+            "velocity": 63,
+            "timing_ms": -5.75,
+            "gate": 1
+          },
+          "harp_b024_t000_p57": {
+            "velocity": 72,
+            "timing_ms": -2.81,
+            "gate": 1
+          },
+          "harp_b024_t024_p61": {
+            "velocity": 62,
+            "timing_ms": -4.74,
+            "gate": 1
+          },
+          "harp_b024_t048_p66": {
+            "velocity": 62,
+            "timing_ms": -7.49,
+            "gate": 1
+          },
+          "harp_b024_t072_p76": {
+            "velocity": 61,
+            "timing_ms": -8.32,
+            "gate": 1
+          },
+          "harp_b024_t096_p69": {
+            "velocity": 69,
+            "timing_ms": -3.95,
+            "gate": 1
+          },
+          "harp_b024_t120_p76": {
+            "velocity": 59,
+            "timing_ms": -8.8,
+            "gate": 1
+          },
+          "harp_b024_t144_p66": {
+            "velocity": 58,
+            "timing_ms": -3.48,
+            "gate": 1
+          },
+          "harp_b024_t168_p61": {
+            "velocity": 59,
+            "timing_ms": -3.93,
+            "gate": 1
+          },
+          "harp_b025_t000_p57": {
+            "velocity": 68,
+            "timing_ms": -4.54,
+            "gate": 1
+          },
+          "harp_b025_t024_p66": {
+            "velocity": 58,
+            "timing_ms": 6.19,
+            "gate": 1
+          },
+          "harp_b025_t048_p62": {
+            "velocity": 60,
+            "timing_ms": 0.92,
+            "gate": 1
+          },
+          "harp_b025_t072_p71": {
+            "velocity": 58,
+            "timing_ms": -0.72,
+            "gate": 1
+          },
+          "harp_b025_t096_p66": {
+            "velocity": 68,
+            "timing_ms": -2.41,
+            "gate": 1
+          },
+          "harp_b025_t120_p69": {
+            "velocity": 61,
+            "timing_ms": -0.46,
+            "gate": 1
+          },
+          "harp_b025_t144_p71": {
+            "velocity": 60,
+            "timing_ms": 1.55,
+            "gate": 1
+          },
+          "harp_b025_t168_p74": {
+            "velocity": 59,
+            "timing_ms": -5.0,
+            "gate": 1
+          },
+          "harp_b026_t000_p69": {
+            "velocity": 68,
+            "timing_ms": -5.54,
+            "gate": 1
+          },
+          "harp_b026_t024_p74": {
+            "velocity": 59,
+            "timing_ms": -6.02,
+            "gate": 1
+          },
+          "harp_b026_t048_p66": {
+            "velocity": 58,
+            "timing_ms": 2.77,
+            "gate": 1
+          },
+          "harp_b026_t072_p62": {
+            "velocity": 60,
+            "timing_ms": 1.72,
+            "gate": 1
+          },
+          "harp_b026_t096_p57": {
+            "velocity": 71,
+            "timing_ms": -0.2,
+            "gate": 1
+          },
+          "harp_b026_t120_p62": {
+            "velocity": 63,
+            "timing_ms": -4.5,
+            "gate": 1
+          },
+          "harp_b026_t144_p66": {
+            "velocity": 60,
+            "timing_ms": 1.48,
+            "gate": 1
+          },
+          "harp_b026_t168_p74": {
+            "velocity": 65,
+            "timing_ms": 0.81,
+            "gate": 1
+          },
+          "harp_b027_t000_p55": {
+            "velocity": 73,
+            "timing_ms": -5.7,
+            "gate": 1
+          },
+          "harp_b027_t024_p64": {
+            "velocity": 62,
+            "timing_ms": -12.13,
+            "gate": 1
+          },
+          "harp_b027_t048_p74": {
+            "velocity": 61,
+            "timing_ms": -14.78,
+            "gate": 1
+          },
+          "harp_b027_t072_p66": {
+            "velocity": 60,
+            "timing_ms": -4.8,
+            "gate": 1
+          },
+          "harp_b027_t096_p67": {
+            "velocity": 72,
+            "timing_ms": -6.26,
+            "gate": 1
+          },
+          "harp_b027_t120_p76": {
+            "velocity": 61,
+            "timing_ms": -5.28,
+            "gate": 1
+          },
+          "harp_b027_t144_p67": {
+            "velocity": 63,
+            "timing_ms": -1.26,
+            "gate": 1
+          },
+          "harp_b027_t168_p66": {
+            "velocity": 59,
+            "timing_ms": -4.13,
+            "gate": 1
+          },
+          "harp_b028_t000_p55": {
+            "velocity": 70,
+            "timing_ms": 2.25,
+            "gate": 1
+          },
+          "harp_b028_t024_p62": {
+            "velocity": 62,
+            "timing_ms": 7.68,
+            "gate": 1
+          },
+          "harp_b028_t048_p64": {
+            "velocity": 60,
+            "timing_ms": 8.47,
+            "gate": 1
+          },
+          "harp_b028_t072_p69": {
+            "velocity": 58,
+            "timing_ms": 0.87,
+            "gate": 1
+          },
+          "harp_b028_t096_p67": {
+            "velocity": 69,
+            "timing_ms": -3.28,
+            "gate": 1
+          },
+          "harp_b028_t120_p69": {
+            "velocity": 59,
+            "timing_ms": 6.38,
+            "gate": 1
+          },
+          "harp_b028_t144_p64": {
+            "velocity": 58,
+            "timing_ms": -0.18,
+            "gate": 1
+          },
+          "harp_b028_t168_p62": {
+            "velocity": 55,
+            "timing_ms": 0.89,
+            "gate": 1
+          },
+          "harp_b029_t000_p59": {
+            "velocity": 67,
+            "timing_ms": -4.24,
+            "gate": 1
+          },
+          "harp_b029_t024_p66": {
+            "velocity": 58,
+            "timing_ms": 1.62,
+            "gate": 1
+          },
+          "harp_b029_t048_p62": {
+            "velocity": 59,
+            "timing_ms": 6.12,
+            "gate": 1
+          },
+          "harp_b029_t072_p69": {
+            "velocity": 59,
+            "timing_ms": 7.78,
+            "gate": 1
+          },
+          "harp_b029_t096_p66": {
+            "velocity": 67,
+            "timing_ms": 4.82,
+            "gate": 1
+          },
+          "harp_b029_t120_p71": {
+            "velocity": 57,
+            "timing_ms": -1.54,
+            "gate": 1
+          },
+          "harp_b029_t144_p69": {
+            "velocity": 57,
+            "timing_ms": -4.05,
+            "gate": 1
+          },
+          "harp_b029_t168_p74": {
+            "velocity": 58,
+            "timing_ms": -1.51,
+            "gate": 1
+          },
+          "harp_b030_t000_p69": {
+            "velocity": 68,
+            "timing_ms": -2.06,
+            "gate": 1
+          },
+          "harp_b030_t024_p69": {
+            "velocity": 61,
+            "timing_ms": 0.62,
+            "gate": 1
+          },
+          "harp_b030_t048_p64": {
+            "velocity": 62,
+            "timing_ms": -4.6,
+            "gate": 1
+          },
+          "harp_b030_t072_p61": {
+            "velocity": 60,
+            "timing_ms": 0.19,
+            "gate": 1
+          },
+          "harp_b030_t096_p57": {
+            "velocity": 70,
+            "timing_ms": -8.85,
+            "gate": 1
+          },
+          "harp_b030_t120_p61": {
+            "velocity": 60,
+            "timing_ms": -5.35,
+            "gate": 1
+          },
+          "harp_b030_t144_p64": {
+            "velocity": 62,
+            "timing_ms": -5.77,
+            "gate": 1
+          },
+          "harp_b030_t168_p69": {
+            "velocity": 60,
+            "timing_ms": 7.14,
+            "gate": 1
+          },
+          "harp_b031_t000_p54": {
+            "velocity": 70,
+            "timing_ms": 1.5,
+            "gate": 1
+          },
+          "harp_b031_t024_p61": {
+            "velocity": 62,
+            "timing_ms": 2.64,
+            "gate": 1
+          },
+          "harp_b031_t048_p69": {
+            "velocity": 59,
+            "timing_ms": 5.39,
+            "gate": 1
+          },
+          "harp_b031_t072_p64": {
+            "velocity": 61,
+            "timing_ms": -1.63,
+            "gate": 1
+          },
+          "harp_b031_t096_p66": {
+            "velocity": 69,
+            "timing_ms": 4.56,
+            "gate": 1
+          },
+          "harp_b031_t120_p73": {
+            "velocity": 60,
+            "timing_ms": 5.89,
+            "gate": 1
+          },
+          "harp_b031_t144_p66": {
+            "velocity": 62,
+            "timing_ms": 4.39,
+            "gate": 1
+          },
+          "harp_b031_t168_p64": {
+            "velocity": 61,
+            "timing_ms": 0.13,
+            "gate": 1
+          },
+          "harp_b032_t000_p54": {
+            "velocity": 71,
+            "timing_ms": -1.16,
+            "gate": 1
+          },
+          "harp_b032_t024_p57": {
+            "velocity": 63,
+            "timing_ms": -1.81,
+            "gate": 1
+          },
+          "harp_b032_t048_p62": {
+            "velocity": 64,
+            "timing_ms": 1.41,
+            "gate": 1
+          },
+          "harp_b032_t072_p71": {
+            "velocity": 63,
+            "timing_ms": 0.57,
+            "gate": 1
+          },
+          "harp_b032_t096_p66": {
+            "velocity": 71,
+            "timing_ms": 2.43,
+            "gate": 1
+          },
+          "harp_b032_t120_p71": {
+            "velocity": 62,
+            "timing_ms": 1.82,
+            "gate": 1
+          },
+          "harp_b032_t144_p62": {
+            "velocity": 62,
+            "timing_ms": 0.37,
+            "gate": 1
+          },
+          "harp_b032_t168_p57": {
+            "velocity": 57,
+            "timing_ms": -5.02,
+            "gate": 1
+          },
+          "harp_b033_t000_p54": {
+            "velocity": 57,
+            "timing_ms": -6.26,
+            "gate": 1.015
+          },
+          "harp_b033_t048_p57": {
+            "velocity": 45,
+            "timing_ms": 8.38,
+            "gate": 1.015
+          },
+          "harp_b033_t096_p62": {
+            "velocity": 58,
+            "timing_ms": 5.68,
+            "gate": 1.015
+          },
+          "harp_b033_t144_p71": {
+            "velocity": 50,
+            "timing_ms": 7.3,
+            "gate": 1.015
+          },
+          "harp_b034_t000_p66": {
+            "velocity": 59,
+            "timing_ms": 3.23,
+            "gate": 1.015
+          },
+          "harp_b034_t048_p62": {
+            "velocity": 48,
+            "timing_ms": 6.5,
+            "gate": 1.015
+          },
+          "harp_b034_t096_p54": {
+            "velocity": 60,
+            "timing_ms": 8.9,
+            "gate": 1.015
+          },
+          "harp_b034_t144_p62": {
+            "velocity": 49,
+            "timing_ms": 6.01,
+            "gate": 1.015
+          },
+          "harp_b035_t000_p55": {
+            "velocity": 60,
+            "timing_ms": 4.78,
+            "gate": 1.015
+          },
+          "harp_b035_t048_p74": {
+            "velocity": 52,
+            "timing_ms": -2.98,
+            "gate": 1.015
+          },
+          "harp_b035_t096_p67": {
+            "velocity": 64,
+            "timing_ms": -2.35,
+            "gate": 1.015
+          },
+          "harp_b035_t144_p67": {
+            "velocity": 52,
+            "timing_ms": 3.15,
+            "gate": 1.015
+          },
+          "harp_b036_t000_p55": {
+            "velocity": 63,
+            "timing_ms": 0.33,
+            "gate": 1.015
+          },
+          "harp_b036_t048_p64": {
+            "velocity": 50,
+            "timing_ms": -3.52,
+            "gate": 1.015
+          },
+          "harp_b036_t096_p67": {
+            "velocity": 60,
+            "timing_ms": -4.55,
+            "gate": 1.015
+          },
+          "harp_b036_t144_p64": {
+            "velocity": 48,
+            "timing_ms": -4.23,
+            "gate": 1.015
+          },
+          "harp_b013_t000_p81": {
+            "velocity": 49,
+            "timing_ms": 4.67,
+            "gate": 1.015
+          },
+          "harp_b013_t120_p74": {
+            "velocity": 49,
+            "timing_ms": 7.95,
+            "gate": 1.015
+          },
+          "harp_b014_t048_p77": {
+            "velocity": 50,
+            "timing_ms": -0.05,
+            "gate": 1.015
+          },
+          "harp_b014_t168_p69": {
+            "velocity": 52,
+            "timing_ms": 0.22,
+            "gate": 0.97
+          },
+          "harp_b015_t000_p79": {
+            "velocity": 53,
+            "timing_ms": 11.03,
+            "gate": 1.015
+          },
+          "harp_b015_t120_p74": {
+            "velocity": 53,
+            "timing_ms": 3.63,
+            "gate": 1.015
+          },
+          "harp_b016_t048_p77": {
+            "velocity": 51,
+            "timing_ms": 1.63,
+            "gate": 1.015
+          },
+          "harp_b016_t168_p69": {
+            "velocity": 50,
+            "timing_ms": 10.61,
+            "gate": 0.97
+          },
+          "harp_b017_t000_p81": {
+            "velocity": 49,
+            "timing_ms": 14.62,
+            "gate": 1.015
+          },
+          "harp_b017_t120_p74": {
+            "velocity": 50,
+            "timing_ms": 4.19,
+            "gate": 1.015
+          },
+          "harp_b018_t048_p76": {
+            "velocity": 51,
+            "timing_ms": 3.74,
+            "gate": 1.015
+          },
+          "harp_b018_t168_p72": {
+            "velocity": 49,
+            "timing_ms": -3.33,
+            "gate": 0.97
+          },
+          "harp_b019_t000_p79": {
+            "velocity": 50,
+            "timing_ms": 0.95,
+            "gate": 1.015
+          },
+          "harp_b019_t120_p74": {
+            "velocity": 51,
+            "timing_ms": 7.2,
+            "gate": 1.015
+          },
+          "harp_b020_t048_p76": {
+            "velocity": 53,
+            "timing_ms": 0.63,
+            "gate": 1.015
+          },
+          "harp_b020_t168_p69": {
+            "velocity": 48,
+            "timing_ms": -1.13,
+            "gate": 0.97
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -28,
+        "reverb_db": -9.5,
+        "pan": 0.25,
+        "highpass": 180
+      },
+      "surge": {
+        "preset": "dan_maurer/plucks/comb_harp"
+      }
+    },
+    {
+      "id": "glints",
+      "role": "effect",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "glints_b001_t096_p90",
+          "on": 2.0,
+          "duration": 1.5,
+          "pitch": 90
+        },
+        {
+          "id": "glints_b002_t072_p88",
+          "on": 5.5,
+          "duration": 1.5,
+          "pitch": 88
+        },
+        {
+          "id": "glints_b003_t144_p86",
+          "on": 11.0,
+          "duration": 1.5,
+          "pitch": 86
+        },
+        {
+          "id": "glints_b004_t048_p93",
+          "on": 13.0,
+          "duration": 1.5,
+          "pitch": 93
+        },
+        {
+          "id": "glints_b004_t120_p90",
+          "on": 14.5,
+          "duration": 1.5,
+          "pitch": 90
+        },
+        {
+          "id": "glints_b008_t144_p86",
+          "on": 31.0,
+          "duration": 1.5,
+          "pitch": 86
+        },
+        {
+          "id": "glints_b012_t096_p88",
+          "on": 46.0,
+          "duration": 1.5,
+          "pitch": 88
+        },
+        {
+          "id": "glints_b012_t168_p86",
+          "on": 47.5,
+          "duration": 1.5,
+          "pitch": 86
+        },
+        {
+          "id": "glints_b013_t144_p86",
+          "on": 51.0,
+          "duration": 1.5,
+          "pitch": 86
+        },
+        {
+          "id": "glints_b014_t168_p81",
+          "on": 55.5,
+          "duration": 1.5,
+          "pitch": 81
+        },
+        {
+          "id": "glints_b015_t144_p86",
+          "on": 59.0,
+          "duration": 1.5,
+          "pitch": 86
+        },
+        {
+          "id": "glints_b016_t168_p89",
+          "on": 63.5,
+          "duration": 1.5,
+          "pitch": 89
+        },
+        {
+          "id": "glints_b018_t144_p86",
+          "on": 71.0,
+          "duration": 1.5,
+          "pitch": 86
+        },
+        {
+          "id": "glints_b018_t168_p91",
+          "on": 71.5,
+          "duration": 1.5,
+          "pitch": 91
+        },
+        {
+          "id": "glints_b020_t168_p88",
+          "on": 79.5,
+          "duration": 1.5,
+          "pitch": 88
+        },
+        {
+          "id": "glints_b022_t168_p93",
+          "on": 87.5,
+          "duration": 1.5,
+          "pitch": 93
+        },
+        {
+          "id": "glints_b024_t120_p85",
+          "on": 94.5,
+          "duration": 1.5,
+          "pitch": 85
+        },
+        {
+          "id": "glints_b026_t072_p86",
+          "on": 101.5,
+          "duration": 1.5,
+          "pitch": 86
+        },
+        {
+          "id": "glints_b028_t144_p93",
+          "on": 111.0,
+          "duration": 1.5,
+          "pitch": 93
+        },
+        {
+          "id": "glints_b030_t048_p88",
+          "on": 117.0,
+          "duration": 1.5,
+          "pitch": 88
+        },
+        {
+          "id": "glints_b030_t096_p93",
+          "on": 118.0,
+          "duration": 1.5,
+          "pitch": 93
+        },
+        {
+          "id": "glints_b032_t048_p90",
+          "on": 125.0,
+          "duration": 1.5,
+          "pitch": 90
+        },
+        {
+          "id": "glints_b032_t120_p93",
+          "on": 126.5,
+          "duration": 1.5,
+          "pitch": 93
+        },
+        {
+          "id": "glints_b036_t168_p88",
+          "on": 143.5,
+          "duration": 1.5,
+          "pitch": 88
+        },
+        {
+          "id": "glints_b037_t096_p93",
+          "on": 146.0,
+          "duration": 1.5,
+          "pitch": 93
+        },
+        {
+          "id": "glints_b039_t096_p90",
+          "on": 154.0,
+          "duration": 1.5,
+          "pitch": 90
+        },
+        {
+          "id": "glints_b040_t000_p86",
+          "on": 156.0,
+          "duration": 1.5,
+          "pitch": 86
+        },
+        {
+          "id": "glints_b040_t072_p93",
+          "on": 157.5,
+          "duration": 1.5,
+          "pitch": 93
+        }
+      ],
+      "performance": {
+        "notes": {
+          "glints_b001_t096_p90": {
+            "velocity": 60
+          },
+          "glints_b002_t072_p88": {
+            "velocity": 60
+          },
+          "glints_b003_t144_p86": {
+            "velocity": 60
+          },
+          "glints_b004_t048_p93": {
+            "velocity": 60
+          },
+          "glints_b004_t120_p90": {
+            "velocity": 60
+          },
+          "glints_b008_t144_p86": {
+            "velocity": 60
+          },
+          "glints_b012_t096_p88": {
+            "velocity": 60
+          },
+          "glints_b012_t168_p86": {
+            "velocity": 60
+          },
+          "glints_b013_t144_p86": {
+            "velocity": 60
+          },
+          "glints_b014_t168_p81": {
+            "velocity": 60
+          },
+          "glints_b015_t144_p86": {
+            "velocity": 60
+          },
+          "glints_b016_t168_p89": {
+            "velocity": 60
+          },
+          "glints_b018_t144_p86": {
+            "velocity": 60
+          },
+          "glints_b018_t168_p91": {
+            "velocity": 60
+          },
+          "glints_b020_t168_p88": {
+            "velocity": 60
+          },
+          "glints_b022_t168_p93": {
+            "velocity": 60
+          },
+          "glints_b024_t120_p85": {
+            "velocity": 60
+          },
+          "glints_b026_t072_p86": {
+            "velocity": 60
+          },
+          "glints_b028_t144_p93": {
+            "velocity": 60
+          },
+          "glints_b030_t048_p88": {
+            "velocity": 60
+          },
+          "glints_b030_t096_p93": {
+            "velocity": 60
+          },
+          "glints_b032_t048_p90": {
+            "velocity": 60
+          },
+          "glints_b032_t120_p93": {
+            "velocity": 60
+          },
+          "glints_b036_t168_p88": {
+            "velocity": 60
+          },
+          "glints_b037_t096_p93": {
+            "velocity": 60
+          },
+          "glints_b039_t096_p90": {
+            "velocity": 60
+          },
+          "glints_b040_t000_p86": {
+            "velocity": 60
+          },
+          "glints_b040_t072_p93": {
+            "velocity": 60
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -31,
+        "reverb_db": -6,
+        "pan": -0.35,
+        "highpass": 400
+      },
+      "surge": {
+        "preset": "rare_earth/plucks/music_box"
+      }
+    }
+  ],
+  "mix": {
+    "chain": "bus",
+    "rules": 2,
+    "target_lufs": -16
+  },
+  "brief": "Slow ambient record for a snowy night: glass bells, choir, harp and one held thread",
+  "style": "electronic/ambient",
+  "association": {
+    "source": "draw",
+    "seed": 3545247231,
+    "words": [
+      "silkworm",
+      "linen",
+      "birdbath",
+      "hoodie",
+      "beetle",
+      "bob",
+      "vent",
+      "warp",
+      "fin",
+      "fudge",
+      "slush",
+      "scooter"
+    ],
+    "whole": "After the party someone in a hoodie pushes a scooter home through the slush with a square of fudge in the pocket. A vent on a roof breathes warm air. Over it the aurora hangs like linen that a silkworm is still weaving, one green warp thread held from edge to edge; it dips a fin into the frozen birdbath, where a beetle sleeps under the ice and a fishing bob has stopped mid-float.",
+    "gives": [
+      {
+        "level": "harmony",
+        "what": "the warp thread: one A held through every chord, a different degree each time, let go once near the end",
+        "where": "bars 1-37"
+      },
+      {
+        "level": "rhythm",
+        "what": "the scooter: a push and two glides, on 1, 2 and a half and 4",
+        "where": "electric piano, bars 5-12 and 21-36"
+      },
+      {
+        "level": "form",
+        "what": "the walk: street, birdbath, open sky, home",
+        "where": "all sections"
+      },
+      {
+        "level": "sounds",
+        "what": "linen is the choir, ice the glass bell, the woven warp the harp",
+        "where": "all sections"
+      }
+    ]
+  },
+  "harmony": [
+    {
+      "bar": 1,
+      "symbol": "Dadd9"
+    },
+    {
+      "bar": 2,
+      "symbol": "Dadd9"
+    },
+    {
+      "bar": 3,
+      "symbol": "Gmaj9"
+    },
+    {
+      "bar": 4,
+      "symbol": "Dadd9"
+    },
+    {
+      "bar": 5,
+      "symbol": "Dmaj9"
+    },
+    {
+      "bar": 6,
+      "symbol": "F#m7"
+    },
+    {
+      "bar": 7,
+      "symbol": "Bm9"
+    },
+    {
+      "bar": 8,
+      "symbol": "Bm9/A"
+    },
+    {
+      "bar": 9,
+      "symbol": "Gmaj9"
+    },
+    {
+      "bar": 10,
+      "symbol": "D/F#"
+    },
+    {
+      "bar": 11,
+      "symbol": "Em11"
+    },
+    {
+      "bar": 12,
+      "symbol": "A7sus4"
+    },
+    {
+      "bar": 13,
+      "symbol": "Bbmaj7"
+    },
+    {
+      "bar": 14,
+      "symbol": "F/A"
+    },
+    {
+      "bar": 15,
+      "symbol": "Gm9"
+    },
+    {
+      "bar": 16,
+      "symbol": "Dm7/F"
+    },
+    {
+      "bar": 17,
+      "symbol": "Bbmaj7"
+    },
+    {
+      "bar": 18,
+      "symbol": "C6/9"
+    },
+    {
+      "bar": 19,
+      "symbol": "A7sus4"
+    },
+    {
+      "bar": 20,
+      "symbol": "A7"
+    },
+    {
+      "bar": 21,
+      "symbol": "Dmaj9"
+    },
+    {
+      "bar": 22,
+      "symbol": "A/C#"
+    },
+    {
+      "bar": 23,
+      "symbol": "Bm9"
+    },
+    {
+      "bar": 24,
+      "symbol": "F#m7/A"
+    },
+    {
+      "bar": 25,
+      "symbol": "Gmaj9"
+    },
+    {
+      "bar": 26,
+      "symbol": "D/F#"
+    },
+    {
+      "bar": 27,
+      "symbol": "Em9"
+    },
+    {
+      "bar": 28,
+      "symbol": "A7sus4"
+    },
+    {
+      "bar": 29,
+      "symbol": "Gmaj9"
+    },
+    {
+      "bar": 30,
+      "symbol": "A/G"
+    },
+    {
+      "bar": 31,
+      "symbol": "F#m7"
+    },
+    {
+      "bar": 32,
+      "symbol": "Bm9"
+    },
+    {
+      "bar": 33,
+      "symbol": "Gmaj9"
+    },
+    {
+      "bar": 34,
+      "symbol": "D/F#"
+    },
+    {
+      "bar": 35,
+      "symbol": "Em11"
+    },
+    {
+      "bar": 36,
+      "symbol": "A7sus4"
+    },
+    {
+      "bar": 37,
+      "symbol": "Dmaj9"
+    },
+    {
+      "bar": 38,
+      "symbol": "Gm6/D"
+    },
+    {
+      "bar": 39,
+      "symbol": "Dadd9"
+    },
+    {
+      "bar": 40,
+      "symbol": "Dadd9"
+    }
+  ],
+  "plan": {
+    "identity": "one A held through all the harmony, and a tune that leaps a fifth and leans back",
+    "high_point": {
+      "section": "sky",
+      "means": "the tune an octave up reaching D6 in bar 29, harp and keys running, choir louder"
+    },
+    "sections": [
+      {
+        "section": "street",
+        "sounds": [
+          "thread",
+          "choir",
+          "ground",
+          "glints"
+        ]
+      },
+      {
+        "section": "walk",
+        "leads": "bells",
+        "differs": "the tune and the scooter's keys enter"
+      },
+      {
+        "section": "birdbath",
+        "leads": "bells",
+        "dynamics": "softer",
+        "differs": "chords borrowed from D minor; keys stop, the harp drips"
+      },
+      {
+        "section": "sky",
+        "leads": "bells",
+        "register": {
+          "bells": "higher"
+        },
+        "dynamics": "louder",
+        "differs": "the harp weaves in eighths"
+      },
+      {
+        "section": "home",
+        "leads": "bells",
+        "dynamics": "softer",
+        "differs": "the walk's tune over a new bass; the thread stops for one bar"
+      }
+    ]
+  },
+  "decisions": [
+    "vertical: the chords are extended (maj9, m9, 11) and their ninths and major sevenths lie inside the choir on purpose; the seconds against the bells last half a beat and move on by step.",
+    "outside_chord.accompaniment: a drip of the harp that rings over the bar line, half a beat long."
+  ]
+}

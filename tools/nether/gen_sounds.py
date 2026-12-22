@@ -2,7 +2,8 @@
 
     python -E -P tools/nether/gen_sounds.py      (needs numpy + soundfile)
 
-Writes the loop and the sound fragment tools/assets/sounds/nether.json. The mobs speak with vanilla sound events at another pitch.
+Writes the loop and the sound fragment tools/assets/sounds/nether.json. Most mobs speak with vanilla sound events at another pitch;
+the Ice Blaze has a voice of its own in tools/soundscape.
 """
 import json
 import os
@@ -15,7 +16,6 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "survival"))
 from gen_sounds import SR, make_loop, normalise, spectral_wind, write  # noqa: E402
 
 VOICES = {
-    "ice_blaze": ("entity.blaze.ambient", "entity.blaze.hurt", "entity.blaze.death", 1.45),
     "frost_ghast": ("entity.ghast.ambient", "entity.ghast.hurt", "entity.ghast.death", 0.72),
     "cryo_slime": ("block.glass.hit", "entity.magma_cube.hurt", "entity.magma_cube.death", 0.8),
     "ice_piglin": ("entity.piglin.ambient", "entity.piglin.hurt", "entity.piglin.death", 0.86),

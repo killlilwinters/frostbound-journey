@@ -311,6 +311,21 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:music_disc_midnight_aurora",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:music_disc_peppermint_waltz",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:music_disc_clockwork_toybox",
+          "weight": 2
         }
       ]
     }

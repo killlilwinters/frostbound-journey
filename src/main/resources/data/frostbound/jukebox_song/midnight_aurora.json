@@ -1,0 +1,8 @@
+{
+  "sound_event": "frostbound:music_disc.midnight_aurora",
+  "description": {
+    "translate": "jukebox_song.frostbound.midnight_aurora"
+  },
+  "length_in_seconds": 155,
+  "comparator_output": 14
+}

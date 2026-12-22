@@ -45,3 +45,17 @@ def boxes(texture, frm, to, **kw):
 def turned(element, axis, angle, origin):
     element["rotation"] = {"origin": list(origin), "axis": axis, "angle": angle}
     return element
+
+
+def brick(texture, x0, y0, z0, x1, y1, z1, uv=None, **textures):
+    """A box with its corners in a row, for models of many small parts. `uv` gives single faces another piece of their texture."""
+    element = box(texture, (x0, y0, z0), (x1, y1, z1), **textures)
+    for side, rect in (uv or {}).items():
+        element["faces"][side]["uv"] = list(rect)
+    return element
+
+
+def used(elements, materials):
+    """The model's texture list: only the materials its elements use, the first one also for the particles."""
+    names = sorted({face["texture"][1:] for element in elements for face in element["faces"].values()})
+    return {**{name: materials[name] for name in names}, "particle": elements[0]["faces"]["east"]["texture"]}
