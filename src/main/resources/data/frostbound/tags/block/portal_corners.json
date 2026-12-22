@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:carved_pumpkin",
+    "minecraft:jack_o_lantern",
+    "frostbound:blue_ornament_glass",
+    "frostbound:gold_ornament_glass",
+    "frostbound:red_ornament_glass",
+    "frostbound:green_ornament_glass"
+  ]
+}

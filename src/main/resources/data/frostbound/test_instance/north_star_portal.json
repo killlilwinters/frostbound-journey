@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "frostbound:north_star_portal",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 80,
+  "setup_ticks": 1,
+  "required": true
+}

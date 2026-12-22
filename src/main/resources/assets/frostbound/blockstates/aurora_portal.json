@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "frostbound:block/aurora_portal",
+      "y": 0
+    },
+    "axis=z": {
+      "model": "frostbound:block/aurora_portal",
+      "y": 90
+    }
+  }
+}

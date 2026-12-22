@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " I ",
+    "ICI",
+    " I "
+  ],
+  "key": {
+    "I": "frostbound:aurora_star_ingot",
+    "C": "minecraft:compass"
+  },
+  "result": {
+    "id": "frostbound:north_star_compass"
+  }
+}

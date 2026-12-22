@@ -1,0 +1,29 @@
+{
+  "has_fixed_time": true,
+  "ambient_light": 0.2,
+  "has_skylight": true,
+  "has_ceiling": false,
+  "has_ender_dragon_fight": false,
+  "coordinate_scale": 1,
+  "min_y": 0,
+  "height": 256,
+  "logical_height": 256,
+  "infiniburn": "#minecraft:infiniburn_overworld",
+  "monster_spawn_light_level": 0,
+  "monster_spawn_block_light_limit": 0,
+  "timelines": [],
+  "attributes": {
+    "minecraft:visual/sky_color": "#142449",
+    "minecraft:visual/fog_color": "#6669a5",
+    "minecraft:visual/ambient_light_color": "#252746",
+    "minecraft:visual/sky_light_color": "#cedbff",
+    "minecraft:visual/sky_light_factor": 0.84,
+    "minecraft:visual/sun_angle": 184,
+    "minecraft:visual/moon_angle": 38,
+    "minecraft:visual/star_angle": 25,
+    "minecraft:visual/star_brightness": 0.96,
+    "neoforge:custom_skybox": "frostbound:aurora",
+    "minecraft:gameplay/sky_light_level": 14,
+    "minecraft:gameplay/can_start_raid": false
+  }
+}

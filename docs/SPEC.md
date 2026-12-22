@@ -71,6 +71,10 @@ Direction for the redesign (a proposal, not yet agreed in detail):
 - Judge progress by outline screenshots from a distance next to the concept art, before adding any detail.
 
 ## Expansion, after M8: 12 fairy-tale biomes and a soundtrack (user, 2026-12-22)
+The user's names for the three add-ons are **AM9** (biomes and soundtrack), **AM10** (Heavens and Chocolate Factory) and **AM11** (RPG upgrades):
+add-on milestones. The split exists only in the development workflow. **In the code and in the game there is none** (user, 2026-12-22): one solid
+mod with everything in it, so no separate jar, namespace, config switch, creative tab or "expansion" wording.
+
 **Stashed. Do not start it, and do not change M1 to M8 for it.** It comes after the eight milestones, and only once the user says yes.
 
 - Text: `docs/spec/addon_part1_biomes_1-6_music.md` and `docs/spec/addon_part2_biomes_7-12.md` (word for word).
@@ -90,8 +94,7 @@ gate, and it comes after add-on #1.
 - It reaches into M7 (a second island and a sky railway next to the Citadel). M7 is not changed for it. The Citadel only has to keep a
   free side where a railway could dock later.
 
-**Add-on #3, same treatment (user, 2026-12-22): RPG character upgrades paid with vanilla XP.** Stashed; it comes after M8 like the others. The
-place in the queue (before or after the two biome add-ons) is the user's choice; ask at the gate.
+**Add-on #3, same treatment (user, 2026-12-22): RPG character upgrades paid with vanilla XP.** Stashed behind the same gate, after add-on #2.
 - Text: `docs/spec/addon3_rpg_progression.md` (the user's words, then what they ask for, then loose ideas marked as Claude's).
 - In short: the cold is severe early, players spend their normal XP in a tab of the survival inventory to withstand it better, and Aurora
   Star ore drops XP, a bit more than coal.
