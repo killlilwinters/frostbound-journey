@@ -1,0 +1,61 @@
+package dev.frostbound.realm;
+
+import com.mojang.serialization.MapCodec;
+import dev.frostbound.Frostbound;
+import dev.frostbound.registry.ModItems;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.*;
+
+public final class RealmModule {
+    public static final ResourceKey<Level> REALM = ResourceKey.create(Registries.DIMENSION, Frostbound.id("santas_realm"));
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Frostbound.MODID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Frostbound.MODID);
+    private static final DeferredRegister<MapCodec<? extends ChunkGenerator>> GENERATORS =
+            DeferredRegister.create(Registries.CHUNK_GENERATOR, Frostbound.MODID);
+    private static final DeferredRegister<StructurePieceType> PIECES =
+            DeferredRegister.create(Registries.STRUCTURE_PIECE, Frostbound.MODID);
+
+    static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE =
+            PIECES.register("cloud_landmark", () -> RealmPiece::new);
+    public static final DeferredBlock<AuroraPortalBlock> PORTAL = BLOCKS.registerBlock("aurora_portal",
+            AuroraPortalBlock::new, p -> p.noCollision().noOcclusion().strength(-1).lightLevel(s -> 13)
+                    .noLootTable().pushReaction(PushReaction.IMMOVEABLE));
+    static final DeferredBlock<Block> CRATE = BLOCKS.registerSimpleBlock("elf_gift_crate",
+            p -> p.strength(1).sound(BlockSoundSets.WOOD));
+    static final DeferredBlock<GarlandBlock> GARLAND = BLOCKS.registerBlock("festive_garland",
+            GarlandBlock::new, p -> p.noCollision().noOcclusion().instabreak().lightLevel(s -> 6)
+                    .sound(BlockSoundSets.GRASS).pushReaction(PushReaction.POPPED));
+    static final DeferredBlock<FrostTuft> TUFT = BLOCKS.registerBlock("frost_tuft", FrostTuft::new,
+            p -> p.noCollision().noOcclusion().instabreak().replaceable().randomTicks().sound(BlockSoundSets.GRASS));
+
+    public static void init(IEventBus modBus) {
+        GENERATORS.register("cloud_realm", () -> CloudRealmChunkGenerator.CODEC);
+        ModItems.CREATIVE_ORDER.add(ITEMS.registerItem("north_star_igniter", Igniter::new, p -> p.durability(64)));
+        ModItems.CREATIVE_ORDER.add(ITEMS.registerItem("north_star_compass", NorthStarTargets.Compass::new, p -> p.stacksTo(1)));
+        for (String id : new String[]{"cloud_wool", "peppermint_crystals", "clockwork_brass", "aurora_dust"}) {
+            ModItems.CREATIVE_ORDER.add(ITEMS.registerSimpleItem(id));
+        }
+        ModItems.CREATIVE_ORDER.add(ITEMS.registerSimpleBlockItem(CRATE));
+        ModItems.CREATIVE_ORDER.add(ITEMS.registerSimpleBlockItem(GARLAND));
+        ModItems.CREATIVE_ORDER.add(ITEMS.registerSimpleBlockItem(TUFT));
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        GENERATORS.register(modBus);
+        PIECES.register(modBus);
+        RealmPiece.init(modBus);
+        PortalTravel.init(modBus);
+        CloudUpdraftHandler.init(NeoForge.EVENT_BUS);
+        RealmTests.init(modBus);
+    }
+
+    private RealmModule() {}
+}

@@ -1,0 +1,7 @@
+{
+  "type": "frostbound:santas_realm",
+  "generator": {
+    "type": "frostbound:cloud_realm",
+    "biome": "frostbound:santas_realm"
+  }
+}

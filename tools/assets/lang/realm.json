@@ -1,0 +1,14 @@
+{
+  "biome.frostbound.santas_realm": "Santa's Cloud Realm",
+  "dimension.frostbound.santas_realm": "Santa's Cloud Realm",
+  "item.frostbound.cloud_wool": "Cloud Wool",
+  "item.frostbound.peppermint_crystals": "Peppermint Crystals",
+  "item.frostbound.clockwork_brass": "Clockwork Brass",
+  "item.frostbound.aurora_dust": "Aurora Dust",
+  "block.frostbound.aurora_portal": "North Star Portal",
+  "block.frostbound.festive_garland": "Festive Garland",
+  "block.frostbound.elf_gift_crate": "Elf Gift Crate",
+  "block.frostbound.frost_tuft": "Frost Tuft",
+  "item.frostbound.north_star_igniter": "North Star Igniter",
+  "item.frostbound.north_star_compass": "North Star Compass"
+}
