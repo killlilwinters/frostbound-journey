@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/icon.png" width="240" alt="The Frostbound Journey icon: a grinning blue Snowball Goblin in a Santa hat">
+
 # ❄️ The Frostbound Journey 🎄
 
 **A winter total-conversion survival adventure for Minecraft 26.4.1 "Deep Freeze"**

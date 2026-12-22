@@ -117,6 +117,7 @@ public final class AutoShot {
                     default -> net.minecraft.client.CameraType.FIRST_PERSON;
                 });
                 case "hold" -> holdKeys(mc, java.util.List.of(arg.split(" ")));
+                case "mods" -> mc.gui.setScreen(net.neoforged.neoforge.client.gui.modlist.ModListScreen.create(null));
                 case "quit" -> { Frostbound.LOGGER.info("[AutoShot] done"); mc.stop(); return; }
                 default -> Frostbound.LOGGER.warn("[AutoShot] unknown step: {}", line);
             }
