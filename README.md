@@ -12,7 +12,7 @@
 ![Java 25](https://img.shields.io/badge/Java-25-5382a1?style=flat-square)
 ![Milestone](https://img.shields.io/badge/milestone-4%20of%208-3a9e5c?style=flat-square)
 
-![The Starlight Tinsel Canopy at dusk](docs/devlog/hero/starlight_tinsel_canopy.jpg)
+![The Starlight Tinsel Canopy at dusk](docs/devlog/m2/starlight_tinsel_canopy.jpg)
 
 </div>
 
