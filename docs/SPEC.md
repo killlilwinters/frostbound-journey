@@ -90,6 +90,12 @@ gate, and it comes after add-on #1.
 - It reaches into M7 (a second island and a sky railway next to the Citadel). M7 is not changed for it. The Citadel only has to keep a
   free side where a railway could dock later.
 
+**Add-on #3, same treatment (user, 2026-12-22): RPG character upgrades paid with vanilla XP.** Stashed; it comes after M8 like the others. The
+place in the queue (before or after the two biome add-ons) is the user's choice; ask at the gate.
+- Text: `docs/spec/addon3_rpg_progression.md` (the user's words, then what they ask for, then loose ideas marked as Claude's).
+- In short: the cold is severe early, players spend their normal XP in a tab of the survival inventory to withstand it better, and Aurora
+  Star ore drops XP, a bit more than coal.
+
 **Large builds:** the text gives some box sizes (cathedral 21x24x35, greenhouse 13x9x15, factory 88x56x104). Treat them as a sense of scale and give
 whoever builds them freedom over the outline, as in "Castle redesign" above.
 
@@ -97,7 +103,7 @@ whoever builds them freedom over the outline, as in "Castle redesign" above.
 "Frost-Glass Willow Marsh" (biome 8). Pick the closest existing biome for each when the work starts.
 
 ## Last of all: the shader showcase (user, 2026-12-22)
-The mod is built for and judged in plain vanilla rendering. When everything is finished, both add-ons included, install the latest
+The mod is built for and judged in plain vanilla rendering. When everything is finished, all add-ons included, install the latest
 Sildur's shaders (high or ultra preset) with a loader that supports this Minecraft version, and take moody screenshots for a teaser on
 Twitter. The mod must never depend on shaders.
 
