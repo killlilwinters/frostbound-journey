@@ -178,7 +178,7 @@ LOOT = {
     'frost_brute': [drop('minecraft:packed_ice', 1, 3), drop('minecraft:iron_ingot', 0, 2), drop('raw_aurora_star', 1, 1, chance=0.15)],
     'undead_iceman': [drop('minecraft:rotten_flesh', 0, 2), drop('minecraft:bone', 0, 1), drop('minecraft:iron_ingot', 1, 1, chance=0.04)],
     'undead_ice_archer': [drop('minecraft:arrow', 0, 2), drop('minecraft:bone', 0, 2)],
-    'labyrinth_warden': [drop('minecraft:iron_ingot', 2, 5), drop('raw_aurora_star', 1, 2, 0), drop('ice_solstice_shard', 1, 3)],
+    'labyrinth_warden': [drop('vault_key', 1, 1, 0), drop('minecraft:iron_ingot', 2, 5), drop('raw_aurora_star', 1, 2, 0), drop('ice_solstice_shard', 1, 3)],
 }
 
 

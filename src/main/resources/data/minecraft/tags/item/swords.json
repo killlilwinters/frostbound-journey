@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "frostbound:icicle_blade"
+    "frostbound:icicle_blade",
+    "frostbound:hearthfire_blade"
   ]
 }

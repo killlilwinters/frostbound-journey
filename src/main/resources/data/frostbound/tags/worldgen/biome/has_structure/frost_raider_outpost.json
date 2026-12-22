@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:aurora_glacier",
+    "frostbound:candy_cane_canyon",
+    "frostbound:clockwork_frostwood_gorge",
+    "frostbound:frosted_pine_valley",
+    "frostbound:frozen_toybox_valley",
+    "frostbound:gift_tundra",
+    "frostbound:gingerbread_canyon",
+    "frostbound:midnight_astral_snowfield",
+    "frostbound:shattered_ornament_peaks",
+    "frostbound:starlight_tinsel_canopy"
+  ]
+}

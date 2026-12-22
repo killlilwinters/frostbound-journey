@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/icicle_0"
+      },
+      {
+        "model": "frostbound:block/icicle_1"
+      },
+      {
+        "model": "frostbound:block/icicle_2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "type": "frostbound:frost_raider_outpost",
+  "biomes": "#frostbound:has_structure/frost_raider_outpost",
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

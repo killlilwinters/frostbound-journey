@@ -34,7 +34,7 @@ Every gameplay number in the spec (blizzard odds, casino weights, HP scaling, Ci
 - [x] **M2** 11-biome worldgen + Lucky Gift event tables: TerraBlender winter region (vanilla region parked in slot 0), `tools/worldgen/gen_worldgen.py` (biomes, 65 features / 72 placed features, surface material rule, biome tags), 26 Astra set pieces placed through `minecraft:template`, Lucky Gift good/goofy/hostile events, AutoShot `goto <biome>` fly-bys
 - [x] **M3** Blizzard/Warmth, festive villages, Aurora Slots casino: `BlizzardManager` (dusk rolls, boss bar, blizzard spawns), `WarmthManager` (synced warmth attachment, insulation/warming-food data maps, hearths, frostbite), blizzard particles/fog/wind loops and the warmth HUD, winter gear (5 hats, fur-lined set, snowshoes, Aurora-Infused smithing set, Winter Charm), Frost Resistance effect and data-driven brewing, 3 villager professions (Astra), Holiday Fair games and Aurora Slots (Astra), `frostbound:festive_village` jigsaw village (Astra). Deferred: Frost Raider Explorer Maps (M5, with the outposts) and the sled (M4, with the rideable entities)
 - [x] **M4** Wildlife, Nutcracker Golems, Frost Legion: 13 GeckoLib mobs rigged, painted and animated by `tools/mobs/`, their AI (pack rally, telegraphed slams, item theft, horns, phasing wraiths), 5 projectiles, reindeer and sled riding, snow lichen, golem building, Legion spawning after the grace days (night, blizzard waves, day patrols), 15 combat game tests, `m4_verify.py` in-world checks. The Clockwork Heart blueprint is obtainable from M7; the Warden's Vault Key drop comes with M5
-- [ ] **M5** 3-tier Frost Raider Outposts, Labyrinth, Vault, Aurora ore caverns
+- [ ] **M5** 3-tier Frost Raider Outposts, Labyrinth, Vault, Aurora ore caverns: working in game (garrison, traps, Warden key, vault, mine). **Open until the castle redesign below is done**
 - [ ] **M6** Frozen Nether
 - [ ] **M7** Portal, Cloud Realm, Citadel (Astra), Frost King, liberation
 - [ ] **M8** NYE polish + dedicated-server QA
@@ -52,3 +52,20 @@ All templates use DATA-mode structure blocks as markers (listed in each set's `m
 consume and remove them. **Always rebuild templates with `tools/spatial_blueprints/regen_all.py`**: the generators
 write legacy `Name`/`Properties` palette keys and `fix_palette_26_4.py` must run after them, otherwise 26.4 loads
 every block as air.
+
+## Castle redesign (user feedback, 2026-12-22)
+The user likes the detail of the Astra builds, but both castles read as boxes and do not match the concept art:
+- **Frost Raider Outpost**: should look like an insane, scary castle, and there must be **several variations** so each new one is
+  interesting. Today there is one model.
+- **Santa's Workshop Citadel**: extremely detailed, but the same boxy outline.
+
+Cause: each was packed into a fixed box. The fortress is a single 47x42x48 template (one structure block's limit) and the Citadel fills
+96x64x112 (the footprint in spec section 14) edge to edge, so walls sit flat on the box faces and all the detail goes inside.
+
+Direction for the redesign (a proposal, not yet agreed in detail):
+- Start from the silhouette in `docs/reference_art/`, not from a footprint. The spec's box sizes stop being a limit.
+- Build from many jigsaw pieces: keeps, towers of different heights, curtain walls at odd angles, gatehouses, bridges, spurs that
+  follow the terrain. Leave empty air between them.
+- Outposts: several keep designs and random wings, so no two outlines match. Keep the shaft, labyrinth, vault and mine underneath.
+- Citadel: keep the boss-hall interior and the anchor coordinates in `citadel_anchors.json`; reshape what surrounds them.
+- Judge progress by outline screenshots from a distance next to the concept art, before adding any detail.

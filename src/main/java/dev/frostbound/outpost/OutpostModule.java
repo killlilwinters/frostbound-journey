@@ -1,0 +1,85 @@
+package dev.frostbound.outpost;
+
+import dev.frostbound.Frostbound;
+import dev.frostbound.registry.ModItems;
+import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.MapDecorations;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.saveddata.maps.MapDecorationType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class OutpostModule {
+    static final String ID = "frost_raider_outpost";
+    private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Frostbound.MODID);
+    private static final DeferredRegister<StructurePieceType> PARTS = DeferredRegister.create(Registries.STRUCTURE_PIECE, Frostbound.MODID);
+    private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Frostbound.MODID);
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Frostbound.MODID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Frostbound.MODID);
+    private static final DeferredRegister<MapDecorationType> DECORATIONS = DeferredRegister.create(Registries.MAP_DECORATION_TYPE, Frostbound.MODID);
+    static final Supplier<StructureType<OutpostStructure>> STRUCTURE = TYPES.register(ID, () -> () -> OutpostStructure.CODEC);
+    static final Supplier<StructurePieceType> PART = PARTS.register("outpost_part", () -> OutpostStructure.Part::new);
+
+    static final DeferredBlock<VaultBlock> VAULT = BLOCKS.registerBlock("outpost_vault_chest", VaultBlock::new,
+            p -> p.strength(5, 3600000).noOcclusion().pushReaction(PushReaction.IMMOVEABLE).sound(BlockSoundSets.METAL)
+                    .lightLevel(s -> 6).noLootTable());
+    static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VaultEntity>> VAULT_ENTITY = ENTITIES.register("outpost_vault_chest",
+            () -> new BlockEntityType<>(VaultEntity::new, VAULT.get()));
+    static final DeferredBlock<Block> WALL = BLOCKS.registerSimpleBlock("cracked_glacial_wall",
+            p -> p.strength(2, 3).requiresCorrectToolForDrops().sound(BlockSoundSets.GLASS));
+    static final DeferredBlock<SentryBlock> SENTRY = BLOCKS.registerBlock("outpost_sentry", SentryBlock::new,
+            p -> p.noCollision().noLootTable().replaceable().noOcclusion());
+    static final DeferredBlock<SquallBlock> SQUALL = BLOCKS.registerBlock("squall_emitter", SquallBlock::new,
+            p -> p.noCollision().noLootTable().noOcclusion().strength(-1, 3600000));
+    static final DeferredBlock<FixtureBlock> DART = fixture("ice_dart_trap");
+    static final DeferredBlock<FixtureBlock> SPIKE = fixture("frost_spike_trap");
+    static final DeferredBlock<FixtureBlock> BALLISTA = fixture("ice_ballista");
+    static final DeferredBlock<FixtureBlock> BANNER = fixture("war_banner");
+    static final DeferredBlock<FixtureBlock> RACK = fixture("weapon_rack");
+    static final DeferredBlock<FixtureBlock> PEDESTAL = BLOCKS.registerBlock("vault_key_pedestal", FixtureBlock::new,
+            p -> p.noOcclusion().strength(-1, 3600000).pushReaction(PushReaction.IMMOVEABLE).lightLevel(s -> 8).noLootTable());
+    static final DeferredBlock<Block> ICICLE = BLOCKS.registerSimpleBlock("mine_icicle",
+            p -> p.strength(0.4F).noCollision().noOcclusion().sound(BlockSoundSets.GLASS).noLootTable());
+    static final DeferredItem<Item> KEY = ITEMS.registerSimpleItem("vault_key", p -> p.rarity(Rarity.EPIC)
+            .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+            .component(DataComponents.LORE, ItemLore.EMPTY.withLineAdded(Component.translatable("tooltip.frostbound.vault_key"))));
+
+    private static DeferredBlock<FixtureBlock> fixture(String name) {
+        return BLOCKS.registerBlock(name, FixtureBlock::new,
+                p -> p.strength(2.5F).noOcclusion().sound(BlockSoundSets.METAL));
+    }
+
+    public static void init(IEventBus modBus) {
+        for (var block : java.util.List.of(WALL, DART, SPIKE, BANNER, RACK, BALLISTA))
+            ModItems.CREATIVE_ORDER.add(ITEMS.registerSimpleBlockItem(block));
+        ModItems.CREATIVE_ORDER.add(KEY);
+        ITEMS.registerItem("frost_raider_explorer_map", MapItem::new,
+                p -> p.component(DataComponents.MAP_DECORATIONS, MapDecorations.EMPTY));
+        Arsenal.init(ITEMS);
+        DECORATIONS.register(ID, () -> new MapDecorationType(Frostbound.id(ID), true, false));
+        DECORATIONS.register(modBus);
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        TYPES.register(modBus);
+        PARTS.register(modBus);
+        ENTITIES.register(modBus);
+        OutpostTests.init(modBus);
+    }
+
+    private OutpostModule() {}
+}

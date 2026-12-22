@@ -7,7 +7,8 @@
     "frostbound:winter_merchant/3/emerald_snowshoes",
     "frostbound:winter_merchant/3/emerald_fur_trapper_hat",
     "frostbound:winter_merchant/3/emerald_mulled_cider",
-    "frostbound:winter_merchant/3/ruby_solstice_shard_emerald"
+    "frostbound:winter_merchant/3/ruby_solstice_shard_emerald",
+    "frostbound:winter_merchant/3/frost_raider_explorer_map"
   ],
   "random_sequence": "frostbound:trade_set/winter_merchant/level_3"
 }

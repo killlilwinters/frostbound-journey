@@ -1,0 +1,95 @@
+{
+  "minecraft:mineable/pickaxe": [
+    "frostbound:ice_dart_trap",
+    "frostbound:frost_spike_trap",
+    "frostbound:cracked_glacial_wall",
+    "frostbound:outpost_vault_chest"
+  ],
+  "minecraft:mineable/axe": [
+    "frostbound:ice_ballista",
+    "frostbound:war_banner",
+    "frostbound:weapon_rack"
+  ],
+  "item|minecraft:swords": [
+    "frostbound:hearthfire_blade"
+  ],
+  "item|minecraft:clonable_maps": [
+    "frostbound:frost_raider_explorer_map"
+  ],
+  "item|minecraft:enchantable/crossbow": [
+    "frostbound:frost_piercing_crossbow"
+  ],
+  "entity_type|frostbound:ice_mobs": [
+    {
+      "id": "frostbound:ice_walker",
+      "required": false
+    },
+    {
+      "id": "frostbound:ice_archer",
+      "required": false
+    },
+    {
+      "id": "frostbound:frost_wraith",
+      "required": false
+    },
+    {
+      "id": "frostbound:frost_brute",
+      "required": false
+    },
+    {
+      "id": "frostbound:undead_iceman",
+      "required": false
+    },
+    {
+      "id": "frostbound:undead_ice_archer",
+      "required": false
+    },
+    {
+      "id": "frostbound:labyrinth_warden",
+      "required": false
+    },
+    {
+      "id": "frostbound:ice_blaze",
+      "required": false
+    },
+    {
+      "id": "frostbound:ice_piglin",
+      "required": false
+    },
+    {
+      "id": "frostbound:ice_piglin_brute",
+      "required": false
+    },
+    {
+      "id": "frostbound:frost_ghast",
+      "required": false
+    },
+    {
+      "id": "frostbound:cryo_slime",
+      "required": false
+    },
+    {
+      "id": "frostbound:zombified_ice_piglin",
+      "required": false
+    },
+    {
+      "id": "frostbound:frost_king",
+      "required": false
+    }
+  ],
+  "worldgen/structure|frostbound:on_frost_raider_maps": [
+    "frostbound:frost_raider_outpost"
+  ],
+  "worldgen/biome|frostbound:has_structure/frost_raider_outpost": [
+    "frostbound:aurora_glacier",
+    "frostbound:candy_cane_canyon",
+    "frostbound:clockwork_frostwood_gorge",
+    "frostbound:frosted_pine_valley",
+    "frostbound:frozen_toybox_valley",
+    "frostbound:gift_tundra",
+    "frostbound:gingerbread_canyon",
+    "frostbound:midnight_astral_snowfield",
+    "frostbound:shattered_ornament_peaks",
+    "frostbound:starlight_tinsel_canopy"
+  ]
+}

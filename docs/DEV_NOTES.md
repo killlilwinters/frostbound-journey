@@ -51,6 +51,8 @@
   `generate_structures` in the save's `data/minecraft/world_gen_settings.dat`.
 - `/tick sprint N` runs the server flat out (300 to 450 ticks per second here): half an hour of game time takes a minute.
 - NoAI mobs never count as standing on the ground. For staged shots set `minecraft:movement_speed` to 0 instead.
+- Vanilla rain fog starts 160 blocks *behind* the camera, so any fog tint already covers things at arm's length.
+- Structures that must stay clear of trees use step `top_layer_modification`; at `surface_structures` trees grow on the roofs.
 - `ExtractLevelRenderStateEvent` can edit `skyRenderState` (sunset band, star brightness) before it is drawn.
 
 ## Patterns in this repo

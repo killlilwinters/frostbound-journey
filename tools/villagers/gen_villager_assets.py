@@ -129,7 +129,7 @@ def trades():
          sell("minecraft:rabbit_hide", 1, 4), buy("frostbound:ice_solstice_shard", 3, 2),
          sell("frostbound:festive_scarf", 2, uses=6), sell("frostbound:santa_hat", 4, uses=6), sell("frostbound:elf_cap", 4, uses=6),
          sell("frostbound:woolen_ear_flap_hat", 4, uses=6)],
-        # Journeyman: the cold-weather outfit. Frost Raider Explorer Maps join this level and Master with the outposts (M5).
+        # Journeyman: the cold-weather outfit and the explorer map below.
         [sell("frostbound:fur_lined_parka", 12, uses=4), sell("frostbound:fur_lined_trousers", 10, uses=4),
          sell("frostbound:fur_lined_boots", 6, uses=4), sell("frostbound:snowshoes", 5, uses=6),
          sell("frostbound:fur_trapper_hat", 6, uses=6), sell("frostbound:mulled_cider", 2, 2),
@@ -163,6 +163,19 @@ def trades():
                 write(DATA / f"villager_trade/{key}.json", {
                     "wants": wants, "gives": gives, "max_uses": uses, "xp": xp[level-1],
                     "reputation_discount": 0 if job == "fair_croupier" else 0.05,
+                })
+                keys.append("frostbound:" + key)
+            if job == "winter_merchant" and level in (3, 5):
+                key = f"{job}/{level}/frost_raider_explorer_map"
+                write(DATA / f"villager_trade/{key}.json", {
+                    "wants": stack(EMERALD, 16 if level == 3 else 12), "additional_wants": stack("minecraft:compass"),
+                    "gives": stack("frostbound:frost_raider_explorer_map"), "max_uses": 6, "xp": 10 if level == 3 else 30,
+                    "reputation_discount": 0.2, "given_item_modifier": [
+                        {"type": "minecraft:exploration_map", "destination": "#frostbound:on_frost_raider_maps",
+                         "decoration": "frostbound:frost_raider_outpost", "search_radius": 6},
+                        {"type": "minecraft:filtered", "item_filter": {"predicates": {"minecraft:map_id": {}}},
+                         "on_fail": {"type": "minecraft:discard"}},
+                    ],
                 })
                 keys.append("frostbound:" + key)
             assert len(keys) == len(set(keys))

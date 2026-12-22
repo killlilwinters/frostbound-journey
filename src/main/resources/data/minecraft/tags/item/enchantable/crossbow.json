@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "frostbound:frost_repeater"
+    "frostbound:frost_repeater",
+    "frostbound:frost_piercing_crossbow"
   ]
 }

@@ -30,9 +30,9 @@ def count(kind):
 
 
 shot("m5_fortress_day", 60, 34, -34, 35, 22, wait=120)
-shot("m5_gate", 23.5, 11, -17, 0, 0)
+shot("m5_gate", 23.5, 11, -17, 0, 0, wait=90)
 shot("m5_back", -20, 40, 74, -145, 26)
-lines.append("cmd time set 252900")
+lines += ["cmd time set 252900", "wait 25", "cmd frostbound blizzard stop", "cmd weather clear 1000000", "wait 170"]
 shot("m5_fortress_dusk", -14, 24, -30, -38, 8, wait=60)
 shot("m5_courtyard", 23.5, 12, 6, 0, 4)
 shot("m5_ballista", 10, 27.5, 3, -80, 14)
@@ -42,17 +42,18 @@ shot("m5_keep", 23.5, 8.5, 26, 0, 4)
 shot("m5_armory", 23.5, 22.5, 28, 0, 6)
 shot("m5_shaft", 7.5, 16, 2, 0, 50, base=SHAFT)
 shot("m5_hub", 0.5, 3, -3.5, 0, 6, base=HUB)
-shot("m5_labyrinth_dart", 23.5, -19.6, 69, 0, 6)
+shot("m5_labyrinth_dart", 32.5, -19.8, 68.5, 0, 6)
 shot("m5_vault", 11.5, 7, 4, 0, 6, base=VAULT)
 shot("m5_vault_chest", 11, 7, 15.5, 0, 12, base=VAULT)
 lines += ["cmd say == garrison above and below"]
 for kind in GARRISON:
     count(kind)
-lines += ["cmd execute at @e[type=frostbound:labyrinth_warden,limit=1,sort=nearest] run tp @a ^ ^1.4 ^5 facing entity @e[type=frostbound:labyrinth_warden,limit=1,sort=nearest] eyes",
+lines += ["cmd execute at @e[type=frostbound:labyrinth_warden,limit=1,sort=nearest] run tp @a ^1.2 ^1.2 ^3 facing entity @e[type=frostbound:labyrinth_warden,limit=1,sort=nearest] eyes",
           "wait 40", "shot m5_warden"]
-shot("m5_mine_a", 19, 9, 3, 0, 14, base=MINE)
-shot("m5_mine_b", 9, 7, 36, -140, 8, base=MINE)
-shot("m5_mine_c", 31, 8, 20, 30, 10, base=MINE)
+shot("m5_mine_a", 20.5, 4.4, 15.5, 0, 0, base=MINE)
+shot("m5_mine_b", 15.5, 4.6, 26.5, 80, -4, base=MINE)
+shot("m5_mine_c", 26.5, 4.8, 26.5, -65, 0, base=MINE)
+shot("m5_mine_d", 19, 5.2, 13.5, 120, 4, base=MINE)
 shot("m5_descent", 3.5, 24, 1, 0, 40, base=DESCENT)
 
 # the way a squad would do it: beat the Warden, take the key, open the chest with it
