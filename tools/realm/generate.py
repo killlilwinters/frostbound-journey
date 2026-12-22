@@ -224,29 +224,25 @@ art("items/elf_gift_crate", dict(model=dict(type="minecraft:model", model=NS+"bl
 for name in ("elf_gift_crate","frost_tuft"):
     art("blockstates/"+name, dict(variants={"": dict(model=NS+"block/"+name)}))
 
-# Curtains of light sway past each other. Every wave fits the tile a whole number of times, so neighbours flow
-# together, and every wave turns a whole number of times in 32 frames, so the last frame runs into the first.
-def ramp(f, stops):
-    for (a, ca), (b, cb) in zip(stops, stops[1:]):
-        if f <= b:
-            k = max(0, (f - a) / (b - a))
-            return tuple(int(p + (q - p) * k) for p, q in zip(ca, cb))
-    return stops[-1][1]
-AURORA = [(.05,(44,30,92,170)), (.28,(66,52,128,185)), (.48,(52,104,140,195)), (.66,(70,160,142,205)), (.84,(138,206,170,215)), (1,(214,236,220,230))]
+# The user's favourite: spirals like the Nether's own portal, in the colours of the aurora. Leave it as it is.
+# Concentric currents rotate into one another. Frame 32 wraps to frame zero.
 sheet = Image.new("RGBA",(16,512))
 for i in range(32):
     im,d = canvas()
     t = math.tau*i/32
     for x in range(16):
         for y in range(16):
-            u,v = x*math.tau/16, y*math.tau/16
-            sway = 1.1*math.sin(v+t) + .5*math.sin(2*v-t+1.3)
-            f = .48 + .25*math.sin(u+sway) + .13*math.sin(2*u-sway*.8+v+t+.7) + .08*math.sin(u-2*v-t+2.1)
-            d.point((x,y), ramp(max(0, min(1, f+rng.uniform(-.05,.05))), AURORA))
-    if i%8 < 5:
-        k = i//8
-        for (sx,sy) in [((3,12),(11,4),(13,13),(6,6))[k]]:
-            d.point((sx,sy), (222,240,226,235))
+            u,v = x-7.5, y-7.5
+            r,a = math.hypot(u,v), math.atan2(v,u)
+            wave = math.sin(3*a + r*.98 - t)
+            band = math.sin(2*a - r*1.35 + 2*t)
+            glow = (wave+1)*.5
+            d.point((x,y),(int(110-72*glow), int(51+174*glow), int(195+32*band), int(157+46*band)))
+            if wave>.93 and band>.25:
+                d.point((x,y), "#c5fff7")
+    for k in range(3):
+        a = t+k*math.tau/3
+        spark(d,round(7.5+5*math.cos(a)),round(7.5+5*math.sin(a)), "#acfbe9")
     sheet.paste(im,(0,i*16))
 texture("block/aurora_portal",sheet)
 write(ART/"textures/block/aurora_portal.png.mcmeta",dict(animation=dict(frametime=2, interpolate=True)))
