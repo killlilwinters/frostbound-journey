@@ -1,0 +1,22 @@
+# Entity roster (`frostbound:<id>`)
+
+Structures, traps and events spawn these by id through `dev.frostbound.entity.FrostSpawns`, so code that places a
+garrison never needs the entity classes.
+
+| Id | Role | Size (w × h) | Milestone |
+|---|---|---|---|
+| `reindeer` | Tameable mount, herds of 3–6 | 1.4 × 1.7 | M4 |
+| `festive_llama` | Caravan pack animal, 15 slots | 0.9 × 1.87 | M4 |
+| `festive_snow_golem` | Friendly sentry | 0.7 × 1.9 | M4 |
+| `nutcracker_golem` | Santa's royal defender | 1.4 × 3.0 | M4 |
+| `ice_walker` | Melee pack hunter | 0.6 × 1.95 | M4 |
+| `ice_archer` | Freezing arrows | 0.6 × 1.99 | M4 |
+| `frost_wraith` | Flying, drains warmth | 0.7 × 2.0 | M4 |
+| `snowball_goblin` | Item thief | 0.5 × 1.0 | M4 |
+| `frost_pillager` | Outpost squad crossbowman | 0.6 × 1.95 | M4 |
+| `frost_brute` | Juggernaut, shield-breaking slam | 1.4 × 2.9 | M4 |
+| `undead_iceman` | Crypt zombie (labyrinth melee) | 0.6 × 1.95 | M4 |
+| `undead_ice_archer` | Crypt skeleton (labyrinth ranged) | 0.6 × 1.99 | M4 |
+| `labyrinth_warden` | Elite knight, drops the Vault Key | 0.9 × 2.6 | M4 |
+| `ice_blaze`, `ice_piglin`, `ice_piglin_brute`, `frost_ghast`, `cryo_slime`, `zombified_ice_piglin` | Frozen Nether | vanilla sizes | M6 |
+| `santa_claus`, `workshop_elf`, `frost_king`, `permafrost_pylon` | Cloud Realm and Citadel | – | M7 |
