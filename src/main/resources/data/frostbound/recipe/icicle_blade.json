@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "frostbound:ice_solstice_shard",
+    "#": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "I",
+    "I",
+    "#"
+  ],
+  "result": {
+    "id": "frostbound:icicle_blade"
+  }
+}

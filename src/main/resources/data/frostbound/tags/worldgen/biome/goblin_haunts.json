@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:candy_cane_canyon",
+    "frostbound:gingerbread_canyon",
+    "frostbound:frosted_pine_valley",
+    "frostbound:starlight_tinsel_canopy",
+    "frostbound:frozen_toybox_valley"
+  ]
+}

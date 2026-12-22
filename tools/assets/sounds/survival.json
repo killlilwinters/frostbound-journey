@@ -1,0 +1,35 @@
+{
+  "ambient.blizzard.wind": {
+    "subtitle": "subtitles.frostbound.ambient.blizzard.wind",
+    "sounds": [
+      {
+        "name": "frostbound:ambient/blizzard_wind",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.blizzard.wind_muffled": {
+    "subtitle": "subtitles.frostbound.ambient.blizzard.wind_muffled",
+    "sounds": [
+      {
+        "name": "frostbound:ambient/blizzard_wind_muffled",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.blizzard.gust": {
+    "subtitle": "subtitles.frostbound.ambient.blizzard.gust",
+    "sounds": [
+      "frostbound:ambient/blizzard_gust1",
+      "frostbound:ambient/blizzard_gust2",
+      "frostbound:ambient/blizzard_gust3"
+    ]
+  },
+  "player.frostbite": {
+    "subtitle": "subtitles.frostbound.player.frostbite",
+    "sounds": [
+      "frostbound:player/frostbite1",
+      "frostbound:player/frostbite2"
+    ]
+  }
+}

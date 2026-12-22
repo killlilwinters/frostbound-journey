@@ -17,7 +17,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FogType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import org.joml.Vector4f;
 
 /**
  * Client side of the blizzard: slanting wind-driven snow sheets and wind streaks, the whiteout fog clamped to about
@@ -32,6 +34,8 @@ public final class BlizzardClient {
     private static WindLoopSound outdoorLoop;
     private static WindLoopSound indoorLoop;
     private static int gustCooldown = 200;
+    /** Blocks around the camera that stay crisp in a whiteout: enough to fight in. */
+    private static final float NEAR_CLEAR = 3.0F;
 
     private BlizzardClient() {}
 
@@ -42,6 +46,7 @@ public final class BlizzardClient {
         gameBus.addListener(BlizzardClient::onClientTick);
         gameBus.addListener(BlizzardClient::onRenderFog);
         gameBus.addListener(BlizzardClient::onFogColor);
+        gameBus.addListener(BlizzardClient::onExtractSky);
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
@@ -132,7 +137,8 @@ public final class BlizzardClient {
         var fog = event.getFogData();
         float far = Mth.lerp(strength, fog.environmentalEnd, Math.min(fog.environmentalEnd, targetFar));
         fog.environmentalEnd = far;
-        fog.environmentalStart = Mth.lerp(strength, fog.environmentalStart, Math.min(fog.environmentalStart, 6.0F));
+        // Vanilla's rain fog starts 160 blocks behind the camera, which would grey out even the walker in your face.
+        fog.environmentalStart = Mth.lerp(strength, fog.environmentalStart, NEAR_CLEAR);
         fog.skyEnd = Math.min(fog.skyEnd, Mth.lerp(strength, fog.skyEnd, far));
         fog.cloudEnd = Math.min(fog.cloudEnd, Mth.lerp(strength, fog.cloudEnd, far));
     }
@@ -147,10 +153,21 @@ public final class BlizzardClient {
         float r = Mth.lerp(day, 0.22F, 0.80F);
         float g = Mth.lerp(day, 0.26F, 0.85F);
         float b = Mth.lerp(day, 0.36F, 0.92F);
-        float t = intensity * 0.85F;
+        // Nearly opaque: the sunset would otherwise tint the whole storm purple.
+        float t = Math.min(1.0F, intensity * 1.6F) * 0.97F;
         event.setRed(Mth.lerp(t, event.getRed(), r));
         event.setGreen(Mth.lerp(t, event.getGreen(), g));
         event.setBlue(Mth.lerp(t, event.getBlue(), b));
+    }
+
+    /** No sunset band and no stars behind a whiteout. */
+    private static void onExtractSky(ExtractLevelRenderStateEvent event) {
+        var sky = event.getRenderState().skyRenderState;
+        if (intensity <= 0.001F || sky.sunriseAndSunsetColor == null) return;
+        Vector4f glow = new Vector4f(sky.sunriseAndSunsetColor);
+        glow.w *= 1.0F - intensity;
+        sky.sunriseAndSunsetColor = glow;
+        sky.starBrightness *= 1.0F - intensity;
     }
 
     private static float approach(float value, float target, float step) {

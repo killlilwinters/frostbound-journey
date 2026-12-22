@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:carved_pumpkin",
+    "minecraft:torch",
+    "minecraft:red_wool",
+    "minecraft:snowball"
+  ],
+  "result": {
+    "id": "frostbound:carved_holiday_pumpkin"
+  }
+}

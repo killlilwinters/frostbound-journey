@@ -1,0 +1,370 @@
+"""Generate everything the mob module needs on disk. Run with python -I; then run tools/assets/gen_assets.py.
+
+  rigs      geckolib models, animations, textures and glow masks for all creatures and the sled
+  items     textures, models and item definitions, spawn eggs, block models, projectiles, the Chilled icon
+  data      entity and block loot, recipes, biome modifiers, lichen patches, villager fear distances
+  arena     the barrier box used by MobGameTests
+  fragments tools/assets/lang/mobs.json and tools/assets/tags/mobs.json
+"""
+import gzip
+import json
+import os
+import struct
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import art  # noqa: E402
+from preview import rigs  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+RES = os.path.join(ROOT, 'src', 'main', 'resources')
+ASSETS = os.path.join(RES, 'assets', 'frostbound').replace('\\', '/')
+DATA = os.path.join(RES, 'data').replace('\\', '/')
+FB = 'frostbound:'
+
+
+def write(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf8', newline='\n') as f:
+        json.dump(obj, f, indent=2)
+        f.write('\n')
+
+
+def png(img, *path):
+    out = '/'.join((ASSETS, 'textures') + path) + '.png'
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    img.save(out)
+
+
+# --------------------------------------------------------------------------------------------------------------- items
+def model(name):
+    return {'type': 'minecraft:model', 'model': FB + 'item/' + name}
+
+
+def flat(name, img, parent='minecraft:item/generated'):
+    png(img, 'item', name)
+    write(f'{ASSETS}/models/item/{name}.json', {'parent': parent, 'textures': {'layer0': FB + 'item/' + name}})
+
+
+def simple(name, img, parent='minecraft:item/generated'):
+    flat(name, img, parent)
+    write(f'{ASSETS}/items/{name}.json', {'model': model(name)})
+
+
+def bow():
+    name = 'crystalline_bow'
+    flat(name, art.crystalline_bow(), 'minecraft:item/bow')
+    for i in range(3):
+        flat(f'{name}_pulling_{i}', art.crystalline_bow(i), FB + 'item/' + name)
+    write(f'{ASSETS}/items/{name}.json', {'model': {
+        'type': 'minecraft:condition', 'property': 'minecraft:using_item', 'on_false': model(name),
+        'on_true': {'type': 'minecraft:range_dispatch', 'property': 'minecraft:use_duration', 'scale': 0.05,
+                    'entries': [{'threshold': 0.65, 'model': model(name + '_pulling_1')}, {'threshold': 0.9, 'model': model(name + '_pulling_2')}],
+                    'fallback': model(name + '_pulling_0')}}})
+
+
+def crossbow():
+    name = 'frost_repeater'
+    flat(name, art.frost_repeater(), 'minecraft:item/crossbow')
+    for stage in ('pulling_0', 'pulling_1', 'pulling_2', 'arrow', 'firework'):
+        flat(f'{name}_{stage}', art.frost_repeater(stage), FB + 'item/' + name)
+    write(f'{ASSETS}/items/{name}.json', {'model': {
+        'type': 'minecraft:select', 'property': 'minecraft:charge_type',
+        'cases': [{'when': 'arrow', 'model': model(name + '_arrow')}, {'when': 'rocket', 'model': model(name + '_firework')}],
+        'fallback': {'type': 'minecraft:condition', 'property': 'minecraft:using_item', 'on_false': model(name),
+                     'on_true': {'type': 'minecraft:range_dispatch', 'property': 'minecraft:crossbow/pull',
+                                 'entries': [{'threshold': 0.58, 'model': model(name + '_pulling_1')},
+                                             {'threshold': 1.0, 'model': model(name + '_pulling_2')}],
+                                 'fallback': model(name + '_pulling_0')}}}})
+
+
+def items():
+    simple('icicle_blade', art.icicle_blade(), 'minecraft:item/handheld')
+    bow()
+    crossbow()
+    for name in ('snowball_grenade', 'festive_scarf', 'clockwork_heart', 'clockwork_heart_blueprint'):
+        simple(name, getattr(art, name)())
+    simple('sled', art.sled_item())
+    for mob, spec in art.EGGS.items():
+        simple(mob + '_spawn_egg', art.egg(mob, *spec))
+    png(art.frost_arrow(), 'entity', 'projectiles', 'frost_arrow')
+    png(art.frost_bolt(), 'entity', 'projectiles', 'frost_bolt')
+    png(art.chilled_icon(), 'mob_effect', 'chilled')
+
+
+# -------------------------------------------------------------------------------------------------------------- blocks
+def box(a, b, tex, uv=None):
+    faces = {}
+    for side in ('north', 'east', 'south', 'west', 'up', 'down'):
+        w = b[2] - a[2] if side in ('east', 'west') else b[0] - a[0]
+        h = b[2] - a[2] if side in ('up', 'down') else b[1] - a[1]
+        faces[side] = {'uv': uv or [0, 0, min(16, w), min(16, h)], 'texture': tex}
+    return {'from': list(a), 'to': list(b), 'faces': faces}
+
+
+def blocks():
+    for part in ('side', 'front', 'top', 'bottom'):
+        png(getattr(art, 'pumpkin_' + part)(), 'block', 'holiday_pumpkin_' + part)
+    png(art.hat_cloth(True), 'block', 'holiday_hat_red')
+    png(art.hat_cloth(False), 'block', 'holiday_hat_trim')
+    cube = box((0, 0, 0), (16, 16, 16), '#side')
+    for side, face in cube['faces'].items():
+        face['cullface'] = side
+    cube['faces']['north']['texture'], cube['faces']['up']['texture'], cube['faces']['down']['texture'] = '#front', '#top', '#bottom'
+    pumpkin = {'parent': 'minecraft:block/block',
+               'textures': {k: FB + 'block/' + v for k, v in {
+                   'side': 'holiday_pumpkin_side', 'front': 'holiday_pumpkin_front', 'top': 'holiday_pumpkin_top',
+                   'bottom': 'holiday_pumpkin_bottom', 'red': 'holiday_hat_red', 'trim': 'holiday_hat_trim',
+                   'particle': 'holiday_pumpkin_side'}.items()},
+               'elements': [cube, box((3, 16, 3), (13, 18, 13), '#trim'), box((4, 18, 4), (12, 22, 12), '#red'),
+                            box((6, 22, 5), (12, 25, 11), '#red'), box((9, 23, 6), (14, 26, 10), '#red'),
+                            box((13, 20, 6.5), (16, 23, 9.5), '#trim')]}
+    write(f'{ASSETS}/models/block/carved_holiday_pumpkin.json', pumpkin)
+    ref = FB + 'block/carved_holiday_pumpkin'
+    write(f'{ASSETS}/blockstates/carved_holiday_pumpkin.json', {'variants': {
+        'facing=north': {'model': ref}, 'facing=east': {'model': ref, 'y': 90},
+        'facing=south': {'model': ref, 'y': 180}, 'facing=west': {'model': ref, 'y': 270}}})
+    write(f'{ASSETS}/items/carved_holiday_pumpkin.json', {'model': {'type': 'minecraft:model', 'model': ref}})
+    for name, img in (('frost_shards', art.frost_shards()), ('snow_lichen', art.snow_lichen())):
+        png(img, 'block', name)
+        write(f'{ASSETS}/models/block/{name}.json', {'parent': 'minecraft:block/cross', 'textures': {'cross': FB + 'block/' + name}})
+        write(f'{ASSETS}/blockstates/{name}.json', {'variants': {'': {'model': FB + 'block/' + name}}})
+    write(f'{ASSETS}/models/item/snow_lichen.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': FB + 'block/snow_lichen'}})
+    write(f'{ASSETS}/items/snow_lichen.json', {'model': model('snow_lichen')})
+    write(f'{ASSETS}/models/block/reindeer_glow.json', {'textures': {'particle': 'minecraft:item/glowstone_dust'}})
+    write(f'{ASSETS}/blockstates/reindeer_glow.json', {'variants': {'': {'model': FB + 'block/reindeer_glow'}}})
+
+
+# ---------------------------------------------------------------------------------------------------------------- loot
+def uniform(lo, hi):
+    return {'type': 'minecraft:uniform', 'min': lo, 'max': hi}
+
+
+def drop(item, lo, hi, looting=1, player=False, chance=None):
+    """One pool. With `chance`, a rare drop that needs a player's hand and gets likelier with Looting."""
+    pool = {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': item if ':' in item else FB + item}]}
+    mods = []
+    if (lo, hi) != (1, 1):
+        mods.append({'type': 'minecraft:set_count', 'count': uniform(lo, hi)})
+    if chance is None and looting:
+        mods.append({'type': 'minecraft:enchanted_count_increase', 'count': uniform(0, looting), 'enchantment': 'minecraft:looting'})
+    if mods:
+        pool['entries'][0]['modifier'] = mods
+    conditions = []
+    if player or chance is not None:
+        conditions.append({'type': 'minecraft:killed_by_player'})
+    if chance is not None:
+        conditions.append({'type': 'minecraft:random_chance_with_enchanted_bonus', 'enchantment': 'minecraft:looting',
+                           'unenchanted_chance': chance,
+                           'enchanted_chance': {'type': 'minecraft:linear', 'base': chance * 1.4, 'per_level_above_first': chance * 0.4}})
+    if conditions:
+        pool['condition'] = conditions[0] if len(conditions) == 1 else {'type': 'minecraft:all_of', 'terms': conditions}
+    return pool
+
+
+LOOT = {
+    'reindeer': [drop('minecraft:leather', 1, 2)],
+    'festive_llama': [drop('minecraft:leather', 0, 2), drop('minecraft:red_wool', 0, 1, 0)],
+    'festive_snow_golem': [drop('minecraft:snowball', 3, 12, 0), drop('minecraft:coal', 0, 2, 0)],
+    'nutcracker_golem': [drop('clockwork_scrap', 2, 5, 0), drop('minecraft:gold_nugget', 3, 9, 0)],
+    'ice_walker': [drop('minecraft:rotten_flesh', 0, 1), drop('minecraft:ice', 0, 1), drop('ice_solstice_shard', 1, 1, chance=0.06)],
+    'ice_archer': [drop('minecraft:arrow', 0, 2), drop('minecraft:bone', 0, 2), drop('ice_solstice_shard', 1, 1, chance=0.06)],
+    'frost_wraith': [drop('minecraft:snowball', 1, 3), drop('minecraft:phantom_membrane', 0, 1, player=True),
+                     drop('ice_solstice_shard', 1, 1, chance=0.25)],
+    'snowball_goblin': [drop('minecraft:snowball', 1, 4), drop('gingerbread_cookie', 0, 2), drop('peppermint_bark', 0, 1),
+                        drop('snowball_grenade', 1, 2, chance=0.2), drop('festive_fair_token', 1, 1, chance=0.06)],
+    'frost_pillager': [drop('minecraft:arrow', 0, 3), drop('minecraft:iron_nugget', 0, 4), drop('minecraft:emerald', 0, 1, player=True)],
+    'frost_brute': [drop('minecraft:packed_ice', 1, 3), drop('minecraft:iron_ingot', 0, 2), drop('raw_aurora_star', 1, 1, chance=0.15)],
+    'undead_iceman': [drop('minecraft:rotten_flesh', 0, 2), drop('minecraft:bone', 0, 1), drop('minecraft:iron_ingot', 1, 1, chance=0.04)],
+    'undead_ice_archer': [drop('minecraft:arrow', 0, 2), drop('minecraft:bone', 0, 2)],
+    'labyrinth_warden': [drop('minecraft:iron_ingot', 2, 5), drop('raw_aurora_star', 1, 2, 0), drop('ice_solstice_shard', 1, 3)],
+}
+
+
+def loot():
+    for mob, pools in LOOT.items():
+        write(f'{DATA}/frostbound/loot_table/entities/{mob}.json',
+              {'type': 'minecraft:entity', 'pools': pools, 'random_sequence': FB + 'entities/' + mob})
+    entry = {'type': 'minecraft:item', 'name': FB + 'carved_holiday_pumpkin'}
+    write(f'{DATA}/frostbound/loot_table/blocks/carved_holiday_pumpkin.json', {
+        'type': 'minecraft:block', 'pools': [{'condition': {'type': 'minecraft:survives_explosion'}, 'entries': [entry], 'rolls': 1}],
+        'random_sequence': FB + 'blocks/carved_holiday_pumpkin'})
+    write(f'{DATA}/frostbound/loot_table/blocks/snow_lichen.json', {
+        'type': 'minecraft:block',
+        'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': FB + 'snow_lichen',
+                                            'modifier': [{'type': 'minecraft:set_count', 'count': uniform(1, 2)}]}]}],
+        'random_sequence': FB + 'blocks/snow_lichen'})
+
+
+# ------------------------------------------------------------------------------------------------------------- recipes
+def shaped(name, pattern, key, count=1, category='equipment'):
+    result = {'id': FB + name, **({'count': count} if count > 1 else {})}
+    write(f'{DATA}/frostbound/recipe/{name}.json',
+          {'type': 'minecraft:crafting_shaped', 'category': category, 'key': key, 'pattern': pattern, 'result': result})
+
+
+def recipes():
+    ice, stick, string = FB + 'ice_solstice_shard', 'minecraft:stick', 'minecraft:string'
+    shaped('icicle_blade', ['I', 'I', '#'], {'I': ice, '#': 'minecraft:iron_ingot'})
+    shaped('crystalline_bow', [' IS', '#BS', ' IS'], {'I': ice, 'S': string, 'B': 'minecraft:bow', '#': 'minecraft:packed_ice'})
+    shaped('snowball_grenade', ['SSS', 'SGS', 'SSS'], {'S': 'minecraft:snowball', 'G': 'minecraft:gunpowder'}, 3)
+    shaped('festive_scarf', ['RGR', '  R'], {'R': 'minecraft:red_wool', 'G': 'minecraft:green_wool'}, category='misc')
+    shaped('sled', ['L  ', 'PPP', 'I I'], {'L': 'minecraft:lantern', 'P': '#minecraft:planks', 'I': 'minecraft:iron_ingot'}, category='misc')
+    shaped('clockwork_heart', ['GCG', 'CBC', 'GCG'],
+           {'G': 'minecraft:gold_ingot', 'C': FB + 'clockwork_scrap', 'B': FB + 'clockwork_heart_blueprint'}, category='misc')
+    write(f'{DATA}/frostbound/recipe/carved_holiday_pumpkin.json', {
+        'type': 'minecraft:crafting_shapeless', 'category': 'building',
+        'ingredients': ['minecraft:carved_pumpkin', 'minecraft:torch', 'minecraft:red_wool', 'minecraft:snowball'],
+        'result': {'id': FB + 'carved_holiday_pumpkin'}})
+
+
+# --------------------------------------------------------------------------------------------------------------- world
+def spawns(name, biomes, *entries):
+    write(f'{DATA}/frostbound/neoforge/biome_modifier/{name}.json', {
+        'type': 'neoforge:add_spawns', 'biomes': biomes,
+        'spawners': [{'type': FB + mob, 'weight': weight,
+                      'count': lo if lo == hi else {'type': 'minecraft:uniform', 'min_inclusive': lo, 'max_inclusive': hi}}
+                     for mob, weight, lo, hi in entries]})
+
+
+def world():
+    spawns('reindeer_herds', [FB + 'gift_tundra', FB + 'frosted_pine_valley'], ('reindeer', 14, 3, 6), ('festive_llama', 7, 2, 4))
+    spawns('reindeer_strays', [FB + 'aurora_glacier', FB + 'midnight_astral_snowfield', FB + 'starlight_tinsel_canopy',
+                               'minecraft:snowy_plains', 'minecraft:snowy_taiga'], ('reindeer', 4, 2, 4))
+    spawns('frost_legion', '#frostbound:legion_country', ('ice_walker', 200, 2, 4), ('ice_archer', 100, 1, 2), ('frost_wraith', 30, 1, 1))
+    spawns('snowball_goblins', '#frostbound:goblin_haunts', ('snowball_goblin', 30, 1, 3))
+    write(f'{DATA}/frostbound/worldgen/feature/snow_lichen.json', {'type': 'minecraft:simple_block', 'to_place': {'id': FB + 'snow_lichen'}})
+    offset = {axis: {'type': 'minecraft:trapezoid', 'min': -r, 'max': r, 'plateau': 0} for axis, r in (('x', 6), ('y', 2), ('z', 6))}
+    write(f'{DATA}/frostbound/worldgen/placed_feature/snow_lichen_patches.json', {
+        'feature': FB + 'snow_lichen',
+        'placement': [{'type': 'minecraft:rarity_filter', 'chance': 5}, {'type': 'minecraft:in_square'},
+                      {'type': 'minecraft:heightmap', 'heightmap': 'WORLD_SURFACE_WG'}, {'type': 'minecraft:biome'},
+                      {'type': 'minecraft:count', 'count': 14}, {'type': 'minecraft:offset', **offset},
+                      {'type': 'minecraft:block_predicate_filter', 'predicate': {'type': 'minecraft:all_of', 'predicates': [
+                          {'type': 'minecraft:matching_block_tag', 'tag': 'minecraft:air'},
+                          {'type': 'minecraft:matching_block_tag', 'tag': FB + 'supports_frost_plants', 'offset': [0, -1, 0]}]}}]})
+    write(f'{DATA}/frostbound/neoforge/biome_modifier/snow_lichen.json', {
+        'type': 'neoforge:add_features', 'biomes': [FB + 'gift_tundra', FB + 'frosted_pine_valley', FB + 'aurora_glacier'],
+        'features': FB + 'snow_lichen_patches', 'step': 'vegetal_decoration'})
+    fear = dict(ice_walker=9, ice_archer=15, frost_wraith=12, snowball_goblin=6, frost_pillager=15, frost_brute=14, undead_iceman=8,
+                undead_ice_archer=15, labyrinth_warden=14)
+    write(f'{DATA}/neoforge/data_maps/entity_type/acceptable_villager_distances.json', {
+        'values': {FB + mob: {'acceptable_villager_distance': float(d)} for mob, d in fear.items()}})
+
+
+# ----------------------------------------------------------------------------------------------------------- fragments
+MOBS = {
+    'reindeer': 'Reindeer', 'festive_llama': 'Festive Llama', 'festive_snow_golem': 'Festive Snow Golem',
+    'nutcracker_golem': 'Nutcracker Golem', 'ice_walker': 'Ice Walker', 'ice_archer': 'Ice Archer', 'frost_wraith': 'Frost Wraith',
+    'snowball_goblin': 'Snowball Goblin', 'frost_pillager': 'Frost-Sworn Pillager', 'frost_brute': 'Frost Brute',
+    'undead_iceman': 'Undead Ice Man', 'undead_ice_archer': 'Undead Ice Archer', 'labyrinth_warden': 'Labyrinth Warden'}
+VOICE = {  # ambient, hurt, death
+    'reindeer': ('Reindeer grunts', 'Reindeer hurts', 'Reindeer dies'), 'nutcracker_golem': ('Nutcracker ticks', 'Nutcracker cracks', 'Nutcracker winds down'),
+    'ice_walker': ('Ice Walker groans', 'Ice Walker hurts', 'Ice Walker shatters'), 'ice_archer': ('Ice Archer rattles', 'Ice Archer hurts', 'Ice Archer shatters'),
+    'frost_wraith': ('Frost Wraith whispers', 'Frost Wraith hurts', 'Frost Wraith fades'),
+    'snowball_goblin': ('Snowball Goblin cackles', 'Snowball Goblin yelps', 'Snowball Goblin dies'),
+    'frost_pillager': ('Frost-Sworn Pillager mutters', 'Frost-Sworn Pillager hurts', 'Frost-Sworn Pillager dies'),
+    'frost_brute': ('Frost Brute rumbles', 'Frost Brute hurts', 'Frost Brute collapses'),
+    'undead_iceman': ('Something thaws', 'Undead Ice Man hurts', 'Undead Ice Man dies'),
+    'undead_ice_archer': ('Frozen bones creak', 'Undead Ice Archer hurts', 'Undead Ice Archer dies'),
+    'labyrinth_warden': ('Labyrinth Warden breathes', 'Labyrinth Warden is hit', 'Labyrinth Warden falls')}
+SET_PIECES = {
+    'reindeer.bells': 'Sleigh bells jingle', 'frost_wraith.shriek': 'Frost Wraith shrieks', 'frost_pillager.horn': 'War horn sounds',
+    'frost_pillager.shoot': 'Frost Bolt fired', 'frost_brute.slam': 'Ground cracks', 'frost_brute.swing': 'Something heavy swings',
+    'labyrinth_warden.roar': 'Labyrinth Warden roars', 'ice_chunk.shatter': 'Ice shatters', 'nutcracker_golem.wind': 'Clockwork winds',
+    'sled.glide': 'Sled glides'}
+
+
+def fragments():
+    lang = {'entity.frostbound.' + k: v for k, v in MOBS.items()}
+    lang.update({f'item.frostbound.{k}_spawn_egg': v + ' Spawn Egg' for k, v in MOBS.items()})
+    lang.update({'entity.frostbound.' + k: v for k, v in {
+        'frost_arrow': 'Freezing Arrow', 'frost_bolt': 'Frost Bolt', 'packed_snowball': 'Packed Snowball', 'ice_chunk': 'Ice Boulder',
+        'snowball_grenade': 'Snowball Grenade', 'sled': 'Sled'}.items()})
+    lang.update({'item.frostbound.' + k: v for k, v in {
+        'icicle_blade': 'Icicle Blade', 'crystalline_bow': 'Crystalline Bow', 'frost_repeater': 'Frost Repeater',
+        'snowball_grenade': 'Snowball Grenade', 'festive_scarf': 'Festive Scarf',
+        'festive_scarf.desc': 'Tie it around a Snow Golem',
+        'clockwork_heart': 'Clockwork Heart', 'clockwork_heart.desc': 'Set it into an iron body with a holiday pumpkin head',
+        'clockwork_heart_blueprint': 'Clockwork Heart Blueprint', 'clockwork_heart_blueprint.desc': 'Santa\'s own drawing. Crafting never uses it up',
+        'sled': 'Sled'}.items()})
+    lang.update({'block.frostbound.carved_holiday_pumpkin': 'Carved Holiday Pumpkin', 'block.frostbound.snow_lichen': 'Snow Lichen',
+                 'block.frostbound.frost_shards': 'Frost Shards', 'block.frostbound.reindeer_glow': 'Reindeer Glow',
+                 'effect.frostbound.chilled': 'Chilled'})
+    for mob, lines in VOICE.items():
+        for kind, text in zip(('ambient', 'hurt', 'death'), lines):
+            lang[f'subtitles.frostbound.entity.{mob}.{kind}'] = text
+    lang.update({'subtitles.frostbound.entity.' + k: v for k, v in SET_PIECES.items()})
+    write(f'{ROOT}/tools/assets/lang/mobs.json', lang)
+
+    legion = [FB + m for m in ('ice_walker', 'ice_archer', 'frost_wraith', 'frost_pillager', 'frost_brute', 'undead_iceman',
+                               'undead_ice_archer', 'labyrinth_warden')]
+    everyone = [FB + m for m in MOBS]
+    hats = [FB + h for h in ('red_pom_pom_beanie', 'santa_hat', 'fur_trapper_hat', 'elf_cap', 'woolen_ear_flap_hat')]
+    write(f'{ROOT}/tools/assets/tags/mobs.json', {
+        'minecraft:mineable/axe': [FB + 'carved_holiday_pumpkin'],
+        'frostbound:mild_warmth_sources': [FB + 'carved_holiday_pumpkin'],
+        'entity_type|frostbound:frost_legion': legion,
+        'entity_type|frostbound:blizzard_spawns': [FB + 'ice_walker', FB + 'ice_archer', FB + 'frost_wraith'],
+        'entity_type|minecraft:immune_to_freezing': everyone,
+        'entity_type|minecraft:powder_snow_walkable_mobs': [m for m in everyone if m != FB + 'frost_brute'],
+        'entity_type|minecraft:undead': [FB + m for m in ('ice_walker', 'ice_archer', 'frost_wraith', 'undead_iceman', 'undead_ice_archer', 'labyrinth_warden')],
+        'entity_type|minecraft:can_equip_saddle': [FB + 'reindeer'],
+        'entity_type|minecraft:fall_damage_immune': [FB + 'frost_wraith', FB + 'nutcracker_golem', FB + 'festive_snow_golem'],
+        'entity_type|minecraft:arrows': [FB + 'frost_arrow', FB + 'frost_bolt'],
+        'entity_type|minecraft:impact_projectiles': [FB + 'packed_snowball', FB + 'snowball_grenade', FB + 'ice_chunk'],
+        'item|frostbound:reindeer_food': [FB + 'snow_lichen', 'minecraft:carrot', 'minecraft:golden_carrot'],
+        'item|frostbound:dresses_snow_golems': hats + [FB + 'festive_scarf'],
+        'item|frostbound:repairs_ice_weapons': [FB + 'ice_solstice_shard'],
+        'item|minecraft:swords': [FB + 'icicle_blade'],
+        'item|minecraft:enchantable/bow': [FB + 'crystalline_bow'],
+        'item|minecraft:enchantable/crossbow': [FB + 'frost_repeater'],
+        'item|minecraft:enchantable/durability': [FB + 'crystalline_bow', FB + 'frost_repeater'],
+        'worldgen/biome|frostbound:legion_country': ['#frostbound:is_frostbound', '#c:is_snowy', '#c:is_cold/overworld'],
+        'worldgen/biome|frostbound:goblin_haunts': [FB + b for b in (
+            'candy_cane_canyon', 'gingerbread_canyon', 'frosted_pine_valley', 'starlight_tinsel_canopy', 'frozen_toybox_valley')]})
+
+
+def arena():
+    """Test structure test/arena: a 15x8x15 box of barriers over a snow floor, so tests cannot see each other's mobs."""
+    def name(text):
+        return struct.pack('>H', len(text)) + text.encode()
+
+    def integer(key, value):
+        return b'\x03' + name(key) + struct.pack('>i', value)
+
+    def tag_list(key, tag, values):
+        return b'\x09' + name(key) + struct.pack('>Bi', tag, len(values)) + b''.join(values)
+
+    def vector(key, *v):
+        return tag_list(key, 3, [struct.pack('>i', n) for n in v])
+
+    w, h = 15, 8
+    cells = [((x, y, z), 0 if y == 0 else 1) for x in range(w) for y in range(h) for z in range(w)
+             if y in (0, h - 1) or x in (0, w - 1) or z in (0, w - 1)]
+    palette = [b'\x08' + name('id') + name(b) + b'\0' for b in ('minecraft:snow_block', 'minecraft:barrier')]
+    nbt = (b'\x0a\0\0' + integer('DataVersion', 5141) + vector('size', w, h, w) + tag_list('palette', 10, palette)
+           + tag_list('blocks', 10, [vector('pos', *p) + integer('state', s) + b'\0' for p, s in cells])
+           + tag_list('entities', 10, []) + b'\0')
+    path = f'{DATA}/frostbound/structure/test/arena.nbt'
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'wb') as f:
+        f.write(gzip.compress(nbt, compresslevel=9, mtime=0))
+
+
+def main():
+    for name, make in rigs().items():
+        make().bake().export(ASSETS)
+    items()
+    blocks()
+    loot()
+    recipes()
+    world()
+    fragments()
+    arena()
+    print('mob assets written')
+
+
+if __name__ == '__main__':
+    main()

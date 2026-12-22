@@ -1,6 +1,7 @@
 {
   "amount": 3,
   "trades": [
+    "frostbound:winter_merchant/4/emerald_sled",
     "frostbound:winter_merchant/4/emerald_powder_snow_bucket",
     "frostbound:winter_merchant/4/emerald_crystal_berries",
     "frostbound:winter_merchant/4/emerald_gingerbread_cookie",

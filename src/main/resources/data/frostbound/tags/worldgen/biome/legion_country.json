@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#frostbound:is_frostbound",
+    "#c:is_snowy",
+    "#c:is_cold/overworld"
+  ]
+}

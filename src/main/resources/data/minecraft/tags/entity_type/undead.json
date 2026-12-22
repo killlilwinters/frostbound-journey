@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:ice_walker",
+    "frostbound:ice_archer",
+    "frostbound:frost_wraith",
+    "frostbound:undead_iceman",
+    "frostbound:undead_ice_archer",
+    "frostbound:labyrinth_warden"
+  ]
+}

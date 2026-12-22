@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "minecraft:snowball",
+    "G": "minecraft:gunpowder"
+  },
+  "pattern": [
+    "SSS",
+    "SGS",
+    "SSS"
+  ],
+  "result": {
+    "id": "frostbound:snowball_grenade",
+    "count": 3
+  }
+}

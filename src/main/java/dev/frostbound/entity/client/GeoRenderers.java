@@ -1,0 +1,237 @@
+package dev.frostbound.entity.client;
+
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
+import com.geckolib.renderer.layer.builtin.ItemInHandGeoLayer;
+import com.geckolib.constant.dataticket.DataTicket;
+import dev.frostbound.entity.animal.FestiveLlama;
+import dev.frostbound.entity.animal.Reindeer;
+import dev.frostbound.entity.mob.FrostWraith;
+import dev.frostbound.entity.mob.LegionMob;
+import dev.frostbound.entity.mob.SnowballGoblin;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * GeckoLib renderers for the mobs. Keyframes handle idling and attacks; walking and looking around follow the vanilla
+ * formulas on top, so everything keeps the classic Minecraft gait. Bone rotations are radians with X and Y negated.
+ * GeckoLib mixes {@link GeoRenderState} into the vanilla states at runtime, hence the {@code R} intersections.
+ */
+final class GeoRenderers {
+    private static final float DEG = Mth.DEG_TO_RAD;
+    private static final DataTicket<Boolean> ARMS_BUSY = DataTicket.create("frostbound_arms_busy", Boolean.class);
+    private static final DataTicket<Boolean> TAMED = DataTicket.create("frostbound_tamed", Boolean.class);
+    private static final DataTicket<Boolean> SADDLED = DataTicket.create("frostbound_saddled", Boolean.class);
+    private static final DataTicket<Boolean> CHESTED = DataTicket.create("frostbound_chested", Boolean.class);
+    private static final DataTicket<Boolean> RED_NOSE = DataTicket.create("frostbound_red_nose", Boolean.class);
+    private static final DataTicket<Boolean> LADEN = DataTicket.create("frostbound_laden", Boolean.class);
+    private static final DataTicket<Boolean> PHASED = DataTicket.create("frostbound_phased", Boolean.class);
+    private static final DataTicket<Boolean> OWN_MOUNT = DataTicket.create("frostbound_own_mount", Boolean.class);
+    private static final DataTicket<Float> REARING = DataTicket.create("frostbound_rearing", Float.class);
+
+    private GeoRenderers() {}
+
+    /** Adds a rotation in Blockbench terms, like the animation files: positive x tips forward and down. */
+    private static void turn(BoneSnapshots bones, String bone, float xRad, float yRad, float zRad) {
+        bones.ifPresent(bone, b -> b.setRotX(b.getRotX() - xRad).setRotY(b.getRotY() - yRad).setRotZ(b.getRotZ() + zRad));
+    }
+
+    private static void show(BoneSnapshots bones, String bone, boolean visible) {
+        bones.ifPresent(bone, b -> b.skipRender(!visible).skipChildrenRender(!visible));
+    }
+
+    /** Walks on two legs (or four, or none) and looks where it is looking. */
+    static class Walker<T extends LivingEntity & GeoEntity, R extends LivingEntityRenderState & GeoRenderState> extends GeoEntityRenderer<T, R> {
+        enum Gait { BIPED, HEAVY, QUADRUPED, NONE }
+
+        private final Gait gait;
+
+        Walker(EntityRendererProvider.Context context, EntityType<? extends T> type, Gait gait, float shadow, boolean glows, boolean holdsItems) {
+            super(context, type);
+            this.gait = gait;
+            this.shadowRadius = shadow;
+            if (glows) withRenderLayer(new AutoGlowingGeoLayer<>(this));
+            if (holdsItems) withRenderLayer(new ItemInHandGeoLayer<>(context, this, "hand_item_r", "hand_item_l"));
+        }
+
+        @Override
+        public void addRenderData(T mob, @Nullable Void related, R state, float partialTick) {
+            state.addGeckolibData(ARMS_BUSY, mob instanceof LegionMob legion && legion.armsBusy());
+        }
+
+        @Override
+        public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
+            R state = pass.renderState();
+            turn(bones, "head", state.xRot * DEG, state.yRot * DEG, 0.0F);
+            if (state.isBaby) bones.ifPresent("head", b -> b.setScale(1.4F, 1.4F, 1.4F));
+            float pos = state.walkAnimationPos;
+            float speed = Math.min(1.0F, state.walkAnimationSpeed);
+            switch (gait) {
+                case BIPED -> {
+                    float legs = Mth.cos(pos * 0.6662F) * 1.4F * speed;
+                    turn(bones, "leg_r", legs, 0, 0);
+                    turn(bones, "leg_l", -legs, 0, 0);
+                    if (!Boolean.TRUE.equals(state.getGeckolibData(ARMS_BUSY))) {
+                        float arms = Mth.cos(pos * 0.6662F) * speed;
+                        turn(bones, "arm_r", -arms, 0, 0);
+                        turn(bones, "arm_l", arms, 0, 0);
+                    }
+                }
+                case HEAVY -> {
+                    // The iron golem's triangular stomp, with the shoulders swaying against it.
+                    float stomp = Mth.triangleWave(pos, 13.0F) * speed;
+                    turn(bones, "leg_r", 1.1F * stomp, 0, 0);
+                    turn(bones, "leg_l", -1.1F * stomp, 0, 0);
+                    turn(bones, "arm_r", -0.45F * stomp, 0, 0);
+                    turn(bones, "arm_l", 0.55F * stomp, 0, 0);
+                    turn(bones, "torso", 0, 0.12F * stomp, 0.04F * stomp);
+                }
+                case QUADRUPED -> {
+                    float legs = Mth.cos(pos * 0.6662F) * 1.3F * speed;
+                    turn(bones, "leg_hr", legs, 0, 0);
+                    turn(bones, "leg_hl", -legs, 0, 0);
+                    turn(bones, "leg_fr", -legs, 0, 0);
+                    turn(bones, "leg_fl", legs, 0, 0);
+                }
+                case NONE -> {}
+            }
+        }
+
+        @Override
+        public void scaleModelForRender(RenderPassInfo<R> pass, float width, float height) {
+            float baby = pass.renderState().isBaby ? 0.55F : 1.0F;
+            super.scaleModelForRender(pass, width * baby, height * baby);
+        }
+    }
+
+    static final class WraithRenderer<R extends LivingEntityRenderState & GeoRenderState> extends Walker<FrostWraith, R> {
+        WraithRenderer(EntityRendererProvider.Context context, EntityType<? extends FrostWraith> type) {
+            super(context, type, Gait.NONE, 0.0F, true, false);
+        }
+
+        @Override
+        public void addRenderData(FrostWraith wraith, @Nullable Void related, R state, float partialTick) {
+            super.addRenderData(wraith, related, state, partialTick);
+            state.addGeckolibData(PHASED, wraith.isPhased());
+        }
+
+        @Override
+        public int getRenderColor(FrostWraith wraith, @Nullable Void related, float partialTick) {
+            int colour = super.getRenderColor(wraith, related, partialTick);
+            return wraith.isPhased() ? net.minecraft.util.ARGB.color(70, colour) : colour;
+        }
+
+        @Override
+        public @Nullable RenderType getRenderType(R state, Identifier texture) {
+            return state.isInvisible ? super.getRenderType(state, texture) : RenderTypes.entityTranslucent(texture);
+        }
+
+        @Override
+        public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
+            super.adjustModelBonesForRender(pass, bones);
+            float drift = Math.min(1.0F, pass.renderState().walkAnimationSpeed) * 0.35F; // rags stream behind it
+            turn(bones, "skirt", drift, 0, 0);
+            turn(bones, "tail", drift, 0, 0);
+        }
+    }
+
+    static final class GoblinRenderer<R extends LivingEntityRenderState & GeoRenderState> extends Walker<SnowballGoblin, R> {
+        GoblinRenderer(EntityRendererProvider.Context context, EntityType<? extends SnowballGoblin> type) {
+            super(context, type, Gait.BIPED, 0.3F, true, false);
+        }
+
+        @Override
+        public void addRenderData(SnowballGoblin goblin, @Nullable Void related, R state, float partialTick) {
+            super.addRenderData(goblin, related, state, partialTick);
+            state.addGeckolibData(LADEN, goblin.hasLoot());
+        }
+
+        @Override
+        public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
+            super.adjustModelBonesForRender(pass, bones);
+            boolean laden = Boolean.TRUE.equals(pass.renderState().getGeckolibData(LADEN));
+            show(bones, "snowball", !laden);
+            if (laden) bones.ifPresent("sack", b -> b.setScale(1.35F, 1.35F, 1.35F));
+        }
+    }
+
+    static final class ReindeerRenderer<R extends LivingEntityRenderState & GeoRenderState> extends Walker<Reindeer, R> {
+        ReindeerRenderer(EntityRendererProvider.Context context, EntityType<? extends Reindeer> type) {
+            super(context, type, Gait.QUADRUPED, 0.7F, true, false);
+        }
+
+        @Override
+        public void addRenderData(Reindeer deer, @Nullable Void related, R state, float partialTick) {
+            super.addRenderData(deer, related, state, partialTick);
+            state.addGeckolibData(TAMED, deer.isTamed());
+            state.addGeckolibData(SADDLED, deer.isSaddled());
+            state.addGeckolibData(RED_NOSE, deer.hasRedNose());
+            state.addGeckolibData(REARING, deer.getStandAnim(partialTick));
+            Minecraft mc = Minecraft.getInstance();
+            state.addGeckolibData(OWN_MOUNT, mc.options.getCameraType().isFirstPerson() && deer.getFirstPassenger() != null
+                && deer.getFirstPassenger() == mc.getCameraEntity());
+        }
+
+        @Override
+        public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
+            super.adjustModelBonesForRender(pass, bones);
+            R state = pass.renderState();
+            boolean red = Boolean.TRUE.equals(state.getGeckolibData(RED_NOSE));
+            show(bones, "nose_red", red);
+            show(bones, "nose_black", !red);
+            show(bones, "antler_r", !state.isBaby);
+            show(bones, "antler_l", !state.isBaby);
+            show(bones, "collar", Boolean.TRUE.equals(state.getGeckolibData(TAMED)));
+            show(bones, "saddle", Boolean.TRUE.equals(state.getGeckolibData(SADDLED)));
+            if (Boolean.TRUE.equals(state.getGeckolibData(OWN_MOUNT))) {
+                // From the saddle the antlers would fill the screen: the deer lowers its head and the rider looks over it.
+                turn(bones, "neck", 0.85F, 0, 0);
+                turn(bones, "head", -0.45F, 0, 0);
+                turn(bones, "antler_r", 0, 0, -0.2F);
+                turn(bones, "antler_l", 0, 0, 0.2F);
+                bones.ifPresent("antler_r", b -> b.setScale(0.75F, 0.75F, 0.75F));
+                bones.ifPresent("antler_l", b -> b.setScale(0.75F, 0.75F, 0.75F));
+            }
+            Float rearing = state.getGeckolibData(REARING);
+            if (rearing != null && rearing > 0.0F) {
+                // Rear up around the hind hooves, forelegs pawing the air.
+                float r = rearing;
+                bones.ifPresent("root", b -> b.setRotX(b.getRotX() + 0.5F * r).setTranslateY(b.getTranslateY() + 4.5F * r));
+                turn(bones, "leg_hr", 0.5F * r, 0, 0);
+                turn(bones, "leg_hl", 0.5F * r, 0, 0);
+                turn(bones, "leg_fr", -0.9F * r, 0, 0);
+                turn(bones, "leg_fl", -0.6F * r, 0, 0);
+            }
+        }
+    }
+
+    static final class LlamaRenderer<R extends LivingEntityRenderState & GeoRenderState> extends Walker<FestiveLlama, R> {
+        LlamaRenderer(EntityRendererProvider.Context context, EntityType<? extends FestiveLlama> type) {
+            super(context, type, Gait.QUADRUPED, 0.6F, false, false);
+        }
+
+        @Override
+        public void addRenderData(FestiveLlama llama, @Nullable Void related, R state, float partialTick) {
+            super.addRenderData(llama, related, state, partialTick);
+            state.addGeckolibData(CHESTED, llama.hasChest());
+        }
+
+        @Override
+        public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
+            super.adjustModelBonesForRender(pass, bones);
+            show(bones, "packs", Boolean.TRUE.equals(pass.renderState().getGeckolibData(CHESTED)));
+        }
+    }
+}

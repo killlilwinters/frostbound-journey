@@ -681,6 +681,16 @@ def lang() -> None:
     w(path, dict(sorted(data.items())))
 
 
+def sounds() -> None:
+    """sounds.json is the union of the fragments the sound generators leave in tools/assets/sounds/."""
+    frag_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sounds")
+    merged: dict[str, object] = {}
+    for frag in sorted(os.listdir(frag_dir)):
+        with open(os.path.join(frag_dir, frag), encoding="utf-8") as f:
+            merged.update(json.load(f))
+    w(os.path.join(ASSETS, "sounds.json"), merged)
+
+
 def main() -> None:
     for b in BLOCKS:
         block_models(b)
@@ -693,6 +703,7 @@ def main() -> None:
     tags()
     recipes()
     lang()
+    sounds()
     print(f"generated assets for {len(BLOCKS)} blocks and {len(ITEMS)} items")
 
 

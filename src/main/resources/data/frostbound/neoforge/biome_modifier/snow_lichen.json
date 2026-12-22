@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "frostbound:gift_tundra",
+    "frostbound:frosted_pine_valley",
+    "frostbound:aurora_glacier"
+  ],
+  "features": "frostbound:snow_lichen_patches",
+  "step": "vegetal_decoration"
+}

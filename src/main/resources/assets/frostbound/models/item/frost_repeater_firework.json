@@ -1,0 +1,6 @@
+{
+  "parent": "frostbound:item/frost_repeater",
+  "textures": {
+    "layer0": "frostbound:item/frost_repeater_firework"
+  }
+}

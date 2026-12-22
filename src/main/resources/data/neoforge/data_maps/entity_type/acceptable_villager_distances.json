@@ -1,0 +1,31 @@
+{
+  "values": {
+    "frostbound:ice_walker": {
+      "acceptable_villager_distance": 9.0
+    },
+    "frostbound:ice_archer": {
+      "acceptable_villager_distance": 15.0
+    },
+    "frostbound:frost_wraith": {
+      "acceptable_villager_distance": 12.0
+    },
+    "frostbound:snowball_goblin": {
+      "acceptable_villager_distance": 6.0
+    },
+    "frostbound:frost_pillager": {
+      "acceptable_villager_distance": 15.0
+    },
+    "frostbound:frost_brute": {
+      "acceptable_villager_distance": 14.0
+    },
+    "frostbound:undead_iceman": {
+      "acceptable_villager_distance": 8.0
+    },
+    "frostbound:undead_ice_archer": {
+      "acceptable_villager_distance": 15.0
+    },
+    "frostbound:labyrinth_warden": {
+      "acceptable_villager_distance": 14.0
+    }
+  }
+}

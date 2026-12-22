@@ -1,0 +1,6 @@
+{
+  "parent": "frostbound:item/crystalline_bow",
+  "textures": {
+    "layer0": "frostbound:item/crystalline_bow_pulling_0"
+  }
+}

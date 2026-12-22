@@ -2,7 +2,8 @@
 
     python -E -P tools/survival/gen_sounds.py      (needs numpy + soundfile; soundfile may live in the user site)
 
-Writes OGG Vorbis files to assets/frostbound/sounds/ and assets/frostbound/sounds.json. Deterministic (fixed seeds).
+Writes OGG Vorbis files to assets/frostbound/sounds/ and the fragment tools/assets/sounds/survival.json, which
+tools/assets/gen_assets.py merges into sounds.json. Deterministic (fixed seeds).
 Loops are built so their modulation is periodic over the loop and the tail is crossfaded into the head, so they
 repeat without a seam.
 """
@@ -127,7 +128,9 @@ def main() -> None:
         "player.frostbite": {"subtitle": "subtitles.frostbound.player.frostbite",
                              "sounds": [f"frostbound:player/frostbite{i + 1}" for i in range(2)]},
     }
-    with open(os.path.join(ASSETS, "sounds.json"), "w", encoding="utf-8", newline="\n") as f:
+    fragment = os.path.join(ROOT, "tools", "assets", "sounds", "survival.json")
+    os.makedirs(os.path.dirname(fragment), exist_ok=True)
+    with open(fragment, "w", encoding="utf-8", newline="\n") as f:
         json.dump(sounds, f, indent=2)
         f.write("\n")
     print("sounds written:", sorted(os.listdir(os.path.join(OUT, "ambient"))) + sorted(os.listdir(os.path.join(OUT, "player"))))

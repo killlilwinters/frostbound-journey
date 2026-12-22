@@ -23,6 +23,35 @@
 - `/place structure` can fail silently. Look for `Generated structure ...` in the log before trusting a screenshot.
 - TerraBlender: never remove the vanilla overworld region; park an empty region in slot 0 (see `FrostboundRegion`).
 - Item and block properties need their registry id at construction; use `DeferredRegister.Items/Blocks` helpers.
+- `SoundType` is gone: `net.minecraft.world.level.block.sounds.BlockSoundSets.*`. A single block sound is
+  `SoundEvents.SNOW.breakSound().orElseThrow().value()`.
+- `PushReaction` is `PUSH_PULL, PUSH, POPPED, IMMOVEABLE, IGNORE_ENTITY` (`POPPED` is the old `DESTROY`).
+- There is no `ParticleTypes.ITEM_SNOWBALL`; use `new ItemParticleOption(ParticleTypes.ITEM, Items.SNOWBALL)`.
+- Crafting remainders: override `getCraftingRemainder(ItemInstance)`, returning an `ItemStackTemplate`.
+- No `Block.codec()` / `simpleCodec`.
+
+### Entities
+- Renderers are a client registry: `DependentDeferredRegister.createEntityRenderers(modid)`, `registerRenderer(holder,
+  provider)`, `register(bus)` in a `@Mod(dist = CLIENT)` class. `EntityRenderersEvent.RegisterRenderers` does not exist.
+- GeckoLib: `GeoRenderState` is mixed into vanilla states at runtime, so a renderer needs
+  `R extends LivingEntityRenderState & GeoRenderState`. A glow layer without a `_glowmask` texture turns the mob magenta.
+- `Entity.invulnerableTime` is private (`getInvulnerableTime()` / `setInvulnerableTime()`); `RangedAttackGoal` takes
+  `IntSupplier` intervals.
+- Biome spawns live in the environment attribute `minecraft:gameplay/natural_mob_spawns`; NeoForge's
+  `neoforge:add_spawns` biome modifier feeds it. Counts are an int or a `minecraft:uniform` object.
+- Tags that matter: `minecraft:immune_to_freezing`, `minecraft:can_equip_saddle`. Villagers flee mobs listed in the
+  fear data map (`{"acceptable_villager_distance": 8.0}`).
+- `GameTestHelper.spawn(type, pos)` without a reason skips `finalizeSpawn`, so mobs arrive unarmed; pass
+  `EntitySpawnReason.EVENT`.
+
+## Testing in a real world
+- **The server re-reads its monster switch only on world load or when `spawn_monsters` changes.** After turning
+  `spawn_mobs` on mid-session, toggle `spawn_monsters` off and on, or no hostile mob ever spawns.
+- A save created with `generate-structures=false` never generates structures, and `/locate` finds nothing. The flag is
+  `generate_structures` in the save's `data/minecraft/world_gen_settings.dat`.
+- `/tick sprint N` runs the server flat out (300 to 450 ticks per second here): half an hour of game time takes a minute.
+- NoAI mobs never count as standing on the ground. For staged shots set `minecraft:movement_speed` to 0 instead.
+- `ExtractLevelRenderStateEvent` can edit `skyRenderState` (sunset band, star brightness) before it is drawn.
 
 ## Patterns in this repo
 - A feature module is one package with an `init(IEventBus modBus)` called from `Frostbound`, its own `DeferredRegister`s,

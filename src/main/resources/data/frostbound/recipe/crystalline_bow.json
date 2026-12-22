@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "frostbound:ice_solstice_shard",
+    "S": "minecraft:string",
+    "B": "minecraft:bow",
+    "#": "minecraft:packed_ice"
+  },
+  "pattern": [
+    " IS",
+    "#BS",
+    " IS"
+  ],
+  "result": {
+    "id": "frostbound:crystalline_bow"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:reindeer",
+    "frostbound:festive_llama",
+    "frostbound:festive_snow_golem",
+    "frostbound:nutcracker_golem",
+    "frostbound:ice_walker",
+    "frostbound:ice_archer",
+    "frostbound:frost_wraith",
+    "frostbound:snowball_goblin",
+    "frostbound:frost_pillager",
+    "frostbound:undead_iceman",
+    "frostbound:undead_ice_archer",
+    "frostbound:labyrinth_warden"
+  ]
+}

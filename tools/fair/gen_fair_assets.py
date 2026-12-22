@@ -64,7 +64,7 @@ def data():
         'bust': [item('minecraft:coal')],
         'small': [item('frostbound:hot_cocoa_mug', 1, 2), item('frostbound:gingerbread_cookie', 4, 8),
                   item('frostbound:peppermint_bark', 2, 4), item('minecraft:firework_rocket', 2, 4),
-                  item('minecraft:snowball', 6, 12), item('frostbound:mulled_cider', 1, 2),
+                  item('minecraft:snowball', 6, 12), item('frostbound:snowball_grenade', 1, 3), item('frostbound:mulled_cider', 1, 2),
                   item('frostbound:roast_goose', 1, 2)],
         'medium': [item('minecraft:iron_' + tool, enchant=True) for tool in ('axe', 'pickaxe', 'shovel', 'hoe')]
                   + [item('minecraft:emerald', 3, 6, weight=4), item('frostbound:winter_charm', weight=2),

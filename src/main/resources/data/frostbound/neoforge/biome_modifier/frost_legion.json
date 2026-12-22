@@ -1,0 +1,29 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "#frostbound:legion_country",
+  "spawners": [
+    {
+      "type": "frostbound:ice_walker",
+      "weight": 200,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 4
+      }
+    },
+    {
+      "type": "frostbound:ice_archer",
+      "weight": 100,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    },
+    {
+      "type": "frostbound:frost_wraith",
+      "weight": 30,
+      "count": 1
+    }
+  ]
+}

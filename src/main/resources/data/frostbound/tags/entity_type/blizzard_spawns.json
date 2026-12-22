@@ -1,7 +1,8 @@
 {
   "replace": false,
   "values": [
-    "minecraft:stray",
-    "minecraft:frostbite"
+    "frostbound:ice_walker",
+    "frostbound:ice_archer",
+    "frostbound:frost_wraith"
   ]
 }

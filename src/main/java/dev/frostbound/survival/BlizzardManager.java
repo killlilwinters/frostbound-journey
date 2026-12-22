@@ -4,6 +4,7 @@ import dev.frostbound.Frostbound;
 import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.core.FrostboundServerEvents;
 import dev.frostbound.core.FrostboundWorldData;
+import dev.frostbound.entity.LegionSpawns;
 import dev.frostbound.network.FrostboundNetworking;
 import dev.frostbound.registry.ModSounds;
 import java.util.ArrayList;
@@ -41,7 +42,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class BlizzardManager {
     public static final long DUSK = 12_000L;
     public static final long DAWN = 23_500L;
-    /** Entity types sent at exposed players during cursed blizzards. M4 replaces the vanilla stand-ins with the Ice Legion. */
+    /** Entity types sent at exposed players during cursed blizzards. Datapacks may add to the tag. */
     public static final TagKey<EntityType<?>> BLIZZARD_SPAWNS = TagKey.create(Registries.ENTITY_TYPE, Frostbound.id("blizzard_spawns"));
 
     private static final ServerBossEvent BAR = new ServerBossEvent(
@@ -199,7 +200,7 @@ public final class BlizzardManager {
             if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
                 || !level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) continue;
             if (!level.getFluidState(pos).isEmpty() || level.getBrightness(LightLayer.BLOCK, pos) > maxLight) continue;
-            EntityType<?> type = pool.get(random.nextInt(pool.size()));
+            EntityType<?> type = LegionSpawns.pickForBlizzard(pool, random);
             if (type.spawn(level, pos, EntitySpawnReason.EVENT) != null) count--;
         }
     }

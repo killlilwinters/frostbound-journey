@@ -1,0 +1,21 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "frostbound:aurora_glacier",
+    "frostbound:midnight_astral_snowfield",
+    "frostbound:starlight_tinsel_canopy",
+    "minecraft:snowy_plains",
+    "minecraft:snowy_taiga"
+  ],
+  "spawners": [
+    {
+      "type": "frostbound:reindeer",
+      "weight": 4,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 2,
+        "max_inclusive": 4
+      }
+    }
+  ]
+}

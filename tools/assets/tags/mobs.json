@@ -1,0 +1,118 @@
+{
+  "minecraft:mineable/axe": [
+    "frostbound:carved_holiday_pumpkin"
+  ],
+  "frostbound:mild_warmth_sources": [
+    "frostbound:carved_holiday_pumpkin"
+  ],
+  "entity_type|frostbound:frost_legion": [
+    "frostbound:ice_walker",
+    "frostbound:ice_archer",
+    "frostbound:frost_wraith",
+    "frostbound:frost_pillager",
+    "frostbound:frost_brute",
+    "frostbound:undead_iceman",
+    "frostbound:undead_ice_archer",
+    "frostbound:labyrinth_warden"
+  ],
+  "entity_type|frostbound:blizzard_spawns": [
+    "frostbound:ice_walker",
+    "frostbound:ice_archer",
+    "frostbound:frost_wraith"
+  ],
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:reindeer",
+    "frostbound:festive_llama",
+    "frostbound:festive_snow_golem",
+    "frostbound:nutcracker_golem",
+    "frostbound:ice_walker",
+    "frostbound:ice_archer",
+    "frostbound:frost_wraith",
+    "frostbound:snowball_goblin",
+    "frostbound:frost_pillager",
+    "frostbound:frost_brute",
+    "frostbound:undead_iceman",
+    "frostbound:undead_ice_archer",
+    "frostbound:labyrinth_warden"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:reindeer",
+    "frostbound:festive_llama",
+    "frostbound:festive_snow_golem",
+    "frostbound:nutcracker_golem",
+    "frostbound:ice_walker",
+    "frostbound:ice_archer",
+    "frostbound:frost_wraith",
+    "frostbound:snowball_goblin",
+    "frostbound:frost_pillager",
+    "frostbound:undead_iceman",
+    "frostbound:undead_ice_archer",
+    "frostbound:labyrinth_warden"
+  ],
+  "entity_type|minecraft:undead": [
+    "frostbound:ice_walker",
+    "frostbound:ice_archer",
+    "frostbound:frost_wraith",
+    "frostbound:undead_iceman",
+    "frostbound:undead_ice_archer",
+    "frostbound:labyrinth_warden"
+  ],
+  "entity_type|minecraft:can_equip_saddle": [
+    "frostbound:reindeer"
+  ],
+  "entity_type|minecraft:fall_damage_immune": [
+    "frostbound:frost_wraith",
+    "frostbound:nutcracker_golem",
+    "frostbound:festive_snow_golem"
+  ],
+  "entity_type|minecraft:arrows": [
+    "frostbound:frost_arrow",
+    "frostbound:frost_bolt"
+  ],
+  "entity_type|minecraft:impact_projectiles": [
+    "frostbound:packed_snowball",
+    "frostbound:snowball_grenade",
+    "frostbound:ice_chunk"
+  ],
+  "item|frostbound:reindeer_food": [
+    "frostbound:snow_lichen",
+    "minecraft:carrot",
+    "minecraft:golden_carrot"
+  ],
+  "item|frostbound:dresses_snow_golems": [
+    "frostbound:red_pom_pom_beanie",
+    "frostbound:santa_hat",
+    "frostbound:fur_trapper_hat",
+    "frostbound:elf_cap",
+    "frostbound:woolen_ear_flap_hat",
+    "frostbound:festive_scarf"
+  ],
+  "item|frostbound:repairs_ice_weapons": [
+    "frostbound:ice_solstice_shard"
+  ],
+  "item|minecraft:swords": [
+    "frostbound:icicle_blade"
+  ],
+  "item|minecraft:enchantable/bow": [
+    "frostbound:crystalline_bow"
+  ],
+  "item|minecraft:enchantable/crossbow": [
+    "frostbound:frost_repeater"
+  ],
+  "item|minecraft:enchantable/durability": [
+    "frostbound:crystalline_bow",
+    "frostbound:frost_repeater"
+  ],
+  "worldgen/biome|frostbound:legion_country": [
+    "#frostbound:is_frostbound",
+    "#c:is_snowy",
+    "#c:is_cold/overworld"
+  ],
+  "worldgen/biome|frostbound:goblin_haunts": [
+    "frostbound:candy_cane_canyon",
+    "frostbound:gingerbread_canyon",
+    "frostbound:frosted_pine_valley",
+    "frostbound:starlight_tinsel_canopy",
+    "frostbound:frozen_toybox_valley"
+  ]
+}

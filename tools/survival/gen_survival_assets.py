@@ -10,7 +10,6 @@ Writes (all deterministic):
   textures/gui/sprites/hud/heart_frost.png, thermometer.png, textures/misc/frost_vignette.png
   textures/mob_effect/frost_resistance.png, cozy_regeneration.png       18x18 status icons
   data/frostbound/data_maps/item/insulation.json, warming_food.json
-  data/frostbound/tags/entity_type/blizzard_spawns.json
 
 Vanilla textures are read from the Minecraft client jar for UV layout and shading only.
 """
@@ -672,8 +671,6 @@ WARMING_FOOD = {
 def data() -> None:
     write_json(os.path.join(DATA, "data_maps", "item", "insulation.json"), {"values": INSULATION})
     write_json(os.path.join(DATA, "data_maps", "item", "warming_food.json"), {"values": WARMING_FOOD})
-    write_json(os.path.join(DATA, "tags", "entity_type", "blizzard_spawns.json"),
-               {"replace": False, "values": ["minecraft:stray", "minecraft:frostbite"]})
 
 
 def equipment(name: str, leggings: bool) -> None:

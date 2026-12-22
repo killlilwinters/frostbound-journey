@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.core.FrostboundServerEvents;
 import dev.frostbound.dev.DevServerHooks;
+import dev.frostbound.entity.ModEntities;
 import dev.frostbound.fair.HolidayFair;
 import dev.frostbound.gear.WinterGear;
 import dev.frostbound.network.FrostboundNetworking;
@@ -47,6 +48,7 @@ public final class Frostbound {
         ModSounds.SOUNDS.register(modBus);
         ModDataMaps.init(modBus);
         WinterGear.init(modBus, NeoForge.EVENT_BUS);
+        ModEntities.init(modBus);
         ModFeatures.FEATURE_TYPES.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         FrostboundNetworking.init(modBus);

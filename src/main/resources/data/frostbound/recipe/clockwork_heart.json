@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "C": "frostbound:clockwork_scrap",
+    "B": "frostbound:clockwork_heart_blueprint"
+  },
+  "pattern": [
+    "GCG",
+    "CBC",
+    "GCG"
+  ],
+  "result": {
+    "id": "frostbound:clockwork_heart"
+  }
+}

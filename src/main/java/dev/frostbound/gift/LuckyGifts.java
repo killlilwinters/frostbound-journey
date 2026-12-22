@@ -3,6 +3,7 @@ package dev.frostbound.gift;
 import dev.frostbound.Frostbound;
 import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.core.ServerTasks;
+import dev.frostbound.entity.ModEntities;
 import dev.frostbound.registry.ModBlocks;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayList;
@@ -180,7 +181,7 @@ public final class LuckyGifts {
         add("ambush", Kind.HOSTILE, 40, ALL, (l, p, pl, t, r) -> {
             int n = 3 + r.nextInt(2) + (t == GiftTier.BLUE ? 2 : 0);
             for (int i = 0; i < n; i++) {
-                Entity mob = createAmbusher(l, r);
+                Entity mob = ModEntities.SNOWBALL_GOBLIN.get().create(l, EntitySpawnReason.EVENT);
                 if (mob != null) spawnAround(l, mob, p, r, 3.5);
             }
             l.playSound(null, p, SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 0.8f, 1.6f);
@@ -336,13 +337,6 @@ public final class LuckyGifts {
         entity.snapTo(x, y, z, r.nextFloat() * 360f, 0f);
         level.addFreshEntity(entity);
         level.sendParticles(ParticleTypes.POOF, x, y + 0.5, z, 6, 0.2, 0.3, 0.2, 0.02);
-    }
-
-    private static Entity createAmbusher(ServerLevel level, RandomSource r) {
-        EntityType<?> goblin = BuiltInRegistries.ENTITY_TYPE.getOptional(Frostbound.id("snowball_goblin")).orElse(null);
-        if (goblin != null) return goblin.create(level, EntitySpawnReason.EVENT);
-        // Until the Frost Legion arrives, winter's vanilla nasties stand in for the goblins.
-        return (r.nextBoolean() ? EntityTypes.FROSTBITE : EntityTypes.STRAY).create(level, EntitySpawnReason.EVENT);
     }
 
     private static void confetti(ServerLevel level, BlockPos pos, RandomSource r) {
