@@ -69,3 +69,21 @@ Direction for the redesign (a proposal, not yet agreed in detail):
 - Outposts: several keep designs and random wings, so no two outlines match. Keep the shaft, labyrinth, vault and mine underneath.
 - Citadel: keep the boss-hall interior and the anchor coordinates in `citadel_anchors.json`; reshape what surrounds them.
 - Judge progress by outline screenshots from a distance next to the concept art, before adding any detail.
+
+## Expansion, after M8: 12 fairy-tale biomes and a soundtrack (user, 2026-12-22)
+**Stashed. Do not start it, and do not change M1 to M8 for it.** It comes after the eight milestones, and only once the user says yes.
+
+- Text: `docs/spec/addon_part1_biomes_1-6_music.md` and `docs/spec/addon_part2_biomes_7-12.md` (word for word).
+- Art: `docs/reference_art/addon/NN_<biome id>.jpg`, numbered like the dossiers. 11 surface biomes plus the Frost-Coral Caverns, which
+  generate only beneath the Frozen Lantern Fjord.
+- Music: every biome gets its own track, **the 11 existing biomes too**, not only the 12 new ones. The add-on text covers only the
+  new ones, so themes for the existing biomes still have to be written.
+
+**Gate before asking the user whether to start:** M1 to M8 are implemented, checked and working in the game, and the result matches at
+least 95% of what the original concept images (`concept_01..35.jpg`) show. Compare against the images one by one, then ask.
+
+**Large builds:** the text gives some box sizes (cathedral 21x24x35, greenhouse 13x9x15). Treat them as a sense of scale and give
+whoever builds them freedom over the outline, as in "Castle redesign" above.
+
+**Open point:** the climate notes mention two neighbours that do not exist in this mod, "Lantern Spruce Forest" (biome 4) and
+"Frost-Glass Willow Marsh" (biome 8). Pick the closest existing biome for each when the work starts.
