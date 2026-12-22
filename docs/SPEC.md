@@ -82,7 +82,15 @@ Direction for the redesign (a proposal, not yet agreed in detail):
 **Gate before asking the user whether to start:** M1 to M8 are implemented, checked and working in the game, and the result matches at
 least 95% of what the original concept images (`concept_01..35.jpg`) show. Compare against the images one by one, then ask.
 
-**Large builds:** the text gives some box sizes (cathedral 21x24x35, greenhouse 13x9x15). Treat them as a sense of scale and give
+**Add-on #2, same treatment (user, 2026-12-22): the Heavens, the Chocolate Factory and 8 confectionery biomes.** Stashed behind the same
+gate, and it comes after add-on #1.
+- Text: `docs/spec/addon2_part1_heavens_factory.md` (lore, fluids, glass pipes, gift trains, candy arsenal, the Solstice Confectionery
+  Works) and `docs/spec/addon2_part2_biomes.md` (7 Overworld biomes, 1 Cloud Realm biome, reward table, QA checklist). Word for word.
+- Art: `docs/reference_art/addon2/factory_1..8_*.jpg` (rooms in dossier order) and `biome_1..8_<biome id>.jpg`.
+- It reaches into M7 (a second island and a sky railway next to the Citadel). M7 is not changed for it. The Citadel only has to keep a
+  free side where a railway could dock later.
+
+**Large builds:** the text gives some box sizes (cathedral 21x24x35, greenhouse 13x9x15, factory 88x56x104). Treat them as a sense of scale and give
 whoever builds them freedom over the outline, as in "Castle redesign" above.
 
 **Open point:** the climate notes mention two neighbours that do not exist in this mod, "Lantern Spruce Forest" (biome 4) and
