@@ -526,7 +526,7 @@ def tags() -> None:
         "minecraft:blast_furnace", "minecraft:smoker", f"{NS}:hot_cocoa", f"{NS}:cocoa_cauldron"])
     block_tags.setdefault(f"{NS}:mild_warmth_sources", []).extend([
         "minecraft:lantern", "minecraft:soul_lantern", "minecraft:torch", "minecraft:wall_torch",
-        "minecraft:jack_o_lantern", "minecraft:glowstone", "minecraft:shroomlight", "#minecraft:candles"])
+        "minecraft:jack_o_lantern", "#minecraft:candles"])
     item_tags.setdefault("minecraft:head_armor", []).extend([f"{NS}:{i}" for i in HATS] + [f"{NS}:aurora_infused_helmet"])
     item_tags.setdefault("minecraft:chest_armor", []).extend([f"{NS}:fur_lined_parka", f"{NS}:aurora_infused_chestplate"])
     item_tags.setdefault("minecraft:leg_armor", []).extend([f"{NS}:fur_lined_trousers", f"{NS}:aurora_infused_leggings"])

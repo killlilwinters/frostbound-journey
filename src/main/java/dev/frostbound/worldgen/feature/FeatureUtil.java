@@ -1,5 +1,7 @@
 package dev.frostbound.worldgen.feature;
 
+import dev.frostbound.nether.EverfrostIcicleBlock;
+import dev.frostbound.nether.NetherModule;
 import dev.frostbound.block.DecorLeavesBlock;
 import dev.frostbound.block.HangingDecorBlock;
 import net.minecraft.core.BlockPos;
@@ -11,10 +13,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IcicleBlock;
-import net.minecraft.world.level.block.SpeleothemBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -87,14 +87,10 @@ public final class FeatureUtil {
 
     /** A dangling icicle of the given length under {@code below}'s position (which must be air). */
     public static void hangIcicle(WorldGenLevel level, BlockPos top, int length) {
-        BlockState base = Blocks.ICICLE.defaultBlockState().setValue(SpeleothemBlock.TIP_DIRECTION, Direction.DOWN);
-        for (int i = 0; i < length; i++) {
-            BlockPos p = top.below(i);
-            if (!level.getBlockState(p).isAir()) return;
-            SpeleothemThickness t = i == length - 1 ? SpeleothemThickness.TIP
-                : (i == length - 2 ? SpeleothemThickness.FRUSTUM : (i == 0 ? SpeleothemThickness.BASE : SpeleothemThickness.MIDDLE));
-            set(level, p, base.setValue(SpeleothemBlock.THICKNESS, t));
-        }
+        BlockState icicle = NetherModule.EVERFROST_ICICLE.get().defaultBlockState();   // vanilla's would drop beside a lamp or a rune
+        int room = 0;
+        while (room < length && level.getBlockState(top.below(room)).isAir()) room++;
+        for (int i = 0; i < room; i++) set(level, top.below(i), EverfrostIcicleBlock.segment(icicle, Direction.DOWN, i, room));
     }
 
     /** Dust every exposed top face in a box with a snow layer. */

@@ -1,0 +1,215 @@
+{
+  "ambient.frozen_nether.loop": {
+    "sounds": [
+      {
+        "name": "frostbound:ambient/frozen_nether",
+        "stream": true
+      }
+    ]
+  },
+  "entity.ice_blaze.ambient": {
+    "subtitle": "subtitles.frostbound.entity.ice_blaze.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.blaze.ambient",
+        "type": "event",
+        "pitch": 1.45
+      }
+    ]
+  },
+  "entity.ice_blaze.hurt": {
+    "subtitle": "subtitles.frostbound.entity.ice_blaze.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.blaze.hurt",
+        "type": "event",
+        "pitch": 1.45
+      }
+    ]
+  },
+  "entity.ice_blaze.death": {
+    "subtitle": "subtitles.frostbound.entity.ice_blaze.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.blaze.death",
+        "type": "event",
+        "pitch": 1.45
+      }
+    ]
+  },
+  "entity.frost_ghast.ambient": {
+    "subtitle": "subtitles.frostbound.entity.frost_ghast.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ghast.ambient",
+        "type": "event",
+        "pitch": 0.72
+      }
+    ]
+  },
+  "entity.frost_ghast.hurt": {
+    "subtitle": "subtitles.frostbound.entity.frost_ghast.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ghast.hurt",
+        "type": "event",
+        "pitch": 0.72
+      }
+    ]
+  },
+  "entity.frost_ghast.death": {
+    "subtitle": "subtitles.frostbound.entity.frost_ghast.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ghast.death",
+        "type": "event",
+        "pitch": 0.72
+      }
+    ]
+  },
+  "entity.cryo_slime.ambient": {
+    "subtitle": "subtitles.frostbound.entity.cryo_slime.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "entity.cryo_slime.hurt": {
+    "subtitle": "subtitles.frostbound.entity.cryo_slime.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.magma_cube.hurt",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "entity.cryo_slime.death": {
+    "subtitle": "subtitles.frostbound.entity.cryo_slime.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.magma_cube.death",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "entity.ice_piglin.ambient": {
+    "subtitle": "subtitles.frostbound.entity.ice_piglin.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.piglin.ambient",
+        "type": "event",
+        "pitch": 0.86
+      }
+    ]
+  },
+  "entity.ice_piglin.hurt": {
+    "subtitle": "subtitles.frostbound.entity.ice_piglin.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.piglin.hurt",
+        "type": "event",
+        "pitch": 0.86
+      }
+    ]
+  },
+  "entity.ice_piglin.death": {
+    "subtitle": "subtitles.frostbound.entity.ice_piglin.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.piglin.death",
+        "type": "event",
+        "pitch": 0.86
+      }
+    ]
+  },
+  "entity.ice_piglin_brute.ambient": {
+    "subtitle": "subtitles.frostbound.entity.ice_piglin_brute.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.piglin_brute.ambient",
+        "type": "event",
+        "pitch": 0.84
+      }
+    ]
+  },
+  "entity.ice_piglin_brute.hurt": {
+    "subtitle": "subtitles.frostbound.entity.ice_piglin_brute.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.piglin_brute.hurt",
+        "type": "event",
+        "pitch": 0.84
+      }
+    ]
+  },
+  "entity.ice_piglin_brute.death": {
+    "subtitle": "subtitles.frostbound.entity.ice_piglin_brute.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.piglin_brute.death",
+        "type": "event",
+        "pitch": 0.84
+      }
+    ]
+  },
+  "entity.zombified_ice_piglin.ambient": {
+    "subtitle": "subtitles.frostbound.entity.zombified_ice_piglin.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.zombified_piglin.ambient",
+        "type": "event",
+        "pitch": 0.82
+      }
+    ]
+  },
+  "entity.zombified_ice_piglin.hurt": {
+    "subtitle": "subtitles.frostbound.entity.zombified_ice_piglin.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.zombified_piglin.hurt",
+        "type": "event",
+        "pitch": 0.82
+      }
+    ]
+  },
+  "entity.zombified_ice_piglin.death": {
+    "subtitle": "subtitles.frostbound.entity.zombified_ice_piglin.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.zombified_piglin.death",
+        "type": "event",
+        "pitch": 0.82
+      }
+    ]
+  },
+  "entity.ice_blaze.shoot": {
+    "subtitle": "subtitles.frostbound.entity.ice_blaze.shoot",
+    "sounds": [
+      {
+        "name": "minecraft:entity.snowball.throw",
+        "type": "event",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.4
+      }
+    ]
+  },
+  "entity.player.flash_freeze": {
+    "subtitle": "subtitles.frostbound.entity.player.flash_freeze",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.6
+      }
+    ]
+  }
+}

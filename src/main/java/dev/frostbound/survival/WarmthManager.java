@@ -20,6 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.bus.api.IEventBus;
@@ -140,6 +141,7 @@ public final class WarmthManager {
 
     /** Base warmth loss per second from climate, before wind, water and clothing. Negative means a warm climate. */
     static float ambientCold(ServerLevel level, BlockPos pos, float exposure) {
+        if (level.dimension() == Level.NETHER) return FrostboundConfig.SERVER.netherCold.get().floatValue();
         Biome biome = level.getBiome(pos).value();
         float t = biome.getBaseTemperature();
         if (t >= 0.9F) return -1.0F;
@@ -174,10 +176,11 @@ public final class WarmthManager {
     /** Heat per second from hearths, mild lights, cocoa springs and enclosed heated rooms. */
     static float heat(ServerLevel level, Player player, float exposure) {
         BlockPos center = player.blockPosition();
-        float heat = 0.0F;
+        float heat = 0.0F, embers = 0.0F;
         boolean hearthNearby = false;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int radius = exposure < 0.25F ? 6 : 4;
+        boolean dying = level.dimension() == Level.NETHER;   // the Frost King took the heat out of the Nether's lava
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dy = -2; dy <= 3; dy++) {
                 for (int dz = -radius; dz <= radius; dz++) {
@@ -189,7 +192,9 @@ public final class WarmthManager {
                     if (!hearth && !mild) continue;
                     if (state.hasProperty(BlockStateProperties.LIT) && !state.getValue(BlockStateProperties.LIT)) continue;
                     float dist = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-                    if (hearth) {
+                    if (dying && (state.is(Blocks.LAVA) || state.is(Blocks.MAGMA_BLOCK))) {
+                        embers = Math.max(embers, 0.6F * (1.0F - dist / 6.0F));   // a whole sea warms no more than one pool
+                    } else if (hearth) {
                         hearthNearby = true;
                         heat += 2.5F * Math.max(0.0F, 1.0F - dist / 5.5F);
                     } else {
@@ -198,7 +203,7 @@ public final class WarmthManager {
                 }
             }
         }
-        heat = Math.min(heat, 4.0F);
+        heat = Math.min(heat + embers, 4.0F);
         if (hearthNearby && exposure < 0.25F) heat += 1.0F; // an enclosed, heated room
         if (level.getFluidState(center).is(ModFluids.HOT_COCOA.get())) heat += 5.0F;
         return heat;
@@ -208,6 +213,8 @@ public final class WarmthManager {
     private static void onFinishUsing(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Float warmth = event.getItem().typeHolder().getData(ModDataMaps.WARMING_FOOD);
-        if (warmth != null && warmth != 0.0F) add(player, warmth);
+        if (warmth == null || warmth == 0.0F) return;
+        add(player, warmth);
+        if (warmth > 0.0F) player.removeEffect(ModEffects.FLASH_FREEZE); // a hot mug thaws you at once
     }
 }

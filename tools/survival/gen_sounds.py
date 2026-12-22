@@ -65,7 +65,9 @@ def normalise(x: np.ndarray, peak: float = 0.85) -> np.ndarray:
 
 def write(name: str, data: np.ndarray) -> None:
     os.makedirs(os.path.dirname(os.path.join(OUT, name)), exist_ok=True)
-    sf.write(os.path.join(OUT, name + ".ogg"), data.astype(np.float32), SR, format="OGG", subtype="VORBIS")
+    with sf.SoundFile(os.path.join(OUT, name + ".ogg"), "w", SR, 1, format="OGG", subtype="VORBIS") as f:
+        for at in range(0, len(data), SR):          # libsndfile overflows its stack when a long clip arrives in one piece
+            f.write(data[at:at + SR].astype(np.float32))
 
 
 def wind_loop() -> np.ndarray:

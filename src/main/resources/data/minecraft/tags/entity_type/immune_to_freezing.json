@@ -13,6 +13,12 @@
     "frostbound:frost_brute",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
-    "frostbound:labyrinth_warden"
+    "frostbound:labyrinth_warden",
+    "frostbound:ice_blaze",
+    "frostbound:frost_ghast",
+    "frostbound:cryo_slime",
+    "frostbound:ice_piglin",
+    "frostbound:ice_piglin_brute",
+    "frostbound:zombified_ice_piglin"
   ]
 }

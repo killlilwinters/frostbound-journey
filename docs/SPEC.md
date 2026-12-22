@@ -35,7 +35,7 @@ Every gameplay number in the spec (blizzard odds, casino weights, HP scaling, Ci
 - [x] **M3** Blizzard/Warmth, festive villages, Aurora Slots casino: `BlizzardManager` (dusk rolls, boss bar, blizzard spawns), `WarmthManager` (synced warmth attachment, insulation/warming-food data maps, hearths, frostbite), blizzard particles/fog/wind loops and the warmth HUD, winter gear (5 hats, fur-lined set, snowshoes, Aurora-Infused smithing set, Winter Charm), Frost Resistance effect and data-driven brewing, 3 villager professions (Astra), Holiday Fair games and Aurora Slots (Astra), `frostbound:festive_village` jigsaw village (Astra). Deferred: Frost Raider Explorer Maps (M5, with the outposts) and the sled (M4, with the rideable entities)
 - [x] **M4** Wildlife, Nutcracker Golems, Frost Legion: 13 GeckoLib mobs rigged, painted and animated by `tools/mobs/`, their AI (pack rally, telegraphed slams, item theft, horns, phasing wraiths), 5 projectiles, reindeer and sled riding, snow lichen, golem building, Legion spawning after the grace days (night, blizzard waves, day patrols), 15 combat game tests, `m4_verify.py` in-world checks. The Clockwork Heart blueprint is obtainable from M7; the Warden's Vault Key drop comes with M5
 - [x] **M5** 3-tier Frost Raider Outposts, Labyrinth, Vault, Aurora ore caverns: every surface fortress is grown from a seed (`castle/RaiderCastle.java`: 5 keeps, 3 gates, crooked tower ring; neighbouring outposts never share a keep or a gate), garrison, ballistas, stairwell, random labyrinth with traps, Warden and Vault Key, vault chest with one of 3 legendary weapons, supplies and all 4 tablets, ore mine, explorer maps. Game tests walk every keep and gate combination from the bridge to the stairwell and the loot
-- [ ] **M6** Frozen Nether
+- [x] **M6** Frozen Nether: vanilla's Nether blocks and mobs recoloured while the game loads, cold fog and light, a frost pass over terrain, fortresses and bastions, steam over the lava, 6 frozen mobs with their own attacks, Flash Freeze (no sprinting, blue hearts, frosted screen), frost charges, bartering with winter goods, the Snowshoes enchantment in place of Soul Speed, own sounds, 10 game tests. Liberation does not thaw it
 - [ ] **M7** Portal, Cloud Realm, Citadel (Astra), Frost King, liberation
 - [ ] **M8** NYE polish + dedicated-server QA
 
@@ -106,6 +106,10 @@ whoever builds them freedom over the outline, as in "Castle redesign" above.
 The mod is built for and judged in plain vanilla rendering. When everything is finished, all add-ons included, install the latest
 Sildur's shaders (high or ultra preset) with a loader that supports this Minecraft version, and take moody screenshots for a teaser on
 Twitter. The mod must never depend on shaders.
+
+**README pictures (user, 2026-12-22):** add no more screenshots to the README for now. At the end all of them go, because they spoil the
+whole mod, and three or four take their place: cool, but giving little away. Take each one with and without shaders, show both to the user,
+and let the user choose. Old pictures stay until then.
 
 ## Credits in the README (user, 2026-12-22)
 

@@ -59,7 +59,9 @@ public final class FrostboundConfig {
         public final ModConfigSpec.IntValue voidUpdraftDamageHearts;
         public final ModConfigSpec.DoubleValue cloudFallDamageReduction;
         // Frozen Nether (spec §11)
-        public final ModConfigSpec.BooleanValue netherLavaCrust;
+        public final ModConfigSpec.BooleanValue freezeSurfaceLavaSeas;
+        public final ModConfigSpec.DoubleValue netherCold;
+        public final ModConfigSpec.DoubleValue flashFreezeSeconds;
         // Liberation (spec §16)
         public final ModConfigSpec.IntValue celebrationNights;
 
@@ -124,8 +126,12 @@ public final class FrostboundConfig {
             b.pop();
 
             b.comment("Frozen Nether").push("nether");
-            netherLavaCrust = b.comment("Crust exposed Nether lava with frost (purely cosmetic; off keeps vanilla lava).")
-                .define("lavaCrust", false);
+            freezeSurfaceLavaSeas = b.comment("Crust the wide lava seas (Y = 31) with cracked obsidian and packed ice in newly generated chunks. Underground pockets stay molten.")
+                .define("freezeSurfaceLavaSeas", false);
+            netherCold = b.comment("Warmth lost per second in the Frozen Nether, before clothing.")
+                .defineInRange("coldPerSecond", 0.2, 0.0, 10.0);
+            flashFreezeSeconds = b.comment("How long an Ice Blaze's hit freezes a player without winter clothing.")
+                .defineInRange("flashFreezeSeconds", 5.5, 0.5, 30.0);
             b.pop();
 
             b.comment("Liberation celebration").push("liberation");

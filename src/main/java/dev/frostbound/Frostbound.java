@@ -56,6 +56,7 @@ public final class Frostbound {
         HolidayFair.init(modBus);
         WinterVillagers.init(modBus);
         dev.frostbound.outpost.OutpostModule.init(modBus);
+        dev.frostbound.nether.NetherModule.init(modBus);
         FrostboundServerEvents.install(NeoForge.EVENT_BUS);
         ServerTasks.install(NeoForge.EVENT_BUS);
         BlizzardManager.install(NeoForge.EVENT_BUS);

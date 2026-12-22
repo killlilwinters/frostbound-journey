@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:ice_piglin",
+    "frostbound:ice_piglin_brute",
+    "frostbound:zombified_ice_piglin",
+    "frostbound:cryo_slime"
+  ]
+}

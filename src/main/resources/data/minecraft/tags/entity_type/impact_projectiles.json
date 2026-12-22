@@ -3,6 +3,8 @@
   "values": [
     "frostbound:packed_snowball",
     "frostbound:snowball_grenade",
-    "frostbound:ice_chunk"
+    "frostbound:ice_chunk",
+    "frostbound:sleet_charge",
+    "frostbound:flash_bolt"
   ]
 }

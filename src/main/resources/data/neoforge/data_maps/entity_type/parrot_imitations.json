@@ -1,0 +1,19 @@
+{
+  "values": {
+    "frostbound:ice_blaze": {
+      "sound": "minecraft:entity.parrot.imitate.blaze"
+    },
+    "frostbound:ice_piglin": {
+      "sound": "minecraft:entity.parrot.imitate.piglin"
+    },
+    "frostbound:ice_piglin_brute": {
+      "sound": "minecraft:entity.parrot.imitate.piglin_brute"
+    },
+    "frostbound:frost_ghast": {
+      "sound": "minecraft:entity.parrot.imitate.ghast"
+    },
+    "frostbound:cryo_slime": {
+      "sound": "minecraft:entity.parrot.imitate.magma_cube"
+    }
+  }
+}

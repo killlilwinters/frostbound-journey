@@ -91,3 +91,18 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
 - Vanilla 26.4 icicles stand up as well as hang (`vertical_direction=up`). `Canvas.finish()` works out their thickness, and the arms of
   fences, walls and bars, because the blocks are placed without neighbour updates.
 - `tools/autoshot/scenes/m5_castles.py far,gate x,z ...` photographs natural outposts from the same side, whatever way the gate faces.
+
+## The Frozen Nether
+- **Vanilla blocks are recoloured, never copied.** `client/Repaint` is a sprite source (`frostbound:repainted`, listed in
+  `assets/minecraft/atlases/blocks.json` and `items.json`) and `client/Repaints` holds the entity skins. Both read vanilla's own textures while
+  loading and move them onto a palette from `tools/nether/frozen.py`, so contrast, noise and animation stay vanilla's and no vanilla picture
+  ships with the mod. `{"from": ..., "palette": ...}` makes a new sprite out of an old one (the spawn eggs).
+- Everything else is data from `tools/nether/gen_nether.py`: biomes, dimension type (fog, ambient light), fortress spawns, loot, bartering,
+  tags, six advancements. Run `tools/assets/gen_assets.py` after it.
+- `frozen_nether_pass` is the last feature of every Nether biome. It lays snow, ice and icicles over whatever stands there, fortresses and
+  bastions included, and swaps the blaze cages. A world made before M6 keeps its old chunks; only the mobs and textures change there.
+- Vanilla mobs that join the Nether are replaced one tick later by `NetherMobs.freeze`, which keeps names, gear and age.
+- Vanilla icicles longer than one block fall near a lamp and anywhere water evaporates. Use `frostbound:everfrost_icicle`.
+- Fog on screen is about 15% darker than the colour in the biome file. Night Vision turns it bright blue, so clear effects before a photo.
+- `tools/dev/region.py` reads a saved world without starting the game: `pieces x z` lists a structure's pieces with their boxes, `map` prints
+  a layer of blocks. That is how `tools/autoshot/scenes/m6_mobs.py` got its camera spots.

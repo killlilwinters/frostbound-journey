@@ -1,0 +1,186 @@
+{
+  "palettes": {
+    "piglin": [
+      {
+        "hue": [0, 37],
+        "saturation": [0.2, 1],
+        "light": [0.32, 0.8],
+        "ramp": ["#50636f", "#74898f", "#93a8b0", "#b3c5ca", "#d0dcdd"],
+        "only": [0.31, 1]
+      },
+      {
+        "hue": [335, 9],
+        "saturation": [0.55, 1],
+        "light": [0.08, 0.3],
+        "ramp": ["#2b2630", "#453b46"],
+        "only": [0, 0.31]
+      },
+      {
+        "hue": [9, 36],
+        "saturation": [0.3, 1],
+        "light": [0.08, 0.31],
+        "ramp": ["#2e2622", "#4b3b31", "#66523f"],
+        "only": [0, 0.36]
+      }
+    ],
+    "zombified": [
+      {
+        "hue": [335, 36],
+        "saturation": [0.15, 1],
+        "light": [0.36, 0.72],
+        "ramp": ["#50636f", "#74898f", "#93a8b0", "#b3c5ca"],
+        "only": [0.36, 1]
+      },
+      {
+        "hue": [60, 130],
+        "saturation": [0.2, 1],
+        "light": [0.2, 0.6],
+        "ramp": ["#2f4a50", "#47676c", "#668a8c"]
+      },
+      {
+        "hue": [335, 9],
+        "saturation": [0.55, 1],
+        "light": [0.08, 0.3],
+        "ramp": ["#2b2630", "#453b46"],
+        "only": [0, 0.31]
+      },
+      {
+        "hue": [9, 36],
+        "saturation": [0.3, 1],
+        "light": [0.08, 0.31],
+        "ramp": ["#2e2622", "#4b3b31", "#66523f"],
+        "only": [0, 0.36]
+      }
+    ],
+    "ghast": [
+      {
+        "hue": [320, 30],
+        "saturation": [0.5, 1],
+        "light": [0.05, 0.5],
+        "ramp": ["#1b6f8f", "#4fb7cf", "#b8f0f4"]
+      },
+      {
+        "hue": [0, 360],
+        "saturation": [0, 1],
+        "light": [0.25, 0.98],
+        "ramp": ["#46525c", "#8fa3ae", "#cfdde3", "#eef6f8"],
+        "only": [0.2, 1]
+      }
+    ],
+    "slime": [
+      {
+        "hue": [5, 60],
+        "saturation": [0.4, 1],
+        "light": [0.32, 0.85],
+        "ramp": ["#2a7f98", "#5fbccb", "#c6f1f1"],
+        "only": [0.3, 1]
+      },
+      {
+        "hue": [0, 360],
+        "saturation": [0, 1],
+        "light": [0.02, 0.17],
+        "ramp": ["#1d2833", "#2f3f4d", "#4d6373", "#6f8896"]
+      }
+    ],
+    "strider": [
+      {
+        "hue": [270, 20],
+        "saturation": [0.15, 1],
+        "light": [0.12, 0.48],
+        "ramp": ["#2e3945", "#4a5b6b", "#6b8092", "#94a8b5"]
+      }
+    ],
+    "hoglin": [
+      {
+        "hue": [335, 38],
+        "saturation": [0.2, 1],
+        "light": [0.34, 0.78],
+        "ramp": ["#50636f", "#74898f", "#93a8b0", "#b3c5ca", "#d0dcdd"],
+        "only": [0.3, 1]
+      }
+    ],
+    "zoglin": [
+      {
+        "hue": [335, 38],
+        "saturation": [0.12, 1],
+        "light": [0.34, 0.78],
+        "ramp": ["#50636f", "#74898f", "#93a8b0", "#b3c5ca", "#d0dcdd"],
+        "only": [0.3, 1]
+      },
+      {
+        "hue": [60, 130],
+        "saturation": [0.2, 1],
+        "light": [0.2, 0.6],
+        "ramp": ["#2f4a50", "#47676c", "#668a8c"]
+      }
+    ]
+  },
+  "textures": {
+    "frostbound:textures/entity/nether/ice_piglin.png": {
+      "from": "minecraft:textures/entity/piglin/piglin.png",
+      "palette": "piglin",
+      "overlay": "frostbound:textures/entity/nether/ice_piglin_overlay.png"
+    },
+    "frostbound:textures/entity/nether/ice_piglin_baby.png": {
+      "from": "minecraft:textures/entity/piglin/piglin_baby.png",
+      "palette": "piglin"
+    },
+    "frostbound:textures/entity/nether/ice_piglin_brute.png": {
+      "from": "minecraft:textures/entity/piglin/piglin_brute.png",
+      "palette": "piglin",
+      "overlay": "frostbound:textures/entity/nether/ice_piglin_brute_overlay.png"
+    },
+    "frostbound:textures/entity/nether/zombified_ice_piglin.png": {
+      "from": "minecraft:textures/entity/piglin/zombified_piglin.png",
+      "palette": "zombified"
+    },
+    "frostbound:textures/entity/nether/zombified_ice_piglin_baby.png": {
+      "from": "minecraft:textures/entity/piglin/zombified_piglin_baby.png",
+      "palette": "zombified"
+    },
+    "frostbound:textures/entity/nether/frost_ghast.png": {
+      "from": "minecraft:textures/entity/ghast/ghast.png",
+      "palette": "ghast"
+    },
+    "frostbound:textures/entity/nether/frost_ghast_shooting.png": {
+      "from": "minecraft:textures/entity/ghast/ghast_shooting.png",
+      "palette": "ghast"
+    },
+    "frostbound:textures/entity/nether/cryo_slime.png": {
+      "from": "minecraft:textures/entity/slime/magmacube.png",
+      "palette": "slime"
+    },
+    "minecraft:textures/entity/strider/strider.png": {
+      "from": "minecraft:textures/entity/strider/strider.png",
+      "palette": "strider"
+    },
+    "minecraft:textures/entity/strider/strider_baby.png": {
+      "from": "minecraft:textures/entity/strider/strider_baby.png",
+      "palette": "strider"
+    },
+    "minecraft:textures/entity/strider/strider_cold.png": {
+      "from": "minecraft:textures/entity/strider/strider_cold.png",
+      "palette": "strider"
+    },
+    "minecraft:textures/entity/strider/strider_cold_baby.png": {
+      "from": "minecraft:textures/entity/strider/strider_cold_baby.png",
+      "palette": "strider"
+    },
+    "minecraft:textures/entity/hoglin/hoglin.png": {
+      "from": "minecraft:textures/entity/hoglin/hoglin.png",
+      "palette": "hoglin"
+    },
+    "minecraft:textures/entity/hoglin/hoglin_baby.png": {
+      "from": "minecraft:textures/entity/hoglin/hoglin_baby.png",
+      "palette": "hoglin"
+    },
+    "minecraft:textures/entity/hoglin/zoglin.png": {
+      "from": "minecraft:textures/entity/hoglin/zoglin.png",
+      "palette": "zoglin"
+    },
+    "minecraft:textures/entity/hoglin/zoglin_baby.png": {
+      "from": "minecraft:textures/entity/hoglin/zoglin_baby.png",
+      "palette": "zoglin"
+    }
+  }
+}

@@ -75,6 +75,7 @@ def _write(f: io.BytesIO, t: int, v) -> None:
 
 
 RENAME = {"Name": "id", "Properties": "properties"}
+BLOCKS = {"minecraft:icicle": "frostbound:everfrost_icicle"}   # vanilla's longer icicles fall as soon as a lamp stands near them
 
 
 def fix_entry(entry: list) -> int:
@@ -82,6 +83,9 @@ def fix_entry(entry: list) -> int:
     for i, (name, val) in enumerate(entry):
         if name in RENAME:
             entry[i] = (RENAME[name], val)
+            changed += 1
+        if name in ("id", "Name") and val[1] in BLOCKS:
+            entry[i] = ("id", (val[0], BLOCKS[val[1]]))
             changed += 1
     return changed
 

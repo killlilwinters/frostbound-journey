@@ -3,6 +3,9 @@
   "values": [
     "frostbound:frost_wraith",
     "frostbound:nutcracker_golem",
-    "frostbound:festive_snow_golem"
+    "frostbound:festive_snow_golem",
+    "frostbound:ice_blaze",
+    "frostbound:frost_ghast",
+    "frostbound:cryo_slime"
   ]
 }

@@ -3,6 +3,7 @@ package dev.frostbound.registry;
 import dev.frostbound.Frostbound;
 import dev.frostbound.effect.ChilledEffect;
 import dev.frostbound.effect.CozyRegenerationEffect;
+import dev.frostbound.effect.FlashFreezeEffect;
 import dev.frostbound.effect.FrostResistanceEffect;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
@@ -19,6 +20,7 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, FrostResistanceEffect> FROST_RESISTANCE =
         EFFECTS.register("frost_resistance", FrostResistanceEffect::new);
     public static final DeferredHolder<MobEffect, ChilledEffect> CHILLED = EFFECTS.register("chilled", ChilledEffect::new);
+    public static final DeferredHolder<MobEffect, FlashFreezeEffect> FLASH_FREEZE = EFFECTS.register("flash_freeze", FlashFreezeEffect::new);
 
     // Brewing recipes are data (data/frostbound/recipe/brewing/*.json). Potion names share one translation key space.
     public static final DeferredRegister<Potion> POTIONS = DeferredRegister.create(Registries.POTION, Frostbound.MODID);

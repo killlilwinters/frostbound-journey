@@ -1,0 +1,207 @@
+{
+  "sources": [
+    {
+      "type": "frostbound:repainted",
+      "palettes": {
+        "netherrack": [
+          {
+            "hue": [320, 30],
+            "saturation": [0.3, 1],
+            "light": [0.09, 0.4],
+            "ramp": ["#353d47", "#4d5762", "#626d78", "#7a858f", "#949ea6"]
+          }
+        ],
+        "ore": [
+          {
+            "hue": [320, 30],
+            "saturation": [0.42, 1],
+            "light": [0.09, 0.4],
+            "ramp": ["#353d47", "#4d5762", "#626d78", "#7a858f", "#949ea6"]
+          },
+          {
+            "hue": [320, 30],
+            "saturation": [0.12, 0.42],
+            "light": [0.3, 0.8],
+            "ramp": ["#626d78", "#7a858f", "#949ea6", "#c3cbd0"]
+          }
+        ],
+        "crimson_nylium": [
+          {
+            "hue": [320, 30],
+            "saturation": [0.72, 1],
+            "light": [0.1, 0.36],
+            "ramp": ["#36424f", "#465566", "#5a6b7d", "#768a9b"]
+          },
+          {
+            "hue": [320, 30],
+            "saturation": [0.25, 1],
+            "light": [0.09, 0.4],
+            "ramp": ["#353d47", "#4d5762", "#626d78", "#7a858f", "#949ea6"]
+          }
+        ],
+        "warped_nylium": [
+          {
+            "hue": [55, 220],
+            "saturation": [0.15, 1],
+            "light": [0.16, 0.56],
+            "ramp": ["#476a71", "#5f868e", "#7da3a9", "#a3c5c8"]
+          },
+          {
+            "hue": [320, 30],
+            "saturation": [0.25, 1],
+            "light": [0.09, 0.4],
+            "ramp": ["#353d47", "#4d5762", "#626d78", "#7a858f", "#949ea6"]
+          }
+        ],
+        "crimson": [
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.05, 0.42],
+            "ramp": ["#28323f", "#3b4859", "#53647a", "#72859a", "#9db0bf"]
+          }
+        ],
+        "crimson_wood": [
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.1, 0.42],
+            "ramp": ["#2c2f3a", "#464c5b", "#616779", "#7f8697"]
+          }
+        ],
+        "crimson_plant": [
+          {
+            "hue": [320, 30],
+            "saturation": [0, 1],
+            "light": [0.08, 0.5],
+            "ramp": ["#28323f", "#3b4859", "#53647a", "#72859a", "#9db0bf"]
+          },
+          {
+            "hue": [30, 70],
+            "saturation": [0, 1],
+            "light": [0.35, 0.85],
+            "ramp": ["#2c7ba3", "#46a3c8", "#79cbe2", "#b3e6f3", "#ecfbff"]
+          }
+        ],
+        "warped": [
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.1, 0.62],
+            "ramp": ["#2c464d", "#476a71", "#69929a", "#93b9be", "#c2dcdd"]
+          }
+        ],
+        "warped_wood": [
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.14, 0.56],
+            "ramp": ["#2d4348", "#46646a", "#64888c", "#8aa9aa"]
+          }
+        ],
+        "warped_plant": [
+          {
+            "hue": [10, 70],
+            "saturation": [0, 1],
+            "light": [0.35, 0.85],
+            "ramp": ["#2c7ba3", "#46a3c8", "#79cbe2", "#b3e6f3", "#ecfbff"]
+          },
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.12, 0.66],
+            "ramp": ["#2c464d", "#476a71", "#69929a", "#93b9be", "#c2dcdd"]
+          }
+        ],
+        "glow": [
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.28, 0.9],
+            "ramp": ["#2c7ba3", "#46a3c8", "#79cbe2", "#b3e6f3", "#ecfbff"]
+          }
+        ],
+        "shroomlight": [
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.38, 0.86],
+            "ramp": ["#5f97a5", "#86bcc5", "#b1dbde", "#e0f5f3"]
+          }
+        ],
+        "magma": [
+          {
+            "hue": [320, 11],
+            "saturation": [0, 1],
+            "light": [0.06, 0.3],
+            "ramp": ["#232a33", "#39434f", "#515d69"]
+          },
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.26, 0.74],
+            "ramp": ["#5d4038", "#8d4f30", "#bb6c36", "#dda05c"]
+          }
+        ],
+        "soul": [
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.12, 0.38],
+            "ramp": ["#39393c", "#4e4f52", "#66686b", "#7f8285"],
+            "keep": 0.35
+          }
+        ]
+      },
+      "textures": {
+        "minecraft:block/netherrack": "netherrack",
+        "minecraft:block/nether_gold_ore": "ore",
+        "minecraft:block/nether_quartz_ore": "ore",
+        "minecraft:block/crimson_nylium": "crimson_nylium",
+        "minecraft:block/crimson_nylium_side": "crimson_nylium",
+        "minecraft:block/warped_nylium": "warped_nylium",
+        "minecraft:block/warped_nylium_side": "warped_nylium",
+        "minecraft:block/nether_wart_block": "crimson",
+        "minecraft:block/crimson_door_bottom": "crimson_wood",
+        "minecraft:block/crimson_door_top": "crimson_wood",
+        "minecraft:block/crimson_hanging_sign": "crimson_wood",
+        "minecraft:block/crimson_planks": "crimson_wood",
+        "minecraft:block/crimson_shelf": "crimson_wood",
+        "minecraft:block/crimson_sign": "crimson_wood",
+        "minecraft:block/crimson_stem": "crimson_wood",
+        "minecraft:block/crimson_stem_top": "crimson_wood",
+        "minecraft:block/crimson_trapdoor": "crimson_wood",
+        "minecraft:block/stripped_crimson_stem": "crimson_wood",
+        "minecraft:block/stripped_crimson_stem_top": "crimson_wood",
+        "minecraft:block/crimson_fungus": "crimson_plant",
+        "minecraft:block/crimson_roots": "crimson_plant",
+        "minecraft:block/crimson_roots_pot": "crimson_plant",
+        "minecraft:block/weeping_vines": "crimson_plant",
+        "minecraft:block/weeping_vines_plant": "crimson_plant",
+        "minecraft:block/warped_wart_block": "warped",
+        "minecraft:block/stripped_warped_stem": "warped_wood",
+        "minecraft:block/stripped_warped_stem_top": "warped_wood",
+        "minecraft:block/warped_door_bottom": "warped_wood",
+        "minecraft:block/warped_door_top": "warped_wood",
+        "minecraft:block/warped_hanging_sign": "warped_wood",
+        "minecraft:block/warped_planks": "warped_wood",
+        "minecraft:block/warped_shelf": "warped_wood",
+        "minecraft:block/warped_sign": "warped_wood",
+        "minecraft:block/warped_stem": "warped_wood",
+        "minecraft:block/warped_stem_top": "warped_wood",
+        "minecraft:block/warped_trapdoor": "warped_wood",
+        "minecraft:block/nether_sprouts": "warped_plant",
+        "minecraft:block/twisting_vines": "warped_plant",
+        "minecraft:block/twisting_vines_plant": "warped_plant",
+        "minecraft:block/warped_fungus": "warped_plant",
+        "minecraft:block/warped_roots": "warped_plant",
+        "minecraft:block/warped_roots_pot": "warped_plant",
+        "minecraft:block/glowstone": "glow",
+        "minecraft:block/shroomlight": "shroomlight",
+        "minecraft:block/magma": "magma",
+        "minecraft:block/soul_sand": "soul",
+        "minecraft:block/soul_soil": "soul"
+      }
+    }
+  ]
+}

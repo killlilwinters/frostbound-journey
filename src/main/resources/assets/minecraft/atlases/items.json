@@ -1,0 +1,186 @@
+{
+  "sources": [
+    {
+      "type": "frostbound:repainted",
+      "palettes": {
+        "glow": [
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.28, 0.9],
+            "ramp": ["#2c7ba3", "#46a3c8", "#79cbe2", "#b3e6f3", "#ecfbff"]
+          }
+        ],
+        "crimson_wood": [
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.1, 0.42],
+            "ramp": ["#2c2f3a", "#464c5b", "#616779", "#7f8697"]
+          }
+        ],
+        "warped_wood": [
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.14, 0.56],
+            "ramp": ["#2d4348", "#46646a", "#64888c", "#8aa9aa"]
+          }
+        ],
+        "warped_plant": [
+          {
+            "hue": [10, 70],
+            "saturation": [0, 1],
+            "light": [0.35, 0.85],
+            "ramp": ["#2c7ba3", "#46a3c8", "#79cbe2", "#b3e6f3", "#ecfbff"]
+          },
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.12, 0.66],
+            "ramp": ["#2c464d", "#476a71", "#69929a", "#93b9be", "#c2dcdd"]
+          }
+        ],
+        "stick": [
+          {
+            "hue": [5, 40],
+            "saturation": [0.85, 1],
+            "light": [0.35, 0.85],
+            "ramp": ["#2c7ba3", "#46a3c8", "#79cbe2", "#b3e6f3", "#ecfbff"]
+          },
+          {
+            "hue": [120, 220],
+            "saturation": [0, 1],
+            "light": [0.12, 0.66],
+            "ramp": ["#2c464d", "#476a71", "#69929a", "#93b9be", "#c2dcdd"]
+          }
+        ]
+      },
+      "textures": {
+        "minecraft:item/glowstone_dust": "glow",
+        "minecraft:item/crimson_door": "crimson_wood",
+        "minecraft:item/crimson_hanging_sign": "crimson_wood",
+        "minecraft:item/crimson_sign": "crimson_wood",
+        "minecraft:item/warped_door": "warped_wood",
+        "minecraft:item/warped_hanging_sign": "warped_wood",
+        "minecraft:item/warped_sign": "warped_wood",
+        "minecraft:item/nether_sprouts": "warped_plant",
+        "minecraft:item/warped_fungus_on_a_stick": "stick"
+      }
+    },
+    {
+      "type": "frostbound:repainted",
+      "palettes": {
+        "blaze_egg": [
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.08, 0.86],
+            "ramp": ["#1d2f5c", "#2b6f9e", "#4fabc8", "#a3dde4", "#eaf8f8"]
+          }
+        ],
+        "piglin_egg": [
+          {
+            "hue": [0, 37],
+            "saturation": [0.2, 1],
+            "light": [0.32, 0.8],
+            "ramp": ["#50636f", "#74898f", "#93a8b0", "#b3c5ca", "#d0dcdd"],
+            "only": [0.31, 1]
+          },
+          {
+            "hue": [320, 20],
+            "saturation": [0.2, 1],
+            "light": [0.1, 0.35],
+            "ramp": ["#3f505b", "#66798a"],
+            "only": [0, 0.35]
+          }
+        ],
+        "zombified": [
+          {
+            "hue": [335, 36],
+            "saturation": [0.15, 1],
+            "light": [0.36, 0.72],
+            "ramp": ["#50636f", "#74898f", "#93a8b0", "#b3c5ca"],
+            "only": [0.36, 1]
+          },
+          {
+            "hue": [60, 130],
+            "saturation": [0.2, 1],
+            "light": [0.2, 0.6],
+            "ramp": ["#2f4a50", "#47676c", "#668a8c"]
+          },
+          {
+            "hue": [335, 9],
+            "saturation": [0.55, 1],
+            "light": [0.08, 0.3],
+            "ramp": ["#2b2630", "#453b46"],
+            "only": [0, 0.31]
+          },
+          {
+            "hue": [9, 36],
+            "saturation": [0.3, 1],
+            "light": [0.08, 0.31],
+            "ramp": ["#2e2622", "#4b3b31", "#66523f"],
+            "only": [0, 0.36]
+          }
+        ],
+        "ghast": [
+          {
+            "hue": [320, 30],
+            "saturation": [0.5, 1],
+            "light": [0.05, 0.5],
+            "ramp": ["#1b6f8f", "#4fb7cf", "#b8f0f4"]
+          },
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.25, 0.98],
+            "ramp": ["#46525c", "#8fa3ae", "#cfdde3", "#eef6f8"],
+            "only": [0.2, 1]
+          }
+        ],
+        "slime": [
+          {
+            "hue": [5, 60],
+            "saturation": [0.4, 1],
+            "light": [0.32, 0.85],
+            "ramp": ["#2a7f98", "#5fbccb", "#c6f1f1"],
+            "only": [0.3, 1]
+          },
+          {
+            "hue": [0, 360],
+            "saturation": [0, 1],
+            "light": [0.02, 0.17],
+            "ramp": ["#1d2833", "#2f3f4d", "#4d6373", "#6f8896"]
+          }
+        ]
+      },
+      "textures": {
+        "frostbound:item/ice_blaze_spawn_egg": {
+          "from": "minecraft:item/blaze_spawn_egg",
+          "palette": "blaze_egg"
+        },
+        "frostbound:item/ice_piglin_spawn_egg": {
+          "from": "minecraft:item/piglin_spawn_egg",
+          "palette": "piglin_egg"
+        },
+        "frostbound:item/ice_piglin_brute_spawn_egg": {
+          "from": "minecraft:item/piglin_brute_spawn_egg",
+          "palette": "piglin_egg"
+        },
+        "frostbound:item/zombified_ice_piglin_spawn_egg": {
+          "from": "minecraft:item/zombified_piglin_spawn_egg",
+          "palette": "zombified"
+        },
+        "frostbound:item/frost_ghast_spawn_egg": {
+          "from": "minecraft:item/ghast_spawn_egg",
+          "palette": "ghast"
+        },
+        "frostbound:item/cryo_slime_spawn_egg": {
+          "from": "minecraft:item/magma_cube_spawn_egg",
+          "palette": "slime"
+        }
+      }
+    }
+  ]
+}

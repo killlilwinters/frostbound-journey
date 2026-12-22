@@ -3,6 +3,8 @@ package dev.frostbound.client;
 import dev.frostbound.Frostbound;
 import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.registry.ModAttachments;
+import net.minecraft.world.effect.MobEffectInstance;
+import dev.frostbound.registry.ModEffects;
 import dev.frostbound.survival.WarmthManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -28,6 +30,9 @@ public final class WarmthHud {
     private static final Identifier HEART_FROST = Frostbound.id("hud/heart_frost");
     private static final Identifier THERMOMETER = Frostbound.id("hud/thermometer");
     private static final Identifier VIGNETTE = Frostbound.id("textures/misc/frost_vignette.png");
+    /** Ice ferns growing in from every edge while an Ice Blaze has you flash-frozen (concept 3). */
+    private static final Identifier FLASH_FREEZE = Frostbound.id("textures/misc/flash_freeze.png");
+    private static float ice;
 
     private WarmthHud() {}
 
@@ -53,7 +58,8 @@ public final class WarmthHud {
     }
 
     private static void onHeartType(PlayerHeartTypeEvent event) {
-        if (event.getType() == Hud.HeartType.NORMAL && warmth(event.getEntity()) < WarmthManager.FREEZING) {
+        boolean frozen = event.getEntity().hasEffect(ModEffects.FLASH_FREEZE) || warmth(event.getEntity()) < WarmthManager.FREEZING;
+        if (event.getType() == Hud.HeartType.NORMAL && frozen) {
             event.setType(Hud.HeartType.FROZEN);
         }
     }
@@ -61,6 +67,12 @@ public final class WarmthHud {
     private static void vignette(GuiGraphicsExtractor g) {
         LocalPlayer player = survivalPlayer();
         if (player == null || !FrostboundConfig.CLIENT.frostVignette.get()) return;
+        MobEffectInstance freeze = player.getEffect(ModEffects.FLASH_FREEZE);
+        float thaw = freeze == null ? 0.0F : Math.min(1.0F, freeze.getDuration() / 30.0F); // it snaps shut and melts away
+        ice = thaw > ice ? Math.min(thaw, ice + 0.12F) : Math.max(thaw, ice - 0.03F);
+        if (ice > 0.01F) {
+            g.blit(GuiPipeline.TEXTURED, FLASH_FREEZE, 0, 0, 0.0F, 0.0F, g.guiWidth(), g.guiHeight(), g.guiWidth(), g.guiHeight(), ARGB.white(ice));
+        }
         float cold = Math.clamp((WarmthManager.CHILLY - warmth(player)) / WarmthManager.CHILLY, 0.0F, 1.0F);
         float alpha = Math.max(BlizzardClient.intensity() * BlizzardClient.exposure() * 0.3F, cold * cold * 0.85F);
         if (alpha <= 0.01F) return;

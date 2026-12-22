@@ -60,6 +60,7 @@ final class CastlePiece extends StructurePiece implements PieceBeardifierModifie
         }
 
         private static BlockState parse(String spec) {
+            if (spec.startsWith("icicle")) spec = "frostbound:everfrost_" + spec;   // vanilla's fall beside the soul lanterns
             int space = spec.indexOf(' ');
             String text = space < 0 ? spec : spec.substring(0, space) + "[" + spec.substring(space + 1).replace(' ', ',') + "]";
             try {

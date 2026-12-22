@@ -1,0 +1,52 @@
+{
+  "minecraft:mineable/pickaxe": ["frostbound:everfrost_icicle"],
+  "entity_type|frostbound:chilling_touch": ["frostbound:ice_piglin", "frostbound:ice_piglin_brute", "frostbound:zombified_ice_piglin", "frostbound:cryo_slime"],
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:ice_blaze",
+    "frostbound:frost_ghast",
+    "frostbound:cryo_slime",
+    "frostbound:ice_piglin",
+    "frostbound:ice_piglin_brute",
+    "frostbound:zombified_ice_piglin"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": ["frostbound:ice_piglin", "frostbound:ice_piglin_brute", "frostbound:zombified_ice_piglin"],
+  "entity_type|minecraft:fall_damage_immune": ["frostbound:ice_blaze", "frostbound:frost_ghast", "frostbound:cryo_slime"],
+  "entity_type|minecraft:zombies": ["frostbound:zombified_ice_piglin"],
+  "entity_type|minecraft:non_controlling_rider": ["frostbound:cryo_slime"],
+  "entity_type|minecraft:frog_food": ["frostbound:cryo_slime"],
+  "entity_type|minecraft:redirectable_projectile": ["frostbound:sleet_charge"],
+  "entity_type|minecraft:impact_projectiles": ["frostbound:sleet_charge", "frostbound:flash_bolt"],
+  "enchantment|minecraft:tooltip_order": ["frostbound:snowshoes"],
+  "enchantment|minecraft:treasure": ["frostbound:snowshoes"],
+  "frostbound:frosts_over": [
+    "minecraft:netherrack",
+    "minecraft:crimson_nylium",
+    "minecraft:warped_nylium",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil",
+    "minecraft:basalt",
+    "minecraft:smooth_basalt",
+    "minecraft:blackstone",
+    "minecraft:gravel",
+    "minecraft:nether_quartz_ore",
+    "minecraft:nether_gold_ore",
+    "minecraft:nether_wart_block",
+    "minecraft:warped_wart_block"
+  ],
+  "frostbound:frost_dusted_masonry": [
+    "minecraft:nether_bricks",
+    "minecraft:nether_brick_stairs",
+    "minecraft:nether_brick_slab",
+    "minecraft:polished_blackstone",
+    "minecraft:polished_blackstone_bricks",
+    "minecraft:cracked_polished_blackstone_bricks",
+    "minecraft:chiseled_polished_blackstone",
+    "minecraft:polished_blackstone_brick_stairs",
+    "minecraft:polished_blackstone_brick_slab",
+    "minecraft:blackstone_stairs",
+    "minecraft:blackstone_slab",
+    "minecraft:gilded_blackstone",
+    "minecraft:polished_basalt",
+    "minecraft:gold_block"
+  ]
+}

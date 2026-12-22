@@ -20,6 +20,7 @@ public final class BlizzardParticles {
     static {
         PROVIDERS.registerSpriteRegistration(ModParticles.BLIZZARD_FLAKE, sprites -> new FlakeProvider(sprites));
         PROVIDERS.registerSpriteRegistration(ModParticles.WIND_STREAK, sprites -> new StreakProvider(sprites));
+        PROVIDERS.registerSpriteRegistration(ModParticles.STEAM, SteamParticle.Provider::new);
     }
 
     private BlizzardParticles() {}

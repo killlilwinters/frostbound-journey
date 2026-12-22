@@ -34,6 +34,7 @@ public final class FrostboundClient {
         modBus.addListener(FrostboundClient::registerFluidModels);
         modBus.addListener(FrostboundClient::registerClientExtensions);
         BlizzardParticles.init(modBus);
+        Repaints.init(modBus);
         BlizzardClient.install(NeoForge.EVENT_BUS);
         WarmthHud.install(modBus, NeoForge.EVENT_BUS);
         AutoShot.installIfRequested(NeoForge.EVENT_BUS);
