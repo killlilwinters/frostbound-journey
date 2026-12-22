@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "frostbound:block/weapon_rack"
+    "model": "frostbound:block/weapon_rack_inventory"
   }
 }

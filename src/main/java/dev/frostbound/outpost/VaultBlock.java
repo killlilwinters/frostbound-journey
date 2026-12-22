@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -22,28 +23,51 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
+/**
+ * A chest more than two blocks wide that stands exactly on the middle of one block, so it can sit on the axis of a room. The middle block
+ * owns everything; its west and east neighbours only fill in what sticks out on either side, and their block entities stay empty.
+ */
 final class VaultBlock extends BaseEntityBlock {
+    enum Side implements StringRepresentable {
+        MIDDLE(0), WEST(-1), EAST(1);
+        final int dx;
+        Side(int dx) { this.dx = dx; }
+        @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
+    }
+
     static final int OPEN = 21;
     static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, OPEN);
-    static final BooleanProperty RIGHT = BooleanProperty.create("right");
+    static final EnumProperty<Side> SIDE = EnumProperty.create("side", Side.class);
     static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id("chests/outpost_vault"));
 
     VaultBlock(Properties p) {
         super(p);
-        registerDefaultState(defaultBlockState().setValue(RIGHT, false).setValue(STAGE, 0));
+        registerDefaultState(defaultBlockState().setValue(SIDE, Side.MIDDLE).setValue(STAGE, 0));
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(RIGHT, STAGE);
+        builder.add(SIDE, STAGE);
     }
 
+    @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return switch (state.getValue(SIDE)) {
+            case MIDDLE -> box(0, 0, 0, 16, 25, 16);
+            case WEST -> box(5, 0, 0, 16, 25, 16);
+            case EAST -> box(0, 0, 0, 11, 25, 16);
+        };
+    }
+
+    private static BlockPos middle(BlockState state, BlockPos pos) { return pos.offset(-state.getValue(SIDE).dx, 0, 0); }
+
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return state.getValue(RIGHT) ? null : new VaultEntity(pos, state);
+        return new VaultEntity(pos, state);
     }
 
     @Override protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
@@ -51,9 +75,11 @@ final class VaultBlock extends BaseEntityBlock {
     }
 
     @Override protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
-        BlockPos pair = state.getValue(RIGHT) ? pos.west() : pos.east();
-        BlockState other = level.getBlockState(pair);
-        if (other.is(this) && other.getValue(RIGHT) != state.getValue(RIGHT)) level.removeBlock(pair, false);
+        BlockPos middle = middle(state, pos);
+        for (Side side : Side.values()) {
+            BlockState other = level.getBlockState(middle.offset(side.dx, 0, 0));
+            if (other.is(this) && other.getValue(SIDE) == side) level.removeBlock(middle.offset(side.dx, 0, 0), false);
+        }
     }
 
     @Override protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
@@ -67,12 +93,12 @@ final class VaultBlock extends BaseEntityBlock {
 
     private InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, ItemStack stack) {
         if (level instanceof ServerLevel server) {
-            BlockPos left = state.getValue(RIGHT) ? pos.west() : pos;
-            if (level.getBlockEntity(left) instanceof VaultEntity chest) {
+            BlockPos middle = middle(state, pos);
+            if (level.getBlockEntity(middle) instanceof VaultEntity chest) {
                 int stage = chest.getBlockState().getValue(STAGE);
                 if (stage == OPEN) player.openMenu(chest);
                 else if (stage == 0 && !player.isSpectator()) {
-                    if (unlock(server, left, stack)) chest.opener = player.getUUID();
+                    if (unlock(server, middle, stack)) chest.opener = player.getUUID();
                     else player.sendOverlayMessage(Component.translatable("message.frostbound.vault_locked"));
                 }
             }
@@ -80,31 +106,29 @@ final class VaultBlock extends BaseEntityBlock {
         return InteractionResult.SUCCESS;
     }
 
-    // Re-read the authoritative left half on the server thread, including on a same-tick second interaction.
-    boolean unlock(ServerLevel level, BlockPos left, ItemStack key) {
-        BlockState state = level.getBlockState(left);
-        BlockState right = level.getBlockState(left.east());
-        if (!state.is(this) || state.getValue(RIGHT) || state.getValue(STAGE) != 0
-                || !right.is(this) || !right.getValue(RIGHT) || !key.is(OutpostModule.KEY.get())) return false;
-        level.setBlock(left, state.setValue(STAGE, 1), 2);
+    // Re-read the authoritative middle on the server thread, including on a same-tick second interaction.
+    boolean unlock(ServerLevel level, BlockPos pos, ItemStack key) {
+        BlockState state = level.getBlockState(pos);
+        if (!state.is(this) || state.getValue(SIDE) != Side.MIDDLE || state.getValue(STAGE) != 0 || !key.is(OutpostModule.KEY.get())) return false;
+        level.setBlock(pos, state.setValue(STAGE, 1), 2);
         key.shrink(1);
-        level.scheduleTick(left, this, 2);
-        level.playSound(null, left, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1.4F, 0.53F);
-        level.sendParticles(ParticleTypes.SNOWFLAKE, left.getX()+1, left.getY()+0.65, left.getZ(), 72, 0.23, 0.18, 0.1, 0.18);
-        OutpostTracker.conquer(level, left);
+        level.scheduleTick(pos, this, 2);
+        level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1.4F, 0.53F);
+        level.sendParticles(ParticleTypes.SNOWFLAKE, pos.getX()+0.5, pos.getY()+0.5, pos.getZ()-0.2, 72, 0.23, 0.18, 0.1, 0.18);
+        OutpostTracker.conquer(level, pos);
         return true;
     }
 
     @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int stage = state.getValue(STAGE);
-        if (stage <= 0 || stage >= OPEN || state.getValue(RIGHT)) return;
+        if (stage <= 0 || stage >= OPEN || state.getValue(SIDE) != Side.MIDDLE) return;
         level.setBlock(pos, state.setValue(STAGE, stage + 1), 2);
         if (stage + 1 < OPEN) {
             if (stage % 5 == 0) level.playSound(null, pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.6F, 0.6F);
             level.scheduleTick(pos, this, 2);
         } else if (level.getBlockEntity(pos) instanceof VaultEntity chest) {
-            var right = level.getBlockState(pos.east());
-            if (right.is(this)) level.setBlock(pos.east(), right.setValue(STAGE, OPEN), 2);
+            for (BlockPos side : new BlockPos[]{pos.west(), pos.east()})
+                if (level.getBlockState(side).is(this)) level.setBlock(side, level.getBlockState(side).setValue(STAGE, OPEN), 2);
             chest.setLootTable(LOOT, random.nextLong());
             chest.unpackLootTable(null);
             chest.setChanged();

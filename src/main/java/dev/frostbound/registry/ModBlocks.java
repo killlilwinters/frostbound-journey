@@ -1,6 +1,7 @@
 package dev.frostbound.registry;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.block.BrassPipeBlock;
 import dev.frostbound.block.DecorLeavesBlock;
 import dev.frostbound.block.FrostPlantBlock;
 import dev.frostbound.block.GiftBlock;
@@ -127,10 +128,10 @@ public final class ModBlocks {
     // ---- Clockwork Frostwood Gorge -------------------------------------------------------------
     public static final DeferredBlock<Block> BRASS_BLOCK = simple("brass_block", p -> p
             .mapColor(MapColor.GOLD).strength(3.0f, 6.0f).sound(BlockSoundSets.COPPER).requiresCorrectToolForDrops());
-    public static final DeferredBlock<RotatedPillarBlock> BRASS_PIPE = register("brass_pipe",
-            RotatedPillarBlock::new, p -> p.mapColor(MapColor.GOLD).strength(3.0f, 6.0f).sound(BlockSoundSets.COPPER).requiresCorrectToolForDrops());
+    public static final DeferredBlock<BrassPipeBlock> BRASS_PIPE = register("brass_pipe",
+            BrassPipeBlock::new, p -> p.noOcclusion().mapColor(MapColor.COLOR_ORANGE).strength(3.0f, 6.0f).sound(BlockSoundSets.COPPER).requiresCorrectToolForDrops());
     public static final DeferredBlock<SteamVentBlock> STEAM_VENT = register("steam_vent", SteamVentBlock::new, p -> p
-            .mapColor(MapColor.GOLD).strength(3.0f, 6.0f).sound(BlockSoundSets.COPPER).requiresCorrectToolForDrops());
+            .noOcclusion().mapColor(MapColor.COLOR_ORANGE).strength(3.0f, 6.0f).sound(BlockSoundSets.COPPER).requiresCorrectToolForDrops());
     public static final DeferredBlock<DecorLeavesBlock> FAIRY_LIGHT_SPRUCE_LEAVES = leaves("fairy_light_spruce_leaves", MapColor.PLANT, 10, true);
 
     // ---- Starlight Tinsel Canopy ---------------------------------------------------------------

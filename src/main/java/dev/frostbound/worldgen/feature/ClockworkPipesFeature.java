@@ -1,13 +1,14 @@
 package dev.frostbound.worldgen.feature;
 
 import com.mojang.serialization.MapCodec;
+import dev.frostbound.block.BrassPipeBlock;
+import dev.frostbound.outpost.OutpostModule;
 import dev.frostbound.registry.ModBlocks;
+import java.util.ArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
@@ -24,41 +25,42 @@ public record ClockworkPipesFeature() implements Feature {
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
         BlockPos ground = FeatureUtil.ground(level, origin);
-        if (ground == null) return false;
+        if (ground == null || OutpostModule.claims(level, ground)) return false;
         int pipes = 1 + random.nextInt(3);
         for (int i = 0; i < pipes; i++) {
             BlockPos start = FeatureUtil.ground(level, ground.offset(random.nextInt(7) - 3, 0, random.nextInt(7) - 3));
             if (start == null) continue;
+            // The route first, from the buried root upwards, so that every turn can get its elbow.
+            var route = new ArrayList<Direction>();
             BlockPos p = start;
-            // Buried root, then a rise.
-            int rise = 2 + random.nextInt(4);
-            for (int y = 0; y <= rise; y++) {
-                BlockPos at = start.above(y);
-                if (y == 0) FeatureUtil.setForce(level, at, pipe(Direction.Axis.Y));
-                else if (!FeatureUtil.setIfOpen(level, at, pipe(Direction.Axis.Y))) break;
-                p = at;
+            for (int rise = 2 + random.nextInt(4); rise > 0 && level.isEmptyBlock(p.above()); rise--) {
+                route.add(Direction.UP);
+                p = p.above();
             }
+            if (route.isEmpty()) continue;
             if (random.nextBoolean()) {
-                Direction d = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-                int run = 2 + random.nextInt(5);
-                for (int k = 0; k < run; k++) {
-                    BlockPos at = p.relative(d);
-                    if (!FeatureUtil.setIfOpen(level, at, pipe(d.getAxis()))) break;
-                    p = at;
+                Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+                var branch = new ArrayList<Direction>();
+                BlockPos q = p;
+                for (int run = 2 + random.nextInt(5); run > 0 && level.isEmptyBlock(q.relative(side)); run--) {
+                    branch.add(side);
+                    q = q.relative(side);
                 }
-                int up = 1 + random.nextInt(2);
-                for (int k = 0; k < up; k++) {
-                    BlockPos at = p.above();
-                    if (!FeatureUtil.setIfOpen(level, at, pipe(Direction.Axis.Y))) break;
-                    p = at;
+                if (!branch.isEmpty() && level.isEmptyBlock(q.above()) && level.isEmptyBlock(q.above(2))) {
+                    branch.add(Direction.UP);
+                    route.addAll(branch);
+                    p = q.above();
                 }
             }
-            FeatureUtil.setIfOpen(level, p.above(), ModBlocks.STEAM_VENT.get().defaultBlockState());
+            p = start;
+            Direction from = Direction.DOWN;
+            for (Direction to : route) {
+                FeatureUtil.setForce(level, p, BrassPipeBlock.between(from, to));
+                p = p.relative(to);
+                from = to.getOpposite();
+            }
+            FeatureUtil.setForce(level, p, ModBlocks.STEAM_VENT.get().defaultBlockState());
         }
         return true;
-    }
-
-    private static BlockState pipe(Direction.Axis axis) {
-        return ModBlocks.BRASS_PIPE.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
     }
 }

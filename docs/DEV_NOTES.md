@@ -65,6 +65,19 @@
 - Game tests: a `DeferredRegister` on `Registries.TEST_FUNCTION` plus `data/frostbound/test_instance/<name>.json`.
 - Nothing under a common package may touch `net.minecraft.client.*`; dedicated servers must load every common class.
 
+## Looking like Minecraft
+The rule for every texture and model, set by the user on 2026-12-22 after the first vault chest looked "like a Mario game":
+- **Mute it.** Vanilla blocks have few colours of nearly the same brightness. Measure it: the standard deviation of a texture's luminance
+  should be close to the vanilla block it stands beside (usually 10 to 22). `settle()` and the `CALM` table in
+  `tools/textures/gen_textures.py` do this when a texture is saved.
+- **No ink outlines, no painted highlights, no pupils in skulls.** Form comes from two or three shades and noise.
+- **One texture pixel is one model pixel.** `tools/assets/boxmodel.py` keeps UVs on the pixel grid. Use vanilla textures where they fit.
+- **Pieces must join.** Pipes have elbows (`BrassPipeBlock.between(a, b)` picks the piece), racks merge, furniture stands on the room's axis.
+- **Detailed furniture is an entity-style model.** `RigMesh.load(name)` turns a riglib rig into a vanilla `LayerDefinition`, so a block
+  entity renderer can draw it (see `outpost/OutpostClient`).
+- **Check it in game** with `tools/autoshot/scenes/native_look.py x,z 70 -5 126`: props on a stage, a wild vault and wild pipes. Use
+  unexplored land, and compare against the concept picture itself, not against memory.
+
 ## Castles
 - `dev.frostbound.castle.Canvas` draws blocks in memory with masonry tools (masses, spires, ice shards, curves, chains). It uses no
   game classes on purpose, so `tools/castle/preview.sh out.jpg far,front 1:CROWN:JAWS 2` compiles it alone and renders outlines in

@@ -58,8 +58,6 @@ final class FixtureBlock extends HorizontalDirectionalBlock {
                 default -> box(10,0,0,15,16,16);
             };
         }
-        if (this == OutpostModule.RACK.get()) return state.getValue(FACING).getAxis() == Direction.Axis.X
-                ? box(4,0,0,12,16,16) : box(0,0,4,16,16,12);
         return Shapes.block();
     }
 

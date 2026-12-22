@@ -1,6 +1,7 @@
 package dev.frostbound.outpost;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.block.BrassPipeBlock;
 import dev.frostbound.castle.Canvas;
 import dev.frostbound.castle.RaiderCastle;
 import dev.frostbound.config.FrostboundConfig;
@@ -230,16 +231,35 @@ final class OutpostTests {
         var context = StructurePieceSerializationContext.fromLevel(level);
         var vault = OutpostLayout.generate(42).stream().filter(v -> v.path().endsWith("vault_chamber")).findFirst().orElseThrow();
         var original = new OutpostStructure.Part(context.structureTemplateManager(),
-                p.subtract(vault.origin()).offset(-10,-5,-20), vault);
+                p.subtract(vault.origin()).offset(-11,-5,-21), vault);
         var loaded = OutpostModule.PART.get().load(context, original.createTag(context));
         level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState());
         // Place two disjoint clips in reverse order, using a deserialized piece as in a partially explored outpost.
-        for (BlockPos cell : List.of(p.east(), p)) {
+        for (BlockPos cell : List.of(p.east(), p.west(), p)) {
             loaded.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
                     new BoundingBox(cell), new ChunkPos(cell.getX() >> 4, cell.getZ() >> 4), p);
-            if (cell.equals(p.east())) test.assertTrue(level.getBlockState(p).is(Blocks.STONE), "Wrote outside clip");
-            test.assertTrue(level.getBlockState(cell).is(block), "Missing vault half " + cell);
+            if (!cell.equals(p)) test.assertTrue(level.getBlockState(p).is(Blocks.STONE), "Wrote outside clip");
+            test.assertTrue(level.getBlockState(cell).is(block), "Missing vault part " + cell);
         }
+        // Two racks side by side become one stand, and both hold something.
+        BlockPos rack = p.above(4);
+        RackBlock.place(level, rack, Direction.EAST, true);
+        RackBlock.place(level, rack.south(), Direction.EAST, true);
+        test.assertTrue(level.getBlockState(rack).getValue(RackBlock.LEFT) && level.getBlockState(rack.south()).getValue(RackBlock.RIGHT)
+                && !level.getBlockState(rack).getValue(RackBlock.RIGHT), "Racks do not join " + level.getBlockState(rack));
+        int diamonds = 0;
+        for (BlockPos at : List.of(rack, rack.south())) for (var stack : ((RackEntity)level.getBlockEntity(at)).items) {
+            test.assertTrue(!stack.isEmpty(), "Empty vault rack");
+            if (stack.is(Items.DIAMOND_SWORD)) diamonds++;
+        }
+        test.assertTrue(diamonds == 1, "Diamond blades on one wall: " + diamonds);
+        // A pipe laid against the side of a riser bends it, and every elbow opens towards both of its neighbours.
+        BlockPos pipe = p.above(4).east(3);
+        level.setBlockAndUpdate(pipe, BrassPipeBlock.between(Direction.DOWN, Direction.UP));
+        level.setBlockAndUpdate(pipe.above(), BrassPipeBlock.between(Direction.DOWN, Direction.UP));
+        level.setBlockAndUpdate(pipe.above().north(), BrassPipeBlock.between(Direction.SOUTH, Direction.NORTH));
+        test.assertTrue(level.getBlockState(pipe.above()).equals(BrassPipeBlock.between(Direction.DOWN, Direction.NORTH))
+                && level.getBlockState(pipe).equals(BrassPipeBlock.between(Direction.DOWN, Direction.UP)), "No elbow " + level.getBlockState(pipe.above()));
         ItemStack keys = new ItemStack(OutpostModule.KEY.get(), 2);
         test.assertTrue(!block.unlock(level, p, new ItemStack(Items.STICK)), "Wrong key");
         test.assertTrue(block.unlock(level, p, keys) && !block.unlock(level, p, keys) && keys.getCount() == 1, "Double unlock");

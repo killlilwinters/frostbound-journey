@@ -144,6 +144,7 @@ final class CastlePiece extends StructurePiece implements PieceBeardifierModifie
             if (!clip.isInside(at)) continue;
             int mob = OutpostStructure.Part.mob(m.name());
             if (mob >= 0) OutpostStructure.Part.sentry(level, at.immutable(), mob);
+            else if (m.name().equals("weapon_rack")) RackBlock.place(level, at.immutable(), Direction.byName(m.facing()), false);
             else {
                 BlockState state = fixture(m);
                 level.setBlock(at, state, Block.UPDATE_CLIENTS);

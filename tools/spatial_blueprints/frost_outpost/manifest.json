@@ -432,83 +432,83 @@
     "offset_from_fortress": null,
     "markers": [
       {
-        "name": "weapon_rack",
-        "pos": [
-          3,
-          2,
-          4
-        ],
-        "facing": "east"
-      },
-      {
-        "name": "weapon_rack",
-        "pos": [
-          3,
-          2,
-          10
-        ],
-        "facing": "east"
-      },
-      {
-        "name": "spawn_ice_walker",
-        "pos": [
-          5,
-          2,
-          7
-        ],
-        "facing": "north"
-      },
-      {
-        "name": "war_banner",
-        "pos": [
-          6,
-          9,
-          24
-        ],
-        "facing": "north"
-      },
-      {
-        "name": "weapon_rack",
-        "pos": [
-          19,
-          2,
-          4
-        ],
-        "facing": "west"
-      },
-      {
-        "name": "weapon_rack",
-        "pos": [
-          19,
-          2,
-          10
-        ],
-        "facing": "west"
-      },
-      {
-        "name": "spawn_ice_walker",
-        "pos": [
-          17,
-          2,
-          7
-        ],
-        "facing": "north"
-      },
-      {
-        "name": "war_banner",
-        "pos": [
-          16,
-          9,
-          24
-        ],
-        "facing": "north"
-      },
-      {
         "name": "outpost_vault_chest",
         "pos": [
-          10,
+          11,
           5,
-          20
+          21
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "weapon_rack",
+        "pos": [
+          5,
+          3,
+          12
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "weapon_rack",
+        "pos": [
+          5,
+          3,
+          13
+        ],
+        "facing": "east"
+      },
+      {
+        "name": "spawn_frost_skeleton",
+        "pos": [
+          7,
+          3,
+          17
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "spawn_undead_iceman",
+        "pos": [
+          7,
+          3,
+          23
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "weapon_rack",
+        "pos": [
+          17,
+          3,
+          12
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "weapon_rack",
+        "pos": [
+          17,
+          3,
+          13
+        ],
+        "facing": "west"
+      },
+      {
+        "name": "spawn_frost_skeleton",
+        "pos": [
+          15,
+          3,
+          17
+        ],
+        "facing": "north"
+      },
+      {
+        "name": "spawn_undead_iceman",
+        "pos": [
+          15,
+          3,
+          23
         ],
         "facing": "north"
       },
@@ -517,7 +517,7 @@
         "pos": [
           11,
           5,
-          25
+          24
         ],
         "facing": "south"
       },
@@ -531,7 +531,26 @@
         "facing": "north"
       }
     ],
-    "loot": [],
+    "loot": [
+      {
+        "pos": [
+          5,
+          3,
+          21
+        ],
+        "facing": "east",
+        "LootTable": "frostbound:chests/outpost_armory"
+      },
+      {
+        "pos": [
+          17,
+          3,
+          21
+        ],
+        "facing": "west",
+        "LootTable": "frostbound:chests/outpost_armory"
+      }
+    ],
     "placement": "underground",
     "suggested_terrain_adaptation": "none",
     "notes": "Variable labyrinth length. For a straight run of L intervening blocks use [12,-19,42+L].",
@@ -539,21 +558,28 @@
       [
         10,
         5,
-        20
+        21
       ],
       [
         11,
         5,
-        20
+        21
+      ],
+      [
+        12,
+        5,
+        21
       ]
     ],
     "breach_direction": [
       0,
-      -1,
+      0,
       1
     ],
-    "loot_tables": [],
+    "loot_tables": [
+      "frostbound:chests/outpost_armory"
+    ],
     "blocks": 8694,
-    "palette_size": 23
+    "palette_size": 22
   }
 ]

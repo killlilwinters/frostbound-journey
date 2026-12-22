@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Rotation;
 /** What lies under the castle. X and Z from the centre of the start chunk, Y from six blocks below the courtyard. One grid step is nine blocks. */
 final class OutpostLayout {
     private static final BlockPos VAULT_ORIGIN = new BlockPos(-2, -23, 63);
-    static final BlockPos CHEST_OFFSET = VAULT_ORIGIN.offset(10,5,20);
+    static final BlockPos CHEST_OFFSET = VAULT_ORIGIN.offset(11,5,21);
     record Piece(String path, BlockPos origin, Rotation rotation) {}
     private record Cell(int x, int z) {
         Cell step(int d) { return new Cell(x + DX[d], z + DZ[d]); }

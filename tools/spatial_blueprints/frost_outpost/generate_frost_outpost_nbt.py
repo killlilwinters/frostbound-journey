@@ -613,85 +613,106 @@ def knight(b,cx,d):
     b.put(x,8,z-2,BLUE)
 
 
+STONE, SHOT, ROUGH = "stone_bricks", "cracked_stone_bricks", "stone"
+BENCH = "crafting_table"
+
+
 def vault():
+    """The strongroom of concept 8: grey stone bricks with ice grown through them, a low ceiling, and the chest on two steps in the middle."""
     b = Piece("vault_chamber",(23,14,27),1,None,placement="underground",
               suggested_terrain_adaptation="none",
               notes="Variable labyrinth length. For a straight run of L intervening blocks use [12,-19,42+L].",
-              chest_cells=[[10,5,20],[11,5,20]], breach_direction=[0,-1,1])
-    b.box(0,0,0,22,13,26,BRICK)
-    b.box(1,2,1,21,12,25,AIR)
-    # Inlaid nave with a chevron runner and buried cold light.
-    for x in span(1,21):
-        a=abs(x-11)
-        for z in span(1,25):
-            s = TILE if a>3 else BASE
-            if a==3:
-                s = BLUE if z%4 else GRATE
-            if a<=2 and (z-a)%5==0:
-                s=CYAN
-            if a in (6,9) and z%5==0:
-                s=GRATE
-                b.put(x,0,z,"sea_lantern")
-            b.put(x,1,z,s)
-            if a>=8:
-                b.box(x,20-a,z,x,12,z,BASE)
-            if a==0:
-                b.put(x,12,z,TILE)
-    # Repeated stepped transverse ribs, bar screens and pendant lights.
-    for z in (2,8,14,23):
-        for d in (-1,1):
-            x=11+d*9
-            b.box(x-1,2,z,x+1,8,z,BASE)
-            b.box(x,3,z,x,7,z,BLUE)
-            for y in (2,8):
-                b.box(x-1,y,z-1,x+1,y,z+1,TILE)
-                b.put(x-d,y,z,CARVE)
-            for a in span(0,9):
-                x=11+d*a
-                y=12-max(0,a-3)
-                b.box(x,y,z,x,min(y+1,12),z,TILE if a%3 else CARVE)
-            b.lamp(11+d*5,10,z,3)
-            b.put(11+d*5,10,z,BLUE)
+              chest_cells=[[10,5,21],[11,5,21],[12,5,21]], breach_direction=[0,0,1])
+    rng = b.rng
+    def masonry():
+        return SHOT if rng.random() < .07 else ROUGH if rng.random() < .05 else STONE
+    for x in span(0,22):
+        for y in span(0,13):
+            for z in span(0,26):
+                b.put(x,y,z,masonry())
+    # A short, narrow passage first, so that the room behind it opens up.
+    b.box(9,2,1,13,6,6,AIR)
+    for z in (2,5):
+        for x in (9,13):
+            b.box(x,2,z,x,6,z,STONE)
+        b.box(9,6,z,13,6,z,STONE)
+    b.put(11,5,2,LIGHT.replace("soul_",""))
+    for x in span(10,12):
+        b.put(x,2,6,"stone_brick_stairs facing=south")
+    for x in (9,13):
+        b.put(x,2,6,STONE)
+    b.box(5,3,7,17,8,24,AIR)
+    # Ice has pushed through walls, floor and ceiling in blunt, stepped patches.
+    def grow(seeds, axis, at):
+        for u,v,ru,rv in seeds:
+            for i in span(-ru,ru):
+                for j in span(-rv,rv):
+                    if abs(i)/(ru+.6)+abs(j)/(rv+.6) < 1.15 and rng.random() < .93:
+                        p = {"x":(at,v+j,u+i), "z":(u+i,v+j,at), "y":(u+i,at,v+j)}[axis]
+                        if b.get(*p) in (STONE,SHOT,ROUGH):
+                            b.put(*p,ICE)
+    grow([(9,7,1,1),(14,8,2,1),(17,4,1,1),(22,6,2,2)],"x",4)
+    grow([(8,4,1,2),(12,8,1,1),(16,7,2,1),(22,5,2,2)],"x",18)
+    grow([(6,7,1,2),(16,7,1,2),(14,4,1,1),(8,8,1,0)],"z",25)
+    grow([(7,9,1,1),(14,12,1,1),(8,15,1,1),(14,18,1,1),(9,21,1,1),(15,22,1,1)],"y",9)
+    # Buttresses divide the side walls into bays. The last two are solid ice, as in the picture.
+    for z in (10,15,20):
+        for x,d in ((5,1),(17,-1)):
+            b.box(x,3,z,x,8,z,STONE)
+            b.put(x,3,z,"chiseled_stone_bricks" if z == 15 else STONE)
+            b.put(x+d,8,z,"stone_brick_stairs half=top facing="+(W if d>0 else E))
+    for x in (6,16):
+        b.box(x,3,24,x,8,24,ICE)
+    # Shallow ribs across the ceiling.
+    for z in (10,15,20):
+        for x in span(7,15):
+            b.put(x,8,z,"stone_brick_slab type=top")
+    # Floor: an ice runner to the steps, with two arms reaching round the dais.
+    for z in span(7,24):
+        for x in span(5,17):
+            a = abs(x-11)
+            arm = 13 <= z <= 19 and abs(a-(z-12)) <= 1
+            if a <= (1 if z > 8 else 0) or arm or (z > 21 and a > 4 and rng.random() < .6):
+                b.put(x,2,z,ICE)
+    b.box(8,3,18,14,3,24,STONE)
+    b.box(9,4,19,13,4,24,STONE)
+    b.put(11,3,18,ICE)
+    b.box(11,4,19,11,4,22,ICE)
+    b.box(10,4,24,12,4,24,ICE)
+    b.mark(11,5,21,"outpost_vault_chest",N)
+    # Lanterns on long chains to either side of the chest, and a small one by each door bay.
+    for x in (7,15):
+        b.lamp(x,9,22,2)
+        b.put(x,7,22,CHAIN)
+        b.put(x,6,22,"lantern hanging=true")
+        b.put(x,8,8,"lantern hanging=true")
+    # The raiders' plunder: racks of blades, then crates and barrels under snow.
+    def pile(d, cells):
+        for x,y,z,s in cells:
+            b.put(11+d*(x-11),y,z,s)
     for d in (-1,1):
-        x=11+d*10
-        for z in (5,11,20):
-            b.box(x,2,z-1,x,7,z+1,ICE)
-            b.box(x-d,2,z-1,x-d,7,z+1,BARS_Z)
-        for z in (4,10):
-            b.mark(11+d*8,2,z,"weapon_rack",W if d>0 else E)
-        knight(b,11+d*6,d)
-        b.mark(11+d*6,2,7,"spawn_ice_walker",N)
-        standard(b,11+d*5,9,25,N)
-    # Three ascending treads framed with ice rails and a polished plinth.
-    for i in range(3):
-        z=14+i
-        b.box(8,2,z,14,2+i,23,BRICK)
-        b.box(9,2+i,z,13,2+i,z,"deepslate_brick_stairs facing=south")
-        for x in (8,14):
-            b.put(x,2+i,z,ICE)
-    for x in span(8,14):
-        b.box(x,4,17,x,4,23,ICE if x in (8,14) else BASE)
-    for x in (8,14):
-        for z in (17,22):
-            b.put(x,5,z,CARVE)
-            b.put(x,6,z,"soul_lantern")
-    b.box(9,4,19,13,4,21,BLUE)
-    b.box(10,4,20,12,4,20,CARVE)
-    b.mark(10,5,20,"outpost_vault_chest",N)
-    # Sealed break in the rear ice curtain. The downward fissure continues
-    # into the floor, indicating the direction of the future cavern opening.
-    for x in span(7,15):
-        for y in span(2,11-abs(x-11)):
-            b.put(x,y,26,ICE if (abs(x-11)+y)%4 else BLUE)
-    for y,x in enumerate((11,11,10,11,12,11,11,10,11),2):
-        b.put(x,y,26,CRACK)
-        b.put(22-x,y,26,CRACK)
-    b.box(10,1,24,12,1,25,CRACK)
-    b.mark(11,5,25,"cavern_breach",S)
-    for x in (8,14):
-        b.box(x,2,0,x,7,1,TILE)
-        b.put(x,6,1,CARVE)
+        f = E if d < 0 else W
+        for z in (12,13):
+            b.mark(11+d*6,3,z,"weapon_rack",f)
+        pile(d,[(17,3,16,"barrel facing="+f),(17,4,16,"barrel facing=up"),(17,5,16,"snow layers=2"),
+                (17,3,17,"barrel facing=up"),(17,4,17,"snow layers=1"),(16,3,17,"barrel facing="+f),(16,4,17,"snow layers=2"),
+                (17,3,18,"spruce_planks"),(17,4,18,"spruce_slab type=bottom"),(17,3,22,"barrel facing=up"),(17,4,22,"snow layers=1")])
+        pile(d,[(17,3,8,"barrel facing=up"),(17,4,8,"snow layers=1"),(17,3,9,"spruce_planks")] if d < 0 else
+               [(17,3,8,BENCH),(17,3,9,"barrel facing=up"),(17,4,9,"snow layers=2")])
+        b.barrel(11+d*6,3,21,"armory",f)
+        b.put(11+d*6,4,21,"snow layers=1")
+        b.mark(11+d*4,3,17,"spawn_frost_skeleton",N)
+        b.mark(11+d*4,3,23,"spawn_undead_iceman",N)
+    b.put(5,8,23,"cobweb")
+    b.put(17,8,11,"cobweb")
+    # Behind the dais the wall is one more patch of ice. The game adds its cracks, and the way down to the mine behind them.
+    for x in span(9,13):
+        for y in span(4,9):
+            if abs(x-11) < 2 or (y+x)%3:
+                b.put(x,y,25,ICE)
+    b.mark(11,5,24,"cavern_breach",S)
     b.box(10,2,0,12,5,0,AIR)
+    b.box(9,2,1,13,5,1,AIR)
     b.mark(11,2,0,"labyrinth_connector",N)
     return b
 
@@ -701,8 +722,8 @@ def validate(f,s,v,route):
             (f,dict(ice_ballista=4,war_banner=8,squall_emitter=3,spawn_frost_pillager=9,
                     spawn_ice_walker=4,spawn_frost_brute_gatekeeper=1,weapon_rack=3)),
             (s,dict(labyrinth_connector=1)),
-            (v,dict(labyrinth_connector=1,war_banner=2,outpost_vault_chest=1,
-                    cavern_breach=1,weapon_rack=4,spawn_ice_walker=2))):
+            (v,dict(labyrinth_connector=1,outpost_vault_chest=1,
+                    cavern_breach=1,weapon_rack=4,spawn_frost_skeleton=2,spawn_undead_iceman=2))):
         check(Counter(m["name"] for m in b.markers)==required,b.name,"missing marker")
         check(len(b.entities)==len(b.markers)+len(b.loot),b.name,"entity count")
         if b != f:
@@ -737,7 +758,7 @@ def validate(f,s,v,route):
                     solid.remove(p)
         check(not solid,b.name,"detached",len(solid),sorted(solid)[:15])
         for (x,y,z),spec in b.cells.items():
-            if spec==LIGHT:
+            if spec.endswith("lantern hanging=true") and b != v:
                 check(b.get(x,y+1,z)==CHAIN, b.name,"lamp",x,y,z)
             if spec.startswith("ladder"):
                 dx,dz=DIR[spec.split("=")[1]]
@@ -773,14 +794,15 @@ def validate(f,s,v,route):
                 for y in span(15,18):
                     check(f.get(x,y,z) in (AIR,MARK),"wall walk",x,y,z,f.get(x,y,z))
     check({l["LootTable"] for l in f.loot}==TABLES,"loot tables")
-    for x in (10,11):
+    for x in (9,10,11,12,13):
         for y in (5,6,7):
-            check(v.get(x,y,20)==(MARK if (x,y)==(10,5) else AIR),"chest clearance")
+            check(v.get(x,y,21)==(MARK if (x,y)==(11,5) else AIR),"chest clearance")
     for z in range(20):
-        y=min(4,max(1,z-12))
+        y=1 if z<6 else 2 if z<18 else z-15
         for x in span(10,12):
-            for h in span(y+1,y+4):
-                check(v.get(x,h,z)==(MARK if (x,h,z)==(11,2,0) else AIR),"vault path",x,h,z)
+            for h in span(y+1,y+3):
+                lamp=(x,h,z)==(11,5,2)
+                check(lamp or z==6 and h==2 or v.get(x,h,z)==(MARK if (x,h,z)==(11,2,0) else AIR),"vault path",x,h,z)
     def world(x,y,z):
         return f.get(x,y,z) if y>=0 else s.get(x-SHAFT[0],y-SHAFT[1],z-SHAFT[2])
     check(SHAFT[1]+s.size[1]==0 and SHAFT[1]+s.info["ground_y"]==6-24,"seam")

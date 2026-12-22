@@ -99,13 +99,12 @@ final class OutpostStructure extends Structure {
             }
             if (templateName.endsWith("vault_chamber")) {
                 // Secondary cells may be across a chunk boundary from the marker.
-                put(level, clip, at(11,5,20), OutpostModule.VAULT.get().defaultBlockState().setValue(VaultBlock.RIGHT, true));
-                for (int x = 10; x <= 12; x++) {
-                    for (int z = 24; z <= 26; z++) {
-                        put(level, clip, at(x,4,z), Blocks.PACKED_ICE.defaultBlockState());
-                        for (int y = 5; y <= 8; y++) put(level, clip, at(x,y,z),
-                                (z == 25 ? OutpostModule.WALL.get() : Blocks.AIR).defaultBlockState());
-                    }
+                put(level, clip, at(10,5,21), OutpostModule.VAULT.get().defaultBlockState().setValue(VaultBlock.SIDE, VaultBlock.Side.WEST));
+                put(level, clip, at(12,5,21), OutpostModule.VAULT.get().defaultBlockState().setValue(VaultBlock.SIDE, VaultBlock.Side.EAST));
+                // The way down to the mine is behind one more patch of ice in the back wall. Only its cracks give it away.
+                for (int x = 10; x <= 12; x++) for (int y = 5; y <= 8; y++) {
+                    if (y < 8 || x == 11) put(level, clip, at(x,y,25), OutpostModule.WALL.get().defaultBlockState());
+                    put(level, clip, at(x,y,26), Blocks.AIR.defaultBlockState());
                 }
             }
             if (templateName.contains("dead_end_cell") || templateName.contains("corridor_straight_b")
@@ -134,6 +133,10 @@ final class OutpostStructure extends Structure {
                 sentry(level, pos, kind);
                 return;
             }
+            if (id.equals("weapon_rack")) {
+                RackBlock.place(level, pos, getRotation().rotate(local.getX() > 11 ? Direction.WEST : Direction.EAST), templateName.endsWith("vault_chamber"));
+                return;
+            }
             BlockState state = fixture(id, local);
             level.setBlock(pos, state.rotate(getRotation()), 2);
             if (state.is(OutpostModule.DART.get()) || state.is(OutpostModule.SPIKE.get()) || state.is(OutpostModule.BALLISTA.get()))
@@ -146,6 +149,7 @@ final class OutpostStructure extends Structure {
                 case "spawn_ice_walker" -> 1;
                 case "spawn_frost_brute_gatekeeper" -> 2;
                 case "labyrinth_warden_spawn" -> 3;
+                case "spawn_undead_iceman" -> 4;
                 case "spawn_frost_skeleton" -> 5;
                 default -> -1;
             };
@@ -163,8 +167,7 @@ final class OutpostStructure extends Structure {
                 case "frost_spike_trap" -> OutpostModule.SPIKE.get().defaultBlockState();
                 case "war_banner", "ice_ballista" -> (id.equals("war_banner") ? OutpostModule.BANNER : OutpostModule.BALLISTA)
                         .get().defaultBlockState().setValue(FixtureBlock.FACING, z >= 40 ? Direction.SOUTH : Direction.NORTH);
-                case "weapon_rack" -> OutpostModule.RACK.get().defaultBlockState()
-                        .setValue(FixtureBlock.FACING, x == 19 ? Direction.WEST : Direction.EAST);
+                case "weapon_rack" -> OutpostModule.RACK.get().defaultBlockState();
                 case "squall_emitter" -> OutpostModule.SQUALL.get().defaultBlockState();
                 case "soul_brazier" -> Blocks.SOUL_CAMPFIRE.defaultBlockState();
                 case "cavern_breach" -> OutpostModule.WALL.get().defaultBlockState();

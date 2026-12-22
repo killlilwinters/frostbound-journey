@@ -1,7 +1,5 @@
 {
-  "parent": "minecraft:block/block",
   "textures": {
-    "particle": "frostbound:block/raider_steel"
-  },
-  "elements": []
+    "particle": "minecraft:block/anvil"
+  }
 }

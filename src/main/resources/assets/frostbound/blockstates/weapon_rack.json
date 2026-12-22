@@ -1,68 +1,120 @@
 {
-  "variants": {
-    "facing=north,phase=0": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 0
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "frostbound:block/weapon_rack",
+        "y": 0
+      }
     },
-    "facing=north,phase=1": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "left": "false"
+      },
+      "apply": {
+        "model": "frostbound:block/weapon_rack_post_left",
+        "y": 0
+      }
     },
-    "facing=north,phase=2": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "right": "false"
+      },
+      "apply": {
+        "model": "frostbound:block/weapon_rack_post_right",
+        "y": 0
+      }
     },
-    "facing=north,phase=3": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 0
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "frostbound:block/weapon_rack",
+        "y": 90
+      }
     },
-    "facing=east,phase=0": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "left": "false"
+      },
+      "apply": {
+        "model": "frostbound:block/weapon_rack_post_left",
+        "y": 90
+      }
     },
-    "facing=east,phase=1": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "right": "false"
+      },
+      "apply": {
+        "model": "frostbound:block/weapon_rack_post_right",
+        "y": 90
+      }
     },
-    "facing=east,phase=2": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 90
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "frostbound:block/weapon_rack",
+        "y": 180
+      }
     },
-    "facing=east,phase=3": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 90
+    {
+      "when": {
+        "facing": "south",
+        "left": "false"
+      },
+      "apply": {
+        "model": "frostbound:block/weapon_rack_post_left",
+        "y": 180
+      }
     },
-    "facing=south,phase=0": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "right": "false"
+      },
+      "apply": {
+        "model": "frostbound:block/weapon_rack_post_right",
+        "y": 180
+      }
     },
-    "facing=south,phase=1": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 180
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "frostbound:block/weapon_rack",
+        "y": 270
+      }
     },
-    "facing=south,phase=2": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 180
+    {
+      "when": {
+        "facing": "west",
+        "left": "false"
+      },
+      "apply": {
+        "model": "frostbound:block/weapon_rack_post_left",
+        "y": 270
+      }
     },
-    "facing=south,phase=3": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 180
-    },
-    "facing=west,phase=0": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 270
-    },
-    "facing=west,phase=1": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 270
-    },
-    "facing=west,phase=2": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 270
-    },
-    "facing=west,phase=3": {
-      "model": "frostbound:block/weapon_rack",
-      "y": 270
+    {
+      "when": {
+        "facing": "west",
+        "right": "false"
+      },
+      "apply": {
+        "model": "frostbound:block/weapon_rack_post_right",
+        "y": 270
+      }
     }
-  }
+  ]
 }

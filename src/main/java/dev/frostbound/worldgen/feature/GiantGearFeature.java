@@ -2,6 +2,7 @@ package dev.frostbound.worldgen.feature;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.frostbound.outpost.OutpostModule;
 import dev.frostbound.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,7 +35,7 @@ public record GiantGearFeature(Holder<BlockStateProvider> rim, Holder<BlockState
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
         BlockPos ground = FeatureUtil.ground(level, origin);
-        if (ground == null) return false;
+        if (ground == null || OutpostModule.claims(level, ground)) return false;
         int r = radius.sample(random);
         boolean normalX = random.nextBoolean();
         BlockPos c = ground.above(random.nextInt(Math.max(1, r / 2)) - r / 4);

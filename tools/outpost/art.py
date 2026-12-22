@@ -1,20 +1,19 @@
-"""Hand-drawn 16 px silhouettes, cold steel ramps, and the UV sheet for the articulated vault."""
+"""The raiders' gear: item icons, the war banner, and block models that borrow vanilla's own wood, stone and ice wherever they can.
+
+Rules for everything here: no outlines, few colours of nearly the same brightness, one texture pixel per model pixel.
+"""
+import sys
+from pathlib import Path
 from random import Random
 from PIL import Image, ImageDraw
 
-INK, IRON, EDGE, FROST = "#121a2b", "#36455b", "#718da0", "#c4e8f1"
-DEEP, AZURE, MINT, WHITE = "#154569", "#258fbc", "#5df5fa", "#f4ffff"
-OAK, GRAIN, BRASS, GOLD = "#482c2a", "#98613d", "#e39737", "#ffeb90"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assets"))
+import chest  # noqa: E402
+from boxmodel import SIDES, box, boxes, turned  # noqa: E402
 
-
-def tile(base, grain=10, size=(16,16)):
-    im = Image.new("RGBA", size, base)
-    rng = Random(17)
-    for y in range(size[1]):
-        for x in range(size[0]):
-            offset = rng.randint(-grain, grain)
-            im.putpixel((x,y), tuple(max(0,min(255,v+offset)) for v in im.getpixel((x,y))[:3])+(255,))
-    return im
+INK, IRON, EDGE, FROST = "#2c333d", "#4a525b", "#747f87", "#a7b6bd"
+DEEP, AZURE, MINT, WHITE = "#39505f", "#5a8ba8", "#98c8d4", "#dbe6e8"
+OAK, GRAIN, BRASS, GOLD = "#4a3424", "#7c5a3b", "#a9803f", "#d3b46d"
 
 
 def tablet(glyph):
@@ -65,12 +64,12 @@ def items():
             d.line((1,14,6,9), INK, 4)
             d.line((1,14,6,9), GRAIN, 2)
             d.polygon([(4,9),(11,2),(15,0),(14,5),(7,12)], INK)
-            d.polygon([(5,9),(12,2),(14,1),(13,5),(7,11)], "#ee4c23")
+            d.polygon([(5,9),(12,2),(14,1),(13,5),(7,11)], "#bd5630")
             d.line((5,9,13,1), GOLD)
-            d.line((7,9,12,4), "#ff931a")
+            d.line((7,9,12,4), "#d68b40")
             d.line((2,7,8,13), INK, 4)
             d.line((2,7,8,13), BRASS, 2)
-            d.rectangle((4,9,6,11), GOLD, "#e54a21")
+            d.rectangle((4,9,6,11), GOLD, "#a94f2f")
             d.rectangle((0,13,2,15), GOLD, BRASS)
         elif key == "frost_piercing_crossbow":
             d.line([(1,6),(4,12),(10,15)], EDGE)
@@ -87,100 +86,128 @@ def items():
             d.line([(1,7),(4,6),(6,7),(6,10),(10,11),(14,9)], AZURE, 2)
             for x in (5,10):
                 d.line((x,3,x,12), BRASS)
-            d.line((9,4,13,8), "#a42d37", 2)
-            d.line((9,8,13,4), "#a42d37", 2)
+            d.line((9,4,13,8), "#8c3c3a", 2)
+            d.line((9,8,13,4), "#8c3c3a", 2)
         yield key, im
 
 
-def chest():
-    im = tile("#263448", 9, (128,64))
-    d = ImageDraw.Draw(im)
-    for y in (0,25):
-        for k in (1,5,8,13,17,22):
-            d.line((0,y+k,87,y+k), INK)
-            d.line((0,y+k+1,87,y+k+1), IRON)
-        for x in (18,39,62,81):
-            d.polygon([(x,y+16),(x+3,y+19),(x,y+22),(x-3,y+19)], EDGE, INK)
-    for y in (0,28):
-        d.rectangle((90,y,127,y+25), EDGE)
-        for x in (90,106,109,125):
-            d.line((x,y,x,y+25), FROST)
-            d.line((x+2,y,x+2,y+25), IRON)
-        for x in (106,125):
-            for v in (17,22):
-                d.rectangle((x,y+v,x+2,y+v+2), MINT, AZURE)
-                d.point((x+1,y+v+1), WHITE)
-    d.rectangle((0,49,12,55), MINT)
-    d.rectangle((3,52,5,54), WHITE, AZURE)
-    d.rectangle((16,48,34,57), EDGE)
-    d.rectangle((19,51,24,56), FROST, IRON)
-    d.rectangle((21,52,22,53), INK)
-    d.line((21,54,21,55), INK)
-    d.rectangle((40,48,52,53), FROST, EDGE)
+def rgb(h):
+    return tuple(int(h[i:i+2],16) for i in (1,3,5)) + (255,)
+
+
+def smooth(rng, cell):
+    """Tiling noise in 0..1 on a 16 px tile."""
+    g = 16 // cell
+    grid = [[rng.random() for _ in range(g)] for _ in range(g)]
+    def at(x, y):
+        gx, gy = x / cell, y / cell
+        tx, ty = gx % 1, gy % 1
+        a = grid[int(gy) % g][int(gx) % g] * (1 - tx) + grid[int(gy) % g][(int(gx) + 1) % g] * tx
+        b = grid[(int(gy) + 1) % g][int(gx) % g] * (1 - tx) + grid[(int(gy) + 1) % g][(int(gx) + 1) % g] * tx
+        return a * (1 - ty) + b * ty
+    return at
+
+
+def worn_iron():
+    """The grey of the war chest as a tile, for bolts, blades and brackets."""
+    ramp = [rgb(c) for c in ("#69706f", "#747b7b", "#7f8786", "#8a9291", "#969e9c")]
+    im, rng = Image.new("RGBA", (16,16)), Random(41)
+    big, small = smooth(rng, 8), smooth(rng, 2)
+    for y in range(16):
+        for x in range(16):
+            im.putpixel((x,y), ramp[max(0, min(4, int(2.5 + (big(x,y) - 0.5) * 2.6 + (small(x,y) - 0.5) * 2.2)))])
     return im
 
 
-def fabrics():
-    for key, base, shine, shade in [("steel",IRON,EDGE,INK),("wood",GRAIN,"#b67e53",OAK),
-                                    ("ice",AZURE,MINT,DEEP),("silver",EDGE,FROST,IRON)]:
-        im = tile(base)
-        d = ImageDraw.Draw(im)
-        for y in (0,8) if key == "wood" else (0,):
-            d.line((0,y,15,y), shine)
-            d.line((0,15-y,15,15-y), shade)
-        for x,y in [(2,2),(2,13),(13,2),(13,13)]:
-            d.rectangle((x-1,y-1,x+1,y+1), shade)
-            d.point((x,y), shine)
-        yield "raider_"+key, im
-    im = tile("#6997c5", 12)
-    d = ImageDraw.Draw(im)
-    for x in (0,5,11):
-        d.line((x,0,x-6,10), FROST)
-    for path in [[(5,0),(7,4),(5,5),(9,9),(6,12),(8,15)],[(0,7),(3,8),(6,6)],[(8,10),(13,6),(15,7)]]:
-        d.line([(x+1,y) for x,y in path], MINT)
-        d.line(path, DEEP)
-    yield "cracked_glacial_wall", im
-    im = banner()
-    yield "war_banner", im
+CRACKS = [[[(4,0),(5,3),(4,5),(7,8),(6,11),(8,13),(8,15)], [(7,8),(10,7),(12,4),(15,3)], [(6,11),(3,12),(0,14)]],
+          [[(0,5),(3,6),(5,9),(9,9),(11,12),(15,13)], [(9,9),(10,5),(8,2)]],
+          [[(12,0),(11,4),(8,6),(8,9),(4,11),(3,15)], [(8,9),(12,11)]]]
 
 
-SKULL = ["...########...", "..##########..", ".############.", ".############.", "##############", "##############", "##...####...##",
-         "#.....##.....#", "#.....##.....#", "##...####...##", "######..######", ".####....####.", "..##########..", "...#.##.##.#..", "...#.##.##.#.."]
+def cracked_ice(index):
+    """Packed ice that has started to give way: the same pale blue with slanting glints, and hairlines only one shade deeper."""
+    ramp = [rgb(c) for c in ("#7ba3f3", "#84acf8", "#90b6fb", "#9ec1fd", "#c2d8fe")]
+    im, rng = Image.new("RGBA", (16,16)), Random(60 + index)
+    soft = smooth(rng, 8)
+    for y in range(16):
+        for x in range(16):
+            band = (x + y + index * 3) % 8                                           # streaks slant upwards, the way they do on packed ice
+            v = 1.5 + (soft(x,y) - 0.5) * 1.6 + (0.9 if band in (2,3) else 0.3 if band == 4 else -0.4) + rng.uniform(-0.35, 0.35)
+            if band == 3 and (x * 3 + y + index) % 11 < 3:
+                v = 4
+            im.putpixel((x,y), ramp[max(0, min(4, round(v)))])
+    lines = Image.new("L", (16,16))
+    d = ImageDraw.Draw(lines)
+    for path in CRACKS[index]:
+        d.line(path, 255)
+    for y in range(16):
+        for x in range(16):
+            if lines.getpixel((x,y)):
+                im.putpixel((x,y), rgb("#658bdb" if rng.random() < 0.7 else "#7097e6"))
+            elif x and y and lines.getpixel((x-1,y-1)) and rng.random() < 0.5:
+                im.putpixel((x,y), ramp[3])
+    return im
+
+
+BANNER = """
+hh................hh
+hhh..............hhh
+ihhh............hhhi
+ihhh............hhhi
+.ihhh..........hhhi.
+.iihh..........hhii.
+..ihhh........hhhi..
+..iihh........hhii..
+...ihhh......hhhi...
+...iihh......hhii...
+....ihhwwwwwwhhi....
+....iihwwwwwwhii....
+.....iwwwwwwwwi.....
+.....wwwwwwwwww.....
+.....wwwwwwwwww.....
+.....swwwwwwwws.....
+.....seewwwwees.....
+.....seeewweees.....
+.....sswwwwwwss.....
+......swwoowws......
+..b....wwowww....b..
+.bbb...wwwwww...bbb.
+..bbb..s.ww.s..bbb..
+...bbb........bbb...
+.....bbb....bbb.....
+.......bbbbbb.......
+.......bbbbbb.......
+.....bbb....bbb.....
+...bbb........bbb...
+..bbb..........bbb..
+.bbb............bbb.
+..b..............b..
+""".split()
+INKS = dict(h="#83b3c3", i="#648fa4", w="#c6cbce", s="#a3abb1", e="#2f3b47", o="#46535f", b="#b4bbc0")
 
 
 def banner():
-    """Two blocks wide and three tall on a 64 px sheet: horned skull over bones that end in snowflakes, hem torn by the wind."""
-    im = Image.new("RGBA", (64,64))
-    d = ImageDraw.Draw(im)
-    rng = Random(24)
-    hem = [44,45,44,42,41,39,40,38,36,35,37,38,40,42,44,46,46,44,43,41,38,37,35,36,38,37,40,41,43,44,45,43]
-    for x in range(32):
+    """The raiders' colours after concept 24, one pixel to a pixel: faded slate cloth, a plain skull with empty sockets under two horns of
+    frost, thin crossed bones and a rimed hem in rags. Nothing is outlined, and nothing looks back at you."""
+    im, rng = Image.new("RGBA", (32,48)), Random(24)
+    hem = [43,43,44,42,40,38,38,40,42,45,46,46,44,41,39,38,40,42,44,44]
+    fold = [0.98,1.03,1.05,1.02,0.98,0.95,0.96,1.0,1.04,1.05,1.02,0.98,0.95,0.94,0.97,1.01,1.04,1.03,0.99,0.96]
+    cloth, low, rime = rgb("#40556a"), rgb("#4c738a"), rgb("#86b9c8")
+    for x in range(20):
         for y in range(hem[x]):
-            shade = 0.86 + 0.10 * ((x // 4) % 2) + rng.uniform(-0.05, 0.05)           # folds
-            glow = max(0, y - hem[x] + 13) / 13                                        # frost creeping up from the hem
-            base = [36 + 60 * glow, 70 + 122 * glow, 98 + 116 * glow]
-            im.putpixel((x,y), tuple(int(min(255, v * shade)) for v in base) + (255,))
-    for y in range(17):                                                                # horns of frost from the top corners
-        for x in range(int(2 + y * 0.55), int(7 + y * 0.42)):
-            c = (120, 212, 226, 255) if (x + y) % 5 else (178, 238, 244, 255)
-            im.putpixel((x - 2, y), c)
-            im.putpixel((33 - x, y), c)
-    bones = [((5,28),(26,38)), ((26,28),(5,38))]
-    for ink, width, shift in ((INK, 5, 0), ("#dff2f4", 3, 0)):
-        for one, two in bones:
-            d.line((one, two), ink, width)
-        for x, y in (p for bone in bones for p in bone):
-            for dx, dy in ((-3,0),(3,0),(0,-3),(0,3)):
-                d.line((x, y, x + dx, y + dy), ink, width - 2 if width > 3 else 1)
-    for j, row in enumerate(SKULL):
-        for i, c in enumerate(row):
-            x, y = 9 + i, 13 + j
-            if c == "#":
-                im.putpixel((x,y), (236,246,246,255) if j < 5 or i % 13 > 2 else (178,208,218,255))
-            elif 0 < j < 13 and 0 < i < 13:
-                im.putpixel((x,y), (18,26,43,255) if j < 10 else (40,58,84,255))
-    for x in (12, 19):
-        im.putpixel((x + 1, 21), (93,245,250,255))
+            down = max(0, min(1, (y - 18) / 14))
+            c = [cloth[i] + (low[i] - cloth[i]) * down for i in range(3)]
+            near = hem[x] - y                                                       # rime climbs the rags from the hem
+            if near < 11:
+                t = (1 - near / 11) ** 0.8
+                c = [c[i] + (rime[i] - c[i]) * t for i in range(3)]
+            f = fold[x] * rng.choice((0.965, 1, 1, 1.03))
+            im.putpixel((x,y), tuple(int(v * f) for v in c) + (255,))
+    for y, row in enumerate(BANNER):
+        for x, key in enumerate(row):
+            if key != ".":
+                f = fold[x] * rng.choice((0.96, 1, 1, 1.02))
+                im.putpixel((x, y + 1), tuple(min(255, int(v * f)) for v in rgb(INKS[key])[:3]) + (255,))
     return im
 
 
@@ -204,22 +231,58 @@ def icicles(seed):
     return im
 
 
-def boxes():
+MATERIALS = dict(wood="minecraft:block/spruce_planks", post="minecraft:block/stripped_spruce_log", log="minecraft:block/stripped_spruce_log_top",
+                 dark="minecraft:block/dark_oak_planks", iron="frostbound:block/worn_iron", steel="minecraft:block/anvil",
+                 ice="minecraft:block/packed_ice", deep="minecraft:block/blue_ice", brick="minecraft:block/deepslate_bricks",
+                 tile="minecraft:block/deepslate_tiles", string="minecraft:block/white_wool", banner="frostbound:block/war_banner")
+
+
+def model(*elements, particle="wood", **extra):
+    """A block model from boxmodel elements. Only the materials it uses end up in it."""
+    flat = [e for item in elements for e in (item if isinstance(item, list) else [item])]
+    used = {f["texture"][1:] for e in flat for f in e["faces"].values()}
+    return dict(parent="minecraft:block/block", textures=dict(particle=MATERIALS[particle], **{k: MATERIALS[k] for k in sorted(used)}),
+                elements=flat, **extra)
+
+
+def banner_model():
+    cloth = {"from":[-2,-16,13.5], "to":[18,30,13.5], "faces":dict(north=dict(uv=[0,0,10,15.334], texture="#banner"),
+                                                                 south=dict(uv=[10,0,0,15.334], texture="#banner"))}
+    return model(boxes("post", (-4,29,12), (20,31,14), east="log", west="log"), cloth, box("steel", (0,28,13), (2,32,16)), box("steel", (14,28,13), (16,32,16)),
+                 display=dict(gui=dict(rotation=[0,180,0], translation=[0,-3,0], scale=[0.32]*3), fixed=dict(rotation=[0,0,0], translation=[0,-3,0], scale=[0.4]*3)))
+
+
+def rack_models():
+    """Concept 8: a trough and two rails between squat posts. The weapons themselves are drawn by the game."""
+    frame = [box("wood", (0,0,7), (16,2,15)), box("wood", (0,2,6), (16,4,8)), box("post", (0,9,13), (16,12,15))]
+    def post(x):
+        return [box("post", (x,0,11), (x+3,13,16), up="log"), box("post", (x,0,5), (x+3,5,11), up="log")]
+    return dict(weapon_rack=model(*frame), weapon_rack_post_left=model(post(13)), weapon_rack_post_right=model(post(0)),
+                weapon_rack_inventory=model(*frame, post(13), post(0)))
+
+
+def fixtures():
+    spikes = [box("deep", (x,16,z), (x+2,22,z+2)) for x in (3,7,11) for z in (3,7,11)] + \
+             [box("ice", (x,22,z), (x+1,27,z+1)) for x in (3,8,12) for z in (4,7,12)]
+    plate = [box("brick", (0,0,0), (16,15,16)), box("tile", (0,15,0), (16,16,16))]
+    holes = [dict(box("steel", (x,16,z), (x+2,16.05,z+2), faces=("up",))) for x in (3,7,11) for z in (3,7,11)]
+    # A heavy crossbow on a turning post. It aims north, the bow is swept back and strung.
+    ballista = [boxes("wood", (1,0,1), (15,2,15)), box("post", (5,2,5), (11,9,11)), box("steel", (4,7,4), (12,9,12)),
+                boxes("dark", (6,9,-4), (10,12,20)), boxes("post", (7,12,-5), (9,13,15)), box("steel", (5,9,16), (11,13,18)),
+                box("post", (5,10,-5), (11,13,-1)), box("post", (-3,10,-3), (5,12,0)), box("post", (11,10,-3), (19,12,0)),
+                box("post", (-8,10,0), (-3,12,3)), box("post", (19,10,0), (24,12,3)), box("iron", (-9,9,2), (-7,13,4)), box("iron", (23,9,2), (25,13,4)),
+                turned(box("string", (-8,11,3), (8,11.5,3.5)), "y", -22.5, (-8,11,3)), turned(box("string", (8,11,3), (24,11.5,3.5)), "y", 22.5, (24,11,3)),
+                boxes("post", (7.5,13,-8), (8.5,14,12)), box("ice", (7,12.5,-12), (9,14.5,-8)), box("deep", (7.5,13,-14), (8.5,14,-12)),
+                box("iron", (2,9,12), (6,10,13)), box("iron", (10,9,12), (14,10,13))]
     return {
-        "ice_ballista":[("wood",1,0,1,15,3,15),("steel",5,3,5,11,10,11),("wood",6,9,-3,10,13,20),
-                        ("steel",-3,9,1,19,12,4),("silver",-6,9,3,-2,12,7),("silver",18,9,3,22,12,7),
-                        ("ice",7,13,-6,9,15,15),("ice",6,12,-7,10,16,-4),("wood",6,6,14,10,10,17)],
-        "weapon_rack":[("wood",0,0,4,16,3,12),("wood",1,3,8,3,15,11),("wood",13,3,8,15,15,11),
-                       ("wood",0,9,7,16,12,10)] + [b for x in (4,8,12) for b in
-                       [("silver",x-1,2,4,x+1,11,6),("steel",x-2,10,3,x+2,12,7),("wood",x-1,12,4,x+1,16,6)]],
-        "war_banner":[("wood",-9,29,12,25,32,15),("war_banner",-8,-16,13.6,24,30,13.9)],
-        "mine_icicle":[],
-        "ice_dart_trap":[("steel",0,0,0,16,16,16),("silver",4,4,-1,12,12,0),("ice",6,6,-2,10,10,-1)],
-        "frost_spike_trap":[("steel",0,0,0,16,16,16),("silver",2,15,3,14,16,13)],
-        "vault_key_pedestal":[("steel",1,0,1,15,3,15),("ice",4,3,4,12,5,12),("silver",7,5,7,9,13,9),
-                              ("silver",8,6,7,12,8,9),("ice",5,11,6,11,16,10)],
-        "cracked_glacial_wall":[("cracked_glacial_wall",0,0,0,16,16,16)],
-        "outpost_vault_chest":[], "squall_emitter":[], "outpost_sentry":[],
+        "ice_ballista": [model(*ballista)], "war_banner": [banner_model()],
+        # both traps are ordinary masonry until you look closely
+        "ice_dart_trap": [model(box("brick", (0,0,0), (16,16,16), cull=SIDES), box("steel", (4,4,-0.5), (12,12,0), faces=("north","east","west","up","down")),
+                                box("deep", (6,6,-1), (10,10,-0.5), faces=("north","east","west","up","down")), particle="brick")],
+        "frost_spike_trap": [model(*plate, holes, particle="tile"), model(*plate, holes, spikes, particle="tile")],
+        "vault_key_pedestal": [model(box("brick", (1,0,1), (15,4,15)), box("tile", (3,4,3), (13,10,13)), box("brick", (2,10,2), (14,13,14)),
+                                     box("ice", (4,13,4), (12,14,12)), box("iron", (7,14,7), (9,19,9)), box("iron", (6,19,7), (10,22,9)),
+                                     box("iron", (9,15,7.5), (11,16,8.5)), particle="brick")],
     }
 
 
@@ -244,7 +307,6 @@ def paint(root, blocks, weapons, tablets, write):
             obj = dict(type="minecraft:condition", property="minecraft:using_item",
                        on_true=ref("item/"+name+"_blocking"), on_false=obj)
         write(root / f"items/{name}.json",dict(model=obj))
-    save("entity","glacial_war_chest",chest())
     fort = Image.new("RGBA",(16,16))
     d = ImageDraw.Draw(fort)
     d.rectangle((1,7,14,14), IRON, INK)
@@ -255,43 +317,41 @@ def paint(root, blocks, weapons, tablets, write):
     d.rectangle((6,10,9,14), INK)
     d.line((6,8,9,8), FROST)
     save("map/decorations","frost_raider_outpost",fort)
-    for name, im in fabrics():
-        save("block", name, im)
+    chest.export(root)
+    save("block", "worn_iron", worn_iron())
+    save("block", "war_banner", banner())
+    for i in range(3):
+        save("block", f"cracked_glacial_wall_{i}", cracked_ice(i))
+        for flip in ("", "_mirrored"):
+            write(root / f"models/block/cracked_glacial_wall_{i}{flip}.json", dict(parent=f"minecraft:block/cube{flip}_all",
+                  textures=dict(all=f"frostbound:block/cracked_glacial_wall_{i}")))
+    write(root / "blockstates/cracked_glacial_wall.json", dict(variants={"": [
+        dict(model=f"frostbound:block/cracked_glacial_wall_{i}{flip}") for i in range(3) for flip in ("", "_mirrored")]}))
     for i, seed in enumerate((4, 11, 23)):
         save("block", f"icicle_{i}", icicles(seed))
         write(root / f"models/block/icicle_{i}.json", dict(parent="minecraft:block/cross", textures=dict(cross=f"frostbound:block/icicle_{i}")))
     write(root / "blockstates/mine_icicle.json", dict(variants={"": [dict(model=f"frostbound:block/icicle_{i}") for i in range(3)]}))
-    shapes = boxes()
-    assert set(shapes) == set(blocks)
-    for name, shape in shapes.items():
-        if name == "mine_icicle":
-            continue
-        fixture = name in ("ice_ballista","war_banner","weapon_rack","ice_dart_trap","frost_spike_trap","vault_key_pedestal")
-        variants = {}
-        for active in range(2 if name == "frost_spike_trap" else 1):
-            path = name + ("_extended" if active else "")
-            elements = []
-            textures = dict(particle="frostbound:block/raider_steel")
-            spikes = [("ice",x,16,z,x+2,27,z+2) for x in (3,7,11) for z in (4,10)] if active else []
-            for material,x,y,z,u,v,w in shape + spikes:
-                tex = material if material in ("war_banner","cracked_glacial_wall") else "raider_"+material
-                textures[material] = "frostbound:block/"+tex
-                faces = {side:dict(texture="#"+material, uv=[0,0,16,16]) for side in ("up","down","east","west","north","south")}
-                if material == "war_banner":
-                    faces = {side:dict(texture="#war_banner", uv=[0,0,8,11.5]) for side in ("north","south")}
-                elements.append({"from":[x,y,z],"to":[u,v,w],"faces":faces})
-            model = dict(parent="minecraft:block/block", textures=textures, elements=elements)
-            if name == "war_banner":
-                model["display"] = dict(gui=dict(rotation=[0,0,0], translation=[0,0.5,0], scale=[0.32]*3),
-                                        fixed=dict(rotation=[0,180,0], translation=[0,0,0], scale=[0.4]*3))
-            write(root / f"models/block/{path}.json",model)
-            if fixture:
-                for i, direction in enumerate(("north","east","south","west")):
-                    for phase in range(4):
-                        if (name=="frost_spike_trap" and phase==1) == bool(active):
-                            variants[f"facing={direction},phase={phase}"] = dict(model="frostbound:block/"+path, y=i*90)
-            else:
-                variants[""] = dict(model="frostbound:block/"+path)
-        write(root / f"blockstates/{name}.json",dict(variants=variants))
-        if (fixture and name != "vault_key_pedestal") or name == "cracked_glacial_wall":
-            write(root / f"items/{name}.json",dict(model=ref("block/"+name)))
+    # drawn by a renderer or not at all: the model only names the particles
+    for name, particle in (("outpost_vault_chest", "steel"), ("squall_emitter", "ice"), ("outpost_sentry", "ice")):
+        write(root / f"models/block/{name}.json", dict(textures=dict(particle=MATERIALS[particle])))
+        write(root / f"blockstates/{name}.json", dict(variants={"": dict(model="frostbound:block/"+name)}))
+    facings = list(enumerate(("north","east","south","west")))
+    for name, m in rack_models().items():
+        write(root / f"models/block/{name}.json", m)
+    parts = []
+    for i, d in facings:
+        parts.append(dict(when=dict(facing=d), apply=dict(model="frostbound:block/weapon_rack", y=i*90)))
+        for side in ("left","right"):
+            parts.append(dict(when={"facing":d, side:"false"}, apply=dict(model=f"frostbound:block/weapon_rack_post_{side}", y=i*90)))
+    write(root / "blockstates/weapon_rack.json", dict(multipart=parts))
+    for name, states in fixtures().items():
+        for suffix, m in zip(("", "_extended"), states):
+            write(root / f"models/block/{name}{suffix}.json", m)
+        write(root / f"blockstates/{name}.json", dict(variants={
+            f"facing={d},phase={phase}": dict(model="frostbound:block/"+name+("_extended" if len(states) > 1 and phase == 1 else ""), y=i*90)
+            for i, d in facings for phase in range(4)}))
+    for name, item in dict(weapon_rack="weapon_rack_inventory", cracked_glacial_wall="cracked_glacial_wall_0", war_banner="war_banner",
+                           ice_ballista="ice_ballista", ice_dart_trap="ice_dart_trap", frost_spike_trap="frost_spike_trap").items():
+        write(root / f"items/{name}.json", dict(model=ref("block/"+item)))
+    known = {"outpost_vault_chest", "squall_emitter", "outpost_sentry", "mine_icicle", "cracked_glacial_wall", "weapon_rack", *fixtures()}
+    assert known == set(blocks), known ^ set(blocks)

@@ -1,16 +1,68 @@
 {
   "variants": {
-    "axis=y": {
+    "bend=none,axis=y": {
       "model": "frostbound:block/brass_pipe"
     },
-    "axis=z": {
-      "model": "frostbound:block/brass_pipe_horizontal",
+    "bend=none,axis=z": {
+      "model": "frostbound:block/brass_pipe",
       "x": 90
     },
-    "axis=x": {
-      "model": "frostbound:block/brass_pipe_horizontal",
+    "bend=none,axis=x": {
+      "model": "frostbound:block/brass_pipe",
       "x": 90,
       "y": 90
+    },
+    "bend=up_north": {
+      "model": "frostbound:block/brass_pipe_elbow",
+      "y": 0
+    },
+    "bend=down_north": {
+      "model": "frostbound:block/brass_pipe_elbow",
+      "x": 180,
+      "y": 180
+    },
+    "bend=up_east": {
+      "model": "frostbound:block/brass_pipe_elbow",
+      "y": 90
+    },
+    "bend=down_east": {
+      "model": "frostbound:block/brass_pipe_elbow",
+      "x": 180,
+      "y": 270
+    },
+    "bend=up_south": {
+      "model": "frostbound:block/brass_pipe_elbow",
+      "y": 180
+    },
+    "bend=down_south": {
+      "model": "frostbound:block/brass_pipe_elbow",
+      "x": 180,
+      "y": 0
+    },
+    "bend=up_west": {
+      "model": "frostbound:block/brass_pipe_elbow",
+      "y": 270
+    },
+    "bend=down_west": {
+      "model": "frostbound:block/brass_pipe_elbow",
+      "x": 180,
+      "y": 90
+    },
+    "bend=north_east": {
+      "model": "frostbound:block/brass_pipe_elbow_side",
+      "y": 0
+    },
+    "bend=south_east": {
+      "model": "frostbound:block/brass_pipe_elbow_side",
+      "y": 90
+    },
+    "bend=south_west": {
+      "model": "frostbound:block/brass_pipe_elbow_side",
+      "y": 180
+    },
+    "bend=north_west": {
+      "model": "frostbound:block/brass_pipe_elbow_side",
+      "y": 270
     }
   }
 }

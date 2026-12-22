@@ -89,7 +89,35 @@ def put(img: Image.Image, pts: Iterable[tuple[int, int]], c: Color) -> None:
             px[x, y] = c
 
 
+def settle(img: Image.Image, contrast: float, colour: float) -> Image.Image:
+    """Pull every pixel towards the average of the picture. Vanilla blocks are calm: few colours of nearly the same brightness."""
+    seen = [p for p in (img.getpixel((x, y)) for y in range(img.height) for x in range(img.width)) if p[3]]
+    mean = [sum(p[i] for p in seen) / len(seen) for i in range(3)]
+    out = img.copy()
+    px = out.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            p = px[x, y]
+            if p[3]:
+                c = [mean[i] + (p[i] - mean[i]) * contrast for i in range(3)]
+                grey = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+                px[x, y] = (*(max(0, min(255, round(grey + (v - grey) * colour))) for v in c), p[3])
+    return out
+
+
+# How far each family is calmed down before it is written: (contrast, colour), by a part of its name.
+CALM = {"gift_block": (0.80, 0.84), "ornament_glass": (0.85, 0.84), "toy_block": (0.76, 0.84), "toy_planks": (0.85, 0.84), "gumdrop": (0.90, 0.80),
+        "lollipop": (0.95, 0.84), "candy_block": (0.95, 0.88), "candy_cane_block": (0.84, 0.86), "peppermint_log": (0.86, 0.86),
+        "solstice_crystal": (0.72, 0.84), "crystal_cluster": (0.82, 0.86), "runic_deepslate": (0.72, 0.80),
+        "aurora_star_ore": (0.80, 0.90), "aurora_star_block": (0.72, 0.84), "aurora_moss": (0.72, 0.84), "ornament_cap": (0.72, 0.84),
+        "gingerbread_bricks": (0.72, 0.90), "icing_snow_side": (0.80, 0.90), "holiday_pumpkin": (0.78, 0.84), "indigo_snow": (0.70, 0.84),
+        "tinsel_vine": (0.80, 0.84), "chocolate": (0.80, 0.90), "spruce_leaves": (0.82, 0.90), "mirror_ice": (0.72, 0.90),
+        "prism_crystal": (0.85, 0.85), "wafer": (0.80, 0.86), "holly_bush": (0.85, 0.88)}
+
+
 def save(img: Image.Image, kind: str, name: str) -> None:
+    if kind == "block":
+        img = next((settle(img, *how) for part, how in CALM.items() if part in name), img)
     d = os.path.join(OUT, kind)
     os.makedirs(d, exist_ok=True)
     img.save(os.path.join(d, name + ".png"))
@@ -341,18 +369,19 @@ def icing() -> dict[str, Image.Image]:
 
 
 def glossy(name: str, base: str, translucent: bool = False) -> Image.Image:
+    """Sugar-coated jelly: a soft sheen from the upper left and a crust of fine grains, with no highlights drawn on."""
     b = hx(base, 200 if translucent else 255)
     img = new()
     rng = rng_for(name)
-    noisy_fill(img, rng, [shade(b, 0.82), shade(b, 0.92), b, shade(b, 1.1)], cell=8, jitter=0.2)
+    nz = value_noise(rng, 8)
     px = img.load()
-    for i in range(N):  # frame
-        px[i, 0] = px[0, i] = shade(b, 1.25)
-        px[i, 15] = px[15, i] = shade(b, 0.7)
-    for p in [(2, 2), (3, 2), (2, 3), (4, 2), (2, 4)]:  # glint
-        px[p] = shade(b, 1.6)
-    for _ in range(6):  # sugar sparkle
-        px[rng.randrange(2, 14), rng.randrange(2, 14)] = hx("ffffff", 230)
+    for y in range(N):
+        for x in range(N):
+            f = 1.06 - (x + y) * 0.006 + (nz[y][x] - 0.5) * 0.16 + rng.choice((-0.05, -0.02, 0, 0, 0.02, 0.06, 0.13))
+            rim = min(x, y, 15 - x, 15 - y)
+            if rim == 0:
+                f += 0.10 if x == 0 or y == 0 else -0.14
+            px[x, y] = shade(b, f)
     return img
 
 
@@ -374,9 +403,22 @@ def crystal_block(name: str, base: str) -> Image.Image:
 
 
 def cryo_glowstone() -> Image.Image:
+    """Glowstone gone cold: rounded crystal clumps in the arrangement of the vanilla block, lit from inside."""
+    pal = [hx("3f7f97"), hx("5799af"), hx("7cbccb"), hx("a3d8e0"), hx("cdeef0")]
     img = new()
     rng = rng_for("cryo_glowstone")
-    noisy_fill(img, rng, [hx("1d5b7a"), hx("2b86a8"), hx("53c3e0"), hx("9cecff"), hx("e8fdff")], cell=2, jitter=0.7)
+    seeds = []
+    while len(seeds) < 13:
+        s = (rng.random() * N, rng.random() * N, rng.random())
+        if all(math.hypot((s[0] - t[0] + 8) % N - 8, (s[1] - t[1] + 8) % N - 8) > 3.1 for t in seeds):
+            seeds.append(s)
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            near = sorted((math.hypot((x - a + 8) % N - 8, (y - b + 8) % N - 8), r, (x - a + 8) % N - 8, (y - b + 8) % N - 8) for a, b, r in seeds)
+            d, r, dx, dy = near[0]
+            v = 3.6 - d * 1.05 + (0.5 if dx + dy < 0 else -0.3) + (r - 0.5) * 0.9 + rng.uniform(-0.3, 0.3)
+            px[x, y] = pal[max(0, min(4, round(v)))]
     return img
 
 
@@ -609,15 +651,19 @@ def stripped_peppermint() -> dict[str, Image.Image]:
 
 
 def candy_glossy(name: str, base: str, streak: str) -> Image.Image:
-    img = glossy(name, base)
+    """Boiled candy: smooth, with two faint pulled bands instead of a painted shine."""
+    img = new()
     px = img.load()
-    s = hx(streak, 235)
-    for x in range(N):
-        y = int(4 + 5 * math.sin((x / 15) * math.pi))
-        if 0 < x < 15 and 0 < y < 15:
-            px[x, y] = s
-            if x % 3:
-                px[x, y + 1] = shade(hx(base), 1.25)
+    rng = rng_for(name)
+    nz = value_noise(rng, 8)
+    b = hx(base)
+    for y in range(N):
+        for x in range(N):
+            band = math.sin((x * 0.5 + y + 1.4 * math.sin(x * math.pi / 8)) * math.pi / 8)
+            c = shade(b, 1.0 + (nz[y][x] - 0.5) * 0.12 + rng.uniform(-0.02, 0.02))
+            c = mix(c, hx(streak), max(0.0, band - 0.62) * 0.75)
+            rim = min(x, y, 15 - x, 15 - y)
+            px[x, y] = shade(c, 1.10 if rim == 0 and (x == 0 or y == 0) else 0.86 if rim == 0 else 1.0)
     return img
 
 
@@ -895,13 +941,12 @@ def ornament_glass(name: str, base: str) -> Image.Image:
             px[x, y] = rgba(shade(b, 1.28 - d * 0.65), 150)
     for i in range(N):
         for p in ((i, 0), (0, i), (i, 15), (15, i)):
-            px[p] = rgba(shade(b, 0.72), 238)
-    for x in range(1, 15):
-        if x % 3 == 1:
-            px[x, 7] = hx("f2c94c", 240)
-            px[x, 8] = hx("c9982a", 240)
-    for p in [(3, 2), (4, 2), (2, 3), (2, 4), (3, 3)]:
-        px[p] = (255, 255, 255, 225)
+            px[p] = rgba(shade(b, 0.78 if (p[0] + p[1]) % 5 else 0.88), 238)
+    for x in range(1, 15):                                  # a single gilded band round the bauble
+        px[x, 7] = hx("cfae62" if x % 4 else "dcc07c", 240)
+        px[x, 8] = hx("a98a45" if x % 3 else "b89a54", 240)
+    for p in [(3, 2), (2, 3)]:
+        px[p] = rgba(shade(b, 1.75), 210)
     return img
 
 
@@ -944,73 +989,62 @@ def crystal_cluster(name: str, base: str) -> Image.Image:
 
 
 # ---- Clockwork Frostwood Gorge -------------------------------------------------------------------
-BRASS = [hx("6e4b1c"), hx("94692d"), hx("b3863b"), hx("cfa250"), hx("e9c676")]
-
-
-def rivet(img: Image.Image, x: int, y: int) -> None:
-    put(img, [(x, y)], BRASS[4])
-    put(img, [(x + 1, y + 1)], BRASS[0])
+BRASS = [hx("7d5f35"), hx("93723f"), hx("a5834b"), hx("b49258"), hx("c5a56c")]
+BRONZE = [hx("754a34"), hx("8a5a3f"), hx("9b6848"), hx("aa7652"), hx("b98760")]        # the weathered copper of the pipes
+PATINA = [hx("7d7a62"), hx("6f8573")]
 
 
 def brass_plate(name: str, seam: bool = True) -> Image.Image:
+    """Cast plates with a soft bevel, lit like vanilla's block of copper."""
     img = new()
-    noisy_fill(img, rng_for(name), BRASS[1:4], cell=8, jitter=0.25)
+    noisy_fill(img, rng_for(name), BRASS[1:4], cell=8, jitter=0.3)
     px = img.load()
     for i in range(N):
-        px[i, 0] = px[0, i] = BRASS[4]
-        px[i, 15] = px[15, i] = BRASS[0]
-        if seam:
-            px[i, 7] = BRASS[0]
-            px[i, 8] = BRASS[4]
-    for (x, y) in [(2, 2), (12, 2), (2, 12), (12, 12)]:
-        rivet(img, x, y)
+        px[i, 0] = px[0, i] = BRASS[4] if i % 5 else BRASS[3]
+        px[i, 15] = px[15, i] = BRASS[0] if i % 4 else BRASS[1]
+        if seam and 0 < i < 15:
+            px[i, 7] = BRASS[1]
+            px[i, 8] = BRASS[3]
+    for (x, y) in [(2, 2), (13, 2), (2, 13), (13, 13)]:
+        px[x, y] = BRASS[0]
     return img
 
 
 def brass_pipe() -> dict[str, Image.Image]:
-    prof = [0.6, 0.72, 0.86, 1.0, 1.14, 1.26, 1.3, 1.22, 1.1, 1.02, 0.96, 0.9, 0.84, 0.77, 0.7, 0.6]
-    side = new()
-    px = side.load()
+    """Side of the pipe (pixels 2-13 show), its collar and the open end. A soft light runs along the pipe and patina spots its shaded side."""
+    lift = [0, 0, -1.1, -0.5, 0.1, 0.7, 1.1, 0.9, 0.5, 0.2, -0.1, -0.4, -0.8, -1.3, 0, 0]
+    side, collar, top = new(), new(), new()
     rng = rng_for("brass_pipe")
+    worn, green = value_noise(rng, 4), value_noise(rng, 8)
+    px, cx, tp = side.load(), collar.load(), top.load()
     for y in range(N):
         for x in range(N):
-            f = prof[x] * (0.82 if y in (0, 1, 14, 15) else 1.0)
-            px[x, y] = shade(BRASS[2], f + rng.random() * 0.03)
-    for x in range(N):
-        px[x, 0] = BRASS[4]
-        px[x, 15] = BRASS[0]
-    for x in (3, 8, 12):
-        rivet(side, x, 1 if x != 8 else 13)
-    top = new()
-    tp = top.load()
+            v = 2 + lift[x] * 0.9 + (worn[y][x] - 0.5) * 1.9 + (rng.random() - 0.5) * 0.7
+            px[x, y] = BRONZE[max(0, min(4, round(v)))]
+            if green[y][x] > 0.62 and rng.random() < 0.55:
+                px[x, y] = mix(px[x, y], PATINA[rng.randrange(2)], 0.7)
+            v = 2 + lift[x] * 0.5 + (rng.random() - 0.5) * 1.2 + (0.8 if y in (1, 14) else -0.7 if y in (0, 15) else 0)
+            cx[x, y] = mix(BRASS[max(0, min(4, round(v)))], BRONZE[3], 0.35)
     for y in range(N):
         for x in range(N):
-            d = math.hypot(x + 0.5 - 8, y + 0.5 - 8)
-            if d < 3.6:
-                tp[x, y] = mix(hx("1b120a"), hx("3a2814"), d / 3.6)
-            elif d < 4.6:
-                tp[x, y] = BRASS[0]
-            elif d < 7.2:
-                tp[x, y] = shade(BRASS[3], 1.12 - (d - 4.6) * 0.1)
+            rim = min(x, y, 15 - x, 15 - y)
+            if rim < 4:
+                c = 3 if rim == 1 and (x < 8 or y < 8) else 1 if rim == 3 else 2
+                tp[x, y] = mix(BRASS[c if rng.random() < 0.8 else 2], BRONZE[3], 0.35)
             else:
-                tp[x, y] = BRASS[1]
-    return {"side": side, "top": top}
+                tp[x, y] = mix(hx("2b211b"), hx("46362a"), (rim - 4) / 3 * 0.2 + rng.random() * 0.35 + (0.5 if y > 10 else 0))
+    return {"side": side, "collar": collar, "top": top}
 
 
-def steam_vent() -> dict[str, Image.Image]:
-    top = brass_plate("steam_vent_top", seam=False)
-    px = top.load()
-    for y in (4, 7, 10):
-        for x in range(3, 13):
-            px[x, y] = hx("1d140b")
-            px[x, y + 1] = BRASS[4]
-    side = brass_plate("steam_vent_side")
-    disc(side, 8, 5.5, 3.6, lambda dx, dy, t: BRASS[0] if t > 0.78 else hx("f4f0e0"))
-    sp = side.load()
-    for k in range(3):
-        sp[8 + k, 5 - k] = hx("c8202f")
-    sp[7, 5] = hx("2a2a2a")
-    return {"top": top, "side": side}
+def steam_vent() -> Image.Image:
+    """The grate inside the mouth of a pipe."""
+    img = new()
+    px = img.load()
+    rng = rng_for("steam_vent")
+    for y in range(N):
+        for x in range(N):
+            px[x, y] = hx("2b211b") if y % 3 == 0 or rng.random() < 0.05 else BRONZE[1 if y % 3 == 1 else 0]
+    return img
 
 
 def clockwork_scrap() -> Image.Image:
@@ -1024,7 +1058,7 @@ def clockwork_scrap() -> Image.Image:
             tooth = (int((a + math.pi) / (2 * math.pi) * 16) % 2) == 0
             if 2.2 <= d <= 5.2 or (5.2 < d <= 7.0 and tooth):
                 light = -(dx + dy) / (d + 1e-6)
-                px[x, y] = shade(BRASS[2], 1.0 + light * 0.22)
+                px[x, y] = shade(BRASS[3], 1.0 + light * 0.22)
     put(img, [(11, 12), (12, 13), (13, 14)], hx("9aa1aa"))
     return img
 
@@ -1432,9 +1466,8 @@ def main() -> None:
     # Clockwork Frostwood Gorge
     blocks["brass_block"] = brass_plate("brass_block")
     bp = brass_pipe()
-    blocks["brass_pipe"], blocks["brass_pipe_top"] = bp["side"], bp["top"]
-    sv = steam_vent()
-    blocks["steam_vent_top"], blocks["steam_vent_side"] = sv["top"], sv["side"]
+    blocks["brass_pipe"], blocks["brass_pipe_collar"], blocks["brass_pipe_top"] = bp["side"], bp["collar"], bp["top"]
+    blocks["steam_vent_top"] = steam_vent()
     blocks["fairy_light_spruce_leaves"] = decorated_spruce("fairy_light_spruce_leaves",
                                                            ["ff5a5a", "ffd84a", "6ad1ff", "7dff8a", "ff8af0"], False)
 

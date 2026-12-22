@@ -10,7 +10,11 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from dataclasses import dataclass, field
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from boxmodel import box  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RES = os.path.join(ROOT, "src", "main", "resources")
@@ -95,9 +99,8 @@ BLOCKS: list[B] = [
     B("gold_crystal_cluster", "Warm-Gold Crystal Cluster", model="cluster", loot="cluster:gold_solstice_shard"),
     # ---- Clockwork Frostwood Gorge
     B("brass_block", "Brass Block", tier="needs_stone_tool"),
-    B("brass_pipe", "Brass Pipe", model="column", tier="needs_stone_tool"),
-    B("steam_vent", "Steam Vent", model="cube_bt", tier="needs_stone_tool",
-      tex={"top": "steam_vent_top", "bottom": "brass_block", "side": "steam_vent_side"}, tags=[f"{NS}:warmth_sources"]),
+    B("brass_pipe", "Brass Pipe", model="pipe", tier="needs_stone_tool"),
+    B("steam_vent", "Steam Vent", model="vent", tier="needs_stone_tool", tags=[f"{NS}:warmth_sources"]),
     B("fairy_light_spruce_leaves", "Fairy-Light Spruce Leaves", tool="hoe", loot="leaves", tags=["minecraft:leaves"],
       item_tags=["minecraft:leaves"]),
     # ---- Starlight Tinsel Canopy
@@ -241,6 +244,8 @@ def block_models(b: B) -> None:
         mdl, hor = ref(b.id), ref(b.id + "_horizontal")
         w(bs, {"variants": {"axis=y": {"model": mdl}, "axis=z": {"model": hor, "x": 90},
                             "axis=x": {"model": hor, "x": 90, "y": 90}}})
+    elif b.model in ("pipe", "vent"):
+        pipework(b, m, bs)
     elif b.model in ("cross", "cluster"):
         w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cross", "textures": {"cross": tex(b.id)}})
         if b.model == "cross":
@@ -269,6 +274,38 @@ def block_models(b: B) -> None:
         w(bs, single(b))
     if b.item:
         w(os.path.join(ASSETS, "items", b.id + ".json"), {"model": {"type": "minecraft:model", "model": item_model}})
+
+
+def pipework(b: B, m: str, bs: str) -> None:
+    """A 12 pixel pipe whose 14 pixel collars meet at every joint, its two kinds of elbow, and the flared mouth that lets the steam out."""
+    pipe, collar, hole = "pipe", "collar", "hole"
+    head = {"parent": "minecraft:block/block", "textures": {
+        "particle": tex("brass_pipe"), pipe: tex("brass_pipe"), collar: tex("brass_pipe_collar"), hole: tex("brass_pipe_top")}}
+    ring = {"up": box(collar, (1, 14, 1), (15, 16, 15), up=hole), "down": box(collar, (1, 0, 1), (15, 2, 15), down=hole),
+            "north": box(collar, (1, 1, 0), (15, 15, 2), north=hole), "east": box(collar, (14, 1, 1), (16, 15, 15), east=hole)}
+    if b.model == "vent":
+        rim = [((0, 11, 0), (16, 16, 3)), ((0, 11, 13), (16, 16, 16)), ((0, 11, 3), (3, 16, 13)), ((13, 11, 3), (16, 16, 13))]
+        w(os.path.join(m, b.id + ".json"), head | {"elements": [
+            box(pipe, (2, 2, 2), (14, 11, 14), faces=("north", "south", "west", "east")), ring["down"],
+            *(box(collar, *r) for r in rim), box("grate", (3, 11, 3), (13, 13, 13), faces=("up",))],
+            "textures": head["textures"] | {"grate": tex("steam_vent_top")}})
+        w(bs, single(b))
+        return
+    sides = ("north", "south", "west", "east")
+    w(os.path.join(m, b.id + ".json"), head | {"elements": [box(pipe, (2, 2, 2), (14, 14, 14), faces=sides), ring["up"], ring["down"]]})
+    # the outer edge of an elbow is stepped back, which is as round as a block can be
+    w(os.path.join(m, b.id + "_elbow.json"), head | {"elements": [
+        box(pipe, (2, 2, 2), (14, 14, 11)), box(pipe, (2, 5, 11), (14, 14, 14)), ring["up"], ring["north"]]})
+    w(os.path.join(m, b.id + "_elbow_side.json"), head | {"elements": [
+        box(pipe, (5, 2, 2), (14, 14, 14)), box(pipe, (2, 2, 2), (5, 14, 11)), ring["north"], ring["east"]]})
+    mdl, up, side = ref(b.id), ref(b.id + "_elbow"), ref(b.id + "_elbow_side")
+    turns = {"bend=none,axis=y": {"model": mdl}, "bend=none,axis=z": {"model": mdl, "x": 90}, "bend=none,axis=x": {"model": mdl, "x": 90, "y": 90}}
+    for i, d in enumerate(("north", "east", "south", "west")):
+        turns[f"bend=up_{d}"] = {"model": up, "y": 90 * i}
+        turns[f"bend=down_{d}"] = {"model": up, "x": 180, "y": (90 * i + 180) % 360}
+    for i, d in enumerate(("north_east", "south_east", "south_west", "north_west")):
+        turns[f"bend={d}"] = {"model": side, "y": 90 * i}
+    w(bs, {"variants": turns})
 
 
 def generated_item(iid: str, layer0: str) -> str:
