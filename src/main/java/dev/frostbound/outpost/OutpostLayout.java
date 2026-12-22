@@ -7,7 +7,7 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Rotation;
 
-/** Coordinates relative to fortress centre XZ and its template bottom Y. One grid step is nine blocks. */
+/** What lies under the castle. X and Z from the centre of the start chunk, Y from six blocks below the courtyard. One grid step is nine blocks. */
 final class OutpostLayout {
     private static final BlockPos VAULT_ORIGIN = new BlockPos(-2, -23, 63);
     static final BlockPos CHEST_OFFSET = VAULT_ORIGIN.offset(10,5,20);
@@ -29,7 +29,6 @@ final class OutpostLayout {
 
     private OutpostLayout(long seed) {
         random = new Random(seed);
-        fixed("outpost_fortress", -23, 0, -24);
         fixed("outpost_keep_shaft", -6, -19, 1);
         tile("corridor_stairs_down", 0, 22, 0);
         tile("hub_junction", 0, 31, 0);

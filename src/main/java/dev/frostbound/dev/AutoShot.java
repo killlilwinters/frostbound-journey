@@ -251,6 +251,12 @@ public final class AutoShot {
             var corner = start.getPieces().getFirst().getBoundingBox();
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), String.format(Locale.ROOT,
                     "summon minecraft:marker %d %d %d {Tags:[\"origin\"]}", corner.minX(), corner.minY(), corner.minZ()));
+            double[] gate = dev.frostbound.outpost.OutpostModule.castleView(start.getPieces().getFirst());
+            if (gate != null) {
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "kill @e[type=minecraft:marker,tag=gate]");
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), String.format(Locale.ROOT,
+                        "summon minecraft:marker %.1f %.1f %.1f {Tags:[\"gate\"],Rotation:[%.1ff,0f]}", gate[0], gate[1], gate[2], gate[3]));
+            }
         }
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), String.format(Locale.ROOT,
                 "tp @a %.2f %.2f %.2f 180 %.1f", middle.getX() + 0.5, ground + up, middle.getZ() + back, Math.toDegrees(Math.atan2(up - 6, back))));

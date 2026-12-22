@@ -34,6 +34,7 @@ public final class OutpostModule {
     private static final DeferredRegister<MapDecorationType> DECORATIONS = DeferredRegister.create(Registries.MAP_DECORATION_TYPE, Frostbound.MODID);
     static final Supplier<StructureType<OutpostStructure>> STRUCTURE = TYPES.register(ID, () -> () -> OutpostStructure.CODEC);
     static final Supplier<StructurePieceType> PART = PARTS.register("outpost_part", () -> OutpostStructure.Part::new);
+    static final Supplier<StructurePieceType> CASTLE = PARTS.register("outpost_castle", () -> CastlePiece::new);
 
     static final DeferredBlock<VaultBlock> VAULT = BLOCKS.registerBlock("outpost_vault_chest", VaultBlock::new,
             p -> p.strength(5, 3600000).noOcclusion().pushReaction(PushReaction.IMMOVEABLE).sound(BlockSoundSets.METAL)
@@ -79,6 +80,11 @@ public final class OutpostModule {
         PARTS.register(modBus);
         ENTITIES.register(modBus);
         OutpostTests.init(modBus);
+    }
+
+    /** For the screenshot tool: the middle of the courtyard and the yaw that looks out of the gate, or null for other pieces. */
+    public static double[] castleView(net.minecraft.world.level.levelgen.structure.StructurePiece piece) {
+        return piece instanceof CastlePiece castle ? castle.view() : null;
     }
 
     private OutpostModule() {}

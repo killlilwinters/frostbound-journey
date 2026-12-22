@@ -64,3 +64,17 @@
 - Mobs are spawned by id with `FrostSpawns`; ids are in `docs/ENTITIES.md`.
 - Game tests: a `DeferredRegister` on `Registries.TEST_FUNCTION` plus `data/frostbound/test_instance/<name>.json`.
 - Nothing under a common package may touch `net.minecraft.client.*`; dedicated servers must load every common class.
+
+## Castles
+- `dev.frostbound.castle.Canvas` draws blocks in memory with masonry tools (masses, spires, ice shards, curves, chains). It uses no
+  game classes on purpose, so `tools/castle/preview.sh out.jpg far,front 1:CROWN:JAWS 2` compiles it alone and renders outlines in
+  seconds. Look at `far` first: the outline has to work before any detail does.
+- `RaiderCastle(seed, keep, gate)` is one outpost fortress. `CastlePiece` saves only those three values and draws the castle again for
+  every chunk, so **changing the drawing code changes half-generated castles**. Generate fresh chunks when testing.
+- The land is clamped per column between `Canvas.low` and `Canvas.high`; `leg` columns continue down to the terrain; `bare` columns lose
+  whatever grew there. The piece opts out of the vanilla beardifier through NeoForge's `PieceBeardifierModifier`.
+- The stairwell never turns with the castle, because the labyrinth below does not. `outpost_castle` checks that a squad can walk from the
+  bridge to it, and to every chest, for all keep and gate combinations.
+- Vanilla 26.4 icicles stand up as well as hang (`vertical_direction=up`). `Canvas.finish()` works out their thickness, and the arms of
+  fences, walls and bars, because the blocks are placed without neighbour updates.
+- `tools/autoshot/scenes/m5_castles.py far,gate x,z ...` photographs natural outposts from the same side, whatever way the gate faces.

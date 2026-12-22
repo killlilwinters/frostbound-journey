@@ -34,7 +34,7 @@ Every gameplay number in the spec (blizzard odds, casino weights, HP scaling, Ci
 - [x] **M2** 11-biome worldgen + Lucky Gift event tables: TerraBlender winter region (vanilla region parked in slot 0), `tools/worldgen/gen_worldgen.py` (biomes, 65 features / 72 placed features, surface material rule, biome tags), 26 Astra set pieces placed through `minecraft:template`, Lucky Gift good/goofy/hostile events, AutoShot `goto <biome>` fly-bys
 - [x] **M3** Blizzard/Warmth, festive villages, Aurora Slots casino: `BlizzardManager` (dusk rolls, boss bar, blizzard spawns), `WarmthManager` (synced warmth attachment, insulation/warming-food data maps, hearths, frostbite), blizzard particles/fog/wind loops and the warmth HUD, winter gear (5 hats, fur-lined set, snowshoes, Aurora-Infused smithing set, Winter Charm), Frost Resistance effect and data-driven brewing, 3 villager professions (Astra), Holiday Fair games and Aurora Slots (Astra), `frostbound:festive_village` jigsaw village (Astra). Deferred: Frost Raider Explorer Maps (M5, with the outposts) and the sled (M4, with the rideable entities)
 - [x] **M4** Wildlife, Nutcracker Golems, Frost Legion: 13 GeckoLib mobs rigged, painted and animated by `tools/mobs/`, their AI (pack rally, telegraphed slams, item theft, horns, phasing wraiths), 5 projectiles, reindeer and sled riding, snow lichen, golem building, Legion spawning after the grace days (night, blizzard waves, day patrols), 15 combat game tests, `m4_verify.py` in-world checks. The Clockwork Heart blueprint is obtainable from M7; the Warden's Vault Key drop comes with M5
-- [ ] **M5** 3-tier Frost Raider Outposts, Labyrinth, Vault, Aurora ore caverns: working in game (garrison, traps, Warden key, vault, mine). **Open until the castle redesign below is done**
+- [x] **M5** 3-tier Frost Raider Outposts, Labyrinth, Vault, Aurora ore caverns: every surface fortress is grown from a seed (`castle/RaiderCastle.java`: 5 keeps, 3 gates, crooked tower ring; neighbouring outposts never share a keep or a gate), garrison, ballistas, stairwell, random labyrinth with traps, Warden and Vault Key, vault chest with 5 Glacial weapons and tablets, ore mine, explorer maps. Game tests walk every keep and gate combination from the bridge to the stairwell and the loot
 - [ ] **M6** Frozen Nether
 - [ ] **M7** Portal, Cloud Realm, Citadel (Astra), Frost King, liberation
 - [ ] **M8** NYE polish + dedicated-server QA
@@ -45,7 +45,7 @@ Every gameplay number in the spec (blizzard odds, casino weights, HP scaling, Ci
 |---|---|---|---|
 | `toybox_candy`, `ornament_canopy_caverns` | M2 | 26 | done: wired into biomes |
 | `holiday_fair`, `alpine_village`, `festive_village` | M3 | 2 + 12 + 15 | done: `frostbound:festive_village` jigsaw (20 pools), validated by `festive_village/validate.py` |
-| `frost_outpost`, `frost_labyrinth` | M5 | 3 + 15 | Structure + jigsaw labyrinth, vault chest, traps, Warden, `outpost_*`/`labyrinth_*` loot tables |
+| `frost_outpost`, `frost_labyrinth` | M5 | 2 + 15 | done: placed by `OutpostLayout`. The surface fortress template was replaced by `RaiderCastle` |
 | `cloud_realm`, `citadel` | M7 | 14 + 4 | Cloud Realm generator, bridge chaining, `FrostKingArenaManager` from `citadel_anchors.json`, `citadel_supplies`/`elf_cottage` loot tables |
 
 All templates use DATA-mode structure blocks as markers (listed in each set's `manifest.json`); placement code must
@@ -55,8 +55,8 @@ every block as air.
 
 ## Castle redesign (user feedback, 2026-12-22)
 The user likes the detail of the Astra builds, but both castles read as boxes and do not match the concept art:
-- **Frost Raider Outpost**: should look like an insane, scary castle, and there must be **several variations** so each new one is
-  interesting. Today there is one model.
+- **Frost Raider Outpost** (done in M5): should look like an insane, scary castle, and there must be **several variations** so each
+  new one is interesting.
 - **Santa's Workshop Citadel**: extremely detailed, but the same boxy outline.
 
 Cause: each was packed into a fixed box. The fortress is a single 47x42x48 template (one structure block's limit) and the Citadel fills
@@ -95,3 +95,8 @@ whoever builds them freedom over the outline, as in "Castle redesign" above.
 
 **Open point:** the climate notes mention two neighbours that do not exist in this mod, "Lantern Spruce Forest" (biome 4) and
 "Frost-Glass Willow Marsh" (biome 8). Pick the closest existing biome for each when the work starts.
+
+## Last of all: the shader showcase (user, 2026-12-22)
+The mod is built for and judged in plain vanilla rendering. When everything is finished, both add-ons included, install the latest
+Sildur's shaders (high or ultra preset) with a loader that supports this Minecraft version, and take moody screenshots for a teaser on
+Twitter. The mod must never depend on shaders.

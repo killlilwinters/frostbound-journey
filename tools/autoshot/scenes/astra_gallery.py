@@ -86,11 +86,6 @@ for r in row:
 shot("astra_alpine_village_row", stamps, (x, SURFACE, 400, cx, SURFACE + 16, 416), 0.6)
 x += 200
 
-# frost raider outpost fortress (ground y 6)
-fo = "frostbound:frost_outpost/"
-shot("astra_outpost_fortress", [(fo + "outpost_fortress", x, at(6), 400)], (x, SURFACE, 400, x + 47, SURFACE + 36, 448), 1.0)
-x += 160
-
 # cloud realm cottages
 cr = "frostbound:cloud_realm/"
 stamps, cx = [], x

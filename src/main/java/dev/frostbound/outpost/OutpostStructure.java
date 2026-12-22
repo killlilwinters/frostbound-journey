@@ -3,6 +3,7 @@ package dev.frostbound.outpost;
 import com.mojang.serialization.MapCodec;
 import dev.frostbound.Frostbound;
 import dev.frostbound.entity.FrostSpawns;
+import java.util.Arrays;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,6 +32,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 final class OutpostStructure extends Structure {
     static final MapCodec<OutpostStructure> CODEC = simpleCodec(OutpostStructure::new);
 
+    private static final int SPACING = 50;           // as in worldgen/structure_set/frost_raider_outpost.json
+
     OutpostStructure(StructureSettings settings) { super(settings); }
 
     @Override public StructureType<?> type() { return OutpostModule.STRUCTURE.get(); }
@@ -39,12 +42,19 @@ final class OutpostStructure extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         if (!context.couldValidBiomeExistOnTopOfChunkCenter()) return Optional.empty();
         int x = context.chunkPos().getMiddleBlockX(), z = context.chunkPos().getMiddleBlockZ();
-        int ground = context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG,
+        // The courtyard sits a little above most of the land it covers, so the castle always has a mound to stand on.
+        int[] heights = new int[25];
+        for (int i = 0; i < heights.length; i++) heights[i] = context.chunkGenerator().getFirstOccupiedHeight(
+                x + (i % 5 - 2) * 15, z + CastlePiece.KEEP_Z + (i / 5 - 2) * 15, Heightmap.Types.WORLD_SURFACE_WG,
                 context.heightAccessor(), context.randomState());
-        if (ground - 46 < context.heightAccessor().getMinY() || ground + 35 > context.heightAccessor().getMaxY())
+        Arrays.sort(heights);
+        int yard = heights[15] + 4;
+        if (heights[24] - heights[0] > 48 || yard - 50 < context.heightAccessor().getMinY() || yard + 84 > context.heightAccessor().getMaxY())
             return Optional.empty();
-        BlockPos centre = new BlockPos(x, ground, z);
+        BlockPos centre = new BlockPos(x, yard, z);
         return Optional.of(new GenerationStub(centre, builder -> {
+            builder.addPiece(new CastlePiece(CastlePiece.Design.at(context.random().nextLong(), Math.floorDiv(context.chunkPos().x(), SPACING),
+                    Math.floorDiv(context.chunkPos().z(), SPACING)), centre.south(CastlePiece.KEEP_Z)));
             for (var piece : OutpostLayout.generate(context.random().nextLong())) {
                 builder.addPiece(new Part(context.structureTemplateManager(), centre.below(6), piece));
             }
@@ -110,7 +120,7 @@ final class OutpostStructure extends Structure {
         }
 
         // The helper needs a live ServerLevel. A saved block tick bridges worldgen threads and the main thread.
-        private static void sentry(ServerLevelAccessor level, BlockPos p, int index) {
+        static void sentry(ServerLevelAccessor level, BlockPos p, int index) {
             level.setBlock(p, OutpostModule.SENTRY.get().defaultBlockState().setValue(SentryBlock.KIND, index), 2);
             level.scheduleTick(p, OutpostModule.SENTRY.get(), 1);
         }

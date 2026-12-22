@@ -920,6 +920,8 @@ def main():
     encoded = [b.encode() for b in pieces]
     OUT.mkdir(parents=True,exist_ok=True)
     for b,data in zip(pieces,encoded):
+        if b is f:
+            continue    # the game grows its own castles now (RaiderCastle.java); the fortress is still drawn to check the shaft seam
         (OUT/(b.name+".nbt")).write_bytes(data)
         print(b.name,len(data),"gzip bytes",len(b.cells),"blocks",len(b.markers),"markers")
     (HERE/"manifest.json").write_text(json.dumps([b.info for b in pieces],indent=2)+"\n",

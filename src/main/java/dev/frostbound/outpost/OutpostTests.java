@@ -1,8 +1,11 @@
 package dev.frostbound.outpost;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.castle.Canvas;
+import dev.frostbound.castle.RaiderCastle;
 import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.registry.ModBlocks;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,11 +41,56 @@ final class OutpostTests {
     static void init(IEventBus bus) {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
         tests.register("outpost_layout", () -> OutpostTests::layout);
+        tests.register("outpost_castle", () -> OutpostTests::castle);
         tests.register("outpost_loot", () -> OutpostTests::loot);
         tests.register("outpost_vault", () -> OutpostTests::vault);
         tests.register("outpost_traps", () -> OutpostTests::traps);
         tests.register(bus);
     }
+
+    /** Every keep and gate, twice: blocks exist, and a squad can walk from the bridge to the stairwell and to every chest in the keep. */
+    private static void castle(GameTestHelper test) {
+        int seed = 100;
+        for (var keep : RaiderCastle.Keep.values()) for (var gate : RaiderCastle.Gate.values()) for (int i = 0; i < 2; i++) {
+            String name = seed + " " + keep + " " + gate;
+            var plan = CastlePiece.Plan.draw(new RaiderCastle(seed++, keep, gate));
+            var castle = plan.castle();
+            for (var m : castle.markers) if (OutpostStructure.Part.mob(m.name()) < 0) CastlePiece.fixture(m);
+            var reached = new HashSet<BlockPos>();
+            var pending = new ArrayDeque<BlockPos>(List.of(new BlockPos(0, 1, -4)));
+            while (!pending.isEmpty()) {
+                var p = pending.poll();
+                if (!reached.add(p)) continue;
+                for (Direction d : Direction.Plane.HORIZONTAL) for (int y = 1; y >= -3; y--) {
+                    var q = p.relative(d).above(y);
+                    if (!Canvas.inside(q.getX(), q.getY() + 2, q.getZ()) || !stands(plan, q) || y == 1 && !free(plan, p.above(2))) continue;
+                    boolean fall = true;
+                    for (int h = y; h <= 0; h++) fall &= free(plan, p.relative(d).above(h + 1));
+                    if (fall) pending.add(q);
+                    break;
+                }
+            }
+            var out = Direction.from2DDataValue(castle.facing + 2);
+            test.assertTrue(reached.stream().anyMatch(p -> p.getX() * out.getStepX() + p.getZ() * out.getStepZ() > 48), "No way out over the bridge " + name);
+            test.assertTrue(reached.contains(new BlockPos(0, -5, 5)), "Stairwell blocked " + name);
+            for (var c : castle.chests) test.assertTrue(reached.stream().anyMatch(p -> p.distManhattan(new BlockPos(c.x(), c.y(), c.z())) <= 2),
+                    "Chest out of reach " + name + " " + c);
+            for (String kind : List.of("spawn_frost_pillager", "spawn_ice_walker", "ice_ballista", "war_banner")) {
+                long count = castle.markers.stream().filter(m -> m.name().equals(kind)).count();
+                test.assertTrue(count >= (kind.equals("ice_ballista") ? 1 : 4), "Only " + count + " " + kind + " " + name);
+            }
+        }
+        test.succeed();
+    }
+
+    private static boolean free(CastlePiece.Plan plan, BlockPos p) {
+        int id = plan.castle().cell(p.getX(), p.getY(), p.getZ());
+        if (id == 0) return p.getY() > plan.castle().low[Canvas.column(p.getX(), p.getZ())];
+        return id == 1 || plan.states()[id].is(Blocks.LADDER)
+                || plan.states()[id].getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+    }
+
+    private static boolean stands(CastlePiece.Plan plan, BlockPos p) { return free(plan, p) && free(plan, p.above()) && !free(plan, p.below()); }
 
     private record Door(int piece, Direction facing) {}
 
@@ -87,11 +135,10 @@ final class OutpostTests {
                 }
             }
             test.assertTrue(tiles >= 18 && tiles <= 30 && wardens == 1 && vaults == 1 && mines == 1, "Counts " + seed);
-            // Check the fixed vertical and breach seams, then traverse actual rotated template ports at matching Y.
+            // Check the breach and mine seams, then traverse actual rotated template ports at matching Y.
             var graph = new HashMap<Integer, Set<Integer>>();
-            join(test, boxes, graph, 0, 1, new BlockPos(-3,0,10), Direction.DOWN);
-            join(test, boxes, graph, 6, 7, new BlockPos(9,-18,89), Direction.SOUTH);
-            join(test, boxes, graph, 7, 8, new BlockPos(9,-37,90), Direction.NORTH);
+            join(test, boxes, graph, 5, 6, new BlockPos(9,-18,89), Direction.SOUTH);
+            join(test, boxes, graph, 6, 7, new BlockPos(9,-37,90), Direction.NORTH);
             for (var entry : doors.entrySet()) {
                 Door a = entry.getValue(), b = doors.get(entry.getKey().relative(a.facing));
                 test.assertTrue(b != null && a.facing == b.facing.getOpposite(), "Open port " + seed + " " + entry.getKey());
@@ -105,7 +152,7 @@ final class OutpostTests {
             }
             test.assertTrue(reached.size() == plan.size(), "Unreachable room " + seed);
         }
-        test.assertTrue(seen.size() == 20, "Templates covered " + seen);
+        test.assertTrue(seen.size() == 19, "Templates covered " + seen);
         test.succeed();
     }
 

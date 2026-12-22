@@ -10,7 +10,7 @@
 
 ![NeoForge 26.4.1](https://img.shields.io/badge/NeoForge-26.4.1-c9652b?style=flat-square)
 ![Java 25](https://img.shields.io/badge/Java-25-5382a1?style=flat-square)
-![Milestone](https://img.shields.io/badge/milestone-4%20of%208-3a9e5c?style=flat-square)
+![Milestone](https://img.shields.io/badge/milestone-5%20of%208-3a9e5c?style=flat-square)
 
 ![The Starlight Tinsel Canopy at dusk](docs/devlog/m2/starlight_tinsel_canopy.jpg)
 
@@ -38,8 +38,8 @@ Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the c
 | ✅ | **M2** 11 hand-crafted winter biomes and Lucky Gift surprises | [`m2-biomes`](../../tree/m2-biomes) |
 | ✅ | **M3** Blizzards and warmth, winter gear, festive villages, Holiday Fair and the Aurora Slots casino | [`m3-winter-villages`](../../tree/m3-winter-villages) |
 | ✅ | **M4** Winter wildlife, Nutcracker Golems, the Frost Legion, sleds and reindeer rides | [`m4-frost-legion`](../../tree/m4-frost-legion) |
-| 🛠️ | **M5** Three-tier Frost Raider Outposts, the Labyrinth, the Vault and the Aurora ore caverns | |
-| ⏳ | **M6** The Frozen Nether | |
+| ✅ | **M5** Three-tier Frost Raider Outposts, the Labyrinth, the Vault and the Aurora ore caverns | [`m5-frost-outposts`](../../tree/m5-frost-outposts) |
+| 🛠️ | **M6** The Frozen Nether | |
 | ⏳ | **M7** North Star Portal, Santa's Cloud Realm, the Citadel, the Frost King and liberation | |
 | ⏳ | **M8** New Year's Eve polish and dedicated-server testing | |
 
@@ -136,16 +136,38 @@ The winter finally has inhabitants: thirteen creatures, every one modelled, pain
 | ![The Legion in a blizzard](docs/devlog/m4/storm.jpg)<br>🌨️ **Out of the storm** | ![Nutcrackers against the Legion](docs/devlog/m4/skirmish.jpg)<br>⚔️ **Nutcrackers holding the line** |
 | ![The Labyrinth Warden](docs/devlog/m4/warden.jpg)<br>🗝️ **The Labyrinth Warden** | ![A naturally generated Festive Village](docs/devlog/m4/village_natural.jpg)<br>🏘️ **A village found in the wild** |
 
-### 🏰 Big builds, by Astra
+### 🏴‍☠️ M5: Frost Raider Outposts
 
-The large structures are designed by a second AI builder, **Astra**, as generator scripts that write Minecraft
-structure templates. 91 templates so far: the M2 set pieces spawn in the biomes, the Festive Village is a 20-pool
-jigsaw village, and the kits for outposts, the Cloud Realm and Santa's Workshop Citadel are ready for their
-milestones. Astra also built the M3 villagers and the Holiday Fair games.
+![A Frost Raider castle on a hill at sunset, bone ribs over its bridge](docs/devlog/m5/castle_crown.jpg)
+
+The Legion has castles now, and **no two neighbours look alike**. Each one is grown from its own seed: a crooked ring of
+towers around one of five keeps, behind one of three gates, with its own walls, breaches, rope bridges and lookouts. 🦴
+
+- 🏰 **On top:** pillagers, walkers and a Frost Brute hold the yard, ballistas watch the bridge, and the keep hides beds,
+  weapon racks and loot on every floor
+- 🌀 **Below:** a stairwell drops into a labyrinth that is different every time, with dart traps, squall vents and undead
+  archers in the dark. The **Labyrinth Warden** carries the Vault Key
+- 🗝️ **The Vault:** one chest per outpost with the five **Glacial weapons** and the frost lore tablets
+- 🌌 **The mine:** the reason they built here at all. **Aurora Star Ore** for the North Star Portal
+- 🗺️ **Explorer maps** sold in the villages lead to the nearest outpost still standing
 
 | | |
 |---|---|
-| ![Santa's Workshop Citadel](docs/devlog/astra/citadel.jpg)<br>🕰️ **Santa's Workshop Citadel** (M7) | ![Frost Raider Outpost](docs/devlog/astra/outpost_fortress.jpg)<br>⚔️ **Frost Raider Outpost** (M5) |
+| ![A twin-spired castle at dusk](docs/devlog/m5/castle_twin_spires.jpg)<br>🌆 **The Twin Spires** | ![A castle split by a giant ice shard](docs/devlog/m5/castle_shard.jpg)<br>🧊 **The Shard** |
+| ![A leaning timber keep stacked storey on storey](docs/devlog/m5/castle_stack.jpg)<br>🪵 **The Stack** | ![A gate between two stone claws](docs/devlog/m5/gate_claws.jpg)<br>🖐️ **The Claw gate** |
+| ![A gate inside a horned skull](docs/devlog/m5/gate_jaws.jpg)<br>💀 **The Jaw gate** | ![A corridor with a dart trap and a rune](docs/devlog/m5/labyrinth.jpg)<br>🌀 **Mind the floor** |
+| ![The vault hall](docs/devlog/m5/vault.jpg)<br>🗝️ **The Vault** | ![Rails through the ore cavern](docs/devlog/m5/mine.jpg)<br>🌌 **The Aurora mine** |
+
+### 🏗️ Big builds, by Astra
+
+The large structures are designed by a second AI builder, **Astra**, as generator scripts that write Minecraft
+structure templates. 90 templates so far: the M2 set pieces spawn in the biomes, the Festive Village is a 20-pool
+jigsaw village, and the labyrinth and mine rooms wait under every outpost, and the kits for the Cloud Realm
+and Santa's Workshop Citadel are ready for their milestone. Astra also built the M3 villagers and the Holiday Fair games.
+
+| | |
+|---|---|
+| ![Santa's Workshop Citadel](docs/devlog/astra/citadel.jpg)<br>🕰️ **Santa's Workshop Citadel** (M7, first draft) | ![Frost Raider Outpost](docs/devlog/astra/outpost_fortress.jpg)<br>⚔️ **Frost Raider Outpost** (first draft, replaced in M5) |
 | ![Holiday Fair plaza](docs/devlog/astra/holiday_fair_plaza.jpg)<br>🎪 **Holiday Fair plaza** (M3) | ![Village square tree](docs/devlog/astra/village_square_tree.jpg)<br>🎄 **Village square tree** (M3) |
 | ![Alpine village houses](docs/devlog/astra/alpine_village_row.jpg)<br>🏡 **Alpine village kit** (M3) | ![Cloud Realm cottages](docs/devlog/astra/cloud_realm_set.jpg)<br>☁️ **Cloud Realm cottages** (M7) |
 | ![Fallen nutcracker](docs/devlog/astra/nutcracker_leaning.jpg)<br>🪖 **Fallen nutcracker** (M2) | ![Ornament geode](docs/devlog/astra/geode_red.jpg)<br>🔴 **Ornament geode** (M2) |
@@ -173,6 +195,8 @@ Most content is generated by small Python 3 scripts (Pillow needed for textures)
 | `tools/survival/gen_sounds.py` | Synthesized blizzard wind, gusts and frostbite sounds (needs `numpy` and `soundfile`) |
 | `tools/villagers/gen_villager_assets.py`, `tools/fair/gen_fair_assets.py` | Villager trades and textures; fair blocks, models and payouts |
 | `tools/mobs/gen_mobs.py`, `tools/mobs/gen_mob_sounds.py` | GeckoLib rigs, animations and textures of every creature, their items, loot, spawns and voices |
+| `tools/outpost/gen_outpost.py` | Outpost, trap and vault blocks, Glacial weapons, war banner, loot tables |
+| `tools/castle/preview.sh` | Nothing in the game: draws any castle seed offline, in seconds, to judge its silhouette |
 | `tools/spatial_blueprints/regen_all.py` | All of Astra's structure templates and village pools, in the 26.4 palette format |
 
 **Screenshots without playing:** `AutoShot` is a dev-only director that flies a camera through scripted scenes. Write a

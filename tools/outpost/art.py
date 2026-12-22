@@ -140,22 +140,48 @@ def fabrics():
         d.line([(x+1,y) for x,y in path], MINT)
         d.line(path, DEEP)
     yield "cracked_glacial_wall", im
-    im = tile(DEEP)
-    d = ImageDraw.Draw(im)
-    d.rectangle((0,0,15,15),outline=AZURE)
-    d.line((2,8,13,14), FROST)
-    d.line((2,14,13,8), FROST)
-    d.line((7,9,7,15), MINT)
-    d.line((2,11,13,11), MINT)
-    d.rectangle((4,2,11,7), WHITE)
-    d.rectangle((5,7,10,9), FROST)
-    for x in (5,9):
-        d.rectangle((x,4,x+1,5), INK)
-        d.point((x,9), DEEP)
-    d.line((7,6,8,6), DEEP)
-    d.line([(1,0),(2,3),(4,4)], MINT, 2)
-    d.line([(14,0),(13,3),(11,4)], MINT, 2)
+    im = banner()
     yield "war_banner", im
+
+
+SKULL = ["...########...", "..##########..", ".############.", ".############.", "##############", "##############", "##...####...##",
+         "#.....##.....#", "#.....##.....#", "##...####...##", "######..######", ".####....####.", "..##########..", "...#.##.##.#..", "...#.##.##.#.."]
+
+
+def banner():
+    """Two blocks wide and three tall on a 64 px sheet: horned skull over bones that end in snowflakes, hem torn by the wind."""
+    im = Image.new("RGBA", (64,64))
+    d = ImageDraw.Draw(im)
+    rng = Random(24)
+    hem = [44,45,44,42,41,39,40,38,36,35,37,38,40,42,44,46,46,44,43,41,38,37,35,36,38,37,40,41,43,44,45,43]
+    for x in range(32):
+        for y in range(hem[x]):
+            shade = 0.86 + 0.10 * ((x // 4) % 2) + rng.uniform(-0.05, 0.05)           # folds
+            glow = max(0, y - hem[x] + 13) / 13                                        # frost creeping up from the hem
+            base = [36 + 60 * glow, 70 + 122 * glow, 98 + 116 * glow]
+            im.putpixel((x,y), tuple(int(min(255, v * shade)) for v in base) + (255,))
+    for y in range(17):                                                                # horns of frost from the top corners
+        for x in range(int(2 + y * 0.55), int(7 + y * 0.42)):
+            c = (120, 212, 226, 255) if (x + y) % 5 else (178, 238, 244, 255)
+            im.putpixel((x - 2, y), c)
+            im.putpixel((33 - x, y), c)
+    bones = [((5,28),(26,38)), ((26,28),(5,38))]
+    for ink, width, shift in ((INK, 5, 0), ("#dff2f4", 3, 0)):
+        for one, two in bones:
+            d.line((one, two), ink, width)
+        for x, y in (p for bone in bones for p in bone):
+            for dx, dy in ((-3,0),(3,0),(0,-3),(0,3)):
+                d.line((x, y, x + dx, y + dy), ink, width - 2 if width > 3 else 1)
+    for j, row in enumerate(SKULL):
+        for i, c in enumerate(row):
+            x, y = 9 + i, 13 + j
+            if c == "#":
+                im.putpixel((x,y), (236,246,246,255) if j < 5 or i % 13 > 2 else (178,208,218,255))
+            elif 0 < j < 13 and 0 < i < 13:
+                im.putpixel((x,y), (18,26,43,255) if j < 10 else (40,58,84,255))
+    for x in (12, 19):
+        im.putpixel((x + 1, 21), (93,245,250,255))
+    return im
 
 
 def icicles(seed):
@@ -186,7 +212,7 @@ def boxes():
         "weapon_rack":[("wood",0,0,4,16,3,12),("wood",1,3,8,3,15,11),("wood",13,3,8,15,15,11),
                        ("wood",0,9,7,16,12,10)] + [b for x in (4,8,12) for b in
                        [("silver",x-1,2,4,x+1,11,6),("steel",x-2,10,3,x+2,12,7),("wood",x-1,12,4,x+1,16,6)]],
-        "war_banner":[("wood",0,14,11,16,16,15),("war_banner",1,-7,10,15,14,11)],
+        "war_banner":[("wood",-9,29,12,25,32,15),("war_banner",-8,-16,13.6,24,30,13.9)],
         "mine_icicle":[],
         "ice_dart_trap":[("steel",0,0,0,16,16,16),("silver",4,4,-1,12,12,0),("ice",6,6,-2,10,10,-1)],
         "frost_spike_trap":[("steel",0,0,0,16,16,16),("silver",2,15,3,14,16,13)],
@@ -251,8 +277,14 @@ def paint(root, blocks, weapons, tablets, write):
                 tex = material if material in ("war_banner","cracked_glacial_wall") else "raider_"+material
                 textures[material] = "frostbound:block/"+tex
                 faces = {side:dict(texture="#"+material, uv=[0,0,16,16]) for side in ("up","down","east","west","north","south")}
+                if material == "war_banner":
+                    faces = {side:dict(texture="#war_banner", uv=[0,0,8,11.5]) for side in ("north","south")}
                 elements.append({"from":[x,y,z],"to":[u,v,w],"faces":faces})
-            write(root / f"models/block/{path}.json",dict(parent="minecraft:block/block", textures=textures, elements=elements))
+            model = dict(parent="minecraft:block/block", textures=textures, elements=elements)
+            if name == "war_banner":
+                model["display"] = dict(gui=dict(rotation=[0,0,0], translation=[0,0.5,0], scale=[0.32]*3),
+                                        fixed=dict(rotation=[0,180,0], translation=[0,0,0], scale=[0.4]*3))
+            write(root / f"models/block/{path}.json",model)
             if fixture:
                 for i, direction in enumerate(("north","east","south","west")):
                     for phase in range(4):
