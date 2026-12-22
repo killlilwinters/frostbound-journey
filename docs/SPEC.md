@@ -36,7 +36,7 @@ Every gameplay number in the spec (blizzard odds, casino weights, HP scaling, Ci
 - [x] **M4** Wildlife, Nutcracker Golems, Frost Legion: 13 GeckoLib mobs rigged, painted and animated by `tools/mobs/`, their AI (pack rally, telegraphed slams, item theft, horns, phasing wraiths), 5 projectiles, reindeer and sled riding, snow lichen, golem building, Legion spawning after the grace days (night, blizzard waves, day patrols), 15 combat game tests, `m4_verify.py` in-world checks. The Clockwork Heart blueprint is obtainable from M7; the Warden's Vault Key drop comes with M5
 - [x] **M5** 3-tier Frost Raider Outposts, Labyrinth, Vault, Aurora ore caverns: every surface fortress is grown from a seed (`castle/RaiderCastle.java`: 5 keeps, 3 gates, crooked tower ring; neighbouring outposts never share a keep or a gate), garrison, ballistas, stairwell, random labyrinth with traps, Warden and Vault Key, vault chest with one of 3 legendary weapons, supplies and all 4 tablets, ore mine, explorer maps. Game tests walk every keep and gate combination from the bridge to the stairwell and the loot
 - [x] **M6** Frozen Nether: vanilla's Nether blocks and mobs recoloured while the game loads, cold fog and light, a frost pass over terrain, fortresses and bastions, steam over the lava, 6 frozen mobs with their own attacks, Flash Freeze (no sprinting, blue hearts, frosted screen), frost charges, bartering with winter goods, the Snowshoes enchantment in place of Soul Speed, own sounds, 10 game tests. Liberation does not thaw it
-- [ ] **M7** Portal, Cloud Realm, Citadel (Astra), Frost King, liberation
+- [x] **M7** Portal, Cloud Realm, Citadel, Frost King, liberation: North Star portal and compass, a cloud archipelago and the Workshop Citadel drawn from the seed (`castle/SantaCitadel`, `CloudIsland`, `CloudBridge`), the three-phase Frost King with pylons, indoor blizzard, last stand and Nutcracker cavalry, Santa and his elves with lines and shops, Scepter of the Solstice, Santa's Blessing, the celebration nights and the hero's discount, an advancement tab for the whole journey, 9 game tests (one plays the entire fight)
 - [ ] **M8** NYE polish + dedicated-server QA
 
 ### Structure templates already built (Astra, `data/frostbound/structure/`)
@@ -46,7 +46,7 @@ Every gameplay number in the spec (blizzard odds, casino weights, HP scaling, Ci
 | `toybox_candy`, `ornament_canopy_caverns` | M2 | 26 | done: wired into biomes |
 | `holiday_fair`, `alpine_village`, `festive_village` | M3 | 2 + 12 + 15 | done: `frostbound:festive_village` jigsaw (20 pools), validated by `festive_village/validate.py` |
 | `frost_outpost`, `frost_labyrinth` | M5 | 2 + 15 | done: placed by `OutpostLayout`. The surface fortress template was replaced by `RaiderCastle` |
-| `cloud_realm`, `citadel` | M7 | 14 + 4 | Cloud Realm generator, bridge chaining, `FrostKingArenaManager` from `citadel_anchors.json`, `citadel_supplies`/`elf_cottage` loot tables |
+| `cloud_realm`, `citadel` | M7 | – | replaced: islands, bridges and the Citadel are drawn by `dev.frostbound.castle` |
 
 All templates use DATA-mode structure blocks as markers (listed in each set's `manifest.json`); placement code must
 consume and remove them. **Always rebuild templates with `tools/spatial_blueprints/regen_all.py`**: the generators
@@ -57,7 +57,7 @@ every block as air.
 The user likes the detail of the Astra builds, but both castles read as boxes and do not match the concept art:
 - **Frost Raider Outpost** (done in M5): should look like an insane, scary castle, and there must be **several variations** so each
   new one is interesting.
-- **Santa's Workshop Citadel**: extremely detailed, but the same boxy outline.
+- **Santa's Workshop Citadel** (done in M7): extremely detailed, but the same boxy outline.
 
 Cause: each was packed into a fixed box. The fortress is a single 47x42x48 template (one structure block's limit) and the Citadel fills
 96x64x112 (the footprint in spec section 14) edge to edge, so walls sit flat on the box faces and all the detail goes inside.

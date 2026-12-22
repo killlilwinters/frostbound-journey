@@ -1,0 +1,10 @@
+{
+  "amount": 4,
+  "trades": [
+    "frostbound:santa_claus/fireworks/candy_cane",
+    "frostbound:santa_claus/fireworks/spruce_and_gold",
+    "frostbound:santa_claus/fireworks/shattered_crown",
+    "frostbound:santa_claus/fireworks/aurora_midnight"
+  ],
+  "random_sequence": "frostbound:trade_set/santa_claus/fireworks"
+}

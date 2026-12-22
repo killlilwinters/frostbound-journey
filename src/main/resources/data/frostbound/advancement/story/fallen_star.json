@@ -1,0 +1,27 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:raw_aurora_star"
+    },
+    "title": {
+      "translate": "advancement.frostbound.fallen_star"
+    },
+    "description": {
+      "translate": "advancement.frostbound.fallen_star.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:raw_aurora_star"
+          }
+        ]
+      }
+    }
+  }
+}

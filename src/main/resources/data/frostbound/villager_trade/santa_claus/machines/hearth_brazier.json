@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 5
+  },
+  "gives": {
+    "id": "frostbound:hearth_brazier",
+    "count": 2
+  },
+  "max_uses": 8,
+  "xp": 2,
+  "reputation_discount": 0
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "frostbound:story/shattered_crown",
+  "display": {
+    "icon": {
+      "id": "frostbound:star_lantern"
+    },
+    "title": {
+      "translate": "advancement.frostbound.curse_broken"
+    },
+    "description": {
+      "translate": "advancement.frostbound.curse_broken.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 4
+  },
+  "gives": {
+    "id": "frostbound:elf_gift_crate"
+  },
+  "max_uses": 4,
+  "xp": 2,
+  "reputation_discount": 0
+}

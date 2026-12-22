@@ -102,6 +102,7 @@ public class HeavyAttackGoal<T extends PathfinderMob & GeoEntity> extends Goal {
                 readyAt[moves.indexOf(next)] = mob.tickCount + next.cooldown();
                 mob.getNavigation().stop();
                 mob.triggerAnim("action", next.anim());
+                begun(next, target);
                 return;
             }
         }
@@ -110,6 +111,9 @@ public class HeavyAttackGoal<T extends PathfinderMob & GeoEntity> extends Goal {
             if (gap > 1.0) mob.getNavigation().moveTo(target, speed);
         }
     }
+
+    /** Called as a move's wind-up starts: the place for a warning the players can see. */
+    protected void begun(Move move, LivingEntity target) {}
 
     private @Nullable Move pick(double gap) {
         List<Move> usable = new ArrayList<>();

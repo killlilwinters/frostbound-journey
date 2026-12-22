@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " B ",
+    "CSC",
+    "BBB"
+  ],
+  "key": {
+    "B": "frostbound:clockwork_brass",
+    "C": "minecraft:candle",
+    "S": "frostbound:ice_solstice_shard"
+  },
+  "result": {
+    "id": "frostbound:solstice_chandelier",
+    "count": 1
+  }
+}

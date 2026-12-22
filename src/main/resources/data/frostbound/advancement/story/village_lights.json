@@ -1,0 +1,31 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:winter_market_stall"
+    },
+    "title": {
+      "translate": "advancement.frostbound.village_lights"
+    },
+    "description": {
+      "translate": "advancement.frostbound.village_lights.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "frostbound:festive_village"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 6
+  },
+  "gives": {
+    "id": "minecraft:firework_rocket",
+    "count": 8,
+    "components": {
+      "minecraft:fireworks": {
+        "flight_duration": 3,
+        "explosions": [
+          {
+            "shape": "burst",
+            "colors": [
+              9421786,
+              15790320
+            ],
+            "fade_colors": [
+              6066116
+            ],
+            "has_trail": true
+          },
+          {
+            "shape": "star",
+            "colors": [
+              7322070
+            ],
+            "fade_colors": [
+              15790320
+            ],
+            "has_twinkle": true
+          },
+          {
+            "shape": "large_ball",
+            "colors": [
+              4091027
+            ],
+            "fade_colors": [
+              12049640
+            ],
+            "has_twinkle": true
+          }
+        ]
+      },
+      "minecraft:item_name": {
+        "translate": "item.frostbound.firework.shattered_crown"
+      }
+    }
+  },
+  "max_uses": 12,
+  "xp": 2,
+  "reputation_discount": 0
+}

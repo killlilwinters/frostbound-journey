@@ -1,6 +1,7 @@
 package dev.frostbound.realm;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.castle.SantaCitadel;
 import dev.frostbound.registry.ModBlocks;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
@@ -22,8 +23,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
-import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -33,7 +32,8 @@ final class RealmTests {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
         tests.register("north_star_portal", () -> RealmTests::portal);
         tests.register("cloud_routes", () -> RealmTests::routes);
-        tests.register("realm_templates", () -> RealmTests::templates);
+        tests.register("realm_islands", () -> RealmTests::islands);
+        tests.register("citadel_ways", () -> RealmTests::citadel);
         tests.register("cloud_updraft", () -> RealmTests::updraft);
         tests.register(bus);
     }
@@ -99,72 +99,164 @@ final class RealmTests {
         t.succeed();
     }
 
+    /** For many seeds: the way from the arrival portal to the Citadel's bridge, and to every door, chest and elf on the way and beyond. */
     private static void routes(GameTestHelper t) {
-        for (long seed = 0; seed < 64; seed++) {
-            var noise = new SimplexNoise(RandomSource.create(seed));
-            var repeat = new SimplexNoise(RandomSource.create(seed));
-            Set<Archipelago.Island> seen = new HashSet<>();
-            Deque<Archipelago.Island> queue = new ArrayDeque<>();
-            queue.add(Archipelago.main(seed, 0, -3));
-            while (!queue.isEmpty()) {
-                var island = queue.remove();
-                if (!seen.add(island)) continue;
-                for (var edge : Archipelago.links(seed, island)) {
-                    var start = edge.at(0);
-                    var end = edge.at(edge.length() - 1);
-                    t.assertTrue(island.bottom(start.getX(), start.getZ(), noise) <= start.getY()
-                            && edge.to().bottom(end.getX(), end.getZ(), noise) <= end.getY(), "Floating tie " + seed);
-                    t.assertTrue(island.bottom(start.getX(), start.getZ(), noise) == island.bottom(start.getX(), start.getZ(), repeat),
-                            "Density changed");
-                    if (edge.to().x() <= 128 && edge.to().z() <= 0) queue.add(edge.to());
+        var lost = new ArrayList<String>();
+        var kinds = EnumSet.noneOf(dev.frostbound.castle.CloudIsland.Kind.class);
+        int bridges = 0;
+        for (long seed = 0; seed < 12; seed++) {
+            var near = new ArrayList<Drawing>();
+            for (int iz = -3; iz < -1; iz++) for (var bridge : Archipelago.links(seed, 0, iz)) if (!bridge.east()) near.add(Archipelago.draw(seed, bridge));
+            t.assertTrue(near.size() == 2, "The road is broken for seed " + seed);
+            for (int iz = -3; iz < 0; iz++) near.add(Archipelago.draw(seed, Archipelago.main(seed, 0, iz)));
+            var reached = walk(near, PortalTravel.ARRIVAL);
+            if (!reached.contains(new BlockPos(0, 91, -47))) lost.add("gate, seed " + seed);
+            missing(near, reached, "road, seed " + seed, lost);
+            for (int ix = 3; ix < 6; ix++) {
+                var island = Archipelago.main(seed, ix, (int) seed - 6);
+                kinds.add(island.kind());
+                for (var bridge : Archipelago.links(seed, ix, (int) seed - 6)) {
+                    bridges++;
+                    var parts = List.of(Archipelago.draw(seed, bridge), Archipelago.draw(seed, island), Archipelago.draw(seed, bridge.to()));
+                    var there = walk(parts, bridge.start().above());
+                    if (!there.contains(bridge.end().above())) lost.add("bridge " + bridge + ", seed " + seed);
+                    missing(parts, there, bridge.from().kind() + " to " + bridge.to().kind() + ", seed " + seed, lost);
                 }
             }
-            t.assertTrue(seen.contains(Archipelago.main(seed, 0, -1)), "No path for " + seed);
         }
-        var level = realm(t, 0,-12, 0,-11, 0,-10, 0,-9, 0,-8, 0,-7, 0,-6, 0,-5, 0,-4);
-        for (int z = -192; z <= -55; z++) {
-            BlockPos floor = new BlockPos(0, 90, z);
-            if (level.isEmptyBlock(floor)) floor = floor.below();
-            t.assertTrue(!level.isEmptyBlock(floor) && level.getBlockState(floor.above()).getCollisionShape(level, floor.above()).isEmpty()
-                    && level.isEmptyBlock(floor.above(2)), "Path blocked at " + floor);
-        }
+        if (!lost.isEmpty()) Frostbound.LOGGER.error("Cloud Realm: cannot reach {}", String.join("\n  ", lost));
+        t.assertTrue(lost.isEmpty(), "Cannot reach " + lost.size() + " places, see the log");
+        t.assertTrue(kinds.size() > 5 && bridges > 20, "Only " + bridges + " bridges and " + kinds);
         t.succeed();
     }
 
-    private static void templates(GameTestHelper t) {
-        var level = realm(t, -1,2, 0,2, -2,0, 1,0, 0,-2, -1,-2, -1,-1, 0,-1, -1,-13, -2,-13, 2,2);
-        var manager = level.getServer().getStructureTemplateManager();
-        int count = 0, markers = 0;
-        for (var id : manager.listTemplates().filter(id -> id.getNamespace().equals(Frostbound.MODID)
-                && (id.getPath().startsWith("citadel/") || id.getPath().startsWith("cloud_realm/"))).toList()) {
-            count++;
-            var template = manager.get(id).orElseThrow();
-            for (var marker : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.STRUCTURE_BLOCK)) {
-                String name = marker.nbt().getStringOr("metadata", "");
-                t.assertTrue(RealmPiece.handles(name), "Unhandled " + name);
-                markers++;
-                if (id.getPath().startsWith("citadel/")) {
-                    var origin = CitadelAnchors.PIECES.get(id.getPath().substring(8));
-                    t.assertTrue(!level.getBlockState(origin.offset(marker.pos())).is(Blocks.STRUCTURE_BLOCK), "Unconsumed " + name);
-                }
+    private static void missing(List<Drawing> parts, Set<BlockPos> reached, String where, List<String> lost) {
+        for (var part : parts) {
+            for (var c : part.canvas().chests) if (!close(reached, part.centre().offset(c.x(), c.y(), c.z()))) lost.add("chest " + c + ", " + where);
+            for (var m : part.canvas().markers) if (!close(reached, part.centre().offset(m.x(), m.y(), m.z()))) lost.add(m + ", " + where);
+        }
+    }
+
+    private static boolean close(Set<BlockPos> reached, BlockPos goal) {
+        for (var p : BlockPos.betweenClosed(goal.offset(-1, -1, -1), goal.offset(1, 1, 1))) if (reached.contains(p)) return true;
+        return false;
+    }
+
+    /** Everywhere a player can walk, jump, fall three blocks or climb to from here. Earlier drawings win, as the last one placed does. */
+    private static Set<BlockPos> walk(List<Drawing> parts, BlockPos start) {
+        Set<BlockPos> reached = new HashSet<>();
+        Deque<BlockPos> queue = new ArrayDeque<>(List.of(start));
+        java.util.function.Function<BlockPos, net.minecraft.world.level.block.state.BlockState> at = p -> {
+            for (var part : parts) {
+                var state = part.at(p);
+                if (state != null) return state;
+            }
+            return Blocks.AIR.defaultBlockState();
+        };
+        java.util.function.Predicate<BlockPos> free = p -> {
+            var state = at.apply(p);
+            return state.isAir() || state.is(net.minecraft.tags.BlockTags.DOORS) || state.is(Blocks.LADDER)
+                    || state.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        while (!queue.isEmpty()) {
+            var p = queue.remove();
+            if (!reached.add(p)) continue;
+            for (int y : new int[]{-1, 1}) if (at.apply(y > 0 ? p : p.below()).is(Blocks.LADDER) && free.test(p.above(y))) queue.add(p.above(y));
+            for (Direction d : Direction.Plane.HORIZONTAL) for (int y = 1; y >= -3; y--) {
+                var q = p.relative(d).above(y);
+                if (!free.test(q) || !free.test(q.above()) || free.test(q.below()) && !at.apply(q).is(Blocks.LADDER) || y == 1 && !free.test(p.above(2))) continue;
+                boolean fall = true;
+                for (int h = y; h <= 0; h++) fall &= free.test(p.relative(d).above(h + 1));
+                if (fall) queue.add(q);
+                break;
             }
         }
-        t.assertTrue(count == 18 && markers == 44, count + " templates, " + markers + " markers");
-        if (level.getServer() instanceof GameTestServer) {
-            for (BlockPos pos : CitadelAnchors.COURTYARD_SPAWNS)
-                t.assertTrue(level.isEmptyBlock(pos) && RealmPiece.queued(level, pos), "Missing courtyard intent " + pos);
-            var cottage = Archipelago.main(level.getSeed(), 0, -3);
-            Archipelago.landmarks(cottage, (name, origin, rotation) -> {
-                if (name.startsWith("elf_cottage_")) {
-                    var template = manager.get(Frostbound.id("cloud_realm/" + name)).orElseThrow();
-                    for (var marker : template.filterBlocks(origin, new StructurePlaceSettings(), Blocks.STRUCTURE_BLOCK)) {
-                        if (marker.nbt().getStringOr("metadata", "").equals("workshop_elf"))
-                            t.assertTrue(RealmPiece.queued(level, marker.pos()), "No elf intent");
-                    }
-                }
-            });
+        return reached;
+    }
+
+    /** A chunk must hold exactly what was drawn, with loot in its chests and its elves on their way. */
+    private static void islands(GameTestHelper t) {
+        var level = realm(t, -1,-13, -2,-13, 0,-13, 1,-13, -1,-12, -2,-12, 0,-12, 1,-12);
+        if (!(level.getServer() instanceof GameTestServer)) { t.succeed(); return; }
+        var arrival = Archipelago.draw(level.getSeed(), Archipelago.main(level.getSeed(), 0, -3));
+        var ties = new ArrayList<Drawing>();
+        for (int[] cell : new int[][]{{0, -3}, {-1, -3}, {0, -4}}) for (var bridge : Archipelago.links(level.getSeed(), cell[0], cell[1])) ties.add(Archipelago.draw(level.getSeed(), bridge));
+        int same = 0, elves = 0, chests = 0;
+        for (var p : BlockPos.betweenClosed(-32, 60, -208, 31, 124, -193)) {
+            var drawn = arrival.at(p);
+            if (drawn == null || drawn.isAir() || ties.stream().anyMatch(tie -> tie.at(p) != null)) continue;
+            t.assertTrue(level.getBlockState(p).is(drawn.getBlock()), "Drew " + drawn + " but found " + level.getBlockState(p) + " at " + p);
+            same++;
         }
+        var clip = new net.minecraft.world.level.levelgen.structure.BoundingBox(-32, 0, -208, 31, 255, -177);
+        for (var m : arrival.canvas().markers) {
+            var pos = arrival.centre().offset(m.x(), m.y(), m.z());
+            if (!clip.isInside(pos)) continue;
+            t.assertTrue(RealmResidents.queued(level, pos), "No elf at " + pos);
+            elves++;
+        }
+        for (var c : arrival.canvas().chests) {
+            var pos = arrival.centre().offset(c.x(), c.y(), c.z());
+            if (!clip.isInside(pos)) continue;
+            t.assertTrue(level.getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity box && box.getLootTable() != null, "No loot at " + pos);
+            chests++;
+        }
+        t.assertTrue(same > 2000, "Only " + same + " blocks, " + elves + " elves, " + chests + " chests");
         t.succeed();
+    }
+
+    /** Walks the whole Citadel: over the bridge, up every stair, across the sky bridges and to every resident and chest. */
+    private static void citadel(GameTestHelper t) {
+        var parts = CitadelSite.parts();
+        var mill = new BlockPos(SantaCitadel.ANNEX_X, SantaCitadel.ANNEX_Y, SantaCitadel.ANNEX_Z);
+        Set<BlockPos> reached = new HashSet<>();
+        Deque<BlockPos> queue = new ArrayDeque<>(List.of(new BlockPos(0, 1, -70)));
+        while (!queue.isEmpty()) {
+            var p = queue.remove();
+            if (!reached.add(p)) continue;
+            for (Direction d : Direction.Plane.HORIZONTAL) for (int y = 1; y >= -3; y--) {
+                var q = p.relative(d).above(y);
+                if (Math.abs(q.getZ()) > 71 || !free(q) || !free(q.above()) || free(q.below()) || y == 1 && !free(p.above(2))) continue;
+                boolean fall = true;
+                for (int h = y; h <= 0; h++) fall &= free(p.relative(d).above(h + 1));
+                if (fall) queue.add(q);
+                break;
+            }
+        }
+        var goals = new LinkedHashMap<String, BlockPos>();
+        goals.put("hall", new BlockPos(0, 1, 30));
+        goals.put("clock room", new BlockPos(9, 26, -16));
+        goals.put("attic", new BlockPos(6, 42, -16));
+        goals.put("top of the great tower", new BlockPos(4, 70, 4));
+        goals.put("belfry", new BlockPos(-45, 34, -22));
+        goals.put("west sky bridge", new BlockPos(-30, 26, -19));
+        goals.put("east sky bridge", new BlockPos(30, 26, -19));
+        goals.put("wall walk", new BlockPos(0, 16, -44));
+        goals.put("boiler house", new BlockPos(-37, 1, 6));
+        goals.put("mill", new BlockPos(90, 5, 9));
+        for (int i = 0; i < 2; i++) {
+            var canvas = parts.get(i).canvas();
+            var o = i == 0 ? BlockPos.ZERO : mill;
+            for (var c : canvas.chests) goals.put("chest " + i + " " + c, o.offset(c.x(), c.y(), c.z()));
+            for (var m : canvas.markers) goals.put(i + " " + m, o.offset(m.x(), m.y(), m.z()));
+        }
+        var lost = new ArrayList<String>();
+        goals.forEach((name, goal) -> { if (reached.stream().noneMatch(p -> p.distManhattan(goal) <= 2)) lost.add(name); });
+        if (!lost.isEmpty()) Frostbound.LOGGER.error("Citadel: {} cells walked, cannot reach {}", reached.size(), lost);
+        t.assertTrue(lost.isEmpty(), "Cannot reach " + lost.size() + " places, see the log");
+        t.succeed();
+    }
+
+    /** Whether a body fits into this cell of the drawn Citadel. Cloud fills the ground inside the rim. */
+    private static boolean free(BlockPos p) {
+        for (int i = 1; i >= 0; i--) {
+            var part = CitadelSite.parts().get(i);
+            var q = i == 0 ? p : p.offset(-SantaCitadel.ANNEX_X, -SantaCitadel.ANNEX_Y, -SantaCitadel.ANNEX_Z);
+            int id = part.canvas().cell(q.getX(), q.getY(), q.getZ());
+            if (id == 1) return true;
+            if (id > 1) return part.states()[id].getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        }
+        return p.getY() > 0 || SantaCitadel.rim(p.getX(), p.getZ()) > 0.97;
     }
 
     private static void updraft(GameTestHelper t) {
@@ -185,7 +277,7 @@ final class RealmTests {
         for (int z : new int[]{-192, -160, -112}) {
             var item = new ItemEntity(level, 9, 6, z, new ItemStack(Items.DIAMOND));
             var pos = CloudUpdraftHandler.landing(level, item);
-            t.assertTrue(PortalTravel.safe(level, pos, item) && level.getBlockState(pos.below()).is(ModBlocks.CLOUD_BLOCK.get()),
+            t.assertTrue(PortalTravel.safe(level, pos, item),
                     "Unsafe landing " + pos);
             CloudUpdraftHandler.rescue(level, item);
             t.assertTrue(item.blockPosition().equals(pos) && item.getDeltaMovement().y > 0, "Missing lift");

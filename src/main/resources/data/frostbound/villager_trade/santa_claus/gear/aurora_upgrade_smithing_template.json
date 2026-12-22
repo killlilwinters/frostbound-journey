@@ -1,0 +1,16 @@
+{
+  "wants": {
+    "id": "minecraft:diamond",
+    "count": 5
+  },
+  "gives": {
+    "id": "frostbound:aurora_upgrade_smithing_template"
+  },
+  "max_uses": 2,
+  "xp": 2,
+  "reputation_discount": 0,
+  "additional_wants": {
+    "id": "frostbound:gold_solstice_shard",
+    "count": 2
+  }
+}

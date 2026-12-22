@@ -35,6 +35,7 @@ public final class FrostboundClient {
         modBus.addListener(FrostboundClient::registerClientExtensions);
         BlizzardParticles.init(modBus);
         Repaints.init(modBus);
+        dev.frostbound.realm.client.PortalVeil.init();
         BlizzardClient.install(NeoForge.EVENT_BUS);
         WarmthHud.install(modBus, NeoForge.EVENT_BUS);
         AutoShot.installIfRequested(NeoForge.EVENT_BUS);

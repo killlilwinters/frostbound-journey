@@ -135,7 +135,7 @@ public final class RaiderCastle extends Canvas {
         return (in ? -best : best) - 6;
     }
 
-    private int floorAt(int x, int z) { return Canvas.inside(x, 0, z) ? floor[column(x, z)] : 0; }
+    private int floorAt(int x, int z) { return inside(x, 0, z) ? floor[column(x, z)] : 0; }
 
     private void shapeGround() {
         for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) {

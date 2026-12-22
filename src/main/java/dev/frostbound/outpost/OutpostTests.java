@@ -64,7 +64,7 @@ final class OutpostTests {
                 if (!reached.add(p)) continue;
                 for (Direction d : Direction.Plane.HORIZONTAL) for (int y = 1; y >= -3; y--) {
                     var q = p.relative(d).above(y);
-                    if (!Canvas.inside(q.getX(), q.getY() + 2, q.getZ()) || !stands(plan, q) || y == 1 && !free(plan, p.above(2))) continue;
+                    if (!castle.inside(q.getX(), q.getY() + 2, q.getZ()) || !stands(plan, q) || y == 1 && !free(plan, p.above(2))) continue;
                     boolean fall = true;
                     for (int h = y; h <= 0; h++) fall &= free(plan, p.relative(d).above(h + 1));
                     if (fall) pending.add(q);
@@ -86,7 +86,7 @@ final class OutpostTests {
 
     private static boolean free(CastlePiece.Plan plan, BlockPos p) {
         int id = plan.castle().cell(p.getX(), p.getY(), p.getZ());
-        if (id == 0) return p.getY() > plan.castle().low[Canvas.column(p.getX(), p.getZ())];
+        if (id == 0) return p.getY() > plan.castle().low[plan.castle().column(p.getX(), p.getZ())];
         return id == 1 || plan.states()[id].is(Blocks.LADDER)
                 || plan.states()[id].getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
     }

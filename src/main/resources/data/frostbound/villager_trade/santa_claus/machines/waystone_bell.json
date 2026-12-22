@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:diamond",
+    "count": 2
+  },
+  "gives": {
+    "id": "frostbound:waystone_bell"
+  },
+  "max_uses": 3,
+  "xp": 2,
+  "reputation_discount": 0
+}

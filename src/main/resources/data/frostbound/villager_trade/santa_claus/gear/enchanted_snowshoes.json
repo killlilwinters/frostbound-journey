@@ -1,0 +1,21 @@
+{
+  "wants": {
+    "id": "minecraft:diamond",
+    "count": 4
+  },
+  "gives": {
+    "id": "frostbound:snowshoes"
+  },
+  "max_uses": 2,
+  "xp": 2,
+  "reputation_discount": 0,
+  "given_item_modifier": [
+    {
+      "type": "minecraft:set_enchantments",
+      "enchantments": {
+        "minecraft:unbreaking": 3,
+        "minecraft:mending": 1
+      }
+    }
+  ]
+}

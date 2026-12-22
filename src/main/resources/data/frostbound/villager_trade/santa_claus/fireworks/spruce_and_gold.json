@@ -1,0 +1,42 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 4
+  },
+  "gives": {
+    "id": "minecraft:firework_rocket",
+    "count": 8,
+    "components": {
+      "minecraft:fireworks": {
+        "flight_duration": 2,
+        "explosions": [
+          {
+            "shape": "large_ball",
+            "colors": [
+              3897915
+            ],
+            "fade_colors": [
+              14201946
+            ]
+          },
+          {
+            "shape": "star",
+            "colors": [
+              14725184
+            ],
+            "fade_colors": [
+              16182212
+            ],
+            "has_trail": true
+          }
+        ]
+      },
+      "minecraft:item_name": {
+        "translate": "item.frostbound.firework.spruce_and_gold"
+      }
+    }
+  },
+  "max_uses": 12,
+  "xp": 2,
+  "reputation_discount": 0
+}

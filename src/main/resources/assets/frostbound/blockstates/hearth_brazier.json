@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "frostbound:block/hearth_brazier"
+    },
+    "lit=true": {
+      "model": "frostbound:block/hearth_brazier_lit"
+    }
+  }
+}

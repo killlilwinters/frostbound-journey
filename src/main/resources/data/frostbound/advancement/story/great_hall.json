@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/above_the_weather",
+  "display": {
+    "icon": {
+      "id": "frostbound:hearth_brazier"
+    },
+    "title": {
+      "translate": "advancement.frostbound.great_hall"
+    },
+    "description": {
+      "translate": "advancement.frostbound.great_hall.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

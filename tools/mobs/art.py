@@ -481,6 +481,18 @@ EGGS = {
         B, B, '....IIIIIIII....', '...II......II...', B, '....kk....kk....', '....kE....Ek....', '.......kk.......', '.....kkkkkk.....',
         B, '....rrrrrrrr....', '.....r.rr.r.....', '....rrrrrrrr....'],
         dict(I='#333a40', k='#1b2024', E='#58e6ff', r='#4c575b'))),
+    'frost_king': ('#2f4052', [('#4c6d86', 7), ('#1f2c3a', 6)], ([
+        '....l..l..l.....', '...ll.lll.ll....', '...mlmmlmmlm....', '...mmmmmmmmmm...', B, '....EE....EE....', '.....E....E.....', B,
+        '....llllllll....', '...l.ll..ll.l...', '......l..l......', B, '..mm........mm..', '...mm......mm...'],
+        dict(l='#a9cbdc', m='#6f9bb6', E='#7fd6e2'))),
+    'santa_claus': ('#8f3530', [('#7a2a27', 7), ('#a34740', 4)], ([
+        B, B, B, '..wwwwwwwwwwww..', '..wwwwwwwwwwww..', '....ssssssss....', '....ks.ss.sk....', '....ssnnnnss....', '...wwwwwwwwww...',
+        '...wwwwwwwwww...', '....wwwwwwww....', '.....wwwwww.....', '..bbbbyybbbbbb..'],
+        dict(w='#dcdbd4', s='#c08f76', k='#2b2f36', n='#b0745f', b='#2c2420', y='#c0a05a'))),
+    'workshop_elf': ('#46653c', [('#35502f', 7), ('#587a4b', 4)], ([
+        '........yy......', '.......gg.......', B, B, '...yyyyyyyyyy...', '....ssssssss....', '.s..ks.ss.sk..s.', '.ss.ssnnnnss.ss.', '..s.ssnnnnss.s..',
+        '....ssssssss....', '...y..y..y..y...', B, '....bbbyybbb....'],
+        dict(y='#c0a05a', g='#35502f', s='#c08f76', k='#2b3a2a', n='#b0785f', b='#4a3320'))),
     'labyrinth_warden': ('#39424e', [('#4c5867', 6), ('#2a313b', 5)], ([
         '...y..y..y..y...', '...yyyyyyyyyy...', '...IIIIIIIIII...', '...IIIIiiIIII...', '...kkkkiikkkk...', '...kEEkiikEEk...',
         '...IIIIiiIIII...', '...I.I.ii.I.I...', '...II.IiiI.II...', B, '..CCCCCCCCCCCC..', '..CC..yyyy..CC..', '...C..yccy..C...',

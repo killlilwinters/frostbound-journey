@@ -1,0 +1,10 @@
+{
+  "amount": 2,
+  "trades": [
+    "frostbound:santa_claus/crystals/buys_ice_solstice_shard",
+    "frostbound:santa_claus/crystals/buys_ruby_solstice_shard",
+    "frostbound:santa_claus/crystals/buys_emerald_solstice_shard",
+    "frostbound:santa_claus/crystals/buys_gold_solstice_shard"
+  ],
+  "random_sequence": "frostbound:trade_set/santa_claus/crystals"
+}

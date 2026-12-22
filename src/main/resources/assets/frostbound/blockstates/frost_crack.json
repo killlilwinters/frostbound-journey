@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/frost_crack"
+      },
+      {
+        "model": "frostbound:block/frost_crack",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/frost_crack",
+        "y": 180
+      },
+      {
+        "model": "frostbound:block/frost_crack",
+        "y": 270
+      }
+    ]
+  }
+}

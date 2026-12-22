@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I I",
+    "ICI",
+    " I "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:coal_block"
+  },
+  "result": {
+    "id": "frostbound:hearth_brazier",
+    "count": 1
+  }
+}

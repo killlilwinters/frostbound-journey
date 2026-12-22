@@ -1,0 +1,31 @@
+{
+  "parent": "frostbound:story/fallen_star",
+  "display": {
+    "icon": {
+      "id": "frostbound:war_banner"
+    },
+    "title": {
+      "translate": "advancement.frostbound.outpost"
+    },
+    "description": {
+      "translate": "advancement.frostbound.outpost.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "frostbound:frost_raider_outpost"
+            }
+          }
+        }
+      }
+    }
+  }
+}

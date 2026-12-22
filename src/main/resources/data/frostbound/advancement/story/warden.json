@@ -1,0 +1,29 @@
+{
+  "parent": "frostbound:story/outpost",
+  "display": {
+    "icon": {
+      "id": "frostbound:vault_key"
+    },
+    "title": {
+      "translate": "advancement.frostbound.warden"
+    },
+    "description": {
+      "translate": "advancement.frostbound.warden.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "frostbound:labyrinth_warden"
+          }
+        }
+      }
+    }
+  }
+}

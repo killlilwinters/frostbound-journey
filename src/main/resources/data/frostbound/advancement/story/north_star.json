@@ -1,0 +1,27 @@
+{
+  "parent": "frostbound:story/warden",
+  "display": {
+    "icon": {
+      "id": "frostbound:north_star_compass"
+    },
+    "title": {
+      "translate": "advancement.frostbound.north_star"
+    },
+    "description": {
+      "translate": "advancement.frostbound.north_star.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:north_star_compass"
+          }
+        ]
+      }
+    }
+  }
+}

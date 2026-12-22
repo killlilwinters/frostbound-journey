@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "SBS",
+    "AAA"
+  ],
+  "key": {
+    "S": "minecraft:spruce_planks",
+    "B": "minecraft:bell",
+    "A": "frostbound:aurora_star_ingot"
+  },
+  "result": {
+    "id": "frostbound:waystone_bell",
+    "count": 1
+  }
+}

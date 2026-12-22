@@ -261,6 +261,7 @@
     "minecraft:barrel[facing=south]",
     "minecraft:barrel[facing=up]",
     "minecraft:barrel[facing=west]",
+    "minecraft:bell[attachment=ceiling,facing=north]",
     "minecraft:blue_banner",
     "minecraft:blue_bed[facing=north,part=foot]",
     "minecraft:blue_bed[facing=north,part=head]",

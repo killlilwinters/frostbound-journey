@@ -1,15 +1,13 @@
 package dev.frostbound.outpost;
 
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.frostbound.Frostbound;
+import dev.frostbound.castle.BlockSpecs;
 import dev.frostbound.castle.Canvas;
 import dev.frostbound.castle.RaiderCastle;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
@@ -53,22 +51,7 @@ final class CastlePiece extends StructurePiece implements PieceBeardifierModifie
             synchronized (PLANS) { return PLANS.computeIfAbsent(design, d -> draw(new RaiderCastle(d.seed, d.keep, d.gate))); }
         }
 
-        static Plan draw(RaiderCastle castle) {
-            var states = new BlockState[castle.palette.size()];
-            for (int i = 1; i < states.length; i++) states[i] = parse(castle.palette.get(i));
-            return new Plan(castle, states);
-        }
-
-        private static BlockState parse(String spec) {
-            if (spec.startsWith("icicle")) spec = "frostbound:everfrost_" + spec;   // vanilla's fall beside the soul lanterns
-            int space = spec.indexOf(' ');
-            String text = space < 0 ? spec : spec.substring(0, space) + "[" + spec.substring(space + 1).replace(' ', ',') + "]";
-            try {
-                return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, text, false).blockState();
-            } catch (CommandSyntaxException e) {
-                throw new IllegalStateException("Castle uses an unknown block: " + spec, e);
-            }
-        }
+        static Plan draw(RaiderCastle castle) { return new Plan(castle, BlockSpecs.states(castle)); }
     }
 
     private final Design design;
@@ -114,7 +97,7 @@ final class CastlePiece extends StructurePiece implements PieceBeardifierModifie
         int minX = Math.max(clip.minX(), boundingBox.minX()), maxX = Math.min(clip.maxX(), boundingBox.maxX());
         int minZ = Math.max(clip.minZ(), boundingBox.minZ()), maxZ = Math.min(clip.maxZ(), boundingBox.maxZ());
         for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
-            int cx = x - yard.getX(), cz = z - yard.getZ(), column = Canvas.column(cx, cz);
+            int cx = x - yard.getX(), cz = z - yard.getZ(), column = castle.column(cx, cz);
             int ground = shape(level, at, x, z, castle.low[column], castle.high[column], castle.bare[column]);
             int first = Integer.MAX_VALUE;
             for (int y = -Canvas.DOWN; y <= Canvas.UP; y++) {
@@ -130,8 +113,8 @@ final class CastlePiece extends StructurePiece implements PieceBeardifierModifie
         // Trees and landmarks of this chunk may already have grown into parts of the castle that were finished before it.
         for (int x = minX - REACH; x <= maxX + REACH; x++) for (int z = minZ - REACH; z <= maxZ + REACH; z++) {
             int cx = x - yard.getX(), cz = z - yard.getZ();
-            if (x >= minX && x <= maxX && z >= minZ && z <= maxZ || !Canvas.inside(cx, 0, cz)) continue;
-            int column = Canvas.column(cx, cz);
+            if (x >= minX && x <= maxX && z >= minZ && z <= maxZ || !castle.inside(cx, 0, cz)) continue;
+            int column = castle.column(cx, cz);
             if (!castle.bare[column] || castle.leg[column] != 0) continue;
             int was = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, floor = fit(was, castle.low[column], castle.high[column]);
             for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y > floor; y--) {

@@ -61,7 +61,7 @@ public final class CloudUpdraftHandler {
         if (e.onGround()) {
             if (e instanceof ServerPlayer || e.isVehicle()) {
                 BlockPos feet = e.blockPosition();
-                if (level.getBlockState(feet.below()).is(ModBlocks.CLOUD_BLOCK.get())) LAST_GROUND.put(e, feet);
+                if (level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP)) LAST_GROUND.put(e, feet);
             }
             return;
         }
@@ -84,8 +84,7 @@ public final class CloudUpdraftHandler {
         for (BlockPos target : candidates) {
             if (best != null && best.distSqr(entity.blockPosition()) <= target.distSqr(entity.blockPosition())) return best;
             for (BlockPos p : BlockPos.spiralAround(target, 3, Direction.EAST, Direction.SOUTH)) {
-                if (level.getBlockState(p.below()).is(ModBlocks.CLOUD_BLOCK.get()) && PortalTravel.safe(level, p, entity))
-                    return p.immutable();
+                for (int terrace = 0; terrace < 3; terrace++) if (PortalTravel.safe(level, p.above(terrace), entity)) return p.above(terrace);
             }
         }
         if (best != null) return best;

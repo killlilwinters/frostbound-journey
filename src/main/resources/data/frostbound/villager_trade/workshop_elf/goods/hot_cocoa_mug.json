@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "id": "frostbound:hot_cocoa_mug",
+    "count": 2
+  },
+  "max_uses": 16,
+  "xp": 2,
+  "reputation_discount": 0
+}

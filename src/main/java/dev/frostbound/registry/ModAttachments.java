@@ -19,5 +19,9 @@ public final class ModAttachments {
             .sync((holder, to) -> holder == to, ByteBufCodecs.FLOAT)
             .build());
 
+    /** Whether Santa has given this player his blessing. It outlives death. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> BLESSED = ATTACHMENTS.register("blessed",
+        () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("blessed")).copyOnDeath().build());
+
     private ModAttachments() {}
 }

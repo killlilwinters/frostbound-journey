@@ -94,7 +94,7 @@ def everfrost():
 
 MOBS = {"ice_blaze": "Ice Blaze", "frost_ghast": "Frost Ghast", "cryo_slime": "Cryo-Slime", "ice_piglin": "Ice Piglin",
         "ice_piglin_brute": "Ice Piglin Brute", "zombified_ice_piglin": "Zombified Ice Piglin"}
-VOICES = {"ice_blaze": ("chimes", "cracks", "shatters"), "frost_ghast": ("weeps", "wails", "dies"), "cryo_slime": (None, "cracks", "shatters"),
+VOICES = {"ice_blaze": ("chimes", "cracks", "shatters"), "frost_ghast": ("weeps", "wails", "dies"), "cryo_slime": ("clinks", "cracks", "shatters"),
           "ice_piglin": ("snorts", "hurts", "dies"), "ice_piglin_brute": ("snorts", "hurts", "dies"), "zombified_ice_piglin": ("grunts", "hurts", "dies")}
 
 

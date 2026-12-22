@@ -19,6 +19,7 @@
   "subtitles.frostbound.entity.frost_ghast.death": "Frost Ghast dies",
   "entity.frostbound.cryo_slime": "Cryo-Slime",
   "item.frostbound.cryo_slime_spawn_egg": "Cryo-Slime Spawn Egg",
+  "subtitles.frostbound.entity.cryo_slime.ambient": "Cryo-Slime clinks",
   "subtitles.frostbound.entity.cryo_slime.hurt": "Cryo-Slime cracks",
   "subtitles.frostbound.entity.cryo_slime.death": "Cryo-Slime shatters",
   "entity.frostbound.ice_piglin": "Ice Piglin",

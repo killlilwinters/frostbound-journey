@@ -1,0 +1,16 @@
+{
+  "amount": 6,
+  "trades": [
+    "frostbound:santa_claus/machines/clockwork_gear",
+    "frostbound:santa_claus/machines/toy_conveyor",
+    "frostbound:santa_claus/machines/brass_pipe",
+    "frostbound:santa_claus/machines/steam_vent",
+    "frostbound:santa_claus/machines/solstice_chandelier",
+    "frostbound:santa_claus/machines/brass_block",
+    "frostbound:santa_claus/machines/candlelit_glass",
+    "frostbound:santa_claus/machines/hearth_brazier",
+    "frostbound:santa_claus/machines/star_lantern",
+    "frostbound:santa_claus/machines/waystone_bell"
+  ],
+  "random_sequence": "frostbound:trade_set/santa_claus/machines"
+}

@@ -86,14 +86,6 @@ for r in row:
 shot("astra_alpine_village_row", stamps, (x, SURFACE, 400, cx, SURFACE + 16, 416), 0.6)
 x += 200
 
-# cloud realm cottages
-cr = "frostbound:cloud_realm/"
-stamps, cx = [], x
-for r in ("elf_cottage_a", "elf_cottage_b", "elf_cottage_c", "colossal_candy_cane_arch_cloud", "starlight_spruce_grove"):
-    stamps.append((cr + r, cx, SURFACE - 4, 400)); cx += 18
-shot("astra_cloud_realm_set", stamps, (x, SURFACE, 400, cx, SURFACE + 16, 413), 0.6)
-x += 220
-
 # citadel: 4 pieces on a shared origin; courtyard (template y 8) sinks into the flat floor
 ci = "frostbound:citadel/"
 oy = -64

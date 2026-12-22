@@ -17,6 +17,10 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WIND_STREAK =
         PARTICLES.register("wind_streak", () -> new SimpleParticleType(true));
 
+    /** Snow on still air. It only falls under the open sky, never through a roof. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DRIFTING_SNOW =
+        PARTICLES.register("drifting_snow", () -> new SimpleParticleType(false));
+
     /** Pale puffs over the lava of the Frozen Nether. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STEAM =
         PARTICLES.register("steam", () -> new SimpleParticleType(true));

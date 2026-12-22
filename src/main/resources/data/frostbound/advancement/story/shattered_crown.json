@@ -1,0 +1,23 @@
+{
+  "parent": "frostbound:story/great_hall",
+  "display": {
+    "icon": {
+      "id": "frostbound:ice_solstice_shard"
+    },
+    "title": {
+      "translate": "advancement.frostbound.shattered_crown"
+    },
+    "description": {
+      "translate": "advancement.frostbound.shattered_crown.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

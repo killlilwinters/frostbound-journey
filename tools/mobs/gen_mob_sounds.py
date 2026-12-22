@@ -169,9 +169,172 @@ def glide(seed):
     return (filtered(noise, band(3200, 1500)) + 0.6 * filtered(noise, band(700, 250))) * np.clip(np.sin(np.pi * t / 0.9), 0, 1) ** 1.2
 
 
+def king_voice(seed, seconds=2.4, base=41.0, lift=20.0, air_level=0.35):
+    """A chest as big as a cellar under a glacier: a very low throat, grinding ice on top."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(seconds)
+    arc = np.sin(np.pi * np.clip(t / (seconds * 0.85), 0, 1))
+    ph = 2 * np.pi * np.cumsum(base + lift * arc + 3 * rng.standard_normal(len(t)).cumsum() / 200) / SR
+    throat = np.tanh(2.4 * sum(np.sin(k * ph) / k ** 0.9 for k in range(1, 34))) * (0.75 + 0.25 * np.sin(2 * np.pi * 17 * t + 2 * arc))
+    throat = filtered(throat, lambda f: 0.9 * band(70, 40)(f) + band(260, 110)(f) + 0.6 * band(620, 190)(f) + 0.25 * band(1900, 500)(f))
+    grind = filtered(rng.standard_normal(len(t)), band(3100, 900)) * (rng.random(len(t)) ** 6)
+    grind = filtered(grind, lambda f: (f > 900) * 1.0)
+    env = np.clip(t / 0.18, 0, 1) * np.clip((seconds - t) / (seconds * 0.45), 0, 1)
+    return reverb((norm(throat) + air_level * norm(grind)) * env, 2.2, 0.42, seed, 1700)
+
+
+def king_roar(seed):
+    return king_voice(seed, 2.9, 52.0, 46.0, 0.45)
+
+
+def king_breath(seed):
+    rng = np.random.default_rng(seed)
+    t = t_axis(2.6)
+    air = filtered(rng.standard_normal(len(t)), lambda f: band(480, 170)(f) + 0.5 * band(1250, 300)(f)) * np.sin(np.pi * t / 2.6) ** 1.6
+    return norm(air) * 0.6 + king_voice(seed, 2.0, 34.0, 6.0, 0.1)[:len(t)] * 0.5
+
+
+def strain(seed):
+    """Thick ice about to give: groans that slide down, then a run of ticks that hurries."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.95)
+    out = np.zeros(len(t))
+    for _ in range(3):
+        f = rng.uniform(170, 320) * (1 - 0.35 * t / 0.95)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        out += np.sin(ph + 1.8 * np.sin(ph * 1.41)) * np.sin(np.pi * t / 0.95) ** 0.7
+    out = norm(out) * 0.7
+    at, gap = 0.05, 0.13
+    while at < 0.92:
+        n = int(0.012 * SR)
+        i = int(at * SR)
+        out[i:i + n] += rng.standard_normal(len(out[i:i + n])) * np.exp(-np.linspace(0, 6, n))[:len(out[i:i + n])] * 0.8
+        at, gap = at + gap, max(0.018, gap * 0.84)
+    return reverb(filtered(out, lambda f: (f > 110) * 1.0), 0.9, 0.35, seed, 4200)
+
+
+def blink(seed):
+    """Wind sucked in, a snap, and nothing where he stood."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.7)
+    rush = filtered(rng.standard_normal(len(t)), band(1500, 800)) * np.where(t < 0.42, (t / 0.42) ** 3, np.exp(-(t - 0.42) * 22))
+    snap = np.where(t >= 0.42, np.sin(2 * np.pi * (1900 - 1200 * np.clip((t - 0.42) / 0.1, 0, 1)) * t) * np.exp(-np.clip(t - 0.42, 0, 9) * 26), 0)
+    return reverb(norm(rush) + 0.5 * snap, 1.1, 0.4, seed, 5200)
+
+
+def nova(seed):
+    """A heavy blow, then ice tearing outward across the floor."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(1.9)
+    thump = np.sin(2 * np.pi * np.cumsum(30 + 90 * np.exp(-t * 14)) / SR) * np.exp(-t * 4.5)
+    tear = np.zeros(len(t))
+    for _ in range(170):
+        at = rng.uniform(0.04, 1.5)
+        i, n = int(at * SR), int(rng.uniform(0.006, 0.05) * SR)
+        if i + n < len(t):
+            f = rng.uniform(1400, 5200)
+            grain = np.sin(2 * np.pi * f * np.arange(n) / SR) * 0.5 + rng.standard_normal(n) * 0.6
+            tear[i:i + n] += grain * np.exp(-np.linspace(0, 6, n)) * (1 - at / 1.7) * rng.uniform(0.3, 1)
+    return reverb(np.tanh(1.6 * thump) + 0.55 * norm(tear), 1.4, 0.3, seed, 4500)
+
+
+def glassfall(seed):
+    """A block of clear ice the size of a door coming apart."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros(int(2.0 * SR))
+    burst = rng.standard_normal(int(0.18 * SR)) * np.exp(-np.linspace(0, 8, int(0.18 * SR)))
+    out[:len(burst)] += filtered(burst, lambda f: (f > 500) * 1.0) * 1.2
+    for _ in range(80):
+        at = abs(rng.normal(0, 0.45))
+        t = t_axis(rng.uniform(0.08, 0.5))
+        f = rng.uniform(1500, 6800)
+        ping = (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 1.73 * t)) * np.exp(-t * rng.uniform(14, 40))
+        i = int(at * SR)
+        ping = ping[:max(0, len(out) - i)]
+        out[i:i + len(ping)] += ping * rng.uniform(0.05, 0.35) * np.exp(-at * 1.6)
+    return reverb(out, 1.6, 0.35, seed, 6000)
+
+
+def fanfare(seed):
+    """Three trumpets and a horn: the Nutcrackers are at the gate."""
+    rng = np.random.default_rng(seed)
+    notes = [(0.0, 0.16, 0), (0.18, 0.16, 0), (0.36, 0.16, 0), (0.54, 0.5, 5), (1.08, 0.22, 4), (1.32, 0.22, 5), (1.56, 1.25, 7)]
+    out = np.zeros(int(3.1 * SR))
+    for voice, (shift, gain, late) in enumerate(((0, 1.0, 0.0), (-5, .7, .012), (-8, .6, .02), (-20, .7, .03))):
+        for start, length, step in notes:
+            t = t_axis(length + 0.12)
+            f0 = 466.16 * 2 ** ((step + shift) / 12) * (1 + rng.uniform(-.0025, .0025))
+            env = np.clip(t / 0.03, 0, 1) * np.where(t < length, 1 - 0.18 * t / length, np.clip((length + 0.12 - t) / 0.12, 0, 1) * 0.82)
+            ph = 2 * np.pi * f0 * t + 0.05 * np.sin(2 * np.pi * 5.6 * t) * np.clip(t - 0.25, 0, 1)
+            tone = sum(np.sin(k * ph) * k ** -(2.1 - 1.15 * env) for k in range(1, 18))
+            i = int((start + late) * SR)
+            out[i:i + len(t)] += tone * env * gain
+    return reverb(np.tanh(norm(out) * 1.3), 2.0, 0.34, seed, 3200)
+
+
+def chimes(seed):
+    """Tubular bells falling through a pentatonic scale."""
+    rng = np.random.default_rng(seed)
+    out = np.zeros(int(4.2 * SR))
+    for i, step in enumerate((12, 9, 7, 4, 2, 0)):
+        t = t_axis(2.6)
+        f0 = 392.0 * 2 ** (step / 12)
+        tone = sum(g * np.sin(2 * np.pi * f0 * r * t + rng.uniform(0, 6)) * np.exp(-t * d) for r, g, d in ((1, 1, 1.5), (2.0, .55, 2.2), (2.99, .4, 3.2), (4.16, .22, 5.0), (5.43, .14, 7.0)))
+        tone += 0.25 * rng.standard_normal(len(t)) * np.exp(-t * 260)
+        at = int((0.02 + i * 0.16) * SR)
+        out[at:at + len(t)] += tone[:len(out) - at] * (0.7 + 0.06 * i)
+    return reverb(out, 2.0, 0.35, seed, 5200)
+
+
+def ho_ho_ho(seed):
+    """A round old laugh, a third lower each time."""
+    rng, parts = np.random.default_rng(seed), []
+    base = rng.uniform(112, 122)
+    for i in range(3 + seed % 2):
+        t = t_axis(0.34 if i < 2 else 0.42)
+        f = base * (1 - 0.07 * i) * (1.1 - 0.2 * t / t[-1]) * (1 + 0.012 * np.sin(2 * np.pi * 6 * t))
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        voice = sum(np.sin(k * ph) / k ** 0.85 for k in range(1, 30))
+        voice = filtered(voice, lambda fr: band(430, 110)(fr) + 0.75 * band(800, 130)(fr) + 0.16 * band(2500, 350)(fr) + 0.35 * band(120, 60)(fr))
+        breath = filtered(rng.standard_normal(len(t)), band(1100, 600)) * np.exp(-t * 26)
+        env = np.clip(t / 0.045, 0, 1) * np.clip((t[-1] - t) / 0.16, 0, 1) ** 0.8
+        parts += [norm(voice) * env + norm(breath) * 0.35, np.zeros(int(0.05 * SR))]
+    return reverb(np.concatenate(parts), 0.7, 0.16, seed, 2600)
+
+
+def hum(seed):
+    """Santa humming two bars to himself."""
+    rng = np.random.default_rng(seed)
+    tune = ([0, 4, 7, 5, 4], [7, 5, 4, 2, 0], [0, 0, 5, 4, 2])[seed % 3]
+    parts = []
+    for i, step in enumerate(tune):
+        t = t_axis(0.3 if i < 4 else 0.6)
+        ph = 2 * np.pi * 130.8 * 2 ** (step / 12) * t + 0.12 * np.sin(2 * np.pi * 5.4 * t)
+        voice = sum(np.sin(k * ph) / k ** 1.5 for k in range(1, 12))
+        parts.append(norm(filtered(voice, lambda fr: band(230, 130)(fr) + 0.2 * band(900, 200)(fr))) * np.clip(t / 0.05, 0, 1) * np.clip((t[-1] - t) / 0.07, 0, 1))
+    return reverb(np.concatenate(parts), 0.6, 0.15, seed, 2200)
+
+
+def star_shot(seed):
+    rng = np.random.default_rng(seed)
+    out = np.zeros(int(1.1 * SR))
+    for i in range(3):
+        t = t_axis(0.7)
+        f = 880 * 2 ** ((i * 4 + rng.uniform(-.1, .1)) / 12) * (1 + 0.5 * np.exp(-t * 16))
+        tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 7) + 0.3 * np.sin(4 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 12)
+        at = int(i * 0.05 * SR)
+        out[at:at + len(t)] += tone
+    t = t_axis(1.1)
+    return reverb(norm(out) + 0.2 * norm(filtered(rng.standard_normal(len(t)), band(5000, 1500))) * np.exp(-t * 9), 0.9, 0.3, seed, 6500)
+
+
 SYNTH = {'reindeer/bells': (bells, 3, 0.7), 'frost_pillager/horn': (war_horn, 1, 0.95), 'frost_wraith/shriek': (shriek, 2, 0.8),
          'frost_wraith/whisper': (whisper, 3, 0.6), 'snowball_goblin/cackle': (cackle, 4, 0.7), 'frost_brute/slam': (slam, 2, 0.95),
-         'nutcracker_golem/clockwork': (clockwork, 2, 0.6), 'labyrinth_warden/roar': (roar, 2, 0.95), 'sled/glide': (glide, 2, 0.5)}
+         'nutcracker_golem/clockwork': (clockwork, 2, 0.6), 'labyrinth_warden/roar': (roar, 2, 0.95), 'sled/glide': (glide, 2, 0.5),
+         'frost_king/roar': (king_roar, 2, 0.95), 'frost_king/voice': (king_voice, 3, 0.85), 'frost_king/breath': (king_breath, 2, 0.6),
+         'frost_king/strain': (strain, 3, 0.85), 'frost_king/blink': (blink, 2, 0.8), 'frost_king/nova': (nova, 2, 0.95),
+         'permafrost_pylon/shatter': (glassfall, 2, 0.9), 'citadel/fanfare': (fanfare, 1, 0.8), 'citadel/chimes': (chimes, 1, 0.7),
+         'santa_claus/laugh': (ho_ho_ho, 3, 0.8), 'santa_claus/hum': (hum, 3, 0.5), 'solstice_star/shoot': (star_shot, 2, 0.6)}
 
 
 def ours(name, volume=1.0, pitch=1.0):
@@ -200,6 +363,13 @@ EVENTS = {
     'undead_ice_archer.ambient': vanilla('entity.bogged.ambient', 0.75), 'undead_ice_archer.hurt': vanilla('entity.bogged.hurt', 0.8), 'undead_ice_archer.death': vanilla('entity.bogged.death', 0.75),
     'labyrinth_warden.ambient': vanilla('entity.piglin_brute.ambient', 0.5), 'labyrinth_warden.hurt': vanilla('entity.iron_golem.damage', 0.7, 0.8), 'labyrinth_warden.death': ours('labyrinth_warden/roar', 1.0, 0.75),
     'labyrinth_warden.roar': ours('labyrinth_warden/roar'),
+    'frost_king.ambient': ours('frost_king/breath'), 'frost_king.hurt': vanilla('block.packed_ice.break', 0.6, 1.0) + ours('frost_king/voice', 0.6, 1.25),
+    'frost_king.death': ours('frost_king/roar', 1.0, 0.75), 'frost_king.warn': ours('frost_king/strain'), 'frost_king.roar': ours('frost_king/roar'),
+    'frost_king.blink': ours('frost_king/blink'), 'frost_king.nova': ours('frost_king/nova'), 'permafrost_pylon.shatter': ours('permafrost_pylon/shatter'),
+    'santa_claus.ambient': ours('santa_claus/hum', 0.7), 'santa_claus.hurt': vanilla('entity.villager.hurt', 0.7), 'santa_claus.death': vanilla('entity.villager.death', 0.7),
+    'santa_claus.laugh': ours('santa_claus/laugh'),
+    'workshop_elf.ambient': vanilla('entity.villager.ambient', 1.55, 0.7), 'workshop_elf.hurt': vanilla('entity.villager.hurt', 1.6), 'workshop_elf.death': vanilla('entity.villager.death', 1.6),
+    'solstice_star.burst': vanilla('entity.firework_rocket.twinkle', 1.3, 0.8) + ours('solstice_star/shoot', 0.5, 0.7),
     'ice_chunk.shatter': vanilla('block.glass.break', 0.55, 1.0), 'sled.glide': ours('sled/glide'),
 }
 
@@ -209,6 +379,8 @@ def main():
         for i in range(count):
             write(f'{name}{i + 1}', make(900 + 37 * i + len(name)), peak)
     fragment = {'entity.' + k: {'subtitle': 'subtitles.frostbound.entity.' + k, 'sounds': v} for k, v in EVENTS.items()}
+    for k, v in {'event.citadel.fanfare': ours('citadel/fanfare'), 'event.citadel.chimes': ours('citadel/chimes'), 'item.solstice_scepter.shoot': ours('solstice_star/shoot')}.items():
+        fragment[k] = {'subtitle': 'subtitles.frostbound.' + k, 'sounds': v}
     path = os.path.join(ROOT, 'tools/assets/sounds/mobs.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf8', newline='\n') as f:

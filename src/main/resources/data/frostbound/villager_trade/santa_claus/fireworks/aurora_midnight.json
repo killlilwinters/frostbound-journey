@@ -1,0 +1,66 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 8
+  },
+  "gives": {
+    "id": "minecraft:firework_rocket",
+    "count": 8,
+    "components": {
+      "minecraft:fireworks": {
+        "flight_duration": 3,
+        "explosions": [
+          {
+            "shape": "large_ball",
+            "colors": [
+              7325604,
+              8174038
+            ],
+            "fade_colors": [
+              10127049
+            ],
+            "has_trail": true,
+            "has_twinkle": true
+          },
+          {
+            "shape": "large_ball",
+            "colors": [
+              10127049,
+              13209524
+            ],
+            "fade_colors": [
+              14271626
+            ],
+            "has_trail": true,
+            "has_twinkle": true
+          },
+          {
+            "shape": "star",
+            "colors": [
+              14271626
+            ],
+            "fade_colors": [
+              16182212
+            ]
+          },
+          {
+            "shape": "burst",
+            "colors": [
+              15790320
+            ],
+            "fade_colors": [
+              7325604
+            ],
+            "has_twinkle": true
+          }
+        ]
+      },
+      "minecraft:item_name": {
+        "translate": "item.frostbound.firework.aurora_midnight"
+      }
+    }
+  },
+  "max_uses": 12,
+  "xp": 2,
+  "reputation_discount": 0
+}

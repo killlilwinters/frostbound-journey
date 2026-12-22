@@ -7,6 +7,7 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
+import dev.frostbound.citadel.WorkshopFolk;
 import dev.frostbound.core.FrostboundWorldData;
 import dev.frostbound.entity.MobSounds;
 import dev.frostbound.entity.MobTags;
@@ -105,7 +106,7 @@ public abstract class LegionMob extends Monster implements GeoEntity {
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return !target.is(MobTags.FROST_LEGION) && super.canAttack(target);
+        return !target.is(MobTags.FROST_LEGION) && !(target instanceof WorkshopFolk) && super.canAttack(target);
     }
 
     // ------------------------------------------------------------------------------------------------------ elements

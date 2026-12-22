@@ -17,7 +17,9 @@ public final class FrostboundWorldData extends SavedData {
             Codec.BOOL.optionalFieldOf("blizzard_active", false).forGetter(d -> d.blizzardActive),
             Codec.LONG.optionalFieldOf("blizzard_rolled_for_day", 0L).forGetter(d -> d.blizzardRolledForDay),
             Codec.INT.optionalFieldOf("celebration_nights_left", 0).forGetter(d -> d.celebrationNightsLeft),
-            Codec.LONG.optionalFieldOf("liberated_on_day", 0L).forGetter(d -> d.liberatedOnDay)
+            Codec.LONG.optionalFieldOf("liberated_on_day", 0L).forGetter(d -> d.liberatedOnDay),
+            Codec.BOOL.optionalFieldOf("news_spread", false).forGetter(d -> d.newsSpread),
+            Codec.LONG.optionalFieldOf("last_celebration", 0L).forGetter(d -> d.lastCelebration)
         ).apply(i, FrostboundWorldData::new));
 
     public static final SavedDataType<FrostboundWorldData> TYPE =
@@ -29,17 +31,23 @@ public final class FrostboundWorldData extends SavedData {
     private long blizzardRolledForDay;
     private int celebrationNightsLeft;
     private long liberatedOnDay;
+    /** Whether someone has brought the news home to the Overworld yet. */
+    private boolean newsSpread;
+    /** The day of the festive night that is under way, or 0. */
+    private long lastCelebration;
 
     public FrostboundWorldData() {}
 
     private FrostboundWorldData(WorldState state, long lastSeenDay, boolean blizzardActive, long blizzardRolledForDay,
-                                int celebrationNightsLeft, long liberatedOnDay) {
+                                int celebrationNightsLeft, long liberatedOnDay, boolean newsSpread, long lastCelebration) {
         this.state = state;
         this.lastSeenDay = lastSeenDay;
         this.blizzardActive = blizzardActive;
         this.blizzardRolledForDay = blizzardRolledForDay;
         this.celebrationNightsLeft = celebrationNightsLeft;
         this.liberatedOnDay = liberatedOnDay;
+        this.newsSpread = newsSpread;
+        this.lastCelebration = lastCelebration;
     }
 
     public static FrostboundWorldData get(MinecraftServer server) {
@@ -53,6 +61,8 @@ public final class FrostboundWorldData extends SavedData {
     public long blizzardRolledForDay() { return blizzardRolledForDay; }
     public int celebrationNightsLeft() { return celebrationNightsLeft; }
     public long liberatedOnDay() { return liberatedOnDay; }
+    public boolean newsSpread() { return newsSpread; }
+    public long lastCelebration() { return lastCelebration; }
 
     public void setState(WorldState state) {
         if (this.state != state) {
@@ -79,6 +89,18 @@ public final class FrostboundWorldData extends SavedData {
     public void setCelebrationNightsLeft(int nights) {
         if (celebrationNightsLeft != nights) {
             celebrationNightsLeft = nights;
+            setDirty();
+        }
+    }
+
+    public void setNewsSpread() {
+        newsSpread = true;
+        setDirty();
+    }
+
+    public void setLastCelebration(long day) {
+        if (lastCelebration != day) {
+            lastCelebration = day;
             setDirty();
         }
     }

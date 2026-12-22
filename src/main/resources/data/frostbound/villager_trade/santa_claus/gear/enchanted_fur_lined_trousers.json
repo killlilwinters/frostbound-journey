@@ -1,0 +1,21 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 22
+  },
+  "gives": {
+    "id": "frostbound:fur_lined_trousers"
+  },
+  "max_uses": 2,
+  "xp": 2,
+  "reputation_discount": 0,
+  "given_item_modifier": [
+    {
+      "type": "minecraft:set_enchantments",
+      "enchantments": {
+        "minecraft:protection": 4,
+        "minecraft:unbreaking": 3
+      }
+    }
+  ]
+}

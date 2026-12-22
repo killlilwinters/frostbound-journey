@@ -125,9 +125,9 @@
       "argument": [
         {
           "particle": {
-            "type": "minecraft:snowflake"
+            "type": "frostbound:drifting_snow"
           },
-          "probability": 0.006
+          "probability": 0.0028
         },
         {
           "particle": {

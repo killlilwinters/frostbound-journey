@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/shattered_crown",
+  "display": {
+    "icon": {
+      "id": "frostbound:solstice_scepter"
+    },
+    "title": {
+      "translate": "advancement.frostbound.santas_thanks"
+    },
+    "description": {
+      "translate": "advancement.frostbound.santas_thanks.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

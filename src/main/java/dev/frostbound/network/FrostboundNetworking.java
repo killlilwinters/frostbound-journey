@@ -32,10 +32,11 @@ public final class FrostboundNetworking {
     }
 
     public static void syncWorldState(MinecraftServer server) {
-        PacketDistributor.sendToAllPlayers(snapshot(server));
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) syncWorldState(player);
     }
 
     public static void syncWorldState(ServerPlayer player) {
+        if (!player.connection.hasChannel(WorldStatePayload.TYPE)) return; // a stand-in without a client, as in the game tests
         PacketDistributor.sendToPlayer(player, snapshot(player.level().getServer()));
     }
 }

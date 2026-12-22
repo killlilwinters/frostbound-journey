@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 2
+  },
+  "gives": {
+    "id": "frostbound:red_pom_pom_beanie"
+  },
+  "max_uses": 6,
+  "xp": 2,
+  "reputation_discount": 0
+}

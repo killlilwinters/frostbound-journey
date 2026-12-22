@@ -13,7 +13,8 @@
     "frostbound:frost_brute",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
-    "frostbound:labyrinth_warden"
+    "frostbound:labyrinth_warden",
+    "frostbound:frost_king"
   ],
   "entity_type|frostbound:blizzard_spawns": [
     "frostbound:ice_walker",
@@ -33,7 +34,11 @@
     "frostbound:frost_brute",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
-    "frostbound:labyrinth_warden"
+    "frostbound:labyrinth_warden",
+    "frostbound:frost_king",
+    "frostbound:permafrost_pylon",
+    "frostbound:santa_claus",
+    "frostbound:workshop_elf"
   ],
   "entity_type|minecraft:powder_snow_walkable_mobs": [
     "frostbound:reindeer",
@@ -47,7 +52,10 @@
     "frostbound:frost_pillager",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
-    "frostbound:labyrinth_warden"
+    "frostbound:labyrinth_warden",
+    "frostbound:permafrost_pylon",
+    "frostbound:santa_claus",
+    "frostbound:workshop_elf"
   ],
   "entity_type|minecraft:undead": [
     "frostbound:ice_walker",
@@ -61,6 +69,8 @@
     "frostbound:reindeer"
   ],
   "entity_type|minecraft:fall_damage_immune": [
+    "frostbound:frost_king",
+    "frostbound:santa_claus",
     "frostbound:frost_wraith",
     "frostbound:nutcracker_golem",
     "frostbound:festive_snow_golem"
@@ -72,7 +82,8 @@
   "entity_type|minecraft:impact_projectiles": [
     "frostbound:packed_snowball",
     "frostbound:snowball_grenade",
-    "frostbound:ice_chunk"
+    "frostbound:ice_chunk",
+    "frostbound:solstice_star"
   ],
   "item|frostbound:reindeer_food": [
     "frostbound:snow_lichen",

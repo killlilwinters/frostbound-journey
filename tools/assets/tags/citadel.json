@@ -1,0 +1,28 @@
+{
+  "minecraft:mineable/pickaxe": [
+    "frostbound:clockwork_gear",
+    "frostbound:toy_conveyor",
+    "frostbound:hearth_brazier",
+    "frostbound:waystone_bell",
+    "frostbound:solstice_chandelier"
+  ],
+  "item|frostbound:festive_hats": [
+    "frostbound:santa_hat",
+    "frostbound:elf_cap",
+    "frostbound:red_pom_pom_beanie",
+    "frostbound:woolen_ear_flap_hat",
+    "frostbound:fur_trapper_hat"
+  ],
+  "item|minecraft:swords": [
+    "frostbound:solstice_scepter"
+  ],
+  "frostbound:warmth_sources": [
+    "frostbound:hearth_brazier"
+  ],
+  "minecraft:wither_immune": [
+    "frostbound:santa_ice_cage"
+  ],
+  "minecraft:dragon_immune": [
+    "frostbound:santa_ice_cage"
+  ]
+}

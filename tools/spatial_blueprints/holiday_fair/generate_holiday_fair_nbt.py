@@ -556,6 +556,8 @@ def fir(b):
 def tree_square():
     b = Square(TREE, 23)
     b.perimeter()
+    # The village bell hangs in the south gateway: villagers meet here, and the fireworks go up round it.
+    b.put(11, 5, 22, "bell attachment=ceiling facing=north")
     for u in span(-10, 10):
         for v in span(-10, 10):
             r = math.hypot(u, v)

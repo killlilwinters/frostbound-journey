@@ -21,7 +21,10 @@ JAR = os.path.join(ROOT, 'build/moddev/artifacts/minecraft-patched-26.4.1.0-beta
 SKY, W, H = np.array([88, 100, 134.0]), 800, 500
 # yaw from the gate, distance, eye height, field of view, height looked at
 VIEWS = {'far': (32, 165, 16, 44, 25), 'front': (5, 150, 8, 44, 25), 'high': (-38, 140, 95, 46, 10), 'back': (205, 165, 16, 44, 25),
-         'side': (-62, 165, 16, 44, 25), 'road': (-20, 78, 1, 70, 20), 'gate': (-16, 100, 8, 40, 14), 'yard': (150, 60, 40, 60, 3)}
+         'side': (-62, 165, 16, 44, 25), 'road': (-20, 78, 1, 70, 20), 'gate': (-16, 100, 8, 40, 14), 'yard': (150, 60, 40, 60, 3),
+         'isle': (26, 250, 34, 50, 32), 'isle_back': (205, 250, 50, 50, 32), 'isle_side': (-70, 250, 40, 50, 32), 'isle_road': (4, 120, 5, 80, 36),
+         'isle_high': (-35, 190, 150, 50, 18), 'isle_yard': (22, 62, 34, 80, 26), 'cloud': (155, 62, 26, 58, 3), 'cloud_low': (-40, 70, 0, 54, 0), 'cloud_top': (200, 40, 60, 60, 0),
+         'hall_gate': (180, 32, 7, 78, 17)}
 
 
 def load(path):
@@ -44,9 +47,12 @@ def jar():
     return zipfile.ZipFile(JAR)
 
 
-SPECIAL = {'untouched': (0, 0, 0), 'air': (0, 0, 0), 'ice': (145, 183, 253), 'snow': (244, 250, 252)}
+SPECIAL = {'untouched': (0, 0, 0), 'air': (0, 0, 0), 'ice': (145, 183, 253), 'snow': (244, 250, 252),
+           'spruce_leaves': (52, 78, 52), 'red_bed': (160, 40, 36), 'frostbound:candlelit_glass': (226, 168, 84), 'frostbound:festive_snowman': (232, 238, 244),
+           'frostbound:snowman_plushie': (232, 238, 244), 'frostbound:reindeer_plushie': (140, 100, 70), 'frostbound:hot_cocoa': (120, 70, 50), 'grass_block': (236, 240, 244)}
 ALIAS = {'soul_campfire': 'soul_campfire_fire', 'cyan_bed': 'cyan_wool', 'skeleton_skull': 'bone_block_side', 'iron_trapdoor': 'iron_trapdoor',
-         'icicle': 'icicle_side', 'pointed_dripstone': 'pointed_dripstone_up_tip', 'chiseled_deepslate': 'chiseled_deepslate'}
+         'icicle': 'icicle_side', 'pointed_dripstone': 'pointed_dripstone_up_tip', 'chiseled_deepslate': 'chiseled_deepslate',
+         'snow_block': 'snow', 'smooth_quartz': 'quartz_block_bottom'}
 
 
 @cache
@@ -55,7 +61,7 @@ def colour(spec):
     if name in SPECIAL:
         return SPECIAL[name]
     space, _, short = name.rpartition(':')
-    short = re.sub(r'_(stairs|slab|fence|wall)$', '', short)
+    short = re.sub(r'_(stairs|slab|fence|wall)$', '', short).removeprefix('waxed_').replace('_wood', '_log').replace('_carpet', '_wool')
     short = ALIAS.get(short, short)
     for end in ('', '_side', '_top', 's', '_planks', '_front', '_tip', '_block', '_log'):
         try:
@@ -98,6 +104,12 @@ def boxes(spec):
             x0, z0, x1, z1 = SIDE[ACROSS[p['facing']]]
             return [(x0, 0, z0, x1, 1, z1)]
         return [(0, .8, 0, 1, 1, 1)]
+    if name == 'snow':
+        return [(0, 0, 0, 1, int(p.get('layers', 1)) / 8, 1)]
+    if name.endswith('_carpet'):
+        return [(0, 0, 0, 1, .06, 1)]
+    if name.endswith(('_fern', '_tuft', '_bush', 'poinsettia')):
+        return [(.2, 0, .2, .8, .7, .8)]
     if name.endswith('_slab'):
         return [(0, .5, 0, 1, 1, 1) if p.get('type') == 'top' else (0, 0, 0, 1, .5, 1)]
     if name.endswith('_stairs'):
@@ -118,7 +130,7 @@ def boxes(spec):
 FACES = [((0, 1, 0), 1.0, [(0, 1, 0), (1, 1, 0), (1, 1, 1), (0, 1, 1)]), ((0, -1, 0), .5, [(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)]),
          ((0, 0, -1), .8, [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)]), ((0, 0, 1), .8, [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]),
          ((-1, 0, 0), .62, [(0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0)]), ((1, 0, 0), .62, [(1, 0, 0), (1, 0, 1), (1, 1, 1), (1, 1, 0)])]
-GLOWING = ('lantern', 'glowstone', 'campfire', 'sea_')
+GLOWING = ('lantern', 'glowstone', 'campfire', 'sea_', 'shroomlight', 'froglight', 'yellow_stained', 'candlelit', 'fairy_light', 'garland')
 
 
 def scene(path):
@@ -131,6 +143,9 @@ def scene(path):
     snow, dirt, stone = range(len(palette), len(palette) + 3)
     ys = np.arange(cells.shape[1])[None, :, None] - down
     earth = np.where(ys > g, 0, np.where(ys == g, snow, np.where(ys >= g - 2, dirt, stone)))
+    if facing == 100:       # a cloud island; the map of low ground carries its outline
+        rim, facing = low[:, None, :] / 1000, 0
+        earth = np.where((ys <= 0) & (rim < 1) & (1 - rim ** 2 > (ys / (13.0 if 'ANNEX' in path else 34.0)) ** 2), snow, 0)
     cells = np.where(cells > 0, cells, earth)
     for x, z in np.argwhere(leg > 0):
         column = cells[x, :, z]
@@ -144,6 +159,7 @@ def scene(path):
     glow = np.array([any(k in n for k in GLOWING) for n in names])
     padded = np.pad(solid, 1)
     covered = np.flip(np.maximum.accumulate(np.flip(cells > 1, 1), 1), 1)
+    night = low.max() > 1000 and low.min() >= 0
     sky = ~np.concatenate([covered[:, 1:], np.zeros_like(covered[:, :1])], 1)
     quads, colours = [], []
     rng = np.random.default_rng(1)
@@ -152,7 +168,7 @@ def scene(path):
         at = np.argwhere(solid & ~hidden)
         ids = cells[at[:, 0], at[:, 1], at[:, 2]]
         c = np.where(glow[ids][:, None], rgb[ids] * 1.15, rgb[ids] * light * rng.uniform(.9, 1.06, (len(ids), 1)))
-        if dy == 1:
+        if dy == 1 and not night:
             c = np.where(sky[at[:, 0], at[:, 1], at[:, 2]][:, None], np.array([232, 240, 248.0]) * rng.uniform(.95, 1, (len(ids), 1)), c)
         quads.append(at[:, None, :] + np.array(corners)[None])
         colours.append(c)
@@ -186,7 +202,7 @@ def draw(quads, colours, facing, view):
     area = np.abs((sx[:, 0] - sx[:, 2]) * (sy[:, 1] - sy[:, 3]) - (sx[:, 1] - sx[:, 3]) * (sy[:, 0] - sy[:, 2])) / 2
     on = (sx.max(1) > 0) & (sx.min(1) < W) & (sy.max(1) > 0) & (sy.min(1) < H) & (area > .15)
     sx, sy, depth, colours = sx[on], sy[on], depth[on].mean(1), colours[on]
-    fog = np.clip((depth - 60) / 320, 0, .55)[:, None]
+    fog = np.clip((depth - 90) / 620, 0, .4)[:, None]
     paint = np.clip(colours * np.array([.72, .78, .95]) * (1 - fog) + SKY * fog, 0, 255).astype(int)
     image = Image.new('RGB', (W, H), tuple(int(v) for v in SKY))
     pen = ImageDraw.Draw(image)
@@ -199,6 +215,10 @@ def draw(quads, colours, facing, view):
 def job(args):
     path, views = args
     quads, colours, facing = scene(path)
+    annex = path.replace('CITADEL', 'ANNEX')
+    if annex != path and os.path.exists(annex):
+        more, paint, _ = scene(annex)
+        quads, colours = np.concatenate([quads, more + np.array([90, 4, 8])]), np.concatenate([colours, paint])
     row = [draw(quads, colours, facing, v) for v in views]
     for image in row:
         ImageDraw.Draw(image).text((8, 6), os.path.basename(path)[:-4], fill=(255, 255, 255))
@@ -208,8 +228,10 @@ def job(args):
 if __name__ == '__main__':
     out, views, paths = sys.argv[1], sys.argv[2].split(','), sys.argv[3:]
     with ProcessPoolExecutor(3) as pool:
-        rows = list(pool.map(job, [(p, views) for p in paths]))
-    sheet = Image.new('RGB', (W * len(views), H * len(rows)))
+        rows = list(pool.map(job, [(p, views) for p in paths if 'ANNEX' not in p]))
+    if len(rows) == 1 and len(views) > 2:
+        rows = [rows[0][i:i + 2] for i in range(0, len(views), 2)]
+    sheet = Image.new('RGB', (W * len(rows[0]), H * len(rows)))
     for j, row in enumerate(rows):
         for i, image in enumerate(row):
             sheet.paste(image, (i * W, j * H))

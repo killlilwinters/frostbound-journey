@@ -10,6 +10,7 @@
     "minecraft:blast_furnace",
     "minecraft:smoker",
     "frostbound:hot_cocoa",
-    "frostbound:cocoa_cauldron"
+    "frostbound:cocoa_cauldron",
+    "frostbound:hearth_brazier"
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "parent": "frostbound:story/fallen_star",
+  "display": {
+    "icon": {
+      "id": "frostbound:cryo_glowstone"
+    },
+    "title": {
+      "translate": "advancement.frostbound.frozen_nether"
+    },
+    "description": {
+      "translate": "advancement.frostbound.frozen_nether.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "minecraft:the_nether"
+      }
+    }
+  }
+}

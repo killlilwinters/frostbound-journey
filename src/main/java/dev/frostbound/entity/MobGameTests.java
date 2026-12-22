@@ -148,7 +148,7 @@ final class MobGameTests {
         test.runAfterDelay(30, () -> {
             test.assertTrue(wraith.hurtServer(level, level.damageSources().generic(), 3.0F), "The first blow must land");
             test.assertTrue(wraith.isPhased(), "The wraith must phase when hit");
-            wraith.setInvulnerableTime(0);
+            wraith.damageCooldownTime = 0;
             float health = wraith.getHealth();
             test.assertFalse(wraith.hurtServer(level, level.damageSources().generic(), 3.0F), "A phased wraith cannot be hurt");
             test.assertTrue(wraith.getHealth() == health, "A phased wraith lost health");

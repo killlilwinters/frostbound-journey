@@ -1,0 +1,29 @@
+{
+  "parent": "frostbound:story/santas_thanks",
+  "display": {
+    "icon": {
+      "id": "frostbound:clockwork_heart"
+    },
+    "title": {
+      "translate": "advancement.frostbound.nutcracker"
+    },
+    "description": {
+      "translate": "advancement.frostbound.nutcracker.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "frostbound:nutcracker_golem"
+          }
+        }
+      }
+    }
+  }
+}

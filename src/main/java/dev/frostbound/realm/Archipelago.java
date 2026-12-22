@@ -1,40 +1,46 @@
 package dev.frostbound.realm;
 
+import dev.frostbound.castle.CloudBridge;
+import dev.frostbound.castle.CloudIsland;
+import dev.frostbound.castle.CloudIsland.Kind;
+import dev.frostbound.castle.CloudIsland.Quay;
+import dev.frostbound.castle.SantaCitadel;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
-/** A lattice of level promenades, with high drifting skerries in the gaps. No dependency on chunk order. */
+/**
+ * Where the islands of the Cloud Realm float and which of them are tied together. Everything follows from the seed,
+ * so chunks can be made in any order. {@link CloudIsland} and {@link CloudBridge} draw what stands there.
+ */
 final class Archipelago {
     static final int STEP = 64;
-    record Island(int x, int z, int top, int radius, long salt, boolean satellite) {
-        boolean arrival() { return x == 0 && z == -192; }
-        boolean approach() { return x == 0 && z == -64; }
+
+    /** {@code kind} is null for the Citadel and its mill, which are drawn by {@link SantaCitadel}. */
+    record Island(int x, int z, int top, int radius, long salt, Kind kind) {
         boolean central() { return x == 0 && z == 0; }
+        /** The little mill beside the Citadel. */
+        boolean annex() { return kind == null && !central(); }
 
         double radial(int bx, int bz) {
-            if (central()) {
-                // The north lip stops short of the causeway. Its stone arches span open sky.
-                if (bz < -34) return 2;
-                double dx = Math.max(0, Math.abs(bx) - 48);
-                double dz = Math.max(0, Math.abs(bz - 11) - 45);
-                return Math.hypot(dx, dz) / 10;
-            }
+            if (central()) return SantaCitadel.rim(bx - CitadelSite.CENTRE.getX(), bz - CitadelSite.CENTRE.getZ());
             return Math.hypot(bx - x, bz - z) / radius;
         }
 
-        // Sample the lower zero crossing of a noisy ellipsoid. Clamp the core so the deck ties never float.
+        // Sample the lower zero crossing of a noisy ellipsoid. Only the Citadel and its mill are made this way.
         int bottom(int bx, int bz, SimplexNoise noise) {
             double r = radial(bx, bz);
             if (r > 1.08) return top + 1;
             double edge = r + .085 * noise.get(bx * .13, top * .11, bz * .13);
             if (r <= 1 - 2.0 / radius) edge = Math.min(edge, .98);
             if (edge >= 1) return top + 1;
-            int depth = central() ? 25 : Math.min(21, radius * 3 / 4);
+            int depth = central() ? 38 : Math.min(21, radius * 3 / 4);
             int y = top;
-            for (int dy = 1; dy <= depth + 3 && top - dy >= 65; dy++) {
+            for (int dy = 1; dy <= depth + 3 && top - dy >= 45; dy++) {
                 double density = 1 - edge * edge - (double) dy * dy / (depth * depth);
                 density += .19 * noise.get(bx * .15, (top - dy) * .16, bz * .15);
                 if (dy > 2 && density < 0) break;
@@ -44,27 +50,12 @@ final class Archipelago {
         }
     }
 
-    record Bridge(Island from, Island to, boolean east, int start, int length) {
-        BlockPos at(int i) {
-            return new BlockPos(from.x + (east ? start + i : 0), from.top, from.z + (east ? 0 : start + i));
-        }
-
-        void pieces(Placement out) {
-            int offset = 0;
-            while (offset < length) {
-                boolean end = offset == 0 || offset == length - 4;
-                int step = end || length - offset < 12 ? 4 : 8;
-                String name = end ? "bridge_end_post" : step == 4 ? "bridge_segment_4"
-                        : offset <= length / 2 && offset + step > length / 2 ? "bridge_sag_segment_8" : "bridge_segment_8";
-                BlockPos origin = at(offset).offset(east ? 0 : -3, -4, east ? 3 : 0);
-                out.place(name, origin, east ? Rotation.COUNTERCLOCKWISE_90 : Rotation.NONE);
-                offset += step;
-            }
-        }
-    }
-
-    interface Placement {
-        void place(String name, BlockPos pos, Rotation rotation);
+    /** A deck along X or Z. The first and the last plank lie flush in the cloud of their island. */
+    record Bridge(Island from, Island to, boolean east, int x, int z, int length) {
+        int rise() { return to.top - from.top; }
+        BlockPos middle() { return new BlockPos(east ? x + length / 2 : x, from.top, east ? z : z + length / 2); }
+        BlockPos start() { return new BlockPos(x, from.top, z); }
+        BlockPos end() { return new BlockPos(east ? x + length - 1 : x, to.top, east ? z : z + length - 1); }
     }
 
     static long hash(long seed, int x, int z) {
@@ -74,67 +65,95 @@ final class Archipelago {
         return a ^ a >>> 31;
     }
 
+    static final Island CITADEL = new Island(0, 0, CitadelSite.CENTRE.getY(), 58, 0, null),
+            MILL = new Island(CitadelSite.ANNEX.getX(), CitadelSite.ANNEX.getZ(), CitadelSite.ANNEX.getY(), 18, 0, null);
+
+    /** The island of a lattice cell, or null where the Citadel needs the sky. */
     static Island main(long seed, int ix, int iz) {
         long salt = hash(seed, ix, iz);
-        if (Math.abs(ix) <= 1 && Math.abs(iz) <= 1) {
-            if (ix != 0 || iz > 0) return null;
-            return new Island(0, iz * STEP, 90, iz == 0 ? 58 : 21, salt, false);
-        }
-        int radius = 20 + Math.floorMod(salt, 9);
-        if (ix == 0 && (iz == -3 || iz == -2)) radius = 26;
-        int y = Math.abs(iz) <= 4 ? 90 : 85 + Math.floorMod(hash(seed, 17, Math.floorDiv(iz, 3)), 38);
-        return new Island(ix * STEP, iz * STEP, y, radius, salt, false);
+        if (ix == 0 && iz == 0) return CITADEL;
+        if (ix == 0 && iz == -3) return new Island(0, -3 * STEP, 90, 25, salt, Kind.ARRIVAL);
+        if (ix == 0 && iz == -1) return new Island(0, -STEP, 90, 21, salt, Kind.APPROACH);
+        if (Math.abs(ix) <= 1 && iz >= -1 && iz <= 2) return null;
+        if (ix == 0 && iz == -2) return new Island((int) (salt >>> 5 & 7) - 4, -2 * STEP, 85 + Math.floorMod(salt >>> 20, 5), 23, salt, Kind.HAMLET);
+        Kind[] kinds = {Kind.COTTAGE, Kind.GROVE, Kind.HAMLET, Kind.CANDY, Kind.COTTAGE, Kind.POND, Kind.TOWER, Kind.COTTAGE};
+        Kind kind = kinds[Math.floorMod(salt >>> 12, kinds.length)];
+        int radius = (kind == Kind.HAMLET ? 22 : 17) + Math.floorMod(salt, 6);
+        // Broad waves of height, with a little of its own for every island.
+        double wave = Math.sin(ix * .9 + iz * .55 + (seed & 63)) + Math.sin(iz * .8 - ix * .4 + (seed >> 6 & 63));
+        int top = 94 + (int) Math.round(8 * wave) + Math.floorMod(salt >>> 30, 9) - 4;
+        return new Island(ix * STEP + Math.floorMod(salt >>> 40, 15) - 7, iz * STEP + Math.floorMod(salt >>> 48, 15) - 7, top, radius, salt, kind);
     }
 
+    /** Every island that may reach into the chunk around this spot. */
     static List<Island> near(long seed, int x, int z) {
         List<Island> islands = new ArrayList<>();
+        if (Math.abs(x - MILL.x) <= 40 && Math.abs(z - MILL.z) <= 40) islands.add(MILL);
         int cx = Math.floorDiv(x + 32, STEP), cz = Math.floorDiv(z + 32, STEP);
-        for (int ix = cx - 1; ix <= cx + 1; ix++) {
-            for (int iz = cz - 1; iz <= cz + 1; iz++) {
-                Island island = main(seed, ix, iz);
-                if (island != null) islands.add(island);
-                int sx = ix * STEP + 32, sz = iz * STEP + 32;
-                long salt = hash(~seed, ix, iz);
-                if ((Math.abs(sx) > 75 || Math.abs(sz) > 85) && (salt & 3) == 0)
-                    islands.add(new Island(sx, sz, 111 + Math.floorMod(salt >>> 4, 34), 10 + (int) (salt >>> 9 & 3), salt, true));
-            }
+        for (int ix = cx - 1; ix <= cx + 1; ix++) for (int iz = cz - 1; iz <= cz + 1; iz++) {
+            Island island = main(seed, ix, iz);
+            if (island != null) islands.add(island);
+            Island skerry = skerry(seed, ix, iz);
+            if (skerry != null) islands.add(skerry);
         }
         return islands;
     }
 
-    static List<Bridge> links(long seed, Island island) {
-        if (island.central() || island.satellite) return List.of();
+    /** Small clouds that drift above and below the others. None may hide the Citadel from the road that leads to it. */
+    private static Island skerry(long seed, int ix, int iz) {
+        long salt = hash(~seed, ix, iz);
+        if ((salt & 3) != 0 || Math.abs(ix) <= 2 && iz >= -5 && iz <= 2 || Math.abs(ix) == 3 && Math.abs(iz) <= 1) return null;
+        int height = Math.floorMod(salt >>> 4, 40);
+        return new Island(ix * STEP + 32, iz * STEP + 32, height < 12 ? 66 + height : 104 + height, 7 + (int) (salt >>> 10 & 3), salt, Kind.SKERRY);
+    }
+
+    /** The bridges that leave this lattice cell toward the east and the south. */
+    static List<Bridge> links(long seed, int ix, int iz) {
         List<Bridge> links = new ArrayList<>(2);
         for (int dir = 0; dir < 2; dir++) {
-            boolean east = dir == 0;
-            Island next = main(seed, island.x / STEP + (east ? 1 : 0), island.z / STEP + (east ? 0 : 1));
-            if (next == null || next.central() || next.top != island.top) continue;
-            int start = (island.radius - 4) / 4 * 4;
-            int length = STEP - start - (next.radius - 4) / 4 * 4;
-            links.add(new Bridge(island, next, east, start, length));
+            Bridge bridge = bridge(seed, ix, iz, dir == 0);
+            if (bridge != null) links.add(bridge);
         }
         return links;
     }
 
-    static void landmarks(Island i, Placement out) {
-        if (i.central() || i.satellite) return;
-        BlockPos center = new BlockPos(i.x, i.top, i.z);
-        if (i.approach()) {
-            for (int side : new int[]{-7, 7}) out.place("peppermint_lamppost_a", center.offset(side, 0, -7), Rotation.NONE);
-            return;
+    private static Bridge bridge(long seed, int ix, int iz, boolean east) {
+        Island a = main(seed, ix, iz), b = main(seed, ix + (east ? 1 : 0), iz + (east ? 0 : 1));
+        if (a == null || b == null || a.kind == null || b.kind == null) return null;
+        int line = east ? Math.floorDiv(a.z + b.z, 2) : Math.floorDiv(a.x + b.x, 2);
+        int from = (east ? a.x : a.z) + CloudIsland.shore(a.radius, line - (east ? a.z : a.x)) - 2;
+        int to = (east ? b.x : b.z) - CloudIsland.shore(b.radius, line - (east ? b.z : b.x)) + 2;
+        if (to - from < 7 || !CloudBridge.spans(to - from + 1, b.top - a.top)) return null;
+        return new Bridge(a, b, east, east ? from : line, east ? line : from, to - from + 1);
+    }
+
+    private static List<Quay> quays(long seed, Island island) {
+        if (island.kind == Kind.SKERRY) return List.of();
+        int ix = Math.floorDiv(island.x + 32, STEP), iz = Math.floorDiv(island.z + 32, STEP);
+        List<Quay> quays = new ArrayList<>();
+        for (int side = 0; side < 4; side++) {
+            boolean east = side == 1 || side == 3;
+            Bridge bridge = bridge(seed, side == 3 ? ix - 1 : ix, side == 0 ? iz - 1 : iz, east);
+            if (bridge != null) quays.add(new Quay(side, east ? bridge.z - island.z : bridge.x - island.x));
         }
-        if (i.radius >= 24) {
-            String cottage = "elf_cottage_" + (char) ('a' + Math.floorMod(i.salt >>> 8, 6));
-            boolean west = i.arrival() || (i.salt & 2) == 0;
-            out.place(cottage, center.offset(west ? -17 : 5, -4, -17), Rotation.NONE);
-            out.place("starlight_spruce_grove", center.offset(west ? 5 : -17, -3, -17), Rotation.NONE);
-            if (i.arrival() || (i.salt & 1) == 0)
-                out.place("colossal_candy_cane_arch_cloud", center.offset(-8, -2, 9), Rotation.NONE);
-        } else {
-            out.place("starlight_spruce_grove", center.offset(-15, -3, -15), Rotation.NONE);
-        }
-        out.place("peppermint_lamppost_a", center.offset(-6, 0, 5), Rotation.NONE);
-        out.place("peppermint_lamppost_b", center.offset(4, 0, 5), Rotation.NONE);
+        if (island.kind == Kind.APPROACH) quays.add(new Quay(2, 0));     // the stone bridge to the gate
+        return quays;
+    }
+
+    // Neighbouring chunks ask for the same drawings one after another.
+    private record Key(long seed, Record what) {}
+    private static final Map<Key, Drawing> DRAWN = Collections.synchronizedMap(new LinkedHashMap<>(64, .75F, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<Key, Drawing> eldest) { return size() > 48; }
+    });
+
+    static Drawing draw(long seed, Island island) {
+        return DRAWN.computeIfAbsent(new Key(seed, island), k -> Drawing.of(
+                new CloudIsland(island.kind, island.radius, island.salt, quays(seed, island)), new BlockPos(island.x, island.top, island.z)));
+    }
+
+    static Drawing draw(long seed, Bridge bridge) {
+        return DRAWN.computeIfAbsent(new Key(seed, bridge), k -> Drawing.of(
+                new CloudBridge(bridge.length, bridge.rise(), bridge.east, hash(seed, bridge.x, bridge.z)), bridge.middle()));
     }
 
     private Archipelago() {}

@@ -9,7 +9,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
@@ -21,11 +20,7 @@ public final class RealmModule {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Frostbound.MODID);
     private static final DeferredRegister<MapCodec<? extends ChunkGenerator>> GENERATORS =
             DeferredRegister.create(Registries.CHUNK_GENERATOR, Frostbound.MODID);
-    private static final DeferredRegister<StructurePieceType> PIECES =
-            DeferredRegister.create(Registries.STRUCTURE_PIECE, Frostbound.MODID);
 
-    static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE =
-            PIECES.register("cloud_landmark", () -> RealmPiece::new);
     public static final DeferredBlock<AuroraPortalBlock> PORTAL = BLOCKS.registerBlock("aurora_portal",
             AuroraPortalBlock::new, p -> p.noCollision().noOcclusion().strength(-1).lightLevel(s -> 13)
                     .noLootTable().pushReaction(PushReaction.IMMOVEABLE));
@@ -50,8 +45,7 @@ public final class RealmModule {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         GENERATORS.register(modBus);
-        PIECES.register(modBus);
-        RealmPiece.init(modBus);
+        RealmResidents.init(modBus);
         PortalTravel.init(modBus);
         CloudUpdraftHandler.init(NeoForge.EVENT_BUS);
         RealmTests.init(modBus);

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/santa_ice_cage",
+        "weight": 9
+      },
+      {
+        "model": "frostbound:block/santa_ice_cage0"
+      },
+      {
+        "model": "frostbound:block/santa_ice_cage1"
+      },
+      {
+        "model": "frostbound:block/santa_ice_cage2"
+      }
+    ]
+  }
+}

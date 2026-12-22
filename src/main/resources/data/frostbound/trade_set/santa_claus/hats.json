@@ -1,0 +1,11 @@
+{
+  "amount": 5,
+  "trades": [
+    "frostbound:santa_claus/hats/santa_hat",
+    "frostbound:santa_claus/hats/elf_cap",
+    "frostbound:santa_claus/hats/red_pom_pom_beanie",
+    "frostbound:santa_claus/hats/woolen_ear_flap_hat",
+    "frostbound:santa_claus/hats/fur_trapper_hat"
+  ],
+  "random_sequence": "frostbound:trade_set/santa_claus/hats"
+}

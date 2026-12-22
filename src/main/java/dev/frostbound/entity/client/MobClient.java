@@ -52,6 +52,7 @@ public final class MobClient {
         renderers.registerRenderer(ModEntities.SNOWBALL_GRENADE, c -> new ThrownItemRenderer<>(c, 1.2F, false));
         renderers.registerRenderer(ModEntities.ICE_CHUNK, IceChunkRenderer::new);
         renderers.registerRenderer(ModEntities.SLED, c -> new SledRenderer<>(c));
+        CitadelRenderers.register(renderers);
         renderers.register(bus);
     }
 

@@ -16,7 +16,6 @@ from __future__ import annotations
 import json
 import os
 import random
-import shutil
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA = os.path.join(ROOT, "src", "main", "resources", "data")
@@ -567,11 +566,11 @@ GOATS = ("minecraft:goat", 5, 1, 3)
 # id: (temperature, downfall, sky, fog, water, water_fog, grass, foliage, particles, music, creatures, freeze)
 BIOME_DEFS: dict[str, dict] = {
     "candy_cane_canyon": dict(temp=-0.1, down=0.4, sky="#a9b8ff", fog="#ffe3ec", water="#e05a7a", water_fog="#5a1426",
-                              grass="#9fc5a0", foliage="#7fae86", parts=[("minecraft:snowflake", 0.002)],
+                              grass="#9fc5a0", foliage="#7fae86", parts=[("frostbound:drifting_snow", 0.0012)],
                               music="minecraft:music.overworld.cherry_grove", creatures=[RABBITS]),
     "shattered_ornament_peaks": dict(temp=-0.7, down=0.9, sky="#7f9cff", fog="#dbe6ff", water="#3d57d6", water_fog="#050533",
                                      grass="#8fb2a0", foliage="#6f9a86",
-                                     parts=[("minecraft:snowflake", 0.006), ("minecraft:end_rod", 0.0004)],
+                                     parts=[("frostbound:drifting_snow", 0.0028), ("minecraft:end_rod", 0.0004)],
                                      music="minecraft:music.overworld.frozen_peaks", creatures=[GOATS]),
     "gingerbread_canyon": dict(temp=0.0, down=0.3, sky="#b8c6ff", fog="#f7e2c9", water="#7a4a2c", water_fog="#2a1608",
                                grass="#a8b98a", foliage="#8aa06e", parts=[("minecraft:white_ash", 0.004)],
@@ -584,19 +583,19 @@ BIOME_DEFS: dict[str, dict] = {
                                     music="minecraft:music.overworld.old_growth_taiga", creatures=[WOLVES, FOXES, RABBITS]),
     "midnight_astral_snowfield": dict(temp=-0.5, down=0.5, sky="#3a3f9e", fog="#4b3f8f", water="#2a2f8a", water_fog="#0a0830",
                                       grass="#6a7fb0", foliage="#5a6a9e",
-                                      parts=[("minecraft:end_rod", 0.0012), ("minecraft:snowflake", 0.002)],
+                                      parts=[("minecraft:end_rod", 0.0012), ("frostbound:drifting_snow", 0.0012)],
                                       music="minecraft:music.overworld.meadow", creatures=[RABBITS]),
     "frozen_toybox_valley": dict(temp=-0.3, down=0.6, sky="#90a8e0", fog="#d8dfee", water="#3d6ad0", water_fog="#0b1d44",
-                                 grass="#7a9e86", foliage="#5c8a6c", parts=[("minecraft:snowflake", 0.003)],
+                                 grass="#7a9e86", foliage="#5c8a6c", parts=[("frostbound:drifting_snow", 0.0016)],
                                  music="minecraft:music.overworld.forest", creatures=[RABBITS, FOXES]),
     "gift_tundra": dict(temp=-0.2, down=0.5, sky="#8fb3ff", fog="#e2ecff", water="#3d57d6", water_fog="#050533",
-                        grass="#80a88c", foliage="#60906e", parts=[("minecraft:snowflake", 0.004)],
+                        grass="#80a88c", foliage="#60906e", parts=[("frostbound:drifting_snow", 0.002)],
                         music="minecraft:music.overworld.snowy_slopes", creatures=[RABBITS, FOXES, POLAR]),
     "aurora_glacier": dict(temp=-0.9, down=0.9, sky="#6f8fff", fog="#cfe6ff", water="#2a6fd6", water_fog="#04203f",
-                           grass="#8fb0b0", foliage="#709a9a", parts=[("minecraft:snowflake", 0.012)],
+                           grass="#8fb0b0", foliage="#709a9a", parts=[("frostbound:drifting_snow", 0.0045)],
                            music="minecraft:music.overworld.jagged_peaks", creatures=[POLAR, GOATS]),
     "frosted_pine_valley": dict(temp=-0.2, down=0.6, sky="#9ab8ff", fog="#e6eeff", water="#3f76e4", water_fog="#050533",
-                                grass="#79a07e", foliage="#58865f", parts=[("minecraft:snowflake", 0.002)],
+                                grass="#79a07e", foliage="#58865f", parts=[("frostbound:drifting_snow", 0.0012)],
                                 music="minecraft:music.overworld.forest", creatures=[WOLVES, RABBITS, FOXES]),
     "solstice_crystal_caverns": dict(temp=-0.4, down=0.4, sky="#7fa1ff", fog="#9fd8ff", water="#2fa8c8", water_fog="#0a3044",
                                      grass="#6fa89a", foliage="#4f8a7a", parts=[("minecraft:glow", 0.003)],
@@ -782,7 +781,10 @@ def tags() -> None:
 # =========================================================================== main
 def main() -> None:
     for sub in ("biome", "feature", "placed_feature", "material_rule"):
-        shutil.rmtree(os.path.join(WG, sub), ignore_errors=True)
+        for name in os.listdir(os.path.join(WG, sub)) if os.path.isdir(os.path.join(WG, sub)) else ():
+            # The Nether and the Cloud Realm have generators of their own.
+            if name not in ("frozen_nether_pass.json", "snow_lichen.json", "snow_lichen_patches.json", "santas_realm.json"):
+                os.remove(os.path.join(WG, sub, name))
     per_biome = build_features()
     per_biome = order_features({b: [f for f in fs if f] for b, fs in per_biome.items()})
     for bid, d in BIOME_DEFS.items():

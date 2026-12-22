@@ -35,8 +35,11 @@
   provider)`, `register(bus)` in a `@Mod(dist = CLIENT)` class. `EntityRenderersEvent.RegisterRenderers` does not exist.
 - GeckoLib: `GeoRenderState` is mixed into vanilla states at runtime, so a renderer needs
   `R extends LivingEntityRenderState & GeoRenderState`. A glow layer without a `_glowmask` texture turns the mob magenta.
-- `Entity.invulnerableTime` is private (`getInvulnerableTime()` / `setInvulnerableTime()`); `RangedAttackGoal` takes
-  `IntSupplier` intervals.
+- The half second after a hit is `LivingEntity.damageCooldownTime` (public). `Entity.setInvulnerableTime` is something else and does not
+  let a second hit through. `RangedAttackGoal` takes `IntSupplier` intervals.
+- Villager trades are data: `villager_trade/<name>.json` and `trade_set/<name>.json`; `addOffersFromTradeSet` fills a merchant.
+- A stand-in `ServerPlayer` on an `EmbeddedChannel` (see `CitadelTests.fighter`) is seen by `level.getPlayers`; `makeMockPlayer` is not.
+  Such a player has no client channels, so check `connection.hasChannel(TYPE)` before sending one of our packets.
 - Biome spawns live in the environment attribute `minecraft:gameplay/natural_mob_spawns`; NeoForge's
   `neoforge:add_spawns` biome modifier feeds it. Counts are an int or a `minecraft:uniform` object.
 - Tags that matter: `minecraft:immune_to_freezing`, `minecraft:can_equip_saddle`. Villagers flee mobs listed in the
@@ -92,6 +95,20 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
   fences, walls and bars, because the blocks are placed without neighbour updates.
 - `tools/autoshot/scenes/m5_castles.py far,gate x,z ...` photographs natural outposts from the same side, whatever way the gate faces.
 
+## The Cloud Realm and the Citadel
+- `realm/Archipelago` decides from the seed which islands exist and which bridges join them; `castle/CloudIsland`, `CloudBridge` and
+  `SantaCitadel` draw them on a `Canvas`; `realm/Drawing` turns a canvas into block states. `CloudRealmChunkGenerator` cuts the drawings
+  into chunks, so nothing is saved as a structure. Preview: `tools/castle/preview.sh out.jpg far CITADEL`, `ISLE:KIND:radius:seed`,
+  `BRIDGE:length:rise:seed`. To see a change in the game, delete `dimensions/frostbound/santas_realm` of the test save.
+- `realm_islands`, `cloud_routes` and `citadel_ways` walk every island, bridge, stair and chest on foot, for many seeds.
+- All places of the Great Hall (throne, pylons, braziers, arches, cavalry gate) are constants in `SantaCitadel`, measured from
+  `CitadelSite.CENTRE`. `citadel/Arena` turns them into world positions, so a king summoned elsewhere fights in a hall of the same size.
+- `citadel/FrostKing` is a state machine (`Mood`) with three phases on top of `HeavyAttackGoal`. Damage is capped so that no blow can skip
+  the storm or the last stand. `CitadelKeeper` puts him and Santa in place when someone comes near, and finishes a liberation that a
+  server stop interrupted. `Liberation` ends the fight, `Aftermath` is everything that happens in the Overworld later.
+- `CitadelTests.king` plays the whole fight on a bare stage. `tools/autoshot/scenes/m7_fight.py` photographs it in the real hall.
+- What Santa and the elves say and sell is in `tools/citadel/folk.py`; the advancement tab is `tools/story/gen_story.py`.
+
 ## The Frozen Nether
 - **Vanilla blocks are recoloured, never copied.** `client/Repaint` is a sprite source (`frostbound:repainted`, listed in
   `assets/minecraft/atlases/blocks.json` and `items.json`) and `client/Repaints` holds the entity skins. Both read vanilla's own textures while
@@ -106,3 +123,11 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
 - Fog on screen is about 15% darker than the colour in the biome file. Night Vision turns it bright blue, so clear effects before a photo.
 - `tools/dev/region.py` reads a saved world without starting the game: `pieces x z` lists a structure's pieces with their boxes, `map` prints
   a layer of blocks. That is how `tools/autoshot/scenes/m6_mobs.py` got its camera spots.
+
+### The way in and the way home
+
+- The veil a player sees inside a portal is hard-wired to the Nether's picture. `realm/client/PortalVeil` puts it out for that one HUD layer and
+  draws the aurora instead.
+- Villages need a bell: the celebration looks for one (`PoiTypes.MEETING`), and villagers gather round it. It hangs in the south gateway of
+  `village_square_tree`. Where a village has none, the fireworks go up over the houses.
+- `tools/autoshot/scenes/m7_portal.py` walks through the portal and back as a real player.

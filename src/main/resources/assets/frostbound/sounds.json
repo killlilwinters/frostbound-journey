@@ -509,6 +509,258 @@
       }
     ]
   },
+  "entity.frost_king.ambient": {
+    "subtitle": "subtitles.frostbound.entity.frost_king.ambient",
+    "sounds": [
+      {
+        "name": "frostbound:entity/frost_king/breath1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/frost_king/breath2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.frost_king.hurt": {
+    "subtitle": "subtitles.frostbound.entity.frost_king.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.packed_ice.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "frostbound:entity/frost_king/voice1",
+        "volume": 0.6,
+        "pitch": 1.25
+      },
+      {
+        "name": "frostbound:entity/frost_king/voice2",
+        "volume": 0.6,
+        "pitch": 1.25
+      },
+      {
+        "name": "frostbound:entity/frost_king/voice3",
+        "volume": 0.6,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "entity.frost_king.death": {
+    "subtitle": "subtitles.frostbound.entity.frost_king.death",
+    "sounds": [
+      {
+        "name": "frostbound:entity/frost_king/roar1",
+        "volume": 1.0,
+        "pitch": 0.75
+      },
+      {
+        "name": "frostbound:entity/frost_king/roar2",
+        "volume": 1.0,
+        "pitch": 0.75
+      }
+    ]
+  },
+  "entity.frost_king.warn": {
+    "subtitle": "subtitles.frostbound.entity.frost_king.warn",
+    "sounds": [
+      {
+        "name": "frostbound:entity/frost_king/strain1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/frost_king/strain2",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/frost_king/strain3",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.frost_king.roar": {
+    "subtitle": "subtitles.frostbound.entity.frost_king.roar",
+    "sounds": [
+      {
+        "name": "frostbound:entity/frost_king/roar1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/frost_king/roar2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.frost_king.blink": {
+    "subtitle": "subtitles.frostbound.entity.frost_king.blink",
+    "sounds": [
+      {
+        "name": "frostbound:entity/frost_king/blink1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/frost_king/blink2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.frost_king.nova": {
+    "subtitle": "subtitles.frostbound.entity.frost_king.nova",
+    "sounds": [
+      {
+        "name": "frostbound:entity/frost_king/nova1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/frost_king/nova2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.permafrost_pylon.shatter": {
+    "subtitle": "subtitles.frostbound.entity.permafrost_pylon.shatter",
+    "sounds": [
+      {
+        "name": "frostbound:entity/permafrost_pylon/shatter1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/permafrost_pylon/shatter2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.santa_claus.ambient": {
+    "subtitle": "subtitles.frostbound.entity.santa_claus.ambient",
+    "sounds": [
+      {
+        "name": "frostbound:entity/santa_claus/hum1",
+        "volume": 0.7,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/santa_claus/hum2",
+        "volume": 0.7,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/santa_claus/hum3",
+        "volume": 0.7,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.santa_claus.hurt": {
+    "subtitle": "subtitles.frostbound.entity.santa_claus.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.hurt",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.santa_claus.death": {
+    "subtitle": "subtitles.frostbound.entity.santa_claus.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.death",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.santa_claus.laugh": {
+    "subtitle": "subtitles.frostbound.entity.santa_claus.laugh",
+    "sounds": [
+      {
+        "name": "frostbound:entity/santa_claus/laugh1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/santa_claus/laugh2",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/santa_claus/laugh3",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.workshop_elf.ambient": {
+    "subtitle": "subtitles.frostbound.entity.workshop_elf.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.ambient",
+        "type": "event",
+        "pitch": 1.55,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.workshop_elf.hurt": {
+    "subtitle": "subtitles.frostbound.entity.workshop_elf.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.hurt",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.workshop_elf.death": {
+    "subtitle": "subtitles.frostbound.entity.workshop_elf.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.death",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.solstice_star.burst": {
+    "subtitle": "subtitles.frostbound.entity.solstice_star.burst",
+    "sounds": [
+      {
+        "name": "minecraft:entity.firework_rocket.twinkle",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.8
+      },
+      {
+        "name": "frostbound:entity/solstice_star/shoot1",
+        "volume": 0.5,
+        "pitch": 0.7
+      },
+      {
+        "name": "frostbound:entity/solstice_star/shoot2",
+        "volume": 0.5,
+        "pitch": 0.7
+      }
+    ]
+  },
   "entity.ice_chunk.shatter": {
     "subtitle": "subtitles.frostbound.entity.ice_chunk.shatter",
     "sounds": [
@@ -530,6 +782,41 @@
       },
       {
         "name": "frostbound:entity/sled/glide2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "event.citadel.fanfare": {
+    "subtitle": "subtitles.frostbound.event.citadel.fanfare",
+    "sounds": [
+      {
+        "name": "frostbound:entity/citadel/fanfare1",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "event.citadel.chimes": {
+    "subtitle": "subtitles.frostbound.event.citadel.chimes",
+    "sounds": [
+      {
+        "name": "frostbound:entity/citadel/chimes1",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "item.solstice_scepter.shoot": {
+    "subtitle": "subtitles.frostbound.item.solstice_scepter.shoot",
+    "sounds": [
+      {
+        "name": "frostbound:entity/solstice_star/shoot1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/solstice_star/shoot2",
         "volume": 1.0,
         "pitch": 1.0
       }

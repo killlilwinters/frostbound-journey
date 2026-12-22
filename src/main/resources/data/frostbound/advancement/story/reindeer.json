@@ -1,0 +1,29 @@
+{
+  "parent": "frostbound:story/village_lights",
+  "display": {
+    "icon": {
+      "id": "frostbound:snow_lichen"
+    },
+    "title": {
+      "translate": "advancement.frostbound.reindeer"
+    },
+    "description": {
+      "translate": "advancement.frostbound.reindeer.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:tame_animal",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "frostbound:reindeer"
+          }
+        }
+      }
+    }
+  }
+}

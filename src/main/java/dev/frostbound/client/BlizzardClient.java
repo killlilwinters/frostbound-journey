@@ -1,6 +1,7 @@
 package dev.frostbound.client;
 
 import dev.frostbound.client.sound.WindLoopSound;
+import dev.frostbound.citadel.Whiteout;
 import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.registry.ModParticles;
 import dev.frostbound.registry.ModSounds;
@@ -31,6 +32,8 @@ public final class BlizzardClient {
     private static float intensity;
     /** 0..1, how exposed the camera player is (eased). */
     private static float exposure;
+    /** The Frost King's storm: the same weather, but under a roof. */
+    private static boolean whiteout;
     private static WindLoopSound outdoorLoop;
     private static WindLoopSound indoorLoop;
     private static int gustCooldown = 200;
@@ -41,6 +44,8 @@ public final class BlizzardClient {
 
     public static float intensity() { return intensity; }
     public static float exposure() { return exposure; }
+    /** How thick the Frost King's own storm is around the camera; it hides the sky even indoors. */
+    public static float whiteout() { return whiteout ? intensity : 0.0F; }
 
     public static void install(IEventBus gameBus) {
         gameBus.addListener(BlizzardClient::onClientTick);
@@ -59,9 +64,10 @@ public final class BlizzardClient {
         }
         if (mc.isPaused()) return;
 
-        boolean on = ClientFrostState.blizzard() && level.dimension() == Level.OVERWORLD;
-        intensity = approach(intensity, on ? 1.0F : 0.0F, 1.0F / 160.0F);
-        exposure = approach(exposure, Exposure.of(level, player), 0.06F);
+        whiteout = Whiteout.at(player.position());
+        boolean on = whiteout || ClientFrostState.blizzard() && level.dimension() == Level.OVERWORLD;
+        intensity = approach(intensity, on ? 1.0F : 0.0F, whiteout || level.dimension() != Level.OVERWORLD ? 1.0F / 40.0F : 1.0F / 160.0F);
+        exposure = approach(exposure, whiteout ? 1.0F : Exposure.of(level, player), 0.06F);
         if (intensity <= 0.001F) return;
 
         spawnSnow(mc, level, player);
@@ -100,7 +106,7 @@ public final class BlizzardClient {
             double y = player.getEyeY() + (random.nextDouble() - 0.35) * 14;
             double z = player.getZ() + (random.nextDouble() - 0.5) * 26 - wz * 10;
             cursor.set(x, y, z);
-            if (!level.canSeeSky(cursor)) continue;
+            if (!open(level, cursor)) continue;
             double speed = 0.8 + random.nextDouble() * 0.45;
             level.addParticle(ModParticles.BLIZZARD_FLAKE.get(), x, y, z, wx * speed, -0.12 - random.nextDouble() * 0.12, wz * speed);
         }
@@ -110,9 +116,13 @@ public final class BlizzardClient {
             double y = player.getY() + random.nextDouble() * 4.0 - 0.5;
             double z = player.getZ() + (random.nextDouble() - 0.5) * 20 - wz * 8;
             cursor.set(x, y, z);
-            if (!level.canSeeSky(cursor)) continue;
+            if (!open(level, cursor)) continue;
             level.addParticle(ModParticles.WIND_STREAK.get(), x, y, z, wx * 1.7, 0.0, wz * 1.7);
         }
+    }
+
+    private static boolean open(ClientLevel level, BlockPos pos) {
+        return whiteout ? level.getBlockState(pos).isAir() : level.canSeeSky(pos);
     }
 
     private static void ensureSounds(Minecraft mc) {

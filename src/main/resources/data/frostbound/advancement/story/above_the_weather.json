@@ -1,0 +1,23 @@
+{
+  "parent": "frostbound:story/north_star",
+  "display": {
+    "icon": {
+      "id": "frostbound:cloud_wool"
+    },
+    "title": {
+      "translate": "advancement.frostbound.above_the_weather"
+    },
+    "description": {
+      "translate": "advancement.frostbound.above_the_weather.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "frostbound:santas_realm"
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 package dev.frostbound;
 
 import com.mojang.logging.LogUtils;
+import dev.frostbound.citadel.CitadelModule;
 import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.core.FrostboundServerEvents;
 import dev.frostbound.dev.DevServerHooks;
@@ -63,6 +64,7 @@ public final class Frostbound {
         OutpostModule.init(modBus);
         NetherModule.init(modBus);
         RealmModule.init(modBus);
+        CitadelModule.init(modBus);
         NorthStarTargets.setOverworldLocator(OutpostTracker::nearestUnconquered);
         FrostboundServerEvents.install(NeoForge.EVENT_BUS);
         ServerTasks.install(NeoForge.EVENT_BUS);

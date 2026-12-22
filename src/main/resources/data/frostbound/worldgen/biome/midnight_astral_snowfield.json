@@ -131,9 +131,9 @@
         },
         {
           "particle": {
-            "type": "minecraft:snowflake"
+            "type": "frostbound:drifting_snow"
           },
-          "probability": 0.002
+          "probability": 0.0012
         }
       ],
       "modifier": "append"

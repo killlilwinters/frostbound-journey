@@ -1,0 +1,25 @@
+{
+  "amount": 7,
+  "trades": [
+    "frostbound:workshop_elf/goods/gingerbread_cookie",
+    "frostbound:workshop_elf/goods/hot_cocoa_mug",
+    "frostbound:workshop_elf/goods/peppermint_bark",
+    "frostbound:workshop_elf/goods/cloud_wool",
+    "frostbound:workshop_elf/goods/cloud_block",
+    "frostbound:workshop_elf/goods/aurora_moss_block",
+    "frostbound:workshop_elf/goods/festive_garland",
+    "frostbound:workshop_elf/goods/red_toy_planks",
+    "frostbound:workshop_elf/goods/blue_toy_planks",
+    "frostbound:workshop_elf/goods/yellow_toy_planks",
+    "frostbound:workshop_elf/goods/elf_gift_crate",
+    "frostbound:workshop_elf/goods/reindeer_plushie",
+    "frostbound:workshop_elf/goods/snowman_plushie",
+    "frostbound:workshop_elf/goods/red_gift_block",
+    "frostbound:workshop_elf/goods/clockwork_scrap",
+    "frostbound:workshop_elf/goods/star_lantern",
+    "frostbound:workshop_elf/goods/buys_ice_solstice_shard",
+    "frostbound:workshop_elf/goods/buys_string",
+    "frostbound:workshop_elf/goods/buys_paper"
+  ],
+  "random_sequence": "frostbound:trade_set/workshop_elf/goods"
+}

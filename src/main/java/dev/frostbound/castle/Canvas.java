@@ -16,7 +16,6 @@ import java.util.Random;
  */
 public class Canvas {
     public static final int R = 72, DOWN = 24, UP = 103;
-    private static final int SIZE = 2 * R + 1, LAYERS = DOWN + UP + 1;
     public static final String AIR = "air";
     protected static final String N = "north", E = "east", S = "south", W = "west";
     protected static final String[] SIDES = {N, E, S, W};
@@ -46,45 +45,70 @@ public class Canvas {
     public final List<String> palette = new ArrayList<>(List.of("untouched", AIR));
     public final List<Marker> markers = new ArrayList<>();
     public final List<Chest> chests = new ArrayList<>();
+    /** How far this drawing reaches from its centre. Castles use {@link #R}, {@link #DOWN} and {@link #UP}. */
+    public final int reach, down, up;
+    private final int size, layers;
     /** The ground is clamped between these two heights in every column; the terrain supplies the rest. */
-    public final short[] low = new short[SIZE * SIZE], high = new short[SIZE * SIZE];
+    public final short[] low, high;
     /** Columns where nothing that grew there may stay. */
-    public final boolean[] bare = new boolean[SIZE * SIZE];
+    public final boolean[] bare;
     /** Block that each column continues with below its lowest drawn cell, down to the terrain. 0 is none. */
-    public final short[] leg = new short[SIZE * SIZE];
-    private final short[] cells = new short[SIZE * SIZE * LAYERS];
+    public final short[] leg;
+    private final short[] cells;
     private final Map<String, Short> ids = new HashMap<>(Map.of(AIR, (short) 1));
     protected final Random rng;
-    protected int turn;
+    /** What is drawn next is turned this many quarters and then moved to this origin. */
+    protected int turn, ox, oy, oz;
 
-    protected Canvas(long seed) {
+    protected Canvas(long seed) { this(seed, R, DOWN, UP); }
+
+    protected Canvas(long seed, int reach, int down, int up) {
         rng = new Random(seed);
+        this.reach = reach;
+        this.down = down;
+        this.up = up;
+        size = 2 * reach + 1;
+        layers = down + up + 1;
+        low = new short[size * size];
+        high = new short[size * size];
+        bare = new boolean[size * size];
+        leg = new short[size * size];
+        cells = new short[size * size * layers];
         Arrays.fill(low, Short.MIN_VALUE);
         Arrays.fill(high, Short.MAX_VALUE);
     }
 
     // ---- cells ----
 
-    public static int column(int x, int z) { return (x + R) * SIZE + z + R; }
+    /** Where the column at x, z is in the ground maps. */
+    public final int column(int x, int z) { return (x + reach) * size + z + reach; }
 
-    public static boolean inside(int x, int y, int z) {
-        return Math.abs(x) <= R && Math.abs(z) <= R && y >= -DOWN && y <= UP;
+    public final boolean inside(int x, int y, int z) {
+        return Math.abs(x) <= reach && Math.abs(z) <= reach && y >= -down && y <= up;
     }
 
     /** Palette index in the castle's final orientation. */
     public int cell(int x, int y, int z) {
-        return inside(x, y, z) ? cells[column(x, z) * LAYERS + y + DOWN] : 0;
+        return inside(x, y, z) ? cells[column(x, z) * layers + y + down] : 0;
     }
 
-    private int turnedX(int x, int z) { return switch (turn) { case 1 -> -z; case 2 -> -x; case 3 -> z; default -> x; }; }
+    private int turnedX(int x, int z) { return ox + switch (turn) { case 1 -> -z; case 2 -> -x; case 3 -> z; default -> x; }; }
 
-    private int turnedZ(int x, int z) { return switch (turn) { case 1 -> x; case 2 -> -z; case 3 -> -x; default -> z; }; }
+    private int turnedZ(int x, int z) { return oz + switch (turn) { case 1 -> x; case 2 -> -z; case 3 -> -x; default -> z; }; }
 
-    protected String get(int x, int y, int z) { return palette.get(cell(turnedX(x, z), y, turnedZ(x, z))); }
+    /** Moves the origin of what is drawn next. */
+    protected void frame(int x, int y, int z, int turn) {
+        ox = x;
+        oy = y;
+        oz = z;
+        this.turn = turn;
+    }
 
-    protected boolean untouched(int x, int y, int z) { return cell(turnedX(x, z), y, turnedZ(x, z)) == 0; }
+    protected String get(int x, int y, int z) { return palette.get(cell(turnedX(x, z), y + oy, turnedZ(x, z))); }
 
-    protected boolean open(int x, int y, int z) { return cell(turnedX(x, z), y, turnedZ(x, z)) < 2; }
+    protected boolean untouched(int x, int y, int z) { return cell(turnedX(x, z), y + oy, turnedZ(x, z)) == 0; }
+
+    protected boolean open(int x, int y, int z) { return cell(turnedX(x, z), y + oy, turnedZ(x, z)) < 2; }
 
     private short id(String spec) {
         Short known = ids.get(spec);
@@ -113,13 +137,13 @@ public class Canvas {
 
     protected void set(int x, int y, int z, String spec) {
         int px = turnedX(x, z), pz = turnedZ(x, z);
-        if (spec != null && inside(px, y, pz)) cells[column(px, pz) * LAYERS + y + DOWN] = id(turned(spec, turn));
+        if (spec != null && inside(px, y + oy, pz)) cells[column(px, pz) * layers + y + oy + down] = id(turned(spec, turn));
     }
 
     /** Returns a cell to the open air outside the castle. */
     protected void erase(int x, int y, int z) {
         int px = turnedX(x, z), pz = turnedZ(x, z);
-        if (inside(px, y, pz)) cells[column(px, pz) * LAYERS + y + DOWN] = 0;
+        if (inside(px, y + oy, pz)) cells[column(px, pz) * layers + y + oy + down] = 0;
     }
 
     protected void soft(int x, int y, int z, String spec) { if (open(x, y, z)) set(x, y, z, spec); }
@@ -151,12 +175,12 @@ public class Canvas {
 
     protected void mark(int x, int y, int z, String name, String facing) {
         set(x, y, z, AIR);
-        markers.add(new Marker(turnedX(x, z), y, turnedZ(x, z), name, side(facing, turn)));
+        markers.add(new Marker(turnedX(x, z), y + oy, turnedZ(x, z), name, side(facing, turn)));
     }
 
     protected void chest(int x, int y, int z, String table, String facing) {
         set(x, y, z, "barrel facing=" + facing);
-        chests.add(new Chest(turnedX(x, z), y, turnedZ(x, z), table));
+        chests.add(new Chest(turnedX(x, z), y + oy, turnedZ(x, z), table));
     }
 
     // ---- chance ----
@@ -317,8 +341,8 @@ public class Canvas {
 
     /** Icicles under every ledge that is open to the sky side of the castle. */
     protected void drips(double density) {
-        turn = 0;
-        for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) for (int y = UP - 1; y > -6; y--) {
+        frame(0, 0, 0, 0);
+        for (int x = -reach; x <= reach; x++) for (int z = -reach; z <= reach; z++) for (int y = up - 1; y > -6; y--) {
             if (cell(x, y, z) != 0 || !full(cell(x, y + 1, z)) || rng.nextDouble() > density * (0.3 + 1.4 * noise(x, z, 4, 77))) continue;
             int room = 0;
             while (room < 6 && cell(x, y - room, z) == 0) room++;
@@ -341,8 +365,8 @@ public class Canvas {
 
     /** Works out what depends on neighbours: fence and wall arms, bars, and the taper of icicles. */
     protected void finish() {
-        turn = 0;
-        for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) for (int y = -DOWN; y <= UP; y++) {
+        frame(0, 0, 0, 0);
+        for (int x = -reach; x <= reach; x++) for (int z = -reach; z <= reach; z++) for (int y = -down; y <= up; y++) {
             int id = cell(x, y, z);
             if (id < 2) continue;
             String spec = palette.get(id);

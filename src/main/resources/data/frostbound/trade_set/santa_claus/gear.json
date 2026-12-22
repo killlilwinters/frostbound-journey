@@ -1,0 +1,14 @@
+{
+  "amount": 4,
+  "trades": [
+    "frostbound:santa_claus/gear/enchanted_fur_lined_parka",
+    "frostbound:santa_claus/gear/enchanted_fur_lined_trousers",
+    "frostbound:santa_claus/gear/enchanted_fur_lined_boots",
+    "frostbound:santa_claus/gear/enchanted_snowshoes",
+    "frostbound:santa_claus/gear/enchanted_hearthfire_blade",
+    "frostbound:santa_claus/gear/enchanted_crystalline_bow",
+    "frostbound:santa_claus/gear/enchanted_diamond_pickaxe",
+    "frostbound:santa_claus/gear/aurora_upgrade_smithing_template"
+  ],
+  "random_sequence": "frostbound:trade_set/santa_claus/gear"
+}

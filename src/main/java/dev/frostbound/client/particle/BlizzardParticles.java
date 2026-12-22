@@ -7,6 +7,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.RandomSource;
 import net.neoforged.bus.api.IEventBus;
@@ -20,6 +21,7 @@ public final class BlizzardParticles {
     static {
         PROVIDERS.registerSpriteRegistration(ModParticles.BLIZZARD_FLAKE, sprites -> new FlakeProvider(sprites));
         PROVIDERS.registerSpriteRegistration(ModParticles.WIND_STREAK, sprites -> new StreakProvider(sprites));
+        PROVIDERS.registerSpriteRegistration(ModParticles.DRIFTING_SNOW, sprites -> new DriftProvider(sprites));
         PROVIDERS.registerSpriteRegistration(ModParticles.STEAM, SteamParticle.Provider::new);
     }
 
@@ -103,6 +105,18 @@ public final class BlizzardParticles {
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
                                        double xd, double yd, double zd, RandomSource random) {
             return new Flake(level, x, y, z, xd, yd, zd, sprites);
+        }
+    }
+
+    record DriftProvider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType> {
+        @Override
+        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
+                                       double xd, double yd, double zd, RandomSource random) {
+            if (!level.canSeeSky(BlockPos.containing(x, y, z))) return null;
+            Flake flake = new Flake(level, x, y, z, (random.nextFloat() - 0.5F) * 0.05, -0.05 - random.nextFloat() * 0.04, (random.nextFloat() - 0.5F) * 0.05, sprites);
+            flake.scale(0.7F);
+            flake.setLifetime(90 + random.nextInt(60));
+            return flake;
         }
     }
 

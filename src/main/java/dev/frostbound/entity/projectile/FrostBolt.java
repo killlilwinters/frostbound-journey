@@ -41,7 +41,7 @@ public class FrostBolt extends AbstractArrow {
     protected void doPostHurtEffects(LivingEntity victim) {
         super.doPostHurtEffects(victim);
         ChilledEffect.apply(victim, 4, 0, getOwner());
-        victim.setInvulnerableTime(Math.min(victim.getInvulnerableTime(), 4)); // the whole burst can land
+        victim.damageCooldownTime = Math.min(victim.damageCooldownTime, 4); // the whole burst can land
     }
 
     @Override

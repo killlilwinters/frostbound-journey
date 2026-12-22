@@ -15,6 +15,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import art  # noqa: E402
+from PIL import Image  # noqa: E402
 from preview import rigs  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -178,6 +179,10 @@ LOOT = {
     'frost_brute': [drop('minecraft:packed_ice', 1, 3), drop('minecraft:iron_ingot', 0, 2), drop('raw_aurora_star', 1, 1, chance=0.15)],
     'undead_iceman': [drop('minecraft:rotten_flesh', 0, 2), drop('minecraft:bone', 0, 1), drop('minecraft:iron_ingot', 1, 1, chance=0.04)],
     'undead_ice_archer': [drop('minecraft:arrow', 0, 2), drop('minecraft:bone', 0, 2)],
+    'frost_king': [drop('ice_solstice_shard', 6, 12, 0), drop('ruby_solstice_shard', 4, 8, 0), drop('emerald_solstice_shard', 4, 8, 0),
+                   drop('gold_solstice_shard', 4, 8, 0), drop('raw_aurora_star', 4, 8, 0), drop('clockwork_heart', 1, 2, 0),
+                   drop('minecraft:diamond', 4, 8, 0), drop('gold_gift_block', 2, 3, 0)],
+    'workshop_elf': [drop('gingerbread_cookie', 0, 2, 0)],
     'labyrinth_warden': [drop('vault_key', 1, 1, 0), drop('minecraft:iron_ingot', 2, 5), drop('raw_aurora_star', 1, 2, 0), drop('ice_solstice_shard', 1, 3)],
 }
 
@@ -298,22 +303,23 @@ def fragments():
     lang.update({'subtitles.frostbound.entity.' + k: v for k, v in SET_PIECES.items()})
     write(f'{ROOT}/tools/assets/lang/mobs.json', lang)
 
+    people = [FB + m for m in ('frost_king', 'permafrost_pylon', 'santa_claus', 'workshop_elf')]
     legion = [FB + m for m in ('ice_walker', 'ice_archer', 'frost_wraith', 'frost_pillager', 'frost_brute', 'undead_iceman',
                                'undead_ice_archer', 'labyrinth_warden')]
-    everyone = [FB + m for m in MOBS]
+    everyone = [FB + m for m in MOBS] + people
     hats = [FB + h for h in ('red_pom_pom_beanie', 'santa_hat', 'fur_trapper_hat', 'elf_cap', 'woolen_ear_flap_hat')]
     write(f'{ROOT}/tools/assets/tags/mobs.json', {
         'minecraft:mineable/axe': [FB + 'carved_holiday_pumpkin'],
         'frostbound:mild_warmth_sources': [FB + 'carved_holiday_pumpkin'],
-        'entity_type|frostbound:frost_legion': legion,
+        'entity_type|frostbound:frost_legion': legion + [FB + 'frost_king'],
         'entity_type|frostbound:blizzard_spawns': [FB + 'ice_walker', FB + 'ice_archer', FB + 'frost_wraith'],
         'entity_type|minecraft:immune_to_freezing': everyone,
-        'entity_type|minecraft:powder_snow_walkable_mobs': [m for m in everyone if m != FB + 'frost_brute'],
+        'entity_type|minecraft:powder_snow_walkable_mobs': [m for m in everyone if m not in (FB + 'frost_brute', FB + 'frost_king')],
         'entity_type|minecraft:undead': [FB + m for m in ('ice_walker', 'ice_archer', 'frost_wraith', 'undead_iceman', 'undead_ice_archer', 'labyrinth_warden')],
         'entity_type|minecraft:can_equip_saddle': [FB + 'reindeer'],
-        'entity_type|minecraft:fall_damage_immune': [FB + 'frost_wraith', FB + 'nutcracker_golem', FB + 'festive_snow_golem'],
+        'entity_type|minecraft:fall_damage_immune': [FB + 'frost_king', FB + 'santa_claus', FB + 'frost_wraith', FB + 'nutcracker_golem', FB + 'festive_snow_golem'],
         'entity_type|minecraft:arrows': [FB + 'frost_arrow', FB + 'frost_bolt'],
-        'entity_type|minecraft:impact_projectiles': [FB + 'packed_snowball', FB + 'snowball_grenade', FB + 'ice_chunk'],
+        'entity_type|minecraft:impact_projectiles': [FB + 'packed_snowball', FB + 'snowball_grenade', FB + 'ice_chunk', FB + 'solstice_star'],
         'item|frostbound:reindeer_food': [FB + 'snow_lichen', 'minecraft:carrot', 'minecraft:golden_carrot'],
         'item|frostbound:dresses_snow_golems': hats + [FB + 'festive_scarf'],
         'item|frostbound:repairs_ice_weapons': [FB + 'ice_solstice_shard'],
@@ -356,6 +362,8 @@ def arena():
 def main():
     for name, make in rigs().items():
         make().bake().export(ASSETS)
+    for coat, colour in ((1, 'red'), (2, 'blue')):      # the elf's other coats are only textures
+        png(Image.fromarray(rigs()['workshop_elf'](coat).bake().texture), 'entity', 'workshop_elf_' + colour)
     items()
     blocks()
     loot()

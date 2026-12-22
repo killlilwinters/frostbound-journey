@@ -1,0 +1,21 @@
+{
+  "wants": {
+    "id": "minecraft:diamond",
+    "count": 8
+  },
+  "gives": {
+    "id": "frostbound:crystalline_bow"
+  },
+  "max_uses": 2,
+  "xp": 2,
+  "reputation_discount": 0,
+  "given_item_modifier": [
+    {
+      "type": "minecraft:set_enchantments",
+      "enchantments": {
+        "minecraft:power": 4,
+        "minecraft:unbreaking": 3
+      }
+    }
+  ]
+}

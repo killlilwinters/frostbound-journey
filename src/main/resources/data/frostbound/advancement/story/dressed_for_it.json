@@ -1,0 +1,39 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:fur_lined_parka"
+    },
+    "title": {
+      "translate": "advancement.frostbound.dressed_for_it"
+    },
+    "description": {
+      "translate": "advancement.frostbound.dressed_for_it.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "chest": {
+                "items": "frostbound:fur_lined_parka"
+              },
+              "legs": {
+                "items": "frostbound:fur_lined_trousers"
+              },
+              "feet": {
+                "items": "frostbound:fur_lined_boots"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -41,7 +41,7 @@ public final class NorthStarTargets {
         public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, EquipmentSlot slot) {
             if (owner.tickCount % 10 != 0) return;
             Optional<BlockPos> target = Optional.empty();
-            if (level.dimension() == RealmModule.REALM) target = Optional.of(CitadelAnchors.FROST_KING_SPAWN);
+            if (level.dimension() == RealmModule.REALM) target = Optional.of(CitadelSite.KING);
             if (level.dimension() == Level.OVERWORLD) {
                 Search search = SEARCHES.computeIfAbsent(owner, k -> new Search());
                 target = search.tick(level, owner.blockPosition());

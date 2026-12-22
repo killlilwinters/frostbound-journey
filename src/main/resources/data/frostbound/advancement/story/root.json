@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "frostbound:santa_hat"
+    },
+    "title": {
+      "translate": "advancement.frostbound.root"
+    },
+    "description": {
+      "translate": "advancement.frostbound.root.description"
+    },
+    "frame": "task",
+    "background": "minecraft:block/packed_ice",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 5
+  },
+  "gives": {
+    "id": "frostbound:clockwork_gear",
+    "count": 4
+  },
+  "max_uses": 8,
+  "xp": 2,
+  "reputation_discount": 0
+}

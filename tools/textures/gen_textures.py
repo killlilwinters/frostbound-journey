@@ -662,8 +662,7 @@ def candy_glossy(name: str, base: str, streak: str) -> Image.Image:
             band = math.sin((x * 0.5 + y + 1.4 * math.sin(x * math.pi / 8)) * math.pi / 8)
             c = shade(b, 1.0 + (nz[y][x] - 0.5) * 0.12 + rng.uniform(-0.02, 0.02))
             c = mix(c, hx(streak), max(0.0, band - 0.62) * 0.75)
-            rim = min(x, y, 15 - x, 15 - y)
-            px[x, y] = shade(c, 1.10 if rim == 0 and (x == 0 or y == 0) else 0.86 if rim == 0 else 1.0)
+            px[x, y] = c
     return img
 
 
@@ -994,19 +993,19 @@ BRONZE = [hx("754a34"), hx("8a5a3f"), hx("9b6848"), hx("aa7652"), hx("b98760")] 
 PATINA = [hx("7d7a62"), hx("6f8573")]
 
 
-def brass_plate(name: str, seam: bool = True) -> Image.Image:
-    """Cast plates with a soft bevel, lit like vanilla's block of copper."""
+def brass_plate(name: str) -> Image.Image:
+    """One cast plate with a soft sheen running across it, lit like vanilla's block of copper."""
     img = new()
-    noisy_fill(img, rng_for(name), BRASS[1:4], cell=8, jitter=0.3)
     px = img.load()
-    for i in range(N):
-        px[i, 0] = px[0, i] = BRASS[4] if i % 5 else BRASS[3]
-        px[i, 15] = px[15, i] = BRASS[0] if i % 4 else BRASS[1]
-        if seam and 0 < i < 15:
-            px[i, 7] = BRASS[1]
-            px[i, 8] = BRASS[3]
-    for (x, y) in [(2, 2), (13, 2), (2, 13), (13, 13)]:
-        px[x, y] = BRASS[0]
+    rng = rng_for(name)
+    worn = value_noise(rng, 8)
+    for y in range(N):
+        for x in range(N):
+            sheen = 0.9 * math.sin((x + y) * math.pi / 15) - 0.45
+            v = 2.0 + sheen + (worn[y][x] - 0.5) * 1.3 + rng.uniform(-0.35, 0.35)
+            c = BRASS[max(1, min(3, round(v)))]
+            rim = min(x, y) == 0, max(x, y) == 15
+            px[x, y] = mix(c, BRASS[4], 0.6) if rim[0] and not rim[1] else mix(c, BRASS[0], 0.55) if rim[1] else c
     return img
 
 
@@ -1420,19 +1419,19 @@ def main() -> None:
             blocks[f"{color}_gift_block_{face}"] = img
 
     # Candy Cane & Gingerbread Canyon
-    blocks["peppermint_log"] = diagonal_stripes("peppermint_log", hx("d8243a"), hx("f4f0f0"), 8, 4)
+    blocks["peppermint_log"] = diagonal_stripes("peppermint_log", hx("b2333c"), hx("e6e1d8"), 8, 4)
     blocks["peppermint_log_top"] = peppermint_log_top()
     sp = stripped_peppermint()
     blocks["stripped_peppermint_log"], blocks["stripped_peppermint_log_top"] = sp["side"], sp["top"]
     blocks["peppermint_planks"] = planks("peppermint_planks", hx("e9a3b4"))
     blocks["peppermint_leaves"] = leaf_cluster("peppermint_leaves", [hx("b5566c"), hx("cf7389"), hx("e597aa"), hx("f6d3db")])
-    blocks["candy_cane_block"] = diagonal_stripes("candy_cane_block", hx("d8243a"), hx("f7f3f3"), 8, 4, flip=True)
-    blocks["red_candy_block"] = candy_glossy("red_candy_block", "d32335", "ffd9de")
-    blocks["white_candy_block"] = candy_glossy("white_candy_block", "efebe4", "ffffff")
+    blocks["candy_cane_block"] = diagonal_stripes("candy_cane_block", hx("b2333c"), hx("e6e1d8"), 8, 4, flip=True)
+    blocks["red_candy_block"] = candy_glossy("red_candy_block", "b2333c", "d98a8c")
+    blocks["white_candy_block"] = candy_glossy("white_candy_block", "dfdad0", "f1eee8")
     blocks["white_icing_block"] = white_icing_block()
     blocks["cherry_syrup_ice"] = cherry_syrup_ice()
-    blocks["lollipop_red_swirl"] = candy_glossy("lollipop_red_swirl", "e0303f", "ffe5ea")
-    blocks["lollipop_yellow_swirl"] = candy_glossy("lollipop_yellow_swirl", "f4c62e", "fff7d0")
+    blocks["lollipop_red_swirl"] = candy_glossy("lollipop_red_swirl", "b63640", "dc9a9b")
+    blocks["lollipop_yellow_swirl"] = candy_glossy("lollipop_yellow_swirl", "d2a63f", "ead9a0")
     cs = candy_stick()
     blocks["candy_stick"], blocks["candy_stick_top"] = cs["side"], cs["top"]
     blocks["candy_cane_sprout"] = candy_cane_sprout()

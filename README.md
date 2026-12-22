@@ -40,8 +40,8 @@ Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the c
 | ✅ | **M4** Winter wildlife, Nutcracker Golems, the Frost Legion, sleds and reindeer rides | [`m4-frost-legion`](../../tree/m4-frost-legion) |
 | ✅ | **M5** Three-tier Frost Raider Outposts, the Labyrinth, the Vault and the Aurora ore caverns | [`m5-frost-outposts`](../../tree/m5-frost-outposts) |
 | ✅ | **M6** The Frozen Nether: ice over fire, six frozen mobs and Flash Freeze | [`m6-frozen-nether`](../../tree/m6-frozen-nether) |
-| 🛠️ | **M7** North Star Portal, Santa's Cloud Realm, the Citadel, the Frost King and liberation | |
-| ⏳ | **M8** New Year's Eve polish, party toys, music discs and dedicated-server testing | |
+| ✅ | **M7** North Star Portal, Santa's Cloud Realm, the Citadel, the Frost King and liberation | [`m7-frost-king`](../../tree/m7-frost-king) |
+| 🛠️ | **M8** New Year's Eve polish, party toys, music discs and dedicated-server testing | |
 | 🎁 | **AM9** 12 fairy-tale biomes, and an original soundtrack with a theme for every biome in the mod | |
 | 🎁 | **AM10** Santa's realm grows into the Heavens: the Chocolate Factory, gift trains and 8 confectionery biomes | |
 | 🎁 | **AM11** RPG character upgrades: spend your normal XP in a new inventory tab and learn to withstand the winter | |

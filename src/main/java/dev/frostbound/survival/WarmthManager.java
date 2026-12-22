@@ -124,6 +124,7 @@ public final class WarmthManager {
 
         float loss = cold * (1.0F - insulation(player));
         if (WinterGear.carriesWinterCharm(player)) loss *= WinterGear.CHARM_LOSS_FACTOR;
+        if (player.hasEffect(ModEffects.SANTAS_BLESSING)) loss *= 0.5F;
         float heat = heat(level, player, exposure);
         if (ambientCold(level, pos, 1.0F) < 0.0F) heat += 0.6F; // warm climates thaw you
 

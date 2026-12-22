@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 6
+  },
+  "gives": {
+    "id": "frostbound:solstice_chandelier"
+  },
+  "max_uses": 8,
+  "xp": 2,
+  "reputation_discount": 0
+}

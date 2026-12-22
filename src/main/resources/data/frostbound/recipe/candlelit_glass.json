@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "GTG",
+    "GGG"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "T": "minecraft:candle"
+  },
+  "result": {
+    "id": "frostbound:candlelit_glass",
+    "count": 8
+  }
+}
