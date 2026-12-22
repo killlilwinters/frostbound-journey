@@ -24,6 +24,9 @@ public final class FrostboundConfig {
     private FrostboundConfig() {}
 
     public static final class Server {
+        public final ModConfigSpec.IntValue ballistaRange;
+        public final ModConfigSpec.IntValue trapCooldown;
+        public final ModConfigSpec.DoubleValue iceWeaponBonus;
         // Blizzards (spec §7)
         public final ModConfigSpec.IntValue graceDays;
         public final ModConfigSpec.DoubleValue cursedBlizzardNightChance;
@@ -96,6 +99,12 @@ public final class FrostboundConfig {
             slotsJackpotDiamond = b.defineInRange("megaJackpotDiamondSpin", 1.5, 0.0, 100.0);
             slotsJackpotEmerald = b.defineInRange("megaJackpotEmeraldSpin", 0.3, 0.0, 100.0);
             broadcastJackpots = b.define("broadcastJackpots", true);
+            b.pop();
+
+            b.push("outposts");
+            ballistaRange = b.defineInRange("ballistaRange", 44, 8, 80);
+            trapCooldown = b.defineInRange("trapCooldownTicks", 60, 12, 1200);
+            iceWeaponBonus = b.defineInRange("iceWeaponBonus", 4.0, 0.0, 30.0);
             b.pop();
 
             b.comment("The Frost King").push("frostKing");

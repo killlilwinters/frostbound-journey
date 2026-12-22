@@ -1,0 +1,227 @@
+package dev.frostbound.outpost;
+
+import dev.frostbound.Frostbound;
+import dev.frostbound.config.FrostboundConfig;
+import dev.frostbound.registry.ModBlocks;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+final class OutpostTests {
+    static void init(IEventBus bus) {
+        DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
+        tests.register("outpost_layout", () -> OutpostTests::layout);
+        tests.register("outpost_loot", () -> OutpostTests::loot);
+        tests.register("outpost_vault", () -> OutpostTests::vault);
+        tests.register("outpost_traps", () -> OutpostTests::traps);
+        tests.register(bus);
+    }
+
+    private record Door(int piece, Direction facing) {}
+
+    private static void layout(GameTestHelper test) {
+        var manager = test.getLevel().getServer().getStructureTemplateManager();
+        var seen = new HashSet<String>();
+        for (int seed = 0; seed < 256; seed++) {
+            var plan = OutpostLayout.generate(seed);
+            test.assertTrue(plan.equals(OutpostLayout.generate(seed)), "Non-repeatable seed " + seed);
+            var boxes = new ArrayList<BoundingBox>();
+            var doors = new HashMap<BlockPos, Door>();
+            int tiles = 0, wardens = 0, vaults = 0, mines = 0;
+            for (int i = 0; i < plan.size(); i++) {
+                var piece = plan.get(i);
+                var template = manager.get(Frostbound.id(piece.path())).orElseThrow();
+                var settings = new StructurePlaceSettings().setRotation(piece.rotation());
+                var box = template.getBoundingBox(settings, piece.origin());
+                for (int j = 0; j < i; j++) test.assertTrue(!box.intersects(boxes.get(j)),
+                        "Overlap " + seed + " " + piece.path() + " " + plan.get(j).path());
+                boxes.add(box);
+                if (piece.path().startsWith("frost_labyrinth/")) tiles++;
+                if (piece.path().endsWith("warden_wing")) wardens++;
+                if (piece.path().endsWith("vault_chamber")) vaults++;
+                if (piece.path().endsWith("glacial_mine")) mines++;
+                if (seen.add(piece.path())) {
+                    if (piece.path().startsWith("frost_labyrinth/")) verifyRoom(test, piece.path(), template);
+                    for (var m : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.STRUCTURE_BLOCK)) {
+                        String id = m.nbt().getStringOr("metadata", "");
+                        if (OutpostStructure.Part.mob(id) < 0) OutpostStructure.Part.fixture(id, m.pos());
+                    }
+                    if (piece.path().endsWith("glacial_mine")) {
+                        int ore = template.filterBlocks(piece.origin(), settings, ModBlocks.AURORA_STAR_ORE.get()).size()
+                                + template.filterBlocks(piece.origin(), settings, ModBlocks.DEEPSLATE_AURORA_STAR_ORE.get()).size();
+                        test.assertTrue(ore >= 30 && ore <= 45, "Ore count " + ore);
+                    }
+                }
+                for (var m : template.filterBlocks(piece.origin(), settings, Blocks.STRUCTURE_BLOCK)) {
+                    if (!m.nbt().getStringOr("metadata", "").endsWith("connector")) continue;
+                    for (Direction d : Direction.Plane.HORIZONTAL) {
+                        if (!box.isInside(m.pos().relative(d))) doors.put(m.pos(), new Door(i, d));
+                    }
+                }
+            }
+            test.assertTrue(tiles >= 18 && tiles <= 30 && wardens == 1 && vaults == 1 && mines == 1, "Counts " + seed);
+            // Check the fixed vertical and breach seams, then traverse actual rotated template ports at matching Y.
+            var graph = new HashMap<Integer, Set<Integer>>();
+            join(test, boxes, graph, 0, 1, new BlockPos(-3,0,10), Direction.DOWN);
+            join(test, boxes, graph, 6, 7, new BlockPos(9,-18,89), Direction.SOUTH);
+            join(test, boxes, graph, 7, 8, new BlockPos(9,-37,90), Direction.NORTH);
+            for (var entry : doors.entrySet()) {
+                Door a = entry.getValue(), b = doors.get(entry.getKey().relative(a.facing));
+                test.assertTrue(b != null && a.facing == b.facing.getOpposite(), "Open port " + seed + " " + entry.getKey());
+                graph.computeIfAbsent(a.piece, k -> new HashSet<>()).add(b.piece);
+            }
+            Set<Integer> reached = new HashSet<>();
+            var pending = new ArrayList<>(List.of(0));
+            while (!pending.isEmpty()) {
+                int p = pending.removeLast();
+                if (reached.add(p)) pending.addAll(graph.getOrDefault(p, Set.of()));
+            }
+            test.assertTrue(reached.size() == plan.size(), "Unreachable room " + seed);
+        }
+        test.assertTrue(seen.size() == 20, "Templates covered " + seen);
+        test.succeed();
+    }
+
+    // Verify the premise of the inter-room graph on the actual NBT, once per tile.
+    // Each port must have a clear 3x4 opening and lead to the other ports and the Warden.
+    private static void verifyRoom(GameTestHelper test, String name, StructureTemplate template) {
+        var settings = new StructurePlaceSettings();
+        var box = template.getBoundingBox(settings, BlockPos.ZERO);
+        Set<BlockPos> clear = new HashSet<>();
+        for (var block : List.of(Blocks.AIR, Blocks.STONE_PRESSURE_PLATE))
+            for (var cell : template.filterBlocks(BlockPos.ZERO, settings, block)) clear.add(cell.pos());
+        var ports = new ArrayList<BlockPos>();
+        for (var m : template.filterBlocks(BlockPos.ZERO, settings, Blocks.STRUCTURE_BLOCK)) {
+            String id = m.nbt().getStringOr("metadata", "");
+            if (OutpostStructure.Part.mob(id) >= 0 || id.equals("connector")) clear.add(m.pos());
+            if (id.equals("connector") || id.equals("labyrinth_warden_spawn")) ports.add(m.pos());
+        }
+        for (var port : ports) for (var d : Direction.Plane.HORIZONTAL) {
+            if (box.isInside(port.relative(d))) continue;
+            for (int w = -1; w <= 1; w++) for (int h = 0; h < 4; h++)
+                test.assertTrue(clear.contains(port.relative(d.getClockWise(), w).above(h)), "Narrow doorway " + name);
+        }
+        var pending = new ArrayList<>(List.of(ports.getFirst()));
+        Set<BlockPos> visited = new HashSet<>();
+        while (!pending.isEmpty()) {
+            var p = pending.removeLast();
+            if (!visited.add(p)) continue;
+            for (var d : Direction.Plane.HORIZONTAL) for (int step = -1; step <= 1; step++) {
+                var next = p.relative(d).above(step);
+                if (clear.contains(next) && clear.contains(next.above()) && !clear.contains(next.below())
+                        && !visited.contains(next)) pending.add(next);
+            }
+        }
+        test.assertTrue(visited.containsAll(ports), "Internal route blocked " + name);
+    }
+
+    private static void join(GameTestHelper test, List<BoundingBox> boxes, Map<Integer, Set<Integer>> graph,
+                             int a, int b, BlockPos seam, Direction dir) {
+        test.assertTrue(boxes.get(a).isInside(seam) && boxes.get(b).isInside(seam.relative(dir)), "Broken seam " + seam);
+        graph.computeIfAbsent(a, k -> new HashSet<>()).add(b);
+    }
+
+    private static void loot(GameTestHelper test) {
+        var level = test.getLevel();
+        var params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
+        for (String id : List.of("outpost_barracks", "outpost_armory", "outpost_keep", "labyrinth_cell", "labyrinth_supply", "outpost_vault")) {
+            var loot = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,
+                    Frostbound.id("chests/" + id)));
+            for (int i = 1; i <= 20; i++) {
+                var stacks = loot.getRandomItems(params, i);
+                test.assertTrue(!stacks.isEmpty(), "Empty " + id);
+                if (!id.equals("outpost_vault")) continue;
+                int weapons = 0, stars = 0, tablets = 0;
+                Set<String> potions = new HashSet<>();
+                for (var stack : stacks) {
+                    String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+                    if (Set.of("hearthfire_blade", "glacial_aegis", "frost_piercing_crossbow").contains(name)) weapons++;
+                    if (name.startsWith("tablet_")) tablets++;
+                    if (name.equals("aurora_star_ingot")) stars += stack.getCount();
+                    if (stack.is(Items.POTION)) potions.add(stack.get(DataComponents.POTION_CONTENTS).potion().orElseThrow().getRegisteredName());
+                }
+                test.assertTrue(weapons == 1 && stars >= 2 && stars <= 4 && tablets == 4
+                        && potions.containsAll(List.of("frostbound:frost_resistance", "frostbound:long_frost_resistance"))
+                        && stacks.stream().anyMatch(s -> s.is(Items.GOLDEN_APPLE))
+                        && stacks.stream().anyMatch(s -> s.is(Items.TOTEM_OF_UNDYING)), "Vault guarantees " + stacks);
+            }
+        }
+        test.succeed();
+    }
+
+    private static void vault(GameTestHelper test) {
+        var level = test.getLevel();
+        BlockPos p = test.absolutePos(new BlockPos(1,1,1));
+        var block = OutpostModule.VAULT.get();
+        var context = StructurePieceSerializationContext.fromLevel(level);
+        var vault = OutpostLayout.generate(42).stream().filter(v -> v.path().endsWith("vault_chamber")).findFirst().orElseThrow();
+        var original = new OutpostStructure.Part(context.structureTemplateManager(),
+                p.subtract(vault.origin()).offset(-10,-5,-20), vault);
+        var loaded = OutpostModule.PART.get().load(context, original.createTag(context));
+        level.setBlockAndUpdate(p, Blocks.STONE.defaultBlockState());
+        // Place two disjoint clips in reverse order, using a deserialized piece as in a partially explored outpost.
+        for (BlockPos cell : List.of(p.east(), p)) {
+            loaded.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                    new BoundingBox(cell), new ChunkPos(cell.getX() >> 4, cell.getZ() >> 4), p);
+            if (cell.equals(p.east())) test.assertTrue(level.getBlockState(p).is(Blocks.STONE), "Wrote outside clip");
+            test.assertTrue(level.getBlockState(cell).is(block), "Missing vault half " + cell);
+        }
+        ItemStack keys = new ItemStack(OutpostModule.KEY.get(), 2);
+        test.assertTrue(!block.unlock(level, p, new ItemStack(Items.STICK)), "Wrong key");
+        test.assertTrue(block.unlock(level, p, keys) && !block.unlock(level, p, keys) && keys.getCount() == 1, "Double unlock");
+        test.runAfterDelay(44, () -> {
+            var state = level.getBlockState(p);
+            var chest = (VaultEntity)level.getBlockEntity(p);
+            var copy = (VaultEntity)BlockEntity.loadStatic(p, state, chest.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
+            test.assertTrue(state.getValue(VaultBlock.STAGE) == VaultBlock.OPEN && !copy.isEmpty()
+                    && !block.unlock(level, p, keys), "Vault save/load");
+            test.succeed();
+        });
+    }
+
+    private static void traps(GameTestHelper test) {
+        var level = test.getLevel();
+        var spike = test.absolutePos(new BlockPos(1,1,1));
+        var dart = spike.above(2).south(2);
+        level.setBlockAndUpdate(spike, OutpostModule.SPIKE.get().defaultBlockState());
+        level.setBlockAndUpdate(dart, OutpostModule.DART.get().defaultBlockState());
+        level.setBlock(spike.above(), Blocks.STONE_PRESSURE_PLATE.defaultBlockState().setValue(BlockStateProperties.POWERED,true), 2);
+        test.runAfterDelay(6, () -> {
+            test.assertTrue(level.getBlockState(spike).getValue(FixtureBlock.PHASE) == 1
+                    && level.getBlockState(dart).getValue(FixtureBlock.PHASE) == 2, "Plate trigger");
+            level.removeBlock(spike.above(), false);
+        });
+        test.runAfterDelay(8 + FrostboundConfig.SERVER.trapCooldown.get(), () -> {
+            test.assertTrue(level.getBlockState(spike).getValue(FixtureBlock.PHASE) == 0
+                    && level.getBlockState(dart).getValue(FixtureBlock.PHASE) == 0, "Re-arm");
+            test.succeed();
+        });
+    }
+}

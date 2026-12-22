@@ -34,6 +34,10 @@
     "frostbound:star_lantern",
     "frostbound:ice_lantern",
     "frostbound:cocoa_cauldron",
-    "frostbound:gallery_bell"
+    "frostbound:gallery_bell",
+    "frostbound:ice_dart_trap",
+    "frostbound:frost_spike_trap",
+    "frostbound:cracked_glacial_wall",
+    "frostbound:outpost_vault_chest"
   ]
 }
