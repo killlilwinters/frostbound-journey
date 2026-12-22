@@ -71,7 +71,7 @@ Direction for the redesign (a proposal, not yet agreed in detail):
 - Judge progress by outline screenshots from a distance next to the concept art, before adding any detail.
 
 ## Expansion, after M8: 12 fairy-tale biomes and a soundtrack (user, 2026-12-22)
-The user's names for the three add-ons are **AM9** (biomes and soundtrack), **AM10** (Heavens and Chocolate Factory) and **AM11** (RPG upgrades):
+The names of the add-ons are **AM9** (biomes and soundtrack), **AM10** (Heavens and Chocolate Factory), **AM11** (RPG upgrades) and **AM12** (camps and screamers):
 add-on milestones. The split exists only in the development workflow. **In the code and in the game there is none** (user, 2026-12-22): one solid
 mod with everything in it, so no separate jar, namespace, config switch, creative tab or "expansion" wording.
 
@@ -104,6 +104,11 @@ whoever builds them freedom over the outline, as in "Castle redesign" above.
 
 **Open point:** the climate notes mention two neighbours that do not exist in this mod, "Lantern Spruce Forest" (biome 4) and
 "Frost-Glass Willow Marsh" (biome 8). Pick the closest existing biome for each when the work starts.
+
+**Add-on #4, same treatment (user, 2026-12-23): monster camps and screamers (AM12).** Stashed behind the same gate, after add-on #3. Small camps
+of ice creatures in the biomes, in many variations, with loot that fits the biome; and a ghost that crawls out of the ground behind the
+player, in the Nether, under the outposts and in the camps, with one of the user's two sounds. Full text and the sounds:
+[`spec/addon4_camps_and_screamers.md`](spec/addon4_camps_and_screamers.md).
 
 ## Last of all: the shader showcase (user, 2026-12-22)
 The mod is built for and judged in plain vanilla rendering. When everything is finished, all add-ons included, install the latest

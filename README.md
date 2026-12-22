@@ -45,6 +45,7 @@ Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the c
 | 🎁 | **AM9** 12 fairy-tale biomes, and an original soundtrack with a theme for every biome in the mod | |
 | 🎁 | **AM10** Santa's realm grows into the Heavens: the Chocolate Factory, gift trains and 8 confectionery biomes | |
 | 🎁 | **AM11** RPG character upgrades: spend your normal XP in a new inventory tab and learn to withstand the winter | |
+| 🎁 | **AM12** Monster camps scattered through the biomes, and something that crawls out of the ground behind you | |
 
 \* **M** is a milestone, **AM** is an add-on milestone: it joined the plan later, so it is built after M1 to M8. The split only
 describes the order of work. In the game there is none: it is all one mod. 🎄
