@@ -46,8 +46,8 @@ FLAVOURS = ("red", "orange", "yellow", "green", "blue", "purple", "pink")      #
 
 BLOCKS: list[B] = [
     # ---- Aurora Star progression
-    B("aurora_star_ore", "Aurora Star Ore", tier="needs_iron_tool", loot="ore:raw_aurora_star"),
-    B("deepslate_aurora_star_ore", "Deepslate Aurora Star Ore", tier="needs_iron_tool", loot="ore:raw_aurora_star"),
+    B("aurora_star_ore", "Aurora Star Ore", model="aurora_ore", tier="needs_iron_tool", loot="ore:raw_aurora_star"),
+    B("deepslate_aurora_star_ore", "Deepslate Aurora Star Ore", model="aurora_ore", tier="needs_iron_tool", loot="ore:raw_aurora_star"),
     B("aurora_star_block", "Aurora Star Block", tier="needs_iron_tool", tags=["minecraft:beacon_base_blocks"]),
     # ---- Lucky Gifts: breaking without Silk Touch opens the gift (GiftBlock), so loot is silk-only
     B("red_gift_block", "Gift Block [Balanced]", model="gift", tool="axe", loot="silk:", tags=[f"{NS}:gifts"]),
@@ -64,7 +64,7 @@ BLOCKS: list[B] = [
     B("white_candy_block", "White Hard Candy", tags=[f"{NS}:feature_ground"]),
     B("white_icing_block", "White Icing Block", tool="shovel", tags=SNOWY),
     B("cherry_syrup_ice", "Cherry Syrup Ice", tags=["minecraft:ice"]),
-    *(B(f"lollipop_{c}_swirl", f"{c.title()} Lollipop Swirl", model="glow_cube") for c in FLAVOURS),
+    *(B(f"lollipop_{c}_swirl", f"{c.title()} Lollipop Swirl", model="glow_cube", loot=f"candy:small_{c}_lollipop") for c in FLAVOURS),
     *(B(f"small_{c}_lollipop", f"{c.title()} Lollipop", model="glow_cross", tool=None) for c in FLAVOURS),
     B("candy_stick", "Candy Stick", model="column"),
     B("candy_cane_sprout", "Candy Cane Sprout", model="cross", tool=None),
@@ -132,8 +132,11 @@ BLOCKS: list[B] = [
       item_tags=["minecraft:leaves"]),
     # ---- Aurora Glacier
     B("ice_lantern", "Ice Lantern", model="lantern"),
+    # ---- Lights for the eaves
+    B("string_lights", "String Lights", model="strings", tool=None, loot="strings"),
+    B("colored_string_lights", "Colored String Lights", model="strings", tool=None, loot="strings"),
     # ---- Solstice Crystal Caverns
-    B("aurora_moss_block", "Aurora Moss Block", tool="hoe", tags=SNOWY),
+    B("aurora_moss_block", "Aurora Moss Block", model="moss", tool="hoe", tags=SNOWY),
     B("aurora_moss_carpet", "Aurora Moss Carpet", model="carpet", tool="hoe", tex={"wool": "aurora_moss_block"}),
     B("cryo_glowstone", "Cryo-Blue Glowstone", tool=None),
     # ---- Santa's Cloud Realm
@@ -261,6 +264,20 @@ def block_models(b: B) -> None:
     elif b.model == "glow":
         w(os.path.join(m, b.id + ".json"), glowing_cube(tex(b.id), 11))
         w(bs, single(b))
+    elif b.model == "aurora_ore":                   # the game's own rock, and crystals that shine a little by themselves
+        deep = b.id.startswith("deepslate")
+        rock = "minecraft:block/deepslate" if deep else "minecraft:block/stone"
+        cube = lambda key, **more: {"from": [0, 0, 0], "to": [16, 16, 16], **more, "faces": {  # noqa: E731
+            d: {"uv": [0, 0, 16, 16], "texture": key if key != "#rock" or d not in ("up", "down") else "#rock_top", "cullface": d}
+            for d in ("up", "down", "north", "south", "west", "east")}}
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/block", "textures": {
+            "particle": rock, "rock": rock, "rock_top": rock + ("_top" if deep else ""), "shadow": tex(b.id + "_shadow"), "specks": tex("aurora_star_ore_specks")},
+            "elements": [cube("#rock"), cube("#shadow"), cube("#specks", light_emission=8)]})
+        w(bs, single(b))
+    elif b.model == "moss":                         # teal, with some green and blue tufts in it
+        for k in range(3):
+            w(os.path.join(m, b.id + (f"_{k}" if k else "") + ".json"), glowing_cube(tex(b.id + (f"_{k}" if k else "")), 7))
+        w(bs, {"variants": {"": [{"model": ref(b.id + (f"_{k}" if k else "")), "weight": n} for k, n in enumerate((4, 2, 1))]}})
     elif b.model == "prism":                        # every block takes one of five pastel hues
         for k in range(5):
             w(os.path.join(m, b.id + (f"_{k}" if k else "") + ".json"), glowing_cube(tex(b.id + (f"_{k}" if k else "")), 11))
@@ -296,6 +313,14 @@ def block_models(b: B) -> None:
     elif b.model == "carpet":
         w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/carpet", "textures": {"wool": tex(b.tex["wool"])}})
         w(bs, single(b))
+    elif b.model == "strings":                      # one string on each side that has one: a dull wire and shining bulbs
+        faces = lambda key: {d: {"uv": [0, 0, 16, 16] if d == "north" else [16, 0, 0, 16], "texture": key} for d in ("north", "south")}  # noqa: E731
+        part = lambda key, **more: {"from": [0, 0, 0.6], "to": [16, 16, 0.6], "shade": False, **more, "faces": faces(key)}  # noqa: E731
+        w(os.path.join(m, b.id + ".json"), {"ambientocclusion": False, "textures": {
+            "particle": tex(b.id), "wire": tex("string_lights_wire"), "bulbs": tex(b.id)}, "elements": [part("#wire"), part("#bulbs", light_emission=15)]})
+        w(bs, {"multipart": [{"apply": {"model": ref(b.id)} | ({"y": k * 90} if k else {}), "when": {d: "true"}}
+                             for k, d in enumerate(("north", "east", "south", "west"))]})
+        item_model = generated_item(b.id, f"{NS}:item/{b.id}")
     elif b.model == "giant_toy":
         giant_toy(b, m, bs)
     elif b.model == "fluid":
@@ -398,6 +423,20 @@ def loot(b: B) -> None:
             {"type": "minecraft:item", "modifier": [
                 {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
                 {"type": "minecraft:explosion_decay"}], "name": f"{NS}:{arg}"}]}], "rolls": 1}]))
+    elif kind == "candy":                           # like a melon: whole with silk touch, else it shatters into a bite or two
+        w(path, table(me, [{"entries": [{"type": "minecraft:alternatives", "children": [
+            {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": me},
+            {"type": "minecraft:item", "modifier": [
+                {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}},
+                {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune",
+                 "formula": "minecraft:uniform_bonus_count", "parameters": {"bonusMultiplier": 1}},
+                {"type": "minecraft:limit_count", "limit": {"max": 4}},
+                {"type": "minecraft:explosion_decay"}], "name": f"{NS}:{arg}"}]}], "rolls": 1}]))
+    elif kind == "strings":
+        w(path, table(me, [{"entries": [{"type": "minecraft:item", "name": me, "modifier": [
+            *({"type": "minecraft:set_count", "add": True, "count": 1, "condition": {
+                "type": "minecraft:match_block", "blocks": me, "state": {d: "true"}}} for d in ("north", "east", "south", "west")),
+            {"type": "minecraft:set_count", "add": True, "count": -1}, {"type": "minecraft:explosion_decay"}]}], "rolls": 1}]))
     elif kind == "silk":
         w(path, table(me, [{"condition": "minecraft:tool/can_silk_touch",
                             "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1}]))
@@ -732,6 +771,7 @@ def recipes() -> None:
     for c in FLAVOURS:
         if c != "red":
             shapeless(f"lollipop_{c}_swirl", [n("white_candy_block"), f"minecraft:{c}_dye"], n(f"lollipop_{c}_swirl"))
+        shapeless(f"small_{c}_lollipop_from_swirl", [n(f"lollipop_{c}_swirl")], n(f"small_{c}_lollipop"), 9, group="small_lollipops")
         shapeless(f"small_{c}_lollipop", ["minecraft:stick", "minecraft:sugar", "minecraft:sugar", f"minecraft:{c}_dye"], n(f"small_{c}_lollipop"), 2)
     for c in ("red", "lime", "purple", "yellow"):
         shapeless(f"{c}_gumdrop_block", ["minecraft:slime_ball", "minecraft:sugar", "minecraft:sugar", f"minecraft:{c}_dye"],
@@ -751,6 +791,8 @@ def recipes() -> None:
            n("steam_vent"))
     shaped("ice_lantern", ["NIN", "ITI", "NIN"], {"N": "minecraft:iron_nugget", "I": "minecraft:packed_ice",
                                                    "T": "minecraft:torch"}, n("ice_lantern"))
+    shaped("string_lights", ["SSS", "GIG"], {"S": "minecraft:string", "G": "minecraft:glowstone_dust", "I": "minecraft:iron_nugget"}, n("string_lights"), 6)
+    shapeless("colored_string_lights", [n("string_lights")] * 4 + ["minecraft:red_dye", "minecraft:green_dye"], n("colored_string_lights"), 4)
     shaped("star_lantern", ["NNN", "NCN", "NNN"], {"N": "minecraft:gold_nugget", "C": n("cryo_glowstone")}, n("star_lantern"))
     shaped("aurora_moss_carpet", ["##"], {"#": n("aurora_moss_block")}, n("aurora_moss_carpet"), 3, "misc")
     for c, dye in (("red", "red"), ("blue", "blue"), ("yellow", "yellow"), ("cream", "white")):

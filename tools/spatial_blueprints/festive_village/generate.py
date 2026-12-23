@@ -208,6 +208,28 @@ def compile_kit(row):
         piece.link((1, 2, 2), "south", inlet="lights")
 
 
+def string_lights(piece, block):
+    """Lights along the eaves and up the gables, at the outer edge of whatever wooden roof looks out into the open."""
+    w, h, d = piece.size
+    free = lambda pos: piece.cells.get(pos, (MC+"air",))[0] in (MC+"air", FB+"icicle", FB+"icing_drip", MC+"icicle")  # noqa: E731
+    roof = lambda pos: piece.cells.get(pos, ("",))[0].endswith(("_planks", "_stairs", "_slab", "_log"))  # noqa: E731
+    hung = {}
+    for x in range(w):
+        for z in range(d):
+            for y in range(3, h-1):
+                if not free((x, y, z)) or not roof((x, y+1, z)):
+                    continue
+                if not any(not free((x+i, y, z+k)) for i in (-1, 0, 1) for k in (-1, 0, 1)):
+                    continue            # nothing but a high ceiling
+                sides = [side for side, (i, k) in DIR.items() if free((x+i, y+1, z+k))
+                         and all(free((x+i*n, y, z+k*n)) for n in range(1, max(w, d)))]
+                if sides:
+                    hung[x, y, z] = {side: "true" if side in sides else "false" for side in DIR}
+    for pos, sides in hung.items():
+        piece.put(pos, block, **sides)
+    print("lights", piece.name, len(hung))
+
+
 def base(name, w, d, height, road=False):
     p = Piece(V+name, (w, height, d), road=road)
     for x in range(w):
@@ -408,6 +430,9 @@ def generate():
     for kit in (A, H):
         for row in json.loads((HERE.parent / kit / "manifest.json").read_text()):
             compile_kit(row)
+    for name, piece in list(PIECES.items()):
+        if piece.size[1] > 6 and name != TREE:
+            string_lights(piece, FB+("colored_string_lights" if name in (WORKS, STABLE) else "string_lights"))
     props()
     roads()
     for piece in PIECES.values():

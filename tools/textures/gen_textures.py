@@ -108,8 +108,8 @@ def settle(img: Image.Image, contrast: float, colour: float) -> Image.Image:
 # How far each family is calmed down before it is written: (contrast, colour), by a part of its name.
 CALM = {"gift_block": (0.80, 0.84), "ornament_glass": (0.85, 0.84), "toy_planks": (0.85, 0.84), "gumdrop": (0.90, 0.80),
         "_swirl": (0.95, 0.84), "candy_block": (0.95, 0.88), "candy_cane_block": (0.84, 0.86), "peppermint_log": (0.86, 0.86),
-        "solstice_crystal": (0.72, 0.84), "crystal_cluster": (0.82, 0.86), "runic_deepslate": (0.72, 0.80),
-        "aurora_star_ore": (0.80, 0.90), "aurora_star_block": (0.72, 0.84), "aurora_moss": (0.72, 0.84), "ornament_cap": (0.72, 0.84),
+        "solstice_crystal": (0.86, 0.90), "crystal_cluster": (0.82, 0.86), "runic_deepslate": (0.72, 0.80),
+        "aurora_star_ore": (0.80, 0.90), "aurora_star_block": (0.72, 0.84), "aurora_moss": (0.84, 0.86), "ornament_cap": (0.72, 0.84),
         "gingerbread_bricks": (0.72, 0.90), "icing_snow_side": (0.80, 0.90), "holiday_pumpkin": (0.78, 0.84), "indigo_snow": (0.70, 0.84),
         "tinsel_vine": (0.80, 0.84), "chocolate": (0.80, 0.90), "spruce_leaves": (0.82, 0.90), "mirror_ice": (0.72, 0.90),
         "prism_crystal": (0.85, 0.85), "wafer": (0.80, 0.86), "holly_bush": (0.85, 0.88)}
@@ -153,21 +153,34 @@ def stone_like(name: str, pal: list[Color]) -> Image.Image:
     return img
 
 
-def ore(name: str, base_pal: list[Color]) -> Image.Image:
-    img = stone_like(name + "_base", base_pal)
-    rng = rng_for(name)
-    px = img.load()
-    # four crystal clusters, each a small diagonal shard with highlight + shadow
-    clusters = [(3, 3), (11, 2), (6, 9), (12, 11), (2, 13)]
-    for i, (cx, cy) in enumerate(clusters):
-        col = aurora_at(i / len(clusters) + rng.random() * 0.1)
-        shape = [(0, 0), (1, 0), (0, 1), (1, 1), (2, 1), (1, 2)] if i % 2 else [(0, 0), (1, 0), (1, 1), (2, 1), (2, 2)]
-        for dx, dy in shape:
-            px[(cx + dx) % N, (cy + dy) % N] = col
-        px[cx % N, cy % N] = shade(col, 1.55)  # sparkle highlight
-        sx, sy = (cx + shape[-1][0] + 1) % N, (cy + shape[-1][1]) % N
-        px[sx, sy] = shade(base_pal[0], 0.85)  # drop shadow
-    return img
+# Aurora Star: crumbs of crystal, no two neighbours of the same colour, with a shadow under each group.
+AURORA_CRUMBS = {"p": hx("f59cc4"), "o": hx("f6b48e"), "y": hx("f2e28c"), "m": hx("8ee8b2"), "c": hx("84dbe4"), "b": hx("93b3f2"), "v": hx("b98aea")}
+AURORA_SPECKS = [
+    "................",
+    "...p........yv..",
+    ".......mc....ss.",
+    "........s.......",
+    ".....yp....yp...",
+    "...mmypbv..bv...",
+    "....ssssss..ss..",
+    ".pm.............",
+    "..s....yp......p",
+    "......mcbv......",
+    "....o..ssss..pv.",
+    "............yov.",
+    "..mv.....mcypbv.",
+    "...s......ys.sss",
+    ".......p........",
+    "................",
+]
+
+
+def ore_specks() -> Image.Image:
+    return from_mask(AURORA_SPECKS, AURORA_CRUMBS)
+
+
+def ore_shadow(c: str) -> Image.Image:
+    return from_mask(AURORA_SPECKS, {"s": hx(c)})
 
 
 def aurora_block() -> Image.Image:
@@ -431,58 +444,58 @@ def cloud() -> Image.Image:
 
 # --------------------------------------------------------------------------- item textures
 def raw_aurora() -> Image.Image:
-    img = from_mask([
+    """Three lumps grown together: rose, mint and pale straw."""
+    return from_mask([
         "................",
         "................",
+        "......1113......",
+        "....11122433....",
+        "...1122244453...",
+        "...12224445553..",
+        "..666244455533..",
+        ".6677764555aaac.",
+        "66777888533aabbc",
+        "67778889903aabbc",
+        "6778889990aabbbc",
+        ".078899900abbbc.",
+        ".00999000.0ccc..",
+        "...0000.........",
         "................",
-        "......aaa.......",
-        "....aabbbaa.....",
-        "...abbcbbbba....",
-        "...abcbbbcbba...",
-        "..abbbbbbbbba...",
-        "..abbcbbbbcbba..",
-        "..abbbbbcbbbba..",
-        "...abbbbbbbba...",
-        "...aabbcbbbaa...",
-        ".....aabbaa.....",
-        ".......aa.......",
         "................",
-        "................",
-    ], {"a": hx("5d5a6b"), "b": hx("a9a6b8"), "c": hx("dcd8ec")})
-    px = img.load()
-    for i, (x, y) in enumerate([(6, 5), (10, 6), (5, 8), (9, 9), (7, 11), (11, 8)]):
-        px[x, y] = aurora_at(i / 6)
-    return img
+    ], {"1": hx("e3aac8"), "2": hx("f7d9e4"), "3": hx("6f5580"), "4": hx("e0a0c4"), "5": hx("ab7eb8"),
+        "6": hx("a4d9c6"), "7": hx("def7e4"), "8": hx("9fdcc6"), "9": hx("74b3bf"), "0": hx("46657c"),
+        "a": hx("f2ecb9"), "b": hx("d2c592"), "c": hx("7f7282")})
 
 
 def ingot() -> Image.Image:
+    """The bar goes over from mint through straw and rose to violet, a little darker on its sides."""
     mask = [
         "................",
         "................",
         "................",
-        "................",
-        "................",
-        "......aaaaaaa...",
-        "....aaHHHHHHHa..",
-        "..aaHHHHHHHHba..",
-        ".aHHHHHHHHHbba..",
-        ".abbbbbbbbbbba..",
-        ".abbbbbbbbbba...",
-        ".aaaaaaaaaaa....",
-        "................",
-        "................",
+        "..........vvv...",
+        ".......vvvtttv..",
+        "....vvvttttttv..",
+        ".vvvttttttttttd.",
+        "vtttttttttttlld.",
+        "vlltttttlllfffd.",
+        "veellllllfffffd.",
+        "veeelfffffffdd..",
+        ".deelfffffdd....",
+        "..ddlffddd......",
+        "....ddd.........",
         "................",
         "................",
     ]
+    ramp = [hx(c) for c in ("b5e8cd", "cdf0c8", "ebecb8", "f1d2be", "eab3d0", "c7a6e2")]
     img = new()
     px = img.load()
     for y, row in enumerate(mask):
         for x, ch in enumerate(row):
-            if ch == ".":
-                continue
-            c = aurora_at((x * 1.4 + y) / 22.0)
-            px[x, y] = {"a": shade(c, 0.55), "b": shade(c, 0.85), "H": shade(c, 1.12)}[ch]
-    put(img, [(5, 7), (6, 7), (4, 8)], hx("ffffff"))
+            if ch != ".":
+                c = ramp[min(5, max(0, int((x + (y - 6) * 0.7) / 2.5)))]
+                px[x, y] = {"t": c, "l": shade(c, 1.45), "f": shade(mix(c, hx("9a80bc"), 0.28), 0.86), "e": shade(mix(c, hx("8a86b4"), 0.35), 0.80),
+                            "v": shade(mix(c, hx("8a86b4"), 0.35), 0.88), "d": shade(mix(c, hx("5e4a7c"), 0.62), 0.74)}[ch]
     return img
 
 
@@ -545,14 +558,14 @@ def rgba(c: Color, a: int) -> Color:
 def crystal_facets(name: str, base: str) -> Image.Image:
     """Grown crystal in the manner of vanilla amethyst: small shards that all lean one way, dark in the gaps, a few of them catching the light."""
     b = hx(base)
-    tones = [shade(b, 0.58), shade(b, 0.72), shade(b, 0.86), b, mix(b, hx("ffffff"), 0.28), mix(b, hx("ffffff"), 0.72)]
+    tones = [shade(b, 0.66), shade(b, 0.80), shade(b, 0.95), mix(b, hx("ffffff"), 0.12), mix(b, hx("ffffff"), 0.42), mix(b, hx("ffffff"), 0.82)]
     rng = rng_for(name)
     img = new()
     px = img.load()
     nz = value_noise(rng, 4)
     for y in range(N):
         for x in range(N):
-            px[x, y] = tones[min(3, 1 + int(nz[y][x] * 2.4 + rng.random() * 0.45))]
+            px[x, y] = tones[min(3, 1 + int(nz[y][x] * 1.9 + rng.random() * 0.95))]
     spots = [(x + rng.randrange(3), y + rng.randrange(3)) for x in range(0, N, 4) for y in range(0, N, 4)]
     rng.shuffle(spots)
     for k, (x, y) in enumerate(spots):
@@ -1151,10 +1164,10 @@ def mirror_ice() -> Image.Image:
     nz = value_noise(rng, 8)
     for y in range(N):
         for x in range(N):
-            px[x, y] = rgba(mix(hx("24346f"), hx("33478c"), nz[y][x]), 214)
+            px[x, y] = rgba(mix(hx("50629c"), hx("687cb6"), nz[y][x]), 214)
     for x, y, long, tone in ((2, 4, 4, 0), (3, 5, 2, 1), (9, 2, 3, 1), (11, 9, 4, 0), (12, 10, 2, 1), (5, 12, 3, 1), (7, 8, 2, 1)):
         for i in range(long):
-            px[(x + i) % N, (y - i) % N] = rgba(hx("a9bdee" if tone == 0 else "5f78c0"), 226)
+            px[(x + i) % N, (y - i) % N] = rgba(hx("d3defa" if tone == 0 else "93a6da"), 226)
     return img
 
 
@@ -1224,6 +1237,27 @@ def lantern_sheet(frame: str, glow: str, core: str) -> Image.Image:
             if ch == "#":
                 px[11 + xx, 6 + yy] = shade(f, 0.85)
     return img
+
+
+WARM = [("fff6d8", "f8dc9a", "e0b164")] * 4
+FESTIVE = [("f4b3a2", "dc5a4b", "a8372f"), ("fff6d8", "f8dc9a", "e0b164"), ("c6ecb0", "66b85c", "3d7d40"), ("fff6d8", "f8dc9a", "e0b164")]
+
+
+def string_lights(colors: list[tuple[str, str, str]], item: bool = False) -> tuple[Image.Image, Image.Image]:
+    """One sag of a wire, which meets the next block's at both ends, and four bulbs hanging from it."""
+    wire, bulbs = new(), new()
+    w, b = wire.load(), bulbs.load()
+    drop, top, tall = (6, 3, 3) if item else (3, 1, 3)
+    at = [top + round(drop * math.sin(math.pi * (x + 0.5) / N)) for x in range(N)]
+    for x in range(N):
+        for y in range(at[x], max(at[x], at[x - 1] if 0 < x <= N // 2 else 0, at[x + 1] if N // 2 <= x < N - 1 else 0) + 1):
+            w[x, y] = hx("4b443c") if (x + y) % 3 else hx("5e564b")
+    for (light, mid, low), x in zip(colors, (1, 5, 9, 13)):
+        y = max(at[x], at[x + 1]) + 1
+        w[x, y] = w[x + 1, y] = hx("39342f")
+        for k in range(tall):
+            b[x, y + 1 + k], b[x + 1, y + 1 + k] = hx(light if k < tall - 1 else mid), hx(mid if k < tall - 1 else low)
+    return wire, bulbs
 
 
 def lantern_item(frame: str, glow: str, core: str) -> Image.Image:
@@ -1343,13 +1377,20 @@ def decorated_spruce(name: str, lights: list[str], baubles: bool) -> Image.Image
     return img
 
 
-def aurora_moss() -> Image.Image:
+def aurora_moss(name: str, dark: str, mid: str, spore: str) -> Image.Image:
+    """Dark moss full of shining spores, each with a little halo."""
     img = new()
-    rng = rng_for("aurora_moss_block")
-    noisy_fill(img, rng, [hx("17524f"), hx("1f6e6a"), hx("2a8a80"), hx("36a596"), hx("4cc2ad")], cell=4, jitter=0.5)
+    rng = rng_for(name)
+    d, m, s = hx(dark), hx(mid), hx(spore)
+    noisy_fill(img, rng, [shade(d, 0.85), d, mix(d, m, 0.5), m], cell=4, jitter=0.7)
     px = img.load()
-    for i in range(9):
-        px[rng.randrange(N), rng.randrange(N)] = aurora_at(i / 9)
+    spots = [(x + rng.randrange(3), y + rng.randrange(3)) for x in range(0, N, 4) for y in range(0, N, 4)]
+    rng.shuffle(spots)
+    for i, (x, y) in enumerate(spots[:11]):
+        for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+            if i < 7:
+                px[(x + dx) % N, (y + dy) % N] = mix(m, s, 0.38)
+        px[x, y] = mix(s, hx("ffffff"), 0.35) if i < 7 else mix(m, s, 0.7)
     return img
 
 
@@ -1483,8 +1524,14 @@ def hot_cocoa_bucket() -> Image.Image:
 # --------------------------------------------------------------------------- main
 def main() -> None:
     blocks: dict[str, Image.Image] = {}
-    blocks["aurora_star_ore"] = ore("aurora_star_ore", STONE)
-    blocks["deepslate_aurora_star_ore"] = ore("deepslate_aurora_star_ore", DEEPSLATE)
+    for i, hue in enumerate(("6fe3ea", "f0bf5a", "bd7cf0")):
+        glint = from_mask([".......", "...a...", "...m...", ".amWma.", "...m...", "...a..."] if i == 2 else
+                          ["...a...", "...a...", "...m...", "aamWmaa", "...m...", "...a...", "...a..."],
+                          {"a": shade(hx(hue), 0.86), "m": shade(hx(hue), 1.25), "W": hx("ffffff")})
+        save(glint.crop((0, 0, 7, 7)), "particle", f"aurora_glint_{i}")
+    blocks["aurora_star_ore_specks"] = ore_specks()
+    blocks["aurora_star_ore_shadow"] = ore_shadow("626264")
+    blocks["deepslate_aurora_star_ore_shadow"] = ore_shadow("333338")
     blocks["aurora_star_block"] = aurora_block_v2()
 
     for color, base, ribbon in [("red", "c8202f", "f2c335"), ("green", "2f8a35", "f2c335"),
@@ -1574,7 +1621,12 @@ def main() -> None:
     blocks["holly_bush"] = holly()
     blocks["ornament_spruce_leaves"] = decorated_spruce("ornament_spruce_leaves", ["d8243a", "e6b422", "2a6fe0"], True)
     blocks["ice_lantern"] = lantern_sheet("86b4d6", "bfe6f2", "f4fcff")
-    blocks["aurora_moss_block"] = aurora_moss()
+    for name, colors in (("string_lights", WARM), ("colored_string_lights", FESTIVE)):
+        blocks["string_lights_wire"], blocks[name] = string_lights(colors)
+        save(Image.alpha_composite(*string_lights(colors, True)), "item", name)
+    blocks["aurora_moss_block"] = aurora_moss("aurora_moss_teal", "1f5f5f", "35908a", "8ff0dc")
+    blocks["aurora_moss_block_1"] = aurora_moss("aurora_moss_green", "2a5c33", "4c9145", "b8ef7e")
+    blocks["aurora_moss_block_2"] = aurora_moss("aurora_moss_blue", "274f70", "4180a8", "9fdcf6")
     blocks["cryo_glowstone"] = cryo_glowstone()
     blocks["cloud_block"] = cloud()
 

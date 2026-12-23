@@ -8,8 +8,10 @@ import dev.frostbound.block.GiantToyBlock;
 import dev.frostbound.block.GiftBlock;
 import dev.frostbound.block.HangingDecorBlock;
 import dev.frostbound.block.HotCocoaBlock;
+import dev.frostbound.block.AuroraOreBlock;
 import dev.frostbound.block.LollipopBlock;
 import dev.frostbound.block.SmallLollipopBlock;
+import dev.frostbound.block.StringLightsBlock;
 import dev.frostbound.block.SteamVentBlock;
 import dev.frostbound.gift.GiftTier;
 import java.util.ArrayList;
@@ -40,10 +42,10 @@ public final class ModBlocks {
     public static final List<DeferredBlock<? extends Block>> WITH_ITEMS = new ArrayList<>();
 
     // ---- Aurora Star progression -------------------------------------------------------------
-    public static final DeferredBlock<Block> AURORA_STAR_ORE = simple("aurora_star_ore", p -> p
+    public static final DeferredBlock<AuroraOreBlock> AURORA_STAR_ORE = register("aurora_star_ore", AuroraOreBlock::new, p -> p
             .mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
             .strength(3.5f, 3.0f).requiresCorrectToolForDrops().lightLevel(s -> 3));
-    public static final DeferredBlock<Block> DEEPSLATE_AURORA_STAR_ORE = simple("deepslate_aurora_star_ore", p -> p
+    public static final DeferredBlock<AuroraOreBlock> DEEPSLATE_AURORA_STAR_ORE = register("deepslate_aurora_star_ore", AuroraOreBlock::new, p -> p
             .mapColor(MapColor.DEEPSLATE).instrument(NoteBlockInstrument.BASEDRUM)
             .strength(5.0f, 3.0f).sound(BlockSoundSets.DEEPSLATE).requiresCorrectToolForDrops().lightLevel(s -> 3));
     public static final DeferredBlock<Block> AURORA_STAR_BLOCK = simple("aurora_star_block", p -> p
@@ -196,6 +198,10 @@ public final class ModBlocks {
     // ---- Aurora Glacier ------------------------------------------------------------------------
     public static final DeferredBlock<LanternBlock> ICE_LANTERN = lantern("ice_lantern", MapColor.ICE);
 
+    // ---- Lights for the eaves ------------------------------------------------------------------
+    public static final DeferredBlock<StringLightsBlock> STRING_LIGHTS = lights("string_lights", MapColor.SAND);
+    public static final DeferredBlock<StringLightsBlock> COLORED_STRING_LIGHTS = lights("colored_string_lights", MapColor.COLOR_RED);
+
     // ---- Solstice Crystal Caverns --------------------------------------------------------------
     public static final DeferredBlock<Block> AURORA_MOSS_BLOCK = simple("aurora_moss_block", p -> p
             .mapColor(MapColor.COLOR_CYAN).strength(0.1f).sound(BlockSoundSets.MOSS).lightLevel(s -> 6));
@@ -249,6 +255,11 @@ public final class ModBlocks {
                 .sound(BlockSoundSets.CHERRY_LEAVES).noOcclusion().lightLevel(s -> light)
                 .isSuffocating((s, l, pos) -> false).isRedstoneConductor((s, l, pos) -> false)
                 .pushReaction(PushReaction.POPPED).ignitedByLava());
+    }
+
+    private static DeferredBlock<StringLightsBlock> lights(String name, MapColor color) {
+        return register(name, StringLightsBlock::new, p -> p.mapColor(color).noCollision().instabreak().sound(BlockSoundSets.CHAIN)
+                .lightLevel(s -> 9).pushReaction(PushReaction.POPPED));
     }
 
     private static DeferredBlock<LanternBlock> lantern(String name, MapColor color) {

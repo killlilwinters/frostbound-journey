@@ -33,5 +33,9 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CONFETTI =
         PARTICLES.register("confetti", () -> new SimpleParticleType(true));
 
+    /** Starlight that comes off Aurora Star ore. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> AURORA_GLINT =
+        PARTICLES.register("aurora_glint", () -> new SimpleParticleType(false));
+
     private ModParticles() {}
 }

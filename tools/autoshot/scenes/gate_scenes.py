@@ -75,7 +75,7 @@ def portal():
 
 
 def slots():
-    lines.extend([f"cmd time set {DAY}", "cmd tp @a 432 90 1200", "wait 420", "near frostbound:aurora_slot_machine 110 7 2", "wait 100", "shot gate_21"])
+    lines.extend([f"cmd time set {DAY}", "cmd tp @a 1504 110 1136", "wait 420", "near frostbound:aurora_slot_machine 110 7 2", "wait 100", "shot gate_21"])
     lines.extend(["cmd time set 13600", "cmd tp @a 392 74 1150 -40 -6", "wait 100", "shot gate_34"])
 
 

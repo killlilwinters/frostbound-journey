@@ -1,5 +1,6 @@
 """A sealed lower drift and timber winze. Sparse shell keeps the surrounding rock intact."""
 import gzip
+import itertools
 import math
 import random
 import sys
@@ -104,14 +105,22 @@ def drift():
         for z in range(24,29):
             cells[x,7,z] = "spruce_log axis=z"
         cells[x,6,27] = "soul_lantern hanging=true"
-    # Six exposed, contiguous veins. Each one has a short trailing seam in the floor.
-    for i, (x,z,sign) in enumerate([(12,10,-1),(26,11,1),(5,21,-1),(12,31,1),(35,31,1),(16,42,-1)]):
-        ore = "frostbound:" + ("deepslate_" if i % 2 else "") + "aurora_star_ore"
-        for dx,dy,dz in [(0,3,0),(0,4,0),(1,4,0),(0,3,1),(0,2,1),(-1,2,1)]:
-            cells[x+sign*dx,dy,z+dz] = ore
-        cells[x+sign,3,z] = "blue_ice"
-        cells[x+sign,3,z+1] = "packed_ice"
-    assert sum(s.endswith("aurora_star_ore") for s in cells.values()) == 36
+    # Three massive veins and three small ones. Each spreads from its heart over the open rock: along the wall, round corners, onto the floor.
+    grain = random.Random(31)
+    open_air = {"air", "cobweb", "frostbound:mine_icicle"}
+    touching = [d for d in itertools.product((-1, 0, 1), repeat=3) if 0 < sum(map(abs, d)) < 3]
+    face = {p for p in shell if 2 <= p[1] <= 7 and abs(p[0] - 20) > 2 and any(
+        cells.get((p[0]+dx, p[1]+dy, p[2]+dz)) in open_air for dx, dy, dz in [(1,0,0),(-1,0,0),(0,1,0),(0,0,1),(0,0,-1)])}
+    for i, ((x, z), size) in enumerate(zip([(12, 10), (26, 11), (5, 21), (12, 31), (35, 31), (16, 42)], [11, 4, 11, 4, 11, 4])):
+        heart = min((p for p in face if p[1] == 4), key=lambda p: ((p[0]-x)**2 + (p[2]-z)**2, p))
+        cost = {p: math.dist(p, heart) + 1.1 * abs(p[1]-4) * (p[1] < 3 or p[1] > 5) + 0.5 * grain.random() for p in sorted(face)}
+        vein = {heart}
+        while len(vein) < size:
+            vein.add(min((q for p in vein for d in touching if (q := (p[0]+d[0], p[1]+d[1], p[2]+d[2])) in face and q not in vein), key=cost.get))
+        for p in vein:
+            cells[p] = "frostbound:" + ("deepslate_" if i % 3 else "") + "aurora_star_ore"
+        face -= vein
+    assert sum(s.endswith("aurora_star_ore") for s in cells.values()) == 45
     save("glacial_mine", [41, 15, 51], cells)
 
 

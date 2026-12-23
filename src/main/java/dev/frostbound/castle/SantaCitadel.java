@@ -15,7 +15,8 @@ import java.nio.charset.StandardCharsets;
 public final class SantaCitadel extends Canvas {
     private static final String POST = "spruce_log axis=y", DARK = "dark_oak_log axis=y", BRASS = "frostbound:brass_block", COPPER = "waxed_copper_block",
             PANE = "frostbound:candlelit_glass", GLOW = "shroomlight", FAIRY = "frostbound:fairy_light_spruce_leaves", LIGHT = "frostbound:star_lantern hanging=true",
-            SNOW = "snow_block", GARLAND = "frostbound:festive_garland facing=";
+            SNOW = "snow_block", GARLAND = "frostbound:festive_garland facing=", STRINGS = "frostbound:colored_string_lights";
+    private static final String[] LEDGES = {"deepslate_tiles", "cut_copper", "stone_bricks", "polished_andesite", "tuff_bricks", "dark_oak", "spruce_planks"};
     private static final String[] STONE = {"stone_bricks", "stone_bricks", "stone_bricks", "stone_bricks", "stone_bricks", "cracked_stone_bricks", "andesite", "polished_andesite", "tuff_bricks", "stone_bricks"};
     private static final String[] BRICK = {"bricks", "bricks", "bricks", "bricks", "bricks", "bricks", "bricks", "granite", "bricks", "polished_granite"};
     private static final String[] PAVE = {"stone_bricks", "polished_andesite", "andesite", "stone_bricks", "cracked_stone_bricks", "polished_tuff", "stone_bricks", "snow_block"};
@@ -35,6 +36,7 @@ public final class SantaCitadel extends Canvas {
         this.drawn = drawn;
         if (annex) {
             toyIsland();
+            strings(STRINGS, 2, LEDGES);
             drips(0.05);
             dust();
             finish();
@@ -66,6 +68,7 @@ public final class SantaCitadel extends Canvas {
         porchRooms();
         yard();
         stage();
+        strings(STRINGS, 2, LEDGES);
         drips(0.04);
         dust();
         finish();

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:lollipop_green_swirl"
+  ],
+  "result": {
+    "id": "frostbound:small_green_lollipop",
+    "count": 9
+  },
+  "group": "small_lollipops"
+}

@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "frostbound:block/aurora_moss_block"
-    }
+    "": [
+      {
+        "model": "frostbound:block/aurora_moss_block",
+        "weight": 4
+      },
+      {
+        "model": "frostbound:block/aurora_moss_block_1",
+        "weight": 2
+      },
+      {
+        "model": "frostbound:block/aurora_moss_block_2",
+        "weight": 1
+      }
+    ]
   }
 }

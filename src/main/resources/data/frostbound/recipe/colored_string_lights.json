@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:string_lights",
+    "frostbound:string_lights",
+    "frostbound:string_lights",
+    "frostbound:string_lights",
+    "minecraft:red_dye",
+    "minecraft:green_dye"
+  ],
+  "result": {
+    "id": "frostbound:colored_string_lights",
+    "count": 4
+  }
+}

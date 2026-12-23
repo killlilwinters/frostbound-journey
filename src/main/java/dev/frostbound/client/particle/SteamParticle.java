@@ -12,18 +12,18 @@ import net.minecraft.util.RandomSource;
 
 /** A pale puff that swells while it rises off hot ground into freezing air, and is gone before it reaches the ceiling. */
 final class SteamParticle extends SingleQuadParticle {
-    private static final float DENSITY = 0.3F;
+    private static final float DENSITY = 0.24F;
     private final float full;
 
     private SteamParticle(ClientLevel level, double x, double y, double z, double rise, TextureAtlasSprite sprite, RandomSource random) {
         super(level, x, y, z, sprite);
-        full = 1.1F + random.nextFloat() * 1.1F;
+        full = 0.6F + random.nextFloat() * 0.8F;
         lifetime = 110 + random.nextInt(70);
         hasPhysics = false;
         roll = oRoll = random.nextInt(4) * Mth.HALF_PI;
         xd = (random.nextDouble() - 0.5) * 0.012;
         zd = (random.nextDouble() - 0.5) * 0.012;
-        yd = 0.02 + rise + random.nextDouble() * 0.03;
+        yd = 0.03 + rise + random.nextDouble() * 0.03;
         alpha = 0.0F;
     }
 

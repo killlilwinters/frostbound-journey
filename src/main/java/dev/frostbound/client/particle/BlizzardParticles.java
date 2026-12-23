@@ -24,6 +24,7 @@ public final class BlizzardParticles {
         PROVIDERS.registerSpriteRegistration(ModParticles.WIND_STREAK, sprites -> new StreakProvider(sprites));
         PROVIDERS.registerSpriteRegistration(ModParticles.DRIFTING_SNOW, sprites -> new DriftProvider(sprites));
         PROVIDERS.registerSpriteRegistration(ModParticles.STEAM, SteamParticle.Provider::new);
+        PROVIDERS.registerSpriteRegistration(ModParticles.AURORA_GLINT, sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new GlintParticle(level, x, y, z, xd, yd, zd, sprites));
     }
 
     private BlizzardParticles() {}

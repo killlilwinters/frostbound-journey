@@ -53,6 +53,24 @@
   "frostbound:clockwork_gear": {},
   "frostbound:cloud_block": {},
   "frostbound:cocoa_cauldron": {},
+  "frostbound:colored_string_lights": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:countdown_clock": {
    "facing": [
     "east",
@@ -447,6 +465,24 @@
   },
   "frostbound:starlight_lantern_fruit": {},
   "frostbound:steam_vent": {},
+  "frostbound:string_lights": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:stripped_peppermint_log": {
    "axis": [
     "x",

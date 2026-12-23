@@ -350,6 +350,36 @@ public class Canvas {
         }
     }
 
+    /**
+     * Strings of lights along the eaves, gables and parapets that look out into the open, hung at their outer edge.
+     * They need some height under them and company beside them, so that steps in a slope and odd corners stay bare.
+     */
+    protected void strings(String lights, int from, String... ledges) {
+        frame(0, 0, 0, 0);
+        var hung = new java.util.LinkedHashMap<Integer, String>();
+        for (int y = from; y < up; y++) for (int x = 2 - reach; x <= reach - 2; x++) for (int z = 2 - reach; z <= reach - 2; z++) {
+            if (cell(x, y, z) != 0 || cell(x, y - 1, z) != 0 || cell(x, y - 2, z) != 0 || cell(x, y - 3, z) != 0) continue;
+            String ledge = palette.get(cell(x, y + 1, z));
+            if (java.util.Arrays.stream(ledges).noneMatch(ledge::contains)) continue;
+            var spec = new StringBuilder();
+            for (int d = 0; d < 4; d++) {
+                boolean edge = cell(x + DX[d], y, z + DZ[d]) == 0 && cell(x + DX[d], y + 1, z + DZ[d]) == 0 && cell(x + 2 * DX[d], y, z + 2 * DZ[d]) == 0;
+                if (edge && (full(cell(x - DX[d], y, z - DZ[d])) || full(cell(x - 2 * DX[d], y, z - 2 * DZ[d])))) spec.append(' ').append(SIDES[d]).append("=true");
+            }
+            if (!spec.isEmpty()) hung.put(column(x, z) * layers + y, lights + spec);
+        }
+        var seen = new java.util.HashSet<Integer>();
+        for (int start : hung.keySet()) {
+            if (!seen.add(start)) continue;
+            var row = new java.util.ArrayList<>(java.util.List.of(start));
+            for (int i = 0; i < row.size(); i++) for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) for (int dy = -2; dy <= 2; dy++) {
+                int next = row.get(i) + (column(dx, dz) - column(0, 0)) * layers + dy;
+                if (hung.containsKey(next) && seen.add(next)) row.add(next);
+            }
+            if (row.size() >= 4) for (int c : row) cells[c + down] = id(hung.get(c));
+        }
+    }
+
     protected boolean full(int id) {
         if (id < 2) return false;
         String s = palette.get(id);
@@ -361,7 +391,7 @@ public class Canvas {
 
     private static final String[] THIN = {"_fence", "_wall", "_bars", "_chain", "icicle", "_trapdoor", "_slab", "_stairs", "lantern",
             "campfire", "ladder", "lever", "_skull", "_bed", "snow", "_carpet", "cobweb", "_door", "torch", "_crystal", "pointed_dripstone",
-            "_fence_gate", "anvil", "_button", "_rod"};
+            "_fence_gate", "anvil", "_button", "_rod", "string_lights"};
 
     /** Works out what depends on neighbours: fence and wall arms, bars, and the taper of icicles. */
     protected void finish() {

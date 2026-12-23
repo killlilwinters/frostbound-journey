@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "GIG"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "G": "minecraft:glowstone_dust",
+    "I": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "frostbound:string_lights",
+    "count": 6
+  }
+}

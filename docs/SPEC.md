@@ -111,7 +111,8 @@ player, in the Nether, under the outposts and in the camps, with one of the user
 [`spec/addon4_camps_and_screamers.md`](spec/addon4_camps_and_screamers.md).
 
 **Add-on #5, same treatment (user, 2026-12-23): more surprises in the gifts (AM13).** Many more outcomes for the Lucky Gifts, so that players almost
-never unwrap the same thing twice, and small and medium buildings that look like wrapped gifts, with a surprise inside; last in line, because it draws on everything the others add.
+never unwrap the same thing twice, and small and medium buildings that look like wrapped gifts, with a surprise inside; plus a few good trades and habits
+for the villagers, never over the top, so that they still feel like the game's own. Last in line, because it draws on everything the others add.
 [`spec/addon5_gift_variety.md`](spec/addon5_gift_variety.md).
 
 ## Last of all: the shader showcase (user, 2026-12-22)

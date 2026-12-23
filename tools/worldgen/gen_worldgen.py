@@ -313,7 +313,7 @@ def build_features() -> dict[str, list[str | None]]:
     snowy_trees = feature("snowy_spruces", {"type": "minecraft:random_selector", "default": "minecraft:spruce_checked",
                                               "features": [{"chance": 0.4, "feature": "minecraft:pine_checked"}]})
     P["gingerbread_canyon"] += gumdrops + [
-        surface("hot_cocoa_springs", cocoa, rarity(2)),
+        surface("hot_cocoa_springs", cocoa, rarity(3)),
         surface("chocolate_ruins", ruin, rarity(5)),
         placed("wall_gumdrops", wall_gems, [count(6), SQUARE, hmap("WORLD_SURFACE_WG"), BIOME]),
         surface("giant_gumdrops", giant_gumdrops, rarity(2), [filt(ON_FROST_GROUND)]),
@@ -472,9 +472,9 @@ def build_features() -> dict[str, list[str | None]]:
 
     # ---- 11. Solstice Crystal Caverns (underground) -------------------------------------------
     floor_spires = feature("cavern_crystal_spires", {"type": f"{NS}:crystal_spire", "crystals": crystals, "clusters": clusters,
-                                                     "height": uni(5, 13), "base_radius": 2.1, "satellites": 4, "tilt": 0.18})
+                                                     "height": uni(5, 10), "base_radius": 1.9, "satellites": 4, "tilt": 0.1})
     hanging_spires = feature("cavern_crystal_stalactites", {"type": f"{NS}:crystal_spire", "crystals": crystals,
-                                                            "clusters": clusters, "height": uni(3, 8), "base_radius": 1.7,
+                                                            "clusters": clusters, "height": uni(2, 6), "base_radius": 1.4,
                                                             "hanging": True, "satellites": 3, "tilt": 0.15})
     moss_veg = feature("aurora_moss_vegetation", {"type": "minecraft:simple_block", "to_place": weighted(
         (fb("aurora_moss_carpet"), 24), (fb("crystal_berry_bush"), 4),
@@ -493,7 +493,8 @@ def build_features() -> dict[str, list[str | None]]:
                                                                                        ("minecraft:packed_ice", 1))},
                                                "target": {"type": "minecraft:matching_block_tag",
                                                           "tag": "minecraft:base_stone_overworld"}})
-    cave_river = feature("frozen_cave_river", {"type": f"{NS}:frozen_cave_river", "course": f"{NS}:cave_river", "width": 0.055, "bottom": -54, "top": 30})
+    cave_river = feature("frozen_cave_river", {"type": f"{NS}:frozen_cave_river", "course": f"{NS}:cave_river",
+                                               "river": 3.6, "hall": 13, "height": 15, "bottom": -33, "top": 3})
     P["solstice_crystal_caverns"] += [
         placed("cavern_frozen_river", cave_river, []),
         template_cave("crystal_chandelier_frost", "chandelier_frost", rarity(3)),
@@ -501,12 +502,12 @@ def build_features() -> dict[str, list[str | None]]:
         template_cave("crystal_chandelier_aurora", "chandelier_aurora", rarity(6)),
         template_cave("cavern_moss_cascade", "moss_cascade", rarity(5)),
         template_cave("cavern_moss_arc", "moss_arc", rarity(6)),
-        placed("cavern_mirror_ice_floes", mirror_river, [count(6), SQUARE, CAVERN_Y, scan("down"), BIOME]),
-        placed("cavern_aurora_moss", moss_patch, [count(60), SQUARE, CAVERN_Y, scan("down"), yoff(1), BIOME]),
-        placed("cavern_crystal_spires", floor_spires, [count(70), SQUARE, CAVERN_Y, scan("down"), BIOME]),
-        placed("cavern_crystal_stalactites", hanging_spires, [count(80), SQUARE, CAVERN_Y, scan("up"), BIOME]),
+        placed("cavern_mirror_ice_floes", mirror_river, [count(3), SQUARE, CAVERN_Y, scan("down"), BIOME]),
+        placed("cavern_aurora_moss", moss_patch, [count(26), SQUARE, CAVERN_Y, scan("down"), yoff(1), BIOME]),
+        placed("cavern_crystal_spires", floor_spires, [count(22), SQUARE, CAVERN_Y, scan("down"), BIOME]),
+        placed("cavern_crystal_stalactites", hanging_spires, [count(26), SQUARE, CAVERN_Y, scan("up"), BIOME]),
         placed("cavern_ceiling_clusters", ceiling_clusters,
-               [count(250), SQUARE, CAVERN_Y, scan("up"), yoff(-1), BIOME, filt(AIR)]),
+               [count(100), SQUARE, CAVERN_Y, scan("up"), yoff(-1), BIOME, filt(AIR)]),
     ]
     keep_clear()
     return P
@@ -528,6 +529,9 @@ VANILLA_STEPS = {
     8: ["minecraft:spring_water", "minecraft:spring_lava"],
     9: ["minecraft:glow_lichen"],
 }
+
+# Not in the crystal caverns, whose walls are dark.
+PALE_BLOBS = tuple(f"minecraft:ore_{b}" for b in ("dirt", "gravel", "granite", "diorite", "andesite"))
 
 # Step for each custom placed feature family (by name prefix match); everything else -> vegetal (9).
 STEP_OF = {
@@ -634,7 +638,7 @@ BIOME_DEFS: dict[str, dict] = {
 def biome_json(bid: str, d: dict, feats: list[str]) -> dict:
     steps: list[list[str]] = [[] for _ in range(11)]
     for i, lst in VANILLA_STEPS.items():
-        steps[i] = list(lst)
+        steps[i] = [f for f in lst if bid != "solstice_crystal_caverns" or not f.startswith(PALE_BLOBS)]
     for f in feats:
         steps[step_of(f)].append(f)
     if d.get("freeze", True):
@@ -799,7 +803,8 @@ def material_rule() -> dict:
     cavern = cond(biome_is("solstice_crystal_caverns"), cond(y_above(-54), cond(below_30, seq(
         cond(ON_FLOOR, seq(cond(noise("minecraft:calcite", -0.15, 0.15), block("minecraft:calcite")),
                            cond(noise("minecraft:packed_ice", 0.35, 0.6), block("minecraft:packed_ice")))),
-        cond("minecraft:on_ceiling", cond(noise("minecraft:calcite", -0.2, 0.2), block("minecraft:calcite")))))))
+        cond("minecraft:on_ceiling", cond(noise("minecraft:calcite", -0.2, 0.2), block("minecraft:calcite"))),
+        block("minecraft:deepslate")))))           # dark walls all the way up, for the crystals to shine against
     return seq(canyon_rule(), cond({"type": "minecraft:above_preliminary_surface"}, surface_rules), cavern)
 
 

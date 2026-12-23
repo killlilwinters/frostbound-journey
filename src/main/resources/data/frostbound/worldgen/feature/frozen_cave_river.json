@@ -1,7 +1,9 @@
 {
   "type": "frostbound:frozen_cave_river",
   "course": "frostbound:cave_river",
-  "width": 0.055,
-  "bottom": -54,
-  "top": 30
+  "river": 3.6,
+  "hall": 13,
+  "height": 15,
+  "bottom": -33,
+  "top": 3
 }

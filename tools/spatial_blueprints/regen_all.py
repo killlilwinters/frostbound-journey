@@ -34,7 +34,11 @@ def refresh_registry():
         if name in registry["blocks"]:
             continue
         properties = {}
-        for variant in json.loads(file.read_text()).get("variants", {}):
+        model = json.loads(file.read_text())
+        for part in model.get("multipart", []):
+            for key in part.get("when", {}):
+                properties[key] = {"false", "true"}
+        for variant in model.get("variants", {}):
             for part in filter(None, variant.split(",")):
                 key, value = part.split("=")
                 properties.setdefault(key, set()).add(value)

@@ -1,0 +1,77 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "frostbound:block/colored_string_lights",
+    "wire": "frostbound:block/string_lights_wire",
+    "bulbs": "frostbound:block/colored_string_lights"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0.6
+      ],
+      "to": [
+        16,
+        16,
+        0.6
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wire"
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#wire"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0.6
+      ],
+      "to": [
+        16,
+        16,
+        0.6
+      ],
+      "shade": false,
+      "light_emission": 15,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#bulbs"
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#bulbs"
+        }
+      }
+    }
+  ]
+}

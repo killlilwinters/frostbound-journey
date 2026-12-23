@@ -26,12 +26,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PipeBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -49,6 +56,7 @@ public final class SurvivalTests {
         tests.register("brewing", () -> SurvivalTests::brewing);
         tests.register("records", () -> SurvivalTests::records);
         tests.register("lollipops", () -> SurvivalTests::lollipops);
+        tests.register("string_lights", () -> SurvivalTests::stringLights);
         tests.register(bus);
     }
 
@@ -107,6 +115,34 @@ public final class SurvivalTests {
         });
     }
 
+    private static void stringLights(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        BlockPos eave = t.absolutePos(new BlockPos(1, 4, 1)), under = eave.below();
+        t.setBlock(new BlockPos(1, 4, 1), Blocks.SPRUCE_PLANKS);
+        ServerPlayer player = CitadelTests.fighter(t, Vec3.atBottomCenterOf(under.below(2)).add(0.0, 0.0, -2.0));
+        try {
+            player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+            player.setYRot(0.0F);                               // looks south, so the string belongs on the north edge
+            ItemStack lights = new ItemStack(ModBlocks.STRING_LIGHTS.get(), 3);
+            player.setItemInHand(InteractionHand.MAIN_HAND, lights);
+            BlockHitResult underside = new BlockHitResult(Vec3.atCenterOf(eave).add(0.0, -0.5, 0.0), Direction.DOWN, eave, false);
+            player.gameMode.useItemOn(player, level, lights, InteractionHand.MAIN_HAND, underside);
+            BlockState one = level.getBlockState(under);
+            t.assertTrue(one.is(ModBlocks.STRING_LIGHTS.get()) && one.getValue(PipeBlock.NORTH) && !one.getValue(PipeBlock.SOUTH), "The first string hangs like " + one);
+            player.setYRot(90.0F);
+            player.gameMode.useItemOn(player, level, lights, InteractionHand.MAIN_HAND, underside);
+            BlockState two = level.getBlockState(under);
+            t.assertTrue(two.getValue(PipeBlock.NORTH) && two.getValue(PipeBlock.EAST) && lights.getCount() == 1, "The second one makes it " + two);
+            t.assertTrue(two.rotate(Rotation.CLOCKWISE_90).getValue(PipeBlock.SOUTH), "A turned house leaves its lights behind");
+            level.destroyBlock(eave, false);
+            t.assertTrue(level.getBlockState(under).isAir(), "Nothing holds them, and still they hang");
+            t.assertItemEntityCountIs(ModBlocks.STRING_LIGHTS.get().asItem(), new BlockPos(1, 3, 1), 2.5, 2);
+        } finally {
+            CitadelTests.leave(player);
+        }
+        t.succeed();
+    }
+
     private static void lollipops(GameTestHelper t) {
         ServerLevel level = t.getLevel();
         BlockPos ground = t.absolutePos(new BlockPos(1, 1, 1)), stem = ground.above();
@@ -136,6 +172,19 @@ public final class SurvivalTests {
             t.assertTrue(level.getBlockState(stem).getLightEmission() == 9 && dust.getCount() == 1, "Glowstone dust does not light it");
             level.destroyBlock(stem, true, player);
             t.assertItemEntityCountIs(ModBlocks.SMALL_LOLLIPOPS.getFirst().get().asItem(), new BlockPos(1, 2, 1), 2.0, 1);
+            // A giant one shatters into a bite or two; silk touch keeps the block whole, and that makes nine.
+            ItemStack silk = new ItemStack(Items.IRON_PICKAXE);
+            silk.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+            for (int i = 0; i < ModBlocks.LOLLIPOP_SWIRLS.size(); i++) {
+                Block swirl = ModBlocks.LOLLIPOP_SWIRLS.get(i).get(), small = ModBlocks.SMALL_LOLLIPOPS.get(i).get();
+                var bites = Block.getDrops(swirl.defaultBlockState(), level, stem, null, player, new ItemStack(Items.IRON_PICKAXE));
+                t.assertTrue(bites.size() == 1 && bites.getFirst().is(small.asItem()) && bites.getFirst().getCount() <= 2, "Broken it gives " + bites);
+                var whole = Block.getDrops(swirl.defaultBlockState(), level, stem, null, player, silk);
+                t.assertTrue(whole.size() == 1 && whole.getFirst().is(swirl.asItem()), "Silk touch gives " + whole);
+                CraftingInput grid = CraftingInput.of(1, 1, whole);
+                ItemStack made = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, grid, level).map(r -> r.value().assemble(grid)).orElse(ItemStack.EMPTY);
+                t.assertTrue(made.is(small.asItem()) && made.getCount() == 9, "It crafts into " + made);
+            }
         } finally {
             CitadelTests.leave(player);
         }

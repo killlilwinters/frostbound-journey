@@ -38,7 +38,7 @@ public final class StiltVillageStructure extends Structure {
         settingsCodec(i), JigsawStructure.CODEC.forGetter(s -> s.plan)).apply(i, StiltVillageStructure::new));
     /** Up to here the gap is simply filled. */
     static final int WALLED = 3;
-    private static final int DEEPEST = 48, SPAN = 5, TIER = 7, SITE = 48;
+    private static final int DEEPEST = 48, SPAN = 5, TIER = 7, SITE = 48, LAKE = 4;
     private final JigsawStructure plan;
 
     private StiltVillageStructure(StructureSettings settings, JigsawStructure plan) {
@@ -51,21 +51,22 @@ public final class StiltVillageStructure extends Structure {
         return level(context) ? plan.findGenerationPoint(context) : Optional.empty();
     }
 
-    /** People settle where the ground is fairly level: most of the site lies within a few blocks of its middle, and none of it far above or below. */
+    /** People settle where the ground is fairly level: most of the site lies within a few blocks of its middle, none of it far above or below, and hardly any of it is a lake. */
     private static boolean level(GenerationContext context) {
-        int x = context.chunkPos().getMiddleBlockX(), z = context.chunkPos().getMiddleBlockZ(), middle = height(context, x, z), even = 0;
+        int x = context.chunkPos().getMiddleBlockX(), z = context.chunkPos().getMiddleBlockZ(), middle = height(context, x, z, Heightmap.Types.WORLD_SURFACE_WG), even = 0, wet = 0;
         for (int dx = -SITE; dx <= SITE; dx += SITE / 2) {
             for (int dz = -SITE; dz <= SITE; dz += SITE / 2) {
-                int off = Math.abs(height(context, x + dx, z + dz) - middle);
+                int here = height(context, x + dx, z + dz, Heightmap.Types.WORLD_SURFACE_WG), off = Math.abs(here - middle);
                 if (off > 16) return false;
                 if (off <= 6) even++;
+                if (height(context, x + dx, z + dz, Heightmap.Types.OCEAN_FLOOR_WG) < here && ++wet > LAKE) return false;
             }
         }
         return even >= 20;      // of 25
     }
 
-    private static int height(GenerationContext context, int x, int z) {
-        return context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+    private static int height(GenerationContext context, int x, int z, Heightmap.Types what) {
+        return context.chunkGenerator().getFirstOccupiedHeight(x, z, what, context.heightAccessor(), context.randomState());
     }
 
     @Override public StructureType<?> type() { return WinterVillagers.STILT_VILLAGE.get(); }

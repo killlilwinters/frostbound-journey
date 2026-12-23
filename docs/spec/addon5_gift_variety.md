@@ -1,4 +1,4 @@
-# ADD-ON #5: MORE SURPRISES IN THE GIFTS, AND GIFT-SHAPED BUILDINGS (user, 2026-12-23)
+# ADD-ON #5: MORE SURPRISES IN THE GIFTS, GIFT-SHAPED BUILDINGS, AND LIVELIER VILLAGERS (user, 2026-12-23)
 
 **Stashed. Not part of M1 to M8.** Workflow name: **AM13**.
 
@@ -16,6 +16,11 @@ And a little later:
 > gift. There may be a monster inside of it. Just stuff like that. Be creative with that. Roll with that, right? But that's only for AM
 > thirteen.
 
+And on the villagers:
+
+> Also in the add-on milestone for new gifts ideas add some cool trades and mechanics to villagers - not too over the top, cause we want it to
+> feel native to the game
+
 ## What that asks for
 
 - Many more outcomes, good, wacky and bad, until players **almost never get the same thing twice**.
@@ -25,9 +30,16 @@ And a little later:
 - **Giant gifts as structures**, small and medium, that look like wrapped presents standing in the land. You break in, and inside may be a
   valuable block, another gift (and another inside that), or a monster. We are free to invent more.
 
+- **Villagers:** a few good new trades and mechanics. The measure is restraint: it should feel like something the game always had. No new
+  screens, no quest log; the ordinary trade window, ordinary professions and levels, and behaviour one discovers by watching.
+
 ## Where it stands
 
 `gift/LuckyGifts.java` holds 19 events (6 good, 9 goofy, 4 hostile), picked by weight from a flat list.
+
+Villagers already have three winter professions with trades of their own (`village/WinterVillagers.java`, `data/frostbound/villager_trade/`): the
+winter merchant, the pyrotechnician and the fair croupier, who also tells rumours. Workshop elves and Santa trade in the realm, and prices
+fall once the Frost King is beaten.
 
 ## Ideas to weigh when the work starts
 
@@ -37,4 +49,9 @@ And a little later:
   already torn open by somebody. Insides to draw from: a gift in a gift in a gift that ends with one tiny excellent thing; a box full of
   powder snow; a snoring monster you can still sneak past; a tiny furnished room; a jack-in-the-box that throws you out; a mimic that is the
   whole building. The outside should give a small hint, for those who look closely.
+- Villagers, small and native: masters sell a rolled Lucky Gift, and the tier follows the village's reputation of the buyer; a trader takes
+  picked lollipops, as the farmer takes melons; the cartographer sells a map to the next outpost; villagers hand each other presents on
+  New Year's Eve and throw a small one to a player they like, as they throw bread; children run after a player who holds a lollipop and give
+  a trinket for it; carol singers gather at the tree after dark; a trade that only exists while a blizzard lasts. Check first what
+  `village/` already does, so that nothing is built twice.
 - Outcomes that fit the biome the gift lies in, and a few that need two friends standing nearby.

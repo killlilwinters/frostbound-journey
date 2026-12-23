@@ -68,7 +68,7 @@
 - Which profile applies depends on climate boxes. `gen_terrain.py` and `FrostboundRegion.refine()` hold the same boxes: change both or neither.
 - `minecraft:above_preliminary_surface` is far too coarse for canyons; the canyon rules test the height instead.
 - `tools/worldgen/terrain_map.sh 16384,64` draws a relief map without making chunks (about a minute), with the share of each biome and a good place in it.
-- Judge the land only on untouched chunks: copy `level.dat` and `data` of a save into a new folder, then `tools/autoshot/scenes/{land,gate_biomes,gate_places}.py`.
+- Judge the land only on untouched chunks: copy `run/clean_save_frostbound2026` (only `level.dat` and `data` of a save) into a new folder under `run/saves`, then `tools/autoshot/scenes/{land,gate_biomes,gate_places}.py`.
 - Snow layers stay off blocks in `#minecraft:cannot_support_snow_layer`, so the syrup and mirror ice rivers keep showing.
 - Environment attributes work per biome and blend at the borders: `visual/ambient_light_color` gives the caverns and the midnight snowfield their colour in the dark,
   and `neoforge:custom_skybox` (dimension type) hands the night sky to `AuroraSky`.
@@ -127,6 +127,8 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
 - `realm_islands`, `cloud_routes` and `citadel_ways` walk every island, bridge, stair and chest on foot, for many seeds.
 - All places of the Great Hall (throne, pylons, braziers, arches, cavalry gate) are constants in `SantaCitadel`, measured from
   `CitadelSite.CENTRE`. `citadel/Arena` turns them into world positions, so a king summoned elsewhere fights in a hall of the same size.
+- String lights are never placed by hand. `string_lights()` in `festive_village/generate.py` hangs them on the houses, `Canvas.strings()` on the
+  Citadel, wherever a roof or parapet looks out into the open. `tools/castle/preview.sh out.jpg far,back CITADEL ANNEX` shows the result.
 - `citadel/FrostKing` is a state machine (`Mood`) with three phases on top of `HeavyAttackGoal`. Damage is capped so that no blow can skip
   the storm or the last stand. `CitadelKeeper` puts him and Santa in place when someone comes near, and finishes a liberation that a
   server stop interrupted. `Liberation` ends the fight, `Aftermath` is everything that happens in the Overworld later.

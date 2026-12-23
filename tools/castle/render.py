@@ -99,6 +99,9 @@ def boxes(spec):
         w = {'tip': .36, 'frustum': .28, 'middle': .2, 'base': .14}.get(p.get('thickness'), .3)
         h = .72 if p.get('thickness') == 'tip' else 1
         return [(w, 0, w, 1 - w, h, 1 - w) if p['vertical_direction'] == 'up' else (w, 1 - h, w, 1 - w, 1, 1 - w)]
+    if name.endswith('string_lights'):
+        edge = {'north': (0, .55, 0, 1, .85, .06), 'south': (0, .55, .94, 1, .85, 1), 'west': (0, .55, 0, .06, .85, 1), 'east': (.94, .55, 0, 1, .85, 1)}
+        return [edge[d] for d in p]
     if name.endswith('_trapdoor'):
         if p.get('open') == 'true':
             x0, z0, x1, z1 = SIDE[ACROSS[p['facing']]]
@@ -130,7 +133,7 @@ def boxes(spec):
 FACES = [((0, 1, 0), 1.0, [(0, 1, 0), (1, 1, 0), (1, 1, 1), (0, 1, 1)]), ((0, -1, 0), .5, [(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)]),
          ((0, 0, -1), .8, [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)]), ((0, 0, 1), .8, [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]),
          ((-1, 0, 0), .62, [(0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0)]), ((1, 0, 0), .62, [(1, 0, 0), (1, 0, 1), (1, 1, 1), (1, 1, 0)])]
-GLOWING = ('lantern', 'glowstone', 'campfire', 'sea_', 'shroomlight', 'froglight', 'yellow_stained', 'candlelit', 'fairy_light', 'garland')
+GLOWING = ('lantern', 'glowstone', 'campfire', 'sea_', 'shroomlight', 'froglight', 'yellow_stained', 'candlelit', 'fairy_light', 'garland', 'string_lights')
 
 
 def scene(path):
