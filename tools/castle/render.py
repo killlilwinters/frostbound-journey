@@ -24,7 +24,10 @@ VIEWS = {'far': (32, 165, 16, 44, 25), 'front': (5, 150, 8, 44, 25), 'high': (-3
          'side': (-62, 165, 16, 44, 25), 'road': (-20, 78, 1, 70, 20), 'gate': (-16, 100, 8, 40, 14), 'yard': (150, 60, 40, 60, 3),
          'isle': (26, 250, 34, 50, 32), 'isle_back': (205, 250, 50, 50, 32), 'isle_side': (-70, 250, 40, 50, 32), 'isle_road': (4, 120, 5, 80, 36),
          'isle_high': (-35, 190, 150, 50, 18), 'isle_yard': (22, 62, 34, 80, 26), 'cloud': (155, 62, 26, 58, 3), 'cloud_low': (-40, 70, 0, 54, 0), 'cloud_top': (200, 40, 60, 60, 0),
-         'hall_gate': (180, 32, 7, 78, 17)}
+         'hall_gate': (180, 32, 7, 78, 17),
+         # Inside the hall: from where, to where, field of view.
+         'hall': ((0, 4, -4), (0, 9, 40), 82), 'hall_west': ((8, 4, 16), (-22, 4, 14), 95), 'hall_east': ((-8, 4, 18), (22, 4, 17), 95),
+         'hall_loft': ((-19, 9.6, 34), (6, 7, 2), 85), 'hall_top': ((0, 16, 38), (0, 3, 6), 85)}
 
 
 def load(path):
@@ -188,10 +191,15 @@ def scene(path):
 
 
 def draw(quads, colours, facing, view):
-    yaw, distance, up, fov, aim = VIEWS[view]
-    a = math.radians(yaw + 90 * facing)
-    eye = np.array([math.sin(a) * distance, up, -math.cos(a) * distance])
-    f = np.array([0, aim, 0.0]) - eye
+    if len(VIEWS[view]) == 3:
+        eye, to, fov = VIEWS[view]
+        eye = np.array(eye, dtype=float) + 0.5
+        f = np.array(to) - eye
+    else:
+        yaw, distance, up, fov, aim = VIEWS[view]
+        a = math.radians(yaw + 90 * facing)
+        eye = np.array([math.sin(a) * distance, up, -math.cos(a) * distance])
+        f = np.array([0, aim, 0.0]) - eye
     f /= np.linalg.norm(f)
     right = np.cross(f, [0, 1, 0])
     right /= np.linalg.norm(right)

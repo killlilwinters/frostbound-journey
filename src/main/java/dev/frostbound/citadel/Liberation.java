@@ -5,6 +5,7 @@ import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.core.FrostboundServerEvents;
 import dev.frostbound.core.FrostboundWorldData;
 import dev.frostbound.core.ServerTasks;
+import dev.frostbound.entity.FrostSpawns;
 import dev.frostbound.entity.mob.LegionMob;
 import dev.frostbound.network.FrostboundNetworking;
 import java.util.List;
@@ -21,6 +22,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -48,7 +50,21 @@ final class Liberation {
         Advances.grant(present, "shattered_crown");
         openCage(level, arena, 40);
         ServerTasks.schedule(75, () -> santas(level, arena).forEach(santa -> santa.release(arena, heroes)));
+        for (int i = 0; i < SantaCitadel.HOMECOMING.length; i++) {
+            int[] spot = SantaCitadel.HOMECOMING[i];
+            ServerTasks.schedule(140 + i * 12, () -> comeHome(level, arena.at(spot)));
+        }
         if (arena.isCitadel(level)) liberate(level.getServer());
+    }
+
+    /** One of the elves who hid from the king is back at work. The hall is lived in again before Santa has finished his thanks. */
+    private static void comeHome(ServerLevel level, BlockPos at) {
+        if (!level.isLoaded(at) || !level.getBlockState(at).getCollisionShape(level, at).isEmpty()) return;
+        if (level.getEntitiesOfClass(WorkshopElf.class, new AABB(at).inflate(3.0)).size() > 1) return;
+        FrostSpawns.spawn(level, "workshop_elf", at, level.getRandom().nextInt(4) * 90.0F, EntitySpawnReason.EVENT, true, e -> {
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, e.getX(), e.getY() + 0.8, e.getZ(), 12, 0.4, 0.5, 0.4, 0.0);
+            level.playSound(null, at, SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 0.8F, 1.7F);
+        });
     }
 
     /** The world turns from the cursed winter to the New Year, for good. */

@@ -62,6 +62,7 @@ public final class SantaCitadel extends Canvas {
         skyBridge(14, 42, CLOCK, -20, E);
         hall();
         gateWall();
+        furnish();
         workshop();
         boilers();
         packing();
@@ -347,6 +348,266 @@ public final class SantaCitadel extends Canvas {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    private static final int[] POSTS = {2, 12, 22, 32};
+    private static final int LOFT = 6;                          // floor of the galleries along both sides of the hall
+
+    /**
+     * Makes a home of the hall. The middle stays clear for the battle, from wall to wall at the arches and ten blocks to either side of the carpet elsewhere.
+     * Low beams and warm lanterns hang where the bare height was; under and on the galleries people cook, read, wrap gifts and sleep.
+     */
+    private void furnish() {
+        warmLamps();
+        beams();
+        for (int s : new int[]{-1, 1}) loft(s);
+        for (int s : new int[]{-1, 1}) {
+            for (int x = 17; x <= 22; x++) for (int z = 2; z <= 10; z++) for (int y = 1; y <= 5; y++) if (z > 2 || x < 23) set(s * x, y, z, AIR);
+            for (int y = 1; y <= 5; y++) set(s * 17, y, 2, POST);
+        }
+        for (int x = 18; x <= 22; x++) for (int z = 22; z <= 32; z++) for (int y = 1; y <= 5; y++) set(-x, y, z, AIR);
+        hearth(-1, 7);
+        study(1);
+        kitchen(-1);
+        wrapping(1);
+        nooks();
+        feast(-12, 23, 32);
+        railway(13, 27);
+        for (int s : new int[]{-1, 1}) {
+            tree(s * 13, -1, 7);
+            tree(s * 13, 13, 7);
+            for (int x = 9; x <= 13; x++) for (int z = 37; z <= 42; z++) for (int y = 1; y <= 4; y++) set(s * x, y, z, AIR);
+            tree(s * 13, 44, 12);
+            heap(s * 13, 1, 39, 2.6, 2);
+            heap(s * 16, 1, 41, 1.8, 2);
+        }
+    }
+
+    /** The old chandeliers over the galleries burn gold now, not blue. */
+    private void warmLamps() {
+        for (int s : new int[]{-1, 1}) for (int x = 16; x <= 22; x++) for (int y = 12; y <= 17; y++) for (int z = -6; z <= 49; z++) {
+            String was = get(s * x, y, z);
+            String now = was.equals("frostbound:ice_solstice_crystal_block") || was.equals("frostbound:cryo_glowstone") ? "frostbound:gold_solstice_crystal_block"
+                    : was.equals("iron_block") ? BRASS : was.startsWith("frostbound:ice_lantern") ? was.replace("ice_lantern", "star_lantern") : null;
+            if (now != null) set(s * x, y, z, now);
+        }
+    }
+
+    /** Tie beams across the nave at every truss, garlanded, with a wagon wheel of lanterns on either side of the carpet. */
+    private void beams() {
+        for (int z : POSTS) {
+            for (int x = -21; x <= 21; x++) {
+                if (!open(x, 18, z)) continue;
+                set(x, 18, z, "dark_oak_log axis=x");
+                soft(x, 19, z, "spruce_planks");
+                for (int d : new int[]{-1, 1}) soft(x, 18, z + d, GARLAND + (d < 0 ? N : S));
+            }
+            for (int s : new int[]{-1, 1}) {
+                for (int i = 0; i < 4; i++) soft(s * (19 - i), 14 + i, z, "dark_oak_stairs half=top facing=" + (s < 0 ? W : E));
+                wheel(s * 9, 12, z);
+                soft(s * 9, 18, z - 1, "dark_oak_log axis=z");
+                soft(s * 9, 18, z + 1, "dark_oak_log axis=z");
+            }
+            for (int x : new int[]{-3, 3}) soft(x, 17, z, LIGHT);
+        }
+        for (int s : new int[]{-1, 1}) for (int z = POSTS[0]; z <= POSTS[3]; z++) if (open(s * 9, 18, z)) {
+            set(s * 9, 18, z, "dark_oak_log axis=z");
+            soft(s * 9, 17, z, STRINGS);
+        }
+    }
+
+    /** Four spokes with a lantern under the end of each. */
+    private void wheel(int cx, int y, int cz) {
+        fill(cx, y + 1, cz, cx, 17, cz, "iron_chain axis=y");
+        set(cx, y, cz, "stripped_dark_oak_log axis=y");
+        for (int d = 0; d < 4; d++) {
+            for (int i = 1; i <= 2; i++) set(cx + DX[d] * i, y, cz + DZ[d] * i, "dark_oak_fence");
+            set(cx + DX[d] * 2, y - 1, cz + DZ[d] * 2, LIGHT);
+            set(cx + DX[d] * 2, y + 1, cz + DZ[d] * 2, "candle candles=1 lit=true");
+        }
+        set(cx, y - 1, cz, LIGHT);
+    }
+
+    /** The gallery: posts and braces under it, a rail with lamps and a garland along it, and a place to sit or browse in every bay. */
+    private void loft(int s) {
+        String in = s < 0 ? E : W, out = s < 0 ? W : E;
+        for (int z : POSTS) {
+            for (int y = 1; y < LOFT; y++) set(s * 17, y, z, POST);
+            for (int d : new int[]{-1, 1}) soft(s * 17, LOFT - 1, z + d, "spruce_stairs half=top facing=" + (d < 0 ? S : N));
+            soft(s * 16, LOFT - 1, z, "spruce_stairs half=top facing=" + out);
+        }
+        for (int z = -1; z <= 37; z++) {
+            if (open(s * 17, LOFT, z)) continue;
+            soft(s * 16, LOFT, z, GARLAND + in);
+            boolean gap = z == 9 || z == 10 || z == 27 || z == 28;
+            if (gap) continue;
+            boolean post = Math.floorMod(z, 5) == 2;
+            soft(s * 17, LOFT + 1, z, post ? POST : "spruce_fence");
+            if (post) soft(s * 17, LOFT + 2, z, "frostbound:star_lantern hanging=false");
+        }
+        for (int i = 0; i < POSTS.length; i++) {
+            int z = POSTS[i];
+            // Shelves on both sides of every truss, where no window is.
+            for (int d : new int[]{-2, -1, 1, 2}) if (open(s * 24, LOFT + 1, z + d) && !open(s * 24, LOFT, z + d))
+                for (int y = 1; y <= (Math.abs(d) == 1 ? 4 : 2); y++) soft(s * 24, LOFT + y, z + d, chance(0.75) ? "bookshelf" : "chiseled_bookshelf facing=" + in);
+            soft(s * 24, LOFT + 3, z - 2, "candle candles=3 lit=true");
+            soft(s * 24, LOFT + 3, z + 2, i % 2 == 0 ? "frostbound:reindeer_plushie facing=" + in : "frostbound:snowman_plushie facing=" + in);
+            if (z == 32) continue;
+            int mid = z + 5;
+            switch (Math.floorMod(i + (s < 0 ? 0 : 1), 3)) {
+                case 0 -> {                 // a window seat with something to read
+                    for (int k = -1; k <= 1; k++) soft(s * 24, LOFT + 1, mid + k, "spruce_stairs facing=" + out);
+                    soft(s * 24, LOFT + 1, mid - 2, "barrel facing=up");
+                    soft(s * 24, LOFT + 2, mid - 2, "candle candles=2 lit=true");
+                    for (int x = 20; x <= 22; x++) for (int k = -1; k <= 1; k++) soft(s * x, LOFT + 1, mid + k, (k == 0 ? "white" : "red") + "_carpet");
+                }
+                case 1 -> {                 // where the elves sleep
+                    for (int k : new int[]{-2, 0, 2}) {
+                        soft(s * 24, LOFT + 1, mid + k, (k == 0 ? "green" : "red") + "_bed part=head facing=" + out);
+                        soft(s * 23, LOFT + 1, mid + k, (k == 0 ? "green" : "red") + "_bed part=foot facing=" + out);
+                    }
+                    soft(s * 24, LOFT + 1, mid - 1, "barrel facing=up");
+                    soft(s * 24, LOFT + 2, mid - 1, "candle candles=1 lit=true");
+                    soft(s * 24, LOFT + 1, mid + 1, gift());
+                }
+                default -> {
+                    heap(s * 23, LOFT + 1, mid, 2.2, 2);
+                    soft(s * 21, LOFT + 1, mid + 2, "frostbound:festive_snowman facing=" + in);
+                }
+            }
+        }
+    }
+
+    /** A wide fireplace with a mantel full of small things, and two chairs drawn up to it. */
+    private void hearth(int s, int cz) {
+        String in = s < 0 ? E : W, out = s < 0 ? W : E;
+        for (int z = -3; z <= 3; z++) for (int x = 22; x <= 24; x++) for (int y = 1; y <= 5; y++) {
+            boolean mouth = Math.abs(z) <= 1 && x < 24 && y <= 2;
+            if (mouth) set(s * x, y, cz + z, y == 1 && x == 23 ? "campfire lit=true signal_fire=false facing=" + in : AIR);
+            else if (y > 3 && (x == 22 || Math.abs(z) == 3)) set(s * x, y, cz + z, AIR);
+            else set(s * x, y, cz + z, Math.abs(z) <= 1 && x == 24 ? "bricks" : y > 3 ? "bricks" : stone.at(x, y, z));
+        }
+        for (int z = -1; z <= 1; z++) set(s * 22, 3, cz + z, z == 0 ? "chiseled_stone_bricks" : "stone_bricks");
+        for (int z = -4; z <= 4; z++) set(s * 22, 4, cz + z, "dark_oak_slab type=bottom");
+        for (int z = -4; z <= 4; z++) if (Math.abs(z) > 2) set(s * 23, 4, cz + z, "dark_oak_slab type=bottom");
+        for (int z : new int[]{-3, -2, 2, 3}) set(s * 21, 3, cz + z, (Math.abs(z) == 3 ? "red" : "green") + "_wall_banner facing=" + in);
+        for (int x = 20; x <= 21; x++) for (int z = -2; z <= 2; z++) set(s * x, 0, cz + z, "polished_andesite");
+        for (int x = 17; x <= 20; x++) for (int z = -3; z <= 3; z++) soft(s * x, 1, cz + z, (x == 17 || x == 20 || Math.abs(z) == 3 ? "red" : "white") + "_carpet");
+        for (int z : new int[]{-2, 2}) {
+            set(s * 18, 1, cz + z, "dark_oak_stairs facing=" + in);
+            set(s * 18, 1, cz + z + Integer.signum(z), "barrel facing=up");
+            set(s * 18, 2, cz + z + Integer.signum(z), z < 0 ? "frostbound:reindeer_plushie facing=" + out : "candle candles=3 lit=true");
+        }
+        set(s * 21, 1, cz + 3, "frostbound:cocoa_cauldron");
+        set(s * 21, 1, cz - 3, "stripped_spruce_log axis=z");
+        set(s * 21, 2, cz - 3, "stripped_spruce_log axis=z");
+        set(s * 20, 5, cz, LIGHT);
+    }
+
+    /** Santa's own corner: a desk with the long list on it, a chart of the night's route, and more books than he has read. */
+    private void study(int s) {
+        String in = s < 0 ? E : W, out = s < 0 ? W : E;
+        for (int z = 3; z <= 11; z++) for (int y = 1; y <= 4; y++) soft(s * 24, y, z, y == 4 ? "dark_oak_slab type=top" : z == 7 && y > 1 ? AIR : chance(0.8) ? "bookshelf" : "chiseled_bookshelf facing=" + in);
+        set(s * 24, 2, 7, "frostbound:countdown_clock facing=" + in);
+        for (int x = 18; x <= 23; x++) for (int z = 4; z <= 10; z++) soft(s * x, 1, z, (x == 18 || x == 23 || z == 4 || z == 10 ? "green" : "red") + "_carpet");
+        for (int z = 6; z <= 8; z++) set(s * 20, 1, z, z == 7 ? "dark_oak_slab type=top" : "barrel facing=" + in);
+        set(s * 20, 2, 6, "candle candles=4 lit=true");
+        set(s * 20, 2, 8, "frostbound:toy_block_a");
+        set(s * 22, 1, 7, "dark_oak_stairs facing=" + out);
+        set(s * 19, 1, 10, "lectern facing=" + in);
+        set(s * 21, 1, 10, "cartography_table");
+        set(s * 22, 1, 4, "dark_oak_stairs facing=" + N);
+        set(s * 21, 1, 4, "barrel facing=up");
+        set(s * 21, 2, 4, "lantern hanging=false");
+        set(s * 20, 5, 7, LIGHT);
+    }
+
+    /** Stoves, a counter and stools for whoever comes in from the cold. */
+    private void kitchen(int s) {
+        String in = s < 0 ? E : W, out = s < 0 ? W : E;
+        String[] stove = {"barrel facing=up", "smoker lit=true facing=" + in, "frostbound:cocoa_cauldron", "furnace lit=true facing=" + in, "barrel facing=" + in, "frostbound:cocoa_cauldron", "smoker lit=true facing=" + in, "barrel facing=up"};
+        for (int i = 0; i < stove.length; i++) {
+            int z = 24 + i;
+            set(s * 24, 1, z, stove[i]);
+            set(s * 24, 3, z, "spruce_slab type=top");
+            soft(s * 24, 4, z, pick("decorated_pot facing=" + in, "candle candles=2 lit=true", "decorated_pot facing=" + in, gift(), "frostbound:snowman_plushie facing=" + in));
+            if (stove[i].startsWith("barrel")) set(s * 24, 2, z, i == 0 ? "cake" : "candle candles=3 lit=true");
+        }
+        for (int z = 24; z <= 30; z++) {
+            boolean end = z == 24 || z == 30;
+            set(s * 21, 1, z, end ? "stripped_spruce_log axis=y" : "spruce_planks");
+            set(s * 21, 2, z, "dark_oak_slab type=bottom");
+            if (z % 2 == 1) set(s * 19, 1, z, "spruce_stairs facing=" + in);
+        }
+        set(s * 21, 2, 26, "cake");
+        set(s * 21, 2, 28, "dark_oak_planks");
+        set(s * 21, 3, 28, "candle candles=4 lit=true");
+        set(s * 20, 5, 25, LIGHT);
+        set(s * 20, 5, 29, LIGHT);
+    }
+
+    /** Where the last gifts are wrapped: a belt that brings the toys, a bench with paper and ribbon, and heaps of what is done. */
+    private void wrapping(int s) {
+        String in = s < 0 ? E : W;
+        belt(s * 19, 1, 25, 2, 7);
+        for (int z = 26; z <= 29; z++) {
+            set(s * 24, 1, z, z % 2 == 0 ? "loom facing=" + in : "crafting_table");
+            set(s * 24, 2, z, pick("red_wool", "frostbound:toy_block_c", "green_wool", "frostbound:reindeer_plushie facing=" + in));
+            set(s * 24, 4, z, z % 2 == 0 ? "red_wool" : "yellow_wool");
+        }
+        set(s * 22, 1, 27, "spruce_stairs facing=" + in);
+        set(s * 22, 1, 29, "spruce_stairs facing=" + in);
+        heap(s * 21, 1, 35, 2.4, 3);
+        set(s * 21, 5, 27, LIGHT);
+    }
+
+    /** What is left of the bays: a wall of gifts, a chair by itself, a snowman who got in. */
+    private void nooks() {
+        for (int s : new int[]{-1, 1}) {
+            String in = s < 0 ? E : W;
+            for (int z = 34; z <= 36; z++) soft(s * 24, 1, z, z == 35 ? "dark_oak_stairs facing=" + (s < 0 ? W : E) : "barrel facing=up");
+            soft(s * 24, 2, 34, "candle candles=3 lit=true");
+            soft(s * 24, 2, 36, "frostbound:snowman_plushie facing=" + in);
+            soft(s * 20, 5, 35, LIGHT);
+            soft(s * 20, 5, 13, LIGHT);
+            soft(s * 22, 1, 0, "frostbound:festive_snowman facing=" + in);
+            heap(s * 23, 1, 14, 1.4, 2);
+        }
+    }
+
+    /** A long table laid for the feast that never came. Benches on both sides, a runner down the middle. */
+    private void feast(int cx, int z1, int z2) {
+        for (int z = z1; z <= z2; z++) {
+            boolean leg = z == z1 || z == z2 || z == (z1 + z2) / 2;
+            for (int x = cx - 1; x <= cx; x++) set(x, 1, z, leg ? "spruce_planks" : "spruce_slab type=top");
+            set(cx - 3, 1, z, "spruce_stairs facing=" + W);
+            if (z % 5 != 0) set(cx + 1, 1, z, "spruce_stairs facing=" + E);
+            for (int x = cx - 1; x <= cx; x++) set(x, 2, z, pick("red_carpet", "red_carpet", "white_carpet", "candle candles=2 lit=true", "cake", "frostbound:frost_poinsettia", "red_carpet", "green_carpet"));
+        }
+    }
+
+    /** A toy railway on a table: a round of track, a hill with a fir on it, and a village of gingerbread. */
+    private void railway(int cx, int cz) {
+        for (int x = -2; x <= 2; x++) for (int z = -4; z <= 4; z++) {
+            boolean ew = Math.abs(x) == 2, ns = Math.abs(z) == 4;
+            set(cx + x, 1, cz + z, ew || ns ? "spruce_planks" : SNOW);
+            if (!ew && !ns) continue;
+            String shape = ew && ns ? (z < 0 ? "south_" : "north_") + (x < 0 ? "east" : "west") : ew ? "north_south" : "east_west";
+            set(cx + x, 2, cz + z, "rail shape=" + shape);
+        }
+        set(cx, 2, cz, SNOW);
+        set(cx, 3, cz, "spruce_log axis=y");
+        for (int d = 0; d < 4; d++) set(cx + DX[d], 3, cz + DZ[d], FAIRY);
+        set(cx, 4, cz, FAIRY);
+        set(cx, 5, cz, "frostbound:gold_solstice_crystal_block");
+        for (int z : new int[]{-2, 2}) {
+            set(cx, 2, cz + z, "frostbound:gingerbread_bricks");
+            set(cx, 3, cz + z, "frostbound:white_icing_block");
+        }
+        set(cx - 1, 2, cz - 3, "frostbound:snowman_plushie facing=" + W);
+        set(cx + 1, 2, cz + 3, "frostbound:toy_block_b");
+        set(cx - 1, 2, cz + 1, "lantern hanging=false");
+        set(cx + 1, 2, cz - 1, "lantern hanging=false");
     }
 
     /** Unseen lights over the floor and between the beams: enough to see the king by, less than when the hall is free. */
@@ -1104,6 +1365,8 @@ public final class SantaCitadel extends Canvas {
     /** Where the battle happens, measured from the Citadel's centre. The game's own rules read these. */
     public static final int[] KING = {0, 1, 33}, SANTA = {0, 6, 47}, CAVALRY = {0, 1, -15}, HALL_MIN = {-24, 1, -8}, HALL_MAX = {24, 24, 50};
     public static final int[][] PYLONS = {{-21, 10, 4}, {21, 10, 4}, {0, 17, 42}}, BRAZIERS = {{-18, 3, 15}, {18, 3, 15}}, ARCHES = {{-24, 1, 18}, {24, 1, 18}};
+    /** Where the elves go back to work once the hall is free: by the fire, the desk, the stoves, the belt, the table and the trains. */
+    public static final int[][] HOMECOMING = {{-17, 1, 9}, {18, 1, 8}, {-22, 1, 27}, {21, 1, 28}, {-11, 1, 21}, {10, 1, 27}, {-20, 7, 17}, {20, 7, 27}};
     /** The ice round the throne: a box without a floor. */
     public static boolean cage(int x, int y, int z) {
         return y >= 6 && y <= 11 && Math.abs(x) <= 2 && z >= 45 && z <= 49 && (y == 11 || Math.abs(x) == 2 || z == 45 || z == 49);
