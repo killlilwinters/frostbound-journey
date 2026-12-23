@@ -36,20 +36,24 @@ final class Abbey {
     /** Where the gate stands, before the west front. */
     private static final int GATE = 88;
 
-    /** {@code lie}: the middle of the village as u, v and the height of the ground there, or {@link #NONE} where the land has no room for one. The heart is on the floor of the church. */
-    static final Settlement.Kind ABBEY_SITE = new Settlement.Kind(FrostboundBiomes.STAINED_GLASS_CATHEDRAL_GLADE, 512, 212, 34, 1.0, 9011, (land, ox, oz, seed) -> {
+    /**
+     * The cathedral as it would stand here, or null where the land does not take it. {@code lie}: the middle of the village as u, v and the height of the ground there, or {@link #NONE}
+     * where the land has no room for one. The heart is on the floor of the church. {@code glade}: the village must stand in the glade as well.
+     */
+    static Settlement.Site fit(Settlement.Land land, int ox, int oz, long seed, boolean glade) {
         int x = (ox & ~15) + 8, z = (oz & ~15) + 8, turn = (int) (seed >>> 20 & 3);
+        for (int[] far : new int[][] {{0, 0}, {56, 0}, {-56, 0}, {0, 56}, {0, -56}, {40, 40}, {-40, -40}, {40, -40}, {-40, 40}}) if (!land.roughly(x + far[0], 60, z + far[1])) return null;           // in the sea
         for (int k = 0; k < 2; k++) {
             Direction along = Direction.from2DDataValue(turn + k & 3);
             int floor = level(land, x, z, along);
             if (floor == NONE) continue;
             for (int way = 0; way < 2; way++) {
                 Settlement.Site s = new Settlement.Site(new BlockPos(x, floor, z), way == 0 ? along : along.getOpposite(), new int[] {NONE, NONE, NONE}, seed);
-                if (villageOf(land, s) || land.last()) return s;
+                if (villageOf(land, s, glade) || land.last()) return s;
             }
         }
         return null;
-    });
+    }
 
     /** The floor of a cathedral that looks along {@code front} here: four steps above most of the ground, or NONE where the ground is too uneven or too wet. */
     private static int level(Settlement.Land land, int x, int z, Direction front) {
@@ -68,11 +72,12 @@ final class Abbey {
 
     private static final int[][] ROOM = {{0, 166}, {28, 160}, {-28, 160}, {50, 152}, {-50, 152}, {0, 150}};
 
-    private static boolean villageOf(Settlement.Land land, Settlement.Site s) {
+    private static boolean villageOf(Settlement.Land land, Settlement.Site s, boolean glade) {
         for (int[] r : ROOM) {
             BlockPos c = s.at(r[0], r[1], 0);
+            if (!land.roughly(c.getX(), 60, c.getZ()) || glade && !land.is(c.getX(), c.getZ(), FrostboundBiomes.STAINED_GLASS_CATHEDRAL_GLADE)) continue;
             int mid = land.height(c.getX(), c.getZ());
-            if (!land.is(c.getX(), c.getZ(), FrostboundBiomes.STAINED_GLASS_CATHEDRAL_GLADE) || mid < 63 || Math.abs(mid - s.heart().getY()) > 26) continue;
+            if (mid < 63 || Math.abs(mid - s.heart().getY()) > 26) continue;
             boolean fits = true;
             for (int k = 0; k < 8 && fits; k++) {
                 double a = k * Math.PI / 4;
@@ -112,7 +117,7 @@ final class Abbey {
     }
 
     static Settlement.Site near(net.minecraft.world.level.WorldGenLevel level, int x, int z) {
-        return Settlement.near(level, ABBEY_SITE, x, z);
+        return Minster.near(level, x, z);
     }
 
     private static boolean hasVillage(Settlement.Site s) {
@@ -127,6 +132,20 @@ final class Abbey {
         if (Math.hypot(u, Math.max(Math.abs(v) - 24, 0)) < 66 || Math.abs(u) < 14 && v > 0 && v < GATE + 26 || road(s, u, v) < 5) return true;
         if (hasVillage(s)) for (Lot l : VILLAGE) if (Math.abs(u - s.lie()[0] - l.u) <= l.half + 2 && Math.abs(v - s.lie()[1] - l.v) <= l.half + 2) return true;
         return false;
+    }
+
+    /** Whether something of the abbey stands here or passes by: a house, a grave, a wall, the road or a path. */
+    static boolean occupied(Settlement.Site s, double u, double v, double margin) {
+        if (road(s, u, v) < 3 + margin || paths(s, u, v) < 1.5 + margin) return true;
+        for (Lot l : CLEARING) if (Math.abs(u - l.u) <= l.half + margin && Math.abs(v - l.v) <= l.half + margin) return true;
+        if (hasVillage(s)) for (Lot l : VILLAGE) if (Math.abs(u - s.lie()[0] - l.u) <= l.half + margin && Math.abs(v - s.lie()[1] - l.v) <= l.half + margin) return true;
+        return false;
+    }
+
+    /** The sexton's house and yard. His fire is the only one that never went out. */
+    static boolean sextons(Settlement.Site s, double u, double v) {
+        Lot l = VILLAGE[0];
+        return hasVillage(s) && Math.abs(u - s.lie()[0] - l.u) <= l.half + 2 && Math.abs(v - s.lie()[1] - l.v) <= l.half + 2;
     }
 
     static boolean parts(Brush b) {
@@ -157,13 +176,19 @@ final class Abbey {
         double d = segment(u, v, 0, 60, 0, GATE + 6);
         if (!hasVillage(s)) return Math.min(d, segment(u, v, 0, GATE + 6, 0, GATE + 40));
         double tu = s.lie()[0], tv = s.lie()[1];
-        double t = Math.clamp((v - GATE - 6) / (tv - 22 - GATE - 6), 0, 1), middle = tu * t * t * (3 - 2 * t) + 5 * Math.sin(t * Math.PI * 2);
-        if (v > GATE + 5 && v < tv - 21) d = Math.min(d, Math.abs(u - middle));
+        if (v > GATE + 5 && v < tv - 21) d = Math.min(d, Math.abs(u - middle(s, v)));
         d = Math.min(d, segment(u, v, tu, tv - 22, tu, tv + 44));
         return d;
     }
 
-    private static double segment(double u, double v, double u0, double v0, double u1, double v1) {
+    /** Where the middle of the road runs at this distance from the church. */
+    static double middle(Settlement.Site s, double v) {
+        if (!hasVillage(s) || v <= GATE + 5) return 0;
+        double tu = s.lie()[0], t = Math.clamp((v - GATE - 6) / (s.lie()[1] - 22.0 - GATE - 6), 0, 1);
+        return tu * t * t * (3 - 2 * t) + 5 * Math.sin(t * Math.PI * 2);
+    }
+
+    static double segment(double u, double v, double u0, double v0, double u1, double v1) {
         double du = u1 - u0, dv = v1 - v0, t = Math.clamp(((u - u0) * du + (v - v0) * dv) / (du * du + dv * dv), 0, 1);
         return Math.hypot(u - u0 - du * t, v - v0 - dv * t);
     }
