@@ -29,6 +29,6 @@ public final class HallowedGround {
     }
 
     private static boolean shrine(BlockState state) {
-        return state.is(CathedralBlocks.SANCTUARY_CANDLE_SHRINE.get());
+        return state.is(CathedralBlocks.SANCTUARY_CANDLE_SHRINE.get()) && state.getValue(CandleShrineBlock.LIT);
     }
 }

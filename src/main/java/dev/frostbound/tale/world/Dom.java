@@ -425,13 +425,13 @@ final class Dom {
         return z >= 22 && z <= LENGTH && a <= WIDE ? body(x, y, z) : null;
     }
 
-    private static boolean footprint(int x, int z) {
+    static boolean footprint(int x, int z) {
         int a = Math.abs(x);
         return a <= 20 && z >= 22 && z <= 108 || a <= WIDE && Math.abs(z - CROSS) <= 14 || a <= 30 && z >= -3 && z <= 26;
     }
 
     /** How far outside of the building a column is, 0 at its foot. */
-    private static double outside(int x, int z) {
+    static double outside(int x, int z) {
         int a = Math.abs(x);
         return Math.max(0, Math.min(Math.min(box(a, z, 20, 22, 108), box(a, z, WIDE + 4, CROSS - 14, CROSS + 14)), box(a, z, 30, -11, 26)));
     }

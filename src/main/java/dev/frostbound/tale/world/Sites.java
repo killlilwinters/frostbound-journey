@@ -17,10 +17,13 @@ public final class Sites {
 
     /** The nearest place of this kind round (x, z), looking up to {@code cells} cells away, or null. */
     public static Place find(WorldGenLevel level, String name, int x, int z, int cells) {
+        if (name.equals("abbey")) {
+            Settlement.Site only = Minster.site(level);
+            return only == null ? null : new Place(only.heart(), only.front());
+        }
         Settlement.Kind kind = switch (name) {
             case "harbor" -> Harbor.HARBOR;
             case "cove" -> Harbor.COVE;
-            case "abbey" -> Abbey.ABBEY_SITE;
             case "post" -> Hamlets.POST.kind;
             case "feast" -> Hamlets.FEAST.kind;
             case "baths" -> Hamlets.BATH_HOUSES.kind;
