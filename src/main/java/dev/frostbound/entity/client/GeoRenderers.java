@@ -1,5 +1,12 @@
 package dev.frostbound.entity.client;
 
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.frostbound.keeper.client.IceSkins;
+import com.geckolib.model.DefaultedEntityGeoModel;
+import com.geckolib.model.GeoModel;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.BoneSnapshots;
@@ -59,7 +66,11 @@ final class GeoRenderers {
         private final Gait gait;
 
         Walker(EntityRendererProvider.Context context, EntityType<? extends T> type, Gait gait, float shadow, boolean glows, boolean holdsItems) {
-            super(context, type);
+            this(context, new DefaultedEntityGeoModel<>(BuiltInRegistries.ENTITY_TYPE.getKey(type)), gait, shadow, glows, holdsItems);
+        }
+
+        Walker(EntityRendererProvider.Context context, GeoModel<T> model, Gait gait, float shadow, boolean glows, boolean holdsItems) {
+            super(context, model);
             this.gait = gait;
             this.shadowRadius = shadow;
             if (glows) withRenderLayer(new AutoGlowingGeoLayer<>(this));
@@ -69,6 +80,18 @@ final class GeoRenderers {
         @Override
         public void addRenderData(T mob, @Nullable Void related, R state, float partialTick) {
             state.addGeckolibData(ARMS_BUSY, mob instanceof LegionMob legion && legion.armsBusy());
+        }
+
+        /** Those whom the frost has caught are drawn in ice. */
+        @Override
+        public void extractRenderState(T mob, R state, float partialTick) {
+            super.extractRenderState(mob, state, partialTick);
+            IceSkins.hold(mob, state);
+        }
+
+        @Override
+        public void submit(R state, PoseStack pose, SubmitNodeCollector nodes, CameraRenderState camera) {
+            super.submit(state, pose, IceSkins.over(state, nodes), camera);
         }
 
         @Override

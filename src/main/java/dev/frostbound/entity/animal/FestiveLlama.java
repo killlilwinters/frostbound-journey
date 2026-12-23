@@ -1,5 +1,6 @@
 package dev.frostbound.entity.animal;
 
+import dev.frostbound.keeper.IceBound;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -85,7 +86,7 @@ public class FestiveLlama extends Llama implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<FestiveLlama>("loop", 4, test -> test.setAndContinue(IDLE)));
+        controllers.add(new AnimationController<FestiveLlama>("loop", 4, test -> IceBound.holds(this) ? PlayState.STOP : test.setAndContinue(IDLE)));
         controllers.add(new AnimationController<FestiveLlama>("action", 1, test -> PlayState.STOP)
             .triggerableAnim("spit", RawAnimation.begin().thenPlay("attack.spit")));
     }

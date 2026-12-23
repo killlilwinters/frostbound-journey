@@ -1,5 +1,6 @@
 package dev.frostbound.entity.mob;
 
+import dev.frostbound.keeper.IceBound;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -167,7 +168,7 @@ public abstract class LegionMob extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<LegionMob>("loop", 5, test -> test.setAndContinue(loop())));
+        controllers.add(new AnimationController<LegionMob>("loop", 5, test -> IceBound.holds(this) ? PlayState.STOP : test.setAndContinue(loop())));
         AnimationController<LegionMob> action = new AnimationController<>("action", 2, test -> PlayState.STOP);
         addActions(action);
         controllers.add(action);
