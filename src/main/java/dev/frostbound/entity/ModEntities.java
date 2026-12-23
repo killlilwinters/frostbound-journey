@@ -8,10 +8,12 @@ import dev.frostbound.entity.golem.NutcrackerGolem;
 import dev.frostbound.entity.mob.FrostBrute;
 import dev.frostbound.entity.mob.FrostPillager;
 import dev.frostbound.entity.mob.FrostWraith;
+import dev.frostbound.entity.mob.GildedWarden;
 import dev.frostbound.entity.mob.IceArcher;
 import dev.frostbound.entity.mob.IceWalker;
 import dev.frostbound.entity.mob.LabyrinthWarden;
 import dev.frostbound.entity.mob.SnowballGoblin;
+import dev.frostbound.entity.mob.TallowMimic;
 import dev.frostbound.entity.mob.UndeadIceArcher;
 import dev.frostbound.entity.mob.UndeadIceman;
 import dev.frostbound.entity.projectile.FrostArrow;
@@ -69,6 +71,13 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<LabyrinthWarden>> LABYRINTH_WARDEN = ENTITIES.registerEntityType(
         "labyrinth_warden", LabyrinthWarden::new, MobCategory.MONSTER, b -> b.sized(0.9F, 2.6F).eyeHeight(2.3F).notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(10));
 
+    /** Keeps the crypt beneath the abbey. */
+    public static final DeferredHolder<EntityType<?>, EntityType<GildedWarden>> GILDED_WARDEN = ENTITIES.registerEntityType(
+        "gilded_warden", GildedWarden::new, MobCategory.MONSTER, b -> b.sized(0.9F, 2.6F).eyeHeight(2.3F).notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(10));
+    /** Lies among the candles of the waxwood and is not one. */
+    public static final DeferredHolder<EntityType<?>, EntityType<TallowMimic>> TALLOW_MIMIC = ENTITIES.registerEntityType(
+        "tallow_mimic", TallowMimic::new, MobCategory.MONSTER, b -> b.sized(1.0F, 1.2F).eyeHeight(0.7F).notInPeaceful().clientTrackingRange(8));
+
     // ---- projectiles and vehicles ----------------------------------------------------------------------------------
     public static final DeferredHolder<EntityType<?>, EntityType<FrostArrow>> FROST_ARROW = ENTITIES.registerEntityType("frost_arrow",
         FrostArrow::new, MobCategory.MISC, b -> b.noLootTable().sized(0.5F, 0.5F).eyeHeight(0.13F).clientTrackingRange(4).updateInterval(20));
@@ -109,6 +118,8 @@ public final class ModEntities {
         event.put(UNDEAD_ICEMAN.get(), UndeadIceman.createAttributes().build());
         event.put(UNDEAD_ICE_ARCHER.get(), UndeadIceArcher.createAttributes().build());
         event.put(LABYRINTH_WARDEN.get(), LabyrinthWarden.createAttributes().build());
+        event.put(GILDED_WARDEN.get(), GildedWarden.createAttributes().build());
+        event.put(TALLOW_MIMIC.get(), TallowMimic.createAttributes().build());
     }
 
     /** Give a vanilla snow golem a winter hat or a festive scarf and it becomes a Festive Snow Golem. */

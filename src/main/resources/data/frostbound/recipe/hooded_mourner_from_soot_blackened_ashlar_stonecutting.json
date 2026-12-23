@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "frostbound:soot_blackened_ashlar",
+  "result": {
+    "id": "frostbound:hooded_mourner",
+    "count": 1
+  }
+}

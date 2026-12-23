@@ -509,6 +509,72 @@
       }
     ]
   },
+  "entity.gilded_warden.ambient": {
+    "subtitle": "subtitles.frostbound.entity.gilded_warden.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.step",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.gilded_warden.hurt": {
+    "subtitle": "subtitles.frostbound.entity.gilded_warden.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.iron_golem.damage",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.gilded_warden.death": {
+    "subtitle": "subtitles.frostbound.entity.gilded_warden.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.tallow_mimic.ambient": {
+    "subtitle": "subtitles.frostbound.entity.tallow_mimic.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.honey_block.slide",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.tallow_mimic.hurt": {
+    "subtitle": "subtitles.frostbound.entity.tallow_mimic.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.honey_block.break",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.tallow_mimic.death": {
+    "subtitle": "subtitles.frostbound.entity.tallow_mimic.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.honey_block.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ]
+  },
   "entity.frost_king.ambient": {
     "subtitle": "subtitles.frostbound.entity.frost_king.ambient",
     "sounds": [

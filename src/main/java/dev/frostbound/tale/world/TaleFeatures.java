@@ -73,8 +73,10 @@ public final class TaleFeatures {
         add("fjord_flotsam", Harbor::flotsam);
         add("fjord_fir", Harbor::fir);
 
+        add("dom_walls", Dom::build);
         add("abbey_way", Abbey::way);
         add("abbey_parts", Abbey::parts);
+        add("dom_furnish", Dom::furnish);
         add("glade_fir", b -> !Abbey.covers(b, b.at()) && Firs.dark(b));
         add("cloister_arches", b -> !Abbey.covers(b, b.at()) && Cathedral.cloister(b));
         add("rose_shrine", b -> !Abbey.covers(b, b.at()) && Cathedral.shrine(b));

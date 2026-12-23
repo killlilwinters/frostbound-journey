@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "frostbound:cathedral_mossy_ashlar",
+    "frostbound:cathedral_mossy_ashlar",
+    "frostbound:cathedral_mossy_ashlar",
+    "frostbound:cathedral_mossy_ashlar",
+    "#minecraft:coals"
+  ],
+  "result": {
+    "id": "frostbound:soot_blackened_ashlar",
+    "count": 4
+  }
+}

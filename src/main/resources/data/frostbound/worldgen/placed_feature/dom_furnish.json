@@ -1,0 +1,8 @@
+{
+  "feature": "frostbound:dom_furnish",
+  "placement": [
+    {
+      "type": "frostbound:clear_of_structures"
+    }
+  ]
+}

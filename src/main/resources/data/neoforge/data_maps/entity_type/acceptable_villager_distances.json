@@ -26,6 +26,12 @@
     },
     "frostbound:labyrinth_warden": {
       "acceptable_villager_distance": 14.0
+    },
+    "frostbound:gilded_warden": {
+      "acceptable_villager_distance": 14.0
+    },
+    "frostbound:tallow_mimic": {
+      "acceptable_villager_distance": 6.0
     }
   }
 }

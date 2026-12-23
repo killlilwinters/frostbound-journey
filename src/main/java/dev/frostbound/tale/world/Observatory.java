@@ -215,7 +215,7 @@ final class Observatory {
             int g = at.ground(q.getX(), q.getZ(), NONE);
             if (g == NONE || Math.abs(g - y) > 15) return false;
         }
-        Brush b = new Brush(at.level(), at.random(), middle.atY(y));
+        Brush b = at.moved(middle.atY(y));
         Plan p = new Plan(b, b.at(), out);
         deck(p, 0, -13, 6.6, 2, 18);
         deck(p, 0, -3, 7.5, 0, 14);
@@ -291,7 +291,7 @@ final class Observatory {
             int rim = at.ground(c.getX() + d.getStepX() * (r + 6), c.getZ() + d.getStepZ() * (r + 6), NONE);
             if (rim == NONE || rim - below < 6) continue;
             int y = Math.max(rim + 2, below + r + 3);
-            Brush b = new Brush(at.level(), at.random(), c.atY(y));
+            Brush b = at.moved(c.atY(y));
             if (sphere(new Plan(b, b.at(), d), 0, 0, 0, r)) return true;
         }
         return false;

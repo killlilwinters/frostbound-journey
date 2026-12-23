@@ -29,6 +29,10 @@ final class PlainFeature implements Feature {
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
         BlockPos ground = FeatureUtil.ground(level, origin);
-        return ground != null && builder.build(new Brush(level, random, ground));
+        if (ground == null) return false;
+        Brush brush = new Brush(level, random, ground);
+        boolean built = builder.build(brush);
+        brush.finish();
+        return built;
     }
 }

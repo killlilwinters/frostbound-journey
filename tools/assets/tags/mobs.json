@@ -35,6 +35,8 @@
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
     "frostbound:labyrinth_warden",
+    "frostbound:gilded_warden",
+    "frostbound:tallow_mimic",
     "frostbound:frost_king",
     "frostbound:permafrost_pylon",
     "frostbound:santa_claus",
@@ -53,6 +55,8 @@
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
     "frostbound:labyrinth_warden",
+    "frostbound:gilded_warden",
+    "frostbound:tallow_mimic",
     "frostbound:permafrost_pylon",
     "frostbound:santa_claus",
     "frostbound:workshop_elf"
@@ -63,7 +67,8 @@
     "frostbound:frost_wraith",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
-    "frostbound:labyrinth_warden"
+    "frostbound:labyrinth_warden",
+    "frostbound:gilded_warden"
   ],
   "entity_type|minecraft:can_equip_saddle": [
     "frostbound:reindeer"

@@ -495,6 +495,15 @@ EGGS = {
         '........yy......', '.......gg.......', B, B, '...yyyyyyyyyy...', '....ssssssss....', '.s..ks.ss.sk..s.', '.ss.ssnnnnss.ss.', '..s.ssnnnnss.s..',
         '....ssssssss....', '...y..y..y..y...', B, '....bbbyybbb....'],
         dict(y='#c0a05a', g='#35502f', s='#c08f76', k='#2b3a2a', n='#b0785f', b='#4a3320'))),
+    'gilded_warden': ('#6f5630', [('#8f7140', 6), ('#4d3b20', 5)], ([
+        '...y..y..y..y...', '...yyyyyyyyyy...', '...IIIIIIIIII...', '...IIIIiiIIII...', '...kkkkiikkkk...', '...kEEkiikEEk...',
+        '...IIIIiiIIII...', '...I.I.ii.I.I...', '...II.IiiI.II...', B, '..CCCCCCCCCCCC..', '..CC..yyyy..CC..', '...C..yccy..C...',
+        '.......yy.......'],
+        dict(y='#d8bc7c', I='#9a7a40', i='#c2a260', k='#1c1309', E='#ffd88a', C='#5a1c28', c='#fff0c8'))),
+    'tallow_mimic': ('#cdac74', [('#e0c591', 7), ('#a88552', 5)], ([
+        '....o...o.......', '....w...w..o....', '....w...w..w....', '...wwwwwwwwww...', '..wwwwwwwwwwww..', '..wkkwwwwwwkkw..', '..kook.ww.kook..',
+        '..wkkwwwwwwkkw..', '..wwwwwwwwwwww..', '..wwwkkkkkkwww..', '..w.wk....kw.w..', '..w..w.ww.w..w..'],
+        dict(o='#ffb54a', w='#efdcb4', k='#4a2f1a'))),
     'labyrinth_warden': ('#39424e', [('#4c5867', 6), ('#2a313b', 5)], ([
         '...y..y..y..y...', '...yyyyyyyyyy...', '...IIIIIIIIII...', '...IIIIiiIIII...', '...kkkkiikkkk...', '...kEEkiikEEk...',
         '...IIIIiiIIII...', '...I.I.ii.I.I...', '...II.IiiI.II...', B, '..CCCCCCCCCCCC..', '..CC..yyyy..CC..', '...C..yccy..C...',

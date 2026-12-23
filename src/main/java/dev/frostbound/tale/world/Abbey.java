@@ -18,9 +18,9 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The abbey in the glade. The cathedral stands in the middle of it; round it lies everything that some forty people needed to keep a great church and a small
- * valley company: a gatehouse with a wall, a processional way, cloister, refectory, scriptorium, a hostel, a graveyard, and the sexton's cottage, whose
- * hearth is still warm.
+ * The abbey in the glade. The black cathedral ({@link Dom}) stands alone in a wide clearing, with nothing round it but graves, bare trees and stone figures, and a wall
+ * with one gate. Whoever kept it did not care to live beside it: their village lies a good walk outside the gate, and the only house in it whose hearth is still warm is
+ * the sexton's.
  */
 final class Abbey {
     private static final int NONE = Settlement.NONE;
@@ -33,85 +33,185 @@ final class Abbey {
         () -> Blocks.SPRUCE_STAIRS, () -> Blocks.SPRUCE_SLAB, () -> Blocks.SPRUCE_FENCE, () -> Blocks.DARK_OAK_STAIRS, () -> Blocks.DARK_OAK_SLAB, () -> Blocks.DARK_OAK_PLANKS, () -> Blocks.DARK_OAK_DOOR,
         () -> Blocks.DARK_OAK_TRAPDOOR, () -> Blocks.LANTERN, 0.04);
 
-    static final Settlement.Kind ABBEY_SITE = new Settlement.Kind(FrostboundBiomes.STAINED_GLASS_CATHEDRAL_GLADE, 272, 76, 30, 1.0, 9011, (land, x, z, seed) -> {
-        int low = 999, high = -999;
-        for (int dx = -40; dx <= 40; dx += 20) for (int dz = -40; dz <= 40; dz += 20) {
-            int y = land.height(x + dx, z + dz);
+    /** Where the gate stands, before the west front. */
+    private static final int GATE = 88;
+
+    /** {@code lie}: the middle of the village as u, v and the height of the ground there, or {@link #NONE} where the land has no room for one. The heart is on the floor of the church. */
+    static final Settlement.Kind ABBEY_SITE = new Settlement.Kind(FrostboundBiomes.STAINED_GLASS_CATHEDRAL_GLADE, 512, 212, 34, 1.0, 9011, (land, ox, oz, seed) -> {
+        int x = (ox & ~15) + 8, z = (oz & ~15) + 8, turn = (int) (seed >>> 20 & 3);
+        for (int k = 0; k < 2; k++) {
+            Direction along = Direction.from2DDataValue(turn + k & 3);
+            int floor = level(land, x, z, along);
+            if (floor == NONE) continue;
+            for (int way = 0; way < 2; way++) {
+                Settlement.Site s = new Settlement.Site(new BlockPos(x, floor, z), way == 0 ? along : along.getOpposite(), new int[] {NONE, NONE, NONE}, seed);
+                if (villageOf(land, s) || land.last()) return s;
+            }
+        }
+        return null;
+    });
+
+    /** The floor of a cathedral that looks along {@code front} here: four steps above most of the ground, or NONE where the ground is too uneven or too wet. */
+    private static int level(Settlement.Land land, int x, int z, Direction front) {
+        int[] all = new int[35];
+        int low = 999, high = -999, n = 0;
+        for (int v = -60; v <= 60; v += 20) for (int u = -40; u <= 40; u += 20) {
+            int y = land.height(x + front.getStepX() * v + front.getStepZ() * u, z + front.getStepZ() * v + front.getStepX() * u);
             low = Math.min(low, y);
             high = Math.max(high, y);
+            if (low < 63 || high - low > (land.last() ? 26 : 18)) return NONE;
+            all[n++] = y;
         }
-        if (low < 64 || high - low > 13) return null;
-        Direction front = Direction.from2DDataValue((int) (seed >>> 20 & 3));
-        return new Settlement.Site(new BlockPos((x & ~15) + 8, land.height(x, z), (z & ~15) + 8), front, new int[0], seed);
-    });
+        java.util.Arrays.sort(all);
+        return all[20] + 4;
+    }
+
+    private static final int[][] ROOM = {{0, 166}, {28, 160}, {-28, 160}, {50, 152}, {-50, 152}, {0, 150}};
+
+    private static boolean villageOf(Settlement.Land land, Settlement.Site s) {
+        for (int[] r : ROOM) {
+            BlockPos c = s.at(r[0], r[1], 0);
+            int mid = land.height(c.getX(), c.getZ());
+            if (!land.is(c.getX(), c.getZ(), FrostboundBiomes.STAINED_GLASS_CATHEDRAL_GLADE) || mid < 63 || Math.abs(mid - s.heart().getY()) > 26) continue;
+            boolean fits = true;
+            for (int k = 0; k < 8 && fits; k++) {
+                double a = k * Math.PI / 4;
+                int y = land.height(c.getX() + (int) (24 * Math.cos(a)), c.getZ() + (int) (24 * Math.sin(a)));
+                fits = y >= 63 && Math.abs(y - mid) <= 9;
+            }
+            if (!fits) continue;
+            s.lie()[0] = r[0];
+            s.lie()[1] = r[1];
+            s.lie()[2] = mid;
+            return true;
+        }
+        return false;
+    }
 
     private interface Part {
         void build(Plan p, Brush b, Settlement.Site s);
     }
 
-    /** Where a part has its middle, seen from the crossing of the church: u to the right of who comes in by the gate, v toward the gate. */
-    private record Lot(int u, int v, Part part) {}
+    /** Where a part has its middle: u to the right of who comes in by the gate, v toward the gate. In the clearing it is counted from the church, in the village from its square. */
+    private record Lot(int u, int v, int half, Part part) {}
 
-    private static final Lot[] LOTS = {
-        new Lot(0, 0, (p, b, s) -> Cathedral.nave(b, s.front().getOpposite())),
-        new Lot(-20, 27, Abbey::belfry), new Lot(-25, -4, Abbey::cloister), new Lot(-25, -24, Abbey::refectory), new Lot(-46, -4, Abbey::scriptorium), new Lot(-46, 20, Abbey::garden),
-        new Lot(27, 2, Abbey::graves), new Lot(27, -22, Abbey::graves), new Lot(30, 26, Abbey::sexton), new Lot(8, 34, Abbey::hostel), new Lot(0, 50, Abbey::gatehouse),
-        new Lot(-22, 50, Abbey::wall), new Lot(22, 50, Abbey::wall), new Lot(-44, 48, Abbey::wall), new Lot(44, 48, Abbey::wall), new Lot(48, 4, Abbey::mausoleum)};
+    private static final Lot[] CLEARING = {
+        new Lot(-40, 26, 11, Abbey::graves), new Lot(40, 26, 11, Abbey::graves), new Lot(-38, 48, 11, Abbey::graves), new Lot(38, 47, 11, Abbey::graves), new Lot(-37, -44, 11, Abbey::graves), new Lot(37, -43, 11, Abbey::graves),
+        new Lot(-56, -12, 6, Abbey::mausoleum), new Lot(-24, 73, 9, Abbey::fallenBell), new Lot(0, GATE, 9, Abbey::gatehouse),
+        new Lot(-22, GATE, 13, Abbey::wall), new Lot(22, GATE, 13, Abbey::wall), new Lot(-48, GATE - 3, 13, Abbey::wall), new Lot(48, GATE - 3, 13, Abbey::wall),
+        new Lot(26, 76, 3, Abbey::bareTree), new Lot(47, 66, 3, Abbey::bareTree), new Lot(-52, 64, 3, Abbey::bareTree), new Lot(-56, 34, 3, Abbey::bareTree), new Lot(57, 8, 3, Abbey::bareTree), new Lot(-46, 8, 3, Abbey::bareTree),
+        new Lot(54, -30, 3, Abbey::bareTree), new Lot(-54, -34, 3, Abbey::bareTree), new Lot(-22, -66, 3, Abbey::bareTree), new Lot(26, -68, 3, Abbey::bareTree), new Lot(3, -74, 3, Abbey::bareTree), new Lot(58, 38, 3, Abbey::bareTree)};
+    private static final Lot[] VILLAGE = {
+        new Lot(-19, -18, 10, Abbey::sexton), new Lot(5, -15, 14, Abbey::hostel), new Lot(-19, 6, 11, Abbey::refectory), new Lot(22, 9, 10, Abbey::scriptorium), new Lot(-15, 30, 10, Abbey::cloister), new Lot(12, 31, 9, Abbey::garden),
+        new Lot(0, 3, 4, Abbey::square)};
 
     private Abbey() {}
 
     static Settlement.Site near(Brush b, int x, int z) {
-        return Settlement.near(b.level(), ABBEY_SITE, x, z);
+        return near(b.level(), x, z);
     }
 
-    /** True inside the walls, where no old fir may stand in the way. */
+    static Settlement.Site near(net.minecraft.world.level.WorldGenLevel level, int x, int z) {
+        return Settlement.near(level, ABBEY_SITE, x, z);
+    }
+
+    private static boolean hasVillage(Settlement.Site s) {
+        return s.lie()[0] != NONE;
+    }
+
+    /** True where no old fir may stand in the way: in the whole clearing, along the road, and in the village. */
     static boolean covers(Brush b, BlockPos at) {
         Settlement.Site s = near(b, at.getX(), at.getZ());
         if (s == null) return false;
         int u = s.u(at.getX(), at.getZ()), v = s.v(at.getX(), at.getZ());
-        for (Lot l : LOTS) if (Math.abs(u - l.u) <= 12 && Math.abs(v - l.v) <= 12) return true;
-        return Math.abs(u) <= 4 && v > 0 && v < 72 || Math.abs(u) < 14 && Math.abs(v) < 24;
+        if (Math.hypot(u, Math.max(Math.abs(v) - 24, 0)) < 66 || Math.abs(u) < 14 && v > 0 && v < GATE + 26 || road(s, u, v) < 5) return true;
+        if (hasVillage(s)) for (Lot l : VILLAGE) if (Math.abs(u - s.lie()[0] - l.u) <= l.half + 2 && Math.abs(v - s.lie()[1] - l.v) <= l.half + 2) return true;
+        return false;
     }
 
     static boolean parts(Brush b) {
         int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
         Settlement.Site s = near(b, x0 + 8, z0 + 8);
         if (s == null) return false;
-        for (Lot l : LOTS) {
-            BlockPos q = s.at(l.u, l.v, s.heart().getY());
-            if ((q.getX() & ~15) != x0 || (q.getZ() & ~15) != z0) continue;
-            int y = b.ground(q.getX(), q.getZ(), NONE);
-            if (y == NONE || Math.abs(y - s.heart().getY()) > 12) continue;
-            Brush here = new Brush(b.level(), b.random(), q.atY(y));
-            Plan p = new Plan(here, here.at(), s.front());
-            l.part.build(p, here, s);
-            p.finish();
-        }
+        lots(b, s, CLEARING, 0, 0, s.heart().getY() - 4);
+        if (hasVillage(s)) lots(b, s, VILLAGE, s.lie()[0], s.lie()[1], s.lie()[2]);
         return true;
     }
 
+    private static void lots(Brush b, Settlement.Site s, Lot[] lots, int du, int dv, int about) {
+        int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
+        for (Lot l : lots) {
+            BlockPos q = s.at(du + l.u, dv + l.v, about);
+            if ((q.getX() & ~15) != x0 || (q.getZ() & ~15) != z0) continue;
+            for (int x = q.getX() - l.half - 2; x <= q.getX() + l.half + 2; x++) for (int z = q.getZ() - l.half - 2; z <= q.getZ() + l.half + 2; z++) Dom.ease(b, s, x, z);      // the ground first, also in the chunks that come later
+            int y = b.ground(q.getX(), q.getZ(), NONE);
+            if (y == NONE || Math.abs(y - about) > 16) continue;
+            Brush here = b.moved(q.atY(y));
+            l.part.build(new Plan(here, here.at(), s.front()), here, s);
+        }
+    }
+
     // ------------------------------------------------------------------------- the way in
-    /** Flagstones from the woods through the gate to the west door, with lamps and shrines on both sides. Follows the ground. */
+    /** How far (u, v) lies from the middle of the road that leads from the west door through the gate, and on to the village and beyond it. */
+    private static double road(Settlement.Site s, double u, double v) {
+        double d = segment(u, v, 0, 60, 0, GATE + 6);
+        if (!hasVillage(s)) return Math.min(d, segment(u, v, 0, GATE + 6, 0, GATE + 40));
+        double tu = s.lie()[0], tv = s.lie()[1];
+        double t = Math.clamp((v - GATE - 6) / (tv - 22 - GATE - 6), 0, 1), middle = tu * t * t * (3 - 2 * t) + 5 * Math.sin(t * Math.PI * 2);
+        if (v > GATE + 5 && v < tv - 21) d = Math.min(d, Math.abs(u - middle));
+        d = Math.min(d, segment(u, v, tu, tv - 22, tu, tv + 44));
+        return d;
+    }
+
+    private static double segment(double u, double v, double u0, double v0, double u1, double v1) {
+        double du = u1 - u0, dv = v1 - v0, t = Math.clamp(((u - u0) * du + (v - v0) * dv) / (du * du + dv * dv), 0, 1);
+        return Math.hypot(u - u0 - du * t, v - v0 - dv * t);
+    }
+
+    /** Paths between the houses of the village. */
+    private static double paths(Settlement.Site s, double u, double v) {
+        if (!hasVillage(s)) return 99;
+        double d = 99;
+        u -= s.lie()[0];
+        v -= s.lie()[1];
+        for (Lot l : VILLAGE) d = Math.min(d, segment(u, v, 0, l.v * 0.8 + 3, l.u, l.v + (Math.abs(l.v) < 20 ? 8 : 0)));
+        return d;
+    }
+
+    /** Flagstones from the village through the gate to the west door, with lamps and shrines on both sides, and from the gate on with figures of stone. Follows the ground. */
     static boolean way(Brush b) {
         int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
         Settlement.Site s = near(b, x0 + 8, z0 + 8);
         if (s == null) return false;
         for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) {
             int u = s.u(x, z), v = s.v(x, z);
-            boolean main = v >= 20 && v <= 74 && Math.abs(u + Math.round(1.6 * Math.sin(v * 0.13))) <= 2, side = v >= 24 && v <= 26 && u > -44 && u < 26 || Math.abs(u + 36) <= 1 && v > -20 && v < 24;
-            if (!main && !side) continue;
+            double main = road(s, u, v), side = main > 2.6 ? paths(s, u, v) : 0;
+            if (v < 66 && v > -60 && Math.abs(u) < 40 || main > 2.6 && side > 1.4) continue;
             int y = b.ground(x, z, NONE);
             if (y == NONE || b.get(new BlockPos(x, y, z)).is(ASHLAR.get())) continue;
             BlockPos q = new BlockPos(x, y, z);
-            if (b.chance(main ? 0.9 : 0.7)) b.force(q, (b.chance(0.72) ? ArchiveBlocks.SNOW_DUSTED_FLAGSTONE.get() : b.chance(0.6) ? Blocks.MOSSY_COBBLESTONE : Blocks.MOSS_BLOCK).defaultBlockState());
+            if (b.chance(main <= 2.6 ? 0.92 : 0.7)) b.force(q, (b.chance(0.86) ? ArchiveBlocks.SNOW_DUSTED_FLAGSTONE.get() : b.chance(0.6) ? Blocks.MOSSY_COBBLESTONE : Blocks.MOSS_BLOCK).defaultBlockState());
             if (!b.get(q.above()).isAir()) b.force(q.above(), Brush.AIR);
         }
-        for (int v = 24; v <= 72; v += 8) for (int side = -1; side <= 1; side += 2) {
-            BlockPos q = s.at(side * 4, v, 0);
-            if ((q.getX() & ~15) != x0 || (q.getZ() & ~15) != z0) continue;
+        int last = hasVillage(s) ? s.lie()[1] + 40 : GATE + 40;
+        for (int v = 68; v <= last; v += 7) for (int side = -1; side <= 1; side += 2) {
+            double near = 99;
+            int mid = 0;
+            for (int u = -70; u <= 70; u++) {
+                double d = road(s, u, v);
+                if (d < near) {
+                    near = d;
+                    mid = u;
+                }
+            }
+            BlockPos q = s.at(mid + side * 4, v, 0);
+            if ((q.getX() & ~15) != x0 || (q.getZ() & ~15) != z0 || Math.abs(v - GATE) < 9) continue;
             int y = b.ground(q.getX(), q.getZ(), NONE);
-            if (y == NONE || !b.isOpen(q.atY(y + 1))) continue;
-            if (v / 8 % 2 == 0) {
+            if (y == NONE || !b.isOpen(q.atY(y + 1)) || !b.get(q.atY(y)).canOcclude()) continue;
+            if (v < GATE || v < GATE + 30 && v % 2 == 0) {                                                    // they look at whoever goes past
+                b.force(q.atY(y + 1), Blocks.CHISELED_DEEPSLATE.defaultBlockState());
+                Dom.figure(b, q.atY(y + 2), side > 0 ? s.side().getOpposite() : s.side());
+            } else if (v % 2 == 0) {
                 b.force(q.atY(y + 1), PILLAR.get().defaultBlockState());
                 b.force(q.atY(y + 2), WALL.get().defaultBlockState());
                 b.force(q.atY(y + 3), Blocks.LANTERN.defaultBlockState());
@@ -166,6 +266,7 @@ final class Abbey {
         }
         for (int l = 0; l < 4; l++) for (int w = 0; w < 3; w++) if (b.chance(0.85)) p.open(-5 + w, 5 + l, 1, Plan.slab(Blocks.DARK_OAK_SLAB, false));
         Clutter.plaque(b, p.at(4, 4, 3), p.ahead, "abbey.gate");
+        Clutter.plaque(b, p.at(-4, 4, 3), p.ahead, "abbey.dusk");
         Cathedral.ivy(b, p.at(-6, 4, b.in(5, 9)), p.ahead.getOpposite(), 6);
         Cathedral.ivy(b, p.at(7, 4, b.in(5, 9)), p.ahead.getOpposite(), 7);
         Clutter.cart(p, 1, 8, 1, true);
@@ -186,43 +287,82 @@ final class Abbey {
         }
         BlockPos foot = p.at(gap, 0, 0);
         int y = b.ground(foot.getX(), foot.getZ(), NONE);
-        if (y != NONE) Firs.dark(new Brush(b.level(), b.random(), foot.atY(y)));
+        if (y != NONE) Firs.dark(b.moved(foot.atY(y)));
     }
 
     // ------------------------------------------------------------------------- beside the church
-    /** The bell tower fell the night the bell rang by itself: a stump, a line of masonry through the trees, and the bell. */
-    private static void belfry(Plan p, Brush b, Settlement.Site s) {
-        for (int u = -4; u <= 4; u++) for (int v = -4; v <= 4; v++) {
-            boolean shell = Math.max(Math.abs(u), Math.abs(v)) == 4;
-            b.footing(p.at(u, v, 0), 9, () -> STONE.apply(b));
-            int h = shell ? 7 + (int) (4 * Math.sin(u * 0.8 + 1) + 3 * Math.cos(v * 0.7)) : 0;
-            for (int y = 14; y > Math.max(h, 0); y--) p.clear(u, v, y);
-            for (int y = 0; y <= Math.max(0, h); y++) p.put(u, v, y, y > 0 && Math.abs(u) == 4 && Math.abs(v) == 4 ? Brush.pillar(PILLAR, Direction.Axis.Y) : STONE.apply(b));
-        }
-        for (int y = 1; y <= 3; y++) for (int u = -1; u <= 1; u++) if (y < 3 || u == 0) p.put(u, 4, y, Brush.AIR);
-        for (int k = 0; k < 9; k++) {                                                                    // a stair that ends in the air
-            int[][] round = {{3, -3}, {3, -1}, {3, 1}, {3, 3}, {1, 3}, {-1, 3}, {-3, 3}, {-3, 1}, {-3, -1}};
-            p.open(round[k][0], round[k][1], 1 + k, STONE.apply(b));
-            p.open(round[k][0], round[k][1] - (k < 3 ? -1 : 0), 1 + k, Plan.slab(SLAB, false));
-        }
-        for (int l = 5; l <= 15; l++) for (int w = -3; w <= 3; w++) {                                       // where the rest of it lies
-            double heap = 3.2 - Math.abs(w) * 0.9 - (l - 5) * 0.12 + b.random().nextDouble() * 1.6 - 0.8;
-            BlockPos q = p.at(-l, w + (l - 5) / 4, 0);
-            int y = b.ground(q.getX(), q.getZ(), NONE);
-            if (y == NONE || Math.abs(y - p.o.getY()) > 6) continue;
-            for (int k = 1; k <= heap; k++) b.open(q.atY(y + k), b.chance(0.12) ? Brush.pillar(PILLAR, p.right.getAxis()) : STONE.apply(b));
-            if (heap > 0 && b.chance(0.3)) b.open(q.atY(y + Math.max(1, (int) heap + 1)), b.chance(0.5) ? Brush.stairs(STAIRS, b.side(), false) : Plan.slab(SLAB, false));
-        }
-        int bu = -12, bv = 6;                                                                              // the bell itself, on its side, half sunk
-        BlockPos c = p.at(bu, bv, 0);
-        int g = b.ground(c.getX(), c.getZ(), p.o.getY());
+    /** The bell of the north tower. It came down the night it rang by itself, and nobody has cared to hang it up again. */
+    private static void fallenBell(Plan p, Brush b, Settlement.Site s) {
         BlockState brass = StarBlocks.WEATHERED_BRASS_BLOCK.get().defaultBlockState();
-        for (int x = -2; x <= 3; x++) for (int y = -1; y <= 4; y++) for (int z = -3; z <= 3; z++) {
-            double r = x == 3 ? 2.9 : x >= 1 ? 2.3 : x == 0 ? 2.1 : x == -1 ? 1.6 : 0.9, d = Math.hypot(y - 1.4, z);
-            if (d <= r && (d > r - 1.05 || x == -2)) b.force(c.atY(g).relative(p.right.getOpposite(), -x).relative(p.ahead, z).above(y), brass);
-            else if (d <= r) b.force(c.atY(g).relative(p.right.getOpposite(), -x).relative(p.ahead, z).above(y), y < 0 ? Blocks.SNOW_BLOCK.defaultBlockState() : Brush.AIR);
+        BlockPos c = p.at(0, 0, 0);
+        for (int x = -5; x <= 6; x++) for (int z = -6; z <= 6; z++) {                                        // the hollow it has beaten into the ground
+            double r = Math.hypot(x * 0.9, z);
+            BlockPos q = c.relative(p.right, x).relative(p.ahead, z);
+            int g = b.ground(q.getX(), q.getZ(), NONE);
+            if (g == NONE || r > 6.2 || Math.abs(g - c.getY()) > 3) continue;
+            if (r > 4.8 && b.chance(0.5)) b.open(q.atY(g + 1), b.chance(0.5) ? Blocks.COARSE_DIRT.defaultBlockState() : Dom.rubble(b));
+            else if (r < 4.4) for (int y = g; y > c.getY() - 2; y--) b.force(q.atY(y), y == c.getY() - 1 ? Blocks.COARSE_DIRT.defaultBlockState() : Brush.AIR);
         }
-        Clutter.sign(b, p.at(2, 6, 1), p.ahead, "abbey.bell");
+        for (int x = -4; x <= 4; x++) for (int y = -4; y <= 4; y++) for (int z = -4; z <= 4; z++) {           // on its side, its mouth toward the towers
+            double r = x == 4 ? 3.9 : x >= 2 ? 3.2 : x >= -1 ? 2.8 : x >= -3 ? 2.2 : 1.1, d = Math.hypot(y, z);
+            BlockPos q = c.relative(p.right.getOpposite(), x).relative(p.ahead, z).above(y + 1);
+            if (d <= r && (d > r - 1.05 || x <= -4) && !(x == 2 && y > 1 && z > 0)) b.force(q, brass);           // cracked where it struck
+            else if (d <= r) b.force(q, y < -1 ? Blocks.SNOW_BLOCK.defaultBlockState() : Brush.AIR);
+        }
+        for (int k = 0; k < 3; k++) b.open(c.relative(p.right.getOpposite(), 2 + k).above(), Blocks.IRON_CHAIN.defaultBlockState().setValue(RotatedPillarBlock.AXIS, p.right.getAxis()));
+        Clutter.sign(b, p.at(3, 7, 1), p.ahead, "abbey.bell");
+    }
+
+    /** An old tree without a single leaf. Its boughs reach out crooked, always away from the church. */
+    private static void bareTree(Plan p, Brush b, Settlement.Site s) {
+        BlockState bark = Blocks.DARK_OAK_WOOD.defaultBlockState();
+        BlockPos foot = p.o;
+        int h = b.in(7, 11);
+        double lean = b.turn(), x = 0, z = 0, away = Math.atan2(foot.getZ() - s.heart().getZ(), foot.getX() - s.heart().getX());
+        for (Direction d : Direction.Plane.HORIZONTAL) if (b.chance(0.7)) {
+            BlockPos root = foot.relative(d);
+            b.open(root.above(), bark);
+            b.footing(root, 4, () -> bark);
+        }
+        for (int y = 1; y <= h; y++) {
+            b.force(foot.offset((int) Math.round(x), y, (int) Math.round(z)), bark);
+            if (y < h / 2) b.open(foot.offset((int) Math.round(x) + 1, y, (int) Math.round(z)), bark);
+            double was = Math.round(x) * 31 + Math.round(z);
+            x += Math.cos(lean) * 0.3;
+            z += Math.sin(lean) * 0.3;
+            if (Math.round(x) * 31 + Math.round(z) != was) b.open(foot.offset((int) Math.round(x), y, (int) Math.round(z)), bark);
+            if (y < h / 2 || b.chance(0.25)) continue;
+            double a = away + (b.random().nextDouble() - 0.5) * 3.4, bx = x, bz = z, by = y;                       // one bough
+            int far = b.in(3, 6);
+            for (int k = 0; k < far; k++) {
+                a += (b.random().nextDouble() - 0.5) * 1.1;
+                bx += Math.cos(a);
+                bz += Math.sin(a);
+                boolean up = k > 0 && b.chance(0.55);
+                b.open(foot.offset((int) Math.round(bx), (int) by, (int) Math.round(bz)), k > 2 ? Blocks.DARK_OAK_FENCE.defaultBlockState() : bark);
+                if (up) b.open(foot.offset((int) Math.round(bx), (int) ++by, (int) Math.round(bz)), k > 2 ? Blocks.DARK_OAK_FENCE.defaultBlockState() : bark);
+            }
+            if (b.chance(0.3)) b.hang(foot.offset((int) Math.round(bx), (int) by - 1, (int) Math.round(bz)), b.in(1, 2), () -> Blocks.SOUL_LANTERN);
+        }
+    }
+
+    /** A pump, a bench and the board on which the abbey let the village know what it needed to know. */
+    private static void square(Plan p, Brush b, Settlement.Site s) {
+        for (int u = -3; u <= 3; u++) for (int v = -3; v <= 3; v++) {
+            BlockPos q = p.at(u, v, 0);
+            int g = b.ground(q.getX(), q.getZ(), NONE);
+            if (g != NONE && Math.hypot(u, v) < 3.7 && Math.abs(g - p.o.getY()) < 4) b.force(q.atY(g), paving(b));
+        }
+        p.open(0, 0, 1, Blocks.CAULDRON);
+        p.open(-1, 0, 1, Brush.pillar(() -> Blocks.DARK_OAK_LOG, Direction.Axis.Y));
+        p.open(-1, 0, 2, Brush.pillar(() -> Blocks.DARK_OAK_LOG, Direction.Axis.Y));
+        p.open(0, 0, 3, Plan.slab(Blocks.DARK_OAK_SLAB, false));
+        p.open(-1, 0, 3, Plan.slab(Blocks.DARK_OAK_SLAB, false));
+        p.open(-2, 0, 2, Brush.stairs(() -> Blocks.DARK_OAK_STAIRS, p.right, true));
+        for (int k = 0; k < 2; k++) p.open(3, k, 1, Brush.stairs(() -> Blocks.SPRUCE_STAIRS, p.right, false));
+        for (int y = 1; y <= 2; y++) for (int u = -1; u <= 1; u++) p.open(u, -3, y, y == 1 && u == 0 ? Brush.AIR : (y == 2 ? Blocks.DARK_OAK_PLANKS : Blocks.DARK_OAK_FENCE).defaultBlockState());
+        Clutter.plaque(b, p.at(-1, -2, 2), p.ahead, "abbey.count");
+        Clutter.plaque(b, p.at(1, -2, 2), p.ahead, "abbey.banns");
     }
 
     /** Four walks with pointed arches round a garden. The roof of one of them has come down. */
@@ -374,7 +514,7 @@ final class Abbey {
         Clutter.plaque(b, p.at(1, 3, 2), p.ahead, "abbey.founder");
     }
 
-    /** The one house in the glade that somebody looks after. */
+    /** The one house in the glade that somebody looks after. The sexton would not live any nearer. */
     private static void sexton(Plan p, Brush b, Settlement.Site s) {
         House h = new House(p, COTTAGE).wing(-5, -4, 2, 2, 1).wing(-1, -1, 4, 5, 1).raise();
         h.door(2, 5).hearth(-5, -1, true).windows(1.0);

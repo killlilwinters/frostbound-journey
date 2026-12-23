@@ -165,7 +165,7 @@ final class Harbor {
             if (shore == NONE) continue;
             BlockPos heart = s.at(k * LOT, shore + 6, DECK);
             if ((heart.getX() & ~15) != x0 || (heart.getZ() & ~15) != z0) continue;
-            Brush here = new Brush(b.level(), b.random(), heart);
+            Brush here = b.moved(heart);
             Plan p = new Plan(here, heart, s.front());
             TOWN[order[i]].build(p, here);
             yard(p, here);
@@ -381,7 +381,7 @@ final class Harbor {
         if (s == null || Settlement.near(b.level(), HARBOR, s.heart().getX(), s.heart().getZ()) != null) return false;
         BlockPos heart = s.at(0, s.lie()[1] + 7, DECK - 2);
         if ((heart.getX() & ~15) != x0 || (heart.getZ() & ~15) != z0) return false;
-        Brush here = new Brush(b.level(), b.random(), heart);
+        Brush here = b.moved(heart);
         Plan p = new Plan(here, heart, s.front());
         coveGround(p, here);
         House h = new House(p, DRIFTWOOD).wing(-8, -6, -2, -1, 1).wing(-6, -4, -3, 2, 1).raise();

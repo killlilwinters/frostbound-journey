@@ -173,7 +173,7 @@ final class Outposts {
     private static final House.Style QUILTERS = new House.Style(Outposts::stone, b -> Blocks.OAK_PLANKS.defaultBlockState(), () -> Blocks.SPRUCE_LOG, () -> Blocks.SPRUCE_PLANKS, () -> Blocks.SPRUCE_STAIRS, () -> Blocks.SPRUCE_SLAB,
         () -> Blocks.SPRUCE_FENCE, () -> Blocks.SPRUCE_STAIRS, () -> Blocks.SPRUCE_SLAB, () -> Blocks.SPRUCE_PLANKS, () -> Blocks.SPRUCE_DOOR, () -> Blocks.SPRUCE_TRAPDOOR, LANTERN, 0.08);
 
-    static final Town QUILT_GREEN = new Town(Town.inland(FrostboundBiomes.PATCHWORK_DOWNS, 224, 46, 9026, 20, 14), 11,
+    static final Town QUILT_GREEN = new Town(Town.inland(FrostboundBiomes.PATCHWORK_DOWNS, 224, 46, 9026, 20, 23), 11,
         b -> (b.chance(0.6) ? Blocks.COBBLESTONE : b.chance(0.5) ? Blocks.GRAVEL : Blocks.COARSE_DIRT).defaultBlockState(), () -> Blocks.SPRUCE_FENCE, LANTERN,
         new Town.Lot(0, 0, 9, Outposts::green), new Town.Lot(-2, -20, 9, Outposts::weavers), new Town.Lot(-22, -4, 8, Outposts::dyers), new Town.Lot(22, -4, 8, Outposts::pens), new Town.Lot(-18, 17, 7, Outposts::washing),
         new Town.Lot(18, 17, 7, Outposts::quiltFrame));
@@ -622,10 +622,9 @@ final class Outposts {
         Town.terrace(p, -4, -4, 4, 4);
         for (int y = 1; y <= 11; y++) p.put(0, 0, y, y < 9 ? Brush.pillar(() -> Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y) : Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState());
         for (Direction d : Direction.Plane.HORIZONTAL) {
-            for (int far = 1; far <= 2; far++) b.open(p.at(0, 0, 7).relative(d, far), Blocks.SPRUCE_FENCE.defaultBlockState());
+            for (int far = 1; far <= 2; far++) b.open(p.at(0, 0, 7).relative(d, far), Brush.pillar(() -> Blocks.STRIPPED_SPRUCE_LOG, d.getAxis()));      // two yards, crossed, with a bell at every end
             b.open(p.at(0, 0, 6).relative(d, 2), TaleBlocks.BRASS_SLEIGH_BELL.get().defaultBlockState());
-            BlockPos flag = p.at(0, 0, 8).relative(d);
-            if (d.getAxis() == p.right.getAxis()) b.open(flag, Blocks.WOOL.pick(DyeColor.RED).defaultBlockState());
+            if (d.getAxis() == p.right.getAxis()) b.open(p.at(0, 0, 5).relative(d), Blocks.WALL_BANNER.pick(DyeColor.RED).defaultBlockState().setValue(net.minecraft.world.level.block.WallBannerBlock.FACING, d));
         }
         p.open(2, 2, 1, Brush.stairs(() -> Blocks.SPRUCE_STAIRS, p.right, false));
         p.open(-2, 2, 1, Blocks.CAULDRON);

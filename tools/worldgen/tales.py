@@ -55,7 +55,7 @@ STEP_OF = {
     "apothecary_greenhouses": 4, "cauldron_pools": 4, "bog_boardwalks": 5, "bog_willows": 6, "bog_thaw": 10,
     "fjord_floes": 2, "fishing_holes": 4, "frozen_ships": 4, "lighthouses": 4, "fjord_piers": 5, "fjord_crossings": 5,
     "star_plazas": 5, "lone_telescopes": 5, "armillary_spheres": 6, "cliff_gantries": 6,
-    "abbey_way": 3, "abbey_parts": 4, "cloister_arches": 5, "rose_shrines": 5, "ancient_firs": 6,
+    "dom_walls": 3, "abbey_way": 3, "abbey_parts": 4, "dom_furnish": 4, "cloister_arches": 5, "rose_shrines": 5, "ancient_firs": 6,
     "harbor_quay": 3, "smugglers_cove": 3, "harbor_town": 4, "fjord_flotsam": 5, "crew_camps": 5, "whale_bones": 5,
     "coral_vault": 1, "sunken_ships": 4, "glacier_fissures": 5,
 }
@@ -191,8 +191,10 @@ def features(g, P: dict[str, list]) -> None:
 
     # ---- 11. Stained-Glass Cathedral Glade
     P["stained_glass_cathedral_glade"] += [
+        g.placed("dom_walls", plain("dom_walls"), []),
         g.placed("abbey_way", plain("abbey_way"), []),
         g.placed("abbey_parts", plain("abbey_parts"), []),
+        g.placed("dom_furnish", plain("dom_furnish"), []),
         surface("cloister_arches", plain("cloister_arches"), rarity(4), on_ground, "OCEAN_FLOOR"),
         surface("rose_shrines", plain("rose_shrine"), rarity(3), on_ground, "OCEAN_FLOOR"),
         surface("glade_mossy_boulders", plain("mossy_boulder"), rarity(3)),

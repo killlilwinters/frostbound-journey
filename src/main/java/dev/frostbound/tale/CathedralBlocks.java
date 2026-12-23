@@ -40,6 +40,15 @@ public final class CathedralBlocks {
     public static final DeferredBlock<StairBlock> CATHEDRAL_MOSSY_ASHLAR_STAIRS = register("cathedral_mossy_ashlar_stairs", p -> new StairBlock(CATHEDRAL_MOSSY_ASHLAR.get().defaultBlockState(), p), STONE);
     public static final DeferredBlock<SlabBlock> CATHEDRAL_MOSSY_ASHLAR_SLAB = register("cathedral_mossy_ashlar_slab", SlabBlock::new, STONE);
     public static final DeferredBlock<WallBlock> CATHEDRAL_MOSSY_ASHLAR_WALL = register("cathedral_mossy_ashlar_wall", WallBlock::new, p -> STONE.apply(p).forceSolidOn());
+    /** The same stone where eight hundred winters of candle smoke have blackened it. */
+    private static final UnaryOperator<BlockBehaviour.Properties> BLACK = p -> STONE.apply(p).mapColor(MapColor.COLOR_BLACK).sound(BlockSoundSets.DEEPSLATE_BRICKS);
+    public static final DeferredBlock<Block> SOOT_BLACKENED_ASHLAR = simple("soot_blackened_ashlar", BLACK);
+    public static final DeferredBlock<StairBlock> SOOT_BLACKENED_ASHLAR_STAIRS = register("soot_blackened_ashlar_stairs", p -> new StairBlock(SOOT_BLACKENED_ASHLAR.get().defaultBlockState(), p), BLACK);
+    public static final DeferredBlock<SlabBlock> SOOT_BLACKENED_ASHLAR_SLAB = register("soot_blackened_ashlar_slab", SlabBlock::new, BLACK);
+    public static final DeferredBlock<WallBlock> SOOT_BLACKENED_ASHLAR_WALL = register("soot_blackened_ashlar_wall", WallBlock::new, p -> BLACK.apply(p).forceSolidOn());
+    public static final DeferredBlock<RotatedPillarBlock> SOOT_BLACKENED_PILLAR = register("soot_blackened_pillar", RotatedPillarBlock::new, BLACK);
+    /** A robed figure of stone. There is nothing under its hood. */
+    public static final DeferredBlock<MournerBlock> HOODED_MOURNER = register("hooded_mourner", MournerBlock::new, p -> BLACK.apply(p).noOcclusion().pushReaction(PushReaction.IMMOVEABLE));
     public static final DeferredBlock<RotatedPillarBlock> CARVED_GOTHIC_PILLAR = register("carved_gothic_pillar", RotatedPillarBlock::new, STONE);
 
     public static final Map<Glass, DeferredBlock<TransparentBlock>> STAINED = stained();

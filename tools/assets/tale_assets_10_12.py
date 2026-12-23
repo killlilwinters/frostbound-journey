@@ -32,7 +32,11 @@ def blocks(B, family, LEAF) -> list:
         # ---- Stained-Glass Cathedral Glade
         B("cathedral_mossy_ashlar", "Cathedral Mossy Ashlar", model="varied", tags=GROUND),
         *family(B, "cathedral_mossy_ashlar", "Cathedral Mossy Ashlar", "cathedral_mossy_ashlar", "slw"),
+        B("soot_blackened_ashlar", "Soot-Blackened Ashlar", model="varied", tags=GROUND),
+        *family(B, "soot_blackened_ashlar", "Soot-Blackened Ashlar", "soot_blackened_ashlar", "slw"),
+        B("hooded_mourner", "Hooded Mourner", model="mourner", loot="lower"),
         B("carved_gothic_pillar", "Carved Gothic Pillar", model="column"),
+        B("soot_blackened_pillar", "Soot-Blackened Pillar", model="column"),
         *(B(f"illuminated_stained_glass_{k}", f"Illuminated {title(k)} Stained Glass", model="lit_glass", tool=None, loot="silk:") for k in GLASS),
         B("stained_light_snow", "Stained-Light Snow", model="stained_light", tool="shovel"),
         B("crimson_frost_rose", "Crimson Frost-Rose", model="cross", tool=None, tags=["minecraft:small_flowers"], item_tags=["minecraft:small_flowers"]),
@@ -57,7 +61,7 @@ ITEMS = [
     ("abyssal_frost_charm", "Abyssal Frost Charm"),
     ("gilded_relic", "Gilded Relic"),
 ]
-MODELS = ("coral", "lit_strand", "chandelier", "stained_light", "candle_shrine", "star_chart", "telescope")
+MODELS = ("mourner", "coral", "lit_strand", "chandelier", "stained_light", "candle_shrine", "star_chart", "telescope")
 BARE = [*(f"frost_coral_{h}" for h in HUES), "luminous_kelp_pillar", "star_chart_tile", "gilded_constellation_tile"]
 
 # More books for LORE in tale_assets_7_9.py, in the same form
@@ -119,6 +123,9 @@ SIGNS = {
     "fjord.way_2": ("To the wedding:", "follow the", "lanterns", ""),
     "fjord.way_3": ("Thin ice.", "Thick skull?", "Go ahead.", "Harbour Master"),
     "abbey.gate": ("All are welcome", "", "Wipe your boots", "all the same."),
+    "abbey.dusk": ("The gate shuts", "at dusk. It is", "not opened for", "knocking."),
+    "abbey.count": ("Do not count", "the mourners.", "It is not the", "same twice."),
+    "abbey.door": ("Enter singly.", "Leave by the", "door you came", "in by."),
     "abbey.banns": ("BANNS", "Marigold & Tobin", "Solstice night", "Bring candles"),
     "abbey.bell": ("Old Gregor", "rang once by", "himself, then", "lay down."),
     "abbey.supper": ("Supper at six.", "Seconds at", "half past. No", "thirds, Brother."),
@@ -165,6 +172,20 @@ def model(b, g) -> str | None:
     shape = lambda textures, elements, **more: {"parent": "minecraft:block/block", "textures": {"particle": next(iter(textures.values())), **textures}, "elements": elements, **more}  # noqa: E731
     turn = lambda name, k: {"model": name, "y": 90 * k} if k else {"model": name}  # noqa: E731
 
+    if b.model == "mourner":
+        # a robe in heavy folds, sleeves folded into each other, and a hood round a darkness; the second pair of models stands an eighth of a circle further round
+        lower = [box("robe", (2, 0, 2), (14, 2, 14), cull=("down",)), box("robe", (3, 2, 3), (13, 16, 13))]
+        upper = [box("robe", (3, 0, 4), (13, 5, 13)), box("robe", (2, 1, 8), (4, 6, 14)), box("robe", (12, 1, 8), (14, 6, 14)), box("robe", (4, 1, 12), (12, 5, 15)),
+                 box("robe", (4, 5, 3), (12, 13, 11), south="void"), box("robe", (3, 6, 2), (4, 14, 12)), box("robe", (12, 6, 2), (13, 14, 12)), box("robe", (4, 13, 2), (12, 15, 12)), box("robe", (5, 12, 1), (11, 14, 2))]
+        for half, parts in (("lower", lower), ("upper", upper)):
+            for eighth in (0, 1):
+                turned = [e | {"rotation": {"origin": [8, 0, 8], "axis": "y", "angle": -45}} for e in parts] if eighth else parts
+                put(f"{b.id}_{half}_{eighth}", shape({"robe": t("mourner_robe"), "void": t("mourner_void")}, turned))
+        g.w(bs, {"variants": {f"half={half},turn={k}": turn(f"{me}_{half}_{k % 2}", k // 2) for half in ("lower", "upper") for k in range(8)}})
+        put(b.id + "_whole", shape({"robe": t("mourner_robe"), "void": t("mourner_void")}, lower + [e | {"from": [e["from"][0], e["from"][1] + 16, e["from"][2]], "to": [e["to"][0], e["to"][1] + 16, e["to"][2]]} for e in upper])
+            | {"display": {"gui": {"rotation": [20, 25, 0], "translation": [0, -4, 0], "scale": [0.5, 0.5, 0.5]}, "ground": {"translation": [0, 2, 0], "scale": [0.3, 0.3, 0.3]},
+                           "thirdperson_righthand": {"rotation": [60, 45, 0], "translation": [0, 2, 2], "scale": [0.3, 0.3, 0.3]}, "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": [0.3, 0.3, 0.3]}}})
+        return me + "_whole"
     if b.model == "coral":
         put(b.id, g.glowing_cube(t(b.id), 13))
         g.w(bs, g.single(b))
@@ -261,6 +282,13 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     for kind, k in (("stairs", 1), ("slab", 2), ("wall", 1)):
         cut(f"cathedral_mossy_ashlar_{kind}_from_cathedral_mossy_ashlar_stonecutting", n("cathedral_mossy_ashlar"), n(f"cathedral_mossy_ashlar_{kind}"), k)
     cut("carved_gothic_pillar_from_cathedral_mossy_ashlar_stonecutting", n("cathedral_mossy_ashlar"), n("carved_gothic_pillar"), 1)
+    shapeless("soot_blackened_ashlar", [n("cathedral_mossy_ashlar")] * 4 + ["#minecraft:coals"], n("soot_blackened_ashlar"), 4, "building")
+    shapes("soot_blackened_ashlar", "soot_blackened_ashlar", "slw")
+    shaped("soot_blackened_pillar", ["A", "A"], {"A": n("soot_blackened_ashlar")}, n("soot_blackened_pillar"), 2)
+    cut("soot_blackened_pillar_from_soot_blackened_ashlar_stonecutting", n("soot_blackened_ashlar"), n("soot_blackened_pillar"), 1)
+    for kind, k in (("stairs", 1), ("slab", 2), ("wall", 1)):
+        cut(f"soot_blackened_ashlar_{kind}_from_soot_blackened_ashlar_stonecutting", n("soot_blackened_ashlar"), n(f"soot_blackened_ashlar_{kind}"), k)
+    cut("hooded_mourner_from_soot_blackened_ashlar_stonecutting", n("soot_blackened_ashlar"), n("hooded_mourner"), 1)
     shaped("carved_gothic_pillar", ["A", "A"], {"A": n("cathedral_mossy_ashlar")}, n("carved_gothic_pillar"), 2)
     for name, dye in (("ruby", "red"), ("sapphire", "blue"), ("emerald", "green"), ("gold", "yellow"), ("amethyst", "purple")):
         shaped(f"illuminated_stained_glass_{name}", ["GNG", "DSD", "GNG"], {"G": "minecraft:glass", "N": "minecraft:iron_nugget", "D": f"minecraft:{dye}_dye", "S": "minecraft:glowstone_dust"},

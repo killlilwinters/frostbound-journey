@@ -41,5 +41,11 @@ public final class Sites {
         return best == null ? null : new Place(best.heart(), best.front());
     }
 
+    /** The cathedral whose clearing or village this place belongs to, or null. */
+    public static Place abbey(WorldGenLevel level, BlockPos at) {
+        Settlement.Site s = Abbey.near(level, at.getX(), at.getZ());
+        return s == null ? null : new Place(s.heart(), s.front());
+    }
+
     private Sites() {}
 }

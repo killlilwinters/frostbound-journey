@@ -105,6 +105,8 @@ public final class MobItems {
         egg("undead_iceman", ModEntities.UNDEAD_ICEMAN);
         egg("undead_ice_archer", ModEntities.UNDEAD_ICE_ARCHER);
         egg("labyrinth_warden", ModEntities.LABYRINTH_WARDEN);
+        egg("gilded_warden", ModEntities.GILDED_WARDEN);
+        egg("tallow_mimic", ModEntities.TALLOW_MIMIC);
     }
 
     private MobItems() {}

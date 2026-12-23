@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:soot_blackened_ashlar"
+  },
+  "result": {
+    "id": "frostbound:soot_blackened_ashlar_stairs",
+    "count": 4
+  }
+}

@@ -74,6 +74,7 @@ public final class TaleEvents {
         bus.addListener(TaleEvents::onSpyglass);
         bus.addListener(TaleEvents::onBlow);
         CrystalCutting.install(bus);
+        Reliquary.install(bus);
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -90,6 +91,8 @@ public final class TaleEvents {
         if (time % 5 == 0 && moving && player.onGround() && player.hasEffect(ModEffects.STARLIGHT_STEP)) {
             level.sendParticles(ModParticles.AURORA_GLINT.get(), player.getX(), player.getY() + 0.12, player.getZ(), 3, 0.18, 0.04, 0.18, 0);
         }
+        MidnightBell.tick(level, player);
+        if (time % 90 == 45 && level.getRandom().nextInt(3) > 0) MournerBlock.stir(level, player);
         if (time % 40 == 0) {
             if (beforeOpenBook(level, player.blockPosition())) {
                 player.addEffect(new MobEffectInstance(ModEffects.FOCUSED_MIND, 20 * 180, 0, true, false, true));

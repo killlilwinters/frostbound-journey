@@ -287,7 +287,56 @@ def ashlar(k: int) -> Image.Image:
     return img
 
 
-def gothic_pillar() -> tuple[Image.Image, Image.Image]:
+SOOT = [hx("242326"), hx("2e2d30"), hx("39373a"), hx("454345"), hx("535051")]
+
+
+def soot_ashlar(k: int) -> Image.Image:
+    """The dressed stone of the abbey under centuries of smoke: nearly black, with pale runs where the rain found a way down."""
+    img = strewn("soot_ashlar", SOOT, 50, 3)
+    px = img.load()
+    joint, lit = hx("19181b"), hx("5f5b5a")
+    for x in range(N):
+        px[x, 7] = px[x, 15] = joint
+        px[x, 0] = mix(px[x, 0], lit, 0.45) if x % 3 else px[x, 0]
+        px[x, 8] = mix(px[x, 8], lit, 0.45) if x % 3 != 1 else px[x, 8]
+    for y in range(0, 7):
+        px[9, y] = joint
+    for y in range(8, 15):
+        px[1, y] = joint
+    rng = rng_for(f"soot_ashlar_runs_{k}")
+    for _ in range((1, 0, 2, 1)[k]):
+        x, y, long = rng.choice((3, 5, 7, 11, 13)), rng.choice((1, 9)), rng.randint(3, 5)
+        for i in range(long):
+            px[x, y + i] = mix(px[x, y + i], hx("8a8480"), 0.42 - 0.07 * i)
+    return img
+
+
+def mourner_robe() -> Image.Image:
+    """Cloth of stone: deep folds that run from top to bottom."""
+    img = new()
+    px = img.load()
+    rng = rng_for("mourner_robe")
+    fold = [2, 3, 4, 3, 1, 0, 1, 3, 4, 3, 2, 0, 1, 2, 3, 1]
+    tones = [hx("1c1b1f"), hx("28272b"), hx("353438"), hx("434246"), hx("525054")]
+    for x in range(N):
+        for y in range(N):
+            v = max(0, min(4, fold[x] + (1 if rng.random() < 0.10 else -1 if rng.random() < 0.12 else 0)))
+            px[x, y] = tones[v]
+    for x, y in ((2, 3), (8, 6), (14, 11), (7, 13)):
+        px[x, y] = hx("6d6b6e")
+    return img
+
+
+def mourner_void() -> Image.Image:
+    img = new(hx("060609"))
+    px = img.load()
+    for i in range(N):
+        for a, b in ((i, 2), (4, i), (11, i)):
+            px[a, b] = hx("111116")
+    return img
+
+
+def gothic_pillar(stone=ASHLAR, damp=4) -> tuple[Image.Image, Image.Image]:
     """Slender shafts bundled together: each has its light on the left and its shadow on the right."""
     side, top = new(), new()
     px, tp = side.load(), top.load()
@@ -296,15 +345,15 @@ def gothic_pillar() -> tuple[Image.Image, Image.Image]:
     for x in range(N):
         for y in range(N):
             v = max(0, min(4, lift[x] + (1 if rng.random() < 0.16 else -1 if rng.random() < 0.16 else 0)))
-            px[x, y] = ASHLAR[v]
-    for _ in range(4):
+            px[x, y] = stone[v]
+    for _ in range(damp):
         x, y = rng.randrange(N), rng.randrange(N)
         for k in range(3):
             px[x, (y + k) % N] = MOSS[k % 3]
     for y in range(N):
         for x in range(N):
             r = max(abs(x - 7.5), abs(y - 7.5))
-            tp[x, y] = shade(ASHLAR[3 if r < 5 else 1 if r < 6 else 4 if r < 7 else 2], 0.95 + 0.1 * rng.random())
+            tp[x, y] = shade(stone[3 if r < 5 else 1 if r < 6 else 4 if r < 7 else 2], 0.95 + 0.1 * rng.random())
     return side, top
 
 
@@ -316,7 +365,7 @@ PANES = {
 
 
 def stained(name: str) -> Image.Image:
-    """Diamonds of coloured glass in lead. The lattice runs on into every neighbour, and each pane has a lit corner."""
+    """Diamonds of clear coloured glass in lead. The lattice runs on into every neighbour, and each pane has a lit corner."""
     tones = [hx(c) for c in PANES[name]]
     img = new()
     px = img.load()
@@ -330,8 +379,10 @@ def stained(name: str) -> Image.Image:
             i, j = ((x + y) // 8) % 2, ((x - y) // 8) % 2
             c = tones[order[i, j]]
             heart = min(a, 8 - a) + min(b, 8 - b)
-            c = mix(c, WHITE, 0.34) if a < 3 and heart > 3 else mix(c, WHITE, 0.14) if heart > 5 else c if heart > 3 else shade(c, 0.86)
-            px[x, y] = rgba(c, 228)
+            # as clear as the game's own stained glass: one sees through the panes, and only their lit corners and the lead hold the eye
+            lit = a < 3 and heart > 3
+            c = mix(c, WHITE, 0.30) if lit else c if heart > 3 else shade(c, 0.9)
+            px[x, y] = rgba(c, 150 if lit else 112 if heart > 3 else 128)
     return img
 
 
@@ -615,7 +666,10 @@ def draw(blocks: dict[str, Image.Image]) -> None:
 
     # ---- the cathedral
     four(blocks, "cathedral_mossy_ashlar", ashlar)
+    four(blocks, "soot_blackened_ashlar", soot_ashlar)
+    blocks["mourner_robe"], blocks["mourner_void"] = mourner_robe(), mourner_void()
     blocks["carved_gothic_pillar"], blocks["carved_gothic_pillar_top"] = gothic_pillar()
+    blocks["soot_blackened_pillar"], blocks["soot_blackened_pillar_top"] = gothic_pillar(SOOT, 0)
     for name in PANES:
         blocks["illuminated_stained_glass_" + name] = stained(name)
     for name in SPILL:

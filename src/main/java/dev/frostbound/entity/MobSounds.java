@@ -20,7 +20,7 @@ public final class MobSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Frostbound.MODID);
     /** Mobs with their own ambient, hurt and death events. */
     public static final List<String> VOICED = List.of("reindeer", "nutcracker_golem", "ice_walker", "ice_archer", "frost_wraith",
-        "snowball_goblin", "frost_pillager", "frost_brute", "undead_iceman", "undead_ice_archer", "labyrinth_warden",
+        "snowball_goblin", "frost_pillager", "frost_brute", "undead_iceman", "undead_ice_archer", "labyrinth_warden", "gilded_warden", "tallow_mimic",
         "frost_king", "santa_claus", "workshop_elf");
 
     private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> VOICES = new HashMap<>();

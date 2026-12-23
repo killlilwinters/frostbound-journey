@@ -5,7 +5,6 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
@@ -48,8 +47,12 @@ final class Settlement {
         }
     }
 
-    /** Reads the bare land, before anything grows on it, at any distance. */
-    record Land(ChunkGenerator generator, RandomState state, WorldGenLevel level) {
+    /** Reads the bare land, before anything grows on it, at any distance. {@code last}: nothing better was found in this cell, so ask for less. */
+    record Land(ChunkGenerator generator, RandomState state, WorldGenLevel level, NoiseBiomeResolver biomes, boolean last) {
+        boolean is(int x, int z, ResourceKey<Biome> biome) {
+            return biomes.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(72), QuartPos.fromBlock(z)).is(biome);
+        }
+
         int height(int x, int z) {
             return generator.getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, state);
         }
@@ -69,15 +72,21 @@ final class Settlement {
 
     private Settlement() {}
 
-    /** The place of this kind whose reach covers (x, z), or null. */
+    /** The nearest place of this kind whose reach covers (x, z), or null. */
     static Site near(WorldGenLevel level, Kind kind, int x, int z) {
+        Site best = null;
+        int least = kind.radius + 1;
         for (int cx = Math.floorDiv(x - kind.radius, kind.cell); cx <= Math.floorDiv(x + kind.radius, kind.cell); cx++) {
             for (int cz = Math.floorDiv(z - kind.radius, kind.cell); cz <= Math.floorDiv(z + kind.radius, kind.cell); cz++) {
                 Site s = cell(level, kind, cx, cz);
-                if (s != null && Math.max(Math.abs(s.heart.getX() - x), Math.abs(s.heart.getZ() - z)) <= kind.radius) return s;
+                if (s == null) continue;
+                int far = Math.max(Math.abs(s.heart.getX() - x), Math.abs(s.heart.getZ() - z));
+                if (far >= least) continue;
+                least = far;
+                best = s;
             }
         }
-        return null;
+        return best;
     }
 
     private static Site cell(WorldGenLevel level, Kind kind, int cx, int cz) {
@@ -98,12 +107,11 @@ final class Settlement {
         var source = level.getLevel().getChunkSource();
         ChunkGenerator generator = source.getGenerator();
         NoiseBiomeResolver biomes = generator.getBiomeSource().createResolver(source.randomState().createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED));
-        Land land = new Land(generator, source.randomState(), level);
         int margin = kind.radius / 2;
-        for (int t = 0; t < kind.tries; t++) {
+        for (int t = 0; t < 2 * kind.tries; t++) {
+            Land land = new Land(generator, source.randomState(), level, biomes, t >= kind.tries);
             int x = cx * kind.cell + margin + random.nextInt(kind.cell - 2 * margin), z = cz * kind.cell + margin + random.nextInt(kind.cell - 2 * margin);
-            Holder<Biome> here = biomes.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(72), QuartPos.fromBlock(z));
-            if (!here.is(kind.biome)) continue;
+            if (!land.is(x, z, kind.biome)) continue;
             Site s = kind.lie.fit(land, x, z, own);
             if (s != null) return s;
         }

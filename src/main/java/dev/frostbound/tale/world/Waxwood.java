@@ -173,6 +173,7 @@ final class Waxwood {
                 b.force(g.above(), TAPERS);
             }
         }
+        if (b.chance(0.3)) Town.animal(b, c.offset(b.in(-1, 1), 0, (int) Math.round(r + 2)).atY(b.ground(c.getX(), c.getZ() + (int) Math.round(r + 2), c.getY()) + 1), dev.frostbound.entity.ModEntities.TALLOW_MIMIC.get());
         int stumps = b.in(2, 4);
         double turn = b.turn();
         for (int k = 0; k < stumps; k++) {                                                   // candles as tall as a man

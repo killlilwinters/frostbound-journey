@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/soot_blackened_ashlar"
+      },
+      {
+        "model": "frostbound:block/soot_blackened_ashlar_1"
+      },
+      {
+        "model": "frostbound:block/soot_blackened_ashlar_2"
+      },
+      {
+        "model": "frostbound:block/soot_blackened_ashlar_3"
+      }
+    ]
+  }
+}

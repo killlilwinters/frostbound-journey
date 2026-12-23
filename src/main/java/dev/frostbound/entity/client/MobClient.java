@@ -45,6 +45,8 @@ public final class MobClient {
         renderers.registerRenderer(ModEntities.UNDEAD_ICEMAN, c -> new Walker<>(c, ModEntities.UNDEAD_ICEMAN.get(), Gait.BIPED, 0.5F, true, true));
         renderers.registerRenderer(ModEntities.UNDEAD_ICE_ARCHER, c -> new Walker<>(c, ModEntities.UNDEAD_ICE_ARCHER.get(), Gait.BIPED, 0.5F, true, true));
         renderers.registerRenderer(ModEntities.LABYRINTH_WARDEN, c -> new Walker<>(c, ModEntities.LABYRINTH_WARDEN.get(), Gait.HEAVY, 0.7F, true, false));
+        renderers.registerRenderer(ModEntities.GILDED_WARDEN, c -> new Walker<>(c, ModEntities.GILDED_WARDEN.get(), Gait.HEAVY, 0.7F, true, false));
+        renderers.registerRenderer(ModEntities.TALLOW_MIMIC, c -> new Walker<>(c, ModEntities.TALLOW_MIMIC.get(), Gait.NONE, 0.6F, true, false));
 
         renderers.registerRenderer(ModEntities.FROST_ARROW, c -> new FrostArrowRenderer(c, "frost_arrow", false));
         renderers.registerRenderer(ModEntities.FROST_BOLT, c -> new FrostArrowRenderer(c, "frost_bolt", true));

@@ -259,7 +259,7 @@ final class Reef {
                 room = b.reach(q) && h.open > 0.25 && Math.abs(h.floor - mid.floor) <= 3 && h.ceiling - h.floor > 18;
             }
             if (!room) continue;
-            Brush here = new Brush(b.level(), b.random(), new BlockPos(x, mid.floor + 2, z));
+            Brush here = b.moved(new BlockPos(x, mid.floor + 2, z));
             new Fjord.Ship(new Plan(here, here.at(), ahead), half, 3, b.any(-1, 1) * (0.06 + 0.12 * b.random().nextDouble()), b.any(-1, 1) * (0.22 + 0.2 * b.random().nextDouble()), true).build();
             return true;
         }
@@ -277,7 +277,7 @@ final class Reef {
                 Hall h = shape.at(q.getX(), q.getZ());
                 room = b.reach(q) && h.open > 0.3 && Math.abs(h.floor - mid.floor) <= 2 && h.ceiling - h.floor > 14;
             }
-            if (room) return new Brush(b.level(), b.random(), new BlockPos(x, mid.floor, z));
+            if (room) return b.moved(new BlockPos(x, mid.floor, z));
         }
         return null;
     }

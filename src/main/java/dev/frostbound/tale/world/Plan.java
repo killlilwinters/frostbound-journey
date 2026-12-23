@@ -1,31 +1,23 @@
 package dev.frostbound.tale.world;
 
-import dev.frostbound.tale.HangingNetBlock;
-import dev.frostbound.worldgen.feature.CanyonWalls;
-import java.util.LinkedHashSet;
-import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
-import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
-import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 
-/** A building plan that can be turned any way round: u counts to the right of {@code ahead}, v ahead and y up, all from {@code o}. Fences, panes, walls and nets are joined by {@link #finish}. */
+/** A building plan that can be turned any way round: u counts to the right of {@code ahead}, v ahead and y up, all from {@code o}. */
 final class Plan {
     final Brush b;
     final BlockPos o;
     final Direction ahead, right;
-    private final Set<BlockPos> joints = new LinkedHashSet<>();
 
     Plan(Brush b, BlockPos o, Direction ahead) {
         this.b = b;
@@ -39,11 +31,11 @@ final class Plan {
     }
 
     void set(BlockPos p, BlockState s) {
-        if (b.force(p, s) && joins(s)) joints.add(p.immutable());
+        b.force(p, s);
     }
 
     void add(BlockPos p, BlockState s) {
-        if (b.open(p, s) && joins(s)) joints.add(p.immutable());
+        b.open(p, s);
     }
 
     void put(int u, int v, int y, BlockState s) {
@@ -79,17 +71,8 @@ final class Plan {
         if (!get(u, v, y).isAir()) put(u, v, y, Brush.AIR);
     }
 
-    private static boolean joins(BlockState s) {
-        return s.getBlock() instanceof CrossCollisionBlock || s.getBlock() instanceof WallBlock || s.getBlock() instanceof StairBlock || s.getBlock() instanceof HangingNetBlock;
-    }
-
     void finish() {
-        for (BlockPos p : joints) {
-            BlockState s = b.get(p);
-            if (!joins(s) || !CanyonWalls.reach(b.at(), p.getX(), p.getZ(), 1)) continue;
-            BlockState now = Block.updateFromNeighbourShapes(s, b.level(), p);
-            if (now != s && !now.isAir()) b.force(p, now);
-        }
+        b.finish();
     }
 
     // ---- small things

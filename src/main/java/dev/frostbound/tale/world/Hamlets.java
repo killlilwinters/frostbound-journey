@@ -632,6 +632,7 @@ final class Hamlets {
             default -> {
                 for (int k = 0; k < 8; k++) p.open(b.in(-3, 3), b.in(-3, 3), 1, CandleBlocks.TAPER_CANDLE_SAPLING);
                 p.open(0, 0, 1, Clutter.crate());
+                if (b.chance(0.5)) Town.animal(b, p.at(1, 1, 1), ModEntities.TALLOW_MIMIC.get());
             }
         }
         p.finish();

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "frostbound:block/soot_blackened_ashlar",
+    "top": "frostbound:block/soot_blackened_ashlar",
+    "side": "frostbound:block/soot_blackened_ashlar"
+  }
+}

@@ -5,6 +5,9 @@ import dev.frostbound.nether.EverfrostIcicleBlock;
 import dev.frostbound.nether.NetherModule;
 import dev.frostbound.worldgen.feature.CanyonWalls;
 import dev.frostbound.worldgen.feature.FeatureUtil;
+import dev.frostbound.tale.HangingNetBlock;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,14 +18,28 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 
-/** What the builders of the fairy-tale landmarks work with. {@code at} is the ground block they stand on. Nothing is written or read out of reach. */
-record Brush(WorldGenLevel level, RandomSource random, BlockPos at) {
+/**
+ * What the builders of the fairy-tale landmarks work with. {@code at} is the ground block they stand on. Nothing is written or read out of reach. Whatever joins its
+ * neighbours (fences, panes, walls, nets, corner stairs) is remembered in {@code joints} and joined by {@link #finish}, which every feature calls at its end.
+ */
+record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos> joints) {
+    Brush(WorldGenLevel level, RandomSource random, BlockPos at) {
+        this(level, random, at, new LinkedHashSet<>());
+    }
+
+    /** The same brush, standing somewhere else. */
+    Brush moved(BlockPos to) {
+        return new Brush(level, random, to, joints);
+    }
+
     static final BlockState AIR = Blocks.AIR.defaultBlockState(), SNOW = Blocks.SNOW.defaultBlockState(), CHAIN = Blocks.IRON_CHAIN.defaultBlockState();
 
     // ---- chance
@@ -92,7 +109,7 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at) {
     // ---- writing
     /** Into the open: never replaces anything solid. */
     boolean open(BlockPos p, BlockState state) {
-        return reach(p) && FeatureUtil.setIfOpen(level, p, state);
+        return reach(p) && FeatureUtil.setIfOpen(level, p, state) && noted(p, state);
     }
 
     boolean open(BlockPos p, Supplier<? extends Block> block) {
@@ -101,7 +118,29 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at) {
 
     /** Through anything but bedrock and chests. */
     boolean force(BlockPos p, BlockState state) {
-        return reach(p) && FeatureUtil.setForce(level, p, state);
+        return reach(p) && FeatureUtil.setForce(level, p, state) && noted(p, state);
+    }
+
+    private boolean noted(BlockPos p, BlockState s) {
+        if (joins(s)) joints.add(p.immutable());
+        return true;
+    }
+
+    static boolean joins(BlockState s) {
+        return s.getBlock() instanceof CrossCollisionBlock || s.getBlock() instanceof WallBlock || s.getBlock() instanceof StairBlock || s.getBlock() instanceof HangingNetBlock;
+    }
+
+    /** Joins what was placed to its neighbours, and the neighbours that an earlier chunk has placed to it. */
+    void finish() {
+        Set<BlockPos> all = new LinkedHashSet<>(joints);
+        for (BlockPos p : joints) for (Direction d : Direction.Plane.HORIZONTAL) all.add(p.relative(d));
+        joints.clear();
+        for (BlockPos p : all) {
+            BlockState s = get(p);
+            if (!joins(s) || !CanyonWalls.reach(at, p.getX(), p.getZ(), 1)) continue;
+            BlockState now = Block.updateFromNeighbourShapes(s, level, p);
+            if (now != s && !now.isAir()) FeatureUtil.setForce(level, p, now);
+        }
     }
 
     boolean force(BlockPos p, Supplier<? extends Block> block) {

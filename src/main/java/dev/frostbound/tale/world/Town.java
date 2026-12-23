@@ -115,7 +115,7 @@ final class Town {
             if ((q.getX() & ~15) != x0 || (q.getZ() & ~15) != z0) continue;
             int y = b.ground(q.getX(), q.getZ(), Settlement.NONE);
             if (y == Settlement.NONE || Math.abs(y - s.heart().getY()) > steep || !b.level().getFluidState(q.atY(y + 1)).isEmpty()) continue;
-            Brush here = new Brush(b.level(), b.random(), q.atY(y));
+            Brush here = b.moved(q.atY(y));
             Plan p = new Plan(here, here.at(), s.front());
             l.part.build(p, here, s);
             p.finish();

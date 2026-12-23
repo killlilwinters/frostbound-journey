@@ -357,12 +357,9 @@ def undead_ice_archer():
 
 
 # ------------------------------------------------------------------------------------------------ labyrinth warden
-def labyrinth_warden():
-    r = Rig('labyrinth_warden', 128, seed=89, visible=(4, 4))
-    steel = ramp('#10151c', '#283341', '#4d6073', '#8aa5b8', n=6)
-    trim = ramp('#1f7d9c', '#53cfec', '#d4faff', n=4)
-    cloth = ramp('#10202f', '#1d3850', '#2f5a78', n=5)
-    glow = {'W': '#f2ffff', 'c': '#53e3ff'}
+def warden(name, seed, steel, trim, cloth, crown, lit, eye, keyed):
+    r = Rig(name, 128, seed=seed, visible=(4, 4))
+    glow = {'W': eye, 'c': lit}
     root = r.bone('root')
     hips = root.bone('hips', (0, 18, 0))
 
@@ -391,11 +388,11 @@ def labyrinth_warden():
             '..t.iWWi.t..',
             '...tiiiit...',
             '...ti..it...',
-            '....tttt....'], {'t': trim[0], 'i': trim[2], 'W': '#f2ffff'}, glow='W')
+            '....tttt....'], {'t': trim[0], 'i': trim[2], 'W': eye}, glow='W')
         f.stamp('back', 2, 2, ['tttttttt', '.t....t.', '..t..t..', '...tt...'], {'t': trim[0]})
     torso.cube((-6, 20, -3.5), (12, 12, 7), cuirass)
     cape = torso.bone('cape', (0, 31, 4), (6, 0, 0))
-    cape.cube((-6, 6, 4), (12, 25, 1), lambda f: f.material(cloth, grain=.7, fall=1.4, streak=.8).tatter(8, edge=ICE[3:]))
+    cape.cube((-6, 6, 4), (12, 25, 1), lambda f: f.material(cloth, grain=.7, fall=1.4, streak=.8).tatter(8, edge=crown[3:]))
     torso.cube((-6.5, 29.5, -4), (13, 3, 9), fur, inflate=.25)
 
     head = torso.bone('head', (0, 32, 0))
@@ -410,17 +407,17 @@ def labyrinth_warden():
             '...tt...',
             '.k.tt.k.',
             '.k.tt.k.',
-            '.k.tt.k.'], {'k': '#070a0e', 't': trim[1], 'W': '#f2ffff'}, glow='W')
+            '.k.tt.k.'], {'k': '#070a0e', 't': trim[1], 'W': eye}, glow='W')
         f.right[2:4, 5:] = f.left[2:4, :3] = C('#070a0e')
     head.cube((-4, 32.5, -4), (8, 10, 8), helm)
     head.cube((-4, 40, -4), (8, 2, 8), lambda f: f.plate(trim if len(trim) > 3 else steel), inflate=.4)
     for i, (x, z, h) in enumerate(((-4, -4.3, 5), (-1, -4.6, 8), (2.2, -4.3, 5), (3.4, 0, 4), (-4.4, 0, 4), (-1, 3.4, 5))):
-        head.cube((x, 41.5, z), (2 if h > 4 else 1, h, 1), lambda f: f.material(ICE, grain=.4, fall=1.7), rot=(-8 if z < 0 else 10, 0, x * 3), pivot=(x + .5, 42, z))
+        head.cube((x, 41.5, z), (2 if h > 4 else 1, h, 1), lambda f: f.material(crown, grain=.4, fall=1.7), rot=(-8 if z < 0 else 10, 0, x * 3), pivot=(x + .5, 42, z))
     for s, sx in (('r', -1), ('l', 1)):
         m = sx > 0
         arm = torso.bone('arm_' + s, (sx * 7.5, 30, 0))
-        arm.cube((sx * 8.4 - 3.5, 28, -4), (7, 5, 8), lambda f: (f.plate(steel, rivet='#6fe6ff'), f.rows(4, 5, trim[1:3])), mirror=m, share='pauldron')
-        arm.cube((sx * 9.6 - 1, 32.5, -1), (2, 6, 2), lambda f: f.material(ICE, grain=.5, fall=1.6), mirror=m, share='spike')
+        arm.cube((sx * 8.4 - 3.5, 28, -4), (7, 5, 8), lambda f: (f.plate(steel, rivet=lit), f.rows(4, 5, trim[1:3])), mirror=m, share='pauldron')
+        arm.cube((sx * 9.6 - 1, 32.5, -1), (2, 6, 2), lambda f: f.material(crown, grain=.5, fall=1.6), mirror=m, share='spike')
         arm.cube((sx * 8 - 2, 18, -2), (4, 11, 4), lambda f: f.material(steel[:4], grain=.5), mirror=m, share='arm')
         arm.cube((sx * 8 - 2.5, 16.5, -2.5), (5, 7, 5), lambda f: (plate(f), f.rows(0, 1, trim[1:3])), mirror=m, share='gauntlet')
         leg = hips.bone('leg_' + s, (sx * 2.8, 17, 0))
@@ -431,7 +428,7 @@ def labyrinth_warden():
     # Glacial greatsword
     sw = r.by_name['arm_r'].bone('greatsword', (-8, 18, 0), (0, 0, 0))
     sw.cube((-9, 17, -3), (2, 2, 9), lambda f: f.material(LEATHER, grain=.5))
-    sw.cube((-9, 16.5, 5.6), (2, 3, 2), lambda f: f.plate(steel, rivet='#6fe6ff'))
+    sw.cube((-9, 16.5, 5.6), (2, 3, 2), lambda f: f.plate(steel, rivet=lit))
     sw.cube((-9.5, 12.5, -5), (3, 11, 2), lambda f: f.plate(steel))
 
     def blade(f):
@@ -446,7 +443,7 @@ def labyrinth_warden():
                     s[k, x] = 0
                     s[h - 1 - k, x] = 0
             for x in range(3, w - 4, 5):
-                s[h // 2 - 1, x] = C('#53e3ff')
+                s[h // 2 - 1, x] = C(lit)
                 f.lit['right' if tip_right else 'left'][h // 2 - 1, x] = True
         f.front[:] = 0
         f.top[-3:] = 0
@@ -456,10 +453,11 @@ def labyrinth_warden():
     # The Vault Key hanging from the belt
     k = hips.bone('key', (4.5, 18, -3.4))
     key = ramp('#8a5a14', '#f0bd3f', '#fff0a8', n=4)
-    k.cube((3.5, 14.5, -4), (3, 3, 1), lambda f: f.plate(key).stamp('front', 1, 1, ['-'], {}).stamp('back', 1, 1, ['-'], {}).glow_all())
-    k.cube((4.5, 9.5, -4), (1, 5, 1), lambda f: f.material(key, grain=.3).glow_all())
-    k.cube((5.5, 9.8, -4), (2, 1, 1), lambda f: f.flat(key[2]).glow_all(), share='tooth')
-    k.cube((5.5, 11.6, -4), (2, 1, 1), lambda f: f.flat(key[2]).glow_all(), share='tooth')
+    if keyed:
+        k.cube((3.5, 14.5, -4), (3, 3, 1), lambda f: f.plate(key).stamp('front', 1, 1, ['-'], {}).stamp('back', 1, 1, ['-'], {}).glow_all())
+        k.cube((4.5, 9.5, -4), (1, 5, 1), lambda f: f.material(key, grain=.3).glow_all())
+        k.cube((5.5, 9.8, -4), (2, 1, 1), lambda f: f.flat(key[2]).glow_all(), share='tooth')
+        k.cube((5.5, 11.6, -4), (2, 1, 1), lambda f: f.flat(key[2]).glow_all(), share='tooth')
 
     a = r.anim('misc.idle', 4.0, True)
     a.wave('torso', (1.2, 0, 0)).wave('head', (1, 3, 0), phase=.1).wave('cape', (3, 0, 1), cycles=2).wave('key', (8, 0, 8), cycles=2)
@@ -480,4 +478,63 @@ def labyrinth_warden():
     return r
 
 
-ALL = [frost_pillager, frost_brute, undead_iceman, undead_ice_archer, labyrinth_warden]
+def labyrinth_warden():
+    return warden('labyrinth_warden', 89, ramp('#10151c', '#283341', '#4d6073', '#8aa5b8', n=6), ramp('#1f7d9c', '#53cfec', '#d4faff', n=4), ramp('#10202f', '#1d3850', '#2f5a78', n=5),
+                  ICE, '#53e3ff', '#f2ffff', True)
+
+
+def gilded_warden():
+    """The same order of knights, long before the ice had them: the one who keeps the crypt beneath the abbey. Old gold, dark red cloth, and a light like a candle's."""
+    gold = ramp('#2e2110', '#5d4620', '#8f6f36', '#c2a260', n=6)
+    return warden('gilded_warden', 97, gold, ramp('#5e1c24', '#93343a', '#c98a7c', n=4), ramp('#1f0d12', '#43161f', '#6b2a34', n=5),
+                  ramp('#6d5226', '#a98545', '#d2b472', '#efdcaa', n=5), '#ffc36a', '#fff0c8', False)
+
+
+# ------------------------------------------------------------------------------------------------------ tallow mimic
+def tallow_mimic():
+    """A stump of candle wax that is not one. Asleep it has drawn in its arms and shut its eyes; three candles burn on its head either way."""
+    r = Rig('tallow_mimic', 64, seed=103, visible=(3, 3))
+    wax = ramp('#a88552', '#cdac74', '#e6cf9f', '#f5e8c8', n=6)
+    dark = ramp('#2a1a10', '#4a2f1a', n=3)
+    root = r.bone('root')
+    body = root.bone('body', (0, 0, 0))
+
+    def runs(f):
+        f.material(wax, grain=.45, fall=.7, streak=.8)
+        f.tatter(1)
+
+    def face(f):
+        runs(f)
+        f.stamp('front', 2, 4, [
+            '.kk....kk.',
+            'kook..kook',
+            '.kk....kk.',
+            '..........',
+            '...kkkk...',
+            '..kk..kk..'], {'k': dark[1], 'o': '#ffb54a'}, glow='o')
+    body.cube((-7, 0, -6), (14, 12, 12), face)
+    body.cube((-6, 11.6, -5), (12, 3, 10), lambda f: runs(f))
+    body.cube((-8, 0, -7), (16, 2, 14), lambda f: f.material(wax[1:4], grain=.4, fall=.3))                       # what has run down and set
+    head = body.bone('candles', (0, 14, 0))
+    for i, (x, z, h) in enumerate(((-4, -2, 5), (1, -3, 7), (0, 2, 4))):
+        head.cube((x, 14, z), (3, h, 3), lambda f: f.material(wax[2:], grain=.3, fall=.9, streak=.6))
+        head.cube((x + 1, 14 + h, z + 1), (1, 1, 1), lambda f: f.flat(dark[0]))
+        head.cube((x + .5, 14.6 + h, z + .5), (2, 3, 2), lambda f: f.material(ramp('#ff9a2e', '#ffd268', '#fff4c8', n=4), grain=.3, fall=-1.2).glow_all())
+    for s, sx in (('r', -1), ('l', 1)):
+        m = sx > 0
+        arm = body.bone('arm_' + s, (sx * 7, 9, 0))
+        arm.cube((sx * 9 - 2, 2, -2.5), (4, 9, 5), runs, mirror=m, share='arm')
+        arm.cube((sx * 9 - 2.5, -.5, -3), (5, 4, 6), lambda f: f.material(wax[1:5], grain=.5, fall=.5), mirror=m, share='fist')
+    a = r.anim('misc.idle', 3.0, True)
+    a.wave('body', (0, 0, 1.5)).wave('arm_r', (4, 0, 2), base=(0, 0, 6)).wave('arm_l', (4, 0, 2), phase=.5, base=(0, 0, -6))
+    a = r.anim('move.walk', .9, True)
+    a.wave('body', (3, 0, 7)).wave('arm_r', (24, 0, 0), base=(0, 0, 8)).wave('arm_l', (24, 0, 0), phase=.5, base=(0, 0, -8))
+    a = r.anim('misc.lurk', 4.0, True)
+    a.rot('arm_r', (0, (0, 0, 0)), (4, (0, 0, 0))).pos('arm_r', (0, (5, -2, 0)), (4, (5, -2, 0))).pos('arm_l', (0, (-5, -2, 0)), (4, (-5, -2, 0))).pos('body', (0, (0, -2.5, 0)), (4, (0, -2.5, 0)))
+    a = r.anim('attack.swing', .7)
+    a.rot('body', (0, (0, 0, 0)), (.25, (-14, 0, 0)), (.42, (22, 0, 0)), (.7, (0, 0, 0)))
+    a.rot('arm_r', (0, (0, 0, 6)), (.25, (-150, 0, 10)), (.42, (-50, 0, 0)), (.7, (0, 0, 6))).rot('arm_l', (0, (0, 0, -6)), (.25, (-150, 0, -10)), (.42, (-50, 0, 0)), (.7, (0, 0, -6)))
+    return r
+
+
+ALL = [frost_pillager, frost_brute, undead_iceman, undead_ice_archer, labyrinth_warden, gilded_warden, tallow_mimic]

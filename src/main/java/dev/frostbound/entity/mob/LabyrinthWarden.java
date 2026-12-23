@@ -31,12 +31,16 @@ import net.minecraft.world.phys.Vec3;
 public class LabyrinthWarden extends LegionMob {
     private static final double BAR_RANGE = 26.0;
 
-    private final ServerBossEvent bossBar = new ServerBossEvent(getUUID(), getDisplayName(), BossEvent.BossBarColor.BLUE,
+    private final ServerBossEvent bossBar = new ServerBossEvent(getUUID(), getDisplayName(), barColor(),
         BossEvent.BossBarOverlay.NOTCHED_6);
 
     public LabyrinthWarden(EntityType<? extends LabyrinthWarden> type, Level level) {
         super(type, level);
         xpReward = 60;
+    }
+
+    protected BossEvent.BossBarColor barColor() {
+        return BossEvent.BossBarColor.BLUE;
     }
 
     public static AttributeSupplier.Builder createAttributes() {

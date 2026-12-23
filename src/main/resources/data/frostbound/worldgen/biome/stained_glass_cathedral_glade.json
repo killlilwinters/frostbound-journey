@@ -159,10 +159,12 @@
     [
       "minecraft:monster_room",
       "minecraft:monster_room_deep",
+      "frostbound:dom_walls",
       "frostbound:abbey_way"
     ],
     [
-      "frostbound:abbey_parts"
+      "frostbound:abbey_parts",
+      "frostbound:dom_furnish"
     ],
     [
       "frostbound:cloister_arches",

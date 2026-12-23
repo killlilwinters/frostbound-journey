@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "half=lower,turn=0": {
+      "model": "frostbound:block/hooded_mourner_lower_0"
+    },
+    "half=lower,turn=1": {
+      "model": "frostbound:block/hooded_mourner_lower_1"
+    },
+    "half=lower,turn=2": {
+      "model": "frostbound:block/hooded_mourner_lower_0",
+      "y": 90
+    },
+    "half=lower,turn=3": {
+      "model": "frostbound:block/hooded_mourner_lower_1",
+      "y": 90
+    },
+    "half=lower,turn=4": {
+      "model": "frostbound:block/hooded_mourner_lower_0",
+      "y": 180
+    },
+    "half=lower,turn=5": {
+      "model": "frostbound:block/hooded_mourner_lower_1",
+      "y": 180
+    },
+    "half=lower,turn=6": {
+      "model": "frostbound:block/hooded_mourner_lower_0",
+      "y": 270
+    },
+    "half=lower,turn=7": {
+      "model": "frostbound:block/hooded_mourner_lower_1",
+      "y": 270
+    },
+    "half=upper,turn=0": {
+      "model": "frostbound:block/hooded_mourner_upper_0"
+    },
+    "half=upper,turn=1": {
+      "model": "frostbound:block/hooded_mourner_upper_1"
+    },
+    "half=upper,turn=2": {
+      "model": "frostbound:block/hooded_mourner_upper_0",
+      "y": 90
+    },
+    "half=upper,turn=3": {
+      "model": "frostbound:block/hooded_mourner_upper_1",
+      "y": 90
+    },
+    "half=upper,turn=4": {
+      "model": "frostbound:block/hooded_mourner_upper_0",
+      "y": 180
+    },
+    "half=upper,turn=5": {
+      "model": "frostbound:block/hooded_mourner_upper_1",
+      "y": 180
+    },
+    "half=upper,turn=6": {
+      "model": "frostbound:block/hooded_mourner_upper_0",
+      "y": 270
+    },
+    "half=upper,turn=7": {
+      "model": "frostbound:block/hooded_mourner_upper_1",
+      "y": 270
+    }
+  }
+}
