@@ -1,0 +1,33 @@
+package dev.frostbound.sweet;
+
+import dev.frostbound.Frostbound;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** The heavens spill over: sweet lands below, cloud reefs and the Confectionery Works above. */
+public final class SweetModule {
+    private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Frostbound.MODID);
+    static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VentEntity>> VENT = ENTITIES.register("geyser_vent", () -> new BlockEntityType<>(VentEntity::new, SweetBlocks.GEYSER_VENT_BLOCK.get()));
+
+    /** Holds nothing. It is only there to be ticked. */
+    static final class VentEntity extends BlockEntity {
+        VentEntity(BlockPos pos, BlockState state) { super(VENT.get(), pos, state); }
+    }
+
+    public static void init(IEventBus modBus) {
+        SweetFluids.load();
+        SweetBlocks.load();
+        SweetItems.load();
+        ENTITIES.register(modBus);
+        SweetEvents.install(NeoForge.EVENT_BUS);
+    }
+
+    private SweetModule() {}
+}
