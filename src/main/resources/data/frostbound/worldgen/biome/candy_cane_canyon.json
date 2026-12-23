@@ -162,6 +162,8 @@
       "minecraft:monster_room_deep"
     ],
     [
+      "frostbound:candy_cane_spans",
+      "frostbound:canyon_icing_trim",
       "frostbound:candy_cane_arches",
       "frostbound:towering_peppermint_pines"
     ],
@@ -205,10 +207,11 @@
     [
       "minecraft:glow_lichen",
       "frostbound:candy_cane_arch_small",
+      "frostbound:giant_lollipops",
+      "frostbound:lollipops",
       "frostbound:peppermint_trees",
-      "frostbound:lollipop_mushrooms",
       "frostbound:candy_clutter",
-      "frostbound:canyon_icing_drips",
+      "frostbound:small_lollipops",
       "frostbound:rare_gift"
     ],
     [

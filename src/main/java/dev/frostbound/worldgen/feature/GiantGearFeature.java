@@ -18,13 +18,15 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 
 /**
  * A colossal half-buried cogwheel from Santa's ancient machinery: toothed rim, spokes, brass hub and axle,
- * embedded into the terrain (it carves through whatever it is buried in), with icicles under the exposed teeth.
+ * embedded into the terrain (it carves through whatever it is buried in), with icicles under the exposed teeth. With {@code on_walls} it
+ * looks for a cliff and is set into that, flat against the rock or jutting out of it.
  */
-public record GiantGearFeature(Holder<BlockStateProvider> rim, Holder<BlockStateProvider> hub, IntProvider radius) implements Feature {
+public record GiantGearFeature(Holder<BlockStateProvider> rim, Holder<BlockStateProvider> hub, IntProvider radius, boolean onWalls) implements Feature {
     public static final MapCodec<GiantGearFeature> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         BlockStateProvider.CODEC.fieldOf("rim").forGetter(GiantGearFeature::rim),
         BlockStateProvider.CODEC.fieldOf("hub").forGetter(GiantGearFeature::hub),
-        net.minecraft.util.valueproviders.IntProviders.codec(3, 11).fieldOf("radius").forGetter(GiantGearFeature::radius)
+        net.minecraft.util.valueproviders.IntProviders.codec(3, 11).fieldOf("radius").forGetter(GiantGearFeature::radius),
+        com.mojang.serialization.Codec.BOOL.optionalFieldOf("on_walls", false).forGetter(GiantGearFeature::onWalls)
     ).apply(i, GiantGearFeature::new));
 
     @Override
@@ -34,11 +36,25 @@ public record GiantGearFeature(Holder<BlockStateProvider> rim, Holder<BlockState
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-        BlockPos ground = FeatureUtil.ground(level, origin);
-        if (ground == null || OutpostModule.claims(level, ground)) return false;
         int r = radius.sample(random);
-        boolean normalX = random.nextBoolean();
-        BlockPos c = ground.above(random.nextInt(Math.max(1, r / 2)) - r / 4);
+        boolean normalX;
+        BlockPos c;
+        if (onWalls) {
+            CanyonWalls.Spot wall = CanyonWalls.find(level, random, origin, 12, 16);
+            if (wall == null || OutpostModule.claims(level, wall.open())) return false;
+            r = Math.min(r, wall.height() / 2 + 1);
+            boolean flat = random.nextInt(3) > 0;
+            normalX = flat == (wall.out().getAxis() == Direction.Axis.X);
+            c = wall.open().atY(wall.foot() + Math.round(wall.height() * (.3F + random.nextFloat() * .5F)));
+            if (flat) c = wall.out().getAxisDirection() == Direction.AxisDirection.POSITIVE ? c.relative(wall.out(), -1) : c;
+            if (!CanyonWalls.reach(origin, c.getX(), c.getZ(), r + 3)) return false;
+        } else {
+            BlockPos ground = FeatureUtil.ground(level, origin);
+            if (ground == null || OutpostModule.claims(level, ground)) return false;
+            normalX = random.nextBoolean();
+            c = ground.above(random.nextInt(Math.max(1, r / 2)) - r / 4);
+        }
+        BlockState patina = FeatureUtil.pick(rim, level, random, c), hubState = FeatureUtil.pick(hub, level, random, c);     // one gear, one age
         int teeth = Math.max(8, Math.round(r * 1.7f));
         int spokes = 4 + random.nextInt(3);
         double rot = random.nextDouble() * Math.PI * 2;
@@ -58,7 +74,7 @@ public record GiantGearFeature(Holder<BlockStateProvider> rim, Holder<BlockState
                 if (!(tooth || rimRing || hubDisk || spoke)) continue;
                 for (int w = 0; w < thickness; w++) {
                     BlockPos p = normalX ? c.offset(w, v, u) : c.offset(u, v, w);
-                    BlockState state = hubDisk ? FeatureUtil.pick(hub, level, random, p) : FeatureUtil.pick(rim, level, random, p);
+                    BlockState state = hubDisk ? hubState : random.nextInt(6) == 0 ? FeatureUtil.pick(rim, level, random, p) : patina;
                     FeatureUtil.setForce(level, p, state);
                 }
             }

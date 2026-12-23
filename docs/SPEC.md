@@ -71,7 +71,7 @@ Direction for the redesign (a proposal, not yet agreed in detail):
 - Judge progress by outline screenshots from a distance next to the concept art, before adding any detail.
 
 ## Expansion, after M8: 12 fairy-tale biomes and a soundtrack (user, 2026-12-22)
-The names of the add-ons are **AM9** (biomes and soundtrack), **AM10** (Heavens and Chocolate Factory), **AM11** (RPG upgrades) and **AM12** (camps and screamers):
+The names of the add-ons are **AM9** (biomes and soundtrack), **AM10** (Heavens and Chocolate Factory), **AM11** (RPG upgrades), **AM12** (camps and screamers) and **AM13** (more gift surprises):
 add-on milestones. The split exists only in the development workflow. **In the code and in the game there is none** (user, 2026-12-22): one solid
 mod with everything in it, so no separate jar, namespace, config switch, creative tab or "expansion" wording.
 
@@ -109,6 +109,10 @@ whoever builds them freedom over the outline, as in "Castle redesign" above.
 of ice creatures in the biomes, in many variations, with loot that fits the biome; and a ghost that crawls out of the ground behind the
 player, in the Nether, under the outposts and in the camps, with one of the user's two sounds. Full text and the sounds:
 [`spec/addon4_camps_and_screamers.md`](spec/addon4_camps_and_screamers.md).
+
+**Add-on #5, same treatment (user, 2026-12-23): more surprises in the gifts (AM13).** Many more outcomes for the Lucky Gifts, so that players almost
+never unwrap the same thing twice, and small and medium buildings that look like wrapped gifts, with a surprise inside; last in line, because it draws on everything the others add.
+[`spec/addon5_gift_variety.md`](spec/addon5_gift_variety.md).
 
 ## Last of all: the shader showcase (user, 2026-12-22)
 The mod is built for and judged in plain vanilla rendering. When everything is finished, all add-ons included, install the latest

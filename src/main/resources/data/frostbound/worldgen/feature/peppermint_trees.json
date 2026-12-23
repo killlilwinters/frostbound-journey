@@ -1,10 +1,4 @@
 {
-  "type": "minecraft:random_selector",
-  "default": "frostbound:peppermint_pine_checked",
-  "features": [
-    {
-      "chance": 0.2,
-      "feature": "frostbound:mega_peppermint_pine_checked"
-    }
-  ]
+  "type": "frostbound:peppermint_tree",
+  "great_chance": 0.3
 }

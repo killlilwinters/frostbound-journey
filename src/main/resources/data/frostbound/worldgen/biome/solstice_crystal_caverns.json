@@ -101,6 +101,7 @@
       ],
       "modifier": "append"
     },
+    "minecraft:visual/ambient_light_color": "#2c3654",
     "minecraft:visual/fog_color": "#9fd8ff",
     "minecraft:visual/sky_color": "#7fa1ff",
     "minecraft:visual/water_fog_color": "#0a3044"
@@ -163,6 +164,7 @@
       "minecraft:disk_gravel"
     ],
     [
+      "frostbound:cavern_frozen_river",
       "frostbound:crystal_chandelier_frost",
       "frostbound:crystal_chandelier_rose",
       "frostbound:crystal_chandelier_aurora",

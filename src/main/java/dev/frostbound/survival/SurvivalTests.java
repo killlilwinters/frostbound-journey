@@ -3,12 +3,14 @@ package dev.frostbound.survival;
 import dev.frostbound.Frostbound;
 import dev.frostbound.citadel.CitadelTests;
 import dev.frostbound.gear.WinterGear;
+import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.registry.ModEffects;
 import dev.frostbound.registry.ModSounds;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -17,17 +19,20 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.EventHooks;
@@ -43,6 +48,7 @@ public final class SurvivalTests {
         tests.register("staying_warm", () -> SurvivalTests::stayingWarm);
         tests.register("brewing", () -> SurvivalTests::brewing);
         tests.register("records", () -> SurvivalTests::records);
+        tests.register("lollipops", () -> SurvivalTests::lollipops);
         tests.register(bus);
     }
 
@@ -99,6 +105,41 @@ public final class SurvivalTests {
                 t.assertTrue(brewed != null && brewed.potion().filter(p -> p.is(Frostbound.id("frost_resistance"))).isPresent(), "No Frost Resistance in bottle " + slot);
             }
         });
+    }
+
+    private static void lollipops(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        BlockPos ground = t.absolutePos(new BlockPos(1, 1, 1)), stem = ground.above();
+        t.setBlock(new BlockPos(1, 1, 1), Blocks.SNOW_BLOCK);
+        ServerPlayer player = CitadelTests.fighter(t, Vec3.atBottomCenterOf(stem).add(1.5, 0.0, 0.0));
+        try {
+            player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+            player.getFoodData().setFoodLevel(6);
+            player.getFoodData().setSaturation(0.0F);
+            ItemStack candy = new ItemStack(ModBlocks.SMALL_LOLLIPOPS.getFirst().get(), 3);
+            player.setItemInHand(InteractionHand.MAIN_HAND, candy);
+            BlockHitResult onGround = new BlockHitResult(Vec3.atCenterOf(ground).add(0.0, 0.5, 0.0), Direction.UP, ground, false);
+            t.assertFalse(player.gameMode.useItemOn(player, level, candy, InteractionHand.MAIN_HAND, onGround).consumesAction(), "A plain click plants the snack");
+            player.gameMode.useItem(player, level, candy, InteractionHand.MAIN_HAND);
+            t.assertTrue(player.isUsingItem(), "It cannot be eaten");
+            candy.finishUsingItem(level, player);
+            player.stopUsingItem();
+            t.assertTrue(player.getFoodData().getFoodLevel() == 10 && player.getFoodData().getSaturationLevel() < 1.0F,
+                "A lollipop fills " + player.getFoodData().getFoodLevel() + " and lasts " + player.getFoodData().getSaturationLevel());
+            player.setShiftKeyDown(true);
+            player.gameMode.useItemOn(player, level, candy, InteractionHand.MAIN_HAND, onGround);
+            t.assertTrue(level.getBlockState(stem).is(ModBlocks.SMALL_LOLLIPOPS.getFirst().get()) && candy.getCount() == 1, "Sneaking does not plant it");
+            player.setShiftKeyDown(false);
+            ItemStack dust = new ItemStack(Items.GLOWSTONE_DUST, 2);
+            player.setItemInHand(InteractionHand.MAIN_HAND, dust);
+            player.gameMode.useItemOn(player, level, dust, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(stem), Direction.EAST, stem, false));
+            t.assertTrue(level.getBlockState(stem).getLightEmission() == 9 && dust.getCount() == 1, "Glowstone dust does not light it");
+            level.destroyBlock(stem, true, player);
+            t.assertItemEntityCountIs(ModBlocks.SMALL_LOLLIPOPS.getFirst().get().asItem(), new BlockPos(1, 2, 1), 2.0, 1);
+        } finally {
+            CitadelTests.leave(player);
+        }
+        t.succeed();
     }
 
     private static void records(GameTestHelper t) {

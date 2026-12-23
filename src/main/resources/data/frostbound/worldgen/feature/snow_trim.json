@@ -1,0 +1,9 @@
+{
+  "type": "frostbound:cliff_trim",
+  "topping": {
+    "id": "minecraft:snow_block"
+  },
+  "cliff_height": 5,
+  "longest_tongue": 0,
+  "cover": 0.45
+}

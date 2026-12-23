@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "frostbound:block/prism_crystal_block"
-    }
+    "": [
+      {
+        "model": "frostbound:block/prism_crystal_block"
+      },
+      {
+        "model": "frostbound:block/prism_crystal_block_1"
+      },
+      {
+        "model": "frostbound:block/prism_crystal_block_2"
+      },
+      {
+        "model": "frostbound:block/prism_crystal_block_3"
+      },
+      {
+        "model": "frostbound:block/prism_crystal_block_4"
+      }
+    ]
   }
 }

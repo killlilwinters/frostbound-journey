@@ -141,6 +141,7 @@
       ],
       "modifier": "append"
     },
+    "minecraft:visual/ambient_light_color": "#122030",
     "minecraft:visual/fog_color": "#cfe6ff",
     "minecraft:visual/sky_color": "#6f8fff",
     "minecraft:visual/water_fog_color": "#04203f"
@@ -174,7 +175,9 @@
     ],
     [
       "frostbound:ice_lantern_waymarkers",
-      "frostbound:natural_ice_bridges"
+      "frostbound:natural_ice_bridges",
+      "frostbound:glacier_ice_spans",
+      "frostbound:glacier_snow_trim"
     ],
     [],
     [

@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=false": {
       "model": "frostbound:block/lollipop_yellow_swirl"
+    },
+    "lit=true": {
+      "model": "frostbound:block/lollipop_yellow_swirl_lit"
     }
   }
 }

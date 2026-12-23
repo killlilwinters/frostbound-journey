@@ -3,7 +3,7 @@
   "default": "minecraft:spruce_checked",
   "features": [
     {
-      "chance": 0.35,
+      "chance": 0.4,
       "feature": "minecraft:pine_checked"
     }
   ]

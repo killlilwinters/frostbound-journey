@@ -283,7 +283,7 @@ class Validator:
         check(placement["structures"] == [{"structure": FB+"festive_village", "weight": 1}], "structure set")
         check(structure["biomes"] == "#frostbound:has_structure/festive_village", "biome tag")
         biomes = self.json_file("tags/worldgen/biome", structure["biomes"][1:])["values"]
-        check(set(biomes) == {FB+b for b in ("gift_tundra","frosted_pine_valley","frozen_toybox_valley")},
+        check(set(biomes) == {FB+b for b in ("gift_tundra","frosted_pine_valley","midnight_astral_snowfield")},
               "wrong biomes", biomes)
         for b in biomes:
             self.json_file("worldgen/biome", b)

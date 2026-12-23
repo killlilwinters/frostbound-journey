@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:sugar",
+    "minecraft:sugar",
+    "minecraft:pink_dye"
+  ],
+  "result": {
+    "id": "frostbound:small_pink_lollipop",
+    "count": 2
+  }
+}

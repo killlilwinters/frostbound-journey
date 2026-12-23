@@ -15,9 +15,9 @@
   "height": {
     "type": "minecraft:uniform",
     "min_inclusive": 5,
-    "max_inclusive": 14
+    "max_inclusive": 13
   },
-  "base_radius": 1.4,
-  "satellites": 3,
-  "tilt": 0.25
+  "base_radius": 2.1,
+  "satellites": 4,
+  "tilt": 0.18
 }

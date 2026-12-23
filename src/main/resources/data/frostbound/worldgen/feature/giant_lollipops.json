@@ -1,0 +1,14 @@
+{
+  "type": "frostbound:lollipop",
+  "stick_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 7,
+    "max_inclusive": 14
+  },
+  "size": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 4,
+    "max_inclusive": 6
+  },
+  "glow": 0.4
+}

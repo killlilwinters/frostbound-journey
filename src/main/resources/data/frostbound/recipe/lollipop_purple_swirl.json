@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:white_candy_block",
+    "minecraft:purple_dye"
+  ],
+  "result": {
+    "id": "frostbound:lollipop_purple_swirl",
+    "count": 1
+  }
+}

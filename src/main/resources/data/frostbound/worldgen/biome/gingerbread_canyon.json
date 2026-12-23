@@ -162,7 +162,10 @@
       "minecraft:monster_room_deep"
     ],
     [
-      "frostbound:chocolate_ruins"
+      "frostbound:chocolate_ruins",
+      "frostbound:wall_gumdrops",
+      "frostbound:giant_gumdrops",
+      "frostbound:gingerbread_icing_trim"
     ],
     [],
     [
@@ -208,7 +211,7 @@
     [
       "minecraft:glow_lichen",
       "frostbound:rare_gift",
-      "frostbound:gingerbread_icing_drips",
+      "frostbound:gingerbread_spruces",
       "frostbound:gingerbread_clutter"
     ],
     []

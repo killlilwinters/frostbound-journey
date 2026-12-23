@@ -1,0 +1,13 @@
+{
+  "type": "frostbound:canyon_span",
+  "main": {
+    "id": "minecraft:packed_ice"
+  },
+  "stripe": {
+    "id": "minecraft:blue_ice"
+  },
+  "striped": false,
+  "radius": 2.2,
+  "rise": 0.3,
+  "floor_below": 82
+}

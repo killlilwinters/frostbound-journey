@@ -5,13 +5,13 @@
       "data": {
         "id": "frostbound:toybox_candy/toybox_tunnel"
       },
-      "weight": 1
+      "weight": 3
     },
     {
       "data": {
         "id": "frostbound:toybox_candy/toybox_derailment"
       },
-      "weight": 1
+      "weight": 2
     }
   ]
 }

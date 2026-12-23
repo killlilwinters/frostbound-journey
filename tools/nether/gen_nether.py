@@ -65,8 +65,8 @@ def dimension():
         "minecraft:gameplay/snow_golem_melts": False,
         "minecraft:visual/ambient_light_color": "#525d69",
         "minecraft:visual/block_light_tint": "#d9e6f0",
-        "minecraft:visual/fog_start_distance": 8.0,
-        "minecraft:visual/fog_end_distance": 64.0,
+        "minecraft:visual/fog_start_distance": 10.0,
+        "minecraft:visual/fog_end_distance": 84.0,
     })
     write(f"{RES}/data/minecraft/dimension_type/the_nether.json", d)
 

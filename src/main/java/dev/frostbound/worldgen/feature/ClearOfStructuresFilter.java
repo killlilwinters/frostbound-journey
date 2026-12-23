@@ -1,0 +1,43 @@
+package dev.frostbound.worldgen.feature;
+
+import com.mojang.serialization.MapCodec;
+import dev.frostbound.Frostbound;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.placement.PlacementContext;
+import net.minecraft.world.level.levelgen.placement.PlacementFilter;
+
+/** Keeps the big scenery off our villages and outposts: no toy train in a living room, no lollipop through a castle wall. */
+public record ClearOfStructuresFilter() implements PlacementFilter {
+    public static final MapCodec<ClearOfStructuresFilter> CODEC = MapCodec.unit(new ClearOfStructuresFilter());
+    private static final int MARGIN = 8;
+
+    @Override
+    public boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos origin) {
+        for (int dx = -MARGIN; dx <= MARGIN; dx += 2 * MARGIN) {
+            for (int dz = -MARGIN; dz <= MARGIN; dz += 2 * MARGIN) if (taken(context.level(), origin.getX() + dx, origin.getZ() + dz)) return false;
+        }
+        return true;
+    }
+
+    private static boolean taken(WorldGenLevel level, int x, int z) {
+        var chunk = level.getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z), ChunkStatus.STRUCTURE_REFERENCES, false);
+        if (chunk == null) return false;
+        var names = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        for (var entry : chunk.getAllReferences().entrySet()) {
+            if (entry.getValue().isEmpty()) continue;
+            var id = names.getKey(entry.getKey());
+            if (id != null && id.getNamespace().equals(Frostbound.MODID)) return true;
+        }
+        return false;
+    }
+
+    @Override
+    public MapCodec<ClearOfStructuresFilter> codec() {
+        return CODEC;
+    }
+}

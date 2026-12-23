@@ -1,0 +1,37 @@
+{
+  "type": "frostbound:gumdrop",
+  "gum": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:red_gumdrop_block"
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:lime_gumdrop_block"
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:purple_gumdrop_block"
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:yellow_gumdrop_block"
+        },
+        "weight": 1
+      }
+    ]
+  },
+  "size": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 3
+  }
+}

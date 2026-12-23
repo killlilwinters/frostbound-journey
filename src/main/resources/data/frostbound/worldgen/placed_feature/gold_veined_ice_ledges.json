@@ -20,6 +20,9 @@
     },
     {
       "type": "minecraft:biome"
+    },
+    {
+      "type": "frostbound:clear_of_structures"
     }
   ]
 }

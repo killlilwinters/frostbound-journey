@@ -21,6 +21,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -36,6 +37,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.registration.ChannelAttributes;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Fights the Frost King from the first step into the hall to Santa's thanks, on a bare stage with the hall's measurements. */
@@ -80,6 +82,8 @@ public final class CitadelTests {
         };
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
+        // Nothing was negotiated with this player, so say that they understand the animations of the mobs around them.
+        ChannelAttributes.getOrCreateAdHocChannels(connection).add(Identifier.fromNamespaceAndPath("geckolib", "entity_anim_trigger"));
         level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
         player.teleportTo(level, at.x, at.y, at.z, Set.of(), 0.0F, 0.0F, true);

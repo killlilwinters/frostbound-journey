@@ -1,0 +1,28 @@
+{
+ "type": "minecraft:cache",
+ "input": {
+  "type": "minecraft:mul",
+  "left": "frostbound:vanilla/jaggedness",
+  "right": {
+   "type": "minecraft:sub",
+   "left": 1.0,
+   "right": {
+    "type": "minecraft:min",
+    "left": {
+     "type": "minecraft:add",
+     "left": {
+      "type": "minecraft:add",
+      "left": {
+       "type": "minecraft:add",
+       "left": "frostbound:shape/candy_canyons",
+       "right": "frostbound:shape/clockwork_gorge"
+      },
+      "right": "frostbound:shape/toybox_crags"
+     },
+     "right": "frostbound:shape/tundra_plains"
+    },
+    "right": 1.0
+   }
+  }
+ }
+}

@@ -107,7 +107,7 @@ def settle(img: Image.Image, contrast: float, colour: float) -> Image.Image:
 
 # How far each family is calmed down before it is written: (contrast, colour), by a part of its name.
 CALM = {"gift_block": (0.80, 0.84), "ornament_glass": (0.85, 0.84), "toy_block": (0.76, 0.84), "toy_planks": (0.85, 0.84), "gumdrop": (0.90, 0.80),
-        "lollipop": (0.95, 0.84), "candy_block": (0.95, 0.88), "candy_cane_block": (0.84, 0.86), "peppermint_log": (0.86, 0.86),
+        "_swirl": (0.95, 0.84), "candy_block": (0.95, 0.88), "candy_cane_block": (0.84, 0.86), "peppermint_log": (0.86, 0.86),
         "solstice_crystal": (0.72, 0.84), "crystal_cluster": (0.82, 0.86), "runic_deepslate": (0.72, 0.80),
         "aurora_star_ore": (0.80, 0.90), "aurora_star_block": (0.72, 0.84), "aurora_moss": (0.72, 0.84), "ornament_cap": (0.72, 0.84),
         "gingerbread_bricks": (0.72, 0.90), "icing_snow_side": (0.80, 0.90), "holiday_pumpkin": (0.78, 0.84), "indigo_snow": (0.70, 0.84),
@@ -543,23 +543,26 @@ def rgba(c: Color, a: int) -> Color:
 
 # ---- M1 polish ----------------------------------------------------------------------------------
 def crystal_facets(name: str, base: str) -> Image.Image:
-    """Flat-shaded crystal facets with bright ridges (replaces the 'cushion' look)."""
+    """Grown crystal in the manner of vanilla amethyst: small shards that all lean one way, dark in the gaps, a few of them catching the light."""
     b = hx(base)
-    seeds, look = voronoi(name, 7)
+    tones = [shade(b, 0.58), shade(b, 0.72), shade(b, 0.86), b, mix(b, hx("ffffff"), 0.28), mix(b, hx("ffffff"), 0.72)]
+    rng = rng_for(name)
     img = new()
     px = img.load()
+    nz = value_noise(rng, 4)
     for y in range(N):
         for x in range(N):
-            i, edge = look(x + 0.5, y + 0.5)
-            sx, sy, r = seeds[i]
-            f = 0.7 + r * 0.55 + ((sx - (x + 0.5)) + (sy - (y + 0.5))) * 0.012
-            c = shade(b, f)
-            if edge < 0.75:
-                c = shade(b, 1.5)
-            px[x, y] = c
-    rng = rng_for(name)
-    for _ in range(3):
-        px[rng.randrange(N), rng.randrange(N)] = hx("ffffff")
+            px[x, y] = tones[min(3, 1 + int(nz[y][x] * 2.4 + rng.random() * 0.45))]
+    spots = [(x + rng.randrange(3), y + rng.randrange(3)) for x in range(0, N, 4) for y in range(0, N, 4)]
+    rng.shuffle(spots)
+    for k, (x, y) in enumerate(spots):
+        long = 2 + rng.randrange(2)
+        for i in range(long):                                   # up and to the right, lit at the tip, shaded underneath
+            px[(x + i) % N, (y - i) % N] = tones[4 if i else 3]
+            px[(x + i + 1) % N, (y - i + 1) % N] = tones[0 if i < long - 1 else 1]
+        if k < 5:
+            px[(x + long - 1) % N, (y - long + 1) % N] = tones[5]
+            px[(x + long - 2) % N, (y - long + 1) % N] = tones[4]
     return img
 
 
@@ -719,6 +722,43 @@ def candy_cane_sprout() -> Image.Image:
     stroke(img, pts, 2, col)
     put(img, [(6, 15), (7, 14), (7, 15), (5, 14), (12, 15), (11, 14), (12, 14), (13, 13)], hx("4c7f46"))
     put(img, [(6, 14), (12, 13), (4, 13)], hx("77a768"))
+    return img
+
+
+FLAVOURS = {"red": ("b63640", "dc9a9b"), "orange": ("c67a35", "e6b98a"), "yellow": ("d2a63f", "ead9a0"), "green": ("5c9a5a", "a9cfa0"),
+            "blue": ("5580b4", "a8c3de"), "purple": ("8560a8", "bfa6d2"), "pink": ("cc7894", "ebbccb")}
+
+
+def candy_head(img: Image.Image, cx: int, cy: int, base: str, streak: str) -> None:
+    """A round pop, seven pixels across: a spiral of pale sugar, lit from the upper left."""
+    px = img.load()
+    rows = ("..DDD..", ".LPPBD.", "LPLLPBD", "LPLPPBD", "LBPLLPD", ".BBPPD.", "..DDD..")
+    c = {"L": shade(hx(base), 1.14), "B": hx(base), "D": shade(hx(base), 0.76), "P": hx(streak)}
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[cx + x, cy + y] = c[ch]
+
+
+def small_lollipop(base: str, streak: str) -> tuple[Image.Image, Image.Image]:
+    """The plant, and the part of it that glows when it is one of the glowing ones."""
+    img, glow = new(), new()
+    for y in range(8, 16):
+        put(img, [(7, y)], hx("e4dfd6"))
+        put(img, [(8, y)], hx("bdb6ab"))
+    put(img, [(6, 15), (5, 14), (9, 15), (10, 14), (11, 13)], hx("4c7f46"))
+    put(img, [(5, 13), (9, 14), (6, 14)], hx("77a768"))
+    candy_head(img, 4, 2, base, streak)
+    candy_head(glow, 4, 2, base, streak)
+    return img, glow
+
+
+def lollipop_item(base: str, streak: str) -> Image.Image:
+    img = new()
+    for k in range(7):
+        put(img, [(8 - k, 8 + k)], hx("e4dfd6"))
+        put(img, [(8 - k, 9 + k)], hx("a8a196"))
+    candy_head(img, 7, 2, base, streak)
     return img
 
 
@@ -1104,30 +1144,30 @@ def indigo_snow() -> Image.Image:
 
 
 def mirror_ice() -> Image.Image:
+    """Dark, clear ice: smooth like vanilla's, with a few short glints and no line that runs on from block to block."""
     img = new()
     px = img.load()
     rng = rng_for("mirror_ice")
+    nz = value_noise(rng, 8)
     for y in range(N):
         for x in range(N):
-            k = (x - y) % 16
-            c = hx("26357a")
-            if k in (3, 4):
-                c = hx("dce6ff")
-            elif k == 9:
-                c = hx("8aa2e6")
-            px[x, y] = rgba(shade(c, 0.95 + rng.random() * 0.08), 228 if k in (3, 4) else 200)
+            px[x, y] = rgba(mix(hx("24346f"), hx("33478c"), nz[y][x]), 214)
+    for x, y, long, tone in ((2, 4, 4, 0), (3, 5, 2, 1), (9, 2, 3, 1), (11, 9, 4, 0), (12, 10, 2, 1), (5, 12, 3, 1), (7, 8, 2, 1)):
+        for i in range(long):
+            px[(x + i) % N, (y - i) % N] = rgba(hx("a9bdee" if tone == 0 else "5f78c0"), 226)
     return img
 
 
-def prism_crystal() -> Image.Image:
-    seeds, look = voronoi("prism_crystal_block", 6)
+def prism_crystal(name: str, hue: float) -> Image.Image:
+    """Facets around one pastel hue; a crater mixes five of these."""
+    seeds, look = voronoi(name, 6)
     img = new()
     px = img.load()
     for y in range(N):
         for x in range(N):
             i, edge = look(x + 0.5, y + 0.5)
-            c = aurora_at(seeds[i][2])
-            px[x, y] = (255, 255, 255, 235) if edge < 0.7 else rgba(shade(c, 0.95 + (x + y) * 0.006), 185)
+            c = aurora_at(hue + (seeds[i][2] - 0.5) * 0.16)
+            px[x, y] = rgba(mix(c, hx("ffffff"), 0.6), 235) if edge < 0.7 else rgba(shade(c, 0.95 + (x + y) * 0.006), 185)
     return img
 
 
@@ -1430,8 +1470,10 @@ def main() -> None:
     blocks["white_candy_block"] = candy_glossy("white_candy_block", "dfdad0", "f1eee8")
     blocks["white_icing_block"] = white_icing_block()
     blocks["cherry_syrup_ice"] = cherry_syrup_ice()
-    blocks["lollipop_red_swirl"] = candy_glossy("lollipop_red_swirl", "b63640", "dc9a9b")
-    blocks["lollipop_yellow_swirl"] = candy_glossy("lollipop_yellow_swirl", "d2a63f", "ead9a0")
+    for c, (base, streak) in FLAVOURS.items():
+        blocks[f"lollipop_{c}_swirl"] = candy_glossy(f"lollipop_{c}_swirl", base, streak)
+        blocks[f"small_{c}_lollipop"], blocks[f"small_{c}_lollipop_glow"] = small_lollipop(base, streak)
+        save(lollipop_item(base, streak), "item", f"small_{c}_lollipop")
     cs = candy_stick()
     blocks["candy_stick"], blocks["candy_stick_top"] = cs["side"], cs["top"]
     blocks["candy_cane_sprout"] = candy_cane_sprout()
@@ -1479,7 +1521,9 @@ def main() -> None:
     # Midnight Astral Snowfield
     blocks["indigo_snow_block"] = indigo_snow()
     blocks["mirror_ice"] = mirror_ice()
-    blocks["prism_crystal_block"] = prism_crystal()
+    for k, hue in enumerate((0.976, 0.0, 0.247, 0.647, 0.753)):         # lilac, rose, gold, teal, sky
+        name = "prism_crystal_block" + (f"_{k}" if k else "")
+        blocks[name] = prism_crystal(name, hue)
     blocks["runic_deepslate"] = runic_deepslate()
     blocks["star_lantern"] = lantern_sheet("b88f42", "f6d58c", "fff3cf")
 

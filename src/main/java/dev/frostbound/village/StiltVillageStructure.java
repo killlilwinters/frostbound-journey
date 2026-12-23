@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -37,7 +38,7 @@ public final class StiltVillageStructure extends Structure {
         settingsCodec(i), JigsawStructure.CODEC.forGetter(s -> s.plan)).apply(i, StiltVillageStructure::new));
     /** Up to here the gap is simply filled. */
     static final int WALLED = 3;
-    private static final int DEEPEST = 48, SPAN = 5, TIER = 7;
+    private static final int DEEPEST = 48, SPAN = 5, TIER = 7, SITE = 48;
     private final JigsawStructure plan;
 
     private StiltVillageStructure(StructureSettings settings, JigsawStructure plan) {
@@ -45,7 +46,28 @@ public final class StiltVillageStructure extends Structure {
         this.plan = plan;
     }
 
-    @Override public Optional<GenerationStub> findGenerationPoint(GenerationContext context) { return plan.findGenerationPoint(context); }
+    @Override
+    public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+        return level(context) ? plan.findGenerationPoint(context) : Optional.empty();
+    }
+
+    /** People settle where the ground is fairly level: most of the site lies within a few blocks of its middle, and none of it far above or below. */
+    private static boolean level(GenerationContext context) {
+        int x = context.chunkPos().getMiddleBlockX(), z = context.chunkPos().getMiddleBlockZ(), middle = height(context, x, z), even = 0;
+        for (int dx = -SITE; dx <= SITE; dx += SITE / 2) {
+            for (int dz = -SITE; dz <= SITE; dz += SITE / 2) {
+                int off = Math.abs(height(context, x + dx, z + dz) - middle);
+                if (off > 16) return false;
+                if (off <= 6) even++;
+            }
+        }
+        return even >= 20;      // of 25
+    }
+
+    private static int height(GenerationContext context, int x, int z) {
+        return context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+    }
+
     @Override public StructureType<?> type() { return WinterVillagers.STILT_VILLAGE.get(); }
 
     @Override

@@ -7,13 +7,14 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
-/** Rustic wooden lantern arch of the Gift Tundra: spruce posts, a holly-trimmed beam and lanterns on chains. */
+/** The rustic gate of a paddock in the Gift Tundra: spruce posts, a holly-trimmed beam, lanterns on chains, and a lantern-lit fence on either side. */
 public record LanternArchFeature() implements Feature {
     public static final LanternArchFeature INSTANCE = new LanternArchFeature();
     public static final MapCodec<LanternArchFeature> CODEC = MapCodec.unit(INSTANCE);
@@ -50,6 +51,30 @@ public record LanternArchFeature() implements Feature {
                 FeatureUtil.setIfOpen(level, under.below(), lantern);
             }
         }
+        fence(level, random, left, axis.getOpposite());
+        fence(level, random, right, axis);
         return true;
+    }
+
+    private static void fence(WorldGenLevel level, RandomSource random, BlockPos post, Direction along) {
+        int length = 4 + random.nextInt(5);
+        Direction bend = random.nextBoolean() ? along.getClockWise() : along.getCounterClockWise();
+        BlockPos at = post;
+        for (int k = 1; k <= length; k++) {
+            Direction step = k > 4 ? bend : along;
+            BlockPos from = at;
+            at = FeatureUtil.ground(level, at.relative(step));
+            if (at == null || Math.abs(at.getY() - from.getY()) > 1 || !level.ensureCanWrite(at)) return;
+            BlockState rail = Blocks.SPRUCE_FENCE.defaultBlockState();
+            if (k > 1) {
+                rail = rail.setValue(CrossCollisionBlock.PROPERTY_BY_DIRECTION.get(step.getOpposite()), true);
+                BlockState before = level.getBlockState(from.above());
+                if (before.is(Blocks.SPRUCE_FENCE)) FeatureUtil.set(level, from.above(), before.setValue(CrossCollisionBlock.PROPERTY_BY_DIRECTION.get(step), at.getY() == from.getY()));
+                if (at.getY() != from.getY()) rail = Blocks.SPRUCE_FENCE.defaultBlockState();
+            }
+            if (!FeatureUtil.setIfOpen(level, at.above(), rail)) return;
+            BlockPos cap = at.above(2);
+            if (k % 3 == 0 || k == length) FeatureUtil.setIfOpen(level, cap, (random.nextInt(3) == 0 ? Blocks.LANTERN : ModBlocks.ICE_LANTERN.get()).defaultBlockState());
+        }
     }
 }

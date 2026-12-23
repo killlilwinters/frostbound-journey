@@ -1,0 +1,13 @@
+{
+  "type": "frostbound:canyon_span",
+  "main": {
+    "id": "frostbound:red_candy_block"
+  },
+  "stripe": {
+    "id": "frostbound:white_candy_block"
+  },
+  "striped": true,
+  "radius": 1.6,
+  "rise": 0.16,
+  "floor_below": 72
+}

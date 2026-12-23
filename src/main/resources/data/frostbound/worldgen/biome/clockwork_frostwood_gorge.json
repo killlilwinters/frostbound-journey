@@ -167,7 +167,11 @@
     ],
     [
       "frostbound:giant_clockwork_gears",
-      "frostbound:clockwork_steam_pipes"
+      "frostbound:giant_clockwork_gears_on_cliffs",
+      "frostbound:clockwork_pendulums",
+      "frostbound:clockwork_steam_pipes",
+      "frostbound:gorge_ice_spans",
+      "frostbound:gorge_snow_trim"
     ],
     [],
     [

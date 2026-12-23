@@ -46,6 +46,7 @@ Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the c
 | 🎁 | **AM10** Santa's realm grows into the Heavens: the Chocolate Factory, gift trains and 8 confectionery biomes | |
 | 🎁 | **AM11** RPG character upgrades: spend your normal XP in a new inventory tab and learn to withstand the winter | |
 | 🎁 | **AM12** Monster camps scattered through the biomes, and something that crawls out of the ground behind you | |
+| 🎁 | **AM13** Many more surprises in the Lucky Gifts, so you almost never unwrap the same thing twice, and giant gifts in the land to break into | |
 
 \* **M** is a milestone, **AM** is an add-on milestone: it joined the plan later, so it is built after M1 to M8. The split only
 describes the order of work. In the game there is none: it is all one mod. 🎄

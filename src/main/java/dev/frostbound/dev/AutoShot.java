@@ -6,7 +6,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -18,10 +20,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
@@ -40,6 +46,12 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  *                      # frame the nearest such block within r blocks (default 64) from back blocks away and up
  *                      # blocks higher, looking along yaw, or "front"/"behind" for blocks with a facing
  *                      # (default "front"; blocks without a facing are viewed from the player's side)
+ *   frame ns:block [r] [back] [up]
+ *                      # like near, but tries every such block within r and every direction, and takes the view that shows most
+ *                      # of the mod's own blocks
+ *   gorge x z [up] [pitch] [turn]
+ *                      # hover over the middle line of the canyon near x/z, up blocks above its floor, and look along it (turn 180: the
+ *                      # other way)
  *   struct ns:id [back] [up]
  *                      # load and frame the nearest natural structure and log its pieces. A marker tagged "origin" is left on
  *                      # the lowest corner of the first piece, so scenes can move around in template coordinates:
@@ -86,7 +98,7 @@ public final class AutoShot {
             String line = steps.poll();
             String op = line.contains(" ") ? line.substring(0, line.indexOf(' ')) : line;
             String arg = line.contains(" ") ? line.substring(line.indexOf(' ') + 1).strip() : "";
-            if (server == null && java.util.Set.of("goto", "near", "struct").contains(op)) {
+            if (server == null && java.util.Set.of("goto", "near", "frame", "gorge", "struct").contains(op)) {
                 Frostbound.LOGGER.warn("[AutoShot] only in single player: {}", line);
                 continue;
             }
@@ -115,6 +127,14 @@ public final class AutoShot {
                     String[] a = arg.split(" ");
                     server.execute(() -> frameBlock(server, a));
                 }
+                case "frame" -> {
+                    String[] a = arg.split(" ");
+                    server.execute(() -> frameBest(server, a));
+                }
+                case "gorge" -> {
+                    double[] a = java.util.Arrays.stream(arg.split(" ")).mapToDouble(Double::parseDouble).toArray();
+                    server.execute(() -> alongGorge(server, a));
+                }
                 case "struct" -> {
                     String[] a = arg.split(" ");
                     server.execute(() -> gotoStructure(server, a));
@@ -124,7 +144,7 @@ public final class AutoShot {
                     case "front" -> net.minecraft.client.CameraType.THIRD_PERSON_FRONT;
                     default -> net.minecraft.client.CameraType.FIRST_PERSON;
                 });
-                case "hold" -> holdKeys(mc, java.util.List.of(arg.split(" ")));
+                case "hold" -> holdKeys(mc, List.of(arg.split(" ")));
                 case "press" -> press(mc, arg);
                 case "mods" -> mc.gui.setScreen(net.neoforged.neoforge.client.gui.modlist.ModListScreen.create(null));
                 case "quit" -> { Frostbound.LOGGER.info("[AutoShot] done"); mc.stop(); return; }
@@ -282,6 +302,80 @@ public final class AutoShot {
         }
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level), String.format(Locale.ROOT,
                 "tp @a %.2f %.2f %.2f 180 %.1f", middle.getX() + 0.5, ground + up, middle.getZ() + back, Math.toDegrees(Math.atan2(up - 6, back))));
+    }
+
+    /** The line tools/worldgen/gen_terrain.py carves the canyons by: follow its noise downhill to the middle, then look along it. */
+    private static void alongGorge(IntegratedServer server, double[] a) {
+        ServerLevel level = server.overworld();
+        var line = level.getChunkSource().randomState().getOrCreateNoise(ResourceKey.create(Registries.NOISE, Frostbound.id("gorge")));
+        double x = a[0], z = a[1], gx = 0, gz = 0;
+        for (int i = 0; i < 40; i++) {
+            double here = line.get(x, 0, z);
+            gx = (line.get(x + 1, 0, z) - line.get(x - 1, 0, z)) / 2;
+            gz = (line.get(x, 0, z + 1) - line.get(x, 0, z - 1)) / 2;
+            double steep = Math.max(1e-6, gx * gx + gz * gz), step = Math.clamp(-here / steep, -8 / Math.sqrt(steep), 8 / Math.sqrt(steep));
+            x += gx * step;
+            z += gz * step;
+        }
+        level.getChunk(BlockPos.containing(x, 64, z));
+        int floor = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) x, (int) z);
+        double yaw = Math.toDegrees(Math.atan2(-gz, -gx)) + (a.length > 4 ? a[4] : 0);      // the line runs across its own slope
+        String tp = String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f %.1f %.1f", x, floor + (a.length > 2 ? a[2] : 12), z, yaw, a.length > 3 ? a[3] : 5);
+        Frostbound.LOGGER.info("[AutoShot] gorge floor {} -> {}", floor, tp);
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level), tp);
+    }
+
+    /** Walks around up to thirty blocks of a kind and keeps the camera that sees the most of the mod's own scenery. */
+    private static void frameBest(IntegratedServer server, String[] a) {
+        var players = server.getPlayerList().getPlayers();
+        if (players.isEmpty()) return;
+        ServerLevel level = players.getFirst().level();
+        Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(a[0]));
+        int radius = a.length > 1 ? Integer.parseInt(a[1]) : 64;
+        double back = a.length > 2 ? Double.parseDouble(a[2]) : 12, up = a.length > 3 ? Double.parseDouble(a[3]) : 3;
+        BlockPos from = players.getFirst().blockPosition();
+        List<BlockPos> targets = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(from.offset(-radius, -48, -radius), from.offset(radius, 48, radius))) {
+            if (targets.size() < 30 && level.getBlockState(pos).is(block) && targets.stream().noneMatch(p -> p.distSqr(pos) < 100)) targets.add(pos.immutable());
+        }
+        String best = null;
+        double bestScore = -1;
+        for (BlockPos target : targets) {
+            Vec3 at = Vec3.atCenterOf(target);
+            for (int yaw = 0; yaw < 360; yaw += 20) {
+                double rad = Math.toRadians(yaw);
+                Vec3 eye = at.add(Math.sin(rad) * back, up, -Math.cos(rad) * back);
+                if (!level.getBlockState(BlockPos.containing(eye)).isAir() || !level.getBlockState(BlockPos.containing(eye.subtract(0, 1, 0))).isAir()) continue;
+                float pitch = (float) Math.toDegrees(Math.atan2(up, back));
+                double score = view(level, players.getFirst(), eye, yaw, pitch, at);
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %d %.1f", eye.x, eye.y - 1.62, eye.z, yaw, pitch);
+                }
+            }
+        }
+        Frostbound.LOGGER.info("[AutoShot] {}: {} places, best view {} at {}", a[0], targets.size(), bestScore, best);
+        if (best != null) server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level), best);
+    }
+
+    /** What a camera sees: rays through a coarse picture, one point for ours, a little for depth, nothing for a wall in the face. */
+    private static double view(ServerLevel level, Entity viewer, Vec3 eye, float yaw, float pitch, Vec3 target) {
+        double score = 0;
+        for (int i = -7; i <= 7; i++) {
+            for (int j = -4; j <= 4; j++) {
+                Vec3 ray = Vec3.directionFromRotation(pitch + j * 7, yaw + i * 6.5F).scale(72);
+                var hit = level.clip(new ClipContext(eye, eye.add(ray), ClipContext.Block.OUTLINE,
+                    ClipContext.Fluid.ANY, viewer));
+                double far = hit.getLocation().distanceTo(eye);
+                if (far < 3) score -= 1;
+                else if (hit.getType() != HitResult.Type.MISS
+                    && BuiltInRegistries.BLOCK.getKey(level.getBlockState(hit.getBlockPos()).getBlock()).getNamespace().equals(Frostbound.MODID)) score += 1;
+                else score += Math.min(far, 48) / 160;
+            }
+        }
+        var direct = level.clip(new ClipContext(eye, target, ClipContext.Block.OUTLINE,
+            ClipContext.Fluid.ANY, viewer));
+        return direct.getLocation().distanceTo(target) < 2 ? score : score * 0.4;
     }
 
     private static void frameBlock(IntegratedServer server, String[] a) {

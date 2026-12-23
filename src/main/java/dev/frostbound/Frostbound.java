@@ -59,6 +59,7 @@ public final class Frostbound {
         WinterGear.init(modBus, NeoForge.EVENT_BUS);
         ModEntities.init(modBus);
         ModFeatures.FEATURE_TYPES.register(modBus);
+        ModFeatures.PLACEMENTS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         FrostboundNetworking.init(modBus);
         FrostboundWorldgen.init(modBus);

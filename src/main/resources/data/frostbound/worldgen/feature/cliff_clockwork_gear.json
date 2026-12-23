@@ -1,0 +1,47 @@
+{
+  "type": "frostbound:giant_gear",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 5,
+    "max_inclusive": 11
+  },
+  "rim": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:brass_block"
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "minecraft:cut_copper"
+        },
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "minecraft:exposed_copper"
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "minecraft:weathered_copper"
+        },
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "minecraft:oxidized_copper"
+        },
+        "weight": 1
+      }
+    ]
+  },
+  "hub": {
+    "id": "frostbound:brass_block"
+  },
+  "on_walls": true
+}

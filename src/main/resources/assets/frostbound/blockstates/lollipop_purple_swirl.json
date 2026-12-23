@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "frostbound:block/lollipop_purple_swirl"
+    },
+    "lit=true": {
+      "model": "frostbound:block/lollipop_purple_swirl_lit"
+    }
+  }
+}

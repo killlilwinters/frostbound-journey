@@ -20,15 +20,17 @@ REG = json.loads((HERE.parent / "block_registry_26_4_1.json").read_text())["bloc
 N, E, S, W = "north", "east", "south", "west"
 DIR = {N: (0, -1), E: (1, 0), S: (0, 1), W: (-1, 0)}
 AIR, ICE, BLUE = "air", "packed_ice", "blue_ice"
-BRICK, TILE, BASE = "deepslate_bricks", "deepslate_tiles", "polished_deepslate"
-CARVE, CRACK = "chiseled_deepslate", "cracked_deepslate_bricks"
+# Old grey masonry, as in concept 17. Dark tiles only frame it.
+BRICK, TILE, BASE = "stone_bricks", "deepslate_tiles", "stone_bricks"
+CARVE, CRACK = "chiseled_stone_bricks", "cracked_stone_bricks"
 IRON, DARK = "iron_block", "polished_blackstone"
 CHAIN, LIGHT, GRATE = "iron_chain axis=y", "soul_lantern hanging=true", "oxidized_copper_grate"
 BARS_X, BARS_Z = "iron_bars west=true east=true", "iron_bars north=true south=true"
 MARK = "structure_block mode=data"
 STONE, BROKEN, MOSS = "stone_bricks", "cracked_stone_bricks", "mossy_stone_bricks"
 RUNE, WEB, PLATE = "frostbound:runic_deepslate", "cobweb", "stone_pressure_plate powered=false"
-STAIR = "deepslate_brick_stairs facing=north"
+STAIR = "stone_brick_stairs facing=north"
+TORCH = "soul_wall_torch facing="
 LAMP = "soul_lantern"
 CELL, SUPPLY = ("frostbound:chests/labyrinth_" + t for t in ("cell", "supply"))
 PREVIEWS = HERE / "previews"
@@ -166,17 +168,17 @@ class Piece:
             if self.name == "corridor_stairs_down":
                 # Raise the soffit over a descending step to clear the previous tread.
                 top = max(y, self.floor.get((x,z-2),y)) + 5
-            self.put(x,y,z,self.rng.choice((BASE,BASE,BRICK,CRACK,TILE)))
+            self.put(x,y,z,self.rng.choice((STONE,STONE,STONE,BROKEN,MOSS)))
             self.box(x,y+1,z,x,top-1,z,AIR)
-            self.put(x,top,z,TILE if z%4 else BRICK)
+            self.put(x,top,z,self.rng.choice((STONE,STONE,BROKEN,"tuff_bricks")) if (x+z)%4 else TILE)
             for dx,dz in DIR.values():
                 a,b = x+dx,z+dz
                 if (a,b) in self.floor or self.get(a,y,b) is None:
                     continue
                 for k in span(y,top):
-                    mat = self.rng.choice((STONE,STONE,BROKEN,BROKEN,MOSS,BRICK))
-                    if k == y+1 or k >= top-1:
-                        mat = self.rng.choice((BRICK,CRACK,TILE))
+                    mat = self.rng.choice((STONE,STONE,STONE,BROKEN,MOSS))
+                    if k == y+1:
+                        mat = self.rng.choice((STONE,MOSS,MOSS,BROKEN))
                     self.put(a,k,b,mat)
         for port in self.ports:
             x,y,z = port["pos"]
@@ -186,6 +188,24 @@ class Piece:
                 self.put(a,y-1,b,BASE)
                 self.box(a,y+4,b,a,self.size[1]-1,b,TILE)
             self.mark(x,y,z,"connector",port["facing"])
+
+    def dress(self):
+        """Blue torches facing each other along the walls, and cobwebs in the corners under the roof."""
+        lit, masonry = [], (STONE,BROKEN,MOSS)
+        w,_,d = self.size
+        for (x,z),level in sorted(self.floor.items()):
+            if x in (0,w-1) or z in (0,d-1):
+                continue
+            for facing,(dx,dz) in DIR.items():
+                wall, torch, corner = (x-dx,z-dz), (x,level+3,z), (x,level+4,z)
+                if wall in self.floor or self.get(*torch)!=AIR or self.get(*corner)!=AIR:
+                    continue
+                spaced = all(abs(x-a)+abs(z-c)>=4 or (x-a,z-c) in ((2*dx,2*dz),(-2*dx,-2*dz)) for a,c in lit)
+                if spaced and self.get(wall[0],level+3,wall[1]) in masonry:
+                    self.put(*torch,TORCH+facing)
+                    lit.append((x,z))
+                elif self.rng.random()<.13 and self.get(x,level+5,z) not in (AIR,None):
+                    self.put(*corner,WEB)
 
     def niche(self,x,z,y,content):
         self.put(x,y,z,BASE)
@@ -629,7 +649,7 @@ def clearance(b):
             continue
         if all((a,c) in pads or (
                 b.get(a,levels[a,c],c) not in (AIR,None) and
-                all(b.get(a,j,c) in (AIR,MARK,PLATE)
+                all(b.get(a,j,c) in (AIR,MARK,PLATE) or b.get(a,j,c).startswith(TORCH) or (b.get(a,j,c)==WEB and j==levels[a,c]+4)
                     for j in span(levels[a,c]+1,peak+4))) for a,c in square):
             routes[x,z] = level
     check(targets[0] in routes,b.name,"blocked entrance")
@@ -672,7 +692,7 @@ def validate(b,data):
             neighbor = b.get(x,y-1 if s==LAMP else y+1,z)
             check(neighbor not in (AIR,MARK,None,WEB),b.name,"loose fixture",x,y,z)
         if s==STAIR:
-            check(b.get(x,y-1,z+1) in (STAIR,BASE,BRICK,TILE,CRACK)
+            check(b.get(x,y-1,z+1) in (STAIR,STONE,BROKEN,MOSS,TILE)
                   and b.floor[x,z-1] in (y,y+1),"stair transition",x,y,z)
     if b.name=="corridor_stairs_down":
         check([p["y"] for p in b.ports]==[5,1] and
@@ -703,8 +723,13 @@ def validate(b,data):
 
 
 def build():
-    return [straight(v) for v in "abc"]+list(junctions())+[stairs(),cell("a"),cell("b"),
+    pieces = [straight(v) for v in "abc"]+list(junctions())+[stairs(),cell("a"),cell("b"),
            *traps(),guard_room(),hub(),warden()]
+    for piece in pieces:
+        if piece.name != "end_cap":
+            piece.dress()
+    return pieces
+
 
 def outpost(name,pos,facing):
     info = json.loads((HERE.parent/"frost_outpost/manifest.json").read_text())
@@ -806,14 +831,13 @@ def assembly(kit):
 
 
 COLORS = {
-    BRICK:"50596b", TILE:"333949", DARK:"292a39", BASE:"687288", CARVE:"798193",
-    CRACK:"454956", "deepslate":"40485a", ICE:"a4dcff", BLUE:"428ff2", GRATE:"46aca8",
+    TILE:"333949", DARK:"292a39", CARVE:"798193", "tuff_bricks":"6a7076", "deepslate":"40485a", ICE:"a4dcff", BLUE:"428ff2", GRATE:"46aca8",
     IRON:"cad4e2", WEB:"d1e1ed", "iron_bars":"9bacbf", "iron_chain":"8593a7",
     "cobblestone":"828594", "barrel":"bb7840", "chest":"d79b54", "spruce_slab":"80563c",
     LAMP:"6cffff", "soul_wall_torch":"44f5ff", STONE:"858a98", BROKEN:"747889",
     MOSS:"586c66", RUNE:"197d91", "tuff":"61666a", "stone_pressure_plate":"bec2c8",
     "cobbled_deepslate_slab":"525969", "deepslate_tile_slab":"373e55",
-    "deepslate_tile_stairs":"464e60", "deepslate_brick_stairs":"71798b"}
+    "deepslate_tile_stairs":"464e60", "stone_brick_stairs":"71798b"}
 WHITE, PALE, AQUA, GOLD, RED = "#edf6ff","#99b4cc","#61e5ef","#ffcf74","#ff7f72"
 
 

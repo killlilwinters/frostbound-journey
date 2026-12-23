@@ -7,9 +7,13 @@ import dev.frostbound.block.FrostPlantBlock;
 import dev.frostbound.block.GiftBlock;
 import dev.frostbound.block.HangingDecorBlock;
 import dev.frostbound.block.HotCocoaBlock;
+import dev.frostbound.block.LollipopBlock;
+import dev.frostbound.block.SmallLollipopBlock;
 import dev.frostbound.block.SteamVentBlock;
 import dev.frostbound.gift.GiftTier;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
@@ -70,10 +74,24 @@ public final class ModBlocks {
     public static final DeferredBlock<HalfTransparentBlock> CHERRY_SYRUP_ICE = register("cherry_syrup_ice",
             HalfTransparentBlock::new, p -> p.mapColor(MapColor.COLOR_PINK).strength(0.5f).friction(0.98f)
                     .sound(BlockSoundSets.GLASS).noOcclusion().isRedstoneConductor((s, l, pos) -> false));
-    public static final DeferredBlock<Block> LOLLIPOP_RED_SWIRL = simple("lollipop_red_swirl", p -> p
-            .mapColor(MapColor.COLOR_RED).strength(1.0f).sound(BlockSoundSets.CALCITE));
-    public static final DeferredBlock<Block> LOLLIPOP_YELLOW_SWIRL = simple("lollipop_yellow_swirl", p -> p
-            .mapColor(MapColor.COLOR_YELLOW).strength(1.0f).sound(BlockSoundSets.CALCITE));
+    private static final Map<String, MapColor> FLAVOURS = new LinkedHashMap<>();
+    static {
+        FLAVOURS.put("red", MapColor.COLOR_RED);
+        FLAVOURS.put("orange", MapColor.COLOR_ORANGE);
+        FLAVOURS.put("yellow", MapColor.COLOR_YELLOW);
+        FLAVOURS.put("green", MapColor.COLOR_GREEN);
+        FLAVOURS.put("blue", MapColor.COLOR_BLUE);
+        FLAVOURS.put("purple", MapColor.COLOR_PURPLE);
+        FLAVOURS.put("pink", MapColor.COLOR_PINK);
+    }
+    /** The seven flavours: as blocks for the giant lollipops, and as small ones that grow like flowers and can be eaten. */
+    public static final List<DeferredBlock<LollipopBlock>> LOLLIPOP_SWIRLS = FLAVOURS.entrySet().stream().map(f ->
+            register("lollipop_" + f.getKey() + "_swirl", LollipopBlock::new, p -> p.mapColor(f.getValue()).strength(1.0f)
+                    .sound(BlockSoundSets.CALCITE).lightLevel(s -> s.getValue(LollipopBlock.LIT) ? 13 : 0))).toList();
+    public static final List<DeferredBlock<SmallLollipopBlock>> SMALL_LOLLIPOPS = FLAVOURS.entrySet().stream().map(f ->
+            register("small_" + f.getKey() + "_lollipop", SmallLollipopBlock::new, p -> p.mapColor(f.getValue()).noCollision().instabreak()
+                    .sound(BlockSoundSets.CANDLE).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED)
+                    .lightLevel(s -> s.getValue(LollipopBlock.LIT) ? 9 : 0))).toList();
     public static final DeferredBlock<RotatedPillarBlock> CANDY_STICK = register("candy_stick",
             RotatedPillarBlock::new, p -> p.mapColor(MapColor.SNOW).strength(1.0f).sound(BlockSoundSets.CALCITE));
     public static final DeferredBlock<FrostPlantBlock> CANDY_CANE_SPROUT = plant("candy_cane_sprout", MapColor.COLOR_RED, 0, 10, 14);
@@ -197,12 +215,12 @@ public final class ModBlocks {
 
     private static DeferredBlock<Block> crystal(String name, MapColor color) {
         return simple(name, p -> p.mapColor(color).strength(1.5f).sound(BlockSoundSets.AMETHYST_BLOCK)
-                .requiresCorrectToolForDrops().lightLevel(s -> 10));
+                .requiresCorrectToolForDrops().lightLevel(s -> 13));
     }
 
     private static DeferredBlock<AmethystClusterBlock> cluster(String name, MapColor color) {
         return register(name, p -> new AmethystClusterBlock(7.0f, 3.0f, p), p -> p.mapColor(color).forceSolidOn().noOcclusion()
-                .sound(BlockSoundSets.AMETHYST_CLUSTER).strength(1.5f).lightLevel(s -> 6).pushReaction(PushReaction.POPPED));
+                .sound(BlockSoundSets.AMETHYST_CLUSTER).strength(1.5f).lightLevel(s -> 9).pushReaction(PushReaction.POPPED));
     }
 
     private static DeferredBlock<TransparentBlock> ornamentGlass(String name, MapColor color) {

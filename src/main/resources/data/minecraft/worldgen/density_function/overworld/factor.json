@@ -1,0 +1,53 @@
+{
+ "type": "minecraft:cache",
+ "input": {
+  "type": "minecraft:lerp",
+  "alpha": {
+   "type": "minecraft:min",
+   "left": {
+    "type": "minecraft:add",
+    "left": {
+     "type": "minecraft:add",
+     "left": "frostbound:shape/candy_canyons",
+     "right": "frostbound:shape/clockwork_gorge"
+    },
+    "right": "frostbound:shape/toybox_crags"
+   },
+   "right": 1.0
+  },
+  "first": {
+   "type": "minecraft:lerp",
+   "alpha": "frostbound:shape/tundra_plains",
+   "first": "frostbound:vanilla/factor",
+   "second": 9.0
+  },
+  "second": {
+   "type": "minecraft:spline",
+   "spline": {
+    "coordinate": "frostbound:gorge",
+    "points": [
+     {
+      "location": 0.02,
+      "derivative": 0.0,
+      "value": 40.0
+     },
+     {
+      "location": 0.034,
+      "derivative": 0.0,
+      "value": 14.0
+     },
+     {
+      "location": 0.2,
+      "derivative": 0.0,
+      "value": 12.0
+     },
+     {
+      "location": 0.3,
+      "derivative": 0.0,
+      "value": 7.0
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,6 +1,7 @@
 package dev.frostbound.registry;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.block.LollipopItem;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -75,7 +76,11 @@ public final class ModItems {
             p -> new BucketItem(ModFluids.HOT_COCOA.get(), p), p -> p.craftRemainder(Items.BUCKET).stacksTo(1)));
 
     static {
-        ModBlocks.WITH_ITEMS.forEach(b -> CREATIVE_ORDER.add(ITEMS.registerSimpleBlockItem(b)));
+        ModBlocks.WITH_ITEMS.forEach(b -> CREATIVE_ORDER.add(ModBlocks.SMALL_LOLLIPOPS.contains(b)
+            // Pocketfuls of these are easily picked: half a steak each, but it does not last.
+            ? ITEMS.registerItem(b.getId().getPath(), p -> new LollipopItem(b.get(), p.useBlockDescriptionPrefix()
+                .food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.1f).build(), Consumables.defaultFood().consumeSeconds(1.2F).build())))
+            : ITEMS.registerSimpleBlockItem(b)));
     }
 
     private static DeferredItem<Item> item(String name) {

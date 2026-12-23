@@ -58,6 +58,22 @@
 - Structures that must stay clear of trees use step `top_layer_modification`; at `surface_structures` trees grow on the roofs.
 - `ExtractLevelRenderStateEvent` can edit `skyRenderState` (sunset band, star brightness) before it is drawn.
 
+## The land
+
+- The shape of the Overworld is data in 26.4: `minecraft:density_function/overworld/{offset,factor,jaggedness}` can be overridden. `tools/worldgen/gen_terrain.py
+  <vanilla client jar>` writes ours (y = 128 + 128 * offset). A high factor follows the profile closely (flat ledges, sheer walls), a low one lets the land wander.
+  The terrain is interpolated in cells of 4 x 8 x 4 blocks, so a step in a profile is never sharper than that.
+- One noise, `frostbound:gorge`, is the middle line of every canyon. The profiles are curves over its absolute value, and the surface rules test the same noise,
+  so the rivers lie exactly on the canyon floors. `frostbound:cave_river` does the same for the frozen river in the crystal caverns.
+- Which profile applies depends on climate boxes. `gen_terrain.py` and `FrostboundRegion.refine()` hold the same boxes: change both or neither.
+- `minecraft:above_preliminary_surface` is far too coarse for canyons; the canyon rules test the height instead.
+- `tools/worldgen/terrain_map.sh 16384,64` draws a relief map without making chunks (about a minute), with the share of each biome and a good place in it.
+- Judge the land only on untouched chunks: copy `level.dat` and `data` of a save into a new folder, then `tools/autoshot/scenes/{land,gate_biomes,gate_places}.py`.
+- Snow layers stay off blocks in `#minecraft:cannot_support_snow_layer`, so the syrup and mirror ice rivers keep showing.
+- Environment attributes work per biome and blend at the borders: `visual/ambient_light_color` gives the caverns and the midnight snowfield their colour in the dark,
+  and `neoforge:custom_skybox` (dimension type) hands the night sky to `AuroraSky`.
+- A bad data file does not end the game, it leaves the client on an empty screen. Run the game tests first, they fail on it at once.
+
 ## Patterns in this repo
 - A feature module is one package with an `init(IEventBus modBus)` called from `Frostbound`, its own `DeferredRegister`s,
   a client class annotated `@EventBusSubscriber(value = Dist.CLIENT)` or `@Mod(dist = CLIENT)`, a generator in

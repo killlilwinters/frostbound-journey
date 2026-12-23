@@ -42,6 +42,8 @@ class B:
 LOGS = ["minecraft:logs", "minecraft:logs_that_burn"]
 SNOWY = [f"{NS}:supports_frost_plants", f"{NS}:feature_ground"]
 
+FLAVOURS = ("red", "orange", "yellow", "green", "blue", "purple", "pink")      # of the lollipops
+
 BLOCKS: list[B] = [
     # ---- Aurora Star progression
     B("aurora_star_ore", "Aurora Star Ore", tier="needs_iron_tool", loot="ore:raw_aurora_star"),
@@ -62,8 +64,8 @@ BLOCKS: list[B] = [
     B("white_candy_block", "White Hard Candy", tags=[f"{NS}:feature_ground"]),
     B("white_icing_block", "White Icing Block", tool="shovel", tags=SNOWY),
     B("cherry_syrup_ice", "Cherry Syrup Ice", tags=["minecraft:ice"]),
-    B("lollipop_red_swirl", "Red Lollipop Swirl"),
-    B("lollipop_yellow_swirl", "Yellow Lollipop Swirl"),
+    *(B(f"lollipop_{c}_swirl", f"{c.title()} Lollipop Swirl", model="glow_cube") for c in FLAVOURS),
+    *(B(f"small_{c}_lollipop", f"{c.title()} Lollipop", model="glow_cross", tool=None) for c in FLAVOURS),
     B("candy_stick", "Candy Stick", model="column"),
     B("candy_cane_sprout", "Candy Cane Sprout", model="cross", tool=None),
     B("peppermint_toadstool", "Peppermint Toadstool", model="cross", tool=None),
@@ -89,10 +91,10 @@ BLOCKS: list[B] = [
     B("gold_ornament_glass", "Gold Ornament Glass", tool=None, loot="silk:"),
     B("ornament_cap", "Ornament Cap", tier="needs_stone_tool"),
     B("crystal_berry_bush", "Crystal Berry Bush", model="cross", tool=None, loot="crop:crystal_berries:1:3"),
-    B("ruby_solstice_crystal_block", "Ruby Solstice Crystal", tags=["minecraft:crystal_sound_blocks"]),
-    B("emerald_solstice_crystal_block", "Emerald Solstice Crystal", tags=["minecraft:crystal_sound_blocks"]),
-    B("ice_solstice_crystal_block", "Ice-Cyan Solstice Crystal", tags=["minecraft:crystal_sound_blocks"]),
-    B("gold_solstice_crystal_block", "Warm-Gold Solstice Crystal", tags=["minecraft:crystal_sound_blocks"]),
+    B("ruby_solstice_crystal_block", "Ruby Solstice Crystal", model="glow", tags=["minecraft:crystal_sound_blocks"]),
+    B("emerald_solstice_crystal_block", "Emerald Solstice Crystal", model="glow", tags=["minecraft:crystal_sound_blocks"]),
+    B("ice_solstice_crystal_block", "Ice-Cyan Solstice Crystal", model="glow", tags=["minecraft:crystal_sound_blocks"]),
+    B("gold_solstice_crystal_block", "Warm-Gold Solstice Crystal", model="glow", tags=["minecraft:crystal_sound_blocks"]),
     B("ruby_crystal_cluster", "Ruby Crystal Cluster", model="cluster", loot="cluster:ruby_solstice_shard"),
     B("emerald_crystal_cluster", "Emerald Crystal Cluster", model="cluster", loot="cluster:emerald_solstice_shard"),
     B("ice_crystal_cluster", "Ice-Cyan Crystal Cluster", model="cluster", loot="cluster:ice_solstice_shard"),
@@ -110,8 +112,8 @@ BLOCKS: list[B] = [
     B("frost_poinsettia", "Frost Poinsettia", model="cross", tool=None),
     # ---- Midnight Astral Snowfield
     B("indigo_snow_block", "Indigo Snow", tool="shovel", tags=SNOWY),
-    B("mirror_ice", "Mirror Ice", tags=["minecraft:ice"]),
-    B("prism_crystal_block", "Prism Crystal", tags=["minecraft:crystal_sound_blocks"]),
+    B("mirror_ice", "Mirror Ice", model="turned", tags=["minecraft:ice"]),
+    B("prism_crystal_block", "Prism Crystal", model="prism", tags=["minecraft:crystal_sound_blocks"]),
     B("runic_deepslate", "Runic Deepslate", tier="needs_stone_tool"),
     B("star_lantern", "Star Lantern", model="lantern"),
     # ---- Frozen Toybox Valley
@@ -221,6 +223,12 @@ def single(b: B) -> dict:
 
 
 # --------------------------------------------------------------------------- models
+def glowing_cube(texture: str, light: int) -> dict:
+    return {"parent": "minecraft:block/block", "textures": {"all": texture, "particle": texture}, "elements": [
+        {"from": [0, 0, 0], "to": [16, 16, 16], "light_emission": light,
+         "faces": {d: {"uv": [0, 0, 16, 16], "texture": "#all", "cullface": d} for d in ("up", "down", "north", "south", "west", "east")}}]}
+
+
 def block_models(b: B) -> None:
     m = os.path.join(ASSETS, "models", "block")
     bs = os.path.join(ASSETS, "blockstates", b.id + ".json")
@@ -246,8 +254,29 @@ def block_models(b: B) -> None:
                             "axis=x": {"model": hor, "x": 90, "y": 90}}})
     elif b.model in ("pipe", "vent"):
         pipework(b, m, bs)
-    elif b.model in ("cross", "cluster"):
+    elif b.model == "turned":                       # a wide sheet of it must not show its grid
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": tex(b.id)}})
+        w(bs, {"variants": {"": [{"model": ref(b.id)} | ({"y": y} if y else {}) for y in (0, 90, 180, 270)]}})
+    elif b.model == "glow":
+        w(os.path.join(m, b.id + ".json"), glowing_cube(tex(b.id), 11))
+        w(bs, single(b))
+    elif b.model == "prism":                        # every block takes one of five pastel hues
+        for k in range(5):
+            w(os.path.join(m, b.id + (f"_{k}" if k else "") + ".json"), glowing_cube(tex(b.id + (f"_{k}" if k else "")), 11))
+        w(bs, {"variants": {"": [{"model": ref(b.id + (f"_{k}" if k else ""))} for k in range(5)]}})
+    elif b.model == "glow_cube":                    # lit=true shines in the dark
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": tex(b.id)}})
+        w(os.path.join(m, b.id + "_lit.json"), glowing_cube(tex(b.id), 15))
+        w(bs, {"variants": {"lit=false": {"model": ref(b.id)}, "lit=true": {"model": ref(b.id + "_lit")}}})
+    elif b.model == "glow_cross":
         w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cross", "textures": {"cross": tex(b.id)}})
+        w(os.path.join(m, b.id + "_lit.json"), {"parent": "minecraft:block/cross_emissive", "textures": {
+            "cross": tex(b.id), "cross_emissive": tex(b.id + "_glow")}})
+        w(bs, {"variants": {"lit=false": {"model": ref(b.id)}, "lit=true": {"model": ref(b.id + "_lit")}}})
+        item_model = generated_item(b.id, f"{NS}:item/{b.id}")
+    elif b.model in ("cross", "cluster"):
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cross", "textures": {"cross": tex(b.id)}} if b.model == "cross" else
+          {"parent": "minecraft:block/cross_emissive", "textures": {"cross": tex(b.id), "cross_emissive": tex(b.id)}})
         if b.model == "cross":
             w(bs, single(b))
         else:
@@ -517,6 +546,8 @@ def tags() -> None:
     block_tags.setdefault(f"{NS}:supports_frost_plants", []).extend([
         "#minecraft:substrate_overworld", "minecraft:snow_block", "minecraft:powder_snow", "minecraft:packed_ice",
         f"{NS}:candy_cane_block", f"{NS}:red_candy_block", f"{NS}:white_candy_block", f"{NS}:gold_veined_ice"])
+    # Rivers of syrup and blue ice stay bare and glossy when it snows
+    block_tags.setdefault("minecraft:cannot_support_snow_layer", []).extend([f"{NS}:cherry_syrup_ice", f"{NS}:mirror_ice", "minecraft:blue_ice"])
     block_tags.setdefault(f"{NS}:feature_ground", []).extend([
         "#minecraft:substrate_overworld", "#minecraft:base_stone_overworld", "#minecraft:sand", "#minecraft:terracotta",
         "minecraft:snow_block", "minecraft:powder_snow", "minecraft:gravel", "minecraft:ice", "minecraft:packed_ice",
@@ -667,7 +698,10 @@ def recipes() -> None:
            n("white_candy_block"), 4)
     for res in ("lollipop_red_swirl", "candy_stick"):
         cut(res + "_from_stonecutting", n("candy_cane_block" if res != "candy_stick" else "white_candy_block"), n(res))
-    shapeless("lollipop_yellow_swirl", [n("white_candy_block"), "minecraft:yellow_dye"], n("lollipop_yellow_swirl"))
+    for c in FLAVOURS:
+        if c != "red":
+            shapeless(f"lollipop_{c}_swirl", [n("white_candy_block"), f"minecraft:{c}_dye"], n(f"lollipop_{c}_swirl"))
+        shapeless(f"small_{c}_lollipop", ["minecraft:stick", "minecraft:sugar", "minecraft:sugar", f"minecraft:{c}_dye"], n(f"small_{c}_lollipop"), 2)
     for c in ("red", "lime", "purple", "yellow"):
         shapeless(f"{c}_gumdrop_block", ["minecraft:slime_ball", "minecraft:sugar", "minecraft:sugar", f"minecraft:{c}_dye"],
                   n(f"{c}_gumdrop_block"), 2, "building")

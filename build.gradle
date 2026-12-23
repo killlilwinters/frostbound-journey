@@ -73,6 +73,13 @@ neoForge {
             systemProperty 'frostbound.worldgenAndExit', 'true'
         }
 
+        // Dev: draw relief maps of the land without generating it, then exit (tools/worldgen/terrain_map.sh)
+        terrainMap {
+            server()
+            programArgument '--nogui'
+            systemProperty 'frostbound.terrainMap', (project.findProperty('map') ?: '4096,16').toString()
+        }
+
         // Dev: launch the client straight into the showcase world and run a screenshot script
         autoshot {
             client()

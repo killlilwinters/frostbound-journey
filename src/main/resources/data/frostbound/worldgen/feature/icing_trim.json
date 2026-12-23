@@ -1,0 +1,12 @@
+{
+  "type": "frostbound:cliff_trim",
+  "topping": {
+    "id": "frostbound:white_icing_block"
+  },
+  "drip": {
+    "id": "frostbound:icing_drip"
+  },
+  "cliff_height": 4,
+  "longest_tongue": 3,
+  "cover": 0.72
+}

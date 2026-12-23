@@ -199,13 +199,14 @@ def template_feature(name: str, entries: list[tuple[str, int]]) -> str:
         {"data": {"id": TEMPLATES[n]["id"]}, "weight": wt} for n, wt in entries]})
 
 
-def template_surface(name: str, entries: list[tuple[str, int]], freq: dict) -> str | None:
+def template_surface(name: str, entries: list[tuple[str, int]], freq: dict, level: tuple[int, int] | None = None) -> str | None:
     if not all(n in TEMPLATES for n, _ in entries):
         return None
     offsets = {TEMPLATES[n]["ground_offset"] for n, _ in entries}
     assert len(offsets) == 1, f"{name}: mixed ground offsets {offsets}"
     feat = template_feature(name, entries)
-    return placed(name, feat, [freq, SQUARE, DRY, hmap("OCEAN_FLOOR_WG"), yoff(-offsets.pop()), BIOME])
+    even = [{"type": f"{NS}:level_ground", "radius": level[0], "most": level[1]}] if level else []
+    return placed(name, feat, [freq, SQUARE, DRY, hmap("OCEAN_FLOOR_WG"), *even, yoff(-offsets.pop()), BIOME])
 
 
 def template_cave(name: str, short: str, freq: dict) -> str | None:
@@ -234,25 +235,20 @@ def build_features() -> dict[str, list[str | None]]:
     fern_sparse = patch("frosted_fern_sparse", frosted_fern, 10, 5, rare=3)
 
     # ---- 1. Candy Cane & Gingerbread Canyon --------------------------------------------------
-    pepper_leaves = weighted((fb("peppermint_leaves"), 7), (fb("white_icing_block"), 1))
-    pepper_log = st(fb("peppermint_log"), axis="y")
-    peppermint_pine = feature("peppermint_pine", tree(
-        pepper_log, straight(7, 3, 2), pepper_leaves, spruce_foliage((2, 3), (0, 1), (1, 2)),
-        [hang_from_leaves(HANGING_LANTERN, 0.05)]))
-    mega_peppermint = feature("mega_peppermint_pine", tree(
-        pepper_log, giant(12, 3, 6), pepper_leaves, mega_pine_foliage(8, 12),
-        [hang_from_leaves(HANGING_LANTERN, 0.07)],
-        {"type": "minecraft:two_layers_feature_size", "lower_size": 1, "upper_size": 2}))
-    pepper_trees = feature("peppermint_trees", {"type": "minecraft:random_selector", "default": placed(
-        "peppermint_pine_checked", peppermint_pine, []), "features": [
-        {"chance": 0.2, "feature": placed("mega_peppermint_pine_checked", mega_peppermint, [])}]})
+    pepper_trees = feature("peppermint_trees", {"type": f"{NS}:peppermint_tree", "great_chance": 0.3})
     candy_clutter = feature("candy_clutter", {"type": "minecraft:simple_block", "to_place": weighted(
         (fb("candy_cane_sprout"), 5), (fb("peppermint_toadstool"), 3), (fb("frosted_fern"), 3))})
-    lollipop = feature("lollipop_mushroom", {"type": f"{NS}:lollipop", "stick_height": uni(3, 7), "cap_radius": uni(2, 4),
-                                            "swirl": st(fb("lollipop_red_swirl")), "swirl_alt": st(fb("lollipop_yellow_swirl")),
-                                            "stick": st(fb("candy_stick"), axis="y")})
-    icing_drips = feature("icing_drips", {"type": f"{NS}:hanging_decor", "block": st(fb("icing_drip")), "length": uni(1, 1),
-                                          "tries": 28, "radius": 7, "chain": False, "leaves_only": False})
+    lollipops = feature("lollipops", {"type": f"{NS}:lollipop", "stick_height": uni(1, 7), "size": trap(3) | {"min": 1, "max": 3, "plateau": 1}, "glow": 0.4})
+    giant_lollipops = feature("giant_lollipops", {"type": f"{NS}:lollipop", "stick_height": uni(7, 14), "size": uni(4, 6), "glow": 0.4})
+    small_lollipops = feature("small_lollipops", {"type": "minecraft:simple_block", "to_place": weighted(
+        *((st(fb(f"small_{c}_lollipop"), lit=lit), wt) for c in ("red", "orange", "yellow", "green", "blue", "purple", "pink")
+          for lit, wt in (("false", 3), ("true", 2))))})
+    icing_trim = feature("icing_trim", {"type": f"{NS}:cliff_trim", "topping": st(fb("white_icing_block")), "drip": st(fb("icing_drip")),
+                                        "cliff_height": 4, "longest_tongue": 3, "cover": 0.72})
+    snow_trim = feature("snow_trim", {"type": f"{NS}:cliff_trim", "topping": st("minecraft:snow_block"),
+                                      "cliff_height": 5, "longest_tongue": 0, "cover": 0.45})
+    candy_span = feature("candy_cane_span", {"type": f"{NS}:canyon_span", "main": st(fb("red_candy_block")), "stripe": st(fb("white_candy_block")),
+                                             "striped": True, "radius": 1.6, "rise": 0.16, "floor_below": 72})
     syrup_disk = feature("cherry_syrup_pool", {"type": "minecraft:disk", "half_height": 1, "radius": uni(3, 6),
                                                "state_provider": {"type": "minecraft:rule_based",
                                                                   "fallback": st(fb("cherry_syrup_ice")), "rules": []},
@@ -261,16 +257,19 @@ def build_features() -> dict[str, list[str | None]]:
     candy_arch_java = feature("candy_cane_arch", {"type": f"{NS}:candy_cane_arch", "span": uni(10, 22), "tube_radius": 1.4,
                                                   "red": st(fb("red_candy_block")), "white": st(fb("white_candy_block"))})
     P["candy_cane_canyon"] += [
+        surface("candy_cane_spans", candy_span, rarity(3)),
+        placed("canyon_icing_trim", icing_trim, [hmap("WORLD_SURFACE_WG"), BIOME]),
         template_surface("candy_cane_arches", [("candy_cane_arch_14", 3), ("candy_cane_arch_22", 2), ("candy_cane_arch_30", 1)],
-                         rarity(9)),
-        surface("candy_cane_arch_small", candy_arch_java, rarity(16)),
+                         rarity(18)),
+        surface("candy_cane_arch_small", candy_arch_java, rarity(24)),
         template_surface("towering_peppermint_pines", [("peppermint_pine_16", 3), ("peppermint_pine_22", 2), ("peppermint_pine_28", 1)],
-                         rarity(3)),
-        tree_placed("peppermint_trees", pepper_trees, wcount((1, 6), (2, 3), (3, 1))),
-        surface("lollipop_mushrooms", lollipop, wcount((0, 3), (1, 2), (2, 1)), [filt(ON_FROST_GROUND)]),
+                         rarity(6)),
+        surface("giant_lollipops", giant_lollipops, rarity(2), [filt(ON_FROST_GROUND)]),
+        surface("lollipops", lollipops, wcount((2, 2), (4, 3), (6, 1)), [filt(ON_FROST_GROUND)]),
+        tree_placed("peppermint_trees", pepper_trees, wcount((4, 3), (6, 3), (8, 1))),
         patch("candy_clutter", candy_clutter, 40, 7, patches=2),
-        surface("canyon_icing_drips", icing_drips, count(2)),
-        placed("cherry_syrup_pools", syrup_disk, [rarity(2), SQUARE, hmap("WORLD_SURFACE_WG"), yoff(-1), BIOME]),
+        patch("small_lollipops", small_lollipops, 22, 7, patches=2),
+        placed("cherry_syrup_pools", syrup_disk, [rarity(4), SQUARE, hmap("WORLD_SURFACE_WG"), yoff(-1), BIOME]),
         rare_gift,
     ]
 
@@ -305,14 +304,22 @@ def build_features() -> dict[str, list[str | None]]:
         ore = feature(f"gumdrop_{c}", {"type": "minecraft:ore", "discard_chance_on_air_exposure": 0.0, "size": 9, "targets": [
             {"state": st(fb(f"{c}_gumdrop_block")),
              "target": {"predicate_type": "minecraft:block_match", "block": fb("gingerbread_stone")}}]})
-        gumdrops.append(placed(f"gumdrop_{c}_crystals", ore, [count(4), SQUARE, height_range(50, 180), BIOME]))
+        gumdrops.append(placed(f"gumdrop_{c}_crystals", ore, [count(2), SQUARE, height_range(50, 140), BIOME]))
     cocoa = feature("hot_cocoa_spring", {"type": f"{NS}:cocoa_spring", "radius": uni(3, 6)})
     ruin = feature("chocolate_ruin", {"type": f"{NS}:chocolate_ruin"})
+    gum = weighted(*((fb(f"{c}_gumdrop_block"), 1) for c in ("red", "lime", "purple", "yellow")))
+    wall_gems = feature("gumdrop_walls", {"type": f"{NS}:wall_gems", "gems": gum})
+    giant_gumdrops = feature("giant_gumdrops", {"type": f"{NS}:gumdrop", "gum": gum, "size": uni(1, 3)})
+    snowy_trees = feature("snowy_spruces", {"type": "minecraft:random_selector", "default": "minecraft:spruce_checked",
+                                              "features": [{"chance": 0.4, "feature": "minecraft:pine_checked"}]})
     P["gingerbread_canyon"] += gumdrops + [
-        surface("hot_cocoa_springs", cocoa, rarity(5)),
-        surface("chocolate_ruins", ruin, rarity(9)),
-        surface("gingerbread_icing_drips", icing_drips, count(2)),
-        patch("gingerbread_clutter", candy_clutter, 20, 6, rare=2),
+        surface("hot_cocoa_springs", cocoa, rarity(2)),
+        surface("chocolate_ruins", ruin, rarity(5)),
+        placed("wall_gumdrops", wall_gems, [count(6), SQUARE, hmap("WORLD_SURFACE_WG"), BIOME]),
+        surface("giant_gumdrops", giant_gumdrops, rarity(2), [filt(ON_FROST_GROUND)]),
+        placed("gingerbread_icing_trim", icing_trim, [hmap("WORLD_SURFACE_WG"), BIOME]),
+        tree_placed("gingerbread_spruces", snowy_trees, wcount((0, 1), (1, 3), (3, 2))),
+        patch("gingerbread_clutter", candy_clutter, 30, 7, patches=1),
         rare_gift,
     ]
 
@@ -327,14 +334,22 @@ def build_features() -> dict[str, list[str | None]]:
                                                 "features": [{"chance": 0.4, "feature": placed("fairy_light_pine_checked",
                                                                                                fairy_pine, [])}]})
     gear = feature("giant_clockwork_gear", {"type": f"{NS}:giant_gear", "radius": uni(4, 10),
-                                            "rim": weighted(("minecraft:weathered_copper", 3), ("minecraft:oxidized_copper", 2),
-                                                            ("minecraft:exposed_copper", 1)),
+                                            "rim": weighted((fb("brass_block"), 3), ("minecraft:cut_copper", 2), ("minecraft:exposed_copper", 3),
+                                                            ("minecraft:weathered_copper", 2), ("minecraft:oxidized_copper", 1)),
                                             "hub": st(fb("brass_block"))})
+    wall_gear = feature("cliff_clockwork_gear", FEATURES["giant_clockwork_gear"] | {"radius": uni(5, 11), "on_walls": True})
+    pendulum = feature("clockwork_pendulum", {"type": f"{NS}:pendulum"})
+    ice_span = feature("ice_span", {"type": f"{NS}:canyon_span", "main": st("minecraft:packed_ice"), "stripe": st("minecraft:blue_ice"),
+                                    "striped": False, "radius": 2.2, "rise": 0.3, "floor_below": 82})
     pipes = feature("clockwork_steam_pipes", {"type": f"{NS}:clockwork_pipes"})
     P["clockwork_frostwood_gorge"] += [
-        surface("giant_clockwork_gears", gear, rarity(5)),
-        surface("clockwork_steam_pipes", pipes, wcount((0, 1), (1, 2))),
-        tree_placed("gorge_fairy_light_trees", fairy_trees, wcount((2, 5), (3, 3), (5, 1))),
+        surface("giant_clockwork_gears", gear, rarity(12)),
+        surface("giant_clockwork_gears_on_cliffs", wall_gear, count(1)),
+        surface("clockwork_pendulums", pendulum, rarity(3)),
+        surface("clockwork_steam_pipes", pipes, wcount((1, 2), (2, 1))),
+        surface("gorge_ice_spans", ice_span, rarity(14)),
+        placed("gorge_snow_trim", snow_trim, [hmap("WORLD_SURFACE_WG"), BIOME]),
+        tree_placed("gorge_fairy_light_trees", fairy_trees, wcount((3, 3), (5, 3), (7, 1))),
         fern_sparse, rare_gift,
     ]
 
@@ -375,12 +390,12 @@ def build_features() -> dict[str, list[str | None]]:
     ]
 
     # ---- 6. Midnight Astral Snowfield ---------------------------------------------------------
-    crater = feature("crystal_meteor_crater", {"type": f"{NS}:meteor_crater", "radius": uni(5, 12)})
+    crater = feature("crystal_meteor_crater", {"type": f"{NS}:meteor_crater", "radius": uni(8, 14)})
     lanterns = feature("floating_star_lanterns", {"type": f"{NS}:floating_lanterns", "lantern": st(fb("star_lantern")),
                                                   "count": uni(2, 5), "radius": 7})
     obelisk = feature("runic_frost_obelisk", {"type": f"{NS}:runic_obelisk"})
     P["midnight_astral_snowfield"] += [
-        surface("crystal_meteor_craters", crater, rarity(9)),
+        surface("crystal_meteor_craters", crater, rarity(16)),
         surface("runic_frost_obelisks", obelisk, rarity(12)),
         surface("floating_star_lanterns", lanterns, rarity(2)),
         fern_sparse, rare_gift,
@@ -389,17 +404,15 @@ def build_features() -> dict[str, list[str | None]]:
     # ---- 7. Frozen Toybox Valley ---------------------------------------------------------------
     toy_block = feature("giant_toy_block", {"type": f"{NS}:giant_toy_block"})
     railway = feature("frozen_toy_railway", {"type": f"{NS}:toy_railway"})
-    spruce_trees = feature("snowy_spruces", {"type": "minecraft:random_selector", "default": "minecraft:spruce_checked",
-                                             "features": [{"chance": 0.35, "feature": "minecraft:pine_checked"}]})
     nutcracker_fallback = feature("nutcracker_statue", {"type": f"{NS}:nutcracker_statue"})
     nutcrackers = template_surface("fallen_nutcracker_colossi", [("nutcracker_leaning", 3), ("nutcracker_toppled", 2),
-                                                                 ("nutcracker_sunken", 2)], rarity(30))
+                                                                 ("nutcracker_sunken", 2)], rarity(6), level=(9, 4))
     P["frozen_toybox_valley"] += [
         nutcrackers or surface("fallen_nutcracker_statues", nutcracker_fallback, rarity(28)),
-        template_surface("toybox_railway_wrecks", [("toybox_tunnel", 1), ("toybox_derailment", 1)], rarity(20)),
-        surface("giant_toy_blocks", toy_block, rarity(5)),
-        surface("frozen_toy_railways", railway, rarity(16)),
-        tree_placed("toybox_spruces", spruce_trees, wcount((2, 5), (4, 3), (6, 1))),
+        template_surface("toybox_railway_wrecks", [("toybox_tunnel", 3), ("toybox_derailment", 2)], rarity(4), level=(10, 4)),
+        surface("giant_toy_blocks", toy_block, rarity(2)),
+        surface("frozen_toy_railways", railway, rarity(5)),
+        tree_placed("toybox_spruces", snowy_trees, wcount((2, 5), (4, 3), (6, 1))),
         fern_sparse, rare_gift,
     ]
 
@@ -411,11 +424,13 @@ def build_features() -> dict[str, list[str | None]]:
                                           size={"type": "minecraft:two_layers_feature_size", "limit": 0, "upper_size": 0}))
     arch = feature("lantern_arch", {"type": f"{NS}:lantern_arch"})
     P["gift_tundra"] += [
-        surface("lantern_arches", arch, rarity(10)),
+        surface("lantern_arches", arch, rarity(5)),
         tree_placed("tundra_ornament_spruces", ornament_spruce, wcount((0, 6), (1, 3), (2, 1))),
-        tree_placed("holly_thickets", holly, wcount((0, 3), (1, 2), (2, 1))),
+        tree_placed("holly_thickets", holly, rarity(5)),
+        patch("tundra_holly_bushes", feature("holly_bush", {"type": "minecraft:simple_block", "to_place": st(fb("holly_bush"))}), 7, 6, rare=2),
         placed("tundra_gifts", gifts, [wcount((1, 3), (2, 2), (3, 1)), SQUARE, hmap("MOTION_BLOCKING_NO_LEAVES"), BIOME,
                                        filt(gift_pred)]),
+        patch("tundra_gift_piles", gifts, 14, 7, rare=2),
         patch("tundra_poinsettias", poinsettia, 20, 5, rare=3),
         fern_sparse,
     ]
@@ -439,6 +454,8 @@ def build_features() -> dict[str, list[str | None]]:
                                                   "tag": "minecraft:ice_crevasse_replaceables"}}, BIOME]),
         surface("ice_lantern_waymarkers", waymarker, rarity(6)),
         surface("natural_ice_bridges", bridge, rarity(7)),
+        surface("glacier_ice_spans", ice_span, rarity(3)),
+        placed("glacier_snow_trim", snow_trim, [hmap("WORLD_SURFACE_WG"), BIOME]),
     ]
 
     # ---- 10. Frosted Pine Valley --------------------------------------------------------------
@@ -455,10 +472,10 @@ def build_features() -> dict[str, list[str | None]]:
 
     # ---- 11. Solstice Crystal Caverns (underground) -------------------------------------------
     floor_spires = feature("cavern_crystal_spires", {"type": f"{NS}:crystal_spire", "crystals": crystals, "clusters": clusters,
-                                                     "height": uni(5, 14), "base_radius": 1.4, "satellites": 3, "tilt": 0.25})
+                                                     "height": uni(5, 13), "base_radius": 2.1, "satellites": 4, "tilt": 0.18})
     hanging_spires = feature("cavern_crystal_stalactites", {"type": f"{NS}:crystal_spire", "crystals": crystals,
-                                                            "clusters": clusters, "height": uni(3, 8), "base_radius": 1.0,
-                                                            "hanging": True, "satellites": 2, "tilt": 0.15})
+                                                            "clusters": clusters, "height": uni(3, 8), "base_radius": 1.7,
+                                                            "hanging": True, "satellites": 3, "tilt": 0.15})
     moss_veg = feature("aurora_moss_vegetation", {"type": "minecraft:simple_block", "to_place": weighted(
         (fb("aurora_moss_carpet"), 24), (fb("crystal_berry_bush"), 4),
         *[(st(c, facing="up", waterlogged="false"), 1) for c in clusters])})
@@ -476,19 +493,22 @@ def build_features() -> dict[str, list[str | None]]:
                                                                                        ("minecraft:packed_ice", 1))},
                                                "target": {"type": "minecraft:matching_block_tag",
                                                           "tag": "minecraft:base_stone_overworld"}})
+    cave_river = feature("frozen_cave_river", {"type": f"{NS}:frozen_cave_river", "course": f"{NS}:cave_river", "width": 0.055, "bottom": -54, "top": 30})
     P["solstice_crystal_caverns"] += [
+        placed("cavern_frozen_river", cave_river, []),
         template_cave("crystal_chandelier_frost", "chandelier_frost", rarity(3)),
         template_cave("crystal_chandelier_rose", "chandelier_rose", rarity(4)),
         template_cave("crystal_chandelier_aurora", "chandelier_aurora", rarity(6)),
         template_cave("cavern_moss_cascade", "moss_cascade", rarity(5)),
         template_cave("cavern_moss_arc", "moss_arc", rarity(6)),
         placed("cavern_mirror_ice_floes", mirror_river, [count(6), SQUARE, CAVERN_Y, scan("down"), BIOME]),
-        placed("cavern_aurora_moss", moss_patch, [count(70), SQUARE, CAVERN_Y, scan("down"), yoff(1), BIOME]),
-        placed("cavern_crystal_spires", floor_spires, [count(8), SQUARE, CAVERN_Y, scan("down"), BIOME]),
-        placed("cavern_crystal_stalactites", hanging_spires, [count(10), SQUARE, CAVERN_Y, scan("up"), BIOME]),
+        placed("cavern_aurora_moss", moss_patch, [count(60), SQUARE, CAVERN_Y, scan("down"), yoff(1), BIOME]),
+        placed("cavern_crystal_spires", floor_spires, [count(70), SQUARE, CAVERN_Y, scan("down"), BIOME]),
+        placed("cavern_crystal_stalactites", hanging_spires, [count(80), SQUARE, CAVERN_Y, scan("up"), BIOME]),
         placed("cavern_ceiling_clusters", ceiling_clusters,
-               [count(40), SQUARE, CAVERN_Y, scan("up"), yoff(-1), BIOME, filt(AIR)]),
+               [count(250), SQUARE, CAVERN_Y, scan("up"), yoff(-1), BIOME, filt(AIR)]),
     ]
+    keep_clear()
     return P
 
 
@@ -519,8 +539,16 @@ STEP_OF = {
     "glacier_crevasses": 2, "glacier_ice_spikes": 2, "glacier_blue_ice_spikes": 2,
     "chocolate_ruins": 4, "giant_toy_blocks": 4, "frozen_toy_railways": 4, "giant_clockwork_gears": 4,
     "runic_frost_obelisks": 4, "lantern_arches": 4, "ice_lantern_waymarkers": 4, "natural_ice_bridges": 4,
-    "clockwork_steam_pipes": 4,
+    "clockwork_steam_pipes": 4, "clockwork_pendulums": 4, "candy_cane_spans": 4, "gorge_ice_spans": 4, "glacier_ice_spans": 4, "wall_gumdrops": 4,
+    "canyon_icing_trim": 4, "gingerbread_icing_trim": 4, "gorge_snow_trim": 4, "glacier_snow_trim": 4, "giant_gumdrops": 4,
 }
+
+
+def keep_clear() -> None:
+    """Landmarks stay away from our villages and outposts (worldgen/feature/ClearOfStructuresFilter.java)."""
+    for name, cfg in PLACED.items():
+        if step_of(fb(name)) in (2, 4) or name in ("lollipops", "giant_lollipops", "peppermint_trees", "holly_thickets"):
+            cfg["placement"].append({"type": f"{NS}:clear_of_structures"})
 
 
 def step_of(placed_id: str) -> int:
@@ -582,23 +610,23 @@ BIOME_DEFS: dict[str, dict] = {
                                     grass="#5d8a62", foliage="#3f6f4c", parts=[("minecraft:firefly", 0.006)],
                                     music="minecraft:music.overworld.old_growth_taiga", creatures=[WOLVES, FOXES, RABBITS]),
     "midnight_astral_snowfield": dict(temp=-0.5, down=0.5, sky="#3a3f9e", fog="#4b3f8f", water="#2a2f8a", water_fog="#0a0830",
-                                      grass="#6a7fb0", foliage="#5a6a9e",
+                                      grass="#6a7fb0", foliage="#5a6a9e", glow="#1f1c4a",
                                       parts=[("minecraft:end_rod", 0.0012), ("frostbound:drifting_snow", 0.0012)],
                                       music="minecraft:music.overworld.meadow", creatures=[RABBITS]),
     "frozen_toybox_valley": dict(temp=-0.3, down=0.6, sky="#90a8e0", fog="#d8dfee", water="#3d6ad0", water_fog="#0b1d44",
                                  grass="#7a9e86", foliage="#5c8a6c", parts=[("frostbound:drifting_snow", 0.0016)],
                                  music="minecraft:music.overworld.forest", creatures=[RABBITS, FOXES]),
     "gift_tundra": dict(temp=-0.2, down=0.5, sky="#8fb3ff", fog="#e2ecff", water="#3d57d6", water_fog="#050533",
-                        grass="#80a88c", foliage="#60906e", parts=[("frostbound:drifting_snow", 0.002)],
+                        grass="#80a88c", foliage="#60906e", herds=0.3, parts=[("frostbound:drifting_snow", 0.002)],
                         music="minecraft:music.overworld.snowy_slopes", creatures=[RABBITS, FOXES, POLAR]),
     "aurora_glacier": dict(temp=-0.9, down=0.9, sky="#6f8fff", fog="#cfe6ff", water="#2a6fd6", water_fog="#04203f",
-                           grass="#8fb0b0", foliage="#709a9a", parts=[("frostbound:drifting_snow", 0.0045)],
+                           grass="#8fb0b0", foliage="#709a9a", glow="#122030", parts=[("frostbound:drifting_snow", 0.0045)],
                            music="minecraft:music.overworld.jagged_peaks", creatures=[POLAR, GOATS]),
     "frosted_pine_valley": dict(temp=-0.2, down=0.6, sky="#9ab8ff", fog="#e6eeff", water="#3f76e4", water_fog="#050533",
                                 grass="#79a07e", foliage="#58865f", parts=[("frostbound:drifting_snow", 0.0012)],
                                 music="minecraft:music.overworld.forest", creatures=[WOLVES, RABBITS, FOXES]),
     "solstice_crystal_caverns": dict(temp=-0.4, down=0.4, sky="#7fa1ff", fog="#9fd8ff", water="#2fa8c8", water_fog="#0a3044",
-                                     grass="#6fa89a", foliage="#4f8a7a", parts=[("minecraft:glow", 0.003)],
+                                     grass="#6fa89a", foliage="#4f8a7a", glow="#2c3654", parts=[("minecraft:glow", 0.003)],
                                      music="minecraft:music.overworld.lush_caves", creatures=[], cave=True),
 }
 
@@ -614,9 +642,10 @@ def biome_json(bid: str, d: dict, feats: list[str]) -> dict:
     return {
         "attributes": {
             "minecraft:audio/background_music": music(d["music"]),
-            "minecraft:gameplay/creature_world_gen_spawn_probability": 0.07,
+            "minecraft:gameplay/creature_world_gen_spawn_probability": d.get("herds", 0.07),
             "minecraft:gameplay/natural_mob_spawns": spawns(d["creatures"], underground=d.get("cave", False)),
             "minecraft:visual/ambient_particles": particles(*d["parts"]),
+            **({"minecraft:visual/ambient_light_color": d["glow"]} if "glow" in d else {}),      # a little colour in the dark
             "minecraft:visual/fog_color": d["fog"],
             "minecraft:visual/sky_color": d["sky"],
             "minecraft:visual/water_fog_color": d["water_fog"],
@@ -666,42 +695,77 @@ def y_above(y: int, mult: int = 0, stone: bool = False) -> dict:
 
 
 STEEP = {"type": "minecraft:steep"}
-ON_FLOOR, UNDER_FLOOR, DEEP_UNDER = "minecraft:on_floor", "minecraft:under_floor", "minecraft:deep_under_floor"
+ON_FLOOR, UNDER_FLOOR = "minecraft:on_floor", "minecraft:under_floor"
 DRY_SURF = "minecraft:not_underwater"
 
 
-def bands(seed: str, palette: list[tuple[str, int]], lo: int = 56, hi: int = 260) -> dict:
-    """Wobbly horizontal strata (like badlands bands) from `lo` up to `hi`."""
+def layers(seed: str, filling: list[tuple[str, int, int]], creams: list[tuple[str, int]], lo: int = 60, hi: int = 250) -> dict:
+    """Layer cake: thick fillings (block, thinnest, thickest) with a one-block line of cream between them."""
     rng = random.Random(seed)
-    rules = []
-    y = lo
-    layers = []
+    y, found = lo, []
     while y < hi:
-        blk = rng.choices([b for b, _ in palette], [wt for _, wt in palette])[0]
-        th = rng.randint(1, 4)
-        layers.append((y, blk))
-        y += th
-    for y0, blk in reversed(layers):
-        rules.append(cond(y_above(y0, 1, True), block(blk)))
-    return seq(*rules)
+        blk, a, b = filling[len(found) // 2 % len(filling)]
+        found.append((y, blk))
+        y += rng.randint(a, b)
+        found.append((y, rng.choices([b for b, _ in creams], [wt for _, wt in creams])[0]))
+        y += 1
+    return seq(*(cond(y_above(y0), block(blk)) for y0, blk in reversed(found)))
+
+
+def river(half: float, *then, below: int = 72) -> dict:
+    """On the canyon floor, along the line that gen_terrain.py carved it by."""
+    return cond({"type": "minecraft:not", "invert": y_above(below)}, cond(noise(fb("gorge"), -half, half), seq(*then)))
+
+
+def canyon_rule() -> dict:
+    """The biomes with a landscape of their own. Not tied to the preliminary surface: that one is too coarse for a deep canyon."""
+    ginger, wafer, icing = fb("gingerbread_stone"), fb("wafer_block"), fb("white_icing_block")
+    candy_cake = seq(cond({"type": "minecraft:not", "invert": y_above(74, 3)}, block("minecraft:stone")),
+                     layers("candy", [(ginger, 5, 9), (ginger, 3, 6)], [(icing, 4), (ginger, 6), (fb("red_candy_block"), 1), (wafer, 1)]))
+    ginger_cake = layers("ginger", [(ginger, 5, 10), (wafer, 2, 3), (ginger, 4, 8)], [(icing, 3), (ginger, 5), (wafer, 2)])
+    ice_cake = layers("glacier", [("minecraft:packed_ice", 4, 9), ("minecraft:snow_block", 2, 4), ("minecraft:packed_ice", 3, 7)],
+                      [("minecraft:blue_ice", 5), ("minecraft:snow_block", 2)])
+    ice = seq(cond(noise("minecraft:packed_ice", 0.05, 0.6), block("minecraft:blue_ice")), block("minecraft:packed_ice"))
+    return cond(y_above(60), seq(
+        # Candy Cane Canyon: gingerbread cake cliffs, icing on every ledge, a cherry syrup stream at the bottom
+        cond(biome_is("candy_cane_canyon"), seq(
+            cond(ON_FLOOR, cond(DRY_SURF, seq(
+                river(0.012, block(fb("cherry_syrup_ice"))),
+                cond(STEEP, candy_cake),
+                block(fb("icing_snow"))))),
+            cond(UNDER_FLOOR, block(ginger)),
+            candy_cake)),
+        # Gingerbread & Hot Cocoa Canyon: the same cake with wafer terraces, and a wafer floor for the cocoa springs
+        cond(biome_is("gingerbread_canyon"), seq(
+            cond(ON_FLOOR, cond(DRY_SURF, seq(
+                river(0.022, cond(noise("minecraft:surface", -0.45, 9.0), block(wafer))),
+                cond(STEEP, ginger_cake),
+                block(fb("icing_snow"))))),
+            cond(UNDER_FLOOR, block(ginger)),
+            ginger_cake)),
+        # Clockwork Gorge: a frozen stream, bare stone and tuff walls with earth on top, snow on the ledges
+        cond(biome_is("clockwork_frostwood_gorge"), seq(
+            cond(ON_FLOOR, cond(DRY_SURF, seq(
+                river(0.013, ice),
+                cond(STEEP, seq(cond(noise("minecraft:calcite", -0.1, 0.1), block("minecraft:tuff")),
+                                cond(noise("minecraft:surface", -0.2, 0.35), block("minecraft:coarse_dirt")), block("minecraft:stone"))),
+                cond(noise("minecraft:surface", 0.0, 0.9), block("minecraft:snow_block")),
+                block("minecraft:grass_block")))),
+            cond(UNDER_FLOOR, block("minecraft:dirt")),
+            cond(noise("minecraft:gravel", -0.12, 0.12), block("minecraft:tuff")))),
+        # Aurora Glacier: a whole country of ice, layered deep down into its chasms, with a mirror of blue ice at the bottom
+        cond(biome_is("aurora_glacier"), seq(
+            cond(ON_FLOOR, seq(
+                river(0.030, block("minecraft:blue_ice")),
+                cond(STEEP, ice_cake),
+                cond(noise("minecraft:packed_ice", 0.0, 0.25), block("minecraft:packed_ice")),
+                cond(DRY_SURF, block("minecraft:snow_block")))),
+            ice_cake)),
+    ))
 
 
 def material_rule() -> dict:
-    candy_bands = bands("candy", [(fb("red_candy_block"), 3), (fb("white_candy_block"), 3), (fb("candy_cane_block"), 2),
-                                  (fb("gingerbread_stone"), 4), (fb("white_icing_block"), 1)])
-    ginger_bands = bands("ginger", [(fb("gingerbread_stone"), 8), (fb("wafer_block"), 2), (fb("chocolate_bricks"), 1),
-                                    (fb("gingerbread_bricks"), 1)])
     surface_rules = seq(
-        # Candy Cane Canyon: icing-capped candy strata
-        cond(biome_is("candy_cane_canyon"), seq(
-            cond(ON_FLOOR, cond(DRY_SURF, seq(cond(STEEP, candy_bands), block(fb("icing_snow"))))),
-            cond(UNDER_FLOOR, block(fb("gingerbread_stone"))),
-            cond(y_above(62, 0, True), candy_bands))),
-        # Gingerbread & Hot Cocoa Canyon: gingerbread cliffs with wafer terraces
-        cond(biome_is("gingerbread_canyon"), seq(
-            cond(ON_FLOOR, cond(DRY_SURF, seq(cond(STEEP, ginger_bands), block(fb("icing_snow"))))),
-            cond(UNDER_FLOOR, block(fb("gingerbread_stone"))),
-            cond(y_above(62, 0, True), ginger_bands))),
         # Shattered Ornament Peaks: snowfields, packed/gold-veined ice on cliffs
         cond(biome_is("shattered_ornament_peaks"), seq(
             cond(ON_FLOOR, seq(
@@ -710,28 +774,21 @@ def material_rule() -> dict:
                 cond(noise("minecraft:ice", 0.0, 0.05), block(fb("gold_veined_ice"))),
                 cond(DRY_SURF, block("minecraft:snow_block")))),
             cond(UNDER_FLOOR, block("minecraft:packed_ice")))),
-        # Aurora Glacier: packed + blue ice
-        cond(biome_is("aurora_glacier"), seq(
-            cond(ON_FLOOR, seq(
-                cond(STEEP, block("minecraft:blue_ice")),
-                cond(noise("minecraft:packed_ice", 0.0, 0.25), block("minecraft:packed_ice")),
-                cond(noise("minecraft:ice", 0.0, 0.03), block("minecraft:ice")),
-                cond(DRY_SURF, block("minecraft:snow_block")))),
-            cond(UNDER_FLOOR, block("minecraft:packed_ice")),
-            cond(DEEP_UNDER, cond(noise("minecraft:packed_ice", -0.3, 0.3), block("minecraft:blue_ice"))))),
         # Midnight Astral Snowfield: indigo snow
         cond(biome_is("midnight_astral_snowfield"), seq(
             cond(ON_FLOOR, cond(DRY_SURF, block(fb("indigo_snow_block")))),
-            cond(UNDER_FLOOR, block("minecraft:snow_block")))),
+            cond(UNDER_FLOOR, block(fb("indigo_snow_block"))),
+            cond(y_above(62), cond({"type": "minecraft:stone_depth", "add_surface_depth": True, "offset": 4, "secondary_depth_range": 0,
+                                    "surface_type": "floor"}, block("minecraft:packed_ice"))))),
+        # Toybox crags: frozen falls down the rock
+        cond(biome_is("frozen_toybox_valley"), cond(y_above(76), cond({"type": "minecraft:not", "invert": ON_FLOOR}, seq(
+            cond(noise("minecraft:ice", -0.035, 0.035), block("minecraft:blue_ice")),
+            cond(noise("minecraft:packed_ice", -0.06, 0.06), block("minecraft:packed_ice")))))),
         # Gift Tundra / Frosted Pine Valley / Toybox: snow drifts and powder snow over snowy grass
         cond(biome_is("gift_tundra", "frosted_pine_valley", "frozen_toybox_valley"), cond(ON_FLOOR, cond(DRY_SURF, seq(
-            cond(STEEP, block("minecraft:stone")),
+            cond(STEEP, seq(cond(noise("minecraft:packed_ice", 0.1, 0.45), block("minecraft:packed_ice")), block("minecraft:stone"))),
             cond(noise("minecraft:powder_snow", 0.45, 0.58), block("minecraft:powder_snow")),
             cond(noise("minecraft:surface", 0.25, 0.8), block("minecraft:snow_block")))))),
-        # Clockwork Gorge: stone/tuff cliffs, snow on the ledges
-        cond(biome_is("clockwork_frostwood_gorge"), cond(ON_FLOOR, seq(
-            cond(STEEP, seq(cond(noise("minecraft:calcite", -0.1, 0.1), block("minecraft:tuff")), block("minecraft:stone"))),
-            cond(DRY_SURF, cond(noise("minecraft:surface", 0.3, 0.9), block("minecraft:snow_block")))))),
         # Starlight Tinsel Canopy: podzol and moss under the giants
         cond(biome_is("starlight_tinsel_canopy"), cond(ON_FLOOR, cond(DRY_SURF, seq(
             cond(noise("minecraft:surface", 0.1, 0.6), block("minecraft:podzol")),
@@ -742,7 +799,7 @@ def material_rule() -> dict:
         cond(ON_FLOOR, seq(cond(noise("minecraft:calcite", -0.15, 0.15), block("minecraft:calcite")),
                            cond(noise("minecraft:packed_ice", 0.35, 0.6), block("minecraft:packed_ice")))),
         cond("minecraft:on_ceiling", cond(noise("minecraft:calcite", -0.2, 0.2), block("minecraft:calcite")))))))
-    return seq(cond({"type": "minecraft:above_preliminary_surface"}, surface_rules), cavern)
+    return seq(canyon_rule(), cond({"type": "minecraft:above_preliminary_surface"}, surface_rules), cavern)
 
 
 # =========================================================================== tags

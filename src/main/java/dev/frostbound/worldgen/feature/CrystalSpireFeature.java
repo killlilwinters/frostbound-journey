@@ -3,6 +3,7 @@ package dev.frostbound.worldgen.feature;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.frostbound.registry.ModBlocks;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -66,6 +67,7 @@ public record CrystalSpireFeature(List<Block> crystals, List<Block> clusters, In
         int dir = hanging ? 1 : -1;
         for (int i = 0; i < 24; i++) {
             BlockState s = level.getBlockState(m);
+            if (s.is(ModBlocks.MIRROR_ICE.get())) return null;     // the river stays open
             if (FeatureUtil.isGround(s)) {
                 return level.getBlockState(m.relative(hanging ? Direction.DOWN : Direction.UP)).isAir() ? m.immutable() : null;
             }

@@ -249,6 +249,36 @@
   "frostbound:icing_snow": {},
   "frostbound:indigo_snow_block": {},
   "frostbound:lime_gumdrop_block": {},
+  "frostbound:lollipop_blue_swirl": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:lollipop_green_swirl": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:lollipop_orange_swirl": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:lollipop_pink_swirl": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:lollipop_purple_swirl": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:lollipop_red_swirl": {},
   "frostbound:lollipop_yellow_swirl": {},
   "frostbound:mine_icicle": {},
@@ -301,6 +331,48 @@
   "frostbound:runic_deepslate": {},
   "frostbound:santa_ice_cage": {},
   "frostbound:silver_tinsel_vine": {},
+  "frostbound:small_blue_lollipop": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:small_green_lollipop": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:small_orange_lollipop": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:small_pink_lollipop": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:small_purple_lollipop": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:small_red_lollipop": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:small_yellow_lollipop": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:snow_lichen": {},
   "frostbound:snowball_target": {
    "facing": [

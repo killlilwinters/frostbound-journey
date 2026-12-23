@@ -138,6 +138,7 @@
       ],
       "modifier": "append"
     },
+    "minecraft:visual/ambient_light_color": "#1f1c4a",
     "minecraft:visual/fog_color": "#4b3f8f",
     "minecraft:visual/sky_color": "#3a3f9e",
     "minecraft:visual/water_fog_color": "#0a0830"

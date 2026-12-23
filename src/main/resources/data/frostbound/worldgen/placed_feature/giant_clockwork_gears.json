@@ -3,7 +3,7 @@
   "placement": [
     {
       "type": "minecraft:rarity_filter",
-      "chance": 5
+      "chance": 12
     },
     {
       "type": "minecraft:in_square"
@@ -14,6 +14,9 @@
     },
     {
       "type": "minecraft:biome"
+    },
+    {
+      "type": "frostbound:clear_of_structures"
     }
   ]
 }

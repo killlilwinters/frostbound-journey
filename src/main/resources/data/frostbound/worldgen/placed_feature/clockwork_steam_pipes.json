@@ -7,12 +7,12 @@
         "type": "minecraft:weighted_list",
         "distribution": [
           {
-            "data": 0,
-            "weight": 1
-          },
-          {
             "data": 1,
             "weight": 2
+          },
+          {
+            "data": 2,
+            "weight": 1
           }
         ]
       }
@@ -26,6 +26,9 @@
     },
     {
       "type": "minecraft:biome"
+    },
+    {
+      "type": "frostbound:clear_of_structures"
     }
   ]
 }

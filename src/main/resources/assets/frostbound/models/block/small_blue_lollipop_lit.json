@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross_emissive",
+  "textures": {
+    "cross": "frostbound:block/small_blue_lollipop",
+    "cross_emissive": "frostbound:block/small_blue_lollipop_glow"
+  }
+}

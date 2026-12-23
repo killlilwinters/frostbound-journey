@@ -2,8 +2,8 @@
   "feature": "frostbound:candy_clutter",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 2
+      "type": "minecraft:count",
+      "count": 1
     },
     {
       "type": "minecraft:in_square"
@@ -17,14 +17,14 @@
     },
     {
       "type": "minecraft:count",
-      "count": 20
+      "count": 30
     },
     {
       "type": "minecraft:offset",
       "x": {
         "type": "minecraft:trapezoid",
-        "min": -6,
-        "max": 6,
+        "min": -7,
+        "max": 7,
         "plateau": 0
       },
       "y": {
@@ -35,8 +35,8 @@
       },
       "z": {
         "type": "minecraft:trapezoid",
-        "min": -6,
-        "max": 6,
+        "min": -7,
+        "max": 7,
         "plateau": 0
       }
     },
