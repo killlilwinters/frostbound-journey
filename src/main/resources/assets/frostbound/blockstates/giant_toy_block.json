@@ -1,0 +1,490 @@
+{
+  "variants": {
+    "kind=0,part=0": {
+      "model": "frostbound:block/giant_toy/kind_0_part_0"
+    },
+    "kind=0,part=1": {
+      "model": "frostbound:block/giant_toy/kind_0_part_1"
+    },
+    "kind=0,part=2": {
+      "model": "frostbound:block/giant_toy/kind_0_part_2"
+    },
+    "kind=0,part=3": {
+      "model": "frostbound:block/giant_toy/kind_0_part_3"
+    },
+    "kind=0,part=4": {
+      "model": "frostbound:block/giant_toy/kind_0_part_4"
+    },
+    "kind=0,part=5": {
+      "model": "frostbound:block/giant_toy/kind_0_part_5"
+    },
+    "kind=0,part=6": {
+      "model": "frostbound:block/giant_toy/kind_0_part_6"
+    },
+    "kind=0,part=7": {
+      "model": "frostbound:block/giant_toy/kind_0_part_7"
+    },
+    "kind=0,part=8": {
+      "model": "frostbound:block/giant_toy/kind_0_part_8"
+    },
+    "kind=0,part=9": {
+      "model": "frostbound:block/giant_toy/kind_0_part_9"
+    },
+    "kind=0,part=10": {
+      "model": "frostbound:block/giant_toy/kind_0_part_10"
+    },
+    "kind=0,part=11": {
+      "model": "frostbound:block/giant_toy/kind_0_part_11"
+    },
+    "kind=0,part=12": {
+      "model": "frostbound:block/giant_toy/kind_0_part_12"
+    },
+    "kind=0,part=13": {
+      "model": "frostbound:block/giant_toy/kind_0_part_13"
+    },
+    "kind=0,part=14": {
+      "model": "frostbound:block/giant_toy/kind_0_part_14"
+    },
+    "kind=0,part=15": {
+      "model": "frostbound:block/giant_toy/kind_0_part_15"
+    },
+    "kind=0,part=16": {
+      "model": "frostbound:block/giant_toy/kind_0_part_16"
+    },
+    "kind=0,part=17": {
+      "model": "frostbound:block/giant_toy/kind_0_part_17"
+    },
+    "kind=0,part=18": {
+      "model": "frostbound:block/giant_toy/kind_0_part_18"
+    },
+    "kind=0,part=19": {
+      "model": "frostbound:block/giant_toy/kind_0_part_19"
+    },
+    "kind=0,part=20": {
+      "model": "frostbound:block/giant_toy/kind_0_part_20"
+    },
+    "kind=0,part=21": {
+      "model": "frostbound:block/giant_toy/kind_0_part_21"
+    },
+    "kind=0,part=22": {
+      "model": "frostbound:block/giant_toy/kind_0_part_22"
+    },
+    "kind=0,part=23": {
+      "model": "frostbound:block/giant_toy/kind_0_part_23"
+    },
+    "kind=0,part=24": {
+      "model": "frostbound:block/giant_toy/kind_0_part_24"
+    },
+    "kind=0,part=25": {
+      "model": "frostbound:block/giant_toy/kind_0_part_25"
+    },
+    "kind=0,part=26": {
+      "model": "frostbound:block/giant_toy/kind_0_part_26"
+    },
+    "kind=1,part=0": {
+      "model": "frostbound:block/giant_toy/kind_1_part_0"
+    },
+    "kind=1,part=1": {
+      "model": "frostbound:block/giant_toy/kind_1_part_1"
+    },
+    "kind=1,part=2": {
+      "model": "frostbound:block/giant_toy/kind_1_part_2"
+    },
+    "kind=1,part=3": {
+      "model": "frostbound:block/giant_toy/kind_1_part_3"
+    },
+    "kind=1,part=4": {
+      "model": "frostbound:block/giant_toy/kind_1_part_4"
+    },
+    "kind=1,part=5": {
+      "model": "frostbound:block/giant_toy/kind_1_part_5"
+    },
+    "kind=1,part=6": {
+      "model": "frostbound:block/giant_toy/kind_1_part_6"
+    },
+    "kind=1,part=7": {
+      "model": "frostbound:block/giant_toy/kind_1_part_7"
+    },
+    "kind=1,part=8": {
+      "model": "frostbound:block/giant_toy/kind_1_part_8"
+    },
+    "kind=1,part=9": {
+      "model": "frostbound:block/giant_toy/kind_1_part_9"
+    },
+    "kind=1,part=10": {
+      "model": "frostbound:block/giant_toy/kind_1_part_10"
+    },
+    "kind=1,part=11": {
+      "model": "frostbound:block/giant_toy/kind_1_part_11"
+    },
+    "kind=1,part=12": {
+      "model": "frostbound:block/giant_toy/kind_1_part_12"
+    },
+    "kind=1,part=13": {
+      "model": "frostbound:block/giant_toy/kind_1_part_13"
+    },
+    "kind=1,part=14": {
+      "model": "frostbound:block/giant_toy/kind_1_part_14"
+    },
+    "kind=1,part=15": {
+      "model": "frostbound:block/giant_toy/kind_1_part_15"
+    },
+    "kind=1,part=16": {
+      "model": "frostbound:block/giant_toy/kind_1_part_16"
+    },
+    "kind=1,part=17": {
+      "model": "frostbound:block/giant_toy/kind_1_part_17"
+    },
+    "kind=1,part=18": {
+      "model": "frostbound:block/giant_toy/kind_1_part_18"
+    },
+    "kind=1,part=19": {
+      "model": "frostbound:block/giant_toy/kind_1_part_19"
+    },
+    "kind=1,part=20": {
+      "model": "frostbound:block/giant_toy/kind_1_part_20"
+    },
+    "kind=1,part=21": {
+      "model": "frostbound:block/giant_toy/kind_1_part_21"
+    },
+    "kind=1,part=22": {
+      "model": "frostbound:block/giant_toy/kind_1_part_22"
+    },
+    "kind=1,part=23": {
+      "model": "frostbound:block/giant_toy/kind_1_part_23"
+    },
+    "kind=1,part=24": {
+      "model": "frostbound:block/giant_toy/kind_1_part_24"
+    },
+    "kind=1,part=25": {
+      "model": "frostbound:block/giant_toy/kind_1_part_25"
+    },
+    "kind=1,part=26": {
+      "model": "frostbound:block/giant_toy/kind_1_part_26"
+    },
+    "kind=2,part=0": {
+      "model": "frostbound:block/giant_toy/kind_2_part_0"
+    },
+    "kind=2,part=1": {
+      "model": "frostbound:block/giant_toy/kind_2_part_1"
+    },
+    "kind=2,part=2": {
+      "model": "frostbound:block/giant_toy/kind_2_part_2"
+    },
+    "kind=2,part=3": {
+      "model": "frostbound:block/giant_toy/kind_2_part_3"
+    },
+    "kind=2,part=4": {
+      "model": "frostbound:block/giant_toy/kind_2_part_4"
+    },
+    "kind=2,part=5": {
+      "model": "frostbound:block/giant_toy/kind_2_part_5"
+    },
+    "kind=2,part=6": {
+      "model": "frostbound:block/giant_toy/kind_2_part_6"
+    },
+    "kind=2,part=7": {
+      "model": "frostbound:block/giant_toy/kind_2_part_7"
+    },
+    "kind=2,part=8": {
+      "model": "frostbound:block/giant_toy/kind_2_part_8"
+    },
+    "kind=2,part=9": {
+      "model": "frostbound:block/giant_toy/kind_2_part_9"
+    },
+    "kind=2,part=10": {
+      "model": "frostbound:block/giant_toy/kind_2_part_10"
+    },
+    "kind=2,part=11": {
+      "model": "frostbound:block/giant_toy/kind_2_part_11"
+    },
+    "kind=2,part=12": {
+      "model": "frostbound:block/giant_toy/kind_2_part_12"
+    },
+    "kind=2,part=13": {
+      "model": "frostbound:block/giant_toy/kind_2_part_13"
+    },
+    "kind=2,part=14": {
+      "model": "frostbound:block/giant_toy/kind_2_part_14"
+    },
+    "kind=2,part=15": {
+      "model": "frostbound:block/giant_toy/kind_2_part_15"
+    },
+    "kind=2,part=16": {
+      "model": "frostbound:block/giant_toy/kind_2_part_16"
+    },
+    "kind=2,part=17": {
+      "model": "frostbound:block/giant_toy/kind_2_part_17"
+    },
+    "kind=2,part=18": {
+      "model": "frostbound:block/giant_toy/kind_2_part_18"
+    },
+    "kind=2,part=19": {
+      "model": "frostbound:block/giant_toy/kind_2_part_19"
+    },
+    "kind=2,part=20": {
+      "model": "frostbound:block/giant_toy/kind_2_part_20"
+    },
+    "kind=2,part=21": {
+      "model": "frostbound:block/giant_toy/kind_2_part_21"
+    },
+    "kind=2,part=22": {
+      "model": "frostbound:block/giant_toy/kind_2_part_22"
+    },
+    "kind=2,part=23": {
+      "model": "frostbound:block/giant_toy/kind_2_part_23"
+    },
+    "kind=2,part=24": {
+      "model": "frostbound:block/giant_toy/kind_2_part_24"
+    },
+    "kind=2,part=25": {
+      "model": "frostbound:block/giant_toy/kind_2_part_25"
+    },
+    "kind=2,part=26": {
+      "model": "frostbound:block/giant_toy/kind_2_part_26"
+    },
+    "kind=3,part=0": {
+      "model": "frostbound:block/giant_toy/kind_3_part_0"
+    },
+    "kind=3,part=1": {
+      "model": "frostbound:block/giant_toy/kind_3_part_1"
+    },
+    "kind=3,part=2": {
+      "model": "frostbound:block/giant_toy/kind_3_part_2"
+    },
+    "kind=3,part=3": {
+      "model": "frostbound:block/giant_toy/kind_3_part_3"
+    },
+    "kind=3,part=4": {
+      "model": "frostbound:block/giant_toy/kind_3_part_4"
+    },
+    "kind=3,part=5": {
+      "model": "frostbound:block/giant_toy/kind_3_part_5"
+    },
+    "kind=3,part=6": {
+      "model": "frostbound:block/giant_toy/kind_3_part_6"
+    },
+    "kind=3,part=7": {
+      "model": "frostbound:block/giant_toy/kind_3_part_7"
+    },
+    "kind=3,part=8": {
+      "model": "frostbound:block/giant_toy/kind_3_part_8"
+    },
+    "kind=3,part=9": {
+      "model": "frostbound:block/giant_toy/kind_3_part_9"
+    },
+    "kind=3,part=10": {
+      "model": "frostbound:block/giant_toy/kind_3_part_10"
+    },
+    "kind=3,part=11": {
+      "model": "frostbound:block/giant_toy/kind_3_part_11"
+    },
+    "kind=3,part=12": {
+      "model": "frostbound:block/giant_toy/kind_3_part_12"
+    },
+    "kind=3,part=13": {
+      "model": "frostbound:block/giant_toy/kind_3_part_13"
+    },
+    "kind=3,part=14": {
+      "model": "frostbound:block/giant_toy/kind_3_part_14"
+    },
+    "kind=3,part=15": {
+      "model": "frostbound:block/giant_toy/kind_3_part_15"
+    },
+    "kind=3,part=16": {
+      "model": "frostbound:block/giant_toy/kind_3_part_16"
+    },
+    "kind=3,part=17": {
+      "model": "frostbound:block/giant_toy/kind_3_part_17"
+    },
+    "kind=3,part=18": {
+      "model": "frostbound:block/giant_toy/kind_3_part_18"
+    },
+    "kind=3,part=19": {
+      "model": "frostbound:block/giant_toy/kind_3_part_19"
+    },
+    "kind=3,part=20": {
+      "model": "frostbound:block/giant_toy/kind_3_part_20"
+    },
+    "kind=3,part=21": {
+      "model": "frostbound:block/giant_toy/kind_3_part_21"
+    },
+    "kind=3,part=22": {
+      "model": "frostbound:block/giant_toy/kind_3_part_22"
+    },
+    "kind=3,part=23": {
+      "model": "frostbound:block/giant_toy/kind_3_part_23"
+    },
+    "kind=3,part=24": {
+      "model": "frostbound:block/giant_toy/kind_3_part_24"
+    },
+    "kind=3,part=25": {
+      "model": "frostbound:block/giant_toy/kind_3_part_25"
+    },
+    "kind=3,part=26": {
+      "model": "frostbound:block/giant_toy/kind_3_part_26"
+    },
+    "kind=4,part=0": {
+      "model": "frostbound:block/giant_toy/kind_4_part_0"
+    },
+    "kind=4,part=1": {
+      "model": "frostbound:block/giant_toy/kind_4_part_1"
+    },
+    "kind=4,part=2": {
+      "model": "frostbound:block/giant_toy/kind_4_part_2"
+    },
+    "kind=4,part=3": {
+      "model": "frostbound:block/giant_toy/kind_4_part_3"
+    },
+    "kind=4,part=4": {
+      "model": "frostbound:block/giant_toy/kind_4_part_4"
+    },
+    "kind=4,part=5": {
+      "model": "frostbound:block/giant_toy/kind_4_part_5"
+    },
+    "kind=4,part=6": {
+      "model": "frostbound:block/giant_toy/kind_4_part_6"
+    },
+    "kind=4,part=7": {
+      "model": "frostbound:block/giant_toy/kind_4_part_7"
+    },
+    "kind=4,part=8": {
+      "model": "frostbound:block/giant_toy/kind_4_part_8"
+    },
+    "kind=4,part=9": {
+      "model": "frostbound:block/giant_toy/kind_4_part_9"
+    },
+    "kind=4,part=10": {
+      "model": "frostbound:block/giant_toy/kind_4_part_10"
+    },
+    "kind=4,part=11": {
+      "model": "frostbound:block/giant_toy/kind_4_part_11"
+    },
+    "kind=4,part=12": {
+      "model": "frostbound:block/giant_toy/kind_4_part_12"
+    },
+    "kind=4,part=13": {
+      "model": "frostbound:block/giant_toy/kind_4_part_13"
+    },
+    "kind=4,part=14": {
+      "model": "frostbound:block/giant_toy/kind_4_part_14"
+    },
+    "kind=4,part=15": {
+      "model": "frostbound:block/giant_toy/kind_4_part_15"
+    },
+    "kind=4,part=16": {
+      "model": "frostbound:block/giant_toy/kind_4_part_16"
+    },
+    "kind=4,part=17": {
+      "model": "frostbound:block/giant_toy/kind_4_part_17"
+    },
+    "kind=4,part=18": {
+      "model": "frostbound:block/giant_toy/kind_4_part_18"
+    },
+    "kind=4,part=19": {
+      "model": "frostbound:block/giant_toy/kind_4_part_19"
+    },
+    "kind=4,part=20": {
+      "model": "frostbound:block/giant_toy/kind_4_part_20"
+    },
+    "kind=4,part=21": {
+      "model": "frostbound:block/giant_toy/kind_4_part_21"
+    },
+    "kind=4,part=22": {
+      "model": "frostbound:block/giant_toy/kind_4_part_22"
+    },
+    "kind=4,part=23": {
+      "model": "frostbound:block/giant_toy/kind_4_part_23"
+    },
+    "kind=4,part=24": {
+      "model": "frostbound:block/giant_toy/kind_4_part_24"
+    },
+    "kind=4,part=25": {
+      "model": "frostbound:block/giant_toy/kind_4_part_25"
+    },
+    "kind=4,part=26": {
+      "model": "frostbound:block/giant_toy/kind_4_part_26"
+    },
+    "kind=5,part=0": {
+      "model": "frostbound:block/giant_toy/kind_5_part_0"
+    },
+    "kind=5,part=1": {
+      "model": "frostbound:block/giant_toy/kind_5_part_1"
+    },
+    "kind=5,part=2": {
+      "model": "frostbound:block/giant_toy/kind_5_part_2"
+    },
+    "kind=5,part=3": {
+      "model": "frostbound:block/giant_toy/kind_5_part_3"
+    },
+    "kind=5,part=4": {
+      "model": "frostbound:block/giant_toy/kind_5_part_4"
+    },
+    "kind=5,part=5": {
+      "model": "frostbound:block/giant_toy/kind_5_part_5"
+    },
+    "kind=5,part=6": {
+      "model": "frostbound:block/giant_toy/kind_5_part_6"
+    },
+    "kind=5,part=7": {
+      "model": "frostbound:block/giant_toy/kind_5_part_7"
+    },
+    "kind=5,part=8": {
+      "model": "frostbound:block/giant_toy/kind_5_part_8"
+    },
+    "kind=5,part=9": {
+      "model": "frostbound:block/giant_toy/kind_5_part_9"
+    },
+    "kind=5,part=10": {
+      "model": "frostbound:block/giant_toy/kind_5_part_10"
+    },
+    "kind=5,part=11": {
+      "model": "frostbound:block/giant_toy/kind_5_part_11"
+    },
+    "kind=5,part=12": {
+      "model": "frostbound:block/giant_toy/kind_5_part_12"
+    },
+    "kind=5,part=13": {
+      "model": "frostbound:block/giant_toy/kind_5_part_13"
+    },
+    "kind=5,part=14": {
+      "model": "frostbound:block/giant_toy/kind_5_part_14"
+    },
+    "kind=5,part=15": {
+      "model": "frostbound:block/giant_toy/kind_5_part_15"
+    },
+    "kind=5,part=16": {
+      "model": "frostbound:block/giant_toy/kind_5_part_16"
+    },
+    "kind=5,part=17": {
+      "model": "frostbound:block/giant_toy/kind_5_part_17"
+    },
+    "kind=5,part=18": {
+      "model": "frostbound:block/giant_toy/kind_5_part_18"
+    },
+    "kind=5,part=19": {
+      "model": "frostbound:block/giant_toy/kind_5_part_19"
+    },
+    "kind=5,part=20": {
+      "model": "frostbound:block/giant_toy/kind_5_part_20"
+    },
+    "kind=5,part=21": {
+      "model": "frostbound:block/giant_toy/kind_5_part_21"
+    },
+    "kind=5,part=22": {
+      "model": "frostbound:block/giant_toy/kind_5_part_22"
+    },
+    "kind=5,part=23": {
+      "model": "frostbound:block/giant_toy/kind_5_part_23"
+    },
+    "kind=5,part=24": {
+      "model": "frostbound:block/giant_toy/kind_5_part_24"
+    },
+    "kind=5,part=25": {
+      "model": "frostbound:block/giant_toy/kind_5_part_25"
+    },
+    "kind=5,part=26": {
+      "model": "frostbound:block/giant_toy/kind_5_part_26"
+    }
+  }
+}

@@ -72,6 +72,11 @@
 - Snow layers stay off blocks in `#minecraft:cannot_support_snow_layer`, so the syrup and mirror ice rivers keep showing.
 - Environment attributes work per biome and blend at the borders: `visual/ambient_light_color` gives the caverns and the midnight snowfield their colour in the dark,
   and `neoforge:custom_skybox` (dimension type) hands the night sky to `AuroraSky`.
+- A new world begins about 90 blocks outside the festive village nearest to where vanilla would have started (`village/WorldStart`).
+  `tools/worldgen/new_world.sh <seed>` makes a world as a server does and prints that place (under a minute).
+- The photo saves copied from `frostbound_gate` carry `spawn_mobs = false`. Turn it on before the chunks are made, or the land has no animals.
+- `frostbound:pale_moonlight` is a timeline that adds to vanilla's night light colour, so snow at night is pale and not loud blue.
+- Giant alphabet blocks are 27 pieces of one block (`GiantToyBlock`). Each side shows its ninth of a 48 pixel painting (`toy_face()` in `gen_textures.py`).
 - A bad data file does not end the game, it leaves the client on an empty screen. Run the game tests first, they fail on it at once.
 
 ## Patterns in this repo

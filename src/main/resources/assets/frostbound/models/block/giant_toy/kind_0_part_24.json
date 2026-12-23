@@ -1,0 +1,8 @@
+{
+  "parent": "frostbound:block/giant_toy/part_24",
+  "textures": {
+    "z": "frostbound:block/giant_toy_red_a",
+    "x": "frostbound:block/giant_toy_red_a",
+    "y": "frostbound:block/giant_toy_red_a"
+  }
+}

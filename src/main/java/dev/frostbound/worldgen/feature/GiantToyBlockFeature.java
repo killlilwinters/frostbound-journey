@@ -2,37 +2,30 @@ package dev.frostbound.worldgen.feature;
 
 import com.mojang.serialization.MapCodec;
 import dev.frostbound.Frostbound;
+import dev.frostbound.block.GiantToyBlock;
 import dev.frostbound.registry.ModBlocks;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * A colossal weathered wooden alphabet block half-buried in the drifts. Every visible face carries a big pixel
- * letter (A-D) painted in a contrasting colour; some are hollow with a cache inside.
+ * Giant wooden alphabet blocks as a child left them: one alone, two side by side, or two with a third on top. Some rattle,
+ * because there is a cache in the middle.
  */
 public record GiantToyBlockFeature() implements Feature {
     public static final GiantToyBlockFeature INSTANCE = new GiantToyBlockFeature();
     public static final MapCodec<GiantToyBlockFeature> CODEC = MapCodec.unit(INSTANCE);
     public static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id("chests/toybox"));
-
-    private static final int S = 5;
-    private static final String[][] FONT = {
-        {".###.", "#...#", "#####", "#...#", "#...#"},
-        {"####.", "#...#", "####.", "#...#", "####."},
-        {".####", "#....", "#....", "#....", ".####"},
-        {"####.", "#...#", "#...#", "#...#", "####."},
-    };
+    private static final int S = GiantToyBlock.SIZE, KINDS = 6, UNEVEN = 2;
 
     @Override
     public MapCodec<GiantToyBlockFeature> codec() {
@@ -41,59 +34,56 @@ public record GiantToyBlockFeature() implements Feature {
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-        BlockPos ground = FeatureUtil.ground(level, origin);
-        if (ground == null) return false;
-        List<BlockState> bodies = List.of(ModBlocks.RED_TOY_PLANKS.get().defaultBlockState(), ModBlocks.BLUE_TOY_PLANKS.get().defaultBlockState(),
-            ModBlocks.YELLOW_TOY_PLANKS.get().defaultBlockState());
-        BlockState body = bodies.get(random.nextInt(bodies.size()));
-        BlockState paint = ModBlocks.CREAM_TOY_PLANKS.get().defaultBlockState();
-        int sink = 1 + random.nextInt(2);
-        BlockPos min = ground.offset(-2, 1 - sink, -2);
-        int maxX = min.getX() + S - 1, maxY = min.getY() + S - 1, maxZ = min.getZ() + S - 1;
-        boolean hollow = random.nextInt(3) == 0;
-        int letterN = random.nextInt(4), letterS = random.nextInt(4), letterE = random.nextInt(4), letterW = random.nextInt(4), letterT = random.nextInt(4);
-        for (int x = min.getX(); x <= maxX; x++) {
-            for (int y = min.getY(); y <= maxY; y++) {
-                for (int z = min.getZ(); z <= maxZ; z++) {
-                    boolean shell = x == min.getX() || x == maxX || y == min.getY() || y == maxY || z == min.getZ() || z == maxZ;
-                    BlockPos p = new BlockPos(x, y, z);
-                    if (!shell) {
-                        FeatureUtil.setForce(level, p, hollow ? Blocks.AIR.defaultBlockState() : body);
-                        continue;
-                    }
-                    int row = maxY - y;
-                    boolean lit = false;
-                    if (z == min.getZ()) lit |= pixel(letterN, row, maxX - x);
-                    if (z == maxZ) lit |= pixel(letterS, row, x - min.getX());
-                    if (x == maxX) lit |= pixel(letterE, row, maxZ - z);
-                    if (x == min.getX()) lit |= pixel(letterW, row, z - min.getZ());
-                    if (y == maxY) lit |= pixel(letterT, z - min.getZ(), x - min.getX());
-                    boolean edge = (x == min.getX() || x == maxX) && (z == min.getZ() || z == maxZ);
-                    FeatureUtil.setForce(level, p, lit && !edge ? paint : body);
-                }
-            }
+        BlockPos first = stand(level, origin.getX(), origin.getZ());
+        if (first == null) return false;
+        int kind = random.nextInt(KINDS);
+        cube(level, random, first, kind);
+        if (random.nextInt(5) < 2) return true;
+
+        Direction along = Direction.Plane.HORIZONTAL.getRandomDirection(random), aside = along.getClockWise();
+        int gap = random.nextInt(2), shift = random.nextInt(3) - 1;
+        BlockPos beside = first.relative(along, S + gap).relative(aside, shift);
+        BlockPos second = stand(level, beside.getX(), beside.getZ());
+        if (second == null) return true;
+        cube(level, random, second, other(random, kind));
+        if (second.getY() == first.getY() && random.nextInt(3) != 0) {
+            cube(level, random, first.relative(along, 1 + random.nextInt(2)).above(S), other(random, kind));
         }
-        if (hollow) {
-            BlockPos chest = new BlockPos(min.getX() + 2, min.getY() + 1, min.getZ() + 2);
-            FeatureUtil.setForce(level, chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.from2DDataValue(random.nextInt(4))));
-            FeatureUtil.stockContainer(level, chest, LOOT, random);
-        }
-        // Snowdrift heaped against one side, dusting on top.
-        Direction drift = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-        for (int a = -2; a <= 2; a++) {
-            for (int k = 1; k <= 2; k++) {
-                BlockPos side = ground.relative(drift, 2 + k).relative(drift.getClockWise(), a);
-                int gy = FeatureUtil.groundY(level, side.getX(), side.getZ());
-                if (gy == Integer.MIN_VALUE) continue;
-                for (int y = gy + 1; y <= gy + (3 - k); y++) FeatureUtil.setIfOpen(level, side.atY(y), Blocks.SNOW_BLOCK.defaultBlockState());
-            }
-        }
-        FeatureUtil.snowOver(level, min, new BlockPos(maxX, maxY + 1, maxZ), random, 0.7f);
         return true;
     }
 
-    private static boolean pixel(int letter, int row, int col) {
-        if (row < 0 || row >= S || col < 0 || col >= S) return false;
-        return FONT[letter][row].charAt(col) == '#';
+    private static int other(RandomSource random, int kind) {
+        return (kind + 1 + random.nextInt(KINDS - 1)) % KINDS;
+    }
+
+    /** The lowest north-western corner of a cube that rests on the lowest ground under it, or null where it would hang over a slope. */
+    private static BlockPos stand(WorldGenLevel level, int x, int z) {
+        int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+        for (int dx = 0; dx < S; dx++) {
+            for (int dz = 0; dz < S; dz++) {
+                int y = FeatureUtil.groundY(level, x + dx, z + dz);
+                if (y == Integer.MIN_VALUE || level.getBlockState(new BlockPos(x + dx, y, z + dz)).is(ModBlocks.GIANT_TOY_BLOCK.get())) return null;
+                low = Math.min(low, y);
+                high = Math.max(high, y);
+            }
+        }
+        return high - low > UNEVEN || level.isWaterAt(new BlockPos(x, low + 1, z)) ? null : new BlockPos(x, low + 1, z);
+    }
+
+    private static void cube(WorldGenLevel level, RandomSource random, BlockPos corner, int kind) {
+        for (int x = 0; x < S; x++) {
+            for (int y = 0; y < S; y++) {
+                for (int z = 0; z < S; z++) {
+                    FeatureUtil.setForce(level, corner.offset(x, y, z), ModBlocks.GIANT_TOY_BLOCK.get().piece(kind, x, y, z));
+                }
+            }
+        }
+        if (random.nextInt(3) == 0) {
+            BlockPos middle = corner.offset(1, 1, 1);
+            BlockState cache = Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP);
+            FeatureUtil.setForce(level, middle, cache);
+            FeatureUtil.stockContainer(level, middle, LOOT, random);
+        }
+        FeatureUtil.snowOver(level, corner.above(S - 1), corner.offset(S - 1, S - 1, S - 1), random, 1.0F);
     }
 }

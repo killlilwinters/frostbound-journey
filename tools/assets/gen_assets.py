@@ -121,6 +121,7 @@ BLOCKS: list[B] = [
     B("toy_block_b", "Toy Block (B)", tool="axe"),
     B("toy_block_c", "Toy Block (C)", tool="axe"),
     B("toy_block_d", "Toy Block (D)", tool="axe"),
+    B("giant_toy_block", "Giant Toy Block", model="giant_toy", tool="axe", loot="toy", item=False),
     B("red_toy_planks", "Red Toy Planks", tool="axe", tags=["minecraft:planks"], item_tags=["minecraft:planks"]),
     B("blue_toy_planks", "Blue Toy Planks", tool="axe", tags=["minecraft:planks"], item_tags=["minecraft:planks"]),
     B("yellow_toy_planks", "Yellow Toy Planks", tool="axe", tags=["minecraft:planks"], item_tags=["minecraft:planks"]),
@@ -295,6 +296,8 @@ def block_models(b: B) -> None:
     elif b.model == "carpet":
         w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/carpet", "textures": {"wool": tex(b.tex["wool"])}})
         w(bs, single(b))
+    elif b.model == "giant_toy":
+        giant_toy(b, m, bs)
     elif b.model == "fluid":
         w(os.path.join(m, b.id + ".json"), {"textures": {"particle": tex(b.id + "_still")}})
         w(bs, single(b))
@@ -303,6 +306,28 @@ def block_models(b: B) -> None:
         w(bs, single(b))
     if b.item:
         w(os.path.join(ASSETS, "items", b.id + ".json"), {"model": {"type": "minecraft:model", "model": item_model}})
+
+
+# paint of each kind, with the letter on its north and south, its east and west, and its top and bottom sides
+GIANT_TOYS = (("red", "aaa"), ("red", "cda"), ("blue", "bbb"), ("blue", "dab"), ("yellow", "bcc"), ("yellow", "ccb"))
+
+
+def giant_toy(b: B, m: str, bs: str) -> None:
+    """27 pieces whose outer sides each show their ninth of a 48 pixel painting; broken open they are bare oak inside."""
+    third = 16 / 3
+    for part in range(27):
+        x, z, y = part % 3, part // 3 % 3, part // 9
+        outer = {"north": (z == 0, 2 - x, 2 - y, "#z"), "south": (z == 2, x, 2 - y, "#z"), "west": (x == 0, z, 2 - y, "#x"),
+                 "east": (x == 2, 2 - z, 2 - y, "#x"), "up": (y == 2, x, z, "#y"), "down": (y == 0, x, 2 - z, "#y")}
+        faces = {side: ({"uv": [round(u * third, 4), round(v * third, 4), round((u + 1) * third, 4), round((v + 1) * third, 4)], "texture": t}
+                        if out else {"uv": [0, 0, 16, 16], "texture": "#inside"}) | {"cullface": side} for side, (out, u, v, t) in outer.items()}
+        w(os.path.join(m, "giant_toy", f"part_{part}.json"), {"parent": "minecraft:block/block", "textures": {
+            "inside": "minecraft:block/oak_planks", "particle": "minecraft:block/oak_planks"},
+            "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]})
+        for kind, (paint, letters) in enumerate(GIANT_TOYS):
+            w(os.path.join(m, "giant_toy", f"kind_{kind}_part_{part}.json"), {"parent": ref(f"giant_toy/part_{part}"), "textures": {
+                axis: tex(f"giant_toy_{paint}_{c}") for axis, c in zip("zxy", letters)}})
+    w(bs, {"variants": {f"kind={k},part={p}": {"model": ref(f"giant_toy/kind_{k}_part_{p}")} for k in range(6) for p in range(27)}})
 
 
 def pipework(b: B, m: str, bs: str) -> None:
@@ -398,6 +423,12 @@ def loot(b: B) -> None:
             {"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": 2},
                                                     {"type": "minecraft:explosion_decay"}], "name": f"{NS}:{arg}"}]}],
             "rolls": 1}]))
+    elif kind == "toy":
+        w(path, table(me, [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:alternatives", "children": [
+            *({"type": "minecraft:item", "name": f"{NS}:{paint}_toy_planks", "condition": {
+                "type": "minecraft:match_block", "blocks": me, "state": {"kind": str(k)}}}
+              for k, (paint, _) in enumerate(GIANT_TOYS[:-1])),
+            {"type": "minecraft:item", "name": f"{NS}:{GIANT_TOYS[-1][0]}_toy_planks"}]}], "rolls": 1}]))
     elif kind == "crop":
         item, lo, hi = arg.split(":")
         w(path, table(me, [

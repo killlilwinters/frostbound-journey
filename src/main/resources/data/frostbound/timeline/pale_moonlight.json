@@ -1,0 +1,27 @@
+{
+  "clock": "minecraft:overworld",
+  "period_ticks": 24000,
+  "tracks": {
+    "minecraft:visual/sky_light_color": {
+      "modifier": "add",
+      "keyframes": [
+        {
+          "ticks": 730,
+          "value": "#000000"
+        },
+        {
+          "ticks": 11270,
+          "value": "#000000"
+        },
+        {
+          "ticks": 13140,
+          "value": "#2c3600"
+        },
+        {
+          "ticks": 22860,
+          "value": "#2c3600"
+        }
+      ]
+    }
+  }
+}

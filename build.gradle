@@ -80,6 +80,14 @@ neoForge {
             systemProperty 'frostbound.terrainMap', (project.findProperty('map') ?: '4096,16').toString()
         }
 
+        // Dev: a server in a folder of its own, which makes a new world and stops (tools/worldgen/new_world.sh)
+        newWorld {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file("run/new_worlds/${project.findProperty('folder') ?: 'one'}")
+            systemProperty 'frostbound.worldgenAndExit', 'true'
+        }
+
         // Dev: launch the client straight into the showcase world and run a screenshot script
         autoshot {
             client()

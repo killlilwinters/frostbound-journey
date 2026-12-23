@@ -124,7 +124,7 @@ public final class SurvivalTests {
             t.assertTrue(player.isUsingItem(), "It cannot be eaten");
             candy.finishUsingItem(level, player);
             player.stopUsingItem();
-            t.assertTrue(player.getFoodData().getFoodLevel() == 10 && player.getFoodData().getSaturationLevel() < 1.0F,
+            t.assertTrue(player.getFoodData().getFoodLevel() == 7 && player.getFoodData().getSaturationLevel() < 1.0F,
                 "A lollipop fills " + player.getFoodData().getFoodLevel() + " and lasts " + player.getFoodData().getSaturationLevel());
             player.setShiftKeyDown(true);
             player.gameMode.useItemOn(player, level, candy, InteractionHand.MAIN_HAND, onGround);

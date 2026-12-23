@@ -2,6 +2,7 @@ package dev.frostbound.client.particle;
 
 import dev.frostbound.Frostbound;
 import dev.frostbound.registry.ModParticles;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -47,6 +48,14 @@ public final class BlizzardParticles {
             this.spin = (this.random.nextFloat() - 0.5F) * 0.3F;
             this.alpha = 0.95F;
             this.setColor(0.94F, 0.97F, 1.0F);
+        }
+
+        /** Flakes right before your eyes stay small: they should not hide what is coming through the storm. */
+        @Override
+        public float getQuadSize(float partial) {
+            var viewer = Minecraft.getInstance().player;
+            double away = viewer == null ? 9 : Math.sqrt(viewer.getEyePosition(partial).distanceToSqr(this.x, this.y, this.z));
+            return this.quadSize * (float) Math.clamp(away / 4.5, 0.2, 1.0);
         }
 
         @Override

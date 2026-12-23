@@ -4,6 +4,7 @@ import dev.frostbound.Frostbound;
 import dev.frostbound.block.BrassPipeBlock;
 import dev.frostbound.block.DecorLeavesBlock;
 import dev.frostbound.block.FrostPlantBlock;
+import dev.frostbound.block.GiantToyBlock;
 import dev.frostbound.block.GiftBlock;
 import dev.frostbound.block.HangingDecorBlock;
 import dev.frostbound.block.HotCocoaBlock;
@@ -180,6 +181,9 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> TOY_BLOCK_B = toy("toy_block_b", MapColor.COLOR_BLUE);
     public static final DeferredBlock<Block> TOY_BLOCK_C = toy("toy_block_c", MapColor.GOLD);
     public static final DeferredBlock<Block> TOY_BLOCK_D = toy("toy_block_d", MapColor.COLOR_GREEN);
+    /** The pieces of the giant ones; the valley is the only place that has them. */
+    public static final DeferredBlock<GiantToyBlock> GIANT_TOY_BLOCK = BLOCKS.registerBlock("giant_toy_block", GiantToyBlock::new,
+            p -> p.mapColor(MapColor.WOOD).strength(2.0f, 3.0f).sound(BlockSoundSets.WOOD).ignitedByLava());
     public static final DeferredBlock<Block> RED_TOY_PLANKS = toy("red_toy_planks", MapColor.COLOR_RED);
     public static final DeferredBlock<Block> BLUE_TOY_PLANKS = toy("blue_toy_planks", MapColor.COLOR_BLUE);
     public static final DeferredBlock<Block> YELLOW_TOY_PLANKS = toy("yellow_toy_planks", MapColor.COLOR_YELLOW);

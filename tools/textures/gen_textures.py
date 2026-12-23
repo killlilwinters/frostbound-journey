@@ -106,7 +106,7 @@ def settle(img: Image.Image, contrast: float, colour: float) -> Image.Image:
 
 
 # How far each family is calmed down before it is written: (contrast, colour), by a part of its name.
-CALM = {"gift_block": (0.80, 0.84), "ornament_glass": (0.85, 0.84), "toy_block": (0.76, 0.84), "toy_planks": (0.85, 0.84), "gumdrop": (0.90, 0.80),
+CALM = {"gift_block": (0.80, 0.84), "ornament_glass": (0.85, 0.84), "toy_planks": (0.85, 0.84), "gumdrop": (0.90, 0.80),
         "_swirl": (0.95, 0.84), "candy_block": (0.95, 0.88), "candy_cane_block": (0.84, 0.86), "peppermint_log": (0.86, 0.86),
         "solstice_crystal": (0.72, 0.84), "crystal_cluster": (0.82, 0.86), "runic_deepslate": (0.72, 0.80),
         "aurora_star_ore": (0.80, 0.90), "aurora_star_block": (0.72, 0.84), "aurora_moss": (0.72, 0.84), "ornament_cap": (0.72, 0.84),
@@ -1257,27 +1257,61 @@ LETTERS = {
 }
 
 
-def toy_block(name: str, base: str, letter: str, ch: str) -> Image.Image:
-    b, l = hx(base), hx(letter)
-    img = new()
-    px = img.load()
+TOY_PAINT = {"red": "b3301f", "blue": "2f5ca6", "yellow": "dba52a", "green": "3d7a3a"}
+
+
+def serif(ch: str, u: float, v: float) -> bool:
+    """A bold serif letter in the unit square, as it is stencilled on wooden alphabet blocks."""
+    def ring(cx, cy, rx, ry, ix, iy):
+        x, y = u - cx, v - cy
+        return (x / rx) ** 2 + (y / ry) ** 2 <= 1 and (x / ix) ** 2 + (y / iy) ** 2 >= 1
+    if ch == "A":
+        left, right = 0.45 - 0.36 * v, 0.50 + 0.36 * v
+        foot = v > 0.91 and (u < 0.32 or u > 0.60)
+        return foot or left <= u <= left + 0.11 or right - 0.10 <= u <= right + 0.12 or (0.58 < v < 0.68 and left < u < right)
+    stem = 0.14 <= u <= 0.36 or (u < 0.42 and (v < 0.08 or v > 0.92))
+    if ch == "B":
+        return stem or (u > 0.30 and (ring(0.42, 0.26, 0.42, 0.27, 0.20, 0.17) or ring(0.42, 0.74, 0.52, 0.27, 0.28, 0.17)))
+    if ch == "C":
+        return (ring(0.54, 0.50, 0.50, 0.50, 0.27, 0.40) and not (u > 0.66 and 0.34 < v < 0.68)) or (0.84 < u < 0.94 and (0.06 < v < 0.34 or 0.68 < v < 0.82))
+    return stem or (u > 0.30 and ring(0.36, 0.50, 0.60, 0.50, 0.36, 0.40))
+
+
+def toy_face(name: str, paint: str, ch: str, size: int) -> Image.Image:
+    """Bare oak with a painted frame and letter, both rubbed away at the corners. Three blocks wide for the giant ones."""
+    wood = Image.new("RGBA", (size, size))
+    px = wood.load()
     rng = rng_for(name)
-    for y in range(N):
-        for x in range(N):
-            c = shade(b, 0.97 + rng.random() * 0.05)
-            if x == 0 or y == 0:
-                c = shade(b, 1.32)
-            elif x == 15 or y == 15:
-                c = shade(b, 0.6)
-            elif x == 1 or y == 1:
-                c = shade(b, 1.12)
-            elif x == 14 or y == 14:
-                c = shade(b, 0.8)
+    for y in range(size):
+        board = y // 4
+        for x in range(size):
+            c = shade(hx("a9874f"), 0.88 + 0.10 * ((x * 5 // 3 + board * 11) % 7) / 6 + 0.05 * rng.random())
+            if y % 4 == 3:
+                c = shade(c, 0.74)
+            elif x == (board * 19 + 7) % size:
+                c = shade(c, 0.80)
             px[x, y] = c
-    cells = [(xx, yy) for yy, row in enumerate(LETTERS[ch]) for xx, c in enumerate(row) if c == "#"]
-    put(img, [(4 + x + 1, 3 + y + 1) for x, y in cells], shade(b, 0.55))
-    put(img, [(4 + x, 3 + y) for x, y in cells], l)
-    return img
+    big = size > N
+    inset, width, corner = (2, 4, 3) if big else (1, 1, 1)
+    colour = hx(TOY_PAINT[paint])
+    worn = [value_noise(rng, 4 if big else 8) for _ in range(9)]
+    for y in range(size):
+        for x in range(size):
+            edge = min(x, y, size - 1 - x, size - 1 - y)
+            other = sorted((min(x, size - 1 - x), min(y, size - 1 - y)))[1]
+            frame = inset <= edge < inset + width or (inset + width <= edge and edge + other < 2 * (inset + width) + corner - 1)
+            if big:
+                letter = 12 <= x < 37 and 11 <= y < 38 and serif(ch, (x - 11.5) / 25, (y - 10.5) / 27)
+            else:
+                letter = 4 <= x < 11 and 4 <= y < 13 and LETTERS[ch][y - 4][x - 4] == "#"
+            if not (frame or letter):
+                continue
+            rub = worn[(y // N) * 3 + x // N][y % N][x % N] * 0.6 + rng.random() * 0.4
+            if big and rub > (0.60 if edge <= inset else 0.70 if frame else 0.80):
+                continue
+            under = sum(px[x, y][:3]) / (3 * 128)            # the boards still show through the paint
+            px[x, y] = shade(colour, max(0.62, min(1.08, 0.42 + 0.58 * under)) * (0.94 + 0.10 * rng.random()))
+    return wood
 
 
 # ---- Gift Tundra / Glacier / Caverns ------------------------------------------------------------
@@ -1528,9 +1562,11 @@ def main() -> None:
     blocks["star_lantern"] = lantern_sheet("b88f42", "f6d58c", "fff3cf")
 
     # Frozen Toybox Valley
-    for (bid, base, letter, ch) in [("toy_block_a", "d23a3a", "f6d23c", "A"), ("toy_block_b", "2f62c8", "ffffff", "B"),
-                                    ("toy_block_c", "f0c030", "d23a3a", "C"), ("toy_block_d", "2f9a4a", "ffffff", "D")]:
-        blocks[bid] = toy_block(bid, base, letter, ch)
+    for paint, ch in (("red", "A"), ("blue", "B"), ("yellow", "C"), ("green", "D")):
+        blocks[f"toy_block_{ch.lower()}"] = toy_face(f"toy_block_{ch}", paint, ch, N)
+    for paint, letters in (("red", "ACD"), ("blue", "ABD"), ("yellow", "BC")):
+        for ch in letters:
+            blocks[f"giant_toy_{paint}_{ch.lower()}"] = toy_face(f"giant_toy_{paint}_{ch}", paint, ch, 3 * N)
     for color, base in [("red", "c8333a"), ("blue", "3462c0"), ("yellow", "e8b830"), ("cream", "eedcb8")]:
         blocks[f"{color}_toy_planks"] = planks(f"{color}_toy_planks", hx(base))
 

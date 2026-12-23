@@ -77,9 +77,9 @@ public final class ModItems {
 
     static {
         ModBlocks.WITH_ITEMS.forEach(b -> CREATIVE_ORDER.add(ModBlocks.SMALL_LOLLIPOPS.contains(b)
-            // Pocketfuls of these are easily picked: half a steak each, but it does not last.
+            // The canyon is full of them, so one is only half a drumstick.
             ? ITEMS.registerItem(b.getId().getPath(), p -> new LollipopItem(b.get(), p.useBlockDescriptionPrefix()
-                .food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.1f).build(), Consumables.defaultFood().consumeSeconds(1.2F).build())))
+                .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.1f).build(), Consumables.defaultFood().consumeSeconds(0.8F).build())))
             : ITEMS.registerSimpleBlockItem(b)));
     }
 

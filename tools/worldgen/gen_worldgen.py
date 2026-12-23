@@ -406,13 +406,13 @@ def build_features() -> dict[str, list[str | None]]:
     railway = feature("frozen_toy_railway", {"type": f"{NS}:toy_railway"})
     nutcracker_fallback = feature("nutcracker_statue", {"type": f"{NS}:nutcracker_statue"})
     nutcrackers = template_surface("fallen_nutcracker_colossi", [("nutcracker_leaning", 3), ("nutcracker_toppled", 2),
-                                                                 ("nutcracker_sunken", 2)], rarity(6), level=(9, 4))
+                                                                 ("nutcracker_sunken", 2)], rarity(26), level=(9, 4))
     P["frozen_toybox_valley"] += [
         nutcrackers or surface("fallen_nutcracker_statues", nutcracker_fallback, rarity(28)),
         template_surface("toybox_railway_wrecks", [("toybox_tunnel", 3), ("toybox_derailment", 2)], rarity(4), level=(10, 4)),
         surface("giant_toy_blocks", toy_block, rarity(2)),
         surface("frozen_toy_railways", railway, rarity(5)),
-        tree_placed("toybox_spruces", snowy_trees, wcount((2, 5), (4, 3), (6, 1))),
+        tree_placed("toybox_spruces", snowy_trees, wcount((0, 3), (2, 4), (4, 2))),
         fern_sparse, rare_gift,
     ]
 
@@ -722,11 +722,12 @@ def canyon_rule() -> dict:
     ginger, wafer, icing = fb("gingerbread_stone"), fb("wafer_block"), fb("white_icing_block")
     candy_cake = seq(cond({"type": "minecraft:not", "invert": y_above(74, 3)}, block("minecraft:stone")),
                      layers("candy", [(ginger, 5, 9), (ginger, 3, 6)], [(icing, 4), (ginger, 6), (fb("red_candy_block"), 1), (wafer, 1)]))
-    ginger_cake = layers("ginger", [(ginger, 5, 10), (wafer, 2, 3), (ginger, 4, 8)], [(icing, 3), (ginger, 5), (wafer, 2)])
+    ginger_cake = layers("ginger", [(ginger, 5, 10), (wafer, 2, 3), (ginger, 4, 8)], [(icing, 3), (ginger, 5), (wafer, 2)], lo=34)
     ice_cake = layers("glacier", [("minecraft:packed_ice", 4, 9), ("minecraft:snow_block", 2, 4), ("minecraft:packed_ice", 3, 7)],
                       [("minecraft:blue_ice", 5), ("minecraft:snow_block", 2)])
     ice = seq(cond(noise("minecraft:packed_ice", 0.05, 0.6), block("minecraft:blue_ice")), block("minecraft:packed_ice"))
-    return cond(y_above(60), seq(
+    cellar = cond(y_above(34), cond(biome_is("gingerbread_canyon"), ginger_cake))      # caves that open in the canyon floor are baked too
+    return seq(cond(y_above(60), seq(
         # Candy Cane Canyon: gingerbread cake cliffs, icing on every ledge, a cherry syrup stream at the bottom
         cond(biome_is("candy_cane_canyon"), seq(
             cond(ON_FLOOR, cond(DRY_SURF, seq(
@@ -761,7 +762,7 @@ def canyon_rule() -> dict:
                 cond(noise("minecraft:packed_ice", 0.0, 0.25), block("minecraft:packed_ice")),
                 cond(DRY_SURF, block("minecraft:snow_block")))),
             ice_cake)),
-    ))
+    )), cellar)
 
 
 def material_rule() -> dict:
@@ -800,6 +801,16 @@ def material_rule() -> dict:
                            cond(noise("minecraft:packed_ice", 0.35, 0.6), block("minecraft:packed_ice")))),
         cond("minecraft:on_ceiling", cond(noise("minecraft:calcite", -0.2, 0.2), block("minecraft:calcite")))))))
     return seq(canyon_rule(), cond({"type": "minecraft:above_preliminary_surface"}, surface_rules), cavern)
+
+
+# =========================================================================== light
+def moonlight() -> None:
+    """Vanilla's night turns snow and ice a loud blue. Here the moon over the snow is paler, so white stays nearly white."""
+    w(os.path.join(DATA, NS, "timeline", "pale_moonlight.json"), {"clock": "minecraft:overworld", "period_ticks": 24000, "tracks": {
+        "minecraft:visual/sky_light_color": {"modifier": "add", "keyframes": [
+            {"ticks": 730, "value": "#000000"}, {"ticks": 11270, "value": "#000000"},
+            {"ticks": 13140, "value": "#2c3600"}, {"ticks": 22860, "value": "#2c3600"}]}}})
+    w(os.path.join(DATA, "minecraft", "tags", "timeline", "in_overworld.json"), {"replace": False, "values": [fb("pale_moonlight")]})
 
 
 # =========================================================================== tags
@@ -852,6 +863,7 @@ def main() -> None:
         w(os.path.join(WG, "placed_feature", name + ".json"), cfg)
     w(os.path.join(WG, "material_rule", "overworld_surface.json"), material_rule())
     tags()
+    moonlight()
     print(f"{len(BIOME_DEFS)} biomes, {len(FEATURES)} features, {len(PLACED)} placed features, "
           f"{len(TEMPLATES)} Astra templates available")
 

@@ -1,0 +1,78 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "frostbound:red_toy_planks",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "frostbound:giant_toy_block",
+                "state": {
+                  "kind": "0"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "frostbound:red_toy_planks",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "frostbound:giant_toy_block",
+                "state": {
+                  "kind": "1"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "frostbound:blue_toy_planks",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "frostbound:giant_toy_block",
+                "state": {
+                  "kind": "2"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "frostbound:blue_toy_planks",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "frostbound:giant_toy_block",
+                "state": {
+                  "kind": "3"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "frostbound:yellow_toy_planks",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "frostbound:giant_toy_block",
+                "state": {
+                  "kind": "4"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "frostbound:yellow_toy_planks"
+            }
+          ]
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "frostbound:blocks/giant_toy_block"
+}

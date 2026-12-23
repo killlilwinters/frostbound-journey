@@ -98,7 +98,7 @@ public final class AutoShot {
             String line = steps.poll();
             String op = line.contains(" ") ? line.substring(0, line.indexOf(' ')) : line;
             String arg = line.contains(" ") ? line.substring(line.indexOf(' ') + 1).strip() : "";
-            if (server == null && java.util.Set.of("goto", "near", "frame", "gorge", "struct").contains(op)) {
+            if (server == null && java.util.Set.of("goto", "near", "frame", "gorge", "struct", "clearing").contains(op)) {
                 Frostbound.LOGGER.warn("[AutoShot] only in single player: {}", line);
                 continue;
             }
@@ -135,6 +135,7 @@ public final class AutoShot {
                     double[] a = java.util.Arrays.stream(arg.split(" ")).mapToDouble(Double::parseDouble).toArray();
                     server.execute(() -> alongGorge(server, a));
                 }
+                case "clearing" -> server.execute(() -> clearing(server));
                 case "struct" -> {
                     String[] a = arg.split(" ");
                     server.execute(() -> gotoStructure(server, a));
@@ -293,6 +294,9 @@ public final class AutoShot {
             var corner = start.getPieces().getFirst().getBoundingBox();
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), String.format(Locale.ROOT,
                     "execute in " + level.dimension().identifier() + " run summon minecraft:marker %d %d %d {Tags:[\"origin\"]}", corner.minX(), corner.minY(), corner.minZ()));
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "kill @e[type=minecraft:marker,tag=deep]");
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), String.format(Locale.ROOT,
+                    "execute in " + level.dimension().identifier() + " run summon minecraft:marker %d %d %d {Tags:[\"deep\"]}", middle.getX(), start.getBoundingBox().minY() + 12, middle.getZ()));
             double[] gate = dev.frostbound.outpost.OutpostModule.castleView(start.getPieces().getFirst());
             if (gate != null) {
                 server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "kill @e[type=minecraft:marker,tag=gate]");
@@ -376,6 +380,31 @@ public final class AutoShot {
         var direct = level.clip(new ClipContext(eye, target, ClipContext.Block.OUTLINE,
             ClipContext.Fluid.ANY, viewer));
         return direct.getLocation().distanceTo(target) < 2 ? score : score * 0.4;
+    }
+
+    /** Marks ("spot") the nearest level ground without trees: 13 blocks wide and 14 deep to the south of the marker, room for a scene. */
+    private static void clearing(IntegratedServer server) {
+        var player = server.getPlayerList().getPlayers().getFirst();
+        ServerLevel level = player.level();
+        BlockPos from = player.blockPosition(), best = null;
+        int bestScore = Integer.MAX_VALUE;
+        for (int x = -88; x <= 88; x += 2) {
+            for (int z = -88; z <= 88; z += 2) {
+                int bx = from.getX() + x, bz = from.getZ() + z, h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz), rough = 0;
+                if (!level.getFluidState(new BlockPos(bx, h - 1, bz)).isEmpty() || level.getBlockState(new BlockPos(bx, h - 1, bz)).is(net.minecraft.tags.BlockTags.ICE)) continue;
+                for (int dx = -6; dx <= 6; dx += 2) for (int dz = -1; dz <= 13; dz += 2) {
+                    int off = Math.abs(level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx + dx, bz + dz) - h);
+                    rough += off > 2 ? 40 : off;
+                }
+                int score = rough * 12 + (Math.abs(x) + Math.abs(z)) / 4;
+                if (score < bestScore) { bestScore = score; best = new BlockPos(bx, h, bz); }
+            }
+        }
+        if (best == null) { Frostbound.LOGGER.warn("[AutoShot] no clearing here"); return; }
+        Frostbound.LOGGER.info("[AutoShot] clearing at {} (score {})", best.toShortString(), bestScore);
+        String at = best.getX() + " " + best.getY() + " " + best.getZ();
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "kill @e[type=minecraft:marker,tag=spot]");
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "execute in " + level.dimension().identifier() + " run summon minecraft:marker " + at + " {Tags:[\"spot\"]}");
     }
 
     private static void frameBlock(IntegratedServer server, String[] a) {

@@ -66,6 +66,7 @@ public final class WinterVillagers {
         FlareBurns.init(modBus);
         WinterVillagerTests.init(modBus);
         NeoForge.EVENT_BUS.addListener(WinterVillagers::onInteract);
+        WorldStart.install(NeoForge.EVENT_BUS);
     }
 
     private static void job(String name, String workstation, VoxelShape shape, SoundEvent sound) {

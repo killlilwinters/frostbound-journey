@@ -38,7 +38,7 @@ public final class BlizzardClient {
     private static WindLoopSound indoorLoop;
     private static int gustCooldown = 200;
     /** Blocks around the camera that stay crisp in a whiteout: enough to fight in. */
-    private static final float NEAR_CLEAR = 3.0F;
+    private static final float NEAR_CLEAR = 7.0F;
 
     private BlizzardClient() {}
 
@@ -92,7 +92,7 @@ public final class BlizzardClient {
     private static void spawnSnow(Minecraft mc, ClientLevel level, LocalPlayer player) {
         RandomSource random = level.getRandom();
         ParticleStatus setting = mc.options.particles().get();
-        int density = setting == ParticleStatus.ALL ? 46 : setting == ParticleStatus.DECREASED ? 20 : 6;
+        int density = setting == ParticleStatus.ALL ? 36 : setting == ParticleStatus.DECREASED ? 16 : 5;
         double angle = windAngle(level);
         double gust = 0.75 + 0.35 * Math.sin(level.getGameTime() / 23.0) * Math.sin(level.getGameTime() / 61.0);
         double wx = Math.cos(angle) * gust;
@@ -110,7 +110,7 @@ public final class BlizzardClient {
             double speed = 0.8 + random.nextDouble() * 0.45;
             level.addParticle(ModParticles.BLIZZARD_FLAKE.get(), x, y, z, wx * speed, -0.12 - random.nextDouble() * 0.12, wz * speed);
         }
-        int streaks = Math.round(density / 9.0F * intensity);
+        int streaks = Math.round(density / 6.0F * intensity);
         for (int i = 0; i < streaks; i++) {
             double x = player.getX() + (random.nextDouble() - 0.5) * 20 - wx * 8;
             double y = player.getY() + random.nextDouble() * 4.0 - 0.5;
@@ -160,9 +160,9 @@ public final class BlizzardClient {
         long tod = Math.floorMod(level.getOverworldClockTime(), 24_000L);
         // 1 at noon, 0 at midnight, smooth through dusk and dawn
         float day = (float) (0.5 + 0.5 * Math.cos((tod - 6000) / 24000.0 * Math.PI * 2));
-        float r = Mth.lerp(day, 0.22F, 0.80F);
-        float g = Mth.lerp(day, 0.26F, 0.85F);
-        float b = Mth.lerp(day, 0.36F, 0.92F);
+        float r = Mth.lerp(day, 0.145F, 0.80F);
+        float g = Mth.lerp(day, 0.195F, 0.85F);
+        float b = Mth.lerp(day, 0.225F, 0.92F);
         // Nearly opaque: the sunset would otherwise tint the whole storm purple.
         float t = Math.min(1.0F, intensity * 1.6F) * 0.97F;
         event.setRed(Mth.lerp(t, event.getRed(), r));

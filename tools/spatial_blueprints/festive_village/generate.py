@@ -357,7 +357,7 @@ def registries():
     pool("terminators", {V+"terminus": 1})
     village = FB+"festive_village"
     save(DATA / "tags/worldgen/biome/has_structure/festive_village.json", dict(
-        values=[FB+b for b in ("gift_tundra", "frosted_pine_valley", "midnight_astral_snowfield")]))
+        values=[FB+b for b in ("gift_tundra", "frosted_pine_valley", "midnight_astral_snowfield", "frozen_toybox_valley")]))
     # The square has one more foundation layer than a vanilla meeting point.
     save(WORLD / "structure/festive_village.json", dict(
         type=FB+"stilt_village", biomes="#frostbound:has_structure/festive_village",
@@ -365,7 +365,7 @@ def registries():
         size=6, spawn_overrides={}, start_height={"absolute": -1}, start_pool=FB+V+"square",
         step="surface_structures", terrain_adaptation="beard_thin", use_expansion_hack=True))
     save(WORLD / "structure_set/festive_village.json", dict(
-        placement=dict(type=MC+"random_spread", salt=10387312, separation=8, spacing=26),
+        placement=dict(type=MC+"random_spread", salt=10387312, separation=9, spacing=23),
         structures=[dict(structure=village, weight=1)]))
     rules = [dict(input_predicate=dict(block=MC+"snow_block", predicate_type=MC+"block_match"),
                   location_predicate=dict(block=MC+b, predicate_type=MC+"block_match"),
