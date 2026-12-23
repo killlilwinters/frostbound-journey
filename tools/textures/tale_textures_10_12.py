@@ -5,8 +5,8 @@ import math
 
 from PIL import Image
 
-from gen_textures import N, Color, brass_plate, crystal_cluster, four, from_mask, hx, lantern_item, lantern_sheet, mix, new, put, rgba, rng_for, save, shade, shard, strewn, voronoi
-from tale_textures import grain, rings
+from gen_textures import N, Color, crystal_cluster, four, from_mask, hx, lantern_item, lantern_sheet, mix, new, put, rgba, rng_for, save, shade, shard, strewn, voronoi
+from tale_textures import grain
 from tale_textures_4_6 import film
 
 WHITE = hx("ffffff")
@@ -70,22 +70,6 @@ def fan(hue: str) -> Image.Image:
 
 
 KELP = [hx("1f6f68"), hx("2f8f80"), hx("46ab94"), hx("6cc7a8"), hx("a8e6c6")]
-
-
-def kelp_pillar() -> tuple[Image.Image, Image.Image]:
-    """Leaves that froze pressed together, seen through clear ice."""
-    side = grain("luminous_kelp_pillar", KELP[:4], 40, (4, 9), strength=1.3)
-    px = side.load()
-    for x, y in ((2, 3), (7, 11), (12, 6), (10, 14), (5, 7)):
-        px[x, y] = KELP[4]
-        px[x, (y + 1) % N] = mix(KELP[3], KELP[4], 0.5)
-    top = strewn("luminous_kelp_pillar_top", KELP[1:], 40, 3)
-    for img in (side, top):
-        q = img.load()
-        for y in range(N):
-            for x in range(N):
-                q[x, y] = rgba(q[x, y], 232)
-    return side, top
 
 
 def kelp(tip: bool) -> Image.Image:
@@ -264,51 +248,7 @@ ASHLAR = [hx("4f514c"), hx("5b5d57"), hx("676961"), hx("73756c"), hx("7f8177")]
 MOSS = [hx("3f5230"), hx("4d6239"), hx("5d7444")]
 
 
-def ashlar(k: int) -> Image.Image:
-    """Two courses of dressed stone. All four share their joints; the moss in them differs."""
-    img = strewn("cathedral_ashlar", ASHLAR, 52, 3)
-    px = img.load()
-    joint, lit = hx("3c3e3a"), hx("888a80")
-    for x in range(N):
-        px[x, 7] = px[x, 15] = joint
-        px[x, 0] = px[x, 8] = mix(px[x, 0 if x % 2 else 8], lit, 0.5)
-    for y in range(0, 7):
-        px[9, y] = joint
-        px[10, y] = mix(px[10, y], lit, 0.4)
-    for y in range(8, 15):
-        px[1, y] = joint
-        px[2, y] = mix(px[2, y], lit, 0.4)
-    rng = rng_for(f"cathedral_ashlar_moss_{k}")
-    for _ in range((3, 6, 4, 8)[k]):
-        x, y = rng.randrange(1, 14), rng.choice((5, 6, 13, 14, 3, 11))
-        for a, b in ((0, 0), (1, 0), (0, 1), (-1, 1), (1, 1), (0, -1)):
-            if rng.random() < 0.75 and 0 <= y + b < N:
-                px[(x + a) % N, y + b] = MOSS[rng.randrange(3)]
-    return img
-
-
 SOOT = [hx("242326"), hx("2e2d30"), hx("39373a"), hx("454345"), hx("535051")]
-
-
-def soot_ashlar(k: int) -> Image.Image:
-    """The dressed stone of the abbey under centuries of smoke: nearly black, with pale runs where the rain found a way down."""
-    img = strewn("soot_ashlar", SOOT, 50, 3)
-    px = img.load()
-    joint, lit = hx("19181b"), hx("5f5b5a")
-    for x in range(N):
-        px[x, 7] = px[x, 15] = joint
-        px[x, 0] = mix(px[x, 0], lit, 0.45) if x % 3 else px[x, 0]
-        px[x, 8] = mix(px[x, 8], lit, 0.45) if x % 3 != 1 else px[x, 8]
-    for y in range(0, 7):
-        px[9, y] = joint
-    for y in range(8, 15):
-        px[1, y] = joint
-    rng = rng_for(f"soot_ashlar_runs_{k}")
-    for _ in range((1, 0, 2, 1)[k]):
-        x, y, long = rng.choice((3, 5, 7, 11, 13)), rng.choice((1, 9)), rng.randint(3, 5)
-        for i in range(long):
-            px[x, y + i] = mix(px[x, y + i], hx("8a8480"), 0.42 - 0.07 * i)
-    return img
 
 
 def mourner_robe() -> Image.Image:
@@ -567,19 +507,6 @@ def gilded(k: int) -> Image.Image:
 BRASS = [hx("8a6526"), hx("a97f33"), hx("c49a45"), hx("d6ae58"), hx("e8c777")]
 
 
-def old_brass() -> Image.Image:
-    """Cast brass that has stood in the weather: a soft sheen, and green in its lower corners."""
-    img = brass_plate("weathered_brass_block", BRASS)
-    px = img.load()
-    rng = rng_for("weathered_brass_patina")
-    for x, y in ((1, 14), (2, 14), (1, 13), (3, 14), (13, 14), (14, 14), (14, 13), (14, 1), (8, 14)):
-        if rng.random() < 0.8:
-            px[x, y] = mix(px[x, y], hx("6f9480"), 0.5)
-    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
-        px[x, y], px[x, y - 1] = BRASS[0], BRASS[4]
-    return img
-
-
 def lens() -> Image.Image:
     """Ground glass with a breath of blue in it. One arc of light runs from corner to corner."""
     img = new(hx("9fdbe6", 84))
@@ -637,10 +564,6 @@ def astrolabe(k: int) -> Image.Image:
     return img
 
 
-def knocker() -> Image.Image:
-    return strewn("shrine_wax", [hx("d9cdb0"), hx("e6dcc3"), hx("f1e9d6"), hx("f9f4e8")], 24, 2)
-
-
 # ---------------------------------------------------------------------------
 def draw(blocks: dict[str, Image.Image]) -> None:
     # ---- the reef
@@ -652,21 +575,17 @@ def draw(blocks: dict[str, Image.Image]) -> None:
         blocks[hue + "_reef_lantern"] = lantern_sheet(metal, glow, heart)
         save(lantern_item(metal, glow, heart), "item", hue + "_reef_lantern")
         save(shard("%02x%02x%02x" % c[2][:3]), "item", hue + "_frost_coral_shard")
-    blocks["luminous_kelp_pillar"], blocks["luminous_kelp_pillar_top"] = kelp_pillar()
     blocks["luminous_kelp"], blocks["luminous_kelp_tip"] = kelp(False), kelp(True)
     blocks["sea_pearl_icicle_cluster"], blocks["sea_pearl_icicle_cluster_end"] = pearl_cluster(False), pearl_cluster(True)
     blocks["glacier_glass_ice"] = glacier_glass()
     for hue, c in GLOW.items():
         blocks[hue + "_glowstone"] = glowstone(hue, lambda x, y, c=hx(c): c)
     film(aurora_film(), "aurora_prismatic_glowstone", 7)
-    blocks["chandelier_metal"] = chandelier_metal()
     save(core(PEARL_CORE), "item", "sea_pearl_core")
     save(core(PRISM_CORE), "item", "prism_coral_core")
     save(abyssal_charm(), "item", "abyssal_frost_charm")
 
     # ---- the cathedral
-    four(blocks, "cathedral_mossy_ashlar", ashlar)
-    four(blocks, "soot_blackened_ashlar", soot_ashlar)
     blocks["mourner_robe"], blocks["mourner_void"] = mourner_robe(), mourner_void()
     blocks["carved_gothic_pillar"], blocks["carved_gothic_pillar_top"] = gothic_pillar()
     blocks["soot_blackened_pillar"], blocks["soot_blackened_pillar_top"] = gothic_pillar(SOOT, 0)
@@ -677,7 +596,6 @@ def draw(blocks: dict[str, Image.Image]) -> None:
     blocks["crimson_frost_rose"] = rose_low()
     for half in ("lower", "upper"):
         blocks["tall_crimson_frost_rose_" + half] = rose_tall(half)
-    blocks["shrine_wax"] = knocker()
     save(relic(), "item", "gilded_relic")
 
     # ---- the observatory
@@ -687,7 +605,7 @@ def draw(blocks: dict[str, Image.Image]) -> None:
         blocks[f"star_chart_tile_{part}"], blocks[f"star_chart_lines_{part}"] = ground.crop((x, y, x + N, y + N)), light.crop((x, y, x + N, y + N))
     blocks["star_chart_side"] = strewn("star_chart_tile", NIGHT, 40, 3)
     four(blocks, "gilded_constellation_tile", gilded)
-    blocks["weathered_brass_block"], blocks["observatory_lens_glass"], blocks["telescope_eyepiece"] = old_brass(), lens(), tube_end()
+    blocks["observatory_lens_glass"], blocks["telescope_eyepiece"] = lens(), tube_end()
     blocks["copper_observatory_lamp"] = lantern_sheet("a85f3c", "ffc06a", "fff1cc")
     save(lantern_item("a85f3c", "ffc06a", "fff1cc"), "item", "copper_observatory_lamp")
     blocks["celestial_star_crystal"] = crystal_cluster("celestial_star_crystal", "ecc772")

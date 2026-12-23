@@ -15,18 +15,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 
+import events  # noqa: E402
 import lands_new  # noqa: E402
+import lands_old  # noqa: E402
 from export import ffmpeg  # noqa: E402
 from synth import SR, lufs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "src/main/resources/assets/frostbound/sounds/music"
-PIECES = dict(lands_new.PIECES)
-try:
-    import lands_old  # noqa: E402
-    PIECES |= lands_old.PIECES
-except ImportError:
-    pass
+PIECES = lands_new.PIECES | lands_old.PIECES | events.PIECES
 
 
 def measure(x: np.ndarray) -> str:

@@ -318,24 +318,6 @@ def page_particle(k: int) -> Image.Image:
 IRON = [hx("33352f"), hx("3f423b"), hx("4b4f46"), hx("585d52")]
 
 
-def greenhouse_frame() -> Image.Image:
-    """Riveted iron with verdigris in its corners."""
-    img = strewn("greenhouse_frame", IRON, 34, 3)
-    px = img.load()
-    rng = rng_for("greenhouse_frame_rust")
-    for i in range(N):
-        px[i, 0] = px[0, i] = IRON[3]
-        px[i, 15] = px[15, i] = IRON[0]
-    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
-        px[x, y] = hx("747a6c")
-        px[x, y + 1] = IRON[0]
-    for _ in range(26):
-        x, y = rng.randrange(N), rng.randrange(N)
-        if min(x, y, 15 - x, 15 - y) < 4:
-            px[x, y] = mix(px[x, y], hx("5f9080"), 0.55)
-    return img
-
-
 def greenhouse_glass(edge: bool = False) -> Image.Image:
     """White glazing bars round a clear pane, with frost creeping in from the corners."""
     img = new()
@@ -429,18 +411,6 @@ def vial_item() -> Image.Image:
                       "..rrR.aaa.eeE...", "..RRR.awA.EEE...", "......aaA.......", "......aaA.......", "......AAA.......", "................", "................", "................"], out)
 
 
-def frostcap_skin(base: str, name: str) -> Image.Image:
-    """The cap of a giant mushroom: matt skin, pale spots, some frost."""
-    c = hx(base)
-    img = strewn(name, [shade(c, 0.84), shade(c, 0.93), c, shade(c, 1.08)], 42, 3)
-    px = img.load()
-    for x, y, big in ((3, 3, 1), (11, 5, 1), (6, 10, 1), (14, 12, 0), (1, 13, 0), (8, 1, 0)):
-        cells = [(0, 0), (1, 0), (0, 1), (1, 1)] + ([(2, 0), (2, 1), (0, 2), (1, 2)] if big else [])
-        for a, b in cells:
-            px[(x + a) % N, (y + b) % N] = hx("e9ece8") if (a + b) % 3 else hx("d3d9d6")
-    return img
-
-
 def willow_strand(end: bool) -> Image.Image:
     img = new()
     rng = rng_for("willow_strand")
@@ -486,7 +456,6 @@ def mossy_planks() -> Image.Image:
         for k in range(rng.randint(2, 4)):
             px[(x + k) % N, y] = hx("566f3a") if rng.random() < 0.6 else hx("6b8648")
     return img
-
 
 
 # --------------------------------------------------------------------------- 9. Frozen Lantern Fjord
@@ -580,7 +549,6 @@ def draw(blocks: dict[str, Image.Image]) -> None:
     blocks["frosted_bookshelf_top"] = strewn("frosted_bookshelf_top", [hx("dbe5ea"), hx("e6eef1"), hx("f0f5f7"), hx("f8fbfb")], 30, 3)
     blocks["mossy_archive_bookshelf"] = moss_over(shelves("mossy_archive_bookshelf", mossy_frame()))
     four(blocks, "inscribed_storybook_block", storybook)
-    four(blocks, "snow_dusted_flagstone", flagstone)
     book = spread()
     for part in range(40):
         page, row, col = part // 20, part % 20 // 4, part % 4
@@ -597,7 +565,7 @@ def draw(blocks: dict[str, Image.Image]) -> None:
         save(page_particle(k), "particle", f"archive_page_{k}")
 
     # ---- greenhouse bog
-    blocks["verdigris_greenhouse_frame"], blocks["frosted_greenhouse_glass"], blocks["frosted_greenhouse_pane_edge"] = greenhouse_frame(), greenhouse_glass(), pane_edge()
+    blocks["frosted_greenhouse_glass"], blocks["frosted_greenhouse_pane_edge"] = greenhouse_glass(), pane_edge()
     for kind in ("hearth_sage", "ember_thyme", "glacier_mint"):
         blocks[kind] = herb(kind)
     for kind, leaf, bloom in (("hearth_sage_bush", ("7d6a2e", "a78a38", "cda94a", "e6cc78"), ("f6dc8c", "fff2c2")), ("ember_thyme_bush", ("7a3a20", "a65428", "cd7434", "e39a52"), ("f2b45e", "ffd894"))):
@@ -611,10 +579,6 @@ def draw(blocks: dict[str, Image.Image]) -> None:
     for name, base in VIALS.items():
         blocks["hanging_potion_chime_" + name] = vial(base)
     save(vial_item(), "item", "hanging_potion_chime")
-    blocks["red_frostcap_block"], blocks["teal_frostcap_block"] = frostcap_skin("a33a38", "red_frostcap"), frostcap_skin("2f8f8c", "teal_frostcap")
-    blocks["frostcap_gills"] = grain("frostcap_gills", [hx("a99e88"), hx("bdb29b"), hx("cfc5af"), hx("dcd4c1")], 34, (5, 12), strength=1.0)
-    blocks["frostcap_stem"] = grain("frostcap_stem", [hx("b9b2a2"), hx("c9c2b3"), hx("d6d0c2"), hx("e2ddd1")], 24, (4, 10), strength=0.8)
-    blocks["frostcap_stem_top"] = strewn("frostcap_stem_top", [hx("c0b9aa"), hx("cfc8b9"), hx("dcd6c8")], 26, 2)
     blocks["bog_willow_log"] = grain("bog_willow_log", [hx("3a322b"), hx("4a4138"), hx("5a5045"), hx("6c6155")], 38, (3, 8), strength=1.25)
     blocks["bog_willow_log_top"] = rings("bog_willow_log_top", [hx("7b6a52"), hx("94826a"), hx("88765c")], [hx("3a322b"), hx("4a4138"), hx("5a5045")])
     blocks["frosted_willow_leaves"] = foliage("frosted_willow_leaves", [hx("4d6f78"), hx("6c919b"), hx("93b7bf"), hx("cfe4e8")], 42)
@@ -624,10 +588,8 @@ def draw(blocks: dict[str, Image.Image]) -> None:
     blocks["mossy_bog_planks"] = mossy_planks()
 
     # ---- fjord
-    four(blocks, "fjord_slate", slate)
     blocks["rope_net_bridge"], blocks["hanging_fishing_net"], blocks["hanging_fishing_net_end"] = rope_net(), fishing_net(False), fishing_net(True)
     blocks["harbor_storm_lantern"] = lantern_sheet("6e5528", "f5bd55", "fff4cf")
     save(lantern_item("6e5528", "f5bd55", "fff4cf"), "item", "harbor_storm_lantern")
     film(beacon_frames(), "lighthouse_beacon_block", 3)
-    blocks["lighthouse_beacon_block_top"] = strewn("lighthouse_top", [hx("5b4a26"), hx("6e5a30"), hx("826b3b")], 26, 2)
     blocks["frost_rimed_sail"] = sail()

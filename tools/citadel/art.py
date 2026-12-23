@@ -1,9 +1,14 @@
 """Pictures for the Citadel. Few shades of nearly the same brightness, no outlines (docs/DEV_NOTES.md, "Looking like Minecraft")."""
 import json
 import math
+import sys
+from pathlib import Path
 from random import Random
 
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "textures"))
+import surfaces  # noqa: E402
 
 
 def rgb(h, a=255):
@@ -85,12 +90,12 @@ def candlelit():
 
 
 def blocks(out):
-    candlelit().save(out / "candlelit_glass.png")
+    surfaces.soften(candlelit(), "candlelit_glass", 2.4).save(out / "candlelit_glass.png")
     belt().save(out / "conveyor_belt.png")
     (out / "conveyor_belt.png.mcmeta").write_text(json.dumps({"animation": {"frametime": 2}}) + "\n", encoding="utf-8")
     for i in (None, 0, 1, 2):
         cage(i).save(out / f"santa_ice_cage{'' if i is None else i}.png")
-    embers().save(out / "dying_embers.png")
+    surfaces.finish(embers(), "dying_embers").save(out / "dying_embers.png")
 
 
 # ------------------------------------------------------------------------------------------------- the fight and its spoils

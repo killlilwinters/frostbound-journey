@@ -11,6 +11,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / 'assets'))
 from boxmodel import brick as box, used  # noqa: E402
+sys.path.insert(0, str(HERE.parent / 'textures'))
+import surfaces  # noqa: E402
 
 ASSETS = ROOT / 'src/main/resources/assets/frostbound'
 DATA = ROOT / 'src/main/resources/data/frostbound'
@@ -175,7 +177,7 @@ def textures():
         for x, c in enumerate(row):
             if c != '.':
                 lamps.putpixel((x, y), {'o': (142, 91, 52), 'O': (203, 143, 88), 'W': (249, 217, 166)}[c])
-    lamps.save(ASSETS / 'textures/block/fair_marquee.png')
+    surfaces.finish(lamps, 'fair_marquee').save(ASSETS / 'textures/block/fair_marquee.png')
     reel = Image.new('RGB', (16, 16), '#231d18')
     shade = (92, 118, 138, 146, 148, 148, 143, 130, 104)
     for y in range(9):
@@ -183,7 +185,7 @@ def textures():
             if x % 4 != 3:
                 n = shade[y] + ((x * 7 + y * 5) % 3 - 1) * 2
                 reel.putpixel((x, y), (n, n - 3, n - 10))
-    reel.save(ASSETS / 'textures/block/fair_reel.png')
+    surfaces.finish(reel, 'fair_reel').save(ASSETS / 'textures/block/fair_reel.png')
 
 
 def cabinet():

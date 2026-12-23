@@ -9,6 +9,8 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assets"))
 import chest  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "textures"))
+import surfaces  # noqa: E402
 from boxmodel import SIDES, box, boxes, turned  # noqa: E402
 
 INK, IRON, EDGE, FROST = "#2c333d", "#4a525b", "#747f87", "#a7b6bd"
@@ -290,7 +292,7 @@ def paint(root, blocks, weapons, tablets, write):
     def save(folder, name, im):
         path = root / f"textures/{folder}/{name}.png"
         path.parent.mkdir(exist_ok=True, parents=True)
-        im.save(path)
+        (surfaces.finish(im, name) if folder == "block" else im).save(path)
     def ref(path):
         return {"type":"minecraft:model", "model":"frostbound:"+path}
 

@@ -19,6 +19,8 @@ from typing import Callable, Iterable
 
 from PIL import Image
 
+import surfaces
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "src", "main", "resources", "assets", "frostbound", "textures")
 N = 16
@@ -144,7 +146,7 @@ CALM = {"gift_block": (0.80, 0.84), "ornament_glass": (0.95, 0.90), "toy_planks"
 
 def save(img: Image.Image, kind: str, name: str) -> None:
     if kind == "block":
-        img = next((settle(img, *how) for part, how in CALM.items() if part in name), img)
+        img = surfaces.finish(next((settle(img, *how) for part, how in CALM.items() if part in name), img), name)
     d = os.path.join(OUT, kind)
     os.makedirs(d, exist_ok=True)
     img.save(os.path.join(d, name + ".png"))
@@ -208,28 +210,6 @@ def ore_specks() -> Image.Image:
 
 def ore_shadow(c: str) -> Image.Image:
     return from_mask(AURORA_SPECKS, {"s": hx(c)})
-
-
-def aurora_block() -> Image.Image:
-    img = new()
-    px = img.load()
-    for y in range(N):
-        for x in range(N):
-            px[x, y] = shade(aurora_at((x + y) / 30.0), 0.98 + ((x * 7 + y * 3) % 5) * 0.012)
-    # bevelled frame
-    for i in range(N):
-        for p, f in (((i, 0), 1.25), ((0, i), 1.2), ((i, 15), 0.78), ((15, i), 0.82)):
-            px[p] = shade(px[p], f)
-    # snowflake filigree
-    flake = [(7, 3), (8, 3), (7, 12), (8, 12), (3, 7), (3, 8), (12, 7), (12, 8)]
-    for k in range(4, 12):
-        flake += [(7, k), (8, k)] if k in (4, 5, 10, 11) else []
-        flake += [(k, 7), (k, 8)] if k in (4, 5, 10, 11) else []
-    flake += [(5, 5), (10, 5), (5, 10), (10, 10), (6, 6), (9, 6), (6, 9), (9, 9)]
-    flake += [(6, 4), (9, 4), (4, 6), (11, 6), (4, 9), (11, 9), (6, 11), (9, 11)]
-    put(img, flake, hx("ffffff"))
-    put(img, [(7, 7), (8, 7), (7, 8), (8, 8)], hx("7fe8ff"))
-    return img
 
 
 def gift(name: str, base: str, ribbon: str) -> dict[str, Image.Image]:
@@ -414,23 +394,6 @@ def glossy(name: str, base: str) -> Image.Image:
     for x in range(0, N, 4):
         for y in range(0, N, 4):
             px[x + rng.randrange(4), y + rng.randrange(4)] = mix(b, hx("ffffff"), rng.uniform(0.3, 0.5))
-    return img
-
-
-def crystal_block(name: str, base: str) -> Image.Image:
-    b = hx(base)
-    img = new()
-    px = img.load()
-    rng = rng_for(name)
-    # faceted diamond tiling
-    for y in range(N):
-        for x in range(N):
-            u, v = (x + y) % 8, (x - y) % 8
-            f = 0.7 + 0.08 * min(u, 7 - u) + 0.05 * min(v, 7 - v)
-            px[x, y] = shade(b, f + rng.random() * 0.05)
-    for (x, y) in [(3, 3), (11, 3), (7, 7), (3, 11), (11, 11)]:
-        px[x, y] = shade(b, 1.7)
-        put(img, [(x + 1, y), (x, y + 1)], shade(b, 1.35))
     return img
 
 
@@ -700,12 +663,6 @@ def stripped_peppermint() -> dict[str, Image.Image]:
         for p in ((i, 0), (i, 15), (0, i), (15, i)):
             tp[p] = hx("e3a7b7")
     return {"side": side, "top": top}
-
-
-def candy_glossy(name: str, base: str, streak: str) -> Image.Image:
-    """Boiled candy: smooth, with faint pulled strokes that go on from block to block."""
-    b, t = hx(base), hx(streak)
-    return ice_grain(name, [shade(b, 0.94), b, mix(b, t, 0.16), mix(b, t, 0.36)])
 
 
 def white_icing_block() -> Image.Image:
@@ -1594,12 +1551,8 @@ def main() -> None:
     blocks["peppermint_planks"] = planks("peppermint_planks", hx("e9a3b4"))
     blocks["peppermint_leaves"] = foliage("peppermint_leaves", [hx("9c4257"), hx("c4647b"), hx("dd8fa3"), hx("efd0d7")], 48)
     blocks["candy_cane_block"] = diagonal_stripes("candy_cane_block", hx("b2333c"), hx("e6e1d8"), 8, 4, flip=True)
-    blocks["red_candy_block"] = candy_glossy("red_candy_block", "b2333c", "d98a8c")
-    blocks["white_candy_block"] = candy_glossy("white_candy_block", "dfdad0", "f1eee8")
     blocks["white_icing_block"] = white_icing_block()
-    four(blocks, "cherry_syrup_ice", cherry_syrup_ice)
     for c, (base, streak) in FLAVOURS.items():
-        blocks[f"lollipop_{c}_swirl"] = candy_glossy(f"lollipop_{c}_swirl", base, streak)
         blocks[f"small_{c}_lollipop"], blocks[f"small_{c}_lollipop_glow"] = small_lollipop(base, streak)
         save(lollipop_item(base, streak), "item", f"small_{c}_lollipop")
     cs = candy_stick()
@@ -1607,10 +1560,7 @@ def main() -> None:
     blocks["candy_cane_sprout"] = candy_cane_sprout()
     blocks["peppermint_toadstool"] = peppermint_toadstool()
     blocks["frosted_fern"] = frosted_fern()
-    four(blocks, "gingerbread_stone", gingerbread)
-    blocks["gingerbread_bricks"] = bricks("gingerbread_bricks", hx("8d4f24"), hx("efe3cf"))
     ic = icing()
-    blocks["icing_snow"] = ic["top"]
     blocks["icing_snow_side"] = ic["side"]
 
     # Gingerbread & Hot Cocoa Canyon
@@ -1619,12 +1569,8 @@ def main() -> None:
     blocks["chocolate_bricks"] = chocolate_bar("chocolate_bricks")
     blocks["cracked_chocolate_bricks"] = chocolate_bar("cracked_chocolate_bricks", cracked=True)
     blocks["icing_drip"] = icing_drip()
-    for color, base in [("red", "e0303f"), ("lime", "6fd23f"), ("purple", "9a46d6"), ("yellow", "f2cf2e")]:
-        blocks[f"{color}_gumdrop_block"] = glossy(f"{color}_gumdrop", base)
 
     # Shattered Ornament Peaks
-    four(blocks, "gold_veined_ice", gold_veined_ice)
-    four(blocks, "mirror_ice", mirror_ice)
     for color, base in [("red", "dc2c3c"), ("orange", "ee7f26"), ("gold", "f0c030"), ("green", "2fa850"), ("light_blue", "4cb8ee"),
                         ("blue", "3560dc"), ("purple", "9440cc"), ("pink", "ee7cb4"), ("white", "eaf2f6")]:
         blocks[f"{color}_ornament_glass"] = ornament_glass(f"{color}_ornament_glass", base)
@@ -1636,7 +1582,6 @@ def main() -> None:
         blocks[f"{color}_crystal_cluster"] = crystal_cluster(f"{color}_cluster", base)
 
     # Clockwork Frostwood Gorge
-    blocks["brass_block"] = brass_plate("brass_block")
     bp = brass_pipe()
     blocks["brass_pipe"], blocks["brass_pipe_collar"], blocks["brass_pipe_top"] = bp["side"], bp["collar"], bp["top"]
     blocks["steam_vent_top"] = steam_vent()
@@ -1650,7 +1595,6 @@ def main() -> None:
     blocks["frost_poinsettia"] = frost_poinsettia()
 
     # Midnight Astral Snowfield
-    four(blocks, "indigo_snow_block", indigo_snow)
     for k, hue in enumerate((0.976, 0.0, 0.247, 0.647, 0.753)):         # lilac, rose, gold, teal, sky
         name = "prism_crystal_block" + (f"_{k}" if k else "")
         blocks[name] = prism_crystal(name, hue)
@@ -1677,11 +1621,11 @@ def main() -> None:
     blocks["aurora_moss_block_1"] = aurora_moss("green")
     blocks["aurora_moss_block_2"] = aurora_moss("blue")
     blocks["cryo_glowstone"] = cryo_glowstone()
-    blocks["cloud_block"] = cloud()
     sys.modules["gen_textures"] = sys.modules[__name__]
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import tale_textures
     tale_textures.draw(blocks)
+    blocks |= {name: draw() for name, draw in surfaces.PAINT.items() if name not in surfaces.ELSEWHERE}
 
     for name, img in blocks.items():
         save(img, "block", name)

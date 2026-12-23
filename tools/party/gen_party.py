@@ -13,6 +13,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools/assets"))
 from boxmodel import box  # noqa: E402
+sys.path.insert(0, str(ROOT / "tools/textures"))
+import surfaces  # noqa: E402
 
 DATA = ROOT / "src/main/resources/data/frostbound"
 ART = ROOT / "src/main/resources/assets/frostbound"
@@ -41,7 +43,7 @@ def rgb(text, alpha=255):
 def save(im, where):
     path = ART / "textures" / (where + ".png")
     path.parent.mkdir(parents=True, exist_ok=True)
-    im.save(path)
+    (surfaces.finish(im, path.stem) if where.startswith("block/") else im).save(path)
 
 
 def grain(ramp, seed, size=(16, 16)):

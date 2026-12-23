@@ -43,12 +43,6 @@ def rings(name: str, wood: list[Color], bark: list[Color]) -> Image.Image:
     return img
 
 
-def tinted(img: Image.Image, spots: list[tuple[int, int]], c: Color, t: float) -> None:
-    px = img.load()
-    for x, y in spots:
-        px[x % N, y % N] = mix(px[x % N, y % N], c, t)
-
-
 def blade(img: Image.Image, x: float, y: float, lean: float, high: int, tones: list[Color], bend: float = 0.0) -> None:
     """One leaf of grass from its root upwards, paler towards the tip."""
     for k in range(high):
@@ -174,20 +168,6 @@ def stem_top() -> Image.Image:
     return img
 
 
-def flower_petals(name: str, shades: tuple) -> Image.Image:
-    """Glowing petals: soft patches a little taller than wide, in shades close to one another, with no lines at all."""
-    rng = rng_for(name)
-    field = [[rng.random() for _ in range(8)] for _ in range(4)]                                 # 2 x 4 pixels each, wrapping round
-    img = new()
-    px = img.load()
-    for y in range(N):
-        for x in range(N):
-            gx, gy = (x + 1) // 2 % 8, (y + 2) // 4 % 4
-            v = field[gy][gx] * 0.62 + field[(gy + 1) % 4][gx] * 0.2 + field[gy][(gx + 1) % 8] * 0.18
-            px[x, y] = hx(shades[max(0, min(len(shades) - 1, int((v - 0.18) / 0.64 * len(shades))))])
-    return img
-
-
 def snowdrop() -> Image.Image:
     img = new()
     green, pale, white, grey = hx("4f7f5c"), hx("7fa884"), hx("f5f8f8"), hx("cdd8da")
@@ -276,22 +256,6 @@ def limestone(k: int) -> Image.Image:
     return img
 
 
-def carved_stone() -> Image.Image:
-    """Smooth blocks of the same rock, cut and laid."""
-    img = new()
-    px = img.load()
-    rng = rng_for("carved_terrace_stone")
-    for y in range(N):
-        for x in range(N):
-            row, col = y // 8, (x + (4 if y // 8 else 0)) % N
-            joint = y % 8 == 7 or col % 8 == 7
-            lit = y % 8 == 0 or col % 8 == 0
-            px[x, y] = LIME[1] if joint else LIME[4 if lit and rng.random() < 0.7 else 3 if rng.random() < 0.75 else 2]
-            if joint:
-                px[x, y] = shade(LIME[0], 0.94)
-    return img
-
-
 def cascade() -> Image.Image:
     return grain("frozen_cascade_ice", CASCADE, 34, (5, 12), strength=1.15)
 
@@ -309,25 +273,6 @@ def bonsai_side() -> Image.Image:
     for x, deep in enumerate((3, 2, 2, 4, 3, 2, 3, 3, 1, 2, 4, 3, 2, 2, 3, 2)):          # snow lying over the edge
         for y in range(deep):
             px[x, y] = hx("f4f8f9") if y < deep - 1 else hx("dfe8ea")
-    return img
-
-
-def shrine_stone() -> Image.Image:
-    img = strewn("terrace_shrine", [hx("7b7f78"), hx("8a8e86"), hx("989c93"), hx("a7aaa1")], 40, 2)
-    px = img.load()
-    for x, y in ((2, 3), (3, 3), (2, 4), (9, 11), (10, 11), (10, 12), (11, 12), (13, 5), (5, 14), (6, 14)):
-        px[x, y] = hx("6f8a55") if (x + y) % 2 else hx("5d7748")
-    return img
-
-
-def firebox() -> Image.Image:
-    """The small window of the stone lantern."""
-    img = shrine_stone()
-    px = img.load()
-    for y in range(16):
-        for x in range(16):
-            if 5 <= x <= 10 and 5 <= y <= 11:
-                px[x, y] = hx("fff0c0") if 6 <= x <= 9 and 7 <= y <= 10 else hx("f0bb62")
     return img
 
 
@@ -414,7 +359,7 @@ def draw(blocks: dict[str, Image.Image]) -> None:
     blocks["frosted_birch_leaves"] = foliage("frosted_birch_leaves", [hx("6c7a6c"), hx("9dab9a"), hx("cbd5ca"), hx("f1f5f2")], 50)
     blocks["brass_sleigh_bell"] = sleigh_bell()
     cap = frostcap()
-    blocks["frostcap_mushroom"], blocks["frostcap_mushroom_stem"] = cap["cap"], cap["stem"]
+    blocks["frostcap_mushroom_stem"] = cap["stem"]
     save(cap["item"], "item", "frostcap_mushroom")
     blocks["crimson_berry_lantern"] = lantern_sheet("4a4550", "e0564a", "ffd9a0")
     save(lantern_item("4a4550", "e0564a", "ffd9a0"), "item", "crimson_berry_lantern")
@@ -422,21 +367,16 @@ def draw(blocks: dict[str, Image.Image]) -> None:
     blocks["tall_silver_grass_lower"], blocks["tall_silver_grass_upper"] = silver_grass("lower"), silver_grass("upper")
 
     blocks["giant_bellflower_stem"], blocks["giant_bellflower_stem_top"] = stem_side(), stem_top()
-    blocks["bellflower_petal_block"] = flower_petals("bellflower_petal_block", ("8fe0da", "a3eae2", "b8f3e9", "ccf9ef", "e0fdf5"))
-    blocks["crystal_bellflower_blossom"] = flower_petals("crystal_bellflower_blossom", ("8ea8e4", "9cb8ec", "acc8f2", "bcd7f7", "cfe6fa"))
     blocks["bellflower_lamp"] = lantern_sheet("5f9166", "a8e2ec", "f6fdfd")
     save(lantern_item("5f9166", "a8e2ec", "f6fdfd"), "item", "bellflower_lamp")
     blocks["snowdrop_cluster"], blocks["frost_crocus"], blocks["ice_fern"], blocks["frostbell"] = snowdrop(), crocus(), ice_fern(), frostbell()
     save(petals_item(), "item", "luminous_bellflower_petals")
 
-    four(blocks, "frosted_limestone", limestone)
-    blocks["carved_terrace_stone"] = carved_stone()
     blocks["frozen_cascade_ice"] = cascade()
     blocks["bonsai_pine_log"] = bonsai_bark()
     blocks["bonsai_pine_log_top"] = rings("bonsai_pine_log_top", [hx("7d6146"), hx("9a7a5a"), hx("8d6e50")], [hx("35281f"), hx("433327"), hx("523f31")])
     blocks["snow_dusted_bonsai_leaves"] = bonsai_side()
     blocks["snow_dusted_bonsai_leaves_bottom"] = foliage("bonsai_leaves_under", BONSAI[:3] + [hx("c4d4ce")], 40)
-    blocks["terrace_stone_shrine"], blocks["terrace_stone_shrine_fire"] = shrine_stone(), firebox()
 
     import tale_textures_4_6 as four_to_six
     four_to_six.draw(blocks)

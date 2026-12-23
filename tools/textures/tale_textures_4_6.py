@@ -9,7 +9,7 @@ import random
 from PIL import Image
 
 from gen_textures import (N, OUT, Color, foliage, from_mask, hx, lantern_item, lantern_sheet, mix, new, planks, put, rng_for, save, shade, strewn, value_noise)
-from tale_textures import blade, grain, rings
+from tale_textures import grain
 
 
 # --------------------------------------------------------------------------- 4. Candlelit Waxwood
@@ -479,13 +479,8 @@ def yarn_item() -> Image.Image:
 
 def draw(blocks: dict[str, Image.Image]) -> None:
     # ---- wax
-    for name, tones in (("beeswax_pillar_block", WAX), ("crimson_wax_block", CRIMSON)):
-        blocks[name] = grain(name, tones, 26, (4, 10), strength=0.8)
-        blocks[name + "_top"] = strewn(name + "_top", tones[1:], 26, 2)
-    blocks["golden_wax_block"] = strewn("golden_wax_block", GOLDWAX, 46, 3)
     for kind in ("sheet", "edge", "cone", "cone_top"):
         blocks["dripping_wax_overhang_" + kind] = wax_drip(WAX, kind)
-    blocks["molten_wax_puddle"] = strewn("molten_wax_puddle", [hx("c98f2c"), hx("dca63a"), hx("eabd52"), hx("f4d57c")], 40, 3)
     film(fire_tongues(), "giant_wick_flame_tip", 2)
     film(fire_body(), "giant_wick_flame", 2)
     film(taper_flames(), "taper_flame", 3)
