@@ -2,6 +2,8 @@
 
 **Stashed. Not part of M1 to M8.** Nothing here is started or decided beyond the user's own words.
 
+**AM12 also holds the lighthouse island and the ghost ship: `addon6_lighthouse_island.md`.**
+
 ## The brief, word for word
 
 > So while you're working, I want you to add another task to our additions, right? And this one is going to be when you're wandering in Nether

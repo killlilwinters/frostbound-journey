@@ -108,7 +108,8 @@ whoever builds them freedom over the outline, as in "Castle redesign" above.
 **Add-on #4, same treatment (user, 2026-12-23): monster camps and screamers (AM12).** Stashed behind the same gate, after add-on #3. Small camps
 of ice creatures in the biomes, in many variations, with loot that fits the biome; and a ghost that crawls out of the ground behind the
 player, in the Nether, under the outposts and in the camps, with one of the user's two sounds. Full text and the sounds:
-[`spec/addon4_camps_and_screamers.md`](spec/addon4_camps_and_screamers.md).
+[`spec/addon4_camps_and_screamers.md`](spec/addon4_camps_and_screamers.md). AM12 also holds the rare **lighthouse island** in the open sea, whose lamp is a solid
+aurora star block, and the ghost ship beside it: [`spec/addon6_lighthouse_island.md`](spec/addon6_lighthouse_island.md).
 
 **Add-on #5, same treatment (user, 2026-12-23): more surprises in the gifts (AM13).** Many more outcomes for the Lucky Gifts, so that players almost
 never unwrap the same thing twice, and small and medium buildings that look like wrapped gifts, with a surprise inside; plus a few good trades and habits
