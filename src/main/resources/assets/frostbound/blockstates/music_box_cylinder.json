@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "frostbound:block/music_box_cylinder"
+    },
+    "axis=z": {
+      "model": "frostbound:block/music_box_cylinder_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "frostbound:block/music_box_cylinder_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

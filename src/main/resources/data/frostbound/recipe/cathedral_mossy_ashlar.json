@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BM",
+    "MB"
+  ],
+  "key": {
+    "B": "minecraft:stone_bricks",
+    "M": "minecraft:mossy_cobblestone"
+  },
+  "result": {
+    "id": "frostbound:cathedral_mossy_ashlar",
+    "count": 4
+  }
+}

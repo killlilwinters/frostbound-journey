@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:pearl_frost_coral_shard",
+    "frostbound:pearl_frost_coral_shard",
+    "frostbound:pearl_frost_coral_shard",
+    "frostbound:pearl_frost_coral_shard",
+    "minecraft:glowstone",
+    "minecraft:orange_dye"
+  ],
+  "result": {
+    "id": "frostbound:amber_glowstone",
+    "count": 1
+  }
+}

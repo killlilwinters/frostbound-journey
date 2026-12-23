@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "frostbound:block/thermal_spring_water"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "frostbound:block/giant_wick_flame"
+    },
+    "tip=true": {
+      "model": "frostbound:block/giant_wick_flame_tip"
+    }
+  }
+}

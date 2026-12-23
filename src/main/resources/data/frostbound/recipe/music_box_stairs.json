@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:music_box_cylinder"
+  },
+  "result": {
+    "id": "frostbound:music_box_stairs",
+    "count": 4
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "frostbound:stripped_silver_birch_log"
+  ],
+  "result": {
+    "id": "frostbound:silver_birch_planks",
+    "count": 4
+  },
+  "group": "planks"
+}

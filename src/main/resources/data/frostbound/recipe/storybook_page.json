@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "  I",
+    " IB",
+    "IBB"
+  ],
+  "key": {
+    "I": "minecraft:paper",
+    "B": "frostbound:bound_pages"
+  },
+  "result": {
+    "id": "frostbound:storybook_page",
+    "count": 6
+  }
+}

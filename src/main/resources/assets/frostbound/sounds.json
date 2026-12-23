@@ -1160,5 +1160,35 @@
       "frostbound:player/frostbite1",
       "frostbound:player/frostbite2"
     ]
+  },
+  "block.sleigh_bell.chime": {
+    "subtitle": "subtitles.frostbound.block.sleigh_bell.chime",
+    "sounds": [
+      "frostbound:block/sleigh_bell/chime1",
+      "frostbound:block/sleigh_bell/chime2",
+      "frostbound:block/sleigh_bell/chime3"
+    ]
+  },
+  "block.organ_pipe.tone": {
+    "subtitle": "subtitles.frostbound.block.organ_pipe.tone",
+    "sounds": [
+      "frostbound:block/organ_pipe/tone1",
+      "frostbound:block/organ_pipe/tone2"
+    ]
+  },
+  "block.note_chime.ring": {
+    "subtitle": "subtitles.frostbound.block.note_chime.ring",
+    "sounds": [
+      "frostbound:block/note_chime/ring1",
+      "frostbound:block/note_chime/ring2"
+    ]
+  },
+  "block.potion_chime.clink": {
+    "subtitle": "subtitles.frostbound.block.potion_chime.clink",
+    "sounds": [
+      "frostbound:block/potion_chime/clink1",
+      "frostbound:block/potion_chime/clink2",
+      "frostbound:block/potion_chime/clink3"
+    ]
   }
 }

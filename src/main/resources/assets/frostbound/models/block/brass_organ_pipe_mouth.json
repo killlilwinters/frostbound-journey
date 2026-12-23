@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "frostbound:block/brass_organ_pipe_top",
+    "bottom": "frostbound:block/brass_organ_pipe_top",
+    "side": "frostbound:block/brass_organ_pipe",
+    "front": "frostbound:block/brass_organ_pipe_mouth"
+  }
+}

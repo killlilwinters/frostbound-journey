@@ -1,0 +1,43 @@
+{
+  "ambientocclusion": false,
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "frostbound:block/woolen_bunting_1",
+    "wool": "frostbound:block/woolen_bunting_1"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        -12,
+        8
+      ],
+      "to": [
+        16,
+        4,
+        8
+      ],
+      "shade_direction_override": "up",
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#wool"
+        },
+        "north": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#wool"
+        }
+      }
+    }
+  ]
+}

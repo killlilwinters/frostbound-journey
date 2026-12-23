@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TTT",
+    "YYY",
+    "YYY"
+  ],
+  "key": {
+    "T": "minecraft:stick",
+    "Y": "frostbound:thermal_knit_yarn"
+  },
+  "result": {
+    "id": "frostbound:quilted_tapestry",
+    "count": 2
+  }
+}

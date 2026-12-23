@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": "minecraft:tool/can_silk_touch",
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:illuminated_stained_glass_gold"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "frostbound:blocks/illuminated_stained_glass_gold"
+}

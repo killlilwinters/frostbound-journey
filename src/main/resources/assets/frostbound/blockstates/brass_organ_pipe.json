@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,mouth=false": {
+      "model": "frostbound:block/brass_organ_pipe"
+    },
+    "facing=north,mouth=true": {
+      "model": "frostbound:block/brass_organ_pipe_mouth"
+    },
+    "facing=east,mouth=false": {
+      "model": "frostbound:block/brass_organ_pipe"
+    },
+    "facing=east,mouth=true": {
+      "model": "frostbound:block/brass_organ_pipe_mouth",
+      "y": 90
+    },
+    "facing=south,mouth=false": {
+      "model": "frostbound:block/brass_organ_pipe"
+    },
+    "facing=south,mouth=true": {
+      "model": "frostbound:block/brass_organ_pipe_mouth",
+      "y": 180
+    },
+    "facing=west,mouth=false": {
+      "model": "frostbound:block/brass_organ_pipe"
+    },
+    "facing=west,mouth=true": {
+      "model": "frostbound:block/brass_organ_pipe_mouth",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NCN",
+    "NTN",
+    "NNN"
+  ],
+  "key": {
+    "N": "minecraft:copper_nugget",
+    "C": "minecraft:iron_chain",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "frostbound:archive_brass_lantern",
+    "count": 1
+  }
+}

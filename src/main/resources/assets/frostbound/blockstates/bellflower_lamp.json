@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "frostbound:block/bellflower_lamp"
+    },
+    "hanging=true": {
+      "model": "frostbound:block/bellflower_lamp_hanging"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SB",
+    "BS"
+  ],
+  "key": {
+    "S": "minecraft:stone_bricks",
+    "B": "minecraft:snowball"
+  },
+  "result": {
+    "id": "frostbound:snow_dusted_flagstone",
+    "count": 2
+  }
+}

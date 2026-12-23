@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CNC",
+    "NCN",
+    "CNC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "N": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "frostbound:weathered_brass_block",
+    "count": 8
+  }
+}

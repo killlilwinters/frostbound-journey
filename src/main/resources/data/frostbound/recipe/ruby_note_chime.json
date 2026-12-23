@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "DAD",
+    " A "
+  ],
+  "key": {
+    "C": "minecraft:iron_chain",
+    "D": "minecraft:red_dye",
+    "A": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "frostbound:ruby_note_chime",
+    "count": 2
+  }
+}

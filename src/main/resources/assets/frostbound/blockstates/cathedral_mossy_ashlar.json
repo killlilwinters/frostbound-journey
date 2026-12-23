@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/cathedral_mossy_ashlar"
+      },
+      {
+        "model": "frostbound:block/cathedral_mossy_ashlar_1"
+      },
+      {
+        "model": "frostbound:block/cathedral_mossy_ashlar_2"
+      },
+      {
+        "model": "frostbound:block/cathedral_mossy_ashlar_3"
+      }
+    ]
+  }
+}

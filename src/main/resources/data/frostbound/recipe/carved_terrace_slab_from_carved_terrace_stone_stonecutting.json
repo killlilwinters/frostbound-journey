@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "frostbound:carved_terrace_stone",
+  "result": {
+    "id": "frostbound:carved_terrace_slab",
+    "count": 2
+  }
+}

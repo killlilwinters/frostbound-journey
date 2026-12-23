@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:silver_birch_fence",
+    "frostbound:red_painted_fence",
+    "frostbound:green_painted_fence",
+    "frostbound:cream_painted_fence",
+    "frostbound:blue_painted_fence",
+    "frostbound:mossy_bog_fence"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:teal_yarn_block"
+  ],
+  "result": {
+    "id": "frostbound:teal_loose_yarn",
+    "count": 9
+  }
+}

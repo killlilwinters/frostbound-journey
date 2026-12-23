@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LBB",
+    " B ",
+    "S S"
+  ],
+  "key": {
+    "L": "frostbound:observatory_lens_glass",
+    "B": "frostbound:weathered_brass_block",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "frostbound:brass_telescope",
+    "count": 1
+  }
+}

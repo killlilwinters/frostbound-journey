@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:crimson_yarn_block",
+    "frostbound:pine_green_yarn_block",
+    "frostbound:cream_yarn_block",
+    "frostbound:teal_yarn_block",
+    "frostbound:mustard_yarn_block"
+  ]
+}

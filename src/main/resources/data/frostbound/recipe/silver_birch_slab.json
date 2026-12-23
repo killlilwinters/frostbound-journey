@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:silver_birch_planks"
+  },
+  "result": {
+    "id": "frostbound:silver_birch_slab",
+    "count": 6
+  }
+}

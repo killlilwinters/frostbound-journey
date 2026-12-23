@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SWS",
+    "WDW",
+    "SWS"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "W": "minecraft:white_wool",
+    "D": "minecraft:dirt"
+  },
+  "result": {
+    "id": "frostbound:quilted_turf_cream",
+    "count": 4
+  }
+}

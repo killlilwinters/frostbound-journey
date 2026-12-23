@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "K",
+    "K"
+  ],
+  "key": {
+    "K": "frostbound:luminous_kelp"
+  },
+  "result": {
+    "id": "frostbound:luminous_kelp_pillar",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "PCP",
+    " P "
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "P": "frostbound:luminous_bellflower_petals",
+    "C": "frostbound:frost_crocus"
+  },
+  "result": {
+    "id": "frostbound:charm_of_the_bloom",
+    "count": 1
+  }
+}

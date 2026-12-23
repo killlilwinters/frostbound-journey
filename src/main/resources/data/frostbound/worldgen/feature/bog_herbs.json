@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:hearth_sage"
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:ember_thyme"
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:glacier_mint"
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

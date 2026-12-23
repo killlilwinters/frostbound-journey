@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:survives_explosion"
+          },
+          {
+            "type": "minecraft:match_block",
+            "blocks": "frostbound:cozy_quilted_bed",
+            "state": {
+              "part": "head"
+            }
+          }
+        ]
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:cozy_quilted_bed"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "frostbound:blocks/cozy_quilted_bed"
+}

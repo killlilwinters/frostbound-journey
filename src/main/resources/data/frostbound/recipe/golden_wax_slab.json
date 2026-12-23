@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:golden_wax_block"
+  },
+  "result": {
+    "id": "frostbound:golden_wax_slab",
+    "count": 6
+  }
+}

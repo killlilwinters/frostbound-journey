@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "FFF",
+    "FDF",
+    "FFF"
+  ],
+  "key": {
+    "F": "#minecraft:wooden_fences",
+    "D": "minecraft:blue_dye"
+  },
+  "result": {
+    "id": "frostbound:blue_painted_fence",
+    "count": 8
+  }
+}

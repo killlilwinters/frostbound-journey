@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "frostbound:block/copper_observatory_lamp"
+    },
+    "hanging=true": {
+      "model": "frostbound:block/copper_observatory_lamp_hanging"
+    }
+  }
+}

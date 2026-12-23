@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " S ",
+    "WWW",
+    "NNN"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "W": "frostbound:enchanted_beeswax",
+    "N": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "frostbound:everburning_hearth_candle",
+    "count": 1
+  }
+}

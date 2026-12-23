@@ -1,0 +1,168 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "1",
+            "facing": "north"
+          }
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "1",
+            "facing": "east"
+          }
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "1",
+            "facing": "south"
+          }
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "1",
+            "facing": "west"
+          }
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "2",
+            "facing": "north"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "2",
+            "facing": "east"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "2",
+            "facing": "south"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "2",
+            "facing": "west"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "3",
+            "facing": "north"
+          }
+        },
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "3",
+            "facing": "east"
+          }
+        },
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "3",
+            "facing": "south"
+          }
+        },
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "3",
+            "facing": "west"
+          }
+        },
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "4",
+            "facing": "north"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "4",
+            "facing": "east"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "4",
+            "facing": "south"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:stacked_tomes",
+          "properties": {
+            "books": "4",
+            "facing": "west"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

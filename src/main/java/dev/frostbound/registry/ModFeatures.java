@@ -2,6 +2,7 @@ package dev.frostbound.registry;
 
 import com.mojang.serialization.MapCodec;
 import dev.frostbound.Frostbound;
+import dev.frostbound.tale.world.TaleFeatures;
 import dev.frostbound.worldgen.feature.CandyCaneArchFeature;
 import dev.frostbound.worldgen.feature.ChocolateRuinFeature;
 import dev.frostbound.worldgen.feature.ClearOfStructuresFilter;
@@ -72,6 +73,7 @@ public final class ModFeatures {
         FEATURE_TYPES.register("pendulum", () -> PendulumFeature.CODEC);
         FEATURE_TYPES.register("peppermint_tree", () -> PeppermintTreeFeature.CODEC);
         FEATURE_TYPES.register("gumdrop", () -> GumdropFeature.CODEC);
+        TaleFeatures.register();
     }
 
     private ModFeatures() {}

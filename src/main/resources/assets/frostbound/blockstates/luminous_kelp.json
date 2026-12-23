@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "frostbound:block/luminous_kelp"
+    },
+    "tip=true": {
+      "model": "frostbound:block/luminous_kelp_tip"
+    }
+  }
+}

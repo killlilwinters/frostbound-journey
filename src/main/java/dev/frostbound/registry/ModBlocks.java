@@ -244,7 +244,7 @@ public final class ModBlocks {
                 .isSuffocating((s, l, pos) -> false));
     }
 
-    private static DeferredBlock<FrostPlantBlock> plant(String name, MapColor color, int light, double width, double height) {
+    public static DeferredBlock<FrostPlantBlock> plant(String name, MapColor color, int light, double width, double height) {
         return register(name, p -> new FrostPlantBlock(p, width, height), p -> p.mapColor(color).noCollision().instabreak()
                 .sound(BlockSoundSets.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED)
                 .lightLevel(s -> light));
@@ -255,7 +255,7 @@ public final class ModBlocks {
                 .sound(BlockSoundSets.VINE).lightLevel(s -> 4).pushReaction(PushReaction.POPPED));
     }
 
-    private static DeferredBlock<DecorLeavesBlock> leaves(String name, MapColor color, int light, boolean twinkles) {
+    public static DeferredBlock<DecorLeavesBlock> leaves(String name, MapColor color, int light, boolean twinkles) {
         return register(name, p -> new DecorLeavesBlock(p, twinkles), p -> p.mapColor(color).strength(0.2f)
                 .sound(BlockSoundSets.CHERRY_LEAVES).noOcclusion().lightLevel(s -> light)
                 .isSuffocating((s, l, pos) -> false).isRedstoneConductor((s, l, pos) -> false)
@@ -267,7 +267,7 @@ public final class ModBlocks {
                 .lightLevel(s -> 9).pushReaction(PushReaction.POPPED));
     }
 
-    private static DeferredBlock<LanternBlock> lantern(String name, MapColor color) {
+    public static DeferredBlock<LanternBlock> lantern(String name, MapColor color) {
         return register(name, LanternBlock::new, p -> p.mapColor(color).forceSolidOn().strength(3.5f)
                 .sound(BlockSoundSets.LANTERN).lightLevel(s -> 15).noOcclusion().pushReaction(PushReaction.POPPED));
     }
@@ -276,11 +276,11 @@ public final class ModBlocks {
         return simple(name, p -> p.mapColor(color).strength(2.0f, 3.0f).sound(BlockSoundSets.WOOD).ignitedByLava());
     }
 
-    private static DeferredBlock<Block> simple(String name, UnaryOperator<BlockBehaviour.Properties> props) {
+    public static DeferredBlock<Block> simple(String name, UnaryOperator<BlockBehaviour.Properties> props) {
         return register(name, Block::new, props);
     }
 
-    private static <T extends Block> DeferredBlock<T> register(String name, Function<BlockBehaviour.Properties, T> factory,
+    public static <T extends Block> DeferredBlock<T> register(String name, Function<BlockBehaviour.Properties, T> factory,
                                                                UnaryOperator<BlockBehaviour.Properties> props) {
         DeferredBlock<T> block = BLOCKS.registerBlock(name, factory, props);
         WITH_ITEMS.add(block);

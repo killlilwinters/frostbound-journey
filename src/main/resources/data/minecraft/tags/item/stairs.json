@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:bellflower_petal_stairs",
+    "frostbound:frosted_limestone_stairs",
+    "frostbound:carved_terrace_stairs",
+    "frostbound:golden_wax_stairs",
+    "frostbound:music_box_stairs",
+    "frostbound:verdigris_greenhouse_stairs",
+    "frostbound:fjord_slate_stairs",
+    "frostbound:cathedral_mossy_ashlar_stairs",
+    "frostbound:weathered_brass_stairs"
+  ]
+}

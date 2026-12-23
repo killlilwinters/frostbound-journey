@@ -28,7 +28,11 @@ final class TerrainMap {
         Map.entry("clockwork_frostwood_gorge", 0x6f9088), Map.entry("starlight_tinsel_canopy", 0x3f7a4c), Map.entry("midnight_astral_snowfield", 0x7a70d0),
         Map.entry("frozen_toybox_valley", 0xd8b84a), Map.entry("gift_tundra", 0xe8e8f0), Map.entry("aurora_glacier", 0x5fb8e8),
         Map.entry("frosted_pine_valley", 0x8fc09a), Map.entry("shattered_ornament_peaks", 0xa8b4d8), Map.entry("frozen_ocean", 0x26407a),
-        Map.entry("deep_frozen_ocean", 0x182c5c), Map.entry("frozen_river", 0x4a78c8), Map.entry("snowy_beach", 0xd8d0b0));
+        Map.entry("deep_frozen_ocean", 0x182c5c), Map.entry("frozen_river", 0x4a78c8), Map.entry("snowy_beach", 0xd8d0b0),
+        Map.entry("sleigh_bell_woods", 0xc9a24a), Map.entry("bellflower_ice_meadow", 0x4fd0d8), Map.entry("snowglobe_terraces", 0x9fe0d0),
+        Map.entry("candlelit_waxwood", 0xf0d890), Map.entry("music_box_glade", 0xb08a30), Map.entry("patchwork_downs", 0xd05048),
+        Map.entry("sunken_frost_archives", 0x6a5a8a), Map.entry("apothecary_greenhouse_bog", 0x4a8a5a), Map.entry("frozen_lantern_fjord", 0x34506a),
+        Map.entry("frost_coral_caverns", 0xf070c0), Map.entry("stained_glass_cathedral_glade", 0x9a3a8a), Map.entry("astral_observatory_peaks", 0xf0f0a0));
 
     private TerrainMap() {}
 
@@ -91,6 +95,14 @@ final class TerrainMap {
                 double off = Math.abs(line.get(x, 0, z));
                 long score = (long) (same * 60 - Math.min(off, .3) * 20000 - Math.hypot(x - cx, z - cz) * .25);
                 if (!best.containsKey(biome[i][j]) || best.get(biome[i][j])[0] < score) best.put(biome[i][j], new long[] {score, x, h[i][j], z, same, (long) (off * 1000)});
+            }
+            for (String name : new String[] {"minecraft:temperature", "minecraft:vegetation", "frostbound:realm", "frostbound:gorge", "frostbound:fjord", "frostbound:terraces"}) {
+                Noise noise = random.getOrCreateNoise(ResourceKey.create(Registries.NOISE, net.minecraft.resources.Identifier.parse(name)));
+                double scale = name.startsWith("minecraft") ? .25 : 1;
+                double[] v = IntStream.range(0, 90000).mapToDouble(k -> noise.get((k % 300 - 150) * 97 * scale, 0, (k / 300 - 150) * 97 * scale)).sorted().toArray();
+                StringBuilder q = new StringBuilder();
+                for (int k = 0; k <= 20; k++) q.append(" %.2f".formatted(v[Math.min(v.length - 1, v.length * k / 20)]));
+                Frostbound.LOGGER.info("[Map] {} quantiles{}", name, q);
             }
             Frostbound.LOGGER.info("[Map] {} in {} ms", file, (System.nanoTime() - start) / 1_000_000);
             share.forEach((b, count) -> Frostbound.LOGGER.info("[Map] {} {}%  best {}", b, Math.round(count * 1000.0 / n / n) / 10.0,

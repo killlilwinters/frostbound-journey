@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross_emissive",
+  "textures": {
+    "cross": "frostbound:block/luminous_kelp_tip",
+    "cross_emissive": "frostbound:block/luminous_kelp_tip"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "frostbound:block/cathedral_mossy_ashlar"
+  }
+}

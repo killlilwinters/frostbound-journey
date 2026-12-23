@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "frostbound:block/luminous_kelp_pillar"
+    },
+    "axis=z": {
+      "model": "frostbound:block/luminous_kelp_pillar_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "frostbound:block/luminous_kelp_pillar_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

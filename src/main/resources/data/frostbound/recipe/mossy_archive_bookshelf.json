@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "BBB",
+    "PPP"
+  ],
+  "key": {
+    "P": "minecraft:mossy_stone_bricks",
+    "B": "minecraft:book"
+  },
+  "result": {
+    "id": "frostbound:mossy_archive_bookshelf",
+    "count": 1
+  }
+}

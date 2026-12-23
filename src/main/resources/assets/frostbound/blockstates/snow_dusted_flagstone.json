@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/snow_dusted_flagstone"
+      },
+      {
+        "model": "frostbound:block/snow_dusted_flagstone_1"
+      },
+      {
+        "model": "frostbound:block/snow_dusted_flagstone_2"
+      },
+      {
+        "model": "frostbound:block/snow_dusted_flagstone_3"
+      }
+    ]
+  }
+}

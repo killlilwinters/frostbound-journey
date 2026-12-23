@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "frostbound:block/snow_dusted_cattail_lower"
+    },
+    "half=upper": {
+      "model": "frostbound:block/snow_dusted_cattail_upper"
+    }
+  }
+}

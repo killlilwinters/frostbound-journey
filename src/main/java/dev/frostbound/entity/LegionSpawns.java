@@ -119,7 +119,7 @@ public final class LegionSpawns {
         if (level.getEntitiesOfClass(LegionMob.class, player.getBoundingBox().inflate(64.0)).size() >= 6) return 0;
         RandomSource random = level.getRandom();
         BlockPos rally = surfaceNear(level, player.blockPosition(), 26, 38, 16);
-        if (rally == null) return 0;
+        if (rally == null || dev.frostbound.tale.WaxwoodShelter.at(level, rally) || dev.frostbound.tale.HallowedGround.at(level, rally)) return 0;
         int size = 2 + random.nextInt(3);
         int spawned = 0;
         for (int i = 0; i < size; i++) {

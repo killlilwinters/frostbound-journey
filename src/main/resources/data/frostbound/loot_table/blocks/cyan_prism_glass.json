@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": "minecraft:tool/can_silk_touch",
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:cyan_prism_glass"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "frostbound:blocks/cyan_prism_glass"
+}

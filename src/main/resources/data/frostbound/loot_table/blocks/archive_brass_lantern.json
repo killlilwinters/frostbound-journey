@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:archive_brass_lantern"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "frostbound:blocks/archive_brass_lantern"
+}

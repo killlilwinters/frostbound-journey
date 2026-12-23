@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GPG",
+    "GGG"
+  ],
+  "key": {
+    "G": "minecraft:glowstone",
+    "P": "frostbound:prism_coral_core"
+  },
+  "result": {
+    "id": "frostbound:aurora_prismatic_glowstone",
+    "count": 8
+  }
+}

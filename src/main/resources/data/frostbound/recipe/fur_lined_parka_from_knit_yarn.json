@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "Y Y",
+    "YLY",
+    "YYY"
+  ],
+  "key": {
+    "Y": "frostbound:thermal_knit_yarn",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "frostbound:fur_lined_parka",
+    "count": 1
+  }
+}

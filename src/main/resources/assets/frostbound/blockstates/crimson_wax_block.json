@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "frostbound:block/crimson_wax_block"
+    },
+    "axis=z": {
+      "model": "frostbound:block/crimson_wax_block_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "frostbound:block/crimson_wax_block_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

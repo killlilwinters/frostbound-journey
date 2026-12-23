@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "CPM",
+    "VSV"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "C": "frostbound:cyan_frost_coral_shard",
+    "M": "frostbound:magenta_frost_coral_shard",
+    "V": "frostbound:violet_frost_coral_shard",
+    "P": "frostbound:sea_pearl_core"
+  },
+  "result": {
+    "id": "frostbound:abyssal_frost_charm",
+    "count": 1
+  }
+}

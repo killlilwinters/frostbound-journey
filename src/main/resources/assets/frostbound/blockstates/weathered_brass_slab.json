@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "frostbound:block/weathered_brass_slab"
+    },
+    "type=top": {
+      "model": "frostbound:block/weathered_brass_slab_top"
+    },
+    "type=double": {
+      "model": "frostbound:block/weathered_brass_block"
+    }
+  }
+}

@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "frostbound:snowshoes"
+    "frostbound:snowshoes",
+    "frostbound:frost_ward",
+    "frostbound:hearthfire"
   ]
 }

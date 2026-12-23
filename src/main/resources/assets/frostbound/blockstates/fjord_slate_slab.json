@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "frostbound:block/fjord_slate_slab"
+    },
+    "type=top": {
+      "model": "frostbound:block/fjord_slate_slab_top"
+    },
+    "type=double": {
+      "model": "frostbound:block/fjord_slate"
+    }
+  }
+}

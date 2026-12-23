@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GNG",
+    "DSD",
+    "GNG"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "N": "minecraft:iron_nugget",
+    "D": "minecraft:blue_dye",
+    "S": "minecraft:glowstone_dust"
+  },
+  "result": {
+    "id": "frostbound:illuminated_stained_glass_sapphire",
+    "count": 4
+  }
+}

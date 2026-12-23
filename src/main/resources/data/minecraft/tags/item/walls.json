@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:carved_terrace_wall",
+    "frostbound:fjord_slate_wall",
+    "frostbound:cathedral_mossy_ashlar_wall"
+  ]
+}

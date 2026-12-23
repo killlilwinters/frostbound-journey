@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "frostbound:block/frost_coral_pearl_fan",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "frostbound:block/frost_coral_pearl_fan",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "frostbound:block/frost_coral_pearl_fan",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "frostbound:block/frost_coral_pearl_fan",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "frostbound:block/frost_coral_pearl_fan"
+    },
+    "facing=west": {
+      "model": "frostbound:block/frost_coral_pearl_fan",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

@@ -6253,6 +6253,165 @@
                     }
                   ]
                 }
+              },
+              {
+                "type": "minecraft:condition",
+                "if_true": {
+                  "type": "minecraft:biome",
+                  "biome_is": [
+                    "frostbound:snowglobe_terraces"
+                  ]
+                },
+                "then_run": {
+                  "type": "minecraft:sequence",
+                  "sequence": [
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": "minecraft:on_floor",
+                      "then_run": {
+                        "type": "minecraft:condition",
+                        "if_true": "minecraft:not_underwater",
+                        "then_run": {
+                          "type": "minecraft:sequence",
+                          "sequence": [
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:steep"
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "frostbound:frosted_limestone"
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:noise_threshold",
+                                "noise": "minecraft:surface",
+                                "min_threshold": -0.12,
+                                "max_threshold": 9.0
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:snow_block"
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:noise_threshold",
+                                "noise": "minecraft:surface",
+                                "min_threshold": -0.45,
+                                "max_threshold": -0.12
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:grass_block"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": "minecraft:under_floor",
+                      "then_run": {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:noise_threshold",
+                          "noise": "minecraft:surface",
+                          "min_threshold": -0.45,
+                          "max_threshold": -0.05
+                        },
+                        "then_run": {
+                          "type": "minecraft:block",
+                          "result_state": "minecraft:dirt"
+                        }
+                      }
+                    },
+                    {
+                      "type": "minecraft:block",
+                      "result_state": "frostbound:frosted_limestone"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "minecraft:condition",
+                "if_true": {
+                  "type": "minecraft:biome",
+                  "biome_is": [
+                    "frostbound:frozen_lantern_fjord"
+                  ]
+                },
+                "then_run": {
+                  "type": "minecraft:sequence",
+                  "sequence": [
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": "minecraft:on_floor",
+                      "then_run": {
+                        "type": "minecraft:condition",
+                        "if_true": "minecraft:not_underwater",
+                        "then_run": {
+                          "type": "minecraft:sequence",
+                          "sequence": [
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:steep"
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "frostbound:fjord_slate"
+                              }
+                            },
+                            {
+                              "type": "minecraft:condition",
+                              "if_true": {
+                                "type": "minecraft:noise_threshold",
+                                "noise": "minecraft:surface",
+                                "min_threshold": -0.3,
+                                "max_threshold": 9.0
+                              },
+                              "then_run": {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:snow_block"
+                              }
+                            },
+                            {
+                              "type": "minecraft:block",
+                              "result_state": "minecraft:grass_block"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": "minecraft:under_floor",
+                      "then_run": {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:noise_threshold",
+                          "noise": "minecraft:surface",
+                          "min_threshold": -9.0,
+                          "max_threshold": 0.05
+                        },
+                        "then_run": {
+                          "type": "minecraft:block",
+                          "result_state": "minecraft:dirt"
+                        }
+                      }
+                    },
+                    {
+                      "type": "minecraft:block",
+                      "result_state": "frostbound:fjord_slate"
+                    }
+                  ]
+                }
               }
             ]
           }
@@ -7632,6 +7791,367 @@
                     }
                   ]
                 }
+              }
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": {
+              "type": "minecraft:biome",
+              "biome_is": [
+                "frostbound:sleigh_bell_woods"
+              ]
+            },
+            "then_run": {
+              "type": "minecraft:condition",
+              "if_true": "minecraft:on_floor",
+              "then_run": {
+                "type": "minecraft:condition",
+                "if_true": "minecraft:not_underwater",
+                "then_run": {
+                  "type": "minecraft:sequence",
+                  "sequence": [
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:noise_threshold",
+                        "noise": "minecraft:surface",
+                        "min_threshold": -0.22,
+                        "max_threshold": 9.0
+                      },
+                      "then_run": {
+                        "type": "minecraft:block",
+                        "result_state": "minecraft:snow_block"
+                      }
+                    },
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:noise_threshold",
+                        "noise": "minecraft:surface",
+                        "min_threshold": -0.34,
+                        "max_threshold": -0.22
+                      },
+                      "then_run": {
+                        "type": "minecraft:block",
+                        "result_state": "minecraft:moss_block"
+                      }
+                    },
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:noise_threshold",
+                        "noise": "minecraft:surface",
+                        "min_threshold": -0.46,
+                        "max_threshold": -0.34
+                      },
+                      "then_run": {
+                        "type": "minecraft:block",
+                        "result_state": "minecraft:podzol"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": {
+              "type": "minecraft:biome",
+              "biome_is": [
+                "frostbound:bellflower_ice_meadow"
+              ]
+            },
+            "then_run": {
+              "type": "minecraft:condition",
+              "if_true": "minecraft:on_floor",
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:not",
+                      "invert": {
+                        "type": "minecraft:y_above",
+                        "anchor": {
+                          "absolute": 100
+                        },
+                        "surface_depth_multiplier": 0,
+                        "add_stone_depth": false
+                      }
+                    },
+                    "then_run": {
+                      "type": "minecraft:condition",
+                      "if_true": {
+                        "type": "minecraft:noise_threshold",
+                        "noise": "frostbound:gorge",
+                        "min_threshold": -0.011,
+                        "max_threshold": 0.011
+                      },
+                      "then_run": {
+                        "type": "minecraft:sequence",
+                        "sequence": [
+                          {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:packed_ice"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": "minecraft:not_underwater",
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:steep"
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "noise": "minecraft:surface",
+                                  "min_threshold": 0.0,
+                                  "max_threshold": 9.0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": "minecraft:coarse_dirt"
+                                }
+                              },
+                              {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:stone"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:surface",
+                            "min_threshold": 0.0,
+                            "max_threshold": 9.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:snow_block"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": {
+              "type": "minecraft:biome",
+              "biome_is": [
+                "frostbound:sunken_frost_archives"
+              ]
+            },
+            "then_run": {
+              "type": "minecraft:sequence",
+              "sequence": [
+                {
+                  "type": "minecraft:condition",
+                  "if_true": "minecraft:on_floor",
+                  "then_run": {
+                    "type": "minecraft:condition",
+                    "if_true": "minecraft:not_underwater",
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:steep"
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "noise": "minecraft:surface",
+                                  "min_threshold": -0.1,
+                                  "max_threshold": 9.0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": "minecraft:mossy_cobblestone"
+                                }
+                              },
+                              {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:stone"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "frostbound:gorge",
+                            "min_threshold": -0.012,
+                            "max_threshold": 0.012
+                          },
+                          "then_run": {
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "noise": "minecraft:surface",
+                                  "min_threshold": 0.25,
+                                  "max_threshold": 9.0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": "minecraft:snow_block"
+                                }
+                              },
+                              {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:mossy_cobblestone"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:surface",
+                            "min_threshold": -0.05,
+                            "max_threshold": 9.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:snow_block"
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:surface",
+                            "min_threshold": -0.3,
+                            "max_threshold": -0.18
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:podzol"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "minecraft:condition",
+                  "if_true": "minecraft:under_floor",
+                  "then_run": {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:steep"
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": "minecraft:mossy_cobblestone"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": {
+              "type": "minecraft:biome",
+              "biome_is": [
+                "frostbound:apothecary_greenhouse_bog"
+              ]
+            },
+            "then_run": {
+              "type": "minecraft:condition",
+              "if_true": "minecraft:on_floor",
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": "minecraft:not_underwater",
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:surface",
+                            "min_threshold": 0.12,
+                            "max_threshold": 9.0
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:snow_block"
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:surface",
+                            "min_threshold": -0.12,
+                            "max_threshold": 0.12
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:grass_block"
+                          }
+                        },
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:surface",
+                            "min_threshold": -0.34,
+                            "max_threshold": -0.12
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:moss_block"
+                          }
+                        },
+                        {
+                          "type": "minecraft:block",
+                          "result_state": "minecraft:podzol"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "minecraft:block",
+                    "result_state": "minecraft:mud"
+                  }
+                ]
               }
             }
           }

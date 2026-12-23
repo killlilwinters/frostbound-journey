@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "facing=north,tip=false": {
+      "model": "frostbound:block/dripping_wax_overhang"
+    },
+    "facing=east,tip=false": {
+      "model": "frostbound:block/dripping_wax_overhang",
+      "y": 90
+    },
+    "facing=south,tip=false": {
+      "model": "frostbound:block/dripping_wax_overhang",
+      "y": 180
+    },
+    "facing=west,tip=false": {
+      "model": "frostbound:block/dripping_wax_overhang",
+      "y": 270
+    },
+    "facing=up,tip=false": {
+      "model": "frostbound:block/dripping_wax_overhang_drop"
+    },
+    "facing=north,tip=true": {
+      "model": "frostbound:block/dripping_wax_overhang_tip"
+    },
+    "facing=east,tip=true": {
+      "model": "frostbound:block/dripping_wax_overhang_tip",
+      "y": 90
+    },
+    "facing=south,tip=true": {
+      "model": "frostbound:block/dripping_wax_overhang_tip",
+      "y": 180
+    },
+    "facing=west,tip=true": {
+      "model": "frostbound:block/dripping_wax_overhang_tip",
+      "y": 270
+    },
+    "facing=up,tip=true": {
+      "model": "frostbound:block/dripping_wax_overhang_drop_tip"
+    }
+  }
+}

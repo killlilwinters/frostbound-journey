@@ -234,8 +234,8 @@ def spawns(name, biomes, *entries):
 
 
 def world():
-    spawns('reindeer_herds', [FB + 'gift_tundra', FB + 'frosted_pine_valley'], ('reindeer', 36, 4, 8), ('festive_llama', 10, 2, 4))
-    spawns('reindeer_strays', [FB + 'aurora_glacier', FB + 'midnight_astral_snowfield', FB + 'starlight_tinsel_canopy',
+    spawns('reindeer_herds', [FB + 'gift_tundra', FB + 'frosted_pine_valley', FB + 'sleigh_bell_woods', FB + 'bellflower_ice_meadow'], ('reindeer', 36, 4, 8), ('festive_llama', 10, 2, 4))
+    spawns('reindeer_strays', [FB + 'aurora_glacier', FB + 'midnight_astral_snowfield', FB + 'starlight_tinsel_canopy', FB + 'music_box_glade', FB + 'patchwork_downs',
                                'minecraft:snowy_plains', 'minecraft:snowy_taiga'], ('reindeer', 4, 2, 4))
     spawns('frost_legion', '#frostbound:legion_country', ('ice_walker', 200, 2, 4), ('ice_archer', 100, 1, 2), ('frost_wraith', 30, 1, 1))
     spawns('snowball_goblins', '#frostbound:goblin_haunts', ('snowball_goblin', 30, 1, 3))
@@ -329,7 +329,8 @@ def fragments():
         'item|minecraft:enchantable/durability': [FB + 'crystalline_bow', FB + 'frost_repeater'],
         'worldgen/biome|frostbound:legion_country': ['#frostbound:is_frostbound', '#c:is_snowy', '#c:is_cold/overworld'],
         'worldgen/biome|frostbound:goblin_haunts': [FB + b for b in (
-            'candy_cane_canyon', 'gingerbread_canyon', 'frosted_pine_valley', 'starlight_tinsel_canopy', 'frozen_toybox_valley')]})
+            'candy_cane_canyon', 'gingerbread_canyon', 'frosted_pine_valley', 'starlight_tinsel_canopy', 'frozen_toybox_valley',
+            'sleigh_bell_woods', 'candlelit_waxwood', 'patchwork_downs')]})
 
 
 def arena():

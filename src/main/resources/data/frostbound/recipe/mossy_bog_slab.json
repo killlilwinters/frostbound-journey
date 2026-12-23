@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:mossy_bog_planks"
+  },
+  "result": {
+    "id": "frostbound:mossy_bog_slab",
+    "count": 6
+  }
+}

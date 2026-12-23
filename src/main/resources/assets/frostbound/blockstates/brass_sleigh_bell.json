@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "swing=0": {
+      "model": "frostbound:block/brass_sleigh_bell"
+    },
+    "swing=1": {
+      "model": "frostbound:block/brass_sleigh_bell_left"
+    },
+    "swing=2": {
+      "model": "frostbound:block/brass_sleigh_bell_right"
+    }
+  }
+}

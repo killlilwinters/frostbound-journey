@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:bellflower_petal_slab",
+    "frostbound:frosted_limestone_slab",
+    "frostbound:carved_terrace_slab",
+    "frostbound:golden_wax_slab",
+    "frostbound:verdigris_greenhouse_slab",
+    "frostbound:fjord_slate_slab",
+    "frostbound:cathedral_mossy_ashlar_slab",
+    "frostbound:weathered_brass_slab"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " R ",
+    "YYY",
+    "Y Y"
+  ],
+  "key": {
+    "Y": "frostbound:thermal_knit_yarn",
+    "R": "minecraft:red_dye"
+  },
+  "result": {
+    "id": "frostbound:red_pom_pom_beanie",
+    "count": 1
+  }
+}

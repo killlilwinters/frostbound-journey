@@ -1,0 +1,16 @@
+{
+  "enchantment|minecraft:tooltip_order": [
+    "frostbound:frost_ward",
+    "frostbound:hearthfire"
+  ],
+  "enchantment|minecraft:non_treasure": [
+    "frostbound:frost_ward",
+    "frostbound:hearthfire"
+  ],
+  "enchantment|minecraft:exclusive_set/armor": [
+    "frostbound:frost_ward"
+  ],
+  "enchantment|minecraft:exclusive_set/damage": [
+    "frostbound:hearthfire"
+  ]
+}

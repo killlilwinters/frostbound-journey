@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "frostbound:block/cathedral_mossy_ashlar_slab"
+    },
+    "type=top": {
+      "model": "frostbound:block/cathedral_mossy_ashlar_slab_top"
+    },
+    "type=double": {
+      "model": "frostbound:block/cathedral_mossy_ashlar"
+    }
+  }
+}

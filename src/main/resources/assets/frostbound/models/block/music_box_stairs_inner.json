@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "frostbound:block/music_box_cylinder",
+    "top": "frostbound:block/music_box_cylinder",
+    "side": "frostbound:block/music_box_cylinder"
+  }
+}

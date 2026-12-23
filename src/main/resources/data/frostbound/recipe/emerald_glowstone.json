@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:cyan_frost_coral_shard",
+    "frostbound:cyan_frost_coral_shard",
+    "frostbound:cyan_frost_coral_shard",
+    "frostbound:cyan_frost_coral_shard",
+    "minecraft:glowstone",
+    "minecraft:green_dye"
+  ],
+  "result": {
+    "id": "frostbound:emerald_glowstone",
+    "count": 1
+  }
+}

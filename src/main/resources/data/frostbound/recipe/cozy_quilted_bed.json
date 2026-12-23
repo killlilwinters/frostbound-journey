@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "YYY",
+    "PPP"
+  ],
+  "key": {
+    "Y": "frostbound:thermal_knit_yarn",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "frostbound:cozy_quilted_bed",
+    "count": 1
+  }
+}

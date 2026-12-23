@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "frostbound:block/frosted_willow_strand"
+    },
+    "tip=true": {
+      "model": "frostbound:block/frosted_willow_strand_end"
+    }
+  }
+}

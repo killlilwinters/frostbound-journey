@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GCG",
+    "PLP",
+    "GCG"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "C": "minecraft:gold_ingot",
+    "P": "minecraft:prismarine_crystals",
+    "L": "frostbound:harbor_storm_lantern"
+  },
+  "result": {
+    "id": "frostbound:lighthouse_beacon_block",
+    "count": 1
+  }
+}

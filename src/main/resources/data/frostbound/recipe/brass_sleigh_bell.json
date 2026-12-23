@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "SSS",
+    "S S"
+  ],
+  "key": {
+    "C": "minecraft:iron_chain",
+    "S": "frostbound:clockwork_scrap"
+  },
+  "result": {
+    "id": "frostbound:brass_sleigh_bell",
+    "count": 2
+  }
+}

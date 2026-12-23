@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "frostbound:luminous_bellflower_petals"
+  },
+  "result": {
+    "id": "frostbound:bellflower_petal_block",
+    "count": 1
+  }
+}

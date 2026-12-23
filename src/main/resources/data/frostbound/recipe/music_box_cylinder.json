@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CNC",
+    "NSN",
+    "CNC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "N": "minecraft:gold_nugget",
+    "S": "frostbound:clockwork_scrap"
+  },
+  "result": {
+    "id": "frostbound:music_box_cylinder",
+    "count": 4
+  }
+}

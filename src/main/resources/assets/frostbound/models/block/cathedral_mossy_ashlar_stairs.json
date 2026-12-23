@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "frostbound:block/cathedral_mossy_ashlar",
+    "top": "frostbound:block/cathedral_mossy_ashlar",
+    "side": "frostbound:block/cathedral_mossy_ashlar"
+  }
+}

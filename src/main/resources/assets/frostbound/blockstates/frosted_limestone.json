@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/frosted_limestone"
+      },
+      {
+        "model": "frostbound:block/frosted_limestone_1"
+      },
+      {
+        "model": "frostbound:block/frosted_limestone_2"
+      },
+      {
+        "model": "frostbound:block/frosted_limestone_3"
+      }
+    ]
+  }
+}

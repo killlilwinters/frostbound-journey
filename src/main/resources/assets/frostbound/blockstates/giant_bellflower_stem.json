@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "frostbound:block/giant_bellflower_stem"
+    },
+    "axis=z": {
+      "model": "frostbound:block/giant_bellflower_stem_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "frostbound:block/giant_bellflower_stem_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "frostbound:block/tall_silver_grass_upper"
+  }
+}

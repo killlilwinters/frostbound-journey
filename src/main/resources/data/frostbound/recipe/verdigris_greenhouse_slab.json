@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:verdigris_greenhouse_frame"
+  },
+  "result": {
+    "id": "frostbound:verdigris_greenhouse_slab",
+    "count": 6
+  }
+}

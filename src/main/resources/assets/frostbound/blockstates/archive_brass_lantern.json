@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "frostbound:block/archive_brass_lantern"
+    },
+    "hanging=true": {
+      "model": "frostbound:block/archive_brass_lantern_hanging"
+    }
+  }
+}

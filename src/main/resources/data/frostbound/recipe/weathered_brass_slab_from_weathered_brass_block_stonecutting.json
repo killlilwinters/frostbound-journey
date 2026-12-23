@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "frostbound:weathered_brass_block",
+  "result": {
+    "id": "frostbound:weathered_brass_slab",
+    "count": 2
+  }
+}

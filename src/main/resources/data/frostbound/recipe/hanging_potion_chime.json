@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "B",
+    "G"
+  ],
+  "key": {
+    "C": "minecraft:iron_chain",
+    "B": "minecraft:glass_bottle",
+    "G": "minecraft:glowstone_dust"
+  },
+  "result": {
+    "id": "frostbound:hanging_potion_chime",
+    "count": 2
+  }
+}

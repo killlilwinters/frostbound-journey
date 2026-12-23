@@ -10,6 +10,10 @@
     "frostbound:yellow_gumdrop_block",
     "frostbound:indigo_snow_block",
     "frostbound:cloud_block",
+    "frostbound:beeswax_pillar_block",
+    "frostbound:crimson_wax_block",
+    "frostbound:golden_wax_block",
+    "frostbound:stained_light_snow",
     "frostbound:festive_snowman"
   ]
 }

@@ -1,0 +1,483 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 5,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_randomly",
+              "options": [
+                "frostbound:snowshoes",
+                "frostbound:frost_ward",
+                "frostbound:hearthfire"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 7,
+          "modifier": [
+            {
+              "type": "minecraft:enchant_with_levels",
+              "levels": {
+                "type": "minecraft:uniform",
+                "min": 10,
+                "max": 30
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 4,
+        "max": 6
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:lapis_lazuli",
+          "weight": 10,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 6,
+                "max": 16
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:experience_bottle",
+          "weight": 8,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 8,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "weight": 8,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:raw_aurora_star",
+          "weight": 4,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:obsidian",
+          "weight": 4,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:writable_book",
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "What I Saw at the Gate",
+                  "author": "A Scribe in Hiding",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.pact.1"
+                    },
+                    {
+                      "translate": "book.frostbound.pact.2"
+                    },
+                    {
+                      "translate": "book.frostbound.pact.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Under the Stockades",
+                  "author": "Prisoner No. 9",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.vaults.1"
+                    },
+                    {
+                      "translate": "book.frostbound.vaults.2"
+                    },
+                    {
+                      "translate": "book.frostbound.vaults.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The House Above the Weather",
+                  "author": "Old Tale, Copied Thrice",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.clouds.1"
+                    },
+                    {
+                      "translate": "book.frostbound.clouds.2"
+                    },
+                    {
+                      "translate": "book.frostbound.clouds.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "On Keeping Warm",
+                  "author": "Sister Emberly",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.warmth.1"
+                    },
+                    {
+                      "translate": "book.frostbound.warmth.2"
+                    },
+                    {
+                      "translate": "book.frostbound.warmth.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The King Who Was Cold",
+                  "author": "Unsigned",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.king.1"
+                    },
+                    {
+                      "translate": "book.frostbound.king.2"
+                    },
+                    {
+                      "translate": "book.frostbound.king.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Three Herbs of the Mire",
+                  "author": "The Apothecary",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.herbs.1"
+                    },
+                    {
+                      "translate": "book.frostbound.herbs.2"
+                    },
+                    {
+                      "translate": "book.frostbound.herbs.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Log of the Marigold",
+                  "author": "Her Last Captain",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.harbor.1"
+                    },
+                    {
+                      "translate": "book.frostbound.harbor.2"
+                    },
+                    {
+                      "translate": "book.frostbound.harbor.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Last Reader",
+                  "author": "The Librarian",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.elegy.1"
+                    },
+                    {
+                      "translate": "book.frostbound.elegy.2"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Log of the Cormorant",
+                  "author": "Her First Mate",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.reef.1"
+                    },
+                    {
+                      "translate": "book.frostbound.reef.2"
+                    },
+                    {
+                      "translate": "book.frostbound.reef.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Tablet from Beneath the Altar",
+                  "author": "The Last Sexton",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.solstice.1"
+                    },
+                    {
+                      "translate": "book.frostbound.solstice.2"
+                    },
+                    {
+                      "translate": "book.frostbound.solstice.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notes from the Upper Terrace",
+                  "author": "The Night Astronomer",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.stars.1"
+                    },
+                    {
+                      "translate": "book.frostbound.stars.2"
+                    },
+                    {
+                      "translate": "book.frostbound.stars.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "frostbound:chests/study_vault"
+}

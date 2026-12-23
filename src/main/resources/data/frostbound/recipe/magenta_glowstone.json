@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:magenta_frost_coral_shard",
+    "frostbound:magenta_frost_coral_shard",
+    "frostbound:magenta_frost_coral_shard",
+    "frostbound:magenta_frost_coral_shard",
+    "minecraft:glowstone"
+  ],
+  "result": {
+    "id": "frostbound:magenta_glowstone",
+    "count": 1
+  }
+}

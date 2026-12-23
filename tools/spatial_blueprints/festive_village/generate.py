@@ -399,7 +399,8 @@ def registries():
     pool("terminators", {V+"terminus": 1})
     village = FB+"festive_village"
     save(DATA / "tags/worldgen/biome/has_structure/festive_village.json", dict(
-        values=[FB+b for b in ("gift_tundra", "frosted_pine_valley", "midnight_astral_snowfield", "frozen_toybox_valley")]))
+        values=[FB+b for b in ("gift_tundra", "frosted_pine_valley", "midnight_astral_snowfield", "frozen_toybox_valley",
+                                "sleigh_bell_woods", "bellflower_ice_meadow", "music_box_glade", "patchwork_downs")]))
     # The square has one more foundation layer than a vanilla meeting point.
     save(WORLD / "structure/festive_village.json", dict(
         type=FB+"stilt_village", biomes="#frostbound:has_structure/festive_village",

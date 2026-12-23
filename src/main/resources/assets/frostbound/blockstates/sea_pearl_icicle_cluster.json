@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "frostbound:block/sea_pearl_icicle_cluster"
+    },
+    "tip=true": {
+      "model": "frostbound:block/sea_pearl_icicle_cluster_end"
+    }
+  }
+}

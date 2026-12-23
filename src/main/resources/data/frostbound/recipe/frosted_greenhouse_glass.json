@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GSG",
+    "GGG"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "S": "minecraft:snowball"
+  },
+  "result": {
+    "id": "frostbound:frosted_greenhouse_glass",
+    "count": 8
+  }
+}

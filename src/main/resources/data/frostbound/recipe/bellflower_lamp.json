@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SPS",
+    "PTP",
+    "SPS"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "P": "frostbound:luminous_bellflower_petals",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "frostbound:bellflower_lamp",
+    "count": 1
+  }
+}

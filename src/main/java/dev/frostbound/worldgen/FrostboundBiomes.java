@@ -5,7 +5,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 
-/** Keys for the 11 winter biomes; their definitions are data (data/frostbound/worldgen/biome). */
+/** Keys for the 23 winter biomes; their definitions are data (data/frostbound/worldgen/biome). */
 public final class FrostboundBiomes {
     public static final ResourceKey<Biome> CANDY_CANE_CANYON = key("candy_cane_canyon");
     public static final ResourceKey<Biome> SHATTERED_ORNAMENT_PEAKS = key("shattered_ornament_peaks");
@@ -18,6 +18,18 @@ public final class FrostboundBiomes {
     public static final ResourceKey<Biome> AURORA_GLACIER = key("aurora_glacier");
     public static final ResourceKey<Biome> FROSTED_PINE_VALLEY = key("frosted_pine_valley");
     public static final ResourceKey<Biome> SOLSTICE_CRYSTAL_CAVERNS = key("solstice_crystal_caverns");
+    public static final ResourceKey<Biome> SLEIGH_BELL_WOODS = key("sleigh_bell_woods");
+    public static final ResourceKey<Biome> BELLFLOWER_ICE_MEADOW = key("bellflower_ice_meadow");
+    public static final ResourceKey<Biome> SNOWGLOBE_TERRACES = key("snowglobe_terraces");
+    public static final ResourceKey<Biome> CANDLELIT_WAXWOOD = key("candlelit_waxwood");
+    public static final ResourceKey<Biome> MUSIC_BOX_GLADE = key("music_box_glade");
+    public static final ResourceKey<Biome> PATCHWORK_DOWNS = key("patchwork_downs");
+    public static final ResourceKey<Biome> SUNKEN_FROST_ARCHIVES = key("sunken_frost_archives");
+    public static final ResourceKey<Biome> APOTHECARY_GREENHOUSE_BOG = key("apothecary_greenhouse_bog");
+    public static final ResourceKey<Biome> FROZEN_LANTERN_FJORD = key("frozen_lantern_fjord");
+    public static final ResourceKey<Biome> FROST_CORAL_CAVERNS = key("frost_coral_caverns");
+    public static final ResourceKey<Biome> STAINED_GLASS_CATHEDRAL_GLADE = key("stained_glass_cathedral_glade");
+    public static final ResourceKey<Biome> ASTRAL_OBSERVATORY_PEAKS = key("astral_observatory_peaks");
 
     private static ResourceKey<Biome> key(String name) {
         return ResourceKey.create(Registries.BIOME, Frostbound.id(name));

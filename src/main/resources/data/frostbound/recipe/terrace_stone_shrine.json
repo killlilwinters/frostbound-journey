@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " S ",
+    "STS",
+    " S "
+  ],
+  "key": {
+    "S": "frostbound:carved_terrace_stone",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "frostbound:terrace_stone_shrine",
+    "count": 1
+  }
+}

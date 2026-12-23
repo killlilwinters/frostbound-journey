@@ -1,0 +1,44 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "frostbound:block/crimson_loose_yarn"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/crimson_loose_yarn_arm"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/crimson_loose_yarn_arm",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/crimson_loose_yarn_arm",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/crimson_loose_yarn_arm",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    }
+  ]
+}

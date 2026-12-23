@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/frostcap_mushroom"
+      },
+      {
+        "model": "frostbound:block/frostcap_mushroom",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/frostcap_mushroom_1"
+      }
+    ]
+  }
+}

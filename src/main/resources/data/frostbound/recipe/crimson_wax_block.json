@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#R#",
+    "# #"
+  ],
+  "key": {
+    "#": "frostbound:enchanted_beeswax",
+    "R": "minecraft:red_dye"
+  },
+  "result": {
+    "id": "frostbound:crimson_wax_block",
+    "count": 2
+  }
+}

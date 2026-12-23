@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "frostbound:block/golden_wax_slab"
+    },
+    "type=top": {
+      "model": "frostbound:block/golden_wax_slab_top"
+    },
+    "type=double": {
+      "model": "frostbound:block/golden_wax_block"
+    }
+  }
+}

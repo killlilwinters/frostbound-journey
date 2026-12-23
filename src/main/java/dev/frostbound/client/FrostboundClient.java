@@ -34,9 +34,11 @@ public final class FrostboundClient {
         modBus.addListener(FrostboundClient::registerFluidModels);
         modBus.addListener(FrostboundClient::registerClientExtensions);
         BlizzardParticles.init(modBus);
+        dev.frostbound.tale.client.TaleClient.init(modBus);
         Repaints.init(modBus);
         dev.frostbound.realm.client.PortalVeil.init();
         BlizzardClient.install(NeoForge.EVENT_BUS);
+        dev.frostbound.tale.client.TaleClient.install(NeoForge.EVENT_BUS);
         WarmthHud.install(modBus, NeoForge.EVENT_BUS);
         AutoShot.installIfRequested(NeoForge.EVENT_BUS);
     }
@@ -49,6 +51,16 @@ public final class FrostboundClient {
         event.register(ModFluids.HOT_COCOA, new FluidModel.Unbaked(
                 new Material(Frostbound.id("block/hot_cocoa_still")),
                 new Material(Frostbound.id("block/hot_cocoa_flow")),
+                null,
+                (net.neoforged.neoforge.client.fluid.FluidTintSource) null));
+        event.register(ModFluids.THERMAL_SPRING_WATER, new FluidModel.Unbaked(
+                new Material(Frostbound.id("block/thermal_spring_still")),
+                new Material(Frostbound.id("block/thermal_spring_flow")),
+                null,
+                (net.neoforged.neoforge.client.fluid.FluidTintSource) null));
+        event.register(ModFluids.CAULDRON_SPRING_WATER, new FluidModel.Unbaked(
+                new Material(Frostbound.id("block/cauldron_spring_still")),
+                new Material(Frostbound.id("block/cauldron_spring_flow")),
                 null,
                 (net.neoforged.neoforge.client.fluid.FluidTintSource) null));
     }
@@ -68,5 +80,33 @@ public final class FrostboundClient {
                 fogData.environmentalEnd = 2.5f;
             }
         }, ModFluids.HOT_COCOA.get());
+        event.registerFluid(new IClientFluidExtensions() {
+            @Override
+            public void modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance,
+                                       float darkenWorldAmount, Vector4f fluidFogColor) {
+                fluidFogColor.set(0.36f, 0.72f, 0.72f, 1.0f);
+            }
+
+            @Override
+            public void modifyFogRender(Camera camera, @Nullable FogEnvironment environment, float renderDistance,
+                                        float partialTick, FogData fogData) {
+                fogData.environmentalStart = 0.0f;
+                fogData.environmentalEnd = 12.0f;
+            }
+        }, ModFluids.THERMAL_SPRING_WATER.get());
+        event.registerFluid(new IClientFluidExtensions() {
+            @Override
+            public void modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance,
+                                       float darkenWorldAmount, Vector4f fluidFogColor) {
+                fluidFogColor.set(0.24f, 0.46f, 0.18f, 1.0f);
+            }
+
+            @Override
+            public void modifyFogRender(Camera camera, @Nullable FogEnvironment environment, float renderDistance,
+                                        float partialTick, FogData fogData) {
+                fogData.environmentalStart = 0.0f;
+                fogData.environmentalEnd = 6.0f;
+            }
+        }, ModFluids.CAULDRON_SPRING_WATER.get());
     }
 }

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/gilded_constellation_tile"
+      },
+      {
+        "model": "frostbound:block/gilded_constellation_tile_1"
+      },
+      {
+        "model": "frostbound:block/gilded_constellation_tile_2"
+      },
+      {
+        "model": "frostbound:block/gilded_constellation_tile_3"
+      }
+    ]
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "frostbound:block/stacked_tomes",
+    "books": "frostbound:block/stacked_tomes"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        4
+      ],
+      "to": [
+        13,
+        0.75,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            1,
+            12,
+            3
+          ],
+          "texture": "#books"
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            12,
+            3
+          ],
+          "texture": "#books"
+        },
+        "north": {
+          "uv": [
+            1,
+            0,
+            11,
+            1
+          ],
+          "texture": "#books"
+        },
+        "east": {
+          "uv": [
+            1,
+            0,
+            11,
+            1
+          ],
+          "texture": "#books"
+        },
+        "south": {
+          "uv": [
+            1,
+            0,
+            11,
+            1
+          ],
+          "texture": "#books"
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            11,
+            1
+          ],
+          "texture": "#books"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2.25,
+        4
+      ],
+      "to": [
+        13,
+        3,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            1,
+            12,
+            3
+          ],
+          "texture": "#books"
+        },
+        "down": {
+          "uv": [
+            0,
+            1,
+            12,
+            3
+          ],
+          "texture": "#books"
+        },
+        "north": {
+          "uv": [
+            1,
+            0,
+            11,
+            1
+          ],
+          "texture": "#books"
+        },
+        "east": {
+          "uv": [
+            1,
+            0,
+            11,
+            1
+          ],
+          "texture": "#books"
+        },
+        "south": {
+          "uv": [
+            1,
+            0,
+            11,
+            1
+          ],
+          "texture": "#books"
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            11,
+            1
+          ],
+          "texture": "#books"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0.75,
+        4
+      ],
+      "to": [
+        12,
+        2.25,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1,
+            11,
+            2
+          ],
+          "texture": "#books"
+        },
+        "east": {
+          "uv": [
+            12,
+            0,
+            16,
+            1
+          ],
+          "texture": "#books"
+        },
+        "south": {
+          "uv": [
+            12,
+            0,
+            16,
+            1
+          ],
+          "texture": "#books"
+        },
+        "west": {
+          "uv": [
+            12,
+            0,
+            16,
+            1
+          ],
+          "texture": "#books"
+        }
+      }
+    }
+  ]
+}

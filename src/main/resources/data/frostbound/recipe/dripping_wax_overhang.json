@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:enchanted_beeswax"
+  ],
+  "result": {
+    "id": "frostbound:dripping_wax_overhang",
+    "count": 4
+  }
+}

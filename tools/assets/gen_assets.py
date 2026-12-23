@@ -15,6 +15,7 @@ import sys
 from dataclasses import dataclass, field
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tale_assets as tales  # noqa: E402
 from boxmodel import box  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -140,6 +141,7 @@ BLOCKS: list[B] = [
     B("cryo_glowstone", "Cryo-Blue Glowstone", tool=None),
     # ---- Santa's Cloud Realm
     B("cloud_block", "Solidified Cloud", tool="shovel"),
+    *tales.blocks(B),
 ]
 
 ITEMS: list[tuple[str, str]] = [
@@ -177,6 +179,7 @@ ITEMS: list[tuple[str, str]] = [
     ("aurora_infused_leggings", "Aurora-Infused Leggings"),
     ("aurora_infused_boots", "Aurora-Infused Boots"),
     ("winter_charm", "Winter Charm"),
+    *tales.ITEMS,
 ]
 
 HATS = ["red_pom_pom_beanie", "santa_hat", "fur_trapper_hat", "elf_cap", "woolen_ear_flap_hat"]
@@ -203,6 +206,7 @@ EXTRA_LANG = {
     "item.minecraft.splash_potion.effect.frost_resistance": "Splash Potion of Frost Resistance",
     "item.minecraft.lingering_potion.effect.frost_resistance": "Lingering Potion of Frost Resistance",
     "item.minecraft.tipped_arrow.effect.frost_resistance": "Arrow of Frost Resistance",
+    **tales.LANG,
 }
 
 
@@ -235,8 +239,10 @@ def glowing_cube(texture: str, light: int) -> dict:
 def block_models(b: B) -> None:
     m = os.path.join(ASSETS, "models", "block")
     bs = os.path.join(ASSETS, "blockstates", b.id + ".json")
-    item_model = ref(b.id)
-    if b.model == "gift":
+    item_model = tales.model(b, sys.modules[__name__]) or ref(b.id)
+    if b.model in tales.MODELS:
+        pass
+    elif b.model == "gift":
         w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_bottom_top", "textures": {
             "top": tex(b.id + "_top"), "bottom": tex(b.id + "_bottom"), "side": tex(b.id + "_side")}})
         w(bs, single(b))
@@ -333,12 +339,12 @@ def block_models(b: B) -> None:
     elif b.model == "giant_toy":
         giant_toy(b, m, bs)
     elif b.model == "fluid":
-        w(os.path.join(m, b.id + ".json"), {"textures": {"particle": tex(b.id + "_still")}})
+        w(os.path.join(m, b.id + ".json"), {"textures": {"particle": tex(b.tex.get("particle", b.id + "_still"))}})
         w(bs, single(b))
     else:
         w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": tex(b.id)}})
         w(bs, single(b))
-    if b.item:
+    if b.item and item_model != "written":
         w(os.path.join(ASSETS, "items", b.id + ".json"), {"model": {"type": "minecraft:model", "model": item_model}})
 
 
@@ -423,7 +429,10 @@ def loot(b: B) -> None:
     path = os.path.join(DATA, NS, "loot_table", "blocks", b.id + ".json")
     me = f"{NS}:{b.id}"
     kind, _, arg = b.loot.partition(":")
-    if kind == "self":
+    pools = tales.loot(b, sys.modules[__name__])
+    if pools:
+        w(path, table(me, pools))
+    elif kind == "self":
         w(path, table(me, [{"condition": {"type": "minecraft:survives_explosion"},
                             "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1}]))
     elif kind == "ore":
@@ -592,6 +601,12 @@ def chest_loot() -> None:
     ]))
 
 
+    tales.third.enchantments(sys.modules[__name__])
+    tales.fourth.extras(sys.modules[__name__])
+    for name, contents in tales.chests(item_entry, chest, ENCH).items():
+        w(os.path.join(d, name + ".json"), contents)
+
+
 def interact_loot() -> None:
     """Axe-stripping peppermint logs flakes off peppermint bark (block_interact table)."""
     w(os.path.join(DATA, NS, "loot_table", "strip", "peppermint_log.json"), {
@@ -637,7 +652,7 @@ def tags() -> None:
         "cherry_syrup_ice", "mirror_ice", "gold_veined_ice", "icing_snow", "white_icing_block", "red_candy_block",
         "white_candy_block", "candy_cane_block", "candy_stick", "wafer_block", "indigo_snow_block", "aurora_moss_block",
         "prism_crystal_block", "cryo_glowstone", "cloud_block", "ornament_cap",
-        *lollipops, *gumdrops, *crystals, *festive, *toys)])
+        *lollipops, *gumdrops, *crystals, *festive, *toys, *tales.BARE)])
     block_tags.setdefault(f"{NS}:feature_ground", []).extend([
         "#minecraft:substrate_overworld", "#minecraft:base_stone_overworld", "#minecraft:sand", "#minecraft:terracotta",
         "minecraft:snow_block", "minecraft:powder_snow", "minecraft:gravel", "minecraft:ice", "minecraft:packed_ice",
@@ -697,7 +712,7 @@ def tags() -> None:
 
 
 # --------------------------------------------------------------------------- recipes
-def brewing(r: str) -> None:
+def brewing(r: str):
     """Frost Resistance, written like the vanilla 26.4 data-driven brewing recipes (recipe/brewing/*.json)."""
     def potion(container: str, name: str) -> dict:
         return {"id": f"minecraft:{container}", "components": {"minecraft:potion_contents": {"potion": name}}}
@@ -718,6 +733,7 @@ def brewing(r: str) -> None:
     for p in (frost, long_frost):
         mix("potion", p, "minecraft:gunpowder", p, "splash_potion")
         mix("splash_potion", p, "minecraft:dragon_breath", p, "lingering_potion")
+    return mix
 
 
 def recipes() -> None:
@@ -763,7 +779,7 @@ def recipes() -> None:
     shaped("fur_lined_boots", ["H H", "L L"], {"H": "minecraft:rabbit_hide", "L": "minecraft:leather"}, n("fur_lined_boots"), 1, "equipment")
     shaped("snowshoes", ["S S", "P P", "S S"], {"S": "minecraft:stick", "P": "minecraft:string"}, n("snowshoes"), 1, "equipment")
     shaped("winter_charm", [" S ", "GIG", " G "], {"S": "minecraft:string", "G": "minecraft:gold_nugget", "I": n("ice_solstice_shard")}, n("winter_charm"), 1, "equipment")
-    brewing(r)
+    tales.recipes(shaped, shapeless, cook, cut, brewing(r))
     shaped("aurora_upgrade_smithing_template", ["DAD", "DID", "DDD"], {"D": "minecraft:diamond", "A": n("aurora_star_ingot"), "I": "minecraft:blue_ice"}, n("aurora_upgrade_smithing_template"), 1, "misc")
     shaped("aurora_upgrade_smithing_template_duplicate", ["DTD", "DID", "DDD"], {"D": "minecraft:diamond", "T": n("aurora_upgrade_smithing_template"), "I": "minecraft:blue_ice"}, n("aurora_upgrade_smithing_template"), 2, "misc")
     for piece, vanilla in (("helmet", "helmet"), ("chestplate", "chestplate"), ("leggings", "leggings"), ("boots", "boots")):

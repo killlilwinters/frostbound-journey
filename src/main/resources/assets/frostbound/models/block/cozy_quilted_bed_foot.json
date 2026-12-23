@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/template_bed_foot",
+  "textures": {
+    "particle": "frostbound:block/quilted_turf_red",
+    "east": "frostbound:block/cozy_quilted_bed_foot_east",
+    "west": "frostbound:block/cozy_quilted_bed_foot_west",
+    "south": "frostbound:block/cozy_quilted_bed_foot_south",
+    "up": "frostbound:block/cozy_quilted_bed_foot_up"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    "C C",
+    "CSC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "S": "frostbound:clockwork_scrap"
+  },
+  "result": {
+    "id": "frostbound:brass_organ_pipe",
+    "count": 8
+  }
+}

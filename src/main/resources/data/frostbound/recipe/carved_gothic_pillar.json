@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "A",
+    "A"
+  ],
+  "key": {
+    "A": "frostbound:cathedral_mossy_ashlar"
+  },
+  "result": {
+    "id": "frostbound:carved_gothic_pillar",
+    "count": 2
+  }
+}

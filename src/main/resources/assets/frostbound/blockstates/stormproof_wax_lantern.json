@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "frostbound:block/stormproof_wax_lantern"
+    },
+    "hanging=true": {
+      "model": "frostbound:block/stormproof_wax_lantern_hanging"
+    }
+  }
+}

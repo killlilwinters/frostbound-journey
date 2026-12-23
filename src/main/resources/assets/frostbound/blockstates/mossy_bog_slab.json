@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "frostbound:block/mossy_bog_slab"
+    },
+    "type=top": {
+      "model": "frostbound:block/mossy_bog_slab_top"
+    },
+    "type=double": {
+      "model": "frostbound:block/mossy_bog_planks"
+    }
+  }
+}

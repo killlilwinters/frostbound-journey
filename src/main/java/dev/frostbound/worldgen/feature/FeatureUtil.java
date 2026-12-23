@@ -10,10 +10,10 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IcicleBlock;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
@@ -80,7 +80,7 @@ public final class FeatureUtil {
     }
 
     public static void stockContainer(WorldGenLevel level, BlockPos pos, ResourceKey<LootTable> table, RandomSource random) {
-        if (level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity container) {
+        if (level.getBlockEntity(pos) instanceof RandomizableContainer container) {
             container.setLootTable(table, random.nextLong());
         }
     }

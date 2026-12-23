@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/inscribed_storybook_block"
+      },
+      {
+        "model": "frostbound:block/inscribed_storybook_block_1"
+      },
+      {
+        "model": "frostbound:block/inscribed_storybook_block_2"
+      },
+      {
+        "model": "frostbound:block/inscribed_storybook_block_3"
+      }
+    ]
+  }
+}

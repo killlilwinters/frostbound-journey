@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "YYY"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "Y": "frostbound:thermal_knit_yarn"
+  },
+  "result": {
+    "id": "frostbound:woolen_bunting",
+    "count": 6
+  }
+}

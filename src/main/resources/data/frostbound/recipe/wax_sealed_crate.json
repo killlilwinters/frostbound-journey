@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WPW",
+    "P P",
+    "WPW"
+  ],
+  "key": {
+    "W": "frostbound:enchanted_beeswax",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "frostbound:wax_sealed_crate",
+    "count": 1
+  }
+}

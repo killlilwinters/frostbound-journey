@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:frosted_silver_grass"
+        },
+        "weight": 10
+      },
+      {
+        "data": {
+          "id": "frostbound:tall_silver_grass",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 6
+      },
+      {
+        "data": {
+          "id": "frostbound:frosted_fern"
+        },
+        "weight": 2
+      }
+    ]
+  }
+}

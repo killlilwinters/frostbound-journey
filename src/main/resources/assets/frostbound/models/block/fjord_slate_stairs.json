@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "frostbound:block/fjord_slate",
+    "top": "frostbound:block/fjord_slate",
+    "side": "frostbound:block/fjord_slate"
+  }
+}

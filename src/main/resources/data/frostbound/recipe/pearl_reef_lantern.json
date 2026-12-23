@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NSN",
+    "SGS",
+    "NNN"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "S": "frostbound:pearl_frost_coral_shard",
+    "G": "minecraft:glowstone_dust"
+  },
+  "result": {
+    "id": "frostbound:pearl_reef_lantern",
+    "count": 2
+  }
+}

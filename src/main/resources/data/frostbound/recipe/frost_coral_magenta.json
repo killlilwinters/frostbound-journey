@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": "frostbound:magenta_frost_coral_shard"
+  },
+  "result": {
+    "id": "frostbound:frost_coral_magenta",
+    "count": 1
+  }
+}

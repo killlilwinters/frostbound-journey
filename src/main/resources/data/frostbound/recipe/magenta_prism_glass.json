@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GSG",
+    "GGG"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "S": "frostbound:magenta_frost_coral_shard"
+  },
+  "result": {
+    "id": "frostbound:magenta_prism_glass",
+    "count": 8
+  }
+}

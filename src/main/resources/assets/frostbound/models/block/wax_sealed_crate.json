@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "frostbound:block/wax_sealed_crate_top",
+    "bottom": "frostbound:block/wax_sealed_crate_bottom",
+    "side": "frostbound:block/wax_sealed_crate_side"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    "AHA"
+  ],
+  "key": {
+    "C": "minecraft:candle",
+    "A": "frostbound:cathedral_mossy_ashlar",
+    "H": "frostbound:enchanted_beeswax"
+  },
+  "result": {
+    "id": "frostbound:sanctuary_candle_shrine",
+    "count": 1
+  }
+}

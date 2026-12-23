@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "frostbound:block/tall_crimson_frost_rose_lower"
+    },
+    "half=upper": {
+      "model": "frostbound:block/tall_crimson_frost_rose_upper"
+    }
+  }
+}

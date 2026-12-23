@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "frostbound:frosted_limestone",
+  "result": {
+    "id": "frostbound:carved_terrace_stairs",
+    "count": 1
+  }
+}

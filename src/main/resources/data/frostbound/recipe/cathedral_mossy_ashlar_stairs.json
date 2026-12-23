@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:cathedral_mossy_ashlar"
+  },
+  "result": {
+    "id": "frostbound:cathedral_mossy_ashlar_stairs",
+    "count": 4
+  }
+}

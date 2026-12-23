@@ -30,6 +30,11 @@ import dev.frostbound.survival.BlizzardManager;
 import dev.frostbound.survival.SnowSteps;
 import dev.frostbound.survival.SurvivalTests;
 import dev.frostbound.survival.WarmthManager;
+import dev.frostbound.tale.CandleBlocks;
+import dev.frostbound.tale.HarborBlocks;
+import dev.frostbound.tale.TaleBlocks;
+import dev.frostbound.tale.TaleEvents;
+import dev.frostbound.tale.TaleItems;
 import dev.frostbound.village.WinterVillagers;
 import dev.frostbound.worldgen.FrostboundWorldgen;
 import net.minecraft.resources.Identifier;
@@ -48,6 +53,11 @@ public final class Frostbound {
     public Frostbound(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SYNCED, FrostboundConfig.SERVER_SPEC);
         ModFluids.FLUIDS.register(modBus);
+        TaleBlocks.load();
+        CandleBlocks.init(modBus);
+        HarborBlocks.init(modBus);
+        dev.frostbound.tale.StarBlocks.init(modBus);
+        TaleItems.load();
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModEffects.EFFECTS.register(modBus);
@@ -77,6 +87,7 @@ public final class Frostbound {
         BlizzardManager.install(NeoForge.EVENT_BUS);
         WarmthManager.install(NeoForge.EVENT_BUS);
         SnowSteps.install(NeoForge.EVENT_BUS);
+        TaleEvents.install(NeoForge.EVENT_BUS);
         DevServerHooks.install(NeoForge.EVENT_BUS);
         LOGGER.info("The Frostbound Journey is waking up...");
     }

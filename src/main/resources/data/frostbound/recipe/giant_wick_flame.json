@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WSW",
+    "SFS",
+    "WSW"
+  ],
+  "key": {
+    "W": "frostbound:enchanted_beeswax",
+    "S": "minecraft:string",
+    "F": "minecraft:fire_charge"
+  },
+  "result": {
+    "id": "frostbound:giant_wick_flame",
+    "count": 4
+  }
+}

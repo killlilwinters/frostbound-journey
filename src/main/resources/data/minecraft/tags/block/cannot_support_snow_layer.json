@@ -41,6 +41,27 @@
     "frostbound:toy_block_b",
     "frostbound:toy_block_c",
     "frostbound:toy_block_d",
-    "frostbound:giant_toy_block"
+    "frostbound:giant_toy_block",
+    "frostbound:crystal_bellflower_blossom",
+    "frostbound:bellflower_petal_block",
+    "frostbound:giant_bellflower_stem",
+    "frostbound:frozen_cascade_ice",
+    "frostbound:beeswax_pillar_block",
+    "frostbound:crimson_wax_block",
+    "frostbound:golden_wax_block",
+    "frostbound:music_box_cylinder",
+    "frostbound:crimson_yarn_block",
+    "frostbound:pine_green_yarn_block",
+    "frostbound:cream_yarn_block",
+    "frostbound:teal_yarn_block",
+    "frostbound:mustard_yarn_block",
+    "frostbound:lighthouse_beacon_block",
+    "frostbound:frost_coral_cyan",
+    "frostbound:frost_coral_magenta",
+    "frostbound:frost_coral_pearl",
+    "frostbound:frost_coral_violet",
+    "frostbound:luminous_kelp_pillar",
+    "frostbound:star_chart_tile",
+    "frostbound:gilded_constellation_tile"
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "frostbound:block/tall_silver_grass_lower"
+    },
+    "half=upper": {
+      "model": "frostbound:block/tall_silver_grass_upper"
+    }
+  }
+}

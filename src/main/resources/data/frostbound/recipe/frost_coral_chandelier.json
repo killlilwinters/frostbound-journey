@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NIN",
+    "CPM",
+    "VGV"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "I": "minecraft:iron_chain",
+    "C": "frostbound:cyan_frost_coral_shard",
+    "P": "frostbound:pearl_frost_coral_shard",
+    "M": "frostbound:magenta_frost_coral_shard",
+    "V": "frostbound:violet_frost_coral_shard",
+    "G": "minecraft:glowstone"
+  },
+  "result": {
+    "id": "frostbound:frost_coral_chandelier",
+    "count": 1
+  }
+}

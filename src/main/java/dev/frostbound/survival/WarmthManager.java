@@ -1,5 +1,6 @@
 package dev.frostbound.survival;
 
+import dev.frostbound.Frostbound;
 import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.core.FrostboundWorldData;
 import dev.frostbound.gear.WinterGear;
@@ -9,7 +10,12 @@ import dev.frostbound.registry.ModEffects;
 import dev.frostbound.registry.ModFluids;
 import dev.frostbound.registry.ModSounds;
 import dev.frostbound.registry.ModTags;
+import dev.frostbound.tale.HallowedGround;
+import dev.frostbound.tale.WaxwoodShelter;
+import dev.frostbound.tale.WoolBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -18,6 +24,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -115,8 +122,9 @@ public final class WarmthManager {
         float exposure = Exposure.of(level, player);
         FrostboundWorldData data = FrostboundWorldData.get(level.getServer());
 
+        boolean sheltered = exposure > 0.0F && (WaxwoodShelter.at(level, pos) || HallowedGround.at(level, pos));
         float cold = ambientCold(level, pos, exposure);
-        if (level.dimension() == Level.OVERWORLD && data.blizzardActive()) {
+        if (level.dimension() == Level.OVERWORLD && data.blizzardActive() && !sheltered) {
             cold += exposure * (data.isSantaRescued() ? 0.2F : 0.9F);
         }
         if (player.isInWater()) cold += 1.0F;
@@ -125,14 +133,17 @@ public final class WarmthManager {
         float loss = cold * (1.0F - insulation(player));
         if (WinterGear.carriesWinterCharm(player)) loss *= WinterGear.CHARM_LOSS_FACTOR;
         if (player.hasEffect(ModEffects.SANTAS_BLESSING)) loss *= 0.5F;
+        if (player.hasEffect(ModEffects.WELL_RESTED_WARMTH)) loss *= 0.4F;
+        loss *= 1.0F - 0.03F * Math.min(16, frostWard(player));
         float heat = heat(level, player, exposure);
+        if (sheltered) heat += 0.5F;
         if (ambientCold(level, pos, 1.0F) < 0.0F) heat += 0.6F; // warm climates thaw you
 
         if (player.hasEffect(ModEffects.COZY_REGENERATION)) {
             loss = 0.0F;
             heat += 0.5F;
         }
-        if (player.hasEffect(ModEffects.FROST_RESISTANCE)) {
+        if (player.hasEffect(ModEffects.FROST_RESISTANCE) || player.hasEffect(ModEffects.STEAMING_VIGOR)) {
             // Like Fire Resistance for lava: the cold is simply ignored, and a frozen drinker slowly thaws.
             loss = 0.0F;
             heat = Math.max(heat, 0.5F);
@@ -158,6 +169,17 @@ public final class WarmthManager {
         return cold * (0.35F + 0.65F * exposure);
     }
 
+    /** The levels of Frost-Ward on everything the player wears. */
+    private static int frostWard(ServerPlayer player) {
+        var ward = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(FROST_WARD).orElse(null);
+        if (ward == null) return 0;
+        int levels = 0;
+        for (EquipmentSlot slot : ARMOR) levels += player.getItemBySlot(slot).getEnchantmentLevel(ward);
+        return levels;
+    }
+
+    private static final ResourceKey<Enchantment> FROST_WARD = ResourceKey.create(Registries.ENCHANTMENT, Frostbound.id("frost_ward"));
+
     /** 0 = no protection, 0.9 = a complete winter outfit, 1 = the full Aurora-Infused set (blizzard-proof). */
     public static float insulation(Player player) {
         if (WinterGear.wearsFullAuroraSet(player)) return 1.0F;
@@ -178,7 +200,7 @@ public final class WarmthManager {
     static float heat(ServerLevel level, Player player, float exposure) {
         BlockPos center = player.blockPosition();
         float heat = 0.0F, embers = 0.0F;
-        boolean hearthNearby = false;
+        boolean hearthNearby = false, tapestry = false;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int radius = exposure < 0.25F ? 6 : 4;
         boolean dying = level.dimension() == Level.NETHER;   // the Frost King took the heat out of the Nether's lava
@@ -188,6 +210,7 @@ public final class WarmthManager {
                     cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
                     BlockState state = level.getBlockState(cursor);
                     if (state.isAir()) continue;
+                    if (state.is(WoolBlocks.QUILTED_TAPESTRY.get())) tapestry = true;
                     boolean hearth = state.is(ModTags.Blocks.WARMTH_SOURCES);
                     boolean mild = !hearth && state.is(ModTags.Blocks.MILD_WARMTH_SOURCES);
                     if (!hearth && !mild) continue;
@@ -205,7 +228,10 @@ public final class WarmthManager {
             }
         }
         heat = Math.min(heat + embers, 4.0F);
-        if (hearthNearby && exposure < 0.25F) heat += 1.0F; // an enclosed, heated room
+        if (hearthNearby && exposure < 0.25F) {
+            heat += 1.0F; // an enclosed, heated room
+            if (tapestry) heat *= 2.0F; // and no draught comes through its walls
+        }
         if (level.getFluidState(center).is(ModFluids.HOT_COCOA.get())) heat += 5.0F;
         return heat;
     }

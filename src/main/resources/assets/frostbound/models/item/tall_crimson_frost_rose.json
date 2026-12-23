@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "frostbound:block/tall_crimson_frost_rose_upper"
+  }
+}

@@ -8,7 +8,11 @@ import net.minecraft.world.entity.LivingEntity;
 /** Gentle regeneration from Hot Cocoa Springs and hearths: half a heart every 2.5 seconds. */
 public class CozyRegenerationEffect extends MobEffect {
     public CozyRegenerationEffect() {
-        super(MobEffectCategory.BENEFICIAL, 0xC77B3B);
+        this(0xC77B3B);
+    }
+
+    public CozyRegenerationEffect(int color) {
+        super(MobEffectCategory.BENEFICIAL, color);
     }
 
     @Override

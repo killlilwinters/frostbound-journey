@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "frostbound:block/crimson_wax_block_top",
+    "side": "frostbound:block/crimson_wax_block"
+  }
+}

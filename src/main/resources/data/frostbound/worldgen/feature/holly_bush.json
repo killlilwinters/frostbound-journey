@@ -1,6 +1,14 @@
 {
   "type": "minecraft:simple_block",
   "to_place": {
-    "id": "frostbound:holly_bush"
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:holly_bush"
+        },
+        "weight": 1
+      }
+    ]
   }
 }

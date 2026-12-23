@@ -1,6 +1,6 @@
 """Generates the Frostbound overworld worldgen data (26.4 formats):
 
-  * 11 biomes                      data/frostbound/worldgen/biome/
+  * 23 biomes                      data/frostbound/worldgen/biome/
   * configured + placed features   data/frostbound/worldgen/{feature,placed_feature}/
   * the surface material rule      data/frostbound/worldgen/material_rule/overworld_surface.json
   * biome tags                     data/{frostbound,minecraft}/tags/worldgen/biome/
@@ -16,6 +16,10 @@ from __future__ import annotations
 import json
 import os
 import random
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tales  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DATA = os.path.join(ROOT, "src", "main", "resources", "data")
@@ -518,6 +522,7 @@ def build_features() -> dict[str, list[str | None]]:
         placed("cavern_ceiling_clusters", ceiling_clusters,
                [count(100), SQUARE, CAVERN_Y, scan("up"), yoff(-1), BIOME, filt(AIR)]),
     ]
+    tales.features(sys.modules[__name__], P)
     keep_clear()
     return P
 
@@ -554,6 +559,7 @@ STEP_OF = {
     "runic_frost_obelisks": 4, "lantern_arches": 4, "ice_lantern_waymarkers": 4, "natural_ice_bridges": 4,
     "clockwork_steam_pipes": 4, "clockwork_pendulums": 4, "candy_cane_spans": 4, "gorge_ice_spans": 4, "glacier_ice_spans": 4, "wall_gumdrops": 4,
     "canyon_icing_trim": 4, "gingerbread_icing_trim": 4, "gorge_snow_trim": 4, "glacier_snow_trim": 4, "giant_gumdrops": 4,
+    **tales.STEP_OF,
 }
 
 
@@ -641,6 +647,7 @@ BIOME_DEFS: dict[str, dict] = {
     "solstice_crystal_caverns": dict(temp=-0.4, down=0.4, sky="#7fa1ff", fog="#9fd8ff", water="#2fa8c8", water_fog="#0a3044",
                                      grass="#6fa89a", foliage="#4f8a7a", glow="#2c3654", parts=[("minecraft:glow", 0.003)],
                                      music="minecraft:music.overworld.lush_caves", creatures=[], cave=True),
+    **tales.BIOMES,
 }
 
 
@@ -651,7 +658,7 @@ def biome_json(bid: str, d: dict, feats: list[str]) -> dict:
     for f in feats:
         steps[step_of(f)].append(f)
     if d.get("freeze", True):
-        steps[10] = ["minecraft:freeze_top_layer"]
+        steps[10] = ["minecraft:freeze_top_layer", *steps[10]]
     return {
         "attributes": {
             "minecraft:audio/background_music": music(d["music"]),
@@ -775,6 +782,7 @@ def canyon_rule() -> dict:
                 cond(noise("minecraft:packed_ice", 0.0, 0.25), block("minecraft:packed_ice")),
                 cond(DRY_SURF, block("minecraft:snow_block")))),
             ice_cake)),
+        *tales.deep_ground(sys.modules[__name__]),
     )), cellar)
 
 
@@ -807,6 +815,7 @@ def material_rule() -> dict:
         cond(biome_is("starlight_tinsel_canopy"), cond(ON_FLOOR, cond(DRY_SURF, seq(
             cond(noise("minecraft:surface", 0.1, 0.6), block("minecraft:podzol")),
             cond(noise("minecraft:surface", -0.9, -0.55), block("minecraft:moss_block")))))),
+        *tales.ground(sys.modules[__name__]),
     )
     below_30 = {"type": "minecraft:not", "invert": y_above(30)}
     cavern = cond(biome_is("solstice_crystal_caverns"), cond(y_above(-54), cond(below_30, seq(
@@ -836,26 +845,27 @@ def tags() -> None:
     def tag(ns: str, path: str, ids: list[str]) -> None:
         w(os.path.join(t.format(ns=ns), path + ".json"), {"replace": False, "values": [fb(i) for i in ids]})
     tag(NS, "is_frostbound", allb)
-    tag(NS, "extreme_cold", ["aurora_glacier", "shattered_ornament_peaks"])
+    tag(NS, "extreme_cold", ["aurora_glacier", "shattered_ornament_peaks", "frozen_lantern_fjord", "astral_observatory_peaks"])
     tag(NS, "frostbound_surface", surface)
     tag("minecraft", "is_overworld", allb)
     tag("minecraft", "stronghold_biased_to", surface)
     tag("minecraft", "has_structure/mineshaft", allb)
     tag("minecraft", "has_structure/trial_chambers", allb)
-    tag("minecraft", "has_structure/ruined_portal_standard", [b for b in surface if b not in ("aurora_glacier",)])
-    tag("minecraft", "has_structure/ruined_portal_mountain", ["aurora_glacier", "shattered_ornament_peaks"])
-    tag("minecraft", "has_structure/igloo", ["gift_tundra", "frosted_pine_valley", "midnight_astral_snowfield"])
+    tag("minecraft", "has_structure/ruined_portal_standard", [b for b in surface if b not in ("aurora_glacier", "astral_observatory_peaks", "frozen_lantern_fjord")])
+    tag("minecraft", "has_structure/ruined_portal_mountain", ["aurora_glacier", "shattered_ornament_peaks", "astral_observatory_peaks"])
+    tag("minecraft", "has_structure/igloo", ["gift_tundra", "frosted_pine_valley", "midnight_astral_snowfield", "sleigh_bell_woods"])
     # Villages: frostbound:festive_village (tags/worldgen/biome/has_structure/festive_village.json) replaces the
     # vanilla snowy and taiga villages in our biomes.
     tag("minecraft", "spawns_snow_foxes", surface)
     tag("minecraft", "spawns_white_rabbits", surface)
     tag("minecraft", "spawns_cold_variant_farm_animals", surface)
     tag("minecraft", "spawns_cold_variant_frogs", surface)
-    tag("minecraft", "spawns_cold_variants_underground", ["solstice_crystal_caverns"])
-    tag("minecraft", "is_cave", ["solstice_crystal_caverns"])
+    caves = [b for b in allb if b not in surface]
+    tag("minecraft", "spawns_cold_variants_underground", caves)
+    tag("minecraft", "is_cave", caves)
     tag("minecraft", "is_taiga", ["frosted_pine_valley", "starlight_tinsel_canopy", "clockwork_frostwood_gorge"])
-    tag("minecraft", "is_forest", ["frozen_toybox_valley"])
-    tag("minecraft", "is_mountain", ["shattered_ornament_peaks", "aurora_glacier"])
+    tag("minecraft", "is_forest", ["frozen_toybox_valley", "sleigh_bell_woods", "candlelit_waxwood", "music_box_glade", "stained_glass_cathedral_glade"])
+    tag("minecraft", "is_mountain", ["shattered_ornament_peaks", "aurora_glacier", "snowglobe_terraces", "astral_observatory_peaks"])
     tag("minecraft", "is_badlands", ["candy_cane_canyon"])
     tag("minecraft", "is_savanna", [])
 

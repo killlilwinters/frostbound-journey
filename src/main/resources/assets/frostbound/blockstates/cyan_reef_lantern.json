@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "frostbound:block/cyan_reef_lantern"
+    },
+    "hanging=true": {
+      "model": "frostbound:block/cyan_reef_lantern_hanging"
+    }
+  }
+}

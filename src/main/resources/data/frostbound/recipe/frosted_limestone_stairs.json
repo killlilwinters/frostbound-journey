@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:frosted_limestone"
+  },
+  "result": {
+    "id": "frostbound:frosted_limestone_stairs",
+    "count": 4
+  }
+}

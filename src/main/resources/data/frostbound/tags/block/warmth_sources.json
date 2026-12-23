@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "frostbound:steam_vent",
+    "frostbound:thermal_spring_water",
+    "frostbound:everburning_hearth_candle",
+    "frostbound:sanctuary_candle_shrine",
     "#minecraft:campfires",
     "#minecraft:fire",
     "minecraft:lava",

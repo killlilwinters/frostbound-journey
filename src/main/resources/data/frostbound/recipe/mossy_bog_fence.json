@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#S#",
+    "#S#"
+  ],
+  "key": {
+    "#": "frostbound:mossy_bog_planks",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "frostbound:mossy_bog_fence",
+    "count": 3
+  }
+}

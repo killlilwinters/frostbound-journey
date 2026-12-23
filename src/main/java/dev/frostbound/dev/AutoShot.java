@@ -445,12 +445,35 @@ public final class AutoShot {
         else if (faced && mode.equals("behind")) yaw = state.getValue(BlockStateProperties.HORIZONTAL_FACING).toYRot();
         else if (!mode.equals("front") && !mode.equals("behind")) yaw = Float.parseFloat(mode);
         else yaw = (float) Math.toDegrees(Math.atan2(-(tx - from.getX()), tz - from.getZ()));
+        if (a.length <= 4 || mode.equals("front")) yaw = clearest(level, best, yaw, faced ? 60 : 180, back, up);
         double lx = -Math.sin(Math.toRadians(yaw)), lz = Math.cos(Math.toRadians(yaw));
         double cx = tx - lx * back, cy = ty + up, cz = tz - lz * back;
         float pitch = (float) Math.toDegrees(Math.atan2(up, back));
         Frostbound.LOGGER.info("[AutoShot] {} found at {}; camera {} {} {}", a[0], best.toShortString(), (int) cx, (int) cy, (int) cz);
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level),
                 String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", cx, cy - 1.62, cz, yaw, pitch));
+    }
+
+    /** The view with the fewest blocks in front of the lens, no farther than {@code most} degrees from the one asked for. */
+    private static float clearest(ServerLevel level, BlockPos at, float wanted, int most, double back, double up) {
+        float best = wanted;
+        double least = Double.MAX_VALUE;
+        for (int k = 0; k <= most / 15; k++) for (int side = -1; side <= 1; side += 2) {
+            float yaw = wanted + 15 * k * side;
+            double lx = -Math.sin(Math.toRadians(yaw)), lz = Math.cos(Math.toRadians(yaw)), cost = k * 0.15;
+            for (int i = 0; i <= 40; i++) {
+                double t = i / 40.0;
+                for (int wide = -1; wide <= 1; wide++) {
+                    BlockPos p = BlockPos.containing(at.getX() + 0.5 - lx * back * t - lz * wide * (1 + 2 * (1 - t)), at.getY() + 0.8 + up * t, at.getZ() + 0.5 - lz * back * t + lx * wide * (1 + 2 * (1 - t)));
+                    if (t * back > 1.6 && !level.getBlockState(p).isAir()) cost += t > 0.7 ? 3 : 1;
+                }
+            }
+            if (cost < least) {
+                least = cost;
+                best = yaw;
+            }
+        }
+        return best;
     }
 
     /** An air block inside the biome with at least 4 air blocks above it and solid floor below. */

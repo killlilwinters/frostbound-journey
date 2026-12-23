@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "frostbound:block/tuning_pin",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "frostbound:block/tuning_pin",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "frostbound:block/tuning_pin",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "frostbound:block/tuning_pin",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "frostbound:block/tuning_pin"
+    },
+    "facing=west": {
+      "model": "frostbound:block/tuning_pin",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NCN",
+    "CTC",
+    "NCN"
+  ],
+  "key": {
+    "N": "minecraft:gold_nugget",
+    "C": "minecraft:copper_ingot",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "frostbound:copper_observatory_lamp",
+    "count": 2
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:spline",
+    "spline": {
+      "coordinate": "frostbound:realm",
+      "points": [
+        {
+          "location": -0.03,
+          "derivative": 0.0,
+          "value": 0.0
+        },
+        {
+          "location": 0.03,
+          "derivative": 0.0,
+          "value": 1.0
+        }
+      ]
+    }
+  }
+}

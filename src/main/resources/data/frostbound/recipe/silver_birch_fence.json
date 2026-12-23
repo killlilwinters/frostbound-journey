@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#S#",
+    "#S#"
+  ],
+  "key": {
+    "#": "frostbound:silver_birch_planks",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "frostbound:silver_birch_fence",
+    "count": 3
+  }
+}

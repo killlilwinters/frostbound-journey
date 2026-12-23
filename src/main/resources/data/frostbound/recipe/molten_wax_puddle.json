@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:enchanted_beeswax",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "frostbound:molten_wax_puddle",
+    "count": 3
+  }
+}

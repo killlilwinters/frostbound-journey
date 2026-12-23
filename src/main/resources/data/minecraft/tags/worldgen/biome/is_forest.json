@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
-    "frostbound:frozen_toybox_valley"
+    "frostbound:frozen_toybox_valley",
+    "frostbound:sleigh_bell_woods",
+    "frostbound:candlelit_waxwood",
+    "frostbound:music_box_glade",
+    "frostbound:stained_glass_cathedral_glade"
   ]
 }

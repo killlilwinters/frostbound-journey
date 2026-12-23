@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross_emissive",
+  "textures": {
+    "cross": "frostbound:block/frost_coral_magenta_fan",
+    "cross_emissive": "frostbound:block/frost_coral_magenta_fan"
+  }
+}

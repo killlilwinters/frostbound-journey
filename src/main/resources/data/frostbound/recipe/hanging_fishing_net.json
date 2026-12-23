@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "SSS",
+    " K "
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "K": "minecraft:stick"
+  },
+  "result": {
+    "id": "frostbound:hanging_fishing_net",
+    "count": 4
+  }
+}

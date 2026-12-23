@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "vial=red": {
+      "model": "frostbound:block/hanging_potion_chime_red"
+    },
+    "vial=amber": {
+      "model": "frostbound:block/hanging_potion_chime_amber"
+    },
+    "vial=emerald": {
+      "model": "frostbound:block/hanging_potion_chime_emerald"
+    },
+    "vial=cyan": {
+      "model": "frostbound:block/hanging_potion_chime_cyan"
+    }
+  }
+}

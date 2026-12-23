@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "frostbound:cathedral_mossy_ashlar",
+  "result": {
+    "id": "frostbound:cathedral_mossy_ashlar_slab",
+    "count": 2
+  }
+}

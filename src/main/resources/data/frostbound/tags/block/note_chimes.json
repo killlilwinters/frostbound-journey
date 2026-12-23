@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:ruby_note_chime",
+    "frostbound:emerald_note_chime",
+    "frostbound:sapphire_note_chime",
+    "frostbound:amber_note_chime",
+    "frostbound:amethyst_note_chime"
+  ]
+}

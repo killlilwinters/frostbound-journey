@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "S",
+    "W"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "W": "frostbound:enchanted_beeswax"
+  },
+  "result": {
+    "id": "frostbound:taper_candle_sapling",
+    "count": 2
+  }
+}

@@ -10,6 +10,7 @@ Output goes straight into src/main/resources/assets/frostbound/textures/.
 from __future__ import annotations
 
 import colorsys
+import json
 import math
 import os
 import random
@@ -938,7 +939,7 @@ def chocolate_bar(name: str, cracked: bool = False) -> Image.Image:
     return img
 
 
-def cocoa_frames() -> tuple[Image.Image, Image.Image]:
+def cocoa_frames(pal: list[Color] | None = None) -> tuple[Image.Image, Image.Image]:
     def tile_noise(rng: random.Random, size: int, cx: int, cy: int) -> Callable[[float, float], float]:
         gx_n, gy_n = size // cx, size // cy
         grid = [[rng.random() for _ in range(gx_n)] for _ in range(gy_n)]
@@ -953,7 +954,7 @@ def cocoa_frames() -> tuple[Image.Image, Image.Image]:
             b = grid[y1][x0] + (grid[y1][x1] - grid[y1][x0]) * tx
             return a + (b - a) * ty
         return f
-    pal = [hx("4a2511"), hx("5c2f16"), hx("6e3a1c"), hx("7f4623"), hx("92542c"), hx("b07444"), hx("dcb88c")]
+    pal = pal or [hx("4a2511"), hx("5c2f16"), hx("6e3a1c"), hx("7f4623"), hx("92542c"), hx("b07444"), hx("dcb88c")]
     frames = 32
     a = tile_noise(rng_for("cocoa_a"), 16, 4, 4)
     b = tile_noise(rng_for("cocoa_b"), 16, 8, 8)
@@ -1677,17 +1678,21 @@ def main() -> None:
     blocks["aurora_moss_block_2"] = aurora_moss("blue")
     blocks["cryo_glowstone"] = cryo_glowstone()
     blocks["cloud_block"] = cloud()
+    sys.modules["gen_textures"] = sys.modules[__name__]
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import tale_textures
+    tale_textures.draw(blocks)
 
     for name, img in blocks.items():
         save(img, "block", name)
 
-    still, flow = cocoa_frames()
-    still.save(os.path.join(OUT, "block", "hot_cocoa_still.png"))
-    flow.save(os.path.join(OUT, "block", "hot_cocoa_flow.png"))
-    for name, meta in (("hot_cocoa_still", '{\n  "animation": {\n    "frametime": 2\n  }\n}\n'),
-                       ("hot_cocoa_flow", '{\n  "animation": {}\n}\n')):
-        with open(os.path.join(OUT, "block", name + ".png.mcmeta"), "w", encoding="utf-8", newline="\n") as f:
-            f.write(meta)
+    for fluid, pal in (("hot_cocoa", None), ("thermal_spring", tale_textures.SPRING), ("cauldron_spring", tale_textures.CAULDRON)):
+        for kind, img, frametime in zip(("still", "flow"), cocoa_frames(pal), (3 if pal else 2, 1)):
+            path = os.path.join(OUT, "block", f"{fluid}_{kind}.png")
+            img.save(path)
+            with open(path + ".mcmeta", "w", encoding="utf-8", newline="\n") as f:
+                json.dump({"animation": {"frametime": frametime} if frametime > 1 else {}}, f, indent=2)
+                f.write("\n")
 
     items: dict[str, Image.Image] = {
         "raw_aurora_star": raw_aurora(),

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "frostbound:block/beeswax_pillar_block_top",
+    "side": "frostbound:block/beeswax_pillar_block"
+  }
+}

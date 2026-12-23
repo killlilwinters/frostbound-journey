@@ -1,0 +1,43 @@
+{
+  "ambientocclusion": false,
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "frostbound:block/rope_net_bridge",
+    "net": "frostbound:block/rope_net_bridge"
+  },
+  "elements": [
+    {
+      "from": [
+        8,
+        0,
+        0
+      ],
+      "to": [
+        8,
+        16,
+        8
+      ],
+      "shade_direction_override": "up",
+      "faces": {
+        "west": {
+          "uv": [
+            0,
+            0,
+            8,
+            16
+          ],
+          "texture": "#net"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            0,
+            16
+          ],
+          "texture": "#net"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "frostbound:block/verdigris_greenhouse_frame",
+    "top": "frostbound:block/verdigris_greenhouse_frame",
+    "side": "frostbound:block/verdigris_greenhouse_frame"
+  }
+}

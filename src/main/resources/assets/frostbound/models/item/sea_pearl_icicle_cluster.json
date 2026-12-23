@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "frostbound:block/sea_pearl_icicle_cluster_end"
+  }
+}

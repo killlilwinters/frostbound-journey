@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NSN",
+    "MAM",
+    "NSN"
+  ],
+  "key": {
+    "N": "minecraft:gold_nugget",
+    "S": "frostbound:clockwork_scrap",
+    "M": "minecraft:mossy_cobblestone",
+    "A": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "frostbound:resonant_tuning_stone",
+    "count": 1
+  }
+}

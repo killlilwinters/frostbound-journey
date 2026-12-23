@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PPP"
+  ],
+  "key": {
+    "P": "minecraft:paper",
+    "C": "minecraft:calcite"
+  },
+  "result": {
+    "id": "frostbound:inscribed_storybook_block",
+    "count": 2
+  }
+}

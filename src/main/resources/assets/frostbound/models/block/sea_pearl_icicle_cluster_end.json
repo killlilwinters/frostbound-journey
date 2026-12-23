@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross_emissive",
+  "textures": {
+    "cross": "frostbound:block/sea_pearl_icicle_cluster_end",
+    "cross_emissive": "frostbound:block/sea_pearl_icicle_cluster_end"
+  }
+}

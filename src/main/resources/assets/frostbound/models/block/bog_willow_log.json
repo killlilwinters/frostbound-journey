@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "frostbound:block/bog_willow_log_top",
+    "side": "frostbound:block/bog_willow_log"
+  }
+}

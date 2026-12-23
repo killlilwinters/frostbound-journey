@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:fjord_slate"
+  },
+  "result": {
+    "id": "frostbound:fjord_slate_stairs",
+    "count": 4
+  }
+}

@@ -20,6 +20,11 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> VAULT_UNLOCK = sound("block.outpost_vault.unlock");
     public static final DeferredHolder<SoundEvent, SoundEvent> VAULT_GRIND = sound("block.outpost_vault.grind");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> SLEIGH_BELL = sound("block.sleigh_bell.chime");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ORGAN_PIPE = sound("block.organ_pipe.tone");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOTE_CHIME = sound("block.note_chime.ring");
+    public static final DeferredHolder<SoundEvent, SoundEvent> POTION_CHIME = sound("block.potion_chime.clink");
+
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String path) {
         return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(Frostbound.id(path)));
     }

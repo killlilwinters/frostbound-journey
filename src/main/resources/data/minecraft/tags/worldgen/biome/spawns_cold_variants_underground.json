@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "frostbound:solstice_crystal_caverns"
+    "frostbound:solstice_crystal_caverns",
+    "frostbound:frost_coral_caverns"
   ]
 }

@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "books=1,facing=north": {
+      "model": "frostbound:block/stacked_tomes_1"
+    },
+    "books=1,facing=east": {
+      "model": "frostbound:block/stacked_tomes_1",
+      "y": 90
+    },
+    "books=1,facing=south": {
+      "model": "frostbound:block/stacked_tomes_1",
+      "y": 180
+    },
+    "books=1,facing=west": {
+      "model": "frostbound:block/stacked_tomes_1",
+      "y": 270
+    },
+    "books=2,facing=north": {
+      "model": "frostbound:block/stacked_tomes_2"
+    },
+    "books=2,facing=east": {
+      "model": "frostbound:block/stacked_tomes_2",
+      "y": 90
+    },
+    "books=2,facing=south": {
+      "model": "frostbound:block/stacked_tomes_2",
+      "y": 180
+    },
+    "books=2,facing=west": {
+      "model": "frostbound:block/stacked_tomes_2",
+      "y": 270
+    },
+    "books=3,facing=north": {
+      "model": "frostbound:block/stacked_tomes_3"
+    },
+    "books=3,facing=east": {
+      "model": "frostbound:block/stacked_tomes_3",
+      "y": 90
+    },
+    "books=3,facing=south": {
+      "model": "frostbound:block/stacked_tomes_3",
+      "y": 180
+    },
+    "books=3,facing=west": {
+      "model": "frostbound:block/stacked_tomes_3",
+      "y": 270
+    },
+    "books=4,facing=north": {
+      "model": "frostbound:block/stacked_tomes_4"
+    },
+    "books=4,facing=east": {
+      "model": "frostbound:block/stacked_tomes_4",
+      "y": 90
+    },
+    "books=4,facing=south": {
+      "model": "frostbound:block/stacked_tomes_4",
+      "y": 180
+    },
+    "books=4,facing=west": {
+      "model": "frostbound:block/stacked_tomes_4",
+      "y": 270
+    }
+  }
+}

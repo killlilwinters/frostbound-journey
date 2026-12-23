@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NCN",
+    "GTG",
+    "NCN"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "C": "minecraft:copper_ingot",
+    "G": "minecraft:glass",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "frostbound:harbor_storm_lantern",
+    "count": 2
+  }
+}

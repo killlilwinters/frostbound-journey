@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:carved_terrace_stone"
+  },
+  "result": {
+    "id": "frostbound:carved_terrace_slab",
+    "count": 6
+  }
+}

@@ -37,5 +37,13 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> AURORA_GLINT =
         PARTICLES.register("aurora_glint", () -> new SimpleParticleType(false));
 
+    /** Shining pollen that sinks from a giant bellflower to the ground. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> POLLEN =
+        PARTICLES.register("pollen", () -> new SimpleParticleType(false));
+
+    /** A leaf of old paper that floats up out of the archives, still shining a little with what was written on it. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ARCHIVE_PAGE =
+        PARTICLES.register("archive_page", () -> new SimpleParticleType(false));
+
     private ModParticles() {}
 }

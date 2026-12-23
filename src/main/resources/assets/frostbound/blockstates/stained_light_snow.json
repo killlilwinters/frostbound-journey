@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "tint=ruby": {
+      "model": "frostbound:block/stained_light_snow_ruby"
+    },
+    "tint=gold": {
+      "model": "frostbound:block/stained_light_snow_gold"
+    },
+    "tint=emerald": {
+      "model": "frostbound:block/stained_light_snow_emerald"
+    },
+    "tint=sapphire": {
+      "model": "frostbound:block/stained_light_snow_sapphire"
+    },
+    "tint=amethyst": {
+      "model": "frostbound:block/stained_light_snow_amethyst"
+    }
+  }
+}

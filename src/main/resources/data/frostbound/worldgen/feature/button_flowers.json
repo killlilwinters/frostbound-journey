@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:red_button_flower"
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:yellow_button_flower"
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:blue_button_flower"
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

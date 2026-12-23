@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "YY",
+    "YY"
+  ],
+  "key": {
+    "Y": "minecraft:white_wool"
+  },
+  "result": {
+    "id": "frostbound:cream_yarn_block",
+    "count": 4
+  }
+}

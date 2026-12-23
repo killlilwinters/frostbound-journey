@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross_emissive",
+  "textures": {
+    "cross": "frostbound:block/celestial_star_crystal",
+    "cross_emissive": "frostbound:block/celestial_star_crystal"
+  }
+}

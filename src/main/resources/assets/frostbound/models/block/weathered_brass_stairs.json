@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "frostbound:block/weathered_brass_block",
+    "top": "frostbound:block/weathered_brass_block",
+    "side": "frostbound:block/weathered_brass_block"
+  }
+}

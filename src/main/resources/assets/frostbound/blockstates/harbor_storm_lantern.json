@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "frostbound:block/harbor_storm_lantern"
+    },
+    "hanging=true": {
+      "model": "frostbound:block/harbor_storm_lantern_hanging"
+    }
+  }
+}

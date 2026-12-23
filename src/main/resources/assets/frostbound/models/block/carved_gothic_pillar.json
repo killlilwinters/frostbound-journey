@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "frostbound:block/carved_gothic_pillar_top",
+    "side": "frostbound:block/carved_gothic_pillar"
+  }
+}

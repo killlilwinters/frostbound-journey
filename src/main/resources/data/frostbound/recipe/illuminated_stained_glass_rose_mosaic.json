@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GRG",
+    "BSY",
+    "GPG"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "R": "minecraft:red_dye",
+    "B": "minecraft:blue_dye",
+    "Y": "minecraft:yellow_dye",
+    "P": "minecraft:purple_dye",
+    "S": "minecraft:glowstone_dust"
+  },
+  "result": {
+    "id": "frostbound:illuminated_stained_glass_rose_mosaic",
+    "count": 4
+  }
+}

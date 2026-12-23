@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_lantern",
+  "textures": {
+    "lantern": "frostbound:block/harbor_storm_lantern"
+  }
+}

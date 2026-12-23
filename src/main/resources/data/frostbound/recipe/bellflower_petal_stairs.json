@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:bellflower_petal_block"
+  },
+  "result": {
+    "id": "frostbound:bellflower_petal_stairs",
+    "count": 4
+  }
+}

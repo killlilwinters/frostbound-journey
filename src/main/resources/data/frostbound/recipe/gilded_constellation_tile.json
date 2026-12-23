@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NNN",
+    "NTN",
+    "NNN"
+  ],
+  "key": {
+    "N": "minecraft:gold_nugget",
+    "T": "frostbound:star_chart_tile"
+  },
+  "result": {
+    "id": "frostbound:gilded_constellation_tile",
+    "count": 2
+  }
+}

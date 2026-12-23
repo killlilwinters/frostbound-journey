@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "frostbound:block/tall_crimson_frost_rose_lower"
+  }
+}

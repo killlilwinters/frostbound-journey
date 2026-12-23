@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "frostbound:aurora_glacier",
-    "frostbound:shattered_ornament_peaks"
+    "frostbound:shattered_ornament_peaks",
+    "frostbound:frozen_lantern_fjord",
+    "frostbound:astral_observatory_peaks"
   ]
 }

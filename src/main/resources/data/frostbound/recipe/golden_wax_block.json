@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#G#",
+    "# #"
+  ],
+  "key": {
+    "#": "frostbound:enchanted_beeswax",
+    "G": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "frostbound:golden_wax_block",
+    "count": 2
+  }
+}
