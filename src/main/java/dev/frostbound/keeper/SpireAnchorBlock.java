@@ -1,5 +1,6 @@
 package dev.frostbound.keeper;
 
+import dev.frostbound.citadel.CitadelSounds;
 import dev.frostbound.effect.ChilledEffect;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -75,7 +76,7 @@ public class SpireAnchorBlock extends BaseEntityBlock {
         }
 
         private static void blast(ServerLevel level, Vec3 c) {
-            level.playSound(null, BlockPos.containing(c), SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 1.6F, 0.6F);
+            level.playSound(null, BlockPos.containing(c), CitadelSounds.vanilla("block.glass.break"), SoundSource.BLOCKS, 1.6F, 0.6F);
             level.playSound(null, BlockPos.containing(c), SoundEvents.PLAYER_HURT_FREEZE, SoundSource.BLOCKS, 1.6F, 0.7F);
             for (int i = 0; i < 48; i++) {
                 double a = i * Math.PI / 24;
@@ -86,7 +87,7 @@ public class SpireAnchorBlock extends BaseEntityBlock {
                 Vec3 away = p.position().subtract(c).multiply(1, 0, 1);
                 away = away.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : away.normalize();
                 p.push(away.x * (braced ? 0.35 : 1.15), braced ? 0.05 : 0.32, away.z * (braced ? 0.35 : 1.15));
-                p.hurtMarked = true;
+                p.syncVelocity = true;
                 p.hurtServer(level, level.damageSources().freeze(), braced ? 1 : 4);
                 ChilledEffect.apply(p, braced ? 3 : 7, 0, null);
             }

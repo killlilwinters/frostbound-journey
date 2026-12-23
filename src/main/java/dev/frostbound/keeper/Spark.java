@@ -1,5 +1,6 @@
 package dev.frostbound.keeper;
 
+import net.minecraft.util.Prediction;
 import dev.frostbound.citadel.Advances;
 import dev.frostbound.realm.RealmModule;
 import dev.frostbound.registry.ModItems;
@@ -44,7 +45,7 @@ final class Spark {
         }
         if (ours) data.light();
         ItemStack spark = new ItemStack(RealmModule.SPARK.get());
-        if (!guest.getInventory().add(spark)) guest.drop(spark, false);
+        if (!guest.getInventory().add(spark)) guest.drop(spark, false, Prediction.SERVER_ONLY);
         level.playSound(null, altar, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 2.0F, 0.6F);
         level.playSound(null, altar, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, first ? 1.0F : 0.4F, 1.4F);
         for (int i = 0; i < 48; i++) {

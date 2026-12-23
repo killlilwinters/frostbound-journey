@@ -108,8 +108,14 @@ public class HeavyAttackGoal<T extends PathfinderMob & GeoEntity> extends Goal {
         }
         if (--repath <= 0) {
             repath = 6 + mob.getRandom().nextInt(6);
-            if (gap > 1.0) mob.getNavigation().moveTo(target, speed);
+            if (gap > standoff()) mob.getNavigation().moveTo(target, speed);
+            else if (standoff() > 1.0) mob.getNavigation().stop();
         }
+    }
+
+    /** How near the mob goes by itself, measured between the two hitboxes. */
+    protected double standoff() {
+        return 1.0;
     }
 
     /** Called as a move's wind-up starts: the place for a warning the players can see. */

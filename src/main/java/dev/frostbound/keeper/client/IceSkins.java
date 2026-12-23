@@ -61,7 +61,12 @@ public final class IceSkins {
 
     public static void init(IEventBus modBus, IEventBus gameBus) {
         modBus.addListener((RegisterRenderStateModifiersEvent e) -> e.registerEntityModifier(new TypeToken<LivingEntityRenderer<LivingEntity, LivingEntityRenderState, ?>>() {}, IceSkins::hold));
-        gameBus.addListener(IceSkins::render);
+        gameBus.addListener(RenderLivingEvent.Pre.class, IceSkins::renderAny);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void renderAny(RenderLivingEvent.Pre event) {
+        render(event);
     }
 
     /** Stops the clock of its pose. */

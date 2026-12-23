@@ -1,5 +1,6 @@
 package dev.frostbound.keeper;
 
+import dev.frostbound.citadel.CitadelSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -31,7 +32,7 @@ public class SolsticeEye extends Entity implements ItemSupplier {
     }
 
     /** Sends it off. It never flies all the way: it only shows the direction. */
-    void toward(Vec3 goal) {
+    public void toward(Vec3 goal) {
         Vec3 way = goal.subtract(position());
         double far = way.horizontalDistance();
         target = far > REACH ? position().add(way.x / far * REACH, CLIMB, way.z / far * REACH) : new Vec3(goal.x, getY() + CLIMB * 0.4, goal.z);
@@ -79,7 +80,7 @@ public class SolsticeEye extends Entity implements ItemSupplier {
             level.sendParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 30, 0.1, 0.1, 0.1, 0.12);
             level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 24, 0.2, 0.2, 0.2, 0.08);
         }
-        level.playSound(null, blockPosition(), whole ? SoundEvents.AMETHYST_BLOCK_CHIME : SoundEvents.GLASS_BREAK, getSoundSource(), 1.2F, whole ? 0.8F : 1.5F);
+        level.playSound(null, blockPosition(), whole ? SoundEvents.AMETHYST_BLOCK_CHIME : CitadelSounds.vanilla("block.glass.break"), getSoundSource(), 1.2F, whole ? 0.8F : 1.5F);
         discard();
     }
 

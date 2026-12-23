@@ -36,9 +36,10 @@ public final class MusicTests {
     public static void init(IEventBus bus) {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
         tests.register("music_timetable", () -> t -> {
-            greeting(t);
+            patience(t);
             days(t);
-            border(t);
+            journey(t);
+            doorstep(t);
             event(t);
             repertoire(t);
             t.succeed();
@@ -51,17 +52,15 @@ public final class MusicTests {
         return new MusicTimetable(BOOK, (from, to) -> from + random.nextInt(to - from));
     }
 
-    /** A land greets quietly, settles, and plays the whole piece to those who have stayed. */
-    private static void greeting(GameTestHelper t) {
+    /** Nobody is met with music. Those who stay for some minutes hear the piece, never at more than half its strength. */
+    private static void patience(GameTestHelper t) {
         for (int seed = 0; seed < 20; seed++) {
-            MusicTimetable table = timetable(seed);
-            List<Heard> heard = listen(table, 0, 9_000, "wood", 2_000, true, Pace.DEFAULT);
-            t.assertTrue(heard.get(0).time < 40 && heard.get(0).what.occasion() == Occasion.ARRIVAL && heard.get(0).what.piece().equals("wood_day"), "nobody is greeted");
-            t.assertTrue(heard.get(0).what.until() - heard.get(0).time <= MusicTimetable.GREETING, "the greeting goes on for too long");
-            Heard stay = heard.get(1);
-            t.assertTrue(stay.what.occasion() == Occasion.STAY && stay.time >= 3_000 && stay.time <= 4_300, "the whole piece comes at " + stay.time);
-            t.assertTrue(stay.what.until() - stay.time == 2_400 - MusicTimetable.FALL, "the whole piece is not whole");
+            List<Heard> heard = listen(timetable(seed), 0, 7_000, "wood", 2_000, true, Pace.DEFAULT);
+            Heard first = heard.getFirst();
+            t.assertTrue(first.time >= 3_600 && first.time <= 6_000 && first.what.occasion() == Occasion.STAY, "the land plays after " + first.time);
+            t.assertTrue(first.what.piece().equals("wood_day") && first.what.until() - first.time == 2_400 - MusicTimetable.FALL, "the piece is not whole");
         }
+        for (Occasion o : Occasion.values()) t.assertTrue(o.loudness <= 0.5F, o + " is too loud");
     }
 
     /** Five days in one place: always the right hour, more music than vanilla has, and much more wind than music. */
@@ -76,36 +75,54 @@ public final class MusicTests {
                 playing += h.what.until() - h.time;
             }
             double share = playing / (5.0 * DAY);
-            t.assertTrue(pace == Pace.DEFAULT ? share > 0.12 && share < 0.33 : share > 0.2 && share < 0.5, pace + ": there is music " + Math.round(share * 100) + "% of the time");
-            t.assertTrue(turns >= 3, "the sun rises and sets unheard, " + turns);
+            t.assertTrue(pace == Pace.DEFAULT ? share > 0.10 && share < 0.28 : share > 0.18 && share < 0.45, pace + ": there is music " + Math.round(share * 100) + "% of the time");
+            t.assertTrue(turns >= 2, "the sun rises and sets unheard, " + turns);
             for (int i = 1; i < heard.size(); i++)
-                t.assertTrue(heard.get(i).time - heard.get(i - 1).what.until() >= (heard.get(i).what.occasion() == Occasion.TURN ? 2_400 : 1_800), "no peace between two pieces");
+                t.assertTrue(heard.get(i).time - heard.get(i - 1).what.until() >= (heard.get(i).what.occasion() == Occasion.TURN || pace != Pace.DEFAULT ? 3_000 : 6_000), "no peace between two pieces");
         }
         List<Heard> cave = listen(timetable(3), 0, DAY, "cave", 0, false, Pace.DEFAULT);
         t.assertTrue(cave.size() >= 3 && cave.stream().noneMatch(h -> h.what.occasion() == Occasion.TURN), "the sun rises in a cave");
     }
 
-    /** Somebody who walks to and fro over a border is greeted once on each side. */
-    private static void border(GameTestHelper t) {
-        MusicTimetable table = timetable(5);
-        int greetings = 0;
+    /** A long walk through one land after another is a quiet walk, and even slow travellers never get two pieces in a row. */
+    private static void journey(GameTestHelper t) {
+        for (int seed = 0; seed < 10; seed++) {
+            t.assertTrue(walk(seed, 3_000, 5 * DAY).isEmpty(), "music for somebody who only passes through");
+            List<Heard> slow = walk(seed, 6_600, 5 * DAY);
+            t.assertTrue(!slow.isEmpty(), "no music on a slow journey");
+            for (int i = 1; i < slow.size(); i++) t.assertTrue(slow.get(i).time - slow.get(i - 1).time >= 6_000, "two pieces back to back on the way");
+        }
+    }
+
+    private static List<Heard> walk(long seed, int each, int whole) {
+        MusicTimetable table = timetable(seed);
+        List<Heard> heard = new ArrayList<>();
         Performance last = null;
-        for (int time = 0; time < 9_000; time++) {
-            Performance now = table.tick(time, time / 700 % 2 == 0 ? "wood" : "hill", 2_000, true, false, Pace.DEFAULT);
-            if (now != null && now != last && now.occasion() == Occasion.ARRIVAL) greetings++;
+        for (int time = 0; time < whole; time++) {
+            Performance now = table.tick(time, "land" + time / each, 2_000 + time, false, false, Pace.DEFAULT);
+            if (now != null && now != last) heard.add(new Heard(time, now));
             last = now;
         }
-        t.assertTrue(greetings == 2, greetings + " greetings at one border");
+        return heard;
+    }
+
+    /** Whoever lives at a border and steps over it now and then still lives there. */
+    private static void doorstep(GameTestHelper t) {
+        MusicTimetable table = timetable(5);
+        int first = -1;
+        for (int time = 0; time < 12_000 && first < 0; time++) if (table.tick(time, time % 2_000 < 1_500 ? "wood" : "hill", 2_000, true, false, Pace.DEFAULT) != null) first = time;
+        t.assertTrue(first > 3_600 && first < 9_000, "music on the doorstep after " + first);
     }
 
     /** After a fight the land does not go straight on as if nothing had been. */
     private static void event(GameTestHelper t) {
         MusicTimetable table = timetable(8);
-        listen(table, 0, 500, "wood", 2_000, true, Pace.DEFAULT);
-        for (int time = 500; time < 6_000; time++) table.interrupt(time);
+        listen(table, 0, 6_100, "wood", 2_000, true, Pace.DEFAULT);
+        t.assertTrue(table.now() != null, "nothing to interrupt");
+        for (int time = 6_100; time < 9_000; time++) table.interrupt(time);
         t.assertTrue(table.now() == null, "the land plays through the fight");
-        List<Heard> after = listen(table, 6_000, 9_000, "wood", 2_000, true, Pace.DEFAULT);
-        t.assertTrue(!after.isEmpty() && after.get(0).time >= 7_100 && after.get(0).what.occasion() == Occasion.STAY, "the land has no patience");
+        List<Heard> after = listen(table, 9_000, 14_000, "wood", 2_000, true, Pace.DEFAULT);
+        t.assertTrue(!after.isEmpty() && after.getFirst().time >= 11_300, "the land has no patience");
     }
 
     /** Everything on the list is there to be played, and a land that knows one hour knows all four. */

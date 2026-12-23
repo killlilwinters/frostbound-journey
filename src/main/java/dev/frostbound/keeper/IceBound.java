@@ -1,9 +1,12 @@
 package dev.frostbound.keeper;
 
+import dev.frostbound.citadel.CitadelSounds;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.frostbound.Frostbound;
+import dev.frostbound.citadel.Advances;
+import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -65,9 +68,6 @@ public record IceBound(float stride, float pace) {
             e.setCancellationResult(InteractionResult.SUCCESS);
             if (e.getTarget() instanceof Mob mob && e.getEntity() instanceof ServerPlayer player) touch(player, mob, e.getItemStack());
         });
-        gameBus.addListener((PlayerInteractEvent.EntityInteractSpecific e) -> {
-            if (holds(e.getTarget())) e.setCanceled(true);
-        });
     }
 
     public static boolean holds(Entity entity) {
@@ -80,7 +80,7 @@ public record IceBound(float stride, float pace) {
     }
 
     /** Puts a new creature here that will never take its next step. Also works while the land is being made. */
-    public static <T extends Mob> T place(ServerLevelAccessor level, EntityType<T> type, Vec3 at, float yaw, RandomSource random, java.util.function.Consumer<T> dress) {
+    public static <T extends Mob> T place(ServerLevelAccessor level, EntityType<? extends T> type, Vec3 at, float yaw, RandomSource random, java.util.function.Consumer<T> dress) {
         T mob = type.create(level.getLevel(), EntitySpawnReason.CHUNK_GENERATION);
         if (mob == null) return null;
         mob.snapTo(at.x, at.y, at.z, yaw, 0);
@@ -119,7 +119,7 @@ public record IceBound(float stride, float pace) {
 
     private static void chips(ServerLevel level, Entity mob, int many) {
         level.sendParticles(ParticleTypes.SNOWFLAKE, mob.getX(), mob.getY(0.6), mob.getZ(), many, mob.getBbWidth() * 0.4, mob.getBbHeight() * 0.25, mob.getBbWidth() * 0.4, 0.03);
-        level.playSound(null, mob.blockPosition(), SoundEvents.GLASS_HIT, SoundSource.NEUTRAL, 0.8F, 1.3F + level.getRandom().nextFloat() * 0.4F);
+        level.playSound(null, mob.blockPosition(), CitadelSounds.vanilla("block.glass.hit"), SoundSource.NEUTRAL, 0.8F, 1.3F + level.getRandom().nextFloat() * 0.4F);
     }
 
     // ------------------------------------------------------------------------- and how it gets the rest of it back
@@ -137,7 +137,7 @@ public record IceBound(float stride, float pace) {
         }
         thaw(level, mob);
         if (mob instanceof AbstractVillager) player.giveExperiencePoints(12);
-        KeeperModule.THAWED.get().trigger(player);
+        Advances.grant(List.of(player), "thaw");
         if (with.isDamageableItem()) with.hurtAndBreak(1, player, player.getUsedItemHand());
     }
 
@@ -145,7 +145,7 @@ public record IceBound(float stride, float pace) {
         mob.removeData(HELD);
         level.sendParticles(ParticleTypes.SPLASH, mob.getX(), mob.getY(0.6), mob.getZ(), 40, mob.getBbWidth() * 0.5, mob.getBbHeight() * 0.35, mob.getBbWidth() * 0.5, 0.1);
         level.sendParticles(ParticleTypes.CLOUD, mob.getX(), mob.getY(0.8), mob.getZ(), 10, 0.3, 0.3, 0.3, 0.02);
-        level.playSound(null, mob.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 0.9F, 0.8F);
+        level.playSound(null, mob.blockPosition(), CitadelSounds.vanilla("block.glass.break"), SoundSource.NEUTRAL, 0.9F, 0.8F);
         mob.playAmbientSound();
     }
 }

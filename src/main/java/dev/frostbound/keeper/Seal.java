@@ -1,5 +1,8 @@
 package dev.frostbound.keeper;
 
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.core.registries.BuiltInRegistries;
+import dev.frostbound.citadel.CitadelSounds;
 import dev.frostbound.core.ServerTasks;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Seal {
     /** The dome is a bowl of ice turned over, round a point just above the platform of the altar. */
     private static final double INNER = 3.1, OUTER = 4.0, MIDDLE = 3.2;
-    static final int KEEPER_Z = 85;
+    static final int KEEPER_Z = 86;
 
     private Seal() {}
 
@@ -55,8 +58,9 @@ public final class Seal {
         if (data.chains() == 0) ServerTasks.schedule(50, () -> open(level, church));
     }
 
-    private static void toll(List<ServerPlayer> guests, SoundEvent sound, float volume, float pitch) {
-        for (ServerPlayer p : guests) p.playNotifySound(sound, SoundSource.BLOCKS, volume, pitch);
+    /** Heard by each of them as if it were right above. */
+    static void toll(List<ServerPlayer> guests, SoundEvent sound, float volume, float pitch) {
+        for (ServerPlayer p : guests) p.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.BLOCKS, p.getX(), p.getY() + 12, p.getZ(), volume, pitch, 0));
     }
 
     /** The dome falls to pieces. Whoever sleeps beneath it wakes by himself, as soon as nothing covers him any more. */
@@ -70,7 +74,7 @@ public final class Seal {
             level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             level.sendParticles(shards, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 8, 0.3, 0.3, 0.3, 0.12);
         }
-        if (any) level.playSound(null, church.shrine(), SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 4.0F, 0.5F);
+        if (any) level.playSound(null, church.shrine(), CitadelSounds.vanilla("block.glass.break"), SoundSource.BLOCKS, 4.0F, 0.5F);
     }
 
     /** Looks after what belongs to the altar, now and then: that he is there as long as he has not fallen, and that no dome stands without its chains. */

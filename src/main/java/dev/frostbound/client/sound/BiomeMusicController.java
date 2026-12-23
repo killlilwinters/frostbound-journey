@@ -38,7 +38,7 @@ import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Every land has its own piece in an arrangement for every hour of the day, and plays it now and then, as {@link MusicTimetable} says. What happens there may take
+ * Every land has its own piece in an arrangement for every hour of the day. It plays it softly, now and then, to those who stay ({@link MusicTimetable}). What happens there may take
  * over: a boss, a raid or the labyrinth, and those go on for as long as they last; a blizzard lies over whatever the land plays. Vanilla's music is silent in the
  * Overworld and in Santa's realm and untouched everywhere else.
  */
@@ -48,6 +48,8 @@ public final class BiomeMusicController {
     /** Ten seconds on the other side of a border before the music believes it. */
     private static final int PATIENCE = 200;
     private static final int BOSS_FADE = 24;
+    /** Even what is loud leaves room for the bells, the ice and each other's voices. */
+    private static final float BATTLE = 0.75F, DANGER = 0.6F, GALE = 0.7F;
     private static final double TELEPORT = 64.0, EARSHOT = 48.0, DEEP = 45.0;
     private static final int SEA = 60;
     private static final double UNDER_WATER = 850.0, UNDER_GROUND = 550.0, FAR_ABOVE = 260.0;
@@ -87,7 +89,7 @@ public final class BiomeMusicController {
             + LEAVING.stream().map(v -> ", leaving " + v.track + " vol " + Math.round(v.getVolume() * 100)).reduce("", String::concat)
             + (storm == null ? "" : ", storm " + Math.round(storm.getVolume() * 100)) + ", land " + land
             + (nextLand == null ? "" : ", next " + nextLand + " " + waited + "/" + PATIENCE) + ", cue " + cue
-            + (timetable.now() == null ? ", all of it in " + timetable.untilStay(time) / 20 + "s" : ", " + timetable.now().occasion() + " for " + (timetable.now().until() - time) / 20 + "s");
+            + (timetable.now() == null ? ", its piece in " + timetable.untilStay(time) / 20 + "s" : ", " + timetable.now().occasion() + " for " + (timetable.now().until() - time) / 20 + "s");
     }
 
     /** The translation key of the piece now playing. */
@@ -117,20 +119,18 @@ public final class BiomeMusicController {
             land = nextLand = null;
             return;
         }
-        String known = land;
         String here = follow(level, player);
-        boolean moved = known != null && !known.equals(land);
         boolean boss = mc.gui.hud.getBossOverlay().shouldPlayMusic();
         String event = event(level, player, boss);
         if (event != null) {
             timetable.interrupt(time);
-            play(mc, event, 1.0F, boss ? BOSS_FADE : CROSSFADE);
+            play(mc, event, boss ? BATTLE : DANGER, boss ? BOSS_FADE : CROSSFADE);
         } else {
             boolean sky = level.dimension() == Level.OVERWORLD && level.getBrightness(LightLayer.SKY, BlockPos.containing(player.getEyePosition())) > 0;
             var due = timetable.tick(time, SILENCE.equals(land) ? null : land, level.getOverworldClockTime(), sky, CASTLE.equals(land),
                 MusicTimetable.Pace.valueOf(mc.options.musicFrequency().get().name()));
-            if (due != null) play(mc, due.piece(), due.occasion().loudness, voice != null || moved ? CROSSFADE : due.occasion().rise);
-            else play(mc, null, 1.0F, moved ? CROSSFADE : MusicTimetable.FALL);
+            if (due != null) play(mc, due.piece(), due.occasion().loudness, MusicTimetable.RISE);
+            else play(mc, null, 1.0F, MusicTimetable.FALL);
         }
         float gale = event == null ? BlizzardClient.intensity() * (0.3F + 0.7F * BlizzardClient.exposure()) : 0.0F;
         blow(mc, SANCTUARIES.contains(here) ? 0.0F : gale);
@@ -235,7 +235,7 @@ public final class BiomeMusicController {
         var sounds = mc.getSoundManager();
         if (storm != null && (storm.isStopped() || storm.age() > 40 && !sounds.isActive(storm))) storm = null;
         if (storm == null && gale > 0.05F && time >= retryAt) {
-            storm = new MusicVoice(STORM, sound(STORM), 1.0F, CROSSFADE, MuffledStream.OPEN);
+            storm = new MusicVoice(STORM, sound(STORM), GALE, CROSSFADE, MuffledStream.OPEN);
             if (sounds.play(storm) == SoundEngine.PlayResult.NOT_STARTED) {
                 storm = null;
                 retryAt = time + 100;

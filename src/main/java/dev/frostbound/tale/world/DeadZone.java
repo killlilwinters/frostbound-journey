@@ -269,7 +269,7 @@ final class DeadZone {
             if (now.is(BlockTags.LOGS)) return grown(p) ? KeeperBlocks.ICE_BOUND_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, now.getOptionalValue(RotatedPillarBlock.AXIS).orElse(Direction.Axis.Y)) : now;
             if (now.getFluidState().is(Fluids.WATER) && now.is(Blocks.WATER)) return Blocks.ICE.defaultBlockState();
             if (now.is(Blocks.LAVA)) return Blocks.OBSIDIAN.defaultBlockState();
-            if (block instanceof IronBarsBlock && now.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES)) return KeeperBlocks.RIMED_GLASS_PANE.get().withPropertiesOf(now);
+            if (block instanceof IronBarsBlock && !now.is(Blocks.IRON_BARS) && !now.is(KeeperBlocks.RIMED_GLASS_PANE.get())) return KeeperBlocks.RIMED_GLASS_PANE.get().withPropertiesOf(now);
             if (!warm) {
                 if (block instanceof LanternBlock && !now.is(Blocks.SOUL_LANTERN) && !now.is(KeeperBlocks.FROZEN_LANTERN.get())) return KeeperBlocks.FROZEN_LANTERN.get().withPropertiesOf(now);
                 if (now.is(Blocks.TORCH) || now.is(Blocks.WALL_TORCH)) return AIR;

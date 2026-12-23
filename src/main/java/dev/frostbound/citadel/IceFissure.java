@@ -36,6 +36,7 @@ public class IceFissure extends Entity implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable LivingEntity owner;
+    private float damage = DAMAGE;
     private int age;
 
     public IceFissure(EntityType<? extends IceFissure> type, Level level) {
@@ -45,6 +46,10 @@ public class IceFissure extends Entity implements GeoEntity {
 
     /** Sends a crack racing over the floor from the king's scepter to {@code to} and a few blocks past it. */
     static void run(ServerLevel level, LivingEntity king, Vec3 from, Vec3 to) {
+        run(level, king, from, to, DAMAGE);
+    }
+
+    public static void run(ServerLevel level, LivingEntity king, Vec3 from, Vec3 to, float damage) {
         Vec3 way = to.subtract(from).multiply(1.0, 0.0, 1.0);
         double length = Math.min(34.0, way.length() + 3.0);
         way = way.lengthSqr() < 0.01 ? Vec3.directionFromRotation(0.0F, king.getYRot()) : way.normalize();
@@ -57,6 +62,7 @@ public class IceFissure extends Entity implements GeoEntity {
                 if (!king.isAlive()) return;
                 IceFissure crack = new IceFissure(CitadelModule.ICE_FISSURE.get(), level);
                 crack.owner = king;
+                crack.damage = damage;
                 crack.snapTo(x, y, z, yaw + (king.getRandom().nextFloat() - 0.5F) * 40.0F, 0.0F);
                 level.addFreshEntity(crack);
             });
@@ -101,7 +107,7 @@ public class IceFissure extends Entity implements GeoEntity {
         DamageSource source = owner == null ? damageSources().freeze() : damageSources().indirectMagic(this, owner);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.35, 0.4, 0.35))) {
             if (victim == owner || owner != null && (owner.isAlliedTo(victim) || !owner.canAttack(victim))) continue;
-            if (victim.hurtServer(level, source, DAMAGE)) {
+            if (victim.hurtServer(level, source, damage)) {
                 victim.addDeltaMovement(new Vec3(0.0, 0.42, 0.0));
                 victim.needsSync = true;
                 ChilledEffect.apply(victim, 6, 1, owner);

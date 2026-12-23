@@ -1,12 +1,12 @@
 package dev.frostbound.tale;
 
+import dev.frostbound.core.Gaze;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -110,12 +110,6 @@ public class MournerBlock extends Block {
 
     /** Whether it stands in anybody's field of view, with a good margin. */
     private static boolean watched(ServerLevel level, BlockPos p) {
-        Vec3 middle = Vec3.atCenterOf(p.above());
-        for (ServerPlayer other : level.players()) {
-            Vec3 to = middle.subtract(other.getEyePosition());
-            if (other.isSpectator() || to.lengthSqr() > 48 * 48) continue;
-            if (to.normalize().dot(other.getLookAngle()) > Mth.cos(75 * Mth.DEG_TO_RAD)) return true;
-        }
-        return false;
+        return Gaze.on(level, Vec3.atCenterOf(p.above()), 48, 75);
     }
 }

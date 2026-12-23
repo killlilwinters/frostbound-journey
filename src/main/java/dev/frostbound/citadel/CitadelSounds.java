@@ -29,7 +29,7 @@ public final class CitadelSounds {
     }
 
     /** A vanilla sound that has no constant of its own. */
-    static SoundEvent vanilla(String id) {
+    public static SoundEvent vanilla(String id) {
         return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.withDefaultNamespace(id));
     }
 

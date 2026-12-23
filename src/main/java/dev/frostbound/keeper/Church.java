@@ -26,7 +26,7 @@ public record Church(Sites.Place place) {
 
     /** A church for the tests, and for a keeper whom somebody has summoned elsewhere: he stands where he always stands in it. */
     public static Church round(BlockPos keeper) {
-        BlockPos heart = keeper.relative(Direction.WEST, 78 - HALF).below();
+        BlockPos heart = keeper.relative(Direction.WEST, Seal.KEEPER_Z - HALF).below(3);
         return new Church(new Sites.Place(heart, Direction.WEST));
     }
 
