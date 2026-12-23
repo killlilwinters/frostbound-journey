@@ -26,6 +26,7 @@ import dev.frostbound.registry.ModFluids;
 import dev.frostbound.registry.ModParticles;
 import dev.frostbound.registry.ModSounds;
 import dev.frostbound.core.MusicCues;
+import dev.frostbound.core.MusicTests;
 import dev.frostbound.core.ServerTasks;
 import dev.frostbound.survival.BlizzardManager;
 import dev.frostbound.survival.SnowSteps;
@@ -82,6 +83,7 @@ public final class Frostbound {
         CitadelModule.init(modBus);
         PartyModule.init(modBus);
         SurvivalTests.init(modBus);
+        MusicTests.init(modBus);
         NorthStarTargets.setOverworldLocator(OutpostTracker::nearestUnconquered);
         FrostboundServerEvents.install(NeoForge.EVENT_BUS);
         ServerTasks.install(NeoForge.EVENT_BUS);

@@ -12,14 +12,17 @@ import net.minecraft.sounds.SoundSource;
 /** One piece of music, going round until it is asked to leave. Two of them crossing keep the same loudness all the way. */
 final class MusicVoice extends AbstractTickableSoundInstance {
     final String track;
+    /** How far it may rise, 0 to 1. */
+    float loudness;
     private float level, step;
     private float duck = 1.0F, duckTarget = 1.0F;
     private volatile double edge;
     private int age;
 
-    MusicVoice(String track, SoundEvent event, int fade, double edge) {
+    MusicVoice(String track, SoundEvent event, float loudness, int fade, double edge) {
         super(event, SoundSource.MUSIC, SoundInstance.createUnseededRandom());
         this.track = track;
+        this.loudness = loudness;
         this.step = 1.0F / fade;
         this.edge = edge;
         this.looping = true;
@@ -47,7 +50,7 @@ final class MusicVoice extends AbstractTickableSoundInstance {
         age++;
         level = Math.clamp(level + step, 0.0F, 1.0F);
         duck += (duckTarget - duck) * 0.06F;
-        volume = (float) Math.sin(level * Math.PI / 2.0) * duck;
+        volume = (float) Math.sin(level * Math.PI / 2.0) * duck * loudness;
         if (level <= 0.0F && step < 0.0F) stop();
     }
 

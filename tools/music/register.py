@@ -1,4 +1,4 @@
-"""Tells the game about the finished pieces: sound events, titles and lengths. Run tools/assets/gen_assets.py afterwards.
+"""Tells the game about the finished pieces: sound events, titles, lengths, and which of them a land plays at which hour. Run tools/assets/gen_assets.py afterwards.
 
     python -E tools/music/register.py
 """
@@ -11,10 +11,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import events  # noqa: E402
 import lands_new  # noqa: E402
 import lands_old  # noqa: E402
+import remixes  # noqa: E402
+from hours import HOURS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 MUSIC = ROOT / "src/main/resources/assets/frostbound/sounds/music"
-PIECES = lands_new.PIECES | lands_old.PIECES | events.PIECES
+PIECES = lands_new.PIECES | lands_old.PIECES | events.PIECES | remixes.PIECES
 RECORDS_ONLY = {"clockwork_pines"}
 
 
@@ -34,7 +36,14 @@ def main() -> None:
     missing = [p for p, f in there.items() if not f.exists()]
     write(ROOT / "tools/assets/sounds/music.json", {f"music.{p}": {"sounds": [{"name": f"frostbound:music/{p}", "stream": True}]} for p, f in there.items() if f.exists()})
     write(ROOT / "tools/assets/lang/music.json", {f"music.frostbound.{p}": PIECES[p][0] for p in there})
-    write(ROOT / "src/main/resources/assets/frostbound/music_lengths.json", {p: round(seconds(f)) for p, f in there.items() if f.exists()})
+    hours = {}
+    for name in remixes.PIECES:
+        land, hour = name.rsplit("_", 1)
+        if there[name].exists():
+            hours.setdefault(land, {})[hour] = name                             # an hour nobody has written for keeps the land's own piece
+    write(ROOT / "src/main/resources/assets/frostbound/music.json", {
+        "lengths": {p: round(seconds(f)) for p, f in there.items() if f.exists()},
+        "hours": {land: {h: by[h] for h in HOURS if h in by} for land, by in hours.items()}})
     print(len(there) - len(missing), "pieces;", "still to be played:" if missing else "all there", *missing)
 
 

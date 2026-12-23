@@ -1,12 +1,6 @@
 package dev.frostbound.registry;
 
 import dev.frostbound.Frostbound;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import dev.frostbound.worldgen.FrostboundBiomes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -30,12 +24,6 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ORGAN_PIPE = sound("block.organ_pipe.tone");
     public static final DeferredHolder<SoundEvent, SoundEvent> NOTE_CHIME = sound("block.note_chime.ring");
     public static final DeferredHolder<SoundEvent, SoundEvent> POTION_CHIME = sound("block.potion_chime.clink");
-
-    /** Every land has a piece named after it; the others belong to what happens. As in tools/music. */
-    public static final List<String> PIECES = Stream.concat(FrostboundBiomes.NAMES.stream(), Stream.of("santas_realm", "frozen_sea",
-            "boss_frost_king", "boss_beast", "raid", "labyrinth", "whiteout", "bazaar")).toList();
-    public static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> MUSIC =
-            PIECES.stream().collect(Collectors.toUnmodifiableMap(Function.identity(), piece -> sound("music." + piece)));
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String path) {
         return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(Frostbound.id(path)));

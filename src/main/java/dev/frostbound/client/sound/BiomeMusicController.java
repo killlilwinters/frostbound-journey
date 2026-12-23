@@ -5,9 +5,9 @@ import com.google.gson.JsonParser;
 import dev.frostbound.Frostbound;
 import dev.frostbound.citadel.FrostKing;
 import dev.frostbound.client.BlizzardClient;
+import dev.frostbound.core.MusicTimetable;
 import dev.frostbound.network.MusicCue;
 import dev.frostbound.realm.RealmModule;
-import dev.frostbound.registry.ModSounds;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -15,15 +15,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
@@ -37,35 +38,34 @@ import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Every land has its own piece, and what happens there may take over: a boss, then a raid or the labyrinth, then a village; a blizzard lies over whatever
- * the land plays. Vanilla's music is silent in the Overworld and in Santa's realm and untouched everywhere else.
+ * Every land has its own piece in an arrangement for every hour of the day, and plays it now and then, as {@link MusicTimetable} says. What happens there may take
+ * over: a boss, a raid or the labyrinth, and those go on for as long as they last; a blizzard lies over whatever the land plays. Vanilla's music is silent in the
+ * Overworld and in Santa's realm and untouched everywhere else.
  */
 public final class BiomeMusicController {
     /** Four seconds from one land to the next. */
     private static final int CROSSFADE = 80;
     /** Ten seconds on the other side of a border before the music believes it. */
     private static final int PATIENCE = 200;
-    private static final int BOSS_FADE = 24, LONG_FADE = 160;
+    private static final int BOSS_FADE = 24;
     private static final double TELEPORT = 64.0, EARSHOT = 48.0, DEEP = 45.0;
     private static final int SEA = 60;
-    /** How long a land plays before it lets the wind have a turn, in seconds. */
-    private static final int SITTING = 230;
     private static final double UNDER_WATER = 850.0, UNDER_GROUND = 550.0, FAR_ABOVE = 260.0;
     private static final Set<String> SANCTUARIES = Set.of("candlelit_waxwood", "stained_glass_cathedral_glade");
     private static final Set<String> CAVES = Set.of("solstice_crystal_caverns", "frost_coral_caverns");
-    private static final String FIRST = "frosted_pine_valley", STORM = "whiteout", SILENCE = "";
-    /** Seconds until each piece comes round again. */
-    private static final Map<String, Integer> LENGTHS = lengths();
+    private static final String FIRST = "frosted_pine_valley", STORM = "whiteout", VILLAGE = "bazaar", CASTLE = "santas_realm", SILENCE = "";
+    private static final Repertoire BOOK = Repertoire.read();
 
     private static final List<MusicVoice> LEAVING = new ArrayList<>();
     private static final List<SoundInstance> RECORDS = new ArrayList<>();
     private static MusicCue cue = MusicCue.NONE;
     private static @Nullable MusicVoice voice, storm;
-    private static @Nullable String land;
-    private static @Nullable String nextLand;
+    private static MusicTimetable timetable = timetable();
+    /** Where the music thinks it is, where it may soon be, and the last real land, which owns the rivers and beaches beside it. */
+    private static @Nullable String land, nextLand, ground;
     private static @Nullable ClientLevel where;
     private static Vec3 stood = Vec3.ZERO;
-    private static int time, waited, restUntil, retryAt;
+    private static int time, waited, retryAt;
     /** The player did not walk here and the land has not been looked at yet. */
     private static boolean arrived;
     private static boolean kingNear;
@@ -86,7 +86,8 @@ public final class BiomeMusicController {
         return "music: " + (voice == null ? "rest" : voice.track + " " + voice.age() / 20 + "s vol " + Math.round(voice.getVolume() * 100))
             + LEAVING.stream().map(v -> ", leaving " + v.track + " vol " + Math.round(v.getVolume() * 100)).reduce("", String::concat)
             + (storm == null ? "" : ", storm " + Math.round(storm.getVolume() * 100)) + ", land " + land
-            + (nextLand == null ? "" : ", next " + nextLand + " " + waited + "/" + PATIENCE) + ", cue " + cue;
+            + (nextLand == null ? "" : ", next " + nextLand + " " + waited + "/" + PATIENCE) + ", cue " + cue
+            + (timetable.now() == null ? ", all of it in " + timetable.untilStay(time) / 20 + "s" : ", " + timetable.now().occasion() + " for " + (timetable.now().until() - time) / 20 + "s");
     }
 
     /** The translation key of the piece now playing. */
@@ -110,22 +111,28 @@ public final class BiomeMusicController {
         LEAVING.removeIf(MusicVoice::isStopped);
         RECORDS.removeIf(record -> !mc.getSoundManager().isActive(record));
         if (!ours(level) || mc.options.getFinalSoundSourceVolume(SoundSource.MUSIC) <= 0.0F) {
-            play(mc, null, CROSSFADE / 2);
+            play(mc, null, 1.0F, CROSSFADE / 2);
             blow(mc, 0.0F);
+            timetable.tick(time, null, 0L, false, false, MusicTimetable.Pace.DEFAULT);
             land = nextLand = null;
             return;
         }
+        String known = land;
         String here = follow(level, player);
+        boolean moved = known != null && !known.equals(land);
         boolean boss = mc.gui.hud.getBossOverlay().shouldPlayMusic();
         String event = event(level, player, boss);
-        if (event != null) restUntil = 0;
-        String wanted = event != null ? event : SILENCE.equals(land) || time < restUntil ? null : land;
-        if (event == null && voice != null && voice.track.equals(land) && tired(mc, voice)) {
-            restUntil = time + rest(mc, level);
-            wanted = null;
+        if (event != null) {
+            timetable.interrupt(time);
+            play(mc, event, 1.0F, boss ? BOSS_FADE : CROSSFADE);
+        } else {
+            boolean sky = level.dimension() == Level.OVERWORLD && level.getBrightness(LightLayer.SKY, BlockPos.containing(player.getEyePosition())) > 0;
+            var due = timetable.tick(time, SILENCE.equals(land) ? null : land, level.getOverworldClockTime(), sky, CASTLE.equals(land),
+                MusicTimetable.Pace.valueOf(mc.options.musicFrequency().get().name()));
+            if (due != null) play(mc, due.piece(), due.occasion().loudness, voice != null || moved ? CROSSFADE : due.occasion().rise);
+            else play(mc, null, 1.0F, moved ? CROSSFADE : MusicTimetable.FALL);
         }
-        play(mc, wanted, boss ? BOSS_FADE : wanted == null ? LONG_FADE : CROSSFADE);
-        float gale = event == null || cue == MusicCue.BAZAAR && !boss ? BlizzardClient.intensity() * (0.3F + 0.7F * BlizzardClient.exposure()) : 0.0F;
+        float gale = event == null ? BlizzardClient.intensity() * (0.3F + 0.7F * BlizzardClient.exposure()) : 0.0F;
         blow(mc, SANCTUARIES.contains(here) ? 0.0F : gale);
         boolean record = !boss && RECORDS.stream().anyMatch(r -> player.getEyePosition().closerThan(new Vec3(r.getX(), r.getY(), r.getZ()), EARSHOT));
         if (voice != null) {
@@ -143,7 +150,7 @@ public final class BiomeMusicController {
         where = level;
         stood = player.position();
         if (!level.hasChunk(player.chunkPosition().x(), player.chunkPosition().z())) return land == null ? SILENCE : land;     // nothing to see yet
-        String here = landAt(level, player.blockPosition());
+        String here = cue == MusicCue.BAZAAR ? VILLAGE : landAt(level, player.blockPosition());
         if (land == null || arrived) {
             settle(here);
             arrived = false;
@@ -160,7 +167,6 @@ public final class BiomeMusicController {
     }
 
     private static void settle(String here) {
-        if (!here.equals(land)) restUntil = 0;
         land = here;
         nextLand = null;
         waited = 0;
@@ -170,10 +176,10 @@ public final class BiomeMusicController {
     private static String landAt(ClientLevel level, BlockPos pos) {
         var key = level.getBiome(pos).unwrapKey();
         String path = key.isEmpty() ? "" : key.get().identifier().getPath();
-        if (LENGTHS.containsKey(path)) return path;
+        if (BOOK.knows(path)) return ground = path;
         if (path.contains("ocean")) return "frozen_sea";
         if (path.equals("deep_dark")) return SILENCE;
-        return land == null || land.equals(SILENCE) ? FIRST : land;
+        return ground == null ? FIRST : ground;
     }
 
     private static @Nullable String event(ClientLevel level, LocalPlayer player, boolean boss) {
@@ -185,8 +191,7 @@ public final class BiomeMusicController {
         return switch (cue) {
             case RAID -> "raid";
             case LABYRINTH -> "labyrinth";
-            case BAZAAR -> "bazaar";
-            case NONE -> null;
+            case BAZAAR, NONE -> null;
         };
     }
 
@@ -200,7 +205,7 @@ public final class BiomeMusicController {
 
     // -------------------------------------------------------------------------------------------- voices
 
-    private static void play(Minecraft mc, @Nullable String wanted, int fade) {
+    private static void play(Minecraft mc, @Nullable String wanted, float loudness, int fade) {
         var sounds = mc.getSoundManager();
         if (voice != null && voice.age() > 40 && !sounds.isActive(voice)) voice = null;     // a reload or a stall has cut it off
         if (voice != null) {
@@ -212,11 +217,12 @@ public final class BiomeMusicController {
         if (wanted == null || time < retryAt) return;
         for (MusicVoice old : LEAVING) if (old.track.equals(wanted)) {                      // they have turned round: so does the music
             old.comeBack(fade);
+            old.loudness = loudness;
             LEAVING.remove(old);
             voice = old;
             return;
         }
-        MusicVoice next = new MusicVoice(wanted, ModSounds.MUSIC.get(wanted).get(), fade, CAVES.contains(wanted) ? FAR_ABOVE : MuffledStream.OPEN);
+        MusicVoice next = new MusicVoice(wanted, sound(wanted), loudness, fade, CAVES.contains(wanted) ? FAR_ABOVE : MuffledStream.OPEN);
         if (sounds.play(next) == SoundEngine.PlayResult.NOT_STARTED) {
             retryAt = time + 100;
             return;
@@ -229,7 +235,7 @@ public final class BiomeMusicController {
         var sounds = mc.getSoundManager();
         if (storm != null && (storm.isStopped() || storm.age() > 40 && !sounds.isActive(storm))) storm = null;
         if (storm == null && gale > 0.05F && time >= retryAt) {
-            storm = new MusicVoice(STORM, ModSounds.MUSIC.get(STORM).get(), CROSSFADE, MuffledStream.OPEN);
+            storm = new MusicVoice(STORM, sound(STORM), 1.0F, CROSSFADE, MuffledStream.OPEN);
             if (sounds.play(storm) == SoundEngine.PlayResult.NOT_STARTED) {
                 storm = null;
                 retryAt = time + 100;
@@ -240,25 +246,21 @@ public final class BiomeMusicController {
         }
     }
 
-    private static boolean tired(Minecraft mc, MusicVoice playing) {
-        if (mc.options.musicFrequency().get() == MusicManager.MusicFrequency.CONSTANT) return false;
-        int length = LENGTHS.get(playing.track);
-        return playing.age() >= Math.max(1, Math.round((float) SITTING / length)) * length * 20 - LONG_FADE;
-    }
+    /** The client alone plays these, so they need no place in the registry. */
+    private static SoundEvent sound(String piece) { return SoundEvent.createVariableRangeEvent(Frostbound.id("music." + piece)); }
 
-    private static int rest(Minecraft mc, ClientLevel level) {
-        int longest = mc.options.musicFrequency().get() == MusicManager.MusicFrequency.FREQUENT ? 1200 : 3600;
-        return longest / 2 + level.getRandom().nextInt(longest / 2);
+    private static MusicTimetable timetable() {
+        return new MusicTimetable(BOOK, (from, to) -> ThreadLocalRandom.current().nextInt(from, to));
     }
 
     private static void forget() {
         LEAVING.clear();
         RECORDS.clear();
         voice = storm = null;
-        land = nextLand = null;
+        land = nextLand = ground = null;
         where = null;
         cue = MusicCue.NONE;
-        restUntil = 0;
+        if (time > 0) timetable = timetable();
         retryAt = 0;
         time = 0;
     }
@@ -281,14 +283,28 @@ public final class BiomeMusicController {
             MusicToast.draw(event.getGuiGraphics(), pause.getFont(), title());
     }
 
-    private static Map<String, Integer> lengths() {
-        Map<String, Integer> out = new HashMap<>();
-        try (var in = BiomeMusicController.class.getResourceAsStream("/assets/frostbound/music_lengths.json")) {
-            JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-            json.entrySet().forEach(e -> out.put(e.getKey(), e.getValue().getAsInt()));
-        } catch (Exception e) {
-            Frostbound.LOGGER.error("No list of music", e);
+    /** assets/frostbound/music.json, as tools/music/register.py writes it: seconds until a piece comes round again, and which piece a land plays at which hour. */
+    private record Repertoire(Map<String, Integer> lengths, Map<String, String> hours) implements MusicTimetable.Book {
+        static Repertoire read() {
+            Map<String, Integer> lengths = new HashMap<>();
+            Map<String, String> hours = new HashMap<>();
+            try (var in = BiomeMusicController.class.getResourceAsStream("/assets/frostbound/music.json")) {
+                JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+                json.getAsJsonObject("lengths").entrySet().forEach(e -> lengths.put(e.getKey(), e.getValue().getAsInt() * 20));
+                json.getAsJsonObject("hours").entrySet().forEach(e ->
+                    e.getValue().getAsJsonObject().entrySet().forEach(h -> hours.put(e.getKey() + " " + h.getKey(), h.getValue().getAsString())));
+            } catch (Exception e) {
+                Frostbound.LOGGER.error("No list of music", e);
+            }
+            return new Repertoire(Map.copyOf(lengths), Map.copyOf(hours));
         }
-        return Map.copyOf(out);
+
+        boolean knows(String land) { return lengths.containsKey(land); }
+
+        @Override
+        public String piece(String land, MusicTimetable.Hour hour) { return hours.getOrDefault(land + " " + hour.key(), land); }
+
+        @Override
+        public int length(String piece) { return lengths.getOrDefault(piece, 2400); }
     }
 }
