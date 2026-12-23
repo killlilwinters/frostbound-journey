@@ -380,6 +380,11 @@ def kiosk_slots():
     for x in range(0, 9):
         b.set(x, 6, 7, "festive_garland facing=south")
         b.set(x, 5, 6, "string_lights south=true north=false east=false west=false")
+    for x in range(1, 8):
+        b.set(x, 5, 0, "string_lights south=false north=true east=false west=false")
+    for z in range(1, 5):
+        b.set(0, 5, z, "string_lights south=false north=false east=false west=true")
+        b.set(8, 5, z, "string_lights south=false north=false east=true west=false")
     # The machine on its plinth, a wall of lamps and prizes behind it.
     b.box(2, 2, 2, 6, 5, 2, "dark_oak_planks")
     b.set(4, 2, 3, "brass_block")
@@ -399,6 +404,8 @@ def kiosk_slots():
     b.set(4, 2, 1, "cocoa_cauldron")
     b.shelf(3, 3, 1, ("empty_mug", "empty_mug", "hot_cocoa_mug"), "north")
     b.shelf(5, 3, 1, ("hot_cocoa_mug", "empty_mug", "empty_mug"), "north")
+    for x in (3, 5):
+        b.set(x, 4, 1, "festive_garland facing=north")
     b.p.link((4, 2, 7), "south", inlet="kiosk")
     b.finish()
 
