@@ -86,7 +86,7 @@ def boxes(spec):
     """The boxes a thin block is made of, or None for a full cube."""
     name, *props = spec.split()
     p = dict(q.split('=') for q in props)
-    if name in ('untouched', 'air', 'ladder', 'lever'):
+    if name in ('untouched', 'air', 'light', 'ladder', 'lever'):
         return []
     if name.endswith(('_fence', '_wall', '_bars')):
         w = .25 if name.endswith('_wall') else .375 if name.endswith('_fence') else .45

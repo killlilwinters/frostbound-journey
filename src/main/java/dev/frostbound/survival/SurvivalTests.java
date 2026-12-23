@@ -6,6 +6,8 @@ import dev.frostbound.gear.WinterGear;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.registry.ModEffects;
 import dev.frostbound.registry.ModSounds;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,6 +16,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,6 +60,7 @@ public final class SurvivalTests {
         tests.register("records", () -> SurvivalTests::records);
         tests.register("lollipops", () -> SurvivalTests::lollipops);
         tests.register("string_lights", () -> SurvivalTests::stringLights);
+        tests.register("solid_blocks", () -> SurvivalTests::solidBlocks);
         tests.register(bus);
     }
 
@@ -113,6 +117,20 @@ public final class SurvivalTests {
                 t.assertTrue(brewed != null && brewed.potion().filter(p -> p.is(Frostbound.id("frost_resistance"))).isPresent(), "No Frost Resistance in bottle " + slot);
             }
         });
+    }
+
+    /** Snow, trees, teleports and suffocation go by a tag, not by a block's shape. Ours have to be in it (tools/assets/tags/solid.json). */
+    private static void solidBlocks(GameTestHelper t) {
+        List<String> missing = new ArrayList<>(), wrong = new ArrayList<>();
+        for (Block block : BuiltInRegistries.BLOCK) {
+            Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!id.getNamespace().equals(Frostbound.MODID)) continue;
+            boolean solid = block.defaultBlockState().isSolid(), listed = block.defaultBlockState().is(BlockTags.BLOCKS_MOTION);
+            if (solid && !listed) missing.add(id.getPath());
+            if (!solid && listed) wrong.add(id.getPath());
+        }
+        t.assertTrue(missing.isEmpty() && wrong.isEmpty(), "Not in #minecraft:blocks_motion: " + missing + ", wrongly in it: " + wrong);
+        t.succeed();
     }
 
     private static void stringLights(GameTestHelper t) {

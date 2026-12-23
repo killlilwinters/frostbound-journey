@@ -68,6 +68,7 @@ public final class SantaCitadel extends Canvas {
         porchRooms();
         yard();
         stage();
+        gloom();
         strings(STRINGS, 2, LEDGES);
         drips(0.04);
         dust();
@@ -259,6 +260,18 @@ public final class SantaCitadel extends Canvas {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** Unseen lights over the floor and between the beams: enough to see the king by, less than when the hall is free. */
+    private void gloom() {
+        for (int[] spot : unseenLights()) if (open(spot[0], spot[1], spot[2])) set(spot[0], spot[1], spot[2], "light level=12");
+    }
+
+    /** They stand close, because light that has five blocks to go in every direction arrives as a glimmer. */
+    public static int[][] unseenLights() {
+        var spots = new java.util.ArrayList<int[]>();
+        for (int x = -20; x <= 20; x += 5) for (int y = 4; y <= 18; y += 7) for (int z = -5; z <= 45; z += 5) spots.add(new int[]{x, y, z});
+        return spots.toArray(int[][]::new);
     }
 
     /** The inside of the gate: a singers' gallery with a pipe organ, and a round window into the clock room. */

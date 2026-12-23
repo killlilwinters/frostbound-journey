@@ -234,7 +234,7 @@ def spawns(name, biomes, *entries):
 
 
 def world():
-    spawns('reindeer_herds', [FB + 'gift_tundra', FB + 'frosted_pine_valley'], ('reindeer', 14, 3, 6), ('festive_llama', 7, 2, 4))
+    spawns('reindeer_herds', [FB + 'gift_tundra', FB + 'frosted_pine_valley'], ('reindeer', 36, 4, 8), ('festive_llama', 10, 2, 4))
     spawns('reindeer_strays', [FB + 'aurora_glacier', FB + 'midnight_astral_snowfield', FB + 'starlight_tinsel_canopy',
                                'minecraft:snowy_plains', 'minecraft:snowy_taiga'], ('reindeer', 4, 2, 4))
     spawns('frost_legion', '#frostbound:legion_country', ('ice_walker', 200, 2, 4), ('ice_archer', 100, 1, 2), ('frost_wraith', 30, 1, 1))

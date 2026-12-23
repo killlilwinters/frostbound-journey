@@ -385,6 +385,7 @@ public class Canvas {
         String s = palette.get(id);
         int space = s.indexOf(' ');
         String name = space < 0 ? s : s.substring(0, space);
+        if (name.equals("light")) return false;
         for (String thin : THIN) if (name.endsWith(thin)) return false;
         return true;
     }

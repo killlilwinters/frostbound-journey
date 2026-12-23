@@ -579,38 +579,44 @@ def crystal_facets(name: str, base: str) -> Image.Image:
     return img
 
 
-def leaf_cluster(name: str, pal: list[Color], holes: int = 7) -> Image.Image:
-    """Vanilla-style leaves: soft clumps (pal = 4 colours dark->light) with a few see-through gaps."""
+# Single leaves, light at the tip and dark underneath: (x, y, tone), tone 0 = darkest
+BROAD_LEAVES = (((2, 0, 3), (1, 1, 3), (2, 1, 2), (0, 2, 2), (1, 2, 1), (0, 3, 0)),
+                ((0, 0, 3), (0, 1, 2), (1, 1, 2), (1, 2, 1), (2, 2, 1), (2, 3, 0)),
+                ((1, 0, 3), (0, 1, 2), (1, 1, 3), (0, 2, 1), (1, 2, 1), (0, 3, 0)),
+                ((0, 0, 2), (1, 0, 3), (2, 0, 2), (1, 1, 2), (2, 1, 1), (3, 1, 0)),
+                ((2, 0, 3), (3, 0, 2), (0, 1, 1), (1, 1, 2), (2, 1, 1), (0, 2, 0)),
+                ((0, 0, 3), (1, 0, 2), (0, 1, 2), (1, 1, 0)))
+NEEDLES = (((3, 0, 3), (2, 1, 2), (1, 2, 1), (0, 3, 0), (2, 2, 0)),
+           ((0, 0, 3), (1, 1, 2), (2, 2, 1), (3, 3, 0), (0, 1, 0)),
+           ((1, 0, 3), (1, 1, 2), (0, 2, 1), (0, 3, 0), (1, 2, 0)),
+           ((0, 0, 2), (1, 1, 2), (1, 2, 1), (2, 3, 0)),
+           ((0, 1, 2), (1, 0, 3), (2, 1, 1), (3, 2, 0), (1, 1, 1)))
+
+
+def foliage(name: str, pal: list[Color], gaps: int, leaves=BROAD_LEAVES) -> Image.Image:
+    """Foliage as vanilla draws it: many small leaves over one another with the sky between them (gaps = clear pixels).
+    pal = 4 colours, dark to light."""
     img = new()
     px = img.load()
     rng = rng_for(name)
-    nz = value_noise(rng, 8)
-    for y in range(N):
-        for x in range(N):
-            px[x, y] = pal[1] if nz[y][x] < 0.5 else pal[2]
-    for _ in range(20):
+    spots: list[tuple[int, int]] = []
+    for _ in range(600):
         x, y = rng.randrange(N), rng.randrange(N)
-        px[x, y] = pal[3]
-        px[(x + 1) % N, y] = pal[2]
-        px[x, (y + 1) % N] = pal[2]
-        px[(x + 1) % N, (y + 1) % N] = pal[0]
-    for _ in range(holes):
-        px[rng.randrange(N), rng.randrange(N)] = (0, 0, 0, 0)
-    return img
+        if all(math.hypot((x - a + 8) % N - 8, (y - b + 8) % N - 8) >= 2.8 for a, b in spots):
+            spots.append((x, y))
 
+    def lay(x: int, y: int) -> None:
+        for dx, dy, tone in rng.choice(leaves):
+            px[(x + dx) % N, (y + dy) % N] = pal[tone]
 
-def spruce_needles(name: str, pal: list[Color], holes: int = 6) -> Image.Image:
-    img = new(pal[1])
-    px = img.load()
-    rng = rng_for(name)
-    for _ in range(34):
-        x, y = rng.randrange(N), rng.randrange(N)
-        c = pal[rng.choice((0, 2, 3))]
-        d = rng.choice((-1, 1))
-        for k in range(3):
-            px[(x + k * d) % N, (y + k) % N] = c
-    for _ in range(holes):
-        px[rng.randrange(N), rng.randrange(N)] = (0, 0, 0, 0)
+    def clear() -> list[tuple[int, int]]:
+        return [(x, y) for y in range(N) for x in range(N) if not px[x, y][3]]
+
+    for spot in spots:
+        lay(*spot)
+    while len(clear()) > gaps:
+        x, y = max(clear(), key=lambda c: sum(not px[(c[0] + i) % N, (c[1] + j) % N][3] for i in (-1, 0, 1) for j in (-1, 0, 1)))
+        lay(x - 1, y - 1)
     return img
 
 
@@ -1350,17 +1356,18 @@ def toy_face(name: str, paint: str, ch: str, size: int) -> Image.Image:
 
 # ---- Gift Tundra / Glacier / Caverns ------------------------------------------------------------
 def holly() -> Image.Image:
-    img = leaf_cluster("holly_bush", [hx("0f3a1a"), hx("1a5229"), hx("246b35"), hx("3f8f4c")], holes=5)
+    img = foliage("holly_bush", [hx("12361c"), hx("1d4f2a"), hx("2a6638"), hx("41824c")], 34)
     rng = rng_for("holly_berries")
     for _ in range(4):
         x, y = rng.randrange(1, 14), rng.randrange(1, 14)
-        put(img, [(x, y), (x + 1, y), (x, y + 1)], hx("d3202e"))
-        put(img, [(x, y)], hx("ff8a8a"))
+        put(img, [(x + 1, y), (x, y + 1)], hx("a8242e"))
+        put(img, [(x + 1, y + 1)], hx("7a1a24"))
+        put(img, [(x, y)], hx("cf5a58"))
     return img
 
 
 def decorated_spruce(name: str, lights: list[str], baubles: bool) -> Image.Image:
-    img = spruce_needles(name, [hx("10281a"), hx("1a3b27"), hx("245034"), hx("2f6643")])
+    img = foliage(name, [hx("10281a"), hx("1a3b27"), hx("245034"), hx("2f6643")], 58, NEEDLES)
     px = img.load()
     spots = [(3, 3), (11, 2), (7, 7), (2, 11), (13, 10), (8, 13), (12, 6)]
     for i, (x, y) in enumerate(spots):
@@ -1372,7 +1379,7 @@ def decorated_spruce(name: str, lights: list[str], baubles: bool) -> Image.Image
         else:
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 p = ((x + dx) % N, (y + dy) % N)
-                px[p] = mix(px[p], c, 0.45)
+                px[p] = mix(px[p] if px[p][3] else hx("1a3b27"), c, 0.45)
             px[x, y] = shade(c, 1.25)
     return img
 
@@ -1545,7 +1552,7 @@ def main() -> None:
     sp = stripped_peppermint()
     blocks["stripped_peppermint_log"], blocks["stripped_peppermint_log_top"] = sp["side"], sp["top"]
     blocks["peppermint_planks"] = planks("peppermint_planks", hx("e9a3b4"))
-    blocks["peppermint_leaves"] = leaf_cluster("peppermint_leaves", [hx("b5566c"), hx("cf7389"), hx("e597aa"), hx("f6d3db")])
+    blocks["peppermint_leaves"] = foliage("peppermint_leaves", [hx("9c4257"), hx("c4647b"), hx("dd8fa3"), hx("efd0d7")], 48)
     blocks["candy_cane_block"] = diagonal_stripes("candy_cane_block", hx("b2333c"), hx("e6e1d8"), 8, 4, flip=True)
     blocks["red_candy_block"] = candy_glossy("red_candy_block", "b2333c", "d98a8c")
     blocks["white_candy_block"] = candy_glossy("white_candy_block", "dfdad0", "f1eee8")

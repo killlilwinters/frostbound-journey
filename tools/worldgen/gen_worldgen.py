@@ -63,6 +63,11 @@ def wcount(*pairs) -> dict:
     return count({"type": "minecraft:weighted_list", "distribution": [{"data": d, "weight": wt} for d, wt in pairs]})
 
 
+def groves(open_land: int, in_grove: int) -> dict:
+    """A count that changes over some hundred blocks, so that a thing grows in groves with clearings between them."""
+    return {"type": "minecraft:noise_threshold_count", "noise_level": 0.2, "below_noise": open_land, "above_noise": in_grove}
+
+
 def rarity(n: int) -> dict:
     return {"type": "minecraft:rarity_filter", "chance": n}
 
@@ -72,6 +77,10 @@ BIOME = {"type": "minecraft:biome"}
 DRY = {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0}
 AIR = {"type": "minecraft:matching_block_tag", "tag": "minecraft:air"}
 ON_FROST_GROUND = {"type": "minecraft:matching_block_tag", "tag": fb("supports_frost_plants"), "offset": [0, -1, 0]}
+# Trees keep to the ground and leave the tops of the giant candy canes alone
+OFF_THE_SWEETS = {"type": "minecraft:not", "predicate": {
+    "type": "minecraft:matching_blocks", "blocks": [fb("candy_cane_block"), fb("red_candy_block"), fb("white_candy_block")],
+    "offset": [0, -1, 0]}}
 ON_SOLID = {"type": "minecraft:solid", "offset": [0, -1, 0]}
 
 
@@ -137,7 +146,7 @@ def surface(name: str, feat: str, freq: dict, extra: list[dict] | None = None, h
 
 
 def tree_placed(name: str, feat: str, freq: dict) -> str:
-    return placed(name, feat, [freq, SQUARE, DRY, hmap("OCEAN_FLOOR"), BIOME, filt(all_of(AIR, ON_FROST_GROUND))])
+    return placed(name, feat, [freq, SQUARE, DRY, hmap("OCEAN_FLOOR"), BIOME, filt(all_of(AIR, ON_FROST_GROUND, OFF_THE_SWEETS))])
 
 
 KEEP_GROUND = {"type": "minecraft:rule_based", "rules": []}
@@ -265,8 +274,8 @@ def build_features() -> dict[str, list[str | None]]:
         template_surface("towering_peppermint_pines", [("peppermint_pine_16", 3), ("peppermint_pine_22", 2), ("peppermint_pine_28", 1)],
                          rarity(6)),
         surface("giant_lollipops", giant_lollipops, rarity(2), [filt(ON_FROST_GROUND)]),
-        surface("lollipops", lollipops, wcount((2, 2), (4, 3), (6, 1)), [filt(ON_FROST_GROUND)]),
-        tree_placed("peppermint_trees", pepper_trees, wcount((4, 3), (6, 3), (8, 1))),
+        surface("lollipops", lollipops, groves(4, 1), [filt(ON_FROST_GROUND)]),
+        tree_placed("peppermint_trees", pepper_trees, groves(1, 4)),          # the lollipops leave the groves to them
         patch("candy_clutter", candy_clutter, 40, 7, patches=2),
         patch("small_lollipops", small_lollipops, 22, 7, patches=2),
         placed("cherry_syrup_pools", syrup_disk, [rarity(4), SQUARE, hmap("WORLD_SURFACE_WG"), yoff(-1), BIOME]),

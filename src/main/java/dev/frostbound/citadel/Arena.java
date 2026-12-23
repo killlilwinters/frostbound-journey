@@ -267,10 +267,10 @@ public final class Arena {
             if (now.is(ModBlocks.ICE_LANTERN)) relight(level, pos, now, ModBlocks.STAR_LANTERN.get());
         }
         if (victory) {
-            // The gloom lifts: unseen lights fill the air between the beams.
-            for (int x = -20; x <= 20; x += 8) for (int y = 6; y <= 20; y += 7) for (int z = -4; z <= 48; z += 8) {
-                BlockPos air = at(new int[]{x, y, z});
-                if (level.isEmptyBlock(air)) level.setBlock(air, Blocks.LIGHT.defaultBlockState(), Block.UPDATE_CLIENTS);
+            // The gloom lifts: the unseen lights between the beams shine at full strength.
+            for (int[] spot : SantaCitadel.unseenLights()) {
+                BlockPos air = at(spot);
+                if (level.isEmptyBlock(air) || level.getBlockState(air).is(Blocks.LIGHT)) level.setBlock(air, Blocks.LIGHT.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
             for (int[] spot : SantaCitadel.BRAZIERS) {
                 BlockState brazier = level.getBlockState(at(spot));

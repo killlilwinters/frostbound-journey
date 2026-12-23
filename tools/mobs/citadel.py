@@ -5,8 +5,8 @@ from riglib import C, Rig, mix, ramp
 
 # Everything about the King is cold stone and old ice. Colours stay as dull as deepslate and packed ice in the shade.
 FROST = ramp('#11151b', '#1f262f', '#313c49', '#46545f', n=6)
-PLATE = ramp('#26394a', '#456176', '#6b8a9e', '#9db6c2', n=6)
-SHARD = ramp('#3b5a70', '#6f94aa', '#a9c5d1', '#d3e2e7', n=6)
+PLATE = ramp('#27405a', '#47698a', '#7199b8', '#abcddc', n=6)
+SHARD = ramp('#4d7c98', '#8ab4c9', '#bddae4', '#e2f0f3', n=6)
 SPIKE = ramp('#3d6690', '#6b98c4', '#93bade', '#c3daec', n=6)      # near vanilla's packed ice
 CLOTH = ramp('#0f1720', '#1a2733', '#2a3c4b', n=5)
 GLOW, DIM = '#9ddfe8', '#4f97a8'
@@ -135,7 +135,7 @@ def frost_king():
         fore.cube((sx * 12 - 3, 15, -3), (6, 11, 6), lambda f: (ice(f), f.rows(9, 11, FROST[1:4])), mirror=m, share='bracer')
         fore.cube((sx * 12 - 3.5, 22, -3.5), (7, 3, 7), ice, mirror=m, share='cuff')
         spike(fore, sx * 13.4, 2, 24, 8, 2, (-52, 0, sx * 30), 'elbow', m)
-        fore.cube((sx * 12 - 2.5, 11.5, -2.5), (5, 4, 5), lambda f: stone(f), mirror=m, share='fist')
+        fore.cube((sx * 12 - 2.5, 11.5, -2.5), (5, 4, 5), lambda f: f.material(SHARD[:4], grain=.6, fall=.9), mirror=m, share='fist')
         for z in (-2, 0, 2):
             fore.cube((sx * 13.6 - .5, 9.4, z - .5), (1, 3, 1), lambda f: f.material(FROST[2:], grain=.5), mirror=m, share='claw', rot=(0, 0, sx * -12), pivot=(sx * 13.6, 12, z))
 
@@ -151,13 +151,11 @@ def frost_king():
     staff = r.by_name['forearm_r'].bone('scepter', (-12, 13.5, -.5))
 
     def shaft(f):
-        f.material(FROST[1:], grain=.6, fall=.1)
-        for a in f.sides():
-            for y in range(3, a.shape[0] - 2, 7):            # a rune every few hands, barely alight
-                a[y, 0] = a[y + 1, 1] = a[y + 2, 0] = C(DIM)
-        for n in ('right', 'front', 'left', 'back'):
-            for y in range(3, getattr(f, n).shape[0] - 2, 7):
-                f.lit[n][y, 0] = f.lit[n][y + 1, 1] = f.lit[n][y + 2, 0] = True
+        f.material([mix(FROST[3], PLATE[1], t) for t in (0, .4, .7, 1)] + [PLATE[2]], grain=.7, fall=.5, streak=.5)
+        for a in f.sides():                                  # rime creeps down from the horns
+            for y in range(a.shape[0]):
+                if y < 9 - 2 * f.rng.random() * 4:
+                    a[y, int(f.rng.random() * a.shape[1])] = SHARD[2]
     staff.cube((-13, -4, -4.6), (2, 46, 2), shaft)
     for y, w in ((-5, 3), (10, 3), (17, 3), (40, 4)):
         staff.cube((-12 - w / 2, y + (.3 if w == 4 else 0), -3.6 - w / 2), (w, 2, w), lambda f: f.plate(PLATE), share=f'ferrule{w}')

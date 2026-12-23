@@ -616,8 +616,17 @@ def tags() -> None:
     block_tags.setdefault(f"{NS}:supports_frost_plants", []).extend([
         "#minecraft:substrate_overworld", "minecraft:snow_block", "minecraft:powder_snow", "minecraft:packed_ice",
         f"{NS}:candy_cane_block", f"{NS}:red_candy_block", f"{NS}:white_candy_block", f"{NS}:gold_veined_ice"])
-    # Rivers of syrup and blue ice stay bare and glossy when it snows
-    block_tags.setdefault("minecraft:cannot_support_snow_layer", []).extend([f"{NS}:cherry_syrup_ice", f"{NS}:mirror_ice", "minecraft:blue_ice"])
+    # Rivers of syrup and blue ice stay bare and glossy when it snows, and so do sweets, crystals, toys and presents
+    lollipops = [f"lollipop_{c}_swirl" for c in ("red", "orange", "yellow", "green", "blue", "purple", "pink")]
+    gumdrops = [f"{c}_gumdrop_block" for c in ("red", "lime", "purple", "yellow")]
+    crystals = [f"{c}_solstice_crystal_block" for c in ("ruby", "emerald", "ice", "gold")]
+    festive = [f"{c}_{kind}" for c in ("red", "green", "blue", "gold") for kind in ("gift_block", "ornament_glass")]
+    toys = [f"toy_block_{c}" for c in "abcd"] + ["giant_toy_block"]
+    block_tags.setdefault("minecraft:cannot_support_snow_layer", []).extend(["minecraft:blue_ice"] + [f"{NS}:{b}" for b in (
+        "cherry_syrup_ice", "mirror_ice", "gold_veined_ice", "icing_snow", "white_icing_block", "red_candy_block",
+        "white_candy_block", "candy_cane_block", "candy_stick", "wafer_block", "indigo_snow_block", "aurora_moss_block",
+        "prism_crystal_block", "cryo_glowstone", "cloud_block", "ornament_cap",
+        *lollipops, *gumdrops, *crystals, *festive, *toys)])
     block_tags.setdefault(f"{NS}:feature_ground", []).extend([
         "#minecraft:substrate_overworld", "#minecraft:base_stone_overworld", "#minecraft:sand", "#minecraft:terracotta",
         "minecraft:snow_block", "minecraft:powder_snow", "minecraft:gravel", "minecraft:ice", "minecraft:packed_ice",

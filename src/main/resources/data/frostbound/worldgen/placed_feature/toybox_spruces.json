@@ -52,6 +52,22 @@
               -1,
               0
             ]
+          },
+          {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_blocks",
+              "blocks": [
+                "frostbound:candy_cane_block",
+                "frostbound:red_candy_block",
+                "frostbound:white_candy_block"
+              ],
+              "offset": [
+                0,
+                -1,
+                0
+              ]
+            }
           }
         ]
       }

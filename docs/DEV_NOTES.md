@@ -127,6 +127,10 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
 - `realm_islands`, `cloud_routes` and `citadel_ways` walk every island, bridge, stair and chest on foot, for many seeds.
 - All places of the Great Hall (throne, pylons, braziers, arches, cavalry gate) are constants in `SantaCitadel`, measured from
   `CitadelSite.CENTRE`. `citadel/Arena` turns them into world positions, so a king summoned elsewhere fights in a hall of the same size.
+- **Every solid block belongs in `minecraft:blocks_motion_no_leaves`** (`tools/assets/tags/solid.json`). 26.4 reads "solid" from that tag for its
+  height maps, for suffocation and for enderman landings. A ground block missing from it is invisible to `OCEAN_FLOOR`, and no tree grows on it.
+  The game test `solid_blocks` names whatever is missing. Blocks that should stay bare in a snowfall go into `cannot_support_snow_layer`.
+- Foliage comes from `foliage()` in `gen_textures.py`: small single leaves with 30 to 60 clear pixels between them, like vanilla's.
 - String lights are never placed by hand. `string_lights()` in `festive_village/generate.py` hangs them on the houses, `Canvas.strings()` on the
   Citadel, wherever a roof or parapet looks out into the open. `tools/castle/preview.sh out.jpg far,back CITADEL ANNEX` shows the result.
 - `citadel/FrostKing` is a state machine (`Mood`) with three phases on top of `HeavyAttackGoal`. Damage is capped so that no blow can skip
