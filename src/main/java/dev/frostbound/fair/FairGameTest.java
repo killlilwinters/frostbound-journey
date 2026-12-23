@@ -27,12 +27,37 @@ final class FairGameTest {
     static void register(IEventBus bus) {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
         tests.register("holiday_fair", () -> FairGameTest::play);
+        tests.register("high_striker", () -> FairGameTest::strike);
         tests.register(bus);
         bus.addListener((RegisterGameTestsEvent event) -> {
             var id = Frostbound.id("holiday_fair");
             var environment = event.registerEnvironment(id);
             event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id),
                     new TestData<>(environment, Frostbound.id("test/fair"), 640, 1, true)));
+            var striker = Frostbound.id("high_striker");
+            event.registerTest(striker, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, striker),
+                    new TestData<>(environment, Frostbound.id("test/fair"), 160, 1, true)));
+        });
+    }
+
+    /** A weak blow lights half of the column and pays nothing; a full one rings the bell. Afterwards every lamp is dark again. */
+    private static void strike(GameTestHelper test) {
+        BlockPos pad = new BlockPos(3, 1, 4), foot = pad.north();
+        test.setBlock(pad, HolidayFair.HIGH_STRIKER.get().defaultBlockState().setValue(FairBlock.FACING, Direction.SOUTH));
+        for (int i = 1; i <= 7; i++) test.setBlock(foot.above(i), Blocks.REDSTONE_LAMP);
+        test.setBlock(foot.above(8), Blocks.BELL);
+        test.getBlockState(pad).attack(test.getLevel(), test.absolutePos(pad), test.makeMockPlayer(GameType.SURVIVAL));
+        test.assertTrue(test.getBlockState(pad).getValue(HighStrikerBlock.STRENGTH) < 7, "A bare hand must not reach the bell");
+        test.runAfterDelay(50, () -> {
+            for (int i = 1; i <= 7; i++) test.assertBlockProperty(foot.above(i), BlockStateProperties.LIT, false);
+            test.assertItemEntityNotPresent(ModItems.FESTIVE_FAIR_TOKEN.get());
+            HighStrikerBlock.strike(test.getBlockState(pad), test.getLevel(), test.absolutePos(pad), 1);
+        });
+        test.runAfterDelay(68, () -> test.assertBlockProperty(foot.above(7), BlockStateProperties.LIT, true));
+        test.runAfterDelay(110, () -> {
+            for (int i = 1; i <= 7; i++) test.assertBlockProperty(foot.above(i), BlockStateProperties.LIT, false);
+            test.assertItemEntityCountIs(ModItems.FESTIVE_FAIR_TOKEN.get(), pad, 3, 1);
+            test.succeed();
         });
     }
 

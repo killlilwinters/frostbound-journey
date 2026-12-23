@@ -5,7 +5,8 @@
   ],
   "minecraft:mineable/axe": [
     "frostbound:aurora_slot_machine",
-    "frostbound:snowball_target"
+    "frostbound:snowball_target",
+    "frostbound:high_striker"
   ],
   "minecraft:mineable/shovel": [
     "frostbound:festive_snowman"

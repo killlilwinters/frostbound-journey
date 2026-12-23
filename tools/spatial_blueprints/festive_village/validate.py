@@ -16,6 +16,7 @@ WORLD = DATA / "worldgen"
 JAR = Path.home() / ".gradle/caches/neoformruntime/artifacts/minecraft_26.4.1_client.jar"
 FB, MC = "frostbound:", "minecraft:"
 BASE = FB + "festive_village/"
+GROUNDS = (BASE+"market_square", BASE+"high_street")
 EMPTY, AIR = MC+"empty", MC+"air"
 DIR = {"north": (0, -1), "east": (1, 0), "south": (0, 1), "west": (-1, 0)}
 
@@ -64,6 +65,9 @@ class Validator:
         self.jar = jar
         self.pools = {}
         self.templates = {}
+        self.solid = {}
+        self.heights = {}
+        self.faults = set()
         self.joints = defaultdict(list)
         self.tables = set()
         self.blocks = set()
@@ -96,6 +100,13 @@ class Validator:
                 collect(dict(item.split("=") for item in variant.split(",")))
         for part in data.get("multipart", []):
             collect(part.get("when", {}))
+        if name == MC+"chest":                  # drawn by its block entity
+            values["facing"] |= set(DIR)
+        for value in values.values():           # a multipart model names only the states that show something
+            if value & {"true", "false"}:
+                value |= {"true", "false"}
+            if value & {"low", "tall"}:
+                value.add("none")
         return values
 
     def state(self, s):
@@ -144,20 +155,24 @@ class Validator:
             if block == MC+"jigsaw":
                 face, up = s["properties"]["orientation"].split("_")
                 dx, dz = DIR[face]
+                inner = 0 <= x+dx < w and 0 <= z+dz < d
                 check(up == "up" and nbt["id"] == block and nbt["joint"] == "aligned" and
-                      nbt["final_state"] == AIR and y == feet and
-                      not (0 <= x+dx < w and 0 <= z+dz < d), name, p, "invalid jigsaw")
+                      nbt["final_state"].split("[")[0] in (AIR, FB+"festive_garland") and y == feet and
+                      not (inner and nbt["pool"] == EMPTY), name, p, "invalid jigsaw")
                 self.joints[name].append((p, face, nbt))
                 cells[p] = AIR
             elif block.startswith(FB):
                 points[block[len(FB):]].append((p, s.get("properties", {})))
-        # Full footprint including foundation, even beneath doors and jigsaws.
-        for x in range(w):
-            for z in range(d):
-                for y in range(feet):
-                    check(cells.get((x,y,z), AIR) not in (AIR, MC+"structure_void", MC+"cave_air",
-                                                         MC+"void_air", MC+"water"),
-                          name, "missing floor or foundation", (x,y,z))
+        self.solid[name] = {p for p, block in cells.items() if p[1] >= feet and block != AIR}
+        self.heights[name] = h
+        # Full footprint including foundation, even beneath doors and jigsaws. A ground may have a free outline: there the whole column is missing.
+        columns = {(x, z) for x, y, z in cells if y < feet}
+        check(len(columns) == w*d or name.startswith(BASE+"fair_") or name in GROUNDS, name, "holes in the footprint")
+        for x, z in columns:
+            for y in range(feet):
+                check(cells.get((x,y,z), AIR) not in (AIR, MC+"structure_void", MC+"cave_air",
+                                                     MC+"void_air", MC+"water"),
+                      name, "missing floor or foundation", (x,y,z))
         for (x, y, z), _, _ in self.joints[name]:
             check(cells.get((x,y+1,z)) == AIR, name, "blocked connector", (x,y,z))
         for (x, y, z), _ in points["festive_snowman"]:
@@ -166,8 +181,8 @@ class Validator:
         residents = set()
         for e in root["entities"]:
             x, y, z = e["blockPos"]
-            check(e["nbt"]["id"] == MC+"villager" and
-                  e["nbt"]["VillagerData"] == dict(type=MC+"snow", profession=MC+"none", level=1)
+            check((e["nbt"] == dict(id=FB+"reindeer") or e["nbt"]["id"] == MC+"villager" and
+                   e["nbt"]["VillagerData"] == dict(type=MC+"snow", profession=MC+"none", level=1))
                   and e["pos"] == [x+0.5, y, z+0.5] and all(type(v) is float for v in e["pos"]),
                   name, "villager data", e)
             check(cells.get((x,y-1,z), AIR) != AIR and cells.get((x,y,z)) == AIR and
@@ -175,7 +190,9 @@ class Validator:
             residents.add((x,y,z))
         check(len(residents) == len(root["entities"]), name, "duplicate resident")
         for pool, job in (("merchant", "winter_market_stall"), ("workshop", "firework_workbench"),
-                          ("fair", "croupier_podium")):
+                          ("croupier", "croupier_podium"), ("fair", "croupier_podium")):
+            if pool == "fair" and any(j["pool"] == BASE+"croupier" for _, _, j in self.joints[name]):
+                continue
             if any(j["name"] == BASE+pool for _, _, j in self.joints[name]):
                 check(len(points[job]) == 1, name, "missing workstation", job)
                 (x,y,z), _ = points[job][0]
@@ -259,6 +276,7 @@ class Validator:
 
         w, d = self.templates[name]
         area = {world(x, z) for x in range(w) for z in range(d)}
+        bounds, built = set(area), set()
         for (x, _, z), face, link in self.joints[name]:
             if link["pool"] == EMPTY:
                 continue
@@ -266,15 +284,30 @@ class Validator:
             dx, dz = DIR[face]
             tx, tz = world(x+dx, z+dz)
             branch = set()
+            inner = 0 <= x+dx < w and 0 <= z+dz < d
             for child in self.options(link["pool"]):
                 (u, _, v), side, _ = next(k for k in self.joints[child] if k[2]["name"] == link["target"])
                 turns = (rotation + list(DIR).index(face)+2-list(DIR).index(side)) % 4
                 for _ in range(turns):
                     u, v = -v, u
                 occupied = self.footprint(child, (tx-u,tz-v), turns, depth-1)
-                check(area.isdisjoint(occupied), name, "lot collision", child, sorted(area & occupied)[:3])
+                if inner:
+                    # It is built into the ground: it must fit, keep clear of its neighbours, and must not swallow what stands there.
+                    check(occupied <= bounds, name, "inner piece sticks out", child, sorted(occupied-bounds)[:3])
+                    if not built.isdisjoint(occupied):
+                        self.faults.add((name, "inner pieces collide", child, str((x, z))))
+                    lost = {p for p in self.solid[name] if world(p[0], p[2]) in occupied and p[1] < self.heights[child]}
+                    if lost:
+                        self.faults.add((name, "swallowed by", child, str(sorted(lost)[:4])))
+                    branch.update(occupied)
+                    continue
+                if not area.isdisjoint(occupied):
+                    self.faults.add((name, "lot collision", child, f"{x, z} depth {depth}"))
                 branch.update(occupied)
-            area.update(branch)
+            if inner:
+                built |= branch
+            else:
+                area.update(branch)
         return area
 
     def run(self):
@@ -289,13 +322,19 @@ class Validator:
             self.json_file("worldgen/biome", b)
         start = structure["start_pool"]
         self.graph(start)
-        square, = self.options(start)
-        check(square == FB+"holiday_fair/village_square_tree" and
-              self.options(BASE+"fair") == [FB+"holiday_fair/holiday_fair_plaza"] and
-              max(self.joints[square], key=lambda j: j[2]["selection_priority"])[2]["pool"] == BASE+"fair",
-              "square and priority fair connection required")
-        w, d = self.templates[square]
-        radius = max(abs(n) for p in self.footprint(square, (-(w//2), -(d//2)), 0, structure["size"]) for n in p)
+        squares, radius = self.options(start), 0
+        check(len(squares) == 3 and len(self.options(BASE+"fair")) == 6, "three village centres, six fairs")
+        for square in squares:
+            check(max(self.joints[square], key=lambda j: j[2]["selection_priority"])[2]["pool"] == BASE+"fair", square, "priority fair connection")
+            check(MC+"bell" in {s["id"] for s in read_nbt(DATA / "structure" / (square[len(FB):]+".nbt"))["palette"]}, square, "no bell to meet at")
+            w, d = self.templates[square]
+            far = max(abs(n) for p in self.footprint(square, (-(w//2), -(d//2)), 0, structure["size"]) for n in p)
+            print(f"  {square}: radius {far}")
+            radius = max(radius, far)
+        for fair in self.options(BASE+"fair"):
+            links = {j["pool"] for _, _, j in self.joints[fair]}
+            check(BASE+"croupier" in links or fair.endswith("plaza"), fair, "nobody changes tokens")
+        check(not self.faults, len(self.faults), "faults:\n ", "\n  ".join(" ".join(f) for f in sorted(self.faults)[:40]))
         check(radius < structure["max_distance_from_center"], "village too large", radius)
         print(f"PASS {len(self.pools)-1} pools + minecraft:empty, {len(self.templates)} templates, "
               f"{self.stats['joints']} jigsaws, {len(self.tables)} loot tables")

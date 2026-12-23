@@ -116,6 +116,16 @@ def boxes(spec):
         return [(0, 0, 0, 1, .06, 1)]
     if name.endswith(('_fern', '_tuft', '_bush', 'poinsettia')):
         return [(.2, 0, .2, .8, .7, .8)]
+    if name == 'dirt_path':
+        return [(0, 0, 0, 1, .94, 1)]
+    if name.endswith('_shelf'):
+        x0, z0, x1, z1 = SIDE[ACROSS[p['facing']]]
+        return [(x0, 0, z0, x1, 1, z1)]
+    if name.endswith('garland'):
+        x0, z0, x1, z1 = SIDE[ACROSS[p['facing']]]
+        return [(x0, .3, z0, x1, 1, z1)]
+    if 'candle' in name:
+        return [(.35, 0, .35, .65, .5, .65)]
     if name.endswith('_slab'):
         return [(0, .5, 0, 1, 1, 1) if p.get('type') == 'top' else (0, 0, 0, 1, .5, 1)]
     if name.endswith('_stairs'):
@@ -166,7 +176,7 @@ def scene(path):
     padded = np.pad(solid, 1)
     covered = np.flip(np.maximum.accumulate(np.flip(cells > 1, 1), 1), 1)
     night = low.max() > 1000 and low.min() >= 0
-    sky = ~np.concatenate([covered[:, 1:], np.zeros_like(covered[:, :1])], 1)
+    sky = ~np.concatenate([covered[:, 1:], np.zeros_like(covered[:, :1])], 1) & ~np.array(['ice' in n.split(':')[-1].split('_') for n in names])[cells]
     quads, colours = [], []
     rng = np.random.default_rng(1)
     for (dx, dy, dz), light, corners in FACES:

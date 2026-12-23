@@ -29,6 +29,7 @@ public final class HolidayFair {
     public static final DeferredBlock<Block> GALLERY_BELL = block("gallery_bell", GalleryBellBlock::new,
             p -> p.mapColor(MapColor.GOLD).strength(3).sound(BlockSoundSets.METAL).requiresCorrectToolForDrops());
     public static final DeferredBlock<Block> SNOWBALL_TARGET = block("snowball_target", SnowballTargetBlock::new, HolidayFair::wood);
+    public static final DeferredBlock<Block> HIGH_STRIKER = block("high_striker", HighStrikerBlock::new, p -> wood(p).strength(8, 4));
     public static final DeferredBlock<Block> REINDEER_PLUSHIE = plushie("reindeer_plushie");
     public static final DeferredBlock<Block> SNOWMAN_PLUSHIE = plushie("snowman_plushie");
     public static final DeferredBlock<Block> COCOA_CAULDRON = block("cocoa_cauldron", CocoaCauldronBlock::new,

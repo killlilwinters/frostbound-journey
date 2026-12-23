@@ -182,6 +182,13 @@
       "villagers": 0,
       "jigsaws": 5
     },
+    "structure/festive_village/market_row.nbt": {
+      "pools": [
+        "frostbound:festive_village/streets"
+      ],
+      "villagers": 0,
+      "jigsaws": 8
+    },
     "structure/festive_village/orchard_end.nbt": {
       "pools": [
         "frostbound:festive_village/outskirts"
@@ -202,6 +209,216 @@
       ],
       "villagers": 0,
       "jigsaws": 1
+    },
+    "structure/festive_village/stall_gingerbread.nbt": {
+      "pools": [
+        "frostbound:festive_village/stall_food"
+      ],
+      "villagers": 1,
+      "jigsaws": 1
+    },
+    "structure/festive_village/stall_sweets.nbt": {
+      "pools": [
+        "frostbound:festive_village/stall_food"
+      ],
+      "villagers": 1,
+      "jigsaws": 1
+    },
+    "structure/festive_village/stall_cocoa.nbt": {
+      "pools": [
+        "frostbound:festive_village/stall_food"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/stall_chestnuts.nbt": {
+      "pools": [
+        "frostbound:festive_village/stall_food"
+      ],
+      "villagers": 1,
+      "jigsaws": 1
+    },
+    "structure/festive_village/stall_toys.nbt": {
+      "pools": [
+        "frostbound:festive_village/stall_gifts"
+      ],
+      "villagers": 1,
+      "jigsaws": 1
+    },
+    "structure/festive_village/stall_baubles.nbt": {
+      "pools": [
+        "frostbound:festive_village/stall_gifts"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/stall_hats.nbt": {
+      "pools": [
+        "frostbound:festive_village/stall_gifts"
+      ],
+      "villagers": 1,
+      "jigsaws": 1
+    },
+    "structure/festive_village/stall_presents.nbt": {
+      "pools": [
+        "frostbound:festive_village/stall_gifts"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/stall_candles.nbt": {
+      "pools": [
+        "frostbound:festive_village/stall_craft"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/stall_rockets.nbt": {
+      "pools": [
+        "frostbound:festive_village/stall_craft"
+      ],
+      "villagers": 1,
+      "jigsaws": 1
+    },
+    "structure/festive_village/stall_greenery.nbt": {
+      "pools": [
+        "frostbound:festive_village/stall_craft"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/stall_clocks.nbt": {
+      "pools": [
+        "frostbound:festive_village/stall_craft"
+      ],
+      "villagers": 1,
+      "jigsaws": 1
+    },
+    "structure/festive_village/stall_croupier.nbt": {
+      "pools": [
+        "frostbound:festive_village/croupier"
+      ],
+      "villagers": 1,
+      "jigsaws": 1
+    },
+    "structure/festive_village/kiosk_slots.nbt": {
+      "pools": [
+        "frostbound:festive_village/kiosk"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/kiosk_cocoa.nbt": {
+      "pools": [
+        "frostbound:festive_village/kiosk"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/kiosk_music.nbt": {
+      "pools": [
+        "frostbound:festive_village/kiosk"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/game_gallery.nbt": {
+      "pools": [
+        "frostbound:festive_village/games"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/game_striker.nbt": {
+      "pools": [
+        "frostbound:festive_village/games"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/game_arcade.nbt": {
+      "pools": [
+        "frostbound:festive_village/games"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/sight_reindeer.nbt": {
+      "pools": [
+        "frostbound:festive_village/sights"
+      ],
+      "villagers": 2,
+      "jigsaws": 1
+    },
+    "structure/festive_village/sight_fort.nbt": {
+      "pools": [
+        "frostbound:festive_village/sights"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/sight_theatre.nbt": {
+      "pools": [
+        "frostbound:festive_village/sights"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/sight_fireside.nbt": {
+      "pools": [
+        "frostbound:festive_village/sights"
+      ],
+      "villagers": 0,
+      "jigsaws": 1
+    },
+    "structure/festive_village/fair_lane.nbt": {
+      "pools": [
+        "frostbound:festive_village/fair"
+      ],
+      "villagers": 0,
+      "jigsaws": 10
+    },
+    "structure/festive_village/fair_rink.nbt": {
+      "pools": [
+        "frostbound:festive_village/fair"
+      ],
+      "villagers": 0,
+      "jigsaws": 12
+    },
+    "structure/festive_village/fair_carousel.nbt": {
+      "pools": [
+        "frostbound:festive_village/fair"
+      ],
+      "villagers": 0,
+      "jigsaws": 12
+    },
+    "structure/festive_village/fair_wheel.nbt": {
+      "pools": [
+        "frostbound:festive_village/fair"
+      ],
+      "villagers": 0,
+      "jigsaws": 9
+    },
+    "structure/festive_village/fair_tent.nbt": {
+      "pools": [
+        "frostbound:festive_village/fair"
+      ],
+      "villagers": 0,
+      "jigsaws": 7
+    },
+    "structure/festive_village/market_square.nbt": {
+      "pools": [
+        "frostbound:festive_village/square"
+      ],
+      "villagers": 0,
+      "jigsaws": 11
+    },
+    "structure/festive_village/high_street.nbt": {
+      "pools": [
+        "frostbound:festive_village/square"
+      ],
+      "villagers": 0,
+      "jigsaws": 15
     }
   },
   "block_states": [
@@ -214,6 +431,7 @@
     "frostbound:candlelit_glass",
     "frostbound:candy_cane_block",
     "frostbound:chocolate_bricks",
+    "frostbound:clockwork_gear",
     "frostbound:cocoa_cauldron",
     "frostbound:colored_string_lights[east=false,north=false,south=false,west=true]",
     "frostbound:colored_string_lights[east=false,north=false,south=true,west=false]",
@@ -226,11 +444,17 @@
     "frostbound:colored_string_lights[east=true,north=true,south=true,west=false]",
     "frostbound:cream_toy_planks",
     "frostbound:croupier_podium[facing=east]",
+    "frostbound:croupier_podium[facing=south]",
     "frostbound:fairy_light_spruce_leaves",
+    "frostbound:festive_garland[facing=east]",
+    "frostbound:festive_garland[facing=north]",
+    "frostbound:festive_garland[facing=south]",
+    "frostbound:festive_garland[facing=west]",
     "frostbound:festive_snowman[facing=east]",
     "frostbound:festive_snowman[facing=north]",
     "frostbound:festive_snowman[facing=south]",
     "frostbound:festive_snowman[facing=west]",
+    "frostbound:firework_rack",
     "frostbound:firework_workbench[facing=south]",
     "frostbound:gallery_bell[facing=north]",
     "frostbound:gingerbread_bricks",
@@ -239,24 +463,30 @@
     "frostbound:gold_tinsel_vine",
     "frostbound:green_gift_block",
     "frostbound:green_ornament_glass",
+    "frostbound:high_striker[facing=south,strength=0]",
     "frostbound:holly_bush",
     "frostbound:ice_lantern",
     "frostbound:ice_lantern[hanging=true]",
     "frostbound:icing_snow",
+    "frostbound:mirror_ice",
     "frostbound:ornament_cap",
     "frostbound:ornament_spruce_leaves",
+    "frostbound:peppermint_log[axis=y]",
     "frostbound:peppermint_planks",
+    "frostbound:pink_ornament_glass",
     "frostbound:red_candy_block",
     "frostbound:red_gift_block",
     "frostbound:red_gumdrop_block",
     "frostbound:red_ornament_glass",
     "frostbound:red_toy_planks",
     "frostbound:reindeer_plushie[facing=east]",
+    "frostbound:reindeer_plushie[facing=north]",
     "frostbound:reindeer_plushie[facing=south]",
     "frostbound:reindeer_plushie[facing=west]",
     "frostbound:silver_tinsel_vine",
     "frostbound:snowball_target[facing=south,raised=false]",
     "frostbound:snowman_plushie[facing=east]",
+    "frostbound:snowman_plushie[facing=south]",
     "frostbound:snowman_plushie[facing=west]",
     "frostbound:star_lantern",
     "frostbound:star_lantern[hanging=true]",
@@ -274,9 +504,12 @@
     "frostbound:string_lights[east=true,north=true,south=false,west=true]",
     "frostbound:string_lights[east=true,north=true,south=true,west=false]",
     "frostbound:toy_block_b",
+    "frostbound:toy_block_c",
     "frostbound:white_candy_block",
     "frostbound:white_icing_block",
+    "frostbound:white_ornament_glass",
     "frostbound:winter_market_stall[facing=south]",
+    "frostbound:yellow_gumdrop_block",
     "minecraft:air",
     "minecraft:anvil[facing=west]",
     "minecraft:barrel[facing=east]",
@@ -284,29 +517,48 @@
     "minecraft:barrel[facing=up]",
     "minecraft:barrel[facing=west]",
     "minecraft:bell[attachment=ceiling,facing=north]",
+    "minecraft:bell[attachment=floor,facing=south]",
     "minecraft:blue_banner",
     "minecraft:blue_bed[facing=north,part=foot]",
     "minecraft:blue_bed[facing=north,part=head]",
     "minecraft:blue_candle[candles=3]",
     "minecraft:blue_ice",
     "minecraft:blue_wool",
+    "minecraft:blue_wool_slab[type=bottom]",
+    "minecraft:blue_wool_slab[type=top]",
+    "minecraft:blue_wool_stairs[facing=north]",
     "minecraft:bookshelf",
     "minecraft:brewing_stand",
+    "minecraft:brown_wool_slab[type=bottom]",
+    "minecraft:brown_wool_slab[type=top]",
+    "minecraft:brown_wool_stairs[facing=east]",
+    "minecraft:brown_wool_stairs[facing=north]",
+    "minecraft:brown_wool_stairs[facing=south]",
+    "minecraft:brown_wool_stairs[facing=west]",
     "minecraft:cake",
+    "minecraft:cake[bites=0]",
     "minecraft:calcite",
     "minecraft:campfire[facing=south,lit=true]",
+    "minecraft:candle[candles=2,lit=true]",
+    "minecraft:candle[candles=3,lit=true]",
+    "minecraft:candle[candles=4,lit=true]",
     "minecraft:cartography_table",
     "minecraft:chest",
+    "minecraft:chest[facing=south]",
     "minecraft:chiseled_stone_bricks",
     "minecraft:cobblestone",
     "minecraft:composter",
     "minecraft:crafting_table",
     "minecraft:cyan_concrete",
+    "minecraft:cyan_wool_slab[type=bottom]",
+    "minecraft:cyan_wool_slab[type=top]",
+    "minecraft:cyan_wool_stairs[facing=north]",
     "minecraft:dark_oak_door[facing=north,half=lower,hinge=left]",
     "minecraft:dark_oak_door[facing=north,half=lower,hinge=right]",
     "minecraft:dark_oak_door[facing=north,half=upper,hinge=left]",
     "minecraft:dark_oak_door[facing=north,half=upper,hinge=right]",
     "minecraft:dark_oak_fence",
+    "minecraft:dark_oak_fence[east=false,north=false,south=false,west=false]",
     "minecraft:dark_oak_fence[east=true,west=true]",
     "minecraft:dark_oak_fence[east=true]",
     "minecraft:dark_oak_fence[north=true,south=true]",
@@ -315,14 +567,17 @@
     "minecraft:dark_oak_fence[west=true]",
     "minecraft:dark_oak_log",
     "minecraft:dark_oak_log[axis=x]",
+    "minecraft:dark_oak_log[axis=y]",
     "minecraft:dark_oak_log[axis=z]",
     "minecraft:dark_oak_planks",
     "minecraft:dark_oak_slab",
+    "minecraft:dark_oak_slab[type=bottom]",
     "minecraft:dark_oak_slab[type=top]",
     "minecraft:dark_oak_stairs[facing=east]",
     "minecraft:dark_oak_stairs[facing=north]",
     "minecraft:dark_oak_stairs[facing=south]",
     "minecraft:dark_oak_stairs[facing=west]",
+    "minecraft:dirt_path",
     "minecraft:furnace[facing=north]",
     "minecraft:furnace[facing=south]",
     "minecraft:furnace[facing=west]",
@@ -334,9 +589,16 @@
     "minecraft:green_candle[candles=2,lit=true]",
     "minecraft:green_candle[candles=3]",
     "minecraft:green_wool",
+    "minecraft:green_wool_slab[type=bottom]",
+    "minecraft:green_wool_slab[type=top]",
+    "minecraft:green_wool_stairs[facing=east]",
+    "minecraft:green_wool_stairs[facing=north]",
+    "minecraft:green_wool_stairs[facing=south]",
+    "minecraft:green_wool_stairs[facing=west]",
     "minecraft:hay_block",
     "minecraft:hay_block[axis=x]",
     "minecraft:hay_block[axis=z]",
+    "minecraft:iron_chain[axis=x]",
     "minecraft:iron_chain[axis=y]",
     "minecraft:iron_trapdoor[facing=east,open=true]",
     "minecraft:iron_trapdoor[facing=north,open=true]",
@@ -346,17 +608,34 @@
     "minecraft:jigsaw[orientation=north_up]",
     "minecraft:jigsaw[orientation=south_up]",
     "minecraft:jigsaw[orientation=west_up]",
+    "minecraft:jukebox",
     "minecraft:lantern",
     "minecraft:lantern[hanging=true]",
     "minecraft:lectern[facing=west]",
     "minecraft:lever[face=wall,facing=south,powered=false]",
     "minecraft:light_blue_concrete",
+    "minecraft:light_blue_wool_slab[type=bottom]",
+    "minecraft:light_blue_wool_slab[type=top]",
+    "minecraft:light_blue_wool_stairs[facing=north]",
+    "minecraft:lime_wool_slab[type=bottom]",
+    "minecraft:lime_wool_slab[type=top]",
+    "minecraft:lime_wool_stairs[facing=north]",
     "minecraft:loom[facing=west]",
     "minecraft:note_block",
     "minecraft:ochre_froglight",
+    "minecraft:orange_wool_slab[type=bottom]",
+    "minecraft:orange_wool_slab[type=top]",
+    "minecraft:orange_wool_stairs[facing=north]",
     "minecraft:packed_ice",
+    "minecraft:pink_wool_slab[type=bottom]",
+    "minecraft:pink_wool_slab[type=top]",
+    "minecraft:pink_wool_stairs[facing=north]",
     "minecraft:polished_blackstone_slab",
     "minecraft:potted_red_mushroom",
+    "minecraft:potted_spruce_sapling",
+    "minecraft:purple_wool_slab[type=bottom]",
+    "minecraft:purple_wool_slab[type=top]",
+    "minecraft:purple_wool_stairs[facing=north]",
     "minecraft:red_banner",
     "minecraft:red_bed[facing=east,part=foot]",
     "minecraft:red_bed[facing=east,part=head]",
@@ -366,9 +645,15 @@
     "minecraft:red_bed[facing=west,part=head]",
     "minecraft:red_candle[candles=3,lit=true]",
     "minecraft:red_candle[candles=3]",
+    "minecraft:red_candle[candles=4,lit=true]",
     "minecraft:red_wool",
     "minecraft:red_wool_slab",
+    "minecraft:red_wool_slab[type=bottom]",
     "minecraft:red_wool_slab[type=top]",
+    "minecraft:red_wool_stairs[facing=east]",
+    "minecraft:red_wool_stairs[facing=north]",
+    "minecraft:red_wool_stairs[facing=south]",
+    "minecraft:red_wool_stairs[facing=west]",
     "minecraft:redstone_block",
     "minecraft:redstone_lamp[lit=false]",
     "minecraft:redstone_lamp[lit=true]",
@@ -380,6 +665,18 @@
     "minecraft:snow[layers=5]",
     "minecraft:snow[layers=6]",
     "minecraft:snow_block",
+    "minecraft:snow_brick_slab[type=bottom]",
+    "minecraft:snow_brick_stairs[facing=east,half=top]",
+    "minecraft:snow_brick_stairs[facing=west,half=top]",
+    "minecraft:snow_brick_wall[east=low,north=low,south=none,up=true,west=none]",
+    "minecraft:snow_brick_wall[east=low,north=none,south=low,up=true,west=none]",
+    "minecraft:snow_brick_wall[east=low,north=none,south=none,up=true,west=low]",
+    "minecraft:snow_brick_wall[east=none,north=low,south=low,up=true,west=none]",
+    "minecraft:snow_brick_wall[east=none,north=none,south=low,up=true,west=low]",
+    "minecraft:snow_brick_wall[east=none,north=none,south=low,up=true,west=none]",
+    "minecraft:snow_brick_wall[east=none,north=none,south=none,up=true,west=low]",
+    "minecraft:snow_brick_wall[east=none,north=none,south=none,up=true,west=none]",
+    "minecraft:snow_bricks",
     "minecraft:spruce_door[facing=north,half=lower,hinge=left]",
     "minecraft:spruce_door[facing=north,half=lower,hinge=right]",
     "minecraft:spruce_door[facing=north,half=lower]",
@@ -387,6 +684,20 @@
     "minecraft:spruce_door[facing=north,half=upper,hinge=right]",
     "minecraft:spruce_door[facing=north,half=upper]",
     "minecraft:spruce_fence",
+    "minecraft:spruce_fence[east=false,north=false,south=false,west=false]",
+    "minecraft:spruce_fence[east=false,north=false,south=false,west=true]",
+    "minecraft:spruce_fence[east=false,north=false,south=true,west=false]",
+    "minecraft:spruce_fence[east=false,north=false,south=true,west=true]",
+    "minecraft:spruce_fence[east=false,north=true,south=false,west=false]",
+    "minecraft:spruce_fence[east=false,north=true,south=false,west=true]",
+    "minecraft:spruce_fence[east=false,north=true,south=true,west=false]",
+    "minecraft:spruce_fence[east=false,north=true,south=true,west=true]",
+    "minecraft:spruce_fence[east=true,north=false,south=false,west=false]",
+    "minecraft:spruce_fence[east=true,north=false,south=false,west=true]",
+    "minecraft:spruce_fence[east=true,north=false,south=true,west=false]",
+    "minecraft:spruce_fence[east=true,north=false,south=true,west=true]",
+    "minecraft:spruce_fence[east=true,north=true,south=false,west=false]",
+    "minecraft:spruce_fence[east=true,north=true,south=true,west=false]",
     "minecraft:spruce_fence[east=true,north=true,west=true]",
     "minecraft:spruce_fence[east=true,west=true]",
     "minecraft:spruce_fence[east=true]",
@@ -396,24 +707,59 @@
     "minecraft:spruce_fence[south=true,west=true]",
     "minecraft:spruce_fence[south=true]",
     "minecraft:spruce_fence[west=true]",
+    "minecraft:spruce_fence_gate[facing=south,open=false]",
     "minecraft:spruce_fence_gate[facing=south]",
     "minecraft:spruce_log",
     "minecraft:spruce_log[axis=x]",
     "minecraft:spruce_log[axis=z]",
     "minecraft:spruce_planks",
+    "minecraft:spruce_shelf[facing=north,powered=false,side_chain=unconnected]",
+    "minecraft:spruce_shelf[facing=south,powered=false,side_chain=unconnected]",
+    "minecraft:spruce_slab[type=bottom]",
     "minecraft:spruce_slab[type=top]",
     "minecraft:spruce_stairs[facing=east]",
     "minecraft:spruce_stairs[facing=north]",
     "minecraft:spruce_stairs[facing=south]",
     "minecraft:spruce_stairs[facing=west]",
+    "minecraft:spruce_trapdoor[facing=east,half=bottom,open=false]",
+    "minecraft:spruce_trapdoor[facing=north,half=bottom,open=false]",
+    "minecraft:spruce_trapdoor[facing=south,half=bottom,open=false]",
+    "minecraft:spruce_trapdoor[facing=west,half=bottom,open=false]",
+    "minecraft:spruce_wall_sign[facing=south]",
     "minecraft:stone_brick_slab",
+    "minecraft:stone_brick_slab[type=bottom]",
+    "minecraft:stone_brick_wall[east=low,north=low,south=none,up=true,west=none]",
+    "minecraft:stone_brick_wall[east=low,north=none,south=none,up=true,west=low]",
+    "minecraft:stone_brick_wall[east=none,north=low,south=low,up=true,west=none]",
+    "minecraft:stone_brick_wall[east=none,north=low,south=none,up=true,west=low]",
+    "minecraft:stone_brick_wall[east=none,north=low,south=none,up=true,west=none]",
+    "minecraft:stone_brick_wall[east=none,north=none,south=low,up=true,west=low]",
+    "minecraft:stone_brick_wall[east=none,north=none,south=none,up=true,west=low]",
+    "minecraft:stone_brick_wall[east=none,north=none,south=none,up=true,west=none]",
     "minecraft:stone_bricks",
+    "minecraft:stripped_dark_oak_log[axis=y]",
+    "minecraft:stripped_dark_oak_log[axis=z]",
     "minecraft:stripped_spruce_log",
+    "minecraft:stripped_spruce_log[axis=x]",
+    "minecraft:stripped_spruce_log[axis=y]",
+    "minecraft:stripped_spruce_log[axis=z]",
     "minecraft:target",
+    "minecraft:tnt",
     "minecraft:water_cauldron[level=3]",
     "minecraft:waxed_cut_copper",
     "minecraft:waxed_cut_copper_slab",
+    "minecraft:white_candle[candles=4,lit=true]",
     "minecraft:white_concrete",
-    "minecraft:white_wool"
+    "minecraft:white_wool",
+    "minecraft:white_wool_slab[type=bottom]",
+    "minecraft:white_wool_slab[type=top]",
+    "minecraft:white_wool_stairs[facing=east]",
+    "minecraft:white_wool_stairs[facing=north]",
+    "minecraft:white_wool_stairs[facing=south]",
+    "minecraft:white_wool_stairs[facing=west]",
+    "minecraft:yellow_wool",
+    "minecraft:yellow_wool_slab[type=bottom]",
+    "minecraft:yellow_wool_slab[type=top]",
+    "minecraft:yellow_wool_stairs[facing=north]"
   ]
 }

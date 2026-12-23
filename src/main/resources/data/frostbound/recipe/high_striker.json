@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " T ",
+    "SIS",
+    "SRS"
+  ],
+  "key": {
+    "T": "minecraft:target",
+    "S": "minecraft:spruce_planks",
+    "I": "minecraft:iron_block",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "frostbound:high_striker",
+    "count": 1
+  }
+}

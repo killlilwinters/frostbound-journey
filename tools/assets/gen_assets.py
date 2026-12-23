@@ -425,7 +425,9 @@ def loot(b: B) -> None:
         w(path, table(me, [{"entries": [{"type": "minecraft:alternatives", "children": [
             {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": me},
             {"type": "minecraft:item", "modifier": [
-                {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
+                # Fortune helps, but never so much that one drift pays for the whole portal (tools/balance/stars.py).
+                {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:binomial_with_bonus_count",
+                 "parameters": {"extra": 0, "probability": 0.15}},
                 {"type": "minecraft:explosion_decay"}], "name": f"{NS}:{arg}"}]}], "rolls": 1}]))
     elif kind == "candy":                           # like a melon: whole with silk touch, else it shatters into a bite or two
         w(path, table(me, [{"entries": [{"type": "minecraft:alternatives", "children": [
@@ -520,7 +522,7 @@ def gift_loot() -> None:
     ]
     rich = [
         item_entry("minecraft:diamond", 8, 1, 3), item_entry("minecraft:emerald", 10, 3, 9),
-        item_entry(f"{NS}:raw_aurora_star", 6, 1, 3), item_entry("minecraft:golden_apple", 6, 1, 2),
+        item_entry(f"{NS}:raw_aurora_star", 3), item_entry("minecraft:golden_apple", 6, 1, 2),
         item_entry("minecraft:experience_bottle", 8, 4, 10), item_entry("minecraft:name_tag", 3),
         item_entry("minecraft:saddle", 3), item_entry("minecraft:ender_pearl", 5, 2, 4),
     ]

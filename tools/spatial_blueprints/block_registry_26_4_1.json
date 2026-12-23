@@ -247,6 +247,32 @@
     "true"
    ]
   },
+  "frostbound:high_striker": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "strength": [
+    "0",
+    "1",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+   ]
+  },
   "frostbound:holly_bush": {},
   "frostbound:hot_cocoa": {},
   "frostbound:ice_ballista": {
@@ -305,6 +331,7 @@
   "frostbound:icing_drip": {},
   "frostbound:icing_snow": {},
   "frostbound:indigo_snow_block": {},
+  "frostbound:light_blue_ornament_glass": {},
   "frostbound:lime_gumdrop_block": {},
   "frostbound:lollipop_blue_swirl": {
    "lit": [
@@ -340,6 +367,7 @@
   "frostbound:lollipop_yellow_swirl": {},
   "frostbound:mine_icicle": {},
   "frostbound:mirror_ice": {},
+  "frostbound:orange_ornament_glass": {},
   "frostbound:ornament_cap": {},
   "frostbound:ornament_spruce_leaves": {},
   "frostbound:outpost_sentry": {},
@@ -354,8 +382,10 @@
   },
   "frostbound:peppermint_planks": {},
   "frostbound:peppermint_toadstool": {},
+  "frostbound:pink_ornament_glass": {},
   "frostbound:prism_crystal_block": {},
   "frostbound:purple_gumdrop_block": {},
+  "frostbound:purple_ornament_glass": {},
   "frostbound:red_candy_block": {},
   "frostbound:red_gift_block": {},
   "frostbound:red_gumdrop_block": {},
@@ -548,6 +578,7 @@
   "frostbound:weapon_rack": {},
   "frostbound:white_candy_block": {},
   "frostbound:white_icing_block": {},
+  "frostbound:white_ornament_glass": {},
   "frostbound:winter_market_stall": {
    "facing": [
     "east",

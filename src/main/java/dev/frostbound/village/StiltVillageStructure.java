@@ -1,10 +1,13 @@
 package dev.frostbound.village;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -26,7 +29,9 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 
 /**
@@ -35,20 +40,54 @@ import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
  */
 public final class StiltVillageStructure extends Structure {
     static final MapCodec<StiltVillageStructure> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-        settingsCodec(i), JigsawStructure.CODEC.forGetter(s -> s.plan)).apply(i, StiltVillageStructure::new));
+        settingsCodec(i),
+        StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(s -> s.centre),
+        Codec.intRange(0, JigsawStructure.MAX_DEPTH).fieldOf("size").forGetter(s -> s.depth),
+        Codec.intRange(1, JigsawStructure.MAX_TOTAL_STRUCTURE_RANGE).fieldOf("max_distance_from_center").forGetter(s -> s.reach)
+    ).apply(i, StiltVillageStructure::new));
     /** Up to here the gap is simply filled. */
     static final int WALLED = 3;
-    private static final int DEEPEST = 48, SPAN = 5, TIER = 7, SITE = 48, LAKE = 4;
-    private final JigsawStructure plan;
+    private static final int DEEPEST = 48, SPAN = 5, TIER = 7, SITE = 48, LAKE = 4, CORE = 32;
+    private final Holder<StructureTemplatePool> centre;
+    private final int depth, reach;
 
-    private StiltVillageStructure(StructureSettings settings, JigsawStructure plan) {
+    private StiltVillageStructure(StructureSettings settings, Holder<StructureTemplatePool> centre, int depth, int reach) {
         super(settings);
-        this.plan = plan;
+        this.centre = centre;
+        this.depth = depth;
+        this.reach = reach;
     }
 
     @Override
     public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        return level(context) ? plan.findGenerationPoint(context) : Optional.empty();
+        if (!level(context)) return Optional.empty();
+        return settle(context, 0).flatMap(village -> {
+            int lift = lift(context, village.position());
+            return lift == 0 ? Optional.of(village) : settle(afresh(context), lift);
+        });
+    }
+
+    /** Lays the village out around this chunk, the floor of its centre {@code lift} blocks above the ground in the very middle. */
+    private Optional<GenerationStub> settle(GenerationContext context, int lift) {
+        BlockPos corner = new BlockPos(context.chunkPos().getMinBlockX(), lift - 1, context.chunkPos().getMinBlockZ());
+        return JigsawPlacement.addPieces(context, centre, Optional.empty(), depth, corner, true, Optional.of(Heightmap.Types.WORLD_SURFACE_WG),
+            new JigsawStructure.MaxDistance(reach), PoolAliasLookup.EMPTY, JigsawStructure.DEFAULT_DIMENSION_PADDING, JigsawStructure.DEFAULT_LIQUID_SETTINGS);
+    }
+
+    /** The same dice again, so that the second try lays out the very same village. */
+    private static GenerationContext afresh(GenerationContext of) {
+        return new GenerationContext(of.registryAccess(), of.chunkGenerator(), of.biomeSource(), of.climateSampler(), of.randomState(),
+            of.structureTemplateManager(), of.seed(), of.chunkPos(), of.heightAccessor(), of.validBiome());
+    }
+
+    /** How far the ground around the centre as a whole lies above its very middle. Without this a village in a dip digs itself a pit, and one on a hump stands on a table. */
+    private static int lift(GenerationContext context, BlockPos middle) {
+        IntArrayList ground = new IntArrayList();
+        for (int dx = -CORE; dx <= CORE; dx += CORE / 4)
+            for (int dz = -CORE; dz <= CORE; dz += CORE / 4)
+                ground.add(height(context, middle.getX() + dx, middle.getZ() + dz, Heightmap.Types.WORLD_SURFACE_WG));
+        ground.sort(null);
+        return ground.getInt(ground.size() / 2) - height(context, middle.getX(), middle.getZ(), Heightmap.Types.WORLD_SURFACE_WG);
     }
 
     /** People settle where the ground is fairly level: most of the site lies within a few blocks of its middle, none of it far above or below, and hardly any of it is a lake. */
@@ -85,6 +124,7 @@ public final class StiltVillageStructure extends Structure {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int x = Math.max(box.minX(), chunk.minX()); x <= Math.min(box.maxX(), chunk.maxX()); x++) {
             for (int z = Math.max(box.minZ(), chunk.minZ()); z <= Math.min(box.maxZ(), chunk.maxZ()); z++) {
+                if (passable(level.getBlockState(at.set(x, box.minY(), z)))) continue;      // a fairground has a free outline, not a full square
                 int gap = gap(level, at, x, box.minY(), z);
                 if (gap == 0) continue;
                 if (gap <= WALLED) {

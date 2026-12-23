@@ -18,6 +18,7 @@ NAMES = {
     'aurora_slot_machine': 'Aurora Slot Machine',
     'gallery_bell': 'Gallery Bell',
     'snowball_target': 'Snowball Target',
+    'high_striker': 'High Striker',
     'reindeer_plushie': 'Reindeer Plushie',
     'snowman_plushie': 'Snowman Plushie',
     'cocoa_cauldron': 'Community Cocoa Cauldron',
@@ -49,11 +50,12 @@ def data():
         'fair.frostbound.wager': 'Insert an emerald, a diamond or a Festive Fair Token.',
         'fair.frostbound.jackpot': '[Fairground] %s HIT THE AURORA JACKPOT!',
         'fair.frostbound.score': 'Snowball Gallery   %1$s hits   %2$s s left',
+        'fair.frostbound.striker': 'Hit it as hard as you can. A full swing out of a jump counts most.',
         'fair.frostbound.round_busy': 'A gallery round is already in progress.',
     })
     write(ROOT, 'tools/assets/tags/fair', {
         'minecraft:mineable/pickaxe': ['frostbound:cocoa_cauldron', 'frostbound:gallery_bell'],
-        'minecraft:mineable/axe': ['frostbound:aurora_slot_machine', 'frostbound:snowball_target'],
+        'minecraft:mineable/axe': ['frostbound:aurora_slot_machine', 'frostbound:snowball_target', 'frostbound:high_striker'],
         'minecraft:mineable/shovel': ['frostbound:festive_snowman'],
     })
     for name in NAMES:
@@ -77,7 +79,7 @@ def data():
         'big': [item('frostbound:' + piece, enchant=True) for piece in
                 ('fur_lined_parka', 'fur_lined_trousers', 'fur_lined_boots', 'santa_hat', 'fur_trapper_hat')]
                + [item('minecraft:diamond_chestplate'), item('minecraft:diamond_helmet'),
-                  item('frostbound:gold_gift_block', weight=5), item('frostbound:raw_aurora_star', 1, 2, weight=5)],
+                  item('frostbound:gold_gift_block', weight=5), item('frostbound:raw_aurora_star', weight=2)],
         'jackpot': [item('frostbound:aurora_star_block')],
     }.items():
         write(DATA, 'loot_table/fair/slots_' + prize, {
@@ -94,6 +96,7 @@ def data():
 
     recipe('cocoa_cauldron', ['C C', 'CBC', 'CCC'], C='copper_ingot', B='cocoa_beans')
     recipe('gallery_bell', ['SRS', 'SGS', 'SIS'], S='stick', R='red_wool', G='gold_block', I='iron_nugget')
+    recipe('high_striker', [' T ', 'SIS', 'SRS'], T='target', S='spruce_planks', I='iron_block', R='redstone')
     recipe('snowball_target', [' T ', 'SIS'], T='target', S='spruce_slab', I='iron_nugget')
 
 
@@ -220,6 +223,14 @@ def gallery():
         box('planks', 2, 4, 7, 14, 16, 9, uv={'north': face, 'south': face}, north='target', south='target')]
 
 
+def striker():
+    """A sprung pad on a boarded base, with the target to hit on top."""
+    parts = [box('planks', 0, 0, 0, 16, 3, 16), box('brass', 1, 3, 1, 15, 4, 15), box('iron', 6, 4, 6, 10, 7, 10),
+             box('dark', 2, 7, 2, 14, 10, 14, up='target')]
+    parts += [box('iron', x, 4, z, x + 1, 7, z + 1) for x in (3, 12) for z in (3, 12)]
+    return parts
+
+
 def cauldron():
     """A cauldron of beaten copper on iron feet, brimming with cocoa and three marshmallows."""
     parts = [box('copper', 1, 2, 1, 15, 11, 15),
@@ -272,6 +283,7 @@ def models():
         box('coal', 6, 9, 4.75, 7, 10, 5), box('coal', 9, 9, 4.75, 10, 10, 5),
         box('coal', 8, 3, 3.75, 9, 4, 4), box('coal', 8, 1, 3.75, 9, 2, 4)]
     MODELS['cocoa_cauldron'] = cauldron()
+    MODELS['high_striker'] = striker()
     MODELS['festive_snowman'] = snowman()
 
     for key, elements in MODELS.items():
@@ -289,6 +301,8 @@ def models():
                 if key == 'snowball_target':
                     variants[facing + ',raised=false'] = {'model': ref, **rot}
                     variants[facing + ',raised=true'] = {'model': ref + '_raised', **rot}
+                elif key == 'high_striker':
+                    variants |= {f'{facing},strength={n}': {'model': ref, **rot} for n in range(16)}
                 else:
                     variants[facing] = {'model': ref, **rot}
         write(ASSETS, 'blockstates/' + key, {'variants': variants})

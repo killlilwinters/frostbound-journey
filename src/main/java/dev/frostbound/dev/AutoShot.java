@@ -289,6 +289,10 @@ public final class AutoShot {
         int ground = level.dimensionType().hasCeiling() ? middle.getY() : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ());
         Frostbound.LOGGER.info("[AutoShot] structure {} start {} box {} pieces {} ground {}", a[0], p.toShortString(),
                 start == null ? "none" : start.getBoundingBox(), start == null ? 0 : start.getPieces().size(), ground);
+        if (start != null) Frostbound.LOGGER.info("[AutoShot] pieces: {}", start.getPieces().stream()
+                .filter(piece -> piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece)
+                .map(piece -> ((net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece) piece).getElement().toString().replaceAll(".*/([a-z_]+)\\]*.*", "$1") + "@" + piece.getBoundingBox().getCenter().toShortString())
+                .filter(name -> name.matches("(fair|holiday|market_s|high|village_sq|kiosk|game|sight|stall).*")).toList());
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "kill @e[type=minecraft:marker,tag=origin]");
         if (start != null && !start.getPieces().isEmpty()) {
             var corner = start.getPieces().getFirst().getBoundingBox();

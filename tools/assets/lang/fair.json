@@ -2,6 +2,7 @@
   "block.frostbound.aurora_slot_machine": "Aurora Slot Machine",
   "block.frostbound.gallery_bell": "Gallery Bell",
   "block.frostbound.snowball_target": "Snowball Target",
+  "block.frostbound.high_striker": "High Striker",
   "block.frostbound.reindeer_plushie": "Reindeer Plushie",
   "block.frostbound.snowman_plushie": "Snowman Plushie",
   "block.frostbound.cocoa_cauldron": "Community Cocoa Cauldron",
@@ -10,5 +11,6 @@
   "fair.frostbound.wager": "Insert an emerald, a diamond or a Festive Fair Token.",
   "fair.frostbound.jackpot": "[Fairground] %s HIT THE AURORA JACKPOT!",
   "fair.frostbound.score": "Snowball Gallery   %1$s hits   %2$s s left",
+  "fair.frostbound.striker": "Hit it as hard as you can. A full swing out of a jump counts most.",
   "fair.frostbound.round_busy": "A gallery round is already in progress."
 }

@@ -17,7 +17,11 @@
                 {
                   "type": "minecraft:apply_bonus",
                   "enchantment": "minecraft:fortune",
-                  "formula": "minecraft:ore_drops"
+                  "formula": "minecraft:binomial_with_bonus_count",
+                  "parameters": {
+                    "extra": 0,
+                    "probability": 0.15
+                  }
                 },
                 {
                   "type": "minecraft:explosion_decay"

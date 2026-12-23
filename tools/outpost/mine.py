@@ -111,7 +111,7 @@ def drift():
     touching = [d for d in itertools.product((-1, 0, 1), repeat=3) if 0 < sum(map(abs, d)) < 3]
     face = {p for p in shell if 2 <= p[1] <= 7 and abs(p[0] - 20) > 2 and any(
         cells.get((p[0]+dx, p[1]+dy, p[2]+dz)) in open_air for dx, dy, dz in [(1,0,0),(-1,0,0),(0,1,0),(0,0,1),(0,0,-1)])}
-    for i, ((x, z), size) in enumerate(zip([(12, 10), (26, 11), (5, 21), (12, 31), (35, 31), (16, 42)], [11, 4, 11, 4, 11, 4])):
+    for i, ((x, z), size) in enumerate(zip([(12, 10), (26, 11), (5, 21), (12, 31), (35, 31), (16, 42)], [9, 3, 9, 3, 9, 3])):
         heart = min((p for p in face if p[1] == 4), key=lambda p: ((p[0]-x)**2 + (p[2]-z)**2, p))
         cost = {p: math.dist(p, heart) + 1.1 * abs(p[1]-4) * (p[1] < 3 or p[1] > 5) + 0.5 * grain.random() for p in sorted(face)}
         vein = {heart}
@@ -120,7 +120,7 @@ def drift():
         for p in vein:
             cells[p] = "frostbound:" + ("deepslate_" if i % 3 else "") + "aurora_star_ore"
         face -= vein
-    assert sum(s.endswith("aurora_star_ore") for s in cells.values()) == 45
+    assert sum(s.endswith("aurora_star_ore") for s in cells.values()) == 36           # four blocks' worth; see tools/balance/stars.py
     save("glacial_mine", [41, 15, 51], cells)
 
 

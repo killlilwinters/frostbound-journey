@@ -4,12 +4,16 @@ import io
 import json
 import random
 import struct
+import sys
 from functools import cache
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import market  # noqa: E402
+
 DATA = HERE.parents[2] / "src/main/resources/data/frostbound"
 WORLD = DATA / "worldgen"
 V = "festive_village/"
@@ -97,14 +101,14 @@ class Piece:
             block = MC + block
         self.cells[pos] = (block, tuple(sorted(props.items())), nbt)
 
-    def link(self, pos, direction, pool=None, *, inlet=None, priority=0):
+    def link(self, pos, direction, pool=None, *, inlet=None, target=None, priority=0, final=MC+"air"):
         # Only the inlet can mate with a parent. It never grows back into it.
         ends = {"outskirts", "streets", "terminators"}
-        target = "street" if pool in ends else pool
+        target = target or ("street" if pool in ends else pool)
         if inlet in ends:
             inlet = "street"
         self.put(pos, "jigsaw", dict(
-            id=MC+"jigsaw", joint="aligned", final_state=MC+"air",
+            id=MC+"jigsaw", joint="aligned", final_state=final,
             name=FB+V+inlet if inlet else EMPTY, target=FB+V+target if target else EMPTY,
             pool=FB+V+pool if pool else EMPTY,
             selection_priority=priority, placement_priority=priority,
@@ -116,6 +120,10 @@ class Piece:
             pos=[x+0.5, float(y), z+0.5], blockPos=list(pos),
             nbt=dict(id=MC+"villager", Age=0, VillagerData=dict(
                 type=MC+"snow", profession=MC+"none", level=1))))
+
+    def creature(self, pos, kind):
+        x, y, z = pos
+        self.entities.append(dict(pos=[x+0.5, float(y), z+0.5], blockPos=list(pos), nbt=dict(id=kind)))
 
     def write(self):
         states = sorted({cell[:2] for cell in self.cells.values()})
@@ -217,7 +225,7 @@ def string_lights(piece, block):
     for x in range(w):
         for z in range(d):
             for y in range(3, h-1):
-                if not free((x, y, z)) or not roof((x, y+1, z)):
+                if not free((x, y, z)) or not roof((x, y+1, z)) or piece.cells.get((x, y-1, z), ("",))[0] == FB+"festive_snowman":
                     continue
                 if not any(not free((x+i, y, z+k)) for i in (-1, 0, 1) for k in (-1, 0, 1)):
                     continue            # nothing but a high ceiling
@@ -285,6 +293,7 @@ def props():
 
 
 def road(name, length, inlet, onward, lots):
+    rng = random.Random(name)
     # Like village/snowy/streets, terrain_matching places y=0 at the top solid
     # block. Keep the three middle columns free from lights and street furniture.
     p = base(name, 5, length, 5, road=True)
@@ -296,6 +305,10 @@ def road(name, length, inlet, onward, lots):
         "well_lane": (FB+"ice_lantern", "spruce_fence", "dark_oak_planks"),
         "hearth_lane": ("lantern", "dark_oak_log", FB+"gingerbread_bricks"),
     }.get(name, (FB+"star_lantern", "spruce_fence", "spruce_planks"))
+    for x in range(1, 4):               # trodden in the middle, snowed over at the sides
+        for z in range(length):
+            if rng.random() < (.9 if x == 2 else .6):
+                p.put((x, 0, z), "dirt_path")
     p.link((2, 1, length-1), "south", inlet=inlet)
     if onward:
         p.link((2, 1, 0), "north", onward, priority=4)
@@ -317,7 +330,8 @@ def road(name, length, inlet, onward, lots):
                 for i in (-1, 0, 1):
                     p.put((x, 0, z+i), "snow_block")
                 priority = 15 if pool in ("merchant", "workshop", "stable") else 8
-                p.link((x, 1, z), side, pool, priority=priority)
+                p.link((x, 1, z), side, pool, priority=priority,
+                       target="stall" if pool.startswith("stall_") else {"games": "game", "sights": "sight"}.get(pool))
     if not onward:
         p.put((2, 1, 0), FB+"holly_bush")
         p.put((1, 1, 0), FB+"red_gift_block")
@@ -346,6 +360,9 @@ def roads():
           ("west", 13, "lights")])
     road("hearth_lane", 17, "streets", "outskirts",
          [("east", 5, "bonfire"), ("east", 12, "gift_pile"), ("west", 8, "homes")])
+    road("market_row", 21, "streets", "outskirts",
+         [("west", 4, "stall_food"), ("east", 4, "stall_gifts"), ("west", 11, "stall_craft"),
+          ("east", 11, "stall_food"), ("west", 17, "stall_gifts"), ("east", 17, "lights")])
     road("orchard_end", 17, "outskirts", "terminators",
          [("west", 8, "homes"), ("east", 8, "snowman")])
     road("short_end", 7, "outskirts", None, [("east", 3, "lights")])
@@ -366,7 +383,10 @@ def pool(name, weighted, fallback=None):
 
 
 def registries():
-    for name, path in dict(square=TREE, fair=FAIR, merchant=SHOP, workshop=WORKS,
+    market.pools(pool)
+    pool("square", {TREE: 3, **market.SQUARES})
+    pool("fair", {FAIR: 2, **market.FAIRS})
+    for name, path in dict(merchant=SHOP, workshop=WORKS,
                            stable=STABLE, well=WELL).items():
         pool(name, {path: 1})
     for name in ("market_road", "rocket_road", "stable_road", "promenade",
@@ -374,7 +394,7 @@ def registries():
         pool(name, {V+name: 1})
     pool("lights", {A+"lamppost_"+k: 1 for k in "abc"})
     pool("homes", {k: 1 if "chalet" in k else 2 for k in PIECES if k.startswith(A+"alpine_")})
-    pool("streets", {V+"cottage_lane": 3, V+"well_lane": 2, V+"hearth_lane": 1}, "terminators")
+    pool("streets", {V+"cottage_lane": 3, V+"well_lane": 2, V+"hearth_lane": 1, V+"market_row": 2}, "terminators")
     pool("outskirts", {V+"orchard_end": 2, V+"short_end": 3}, "terminators")
     pool("terminators", {V+"terminus": 1})
     village = FB+"festive_village"
@@ -383,15 +403,15 @@ def registries():
     # The square has one more foundation layer than a vanilla meeting point.
     save(WORLD / "structure/festive_village.json", dict(
         type=FB+"stilt_village", biomes="#frostbound:has_structure/festive_village",
-        max_distance_from_center=80, project_start_to_heightmap="WORLD_SURFACE_WG",
-        size=6, spawn_overrides={}, start_height={"absolute": -1}, start_pool=FB+V+"square",
-        step="surface_structures", terrain_adaptation="beard_thin", use_expansion_hack=True))
+        max_distance_from_center=96,
+        size=6, spawn_overrides={}, start_pool=FB+V+"square",
+        step="surface_structures", terrain_adaptation="beard_thin"))
     save(WORLD / "structure_set/festive_village.json", dict(
         placement=dict(type=MC+"random_spread", salt=10387312, separation=9, spacing=23),
         structures=[dict(structure=village, weight=1)]))
-    rules = [dict(input_predicate=dict(block=MC+"snow_block", predicate_type=MC+"block_match"),
+    rules = [dict(input_predicate=dict(block=MC+floor, predicate_type=MC+"block_match"),
                   location_predicate=dict(block=MC+b, predicate_type=MC+"block_match"),
-                  output_state=MC+"spruce_planks") for b in ("water", "ice")]
+                  output_state=MC+"spruce_planks") for floor in ("snow_block", "dirt_path") for b in ("water", "ice")]
     save(WORLD / "processor_list/festive_village_street.json",
          dict(processors=[dict(processor_type=MC+"rule", rules=rules)]))
 
@@ -435,6 +455,7 @@ def generate():
             string_lights(piece, FB+("colored_string_lights" if name in (WORKS, STABLE) else "string_lights"))
     props()
     roads()
+    market.build(Piece)
     for piece in PIECES.values():
         piece.write()
     registries()
@@ -446,6 +467,8 @@ def generate():
     loot("stable", [(MC+"wheat", 10, 6), (MC+"carrot", 9, 4), (MC+"apple", 6, 3),
                     (MC+"leather", 5, 2), (MC+"lead", 2, 1), (MC+"saddle", 1, 1),
                     (FB+"gingerbread_cookie", 4, 2), (FB+"hot_cocoa_mug", 2, 1)])
+    loot("fort", [(MC+"snowball", 10, 8), (FB+"snowball_grenade", 6, 3), (FB+"candy_stick", 5, 3),
+                  (FB+"peppermint_bark", 4, 2), (FB+"red_pom_pom_beanie", 1, 1), (FB+"festive_scarf", 1, 1)])
     print(f"{len(PIECES)} templates, {len(POOLS)} pools, 2 loot tables")
 
 

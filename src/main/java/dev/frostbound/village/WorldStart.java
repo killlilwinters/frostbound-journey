@@ -23,7 +23,7 @@ public final class WorldStart {
     private static final ResourceKey<Structure> VILLAGE = ResourceKey.create(Registries.STRUCTURE, Frostbound.id("festive_village"));
     /** In steps of the villages' own grid. */
     private static final int SEARCH = 32;
-    private static final int OUTSIDE = 88, DIRECTIONS = 12;
+    private static final int OUTSIDE = 104, DIRECTIONS = 12;
 
     private WorldStart() {}
 

@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "facing=north,strength=0": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=1": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=2": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=3": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=4": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=5": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=6": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=7": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=8": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=9": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=10": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=11": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=12": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=13": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=14": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=north,strength=15": {
+      "model": "frostbound:block/high_striker"
+    },
+    "facing=east,strength=0": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=1": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=2": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=3": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=4": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=5": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=6": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=7": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=8": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=9": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=10": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=11": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=12": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=13": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=14": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=east,strength=15": {
+      "model": "frostbound:block/high_striker",
+      "y": 90
+    },
+    "facing=south,strength=0": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=1": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=2": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=3": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=4": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=5": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=6": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=7": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=8": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=9": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=10": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=11": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=12": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=13": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=14": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=south,strength=15": {
+      "model": "frostbound:block/high_striker",
+      "y": 180
+    },
+    "facing=west,strength=0": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=1": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=2": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=3": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=4": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=5": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=6": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=7": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=8": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=9": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=10": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=11": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=12": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=13": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=14": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    },
+    "facing=west,strength=15": {
+      "model": "frostbound:block/high_striker",
+      "y": 270
+    }
+  }
+}
