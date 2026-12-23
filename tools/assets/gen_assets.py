@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 from dataclasses import dataclass, field
 
@@ -63,7 +64,7 @@ BLOCKS: list[B] = [
     B("red_candy_block", "Red Hard Candy", tags=[f"{NS}:feature_ground"]),
     B("white_candy_block", "White Hard Candy", tags=[f"{NS}:feature_ground"]),
     B("white_icing_block", "White Icing Block", tool="shovel", tags=SNOWY),
-    B("cherry_syrup_ice", "Cherry Syrup Ice", tags=["minecraft:ice"]),
+    B("cherry_syrup_ice", "Cherry Syrup Ice", model="varied", tags=["minecraft:ice"]),
     *(B(f"lollipop_{c}_swirl", f"{c.title()} Lollipop Swirl", model="glow_cube", loot=f"candy:small_{c}_lollipop") for c in FLAVOURS),
     *(B(f"small_{c}_lollipop", f"{c.title()} Lollipop", model="glow_cross", tool=None) for c in FLAVOURS),
     B("candy_stick", "Candy Stick", model="column"),
@@ -71,7 +72,7 @@ BLOCKS: list[B] = [
     B("peppermint_toadstool", "Peppermint Toadstool", model="cross", tool=None),
     B("frosted_fern", "Frosted Fern", model="cross", tool=None, loot="shears"),
     B("icing_snow", "White Icing Snow", model="icing", tool="shovel", tags=SNOWY),
-    B("gingerbread_stone", "Gingerbread Stone", tags=SNOWY),
+    B("gingerbread_stone", "Gingerbread Stone", model="varied", tags=SNOWY),
     B("gingerbread_bricks", "Gingerbread Bricks"),
     # ---- Gingerbread & Hot Cocoa Canyon
     B("wafer_block", "Wafer Block", model="column", tool="axe"),
@@ -84,11 +85,9 @@ BLOCKS: list[B] = [
     B("yellow_gumdrop_block", "Yellow Gumdrop Block", tool="shovel"),
     B("hot_cocoa", "Hot Cocoa", model="fluid", tool=None, loot="none", item=False),
     # ---- Shattered Ornament Peaks
-    B("gold_veined_ice", "Gold-Veined Ice", tags=["minecraft:ice", f"{NS}:feature_ground"]),
-    B("red_ornament_glass", "Red Ornament Glass", tool=None, loot="silk:"),
-    B("green_ornament_glass", "Green Ornament Glass", tool=None, loot="silk:"),
-    B("blue_ornament_glass", "Blue Ornament Glass", tool=None, loot="silk:"),
-    B("gold_ornament_glass", "Gold Ornament Glass", tool=None, loot="silk:"),
+    B("gold_veined_ice", "Gold-Veined Ice", model="varied", tags=["minecraft:ice", f"{NS}:feature_ground"]),
+    *(B(f"{c}_ornament_glass", f"{c.replace('_', ' ').title()} Ornament Glass", model="lit_glass", tool=None, loot="silk:")
+      for c in ("red", "orange", "gold", "green", "light_blue", "blue", "purple", "pink", "white")),
     B("ornament_cap", "Ornament Cap", tier="needs_stone_tool"),
     B("crystal_berry_bush", "Crystal Berry Bush", model="cross", tool=None, loot="crop:crystal_berries:1:3"),
     B("ruby_solstice_crystal_block", "Ruby Solstice Crystal", model="glow", tags=["minecraft:crystal_sound_blocks"]),
@@ -111,10 +110,10 @@ BLOCKS: list[B] = [
     B("starlight_lantern_fruit", "Starlight Lantern Fruit", model="cross", tool=None, loot="crop:starlight_fruit:1:2"),
     B("frost_poinsettia", "Frost Poinsettia", model="cross", tool=None),
     # ---- Midnight Astral Snowfield
-    B("indigo_snow_block", "Indigo Snow", tool="shovel", tags=SNOWY),
-    B("mirror_ice", "Mirror Ice", model="turned", tags=["minecraft:ice"]),
+    B("indigo_snow_block", "Indigo Snow", model="varied", tool="shovel", tags=SNOWY),
+    B("mirror_ice", "Mirror Ice", model="varied", tags=["minecraft:ice"]),
     B("prism_crystal_block", "Prism Crystal", model="prism", tags=["minecraft:crystal_sound_blocks"]),
-    B("runic_deepslate", "Runic Deepslate", tier="needs_stone_tool"),
+    B("runic_deepslate", "Runic Deepslate", model="varied", tier="needs_stone_tool"),
     B("star_lantern", "Star Lantern", model="lantern"),
     # ---- Frozen Toybox Valley
     B("toy_block_a", "Toy Block (A)", tool="axe"),
@@ -258,11 +257,16 @@ def block_models(b: B) -> None:
                             "axis=x": {"model": hor, "x": 90, "y": 90}}})
     elif b.model in ("pipe", "vent"):
         pipework(b, m, bs)
-    elif b.model == "turned":                       # a wide sheet of it must not show its grid
-        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": tex(b.id)}})
-        w(bs, {"variants": {"": [{"model": ref(b.id)} | ({"y": y} if y else {}) for y in (0, 90, 180, 270)]}})
+    elif b.model == "varied":                       # four textures, so a wide sheet shows no grid; never turned, or their strokes run every way
+        names = [b.id + (f"_{k}" if k else "") for k in range(4)]
+        for name in names:
+            w(os.path.join(m, name + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": tex(name)}})
+        w(bs, {"variants": {"": [{"model": ref(name)} for name in names]}})
     elif b.model == "glow":
-        w(os.path.join(m, b.id + ".json"), glowing_cube(tex(b.id), 11))
+        w(os.path.join(m, b.id + ".json"), glowing_cube(tex(b.id), 15))
+        w(bs, single(b))
+    elif b.model == "lit_glass":                    # glass that keeps its colour in the dark
+        w(os.path.join(m, b.id + ".json"), glowing_cube(tex(b.id), 9))
         w(bs, single(b))
     elif b.model == "aurora_ore":                   # the game's own rock, and crystals that shine a little by themselves
         deep = b.id.startswith("deepslate")
@@ -620,7 +624,7 @@ def tags() -> None:
     lollipops = [f"lollipop_{c}_swirl" for c in ("red", "orange", "yellow", "green", "blue", "purple", "pink")]
     gumdrops = [f"{c}_gumdrop_block" for c in ("red", "lime", "purple", "yellow")]
     crystals = [f"{c}_solstice_crystal_block" for c in ("ruby", "emerald", "ice", "gold")]
-    festive = [f"{c}_{kind}" for c in ("red", "green", "blue", "gold") for kind in ("gift_block", "ornament_glass")]
+    festive = [f"{c}_{kind}" for c in ("red", "green", "blue", "gold") for kind in ("gift_block",)]
     toys = [f"toy_block_{c}" for c in "abcd"] + ["giant_toy_block"]
     block_tags.setdefault("minecraft:cannot_support_snow_layer", []).extend(["minecraft:blue_ice"] + [f"{NS}:{b}" for b in (
         "cherry_syrup_ice", "mirror_ice", "gold_veined_ice", "icing_snow", "white_icing_block", "red_candy_block",
@@ -785,7 +789,7 @@ def recipes() -> None:
     for c in ("red", "lime", "purple", "yellow"):
         shapeless(f"{c}_gumdrop_block", ["minecraft:slime_ball", "minecraft:sugar", "minecraft:sugar", f"minecraft:{c}_dye"],
                   n(f"{c}_gumdrop_block"), 2, "building")
-    for c in ("red", "green", "blue"):
+    for c in ("red", "orange", "green", "light_blue", "blue", "purple", "pink", "white"):
         shaped(f"{c}_ornament_glass", ["GGG", "GDG", "GGG"], {"G": "minecraft:glass", "D": f"minecraft:{c}_dye"},
                n(f"{c}_ornament_glass"), 8)
     shaped("gold_ornament_glass", ["GGG", "GDG", "GGG"], {"G": "minecraft:glass", "D": "minecraft:gold_nugget"},
@@ -859,6 +863,8 @@ def main() -> None:
     lang()
     sounds()
     print(f"generated assets for {len(BLOCKS)} blocks and {len(ITEMS)} items")
+    # No block may show its seams or have strokes that run every way: this fails if one does.
+    sys.exit(subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "textures", "check_tiles.py")]).returncode)
 
 
 if __name__ == "__main__":

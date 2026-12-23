@@ -1,6 +1,7 @@
 package dev.frostbound.realm;
 
 import com.mojang.serialization.MapCodec;
+import dev.frostbound.castle.SantaCitadel;
 import dev.frostbound.registry.ModBlocks;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -50,7 +51,7 @@ public final class CloudRealmChunkGenerator extends ChunkGenerator {
         var cloud = ModBlocks.CLOUD_BLOCK.get().defaultBlockState();
         for (var island : Archipelago.near(seed, cp.getMiddleBlockX(), cp.getMiddleBlockZ())) {
             if (island.kind() != null) continue;        // draws its own cloud
-            int extent = island.central() ? 72 : island.radius() + 3;
+            int extent = island.central() ? SantaCitadel.SHORE + 28 : island.radius() + 3;
             for (int x = Math.max(cp.getMinBlockX(), island.x() - extent); x <= Math.min(cp.getMaxBlockX(), island.x() + extent); x++) {
                 for (int z = Math.max(cp.getMinBlockZ(), island.z() - extent); z <= Math.min(cp.getMaxBlockZ(), island.z() + extent); z++) {
                     int bottom = island.bottom(x, z, noise);

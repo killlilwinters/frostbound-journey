@@ -168,9 +168,10 @@
       "minecraft:monster_room_deep"
     ],
     [
-      "frostbound:ornament_geodes",
-      "frostbound:ornament_geode_grand",
-      "frostbound:crystal_spire_clusters"
+      "frostbound:ornament_baubles_giant",
+      "frostbound:ornament_baubles",
+      "frostbound:ornament_baubles_small",
+      "frostbound:crystal_spires_tall"
     ],
     [],
     [

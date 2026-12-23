@@ -17,8 +17,7 @@
     "min_inclusive": 2,
     "max_inclusive": 6
   },
-  "base_radius": 1.4,
+  "base_radius": 1.8,
   "hanging": true,
-  "satellites": 3,
-  "tilt": 0.15
+  "peaks": 3
 }

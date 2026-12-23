@@ -233,7 +233,7 @@ final class RealmTests {
         goals.put("east sky bridge", new BlockPos(30, 26, -19));
         goals.put("wall walk", new BlockPos(0, 16, -44));
         goals.put("boiler house", new BlockPos(-37, 1, 6));
-        goals.put("mill", new BlockPos(90, 5, 9));
+        goals.put("mill", mill.offset(0, 1, 1));
         for (int i = 0; i < 2; i++) {
             var canvas = parts.get(i).canvas();
             var o = i == 0 ? BlockPos.ZERO : mill;

@@ -2,9 +2,14 @@
   "frostbound:portal_corners": [
     "minecraft:carved_pumpkin",
     "minecraft:jack_o_lantern",
-    "frostbound:blue_ornament_glass",
-    "frostbound:gold_ornament_glass",
     "frostbound:red_ornament_glass",
-    "frostbound:green_ornament_glass"
+    "frostbound:orange_ornament_glass",
+    "frostbound:gold_ornament_glass",
+    "frostbound:green_ornament_glass",
+    "frostbound:light_blue_ornament_glass",
+    "frostbound:blue_ornament_glass",
+    "frostbound:purple_ornament_glass",
+    "frostbound:pink_ornament_glass",
+    "frostbound:white_ornament_glass"
   ]
 }

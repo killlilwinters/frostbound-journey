@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "frostbound:block/indigo_snow_block"
-    }
+    "": [
+      {
+        "model": "frostbound:block/indigo_snow_block"
+      },
+      {
+        "model": "frostbound:block/indigo_snow_block_1"
+      },
+      {
+        "model": "frostbound:block/indigo_snow_block_2"
+      },
+      {
+        "model": "frostbound:block/indigo_snow_block_3"
+      }
+    ]
   }
 }

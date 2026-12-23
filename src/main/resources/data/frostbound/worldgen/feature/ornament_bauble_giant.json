@@ -1,0 +1,8 @@
+{
+  "type": "frostbound:ornament_bauble",
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 8,
+    "max_inclusive": 10
+  }
+}

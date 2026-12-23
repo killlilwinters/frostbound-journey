@@ -27,7 +27,7 @@ public final class CitadelSite {
 
     /** Whether any of it may reach into this box; saves drawing it for the far islands. */
     static boolean near(BoundingBox clip) {
-        return clip.intersects(CENTRE.getX() - Canvas.R, CENTRE.getZ() - Canvas.R, ANNEX.getX() + Canvas.R, ANNEX.getZ() + Canvas.R);
+        return clip.intersects(CENTRE.getX() - SantaCitadel.SHORE, CENTRE.getZ() - SantaCitadel.SHORE, ANNEX.getX() + Canvas.R, CENTRE.getZ() + SantaCitadel.SHORE);
     }
 
     /** Every place where someone lives or keeps watch, with who it is. */

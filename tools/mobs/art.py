@@ -180,22 +180,22 @@ def snowball_grenade():
 def festive_scarf():
     return art([
         '................',
-        '....kkkkkkkk....',
-        '..kkrRRgGGrRkk..',
-        '.krRRwgGGwrRRRk.',
-        '.kRRkkkkkkkkRgk.',
-        '.kGGk......kGGk.',
-        '.kgGGkkkkkkGGwk.',
-        '..kkRRwgGGwRRk..',
-        '....kkkRRrkkk...',
-        '......kRRrk.....',
-        '......kwwwk.....',
-        '......kGGgk.....',
-        '......kGGgk.....',
-        '......kRRrk.....',
-        '......kwkwk.....',
-        '......w.w.w.....',
-    ], {'k': '#3a1518', 'r': '#a32830', 'R': '#d8403f', 'g': '#256b3a', 'G': '#3d9a52', 'w': '#f6efe0'})
+        '...rRRwgGwRRr...',
+        '..rRRRwGGwRRRr..',
+        '.rRRrkkkkkkrRRr.',
+        '.gwgk......kgwg.',
+        '.gGgg......gGGg.',
+        '.rRRRwggggwRRRr.',
+        '..rRRwGGGGwRRr..',
+        '...rrRwGGwRRrr..',
+        '.......rRRrrRRr.',
+        '.......wwwwrRRr.',
+        '.......gGGgwwww.',
+        '.......gGGggGGg.',
+        '.......rRRrgGGg.',
+        '.......w.w.rRRr.',
+        '...........w.w..',
+    ], {'k': '#5e1d22', 'r': '#93262d', 'R': '#bf383a', 'g': '#28613a', 'G': '#3a8550', 'w': '#e9e1d2'})
 
 
 def clockwork_heart():
@@ -300,12 +300,14 @@ def pumpkin_front():
 
 
 def pumpkin_top():
-    img, n = canvas(), _noise('pumpkin_top', 0.95, 1.03)
+    """A cap of snow that leaves the shoulders bare in a few uneven places, four at most to a side."""
+    img, n = canvas(), _noise('pumpkin_top', 0.96, 1.02)
+    bare = {(0, 0), (1, 0), (2, 0), (0, 1), (15, 0), (15, 1), (0, 15), (1, 15), (15, 15), (14, 15), (13, 15), (15, 14), (15, 13), (0, 9), (0, 10), (0, 11),
+            (8, 0), (9, 0), (6, 15), (7, 15), (15, 6), (1, 10), (14, 14), (1, 1)}
     for y in range(16):
         for x in range(16):
-            edge = min(x, y, 15 - x, 15 - y)
-            orange = edge == 0 and (x * 7 + y * 3) % 5 < 2
-            dot(img, x, y, _tint('#e07f22' if orange else '#f4fafd', n[y, x] * (0.92 if edge < 2 else 1.0)))
+            shaded = (x, y) not in bare and ((x - 1, y) in bare or (x + 1, y) in bare or (x, y - 1) in bare or (x, y + 1) in bare)
+            dot(img, x, y, _tint('#c96f20' if (x, y) in bare else '#dfe9f1' if shaded else '#f4fafd', n[y, x]))
     return img
 
 

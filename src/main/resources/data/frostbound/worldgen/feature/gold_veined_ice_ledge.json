@@ -9,21 +9,7 @@
   "state_provider": {
     "type": "minecraft:rule_based",
     "fallback": {
-      "type": "minecraft:weighted",
-      "entries": [
-        {
-          "data": {
-            "id": "frostbound:gold_veined_ice"
-          },
-          "weight": 3
-        },
-        {
-          "data": {
-            "id": "minecraft:packed_ice"
-          },
-          "weight": 2
-        }
-      ]
+      "id": "frostbound:gold_veined_ice"
     },
     "rules": []
   },

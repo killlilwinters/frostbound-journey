@@ -65,7 +65,7 @@ final class Archipelago {
         return a ^ a >>> 31;
     }
 
-    static final Island CITADEL = new Island(0, 0, CitadelSite.CENTRE.getY(), 58, 0, null),
+    static final Island CITADEL = new Island(0, 0, CitadelSite.CENTRE.getY(), 74, 0, null),
             MILL = new Island(CitadelSite.ANNEX.getX(), CitadelSite.ANNEX.getZ(), CitadelSite.ANNEX.getY(), 18, 0, null);
 
     /** The island of a lattice cell, or null where the Citadel needs the sky. */
@@ -74,7 +74,7 @@ final class Archipelago {
         if (ix == 0 && iz == 0) return CITADEL;
         if (ix == 0 && iz == -3) return new Island(0, -3 * STEP, 90, 25, salt, Kind.ARRIVAL);
         if (ix == 0 && iz == -1) return new Island(0, -STEP, 90, 21, salt, Kind.APPROACH);
-        if (Math.abs(ix) <= 1 && iz >= -1 && iz <= 2) return null;
+        if (Math.abs(ix) <= 1 && iz >= -1 && iz <= 2 || Math.abs(ix) == 2 && (iz == 0 || iz == 1)) return null;
         if (ix == 0 && iz == -2) return new Island((int) (salt >>> 5 & 7) - 4, -2 * STEP, 85 + Math.floorMod(salt >>> 20, 5), 23, salt, Kind.HAMLET);
         Kind[] kinds = {Kind.COTTAGE, Kind.GROVE, Kind.HAMLET, Kind.CANDY, Kind.COTTAGE, Kind.POND, Kind.TOWER, Kind.COTTAGE};
         Kind kind = kinds[Math.floorMod(salt >>> 12, kinds.length)];

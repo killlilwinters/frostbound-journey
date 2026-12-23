@@ -32,7 +32,7 @@ public final class SantaCitadel extends Canvas {
 
     /** {@code drawn} shows clockwork and moving gifts as plain blocks, for the offline preview. */
     public SantaCitadel(boolean drawn, boolean annex) {
-        super(annex ? 2413 : 2412);
+        super(annex ? 2413 : 2412, annex ? R : SHORE, DOWN, UP);
         this.drawn = drawn;
         if (annex) {
             toyIsland();
@@ -69,6 +69,7 @@ public final class SantaCitadel extends Canvas {
         yard();
         stage();
         gloom();
+        shore();
         strings(STRINGS, 2, LEDGES);
         drips(0.04);
         dust();
@@ -77,10 +78,96 @@ public final class SantaCitadel extends Canvas {
 
     // ---- the island ----
 
-    /** Below 1 inside the island's outline. The cloud generator shapes the land with it. */
+    /** No part of the island lies further from the centre than this. */
+    public static final int SHORE = 86;
+
+    /**
+     * Below 1 inside the island's outline. The cloud generator shapes the land with it. A dozen blocks of cloud lie open all round the walls,
+     * with a cove in front of the gate for the bridge.
+     */
     public static double rim(double x, double z) {
-        double dz = z - 4, rz = dz < 0 ? 57 : 62, a = Math.atan2(dz, x);
-        return Math.hypot(x / 64, dz / rz) / (1 + 0.05 * Math.sin(3 * a + 1.2) + 0.03 * Math.sin(7 * a + 2.5));
+        double dz = z - 4, rz = dz < 0 ? 69 - 9 * Math.exp(-Math.pow(x / 17, 4)) : 77, a = Math.atan2(dz, x);
+        return Math.hypot(x / 80, dz / rz) / (1 + 0.04 * Math.sin(3 * a - 1.2) + 0.025 * Math.sin(7 * a - 1));
+    }
+
+    /** What lies outside the walls: a walk right round the castle, with lamps, firs, benches and what the storm blew off the sleigh. */
+    private void shore() {
+        int n = 2 * SHORE + 1;
+        int[] far = new int[n * n];             // steps from the nearest wall
+        var next = new java.util.ArrayDeque<int[]>();
+        java.util.Arrays.fill(far, -1);
+        for (int x = -SHORE; x <= SHORE; x++) for (int z = -SHORE; z <= SHORE; z++) {
+            boolean built = Math.abs(x) <= 6 && z < -44;
+            for (int y = 0; y <= 5 && !built; y++) built = !open(x, y, z);
+            if (built) { far[(x + SHORE) * n + z + SHORE] = 0; next.add(new int[]{x, z}); }
+        }
+        while (!next.isEmpty()) {
+            int[] at = next.poll();
+            int steps = far[(at[0] + SHORE) * n + at[1] + SHORE];
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                int x = at[0] + dx, z = at[1] + dz;
+                if (Math.abs(x) > SHORE || Math.abs(z) > SHORE || far[(x + SHORE) * n + z + SHORE] >= 0) continue;
+                far[(x + SHORE) * n + z + SHORE] = steps + 1;
+                next.add(new int[]{x, z});
+            }
+        }
+        var lawn = new java.util.ArrayList<int[]>();
+        for (int x = -SHORE; x <= SHORE; x++) for (int z = -SHORE; z <= SHORE; z++) {
+            int d = far[(x + SHORE) * n + z + SHORE];
+            double rim = rim(x, z);
+            if (d < 1 || rim > 0.93) continue;
+            if (d >= 3 && d <= 5 && (d == 4 ? chance(0.9) : chance(0.6))) set(x, 0, z, PAVE[rng.nextInt(PAVE.length)]);
+            if (d >= 7) lawn.add(new int[]{x, z, d});
+        }
+        // Out of the gate and round the corner: the parapet opens where the bridge meets the cloud.
+        for (int s : new int[]{-1, 1}) {
+            fill(s * 6, 1, -53, s * 6, 4, -51, AIR);
+            for (int x = 6; x <= 10; x++) for (int z = -53; z <= -51; z++) if (rim(x, z) < 0.99) set(s * x, 0, z, PAVE[rng.nextInt(PAVE.length)]);
+        }
+        java.util.Collections.shuffle(lawn, rng);
+        var taken = new java.util.ArrayList<int[]>();
+        int firs = 0, seats = 0, parcels = 0;
+        for (int[] at : lawn) {
+            int x = at[0], z = at[1];
+            double rim = rim(x, z);
+            boolean lamp = at[2] == 7;
+            double apart = lamp ? 9 : 7;
+            if (taken.stream().anyMatch(t -> Math.hypot(t[0] - x, t[1] - z) < apart)) continue;
+            if (lamp && taken.size() % 2 == 0) {
+                set(x, 1, z, "stone_brick_wall");
+                fill(x, 2, z, x, 3, z, "spruce_fence");
+                set(x, 4, z, "frostbound:star_lantern");
+            } else if (at[2] >= 9 && rim < 0.88 && firs < 26) {
+                firs++;
+                int height = 7 + rng.nextInt(7);
+                fir(x, z, height);
+                if (height > 9) for (int d = 0; d < 4; d++) soft(x + DX[d] * 3, 1, z + DZ[d] * 3, "snow layers=" + (2 + rng.nextInt(3)));
+            } else if (at[2] >= 8 && rim > 0.86 && rim < 0.9 && seats < 7) {
+                // A bench at the edge that looks out over the sky.
+                seats++;
+                boolean across = Math.abs(x) * 0.9 > Math.abs(z - 4);
+                String look = across ? x > 0 ? W : E : z > 4 ? N : S;
+                for (int i = -1; i <= 1; i++) set(across ? x : x + i, 1, across ? z + i : z, "spruce_stairs facing=" + look);
+                int ex = across ? x : x + 2, ez = across ? z + 2 : z;
+                set(ex, 1, ez, "spruce_fence");
+                set(ex, 2, ez, "frostbound:star_lantern");
+            } else if (at[2] >= 8 && rim < 0.86 && parcels < 5) {
+                parcels++;
+                String[] wool = {"red_wool", "green_wool", "blue_wool", "white_wool"};
+                int i = rng.nextInt(4);
+                present(x, 1, z, 2 + rng.nextInt(2), wool[i], i == 3 ? "red_wool" : i == 1 ? "yellow_wool" : "white_wool");
+            } else continue;
+            taken.add(new int[]{x, z});
+        }
+    }
+
+    /** A plain snowy fir. */
+    private void fir(int cx, int cz, int height) {
+        fill(cx, 1, cz, cx, 2, cz, "spruce_log axis=y");
+        for (int y = 2; y <= height; y++) {
+            double t = (y - 2) / (double) (height - 2), r = height * 0.3 * (1 - t) * ((height - y) % 2 == 0 ? 0.72 : 1) + 0.4;
+            mass(Plan.ROUND, cx, cz, y, y, v -> r, (x, v, z) -> chance(0.04) ? FAIRY : "spruce_leaves persistent=true");
+        }
     }
 
     // ---- walls ----
@@ -1058,7 +1145,7 @@ public final class SantaCitadel extends Canvas {
     // ---- the toy island ----
 
     /** Centre of the annex, measured from the Citadel's own. */
-    public static final int ANNEX_X = 90, ANNEX_Y = 4, ANNEX_Z = 8;
+    public static final int ANNEX_X = 102, ANNEX_Y = 4, ANNEX_Z = 8;
 
     /** A small brick mill on its own cloud, tied to the works by a long gallery. Drawn round its own origin. */
     private void toyIsland() {
@@ -1129,7 +1216,7 @@ public final class SantaCitadel extends Canvas {
 
     /** Snow on whatever looks up at the sky. */
     private void dust() {
-        for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) for (int y = UP - 1; y > -DOWN; y--) {
+        for (int x = -reach; x <= reach; x++) for (int z = -reach; z <= reach; z++) for (int y = UP - 1; y > -DOWN; y--) {
             int id = cell(x, y, z);
             if (id == 0) continue;
             String s = palette.get(id);

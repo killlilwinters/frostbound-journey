@@ -78,7 +78,7 @@ for name in materials + blocks + ["north_star_igniter", "north_star_compass"]:
 lang["block.frostbound.aurora_portal"] = "North Star Portal"
 write(ROOT / "tools/assets/lang/realm.json", lang)
 write(ROOT / "tools/assets/tags/realm.json", {"frostbound:portal_corners": ["minecraft:carved_pumpkin", "minecraft:jack_o_lantern"]
-      + [NS+c+"_ornament_glass" for c in ("blue", "gold", "red", "green")]})
+      + [NS+c+"_ornament_glass" for c in ("red", "orange", "gold", "green", "light_blue", "blue", "purple", "pink", "white")]})
 
 
 def loot(name, entries, rolls, kind="chest"):

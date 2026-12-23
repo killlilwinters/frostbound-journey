@@ -39,7 +39,7 @@ public final class Preview {
                 for (String s : castle.palette) out.writeUTF(s);
                 for (int x = -castle.reach; x <= castle.reach; x++) for (int z = -castle.reach; z <= castle.reach; z++)
                     for (int y = -castle.down; y <= castle.up; y++) out.writeShort(castle.cell(x, y, z));
-                if (castle instanceof SantaCitadel) for (int x = -Canvas.R; x <= Canvas.R; x++) for (int z = -Canvas.R; z <= Canvas.R; z++) castle.low[castle.column(x, z)] = (short) (1000 * (p[0].equals("ANNEX") ? Math.hypot(x, z) / 17 : SantaCitadel.rim(x, z)));
+                if (castle instanceof SantaCitadel) for (int x = -castle.reach; x <= castle.reach; x++) for (int z = -castle.reach; z <= castle.reach; z++) castle.low[castle.column(x, z)] = (short) (1000 * (p[0].equals("ANNEX") ? Math.hypot(x, z) / 17 : SantaCitadel.rim(x, z)));
                 if (castle instanceof CloudIsland || castle instanceof CloudBridge) java.util.Arrays.fill(castle.low, (short) 2000);        // draws its own cloud
                 for (short[] map : new short[][]{castle.low, castle.high, castle.leg}) for (short v : map) out.writeShort(v);
             }

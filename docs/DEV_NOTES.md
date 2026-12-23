@@ -95,6 +95,10 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
   should be close to the vanilla block it stands beside (usually 10 to 22). `settle()` and the `CALM` table in
   `tools/textures/gen_textures.py` do this when a texture is saved.
 - **Items may have a rim**, but of their own colour, as vanilla's do: `relief()` in `tools/realm/generate.py` shades any shape that way.
+- **Blocks must join.** The first mirror ice was turned at random, so its glints ran every way, and each block had its own light and dark side. Wide
+  grounds come from `strewn()` or `ice_grain()`; where one texture would show a grid, `four()` makes four that share their ground (block model
+  `varied`). Never turn a texture that has a direction. `tools/textures/check_tiles.py` measures every seam and runs at the end of `gen_assets.py`;
+  with a file prefix it draws all blocks laid out as they lie in the world.
 - **The spiral North Star Portal stays as it is.** It is the user's favourite texture.
 - **No ink outlines, no painted highlights, no pupils in skulls.** Form comes from two or three shades and noise.
 - **One texture pixel is one model pixel.** `tools/assets/boxmodel.py` keeps UVs on the pixel grid. Use vanilla textures where they fit:

@@ -221,7 +221,7 @@ def job(args):
     annex = path.replace('CITADEL', 'ANNEX')
     if annex != path and os.path.exists(annex):
         more, paint, _ = scene(annex)
-        quads, colours = np.concatenate([quads, more + np.array([90, 4, 8])]), np.concatenate([colours, paint])
+        quads, colours = np.concatenate([quads, more + np.array([102, 4, 8])]), np.concatenate([colours, paint])
     row = [draw(quads, colours, facing, v) for v in views]
     for image in row:
         ImageDraw.Draw(image).text((8, 6), os.path.basename(path)[:-4], fill=(255, 255, 255))

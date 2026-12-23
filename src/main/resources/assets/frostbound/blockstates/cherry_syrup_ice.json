@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "frostbound:block/cherry_syrup_ice"
-    }
+    "": [
+      {
+        "model": "frostbound:block/cherry_syrup_ice"
+      },
+      {
+        "model": "frostbound:block/cherry_syrup_ice_1"
+      },
+      {
+        "model": "frostbound:block/cherry_syrup_ice_2"
+      },
+      {
+        "model": "frostbound:block/cherry_syrup_ice_3"
+      }
+    ]
   }
 }

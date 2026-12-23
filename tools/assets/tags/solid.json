@@ -84,6 +84,11 @@
     "frostbound:candlelit_glass",
     "frostbound:solstice_chandelier",
     "frostbound:countdown_clock",
-    "frostbound:firework_rack"
+    "frostbound:firework_rack",
+    "frostbound:orange_ornament_glass",
+    "frostbound:light_blue_ornament_glass",
+    "frostbound:purple_ornament_glass",
+    "frostbound:pink_ornament_glass",
+    "frostbound:white_ornament_glass"
   ]
 }

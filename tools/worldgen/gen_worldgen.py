@@ -286,21 +286,23 @@ def build_features() -> dict[str, list[str | None]]:
     crystals = [fb(f"{c}_solstice_crystal_block") for c in ("ruby", "emerald", "ice", "gold")]
     clusters = [fb(f"{c}_crystal_cluster") for c in ("ruby", "emerald", "ice", "gold")]
     small_spires = feature("small_crystal_spires", {"type": f"{NS}:crystal_spire", "crystals": crystals, "clusters": clusters,
-                                                    "height": uni(4, 10), "base_radius": 1.2, "satellites": 2, "tilt": 0.35})
+                                                    "height": uni(3, 7), "base_radius": 2.6, "peaks": 3})
+    tall_spires = feature("tall_crystal_spires", {"type": f"{NS}:crystal_spire", "crystals": crystals, "clusters": clusters,
+                                                  "height": uni(10, 17), "base_radius": 5.4, "peaks": 4})
+    bauble = lambda size, lo, hi: feature(f"ornament_bauble_{size}", {"type": f"{NS}:ornament_bauble", "radius": uni(lo, hi)})  # noqa: E731
     berry = feature("crystal_berry_bush", {"type": "minecraft:simple_block", "to_place": st(fb("crystal_berry_bush"))})
     gold_ice = feature("gold_veined_ice_ledge", {"type": "minecraft:disk", "half_height": 2, "radius": uni(2, 5),
                                                  "state_provider": {"type": "minecraft:rule_based",
-                                                                    "fallback": weighted((fb("gold_veined_ice"), 3),
-                                                                                         ("minecraft:packed_ice", 2)),
+                                                                    "fallback": st(fb("gold_veined_ice")),
                                                                     "rules": []},
                                                  "target": {"type": "minecraft:matching_blocks",
                                                             "blocks": ["minecraft:snow_block", "minecraft:packed_ice",
                                                                        "minecraft:stone"]}})
     P["shattered_ornament_peaks"] += [
-        template_surface("ornament_geodes", [("geode_green", 2), ("geode_blue", 1)], rarity(22)),
-        template_surface("ornament_geode_grand", [("geode_red", 1)], rarity(55)),
-        template_surface("crystal_spire_clusters", [("spires_ruby", 1), ("spires_emerald", 1), ("spires_ice", 1),
-                                                    ("spires_gold", 1)], rarity(4)),
+        surface("ornament_baubles_giant", bauble("giant", 8, 10), rarity(22), [{"type": f"{NS}:level_ground", "radius": 7, "most": 7}]),
+        surface("ornament_baubles", bauble("large", 4, 7), rarity(7)),
+        surface("ornament_baubles_small", bauble("small", 2, 3), rarity(3)),
+        surface("crystal_spires_tall", tall_spires, rarity(3)),
         surface("small_crystal_spires", small_spires, wcount((0, 2), (1, 2), (2, 1))),
         placed("gold_veined_ice_ledges", gold_ice, [count(2), SQUARE, hmap("WORLD_SURFACE_WG"), yoff(-1), BIOME]),
         patch("crystal_berry_bushes", berry, 24, 6, rare=2),
@@ -481,10 +483,10 @@ def build_features() -> dict[str, list[str | None]]:
 
     # ---- 11. Solstice Crystal Caverns (underground) -------------------------------------------
     floor_spires = feature("cavern_crystal_spires", {"type": f"{NS}:crystal_spire", "crystals": crystals, "clusters": clusters,
-                                                     "height": uni(5, 10), "base_radius": 1.9, "satellites": 4, "tilt": 0.1})
+                                                     "height": uni(4, 9), "base_radius": 3.0, "peaks": 3})
     hanging_spires = feature("cavern_crystal_stalactites", {"type": f"{NS}:crystal_spire", "crystals": crystals,
-                                                            "clusters": clusters, "height": uni(2, 6), "base_radius": 1.4,
-                                                            "hanging": True, "satellites": 3, "tilt": 0.15})
+                                                            "clusters": clusters, "height": uni(2, 6), "base_radius": 1.8,
+                                                            "hanging": True, "peaks": 3})
     moss_veg = feature("aurora_moss_vegetation", {"type": "minecraft:simple_block", "to_place": weighted(
         (fb("aurora_moss_carpet"), 24), (fb("crystal_berry_bush"), 4),
         *[(st(c, facing="up", waterlogged="false"), 1) for c in clusters])})
@@ -497,9 +499,7 @@ def build_features() -> dict[str, list[str | None]]:
         *[(st(c, facing="down", waterlogged="false"), 1) for c in clusters])})
     mirror_river = feature("mirror_ice_floe", {"type": "minecraft:disk", "half_height": 1, "radius": uni(3, 7),
                                                "state_provider": {"type": "minecraft:rule_based", "rules": [],
-                                                                  "fallback": weighted((fb("mirror_ice"), 4),
-                                                                                       ("minecraft:blue_ice", 2),
-                                                                                       ("minecraft:packed_ice", 1))},
+                                                                  "fallback": st(fb("mirror_ice"))},
                                                "target": {"type": "minecraft:matching_block_tag",
                                                           "tag": "minecraft:base_stone_overworld"}})
     cave_river = feature("frozen_cave_river", {"type": f"{NS}:frozen_cave_river", "course": f"{NS}:cave_river",
@@ -546,7 +546,7 @@ PALE_BLOBS = tuple(f"minecraft:ore_{b}" for b in ("dirt", "gravel", "granite", "
 STEP_OF = {
     "gumdrop_": 6,
     "cavern_": 7, "crystal_chandelier_": 7,
-    "candy_cane_arches": 4, "towering_peppermint_pines": 4, "ornament_geode": 4, "crystal_spire_clusters": 4,
+    "candy_cane_arches": 4, "towering_peppermint_pines": 4, "ornament_baubles": 4, "crystal_spires_tall": 4,
     "colossal_tinsel_trees": 4, "fallen_nutcracker": 4, "toybox_railway_wrecks": 4,
     "crystal_meteor_craters": 2, "hot_cocoa_springs": 2, "cherry_syrup_pools": 2, "gold_veined_ice_ledges": 2,
     "glacier_crevasses": 2, "glacier_ice_spikes": 2, "glacier_blue_ice_spikes": 2,

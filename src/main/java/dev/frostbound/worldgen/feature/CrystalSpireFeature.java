@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.frostbound.registry.ModBlocks;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,20 +19,19 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 /**
- * Faceted, tapering crystal spires that lean out of the ground (or hang from cave ceilings as chandelier
- * stalactites), each ringed by smaller satellite shards and tipped with a glowing cluster.
- * Each entry of {@code palette} pairs a crystal block with its matching cluster; one pair is chosen per spire.
+ * Mounds of glowing crystal, on the ground or upside down under a cave ceiling: a broad foot, uneven steps with a cluster on every other ledge, one block at
+ * the top and lower shoulders beside it. Keep them broad: no block column may stand free above its neighbours, or it reads as a stalk instead of a crystal.
+ * {@code crystals} and {@code clusters} belong together in order; one colour is chosen per mound.
  */
 public record CrystalSpireFeature(List<Block> crystals, List<Block> clusters, IntProvider height, float baseRadius,
-                                  boolean hanging, int satellites, float tilt) implements Feature {
+                                  boolean hanging, int peaks) implements Feature {
     public static final MapCodec<CrystalSpireFeature> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         net.minecraft.core.registries.BuiltInRegistries.BLOCK.byNameCodec().listOf().fieldOf("crystals").forGetter(CrystalSpireFeature::crystals),
         net.minecraft.core.registries.BuiltInRegistries.BLOCK.byNameCodec().listOf().fieldOf("clusters").forGetter(CrystalSpireFeature::clusters),
         net.minecraft.util.valueproviders.IntProviders.codec(2, 32).fieldOf("height").forGetter(CrystalSpireFeature::height),
-        Codec.floatRange(0.5f, 5.0f).fieldOf("base_radius").forGetter(CrystalSpireFeature::baseRadius),
+        Codec.floatRange(1.0f, 7.0f).fieldOf("base_radius").forGetter(CrystalSpireFeature::baseRadius),
         Codec.BOOL.optionalFieldOf("hanging", false).forGetter(CrystalSpireFeature::hanging),
-        Codec.intRange(0, 8).optionalFieldOf("satellites", 3).forGetter(CrystalSpireFeature::satellites),
-        Codec.floatRange(0.0f, 1.0f).optionalFieldOf("tilt", 0.3f).forGetter(CrystalSpireFeature::tilt)
+        Codec.intRange(1, 6).optionalFieldOf("peaks", 3).forGetter(CrystalSpireFeature::peaks)
     ).apply(i, CrystalSpireFeature::new));
 
     @Override
@@ -43,25 +43,59 @@ public record CrystalSpireFeature(List<Block> crystals, List<Block> clusters, In
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
         BlockPos anchor = findAnchor(level, origin);
         if (anchor == null) return false;
-        int pick = random.nextInt(crystals.size());
-        Block crystal = crystals.get(pick);
-        Block cluster = clusters.get(Math.min(pick, clusters.size() - 1));
-        int h = height.sample(random);
-        double tx = (random.nextDouble() - 0.5) * 2 * tilt, tz = (random.nextDouble() - 0.5) * 2 * tilt;
-        spire(level, random, anchor, h, baseRadius, tx, tz, crystal, cluster);
-        for (int s = 0; s < satellites; s++) {
-            double ang = random.nextDouble() * Math.PI * 2;
-            int dist = 2 + random.nextInt(3);
-            BlockPos at = findAnchor(level, origin.offset((int) Math.round(Math.cos(ang) * dist), 0, (int) Math.round(Math.sin(ang) * dist)));
-            if (at == null) continue;
-            int sh = Math.max(2, h / 2 - random.nextInt(Math.max(1, h / 4)));
-            spire(level, random, at, sh, Math.max(0.6f, baseRadius * 0.5f), tx * 1.6 + Math.cos(ang) * 0.25,
-                tz * 1.6 + Math.sin(ang) * 0.25, crystal, cluster);
+        int pick = random.nextInt(crystals.size()), h = height.sample(random);
+        double broad = Math.min(baseRadius, h * 0.5 + 0.5), turn = random.nextDouble() * Math.PI * 2;
+        int reach = (int) Math.ceil(broad * 1.9) + 1, size = 2 * reach + 1;
+        double[] px = new double[peaks], pz = new double[peaks], ph = new double[peaks], pr = new double[peaks];
+        for (int i = 0; i < peaks; i++) {
+            double share = i == 0 ? 1 : 0.62 - 0.1 * i + 0.16 * random.nextDouble(), angle = turn + i * 2.4 + random.nextDouble() * 0.6;
+            ph[i] = Math.max(2, h * share);
+            pr[i] = Math.max(1.2, broad * (i == 0 ? 1 : 0.45 + share * 0.4));
+            px[i] = i == 0 ? 0 : Math.cos(angle) * broad * 0.85;
+            pz[i] = i == 0 ? 0 : Math.sin(angle) * broad * 0.85;
         }
+        int[][] tall = new int[size + 2][size + 2];
+        for (int x = 1; x <= size; x++) for (int z = 1; z <= size; z++) {
+            double most = 0;
+            for (int i = 0; i < peaks; i++) {
+                double dx = Math.abs(x - 1 - reach - px[i]), dz = Math.abs(z - 1 - reach - pz[i]);
+                most = Math.max(most, ph[i] * (1 - (0.55 * Math.max(dx, dz) + 0.45 * (dx + dz)) / (pr[i] + 0.7)));
+            }
+            boolean top = x == reach + 1 && z == reach + 1;
+            tall[x][z] = top ? h : most < 0.7 ? 0 : (int) Math.max(1, Math.round(most + random.nextDouble() * 1.6 - 0.8));
+        }
+        // No column stands more than two blocks clear of its highest neighbour. Lowering one can bare the next, so this repeats until nothing changes.
+        for (boolean changed = true; changed; ) {
+            changed = false;
+            for (int x = 1; x <= size; x++) for (int z = 1; z <= size; z++) {
+                int beside = Math.max(Math.max(tall[x - 1][z], tall[x + 1][z]), Math.max(tall[x][z - 1], tall[x][z + 1]));
+                if (tall[x][z] > beside + 2) { tall[x][z] = beside + 2; changed = true; }
+            }
+        }
+        BlockState block = crystals.get(pick).defaultBlockState();
+        Direction out = hanging ? Direction.DOWN : Direction.UP;
+        List<BlockPos> ledges = new ArrayList<>(), sides = new ArrayList<>();
+        for (int x = 1; x <= size; x++) for (int z = 1; z <= size; z++) {
+            if (tall[x][z] == 0) continue;
+            BlockPos foot = anchor.offset(x - 1 - reach, 0, z - 1 - reach);
+            // On a slope the outer columns follow the rock down, or the ceiling up, so that none of them hangs in the air.
+            int root = 0;
+            while (root < 4 && level.ensureCanWrite(foot.relative(out, -root)) && !FeatureUtil.isGround(level.getBlockState(foot.relative(out, -root)))) root++;
+            if (root == 4) continue;
+            BlockPos last = null;
+            for (int k = -root; k < tall[x][z]; k++) {
+                BlockPos p = foot.relative(out, k);
+                if (k <= 0 ? FeatureUtil.setForce(level, p, block) : FeatureUtil.setIfOpen(level, p, block)) { last = p; if (k > 0) sides.add(p); }
+            }
+            if (last != null) ledges.add(last);
+        }
+        BlockPos crown = anchor.relative(out, tall[reach + 1][reach + 1] - 1);
+        for (BlockPos p : ledges) if (p.equals(crown) || random.nextInt(5) < 2) shard(level, p, out);
+        for (BlockPos p : sides) if (random.nextInt(16) == 0) shard(level, p, Direction.Plane.HORIZONTAL.getRandomDirection(random));
         return true;
     }
 
-    /** The solid block the spire grows from: floor below the origin, or the ceiling above it when hanging. */
+    /** The solid block the mound grows from: floor below the origin, or the ceiling above it when hanging. */
     private BlockPos findAnchor(WorldGenLevel level, BlockPos origin) {
         BlockPos.MutableBlockPos m = origin.mutable();
         int dir = hanging ? 1 : -1;
@@ -76,33 +110,13 @@ public record CrystalSpireFeature(List<Block> crystals, List<Block> clusters, In
         return null;
     }
 
-    private void spire(WorldGenLevel level, RandomSource random, BlockPos anchor, int h, double radius, double tx, double tz,
-                       Block crystal, Block cluster) {
-        int dir = hanging ? -1 : 1;
-        BlockState block = crystal.defaultBlockState();
-        double cx = anchor.getX() + 0.5, cz = anchor.getZ() + 0.5;
-        BlockPos tip = anchor;
-        for (int k = -1; k <= h; k++) {
-            double f = Math.max(0, k) / (double) h;
-            double r = Math.max(0.45, radius * Math.pow(1.0 - f, 0.85));
-            double x = cx + tx * k, z = cz + tz * k;
-            int y = anchor.getY() + dir * k;
-            int ri = (int) Math.ceil(r);
-            for (int dx = -ri; dx <= ri; dx++) {
-                for (int dz = -ri; dz <= ri; dz++) {
-                    int bx = (int) Math.floor(x) + dx, bz = (int) Math.floor(z) + dz;
-                    double d = Math.hypot(bx + 0.5 - x, bz + 0.5 - z);
-                    if (d > r) continue;
-                    BlockPos p = new BlockPos(bx, y, bz);
-                    if (k <= 0) FeatureUtil.setForce(level, p, block);
-                    else FeatureUtil.setIfOpen(level, p, block);
-                }
-            }
-            tip = new BlockPos((int) Math.floor(x), y, (int) Math.floor(z));
-        }
-        BlockPos clusterPos = tip.offset(0, dir, 0);
-        BlockState c = cluster.defaultBlockState();
-        if (c.hasProperty(AmethystClusterBlock.FACING)) c = c.setValue(AmethystClusterBlock.FACING, hanging ? Direction.DOWN : Direction.UP);
-        FeatureUtil.setIfOpen(level, clusterPos, c);
+    /** A cluster of the crystal's own colour on one of its faces, if there is room. */
+    private void shard(WorldGenLevel level, BlockPos on, Direction face) {
+        BlockPos at = on.relative(face);
+        if (!level.ensureCanWrite(at) || !level.getBlockState(at).isAir()) return;
+        int pick = crystals.indexOf(level.getBlockState(on).getBlock());
+        if (pick < 0) return;
+        BlockState c = clusters.get(Math.min(pick, clusters.size() - 1)).defaultBlockState();
+        FeatureUtil.set(level, at, c.hasProperty(AmethystClusterBlock.FACING) ? c.setValue(AmethystClusterBlock.FACING, face) : c);
     }
 }

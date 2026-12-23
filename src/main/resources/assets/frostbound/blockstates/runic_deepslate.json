@@ -1,7 +1,18 @@
 {
   "variants": {
-    "": {
-      "model": "frostbound:block/runic_deepslate"
-    }
+    "": [
+      {
+        "model": "frostbound:block/runic_deepslate"
+      },
+      {
+        "model": "frostbound:block/runic_deepslate_1"
+      },
+      {
+        "model": "frostbound:block/runic_deepslate_2"
+      },
+      {
+        "model": "frostbound:block/runic_deepslate_3"
+      }
+    ]
   }
 }
