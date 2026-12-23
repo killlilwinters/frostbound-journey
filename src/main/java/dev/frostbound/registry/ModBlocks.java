@@ -142,10 +142,10 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> ORNAMENT_CAP = simple("ornament_cap", p -> p
             .mapColor(MapColor.METAL).strength(3.0f, 6.0f).sound(BlockSoundSets.METAL).requiresCorrectToolForDrops());
     public static final DeferredBlock<FrostPlantBlock> CRYSTAL_BERRY_BUSH = plant("crystal_berry_bush", MapColor.COLOR_CYAN, 7, 14, 12);
-    public static final DeferredBlock<TransparentBlock> RUBY_SOLSTICE_CRYSTAL_BLOCK = crystal("ruby_solstice_crystal_block", MapColor.COLOR_RED);
-    public static final DeferredBlock<TransparentBlock> EMERALD_SOLSTICE_CRYSTAL_BLOCK = crystal("emerald_solstice_crystal_block", MapColor.EMERALD);
-    public static final DeferredBlock<TransparentBlock> ICE_SOLSTICE_CRYSTAL_BLOCK = crystal("ice_solstice_crystal_block", MapColor.DIAMOND);
-    public static final DeferredBlock<TransparentBlock> GOLD_SOLSTICE_CRYSTAL_BLOCK = crystal("gold_solstice_crystal_block", MapColor.GOLD);
+    public static final DeferredBlock<Block> RUBY_SOLSTICE_CRYSTAL_BLOCK = crystal("ruby_solstice_crystal_block", MapColor.COLOR_RED);
+    public static final DeferredBlock<Block> EMERALD_SOLSTICE_CRYSTAL_BLOCK = crystal("emerald_solstice_crystal_block", MapColor.EMERALD);
+    public static final DeferredBlock<Block> ICE_SOLSTICE_CRYSTAL_BLOCK = crystal("ice_solstice_crystal_block", MapColor.DIAMOND);
+    public static final DeferredBlock<Block> GOLD_SOLSTICE_CRYSTAL_BLOCK = crystal("gold_solstice_crystal_block", MapColor.GOLD);
     public static final DeferredBlock<AmethystClusterBlock> RUBY_CRYSTAL_CLUSTER = cluster("ruby_crystal_cluster", MapColor.COLOR_RED);
     public static final DeferredBlock<AmethystClusterBlock> EMERALD_CRYSTAL_CLUSTER = cluster("emerald_crystal_cluster", MapColor.EMERALD);
     public static final DeferredBlock<AmethystClusterBlock> ICE_CRYSTAL_CLUSTER = cluster("ice_crystal_cluster", MapColor.DIAMOND);
@@ -228,10 +228,9 @@ public final class ModBlocks {
         return simple(name, p -> p.mapColor(color).strength(0.6f).sound(BlockSoundSets.HONEY_BLOCK).lightLevel(s -> 4));
     }
 
-    private static DeferredBlock<TransparentBlock> crystal(String name, MapColor color) {
-        return register(name, TransparentBlock::new, p -> p.mapColor(color).strength(1.5f).sound(BlockSoundSets.AMETHYST_BLOCK)
-                .requiresCorrectToolForDrops().lightLevel(s -> 14).noOcclusion().isRedstoneConductor((s, l, pos) -> false)
-                .isSuffocating((s, l, pos) -> false));
+    private static DeferredBlock<Block> crystal(String name, MapColor color) {
+        return simple(name, p -> p.mapColor(color).strength(1.5f).sound(BlockSoundSets.AMETHYST_BLOCK)
+                .requiresCorrectToolForDrops().lightLevel(s -> 14));
     }
 
     private static DeferredBlock<AmethystClusterBlock> cluster(String name, MapColor color) {

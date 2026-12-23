@@ -210,8 +210,8 @@ def clock():
               box("wood", (5, 18, 5), (11, 19, 11), faces=("up", "north", "south", "west", "east")),
               box("brass", (6, 19, 6), (10, 21, 10), faces=("up", "north", "south", "west", "east"))]
     star = {"uv": [3, 1, 12, 12], "texture": "#star"}
-    parts += [{"from": [3.5, 19, 8], "to": [12.5, 30, 8], "faces": {"north": star, "south": star}, "shade": False},
-              {"from": [8, 19, 3.5], "to": [8, 30, 12.5], "faces": {"west": star, "east": star}, "shade": False}]
+    parts += [{"from": [3.5, 19, 8], "to": [12.5, 30, 8], "faces": {"north": star, "south": star}, "shade_direction_override": "up"},
+              {"from": [8, 19, 3.5], "to": [8, 30, 12.5], "faces": {"west": star, "east": star}, "shade_direction_override": "up"}]
     model("countdown_clock", parts, MC + "block/dark_oak_planks",
           dict(wood=MC + "block/dark_oak_planks", post=MC + "block/stripped_dark_oak_log", brass=FB + "block/brass_block",
                **{k: FB + "block/countdown_clock_" + k for k in ("face", "side", "back", "star")}),

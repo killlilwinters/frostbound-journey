@@ -570,33 +570,41 @@ def rgba(c: Color, a: int) -> Color:
 
 
 # ---- M1 polish ----------------------------------------------------------------------------------
-def solstice_crystal(name: str, base: str) -> Image.Image:
-    """Clear crystal with light caught in it: one sees through the deep colour, less through the lumps of light, and not through the white sparks."""
-    b = hx(base)
-    white = hx("ffffff")
-    deep = [shade(b, 0.56), shade(b, 0.68), shade(b, 0.80), shade(b, 0.93)]
-    deep = [rgba(c, 132 + 10 * i) for i, c in enumerate(deep)]
-    lump, bright, hot = rgba(mix(b, white, 0.10), 184), rgba(mix(b, white, 0.42), 226), mix(b, white, 0.86)
-    rng = rng_for(name)
+def solstice_crystal(name: str, base: str, light: float = 1.0) -> Image.Image:
+    """Solid crystal full of four-pointed stars, as in the concept art: each is a little pyramid seen from above, white at its point, with bright ridges
+    running down to a darker, diagonally grained ground. Three big ones to a block, smaller and fainter ones between them.
+    light darkens the crystal for the sides of the block and leaves the stars white: the game's own shading would turn them grey."""
+    b, white = shade(hx(base), light), hx("ffffff")
+    ground = [shade(b, f) for f in (0.56, 0.67, 0.79, 0.92)]
+    rng = rng_for(name + "_stars")
     img = new()
     px = img.load()
     nz = value_noise(rng, 4)
     for y in range(N):
         for x in range(N):
-            px[x, y] = deep[min(3, int(nz[y][x] * 2.6 + rng.random() * 1.4))]
-    spots: list[tuple[int, int]] = []
-    for _ in range(900):
-        x, y = rng.randrange(N), rng.randrange(N)
-        if all(math.hypot((x - i + 8) % N - 8, (y - j + 8) % N - 8) >= 3.4 for i, j in spots):
-            spots.append((x, y))
-    for k, (x, y) in enumerate(spots):
-        big = k % 5 < 2
-        around = [(1, 0), (0, 1), (-1, 0), (0, -1)]
-        for dx, dy in around + ([(1, 1), (-1, 1), (1, -1)] if big else [rng.choice([(1, 1), (-1, 1)])]):
-            px[(x + dx) % N, (y + dy) % N] = lump
-        for dx, dy in around if big else rng.sample(around, 1):
-            px[(x + dx) % N, (y + dy) % N] = bright
-        px[x, y] = hot if big or k % 5 == 2 else bright
+            grain = 0.5 + 0.5 * math.sin((x + y) * math.pi / 4)
+            px[x, y] = ground[max(0, min(3, int(nz[y][x] * 1.7 + grain * 1.5 + rng.random() * 0.9)))]
+    stars: list[tuple[int, int, int]] = []
+
+    def room(x: int, y: int, size: int) -> float:
+        """Distance to the nearest star, across the seams too; less where the arms of two would run into one line."""
+        best = 99.0
+        for i, j, other in stars:
+            dx, dy = abs((x - i + 8) % N - 8), abs((y - j + 8) % N - 8)
+            best = min(best, math.hypot(dx, dy) - 0.8 * (size + other) - (1.5 if min(dx, dy) == 0 else 0))
+        return best
+    for size, count in ((2, 3), (1, 5), (0, 3)):
+        for _ in range(count):
+            x, y = max(((rng.randrange(N), rng.randrange(N)) for _ in range(80)), key=lambda p: room(p[0], p[1], size))
+            stars.append((x, y, size))
+    for x, y, size in reversed(stars):
+        if size == 2:
+            for dx, dy, tone in ((-1, -1, mix(b, white, 0.16)), (1, -1, b), (-1, 1, b), (1, 1, shade(b, 0.74))):     # the sides, lit from the top left
+                px[(x + dx) % N, (y + dy) % N] = tone
+        for r, tone in ((2, 0.26), (1, 0.64)) if size == 2 else ((1, 0.18),) if size == 1 else ((1, 0.0),):
+            for dx, dy in ((r, 0), (-r, 0), (0, r), (0, -r)):
+                px[(x + dx) % N, (y + dy) % N] = mix(b, white, tone)
+        px[x, y] = mix(b, white, (0.24, 0.60, 0.97)[size])
     return img
 
 
@@ -1060,7 +1068,7 @@ def crystal_cluster(name: str, base: str) -> Image.Image:
                     c = mix(b, white, 0.88 if side < 0.42 else 0.45)
                 elif along < 2.2:
                     c = shade(c, 0.72)
-                px[x, y] = rgba(c, 255 if along > length - 2.4 else 226 if side < -0.45 else 200 if side <= 0.42 else 186)
+                px[x, y] = rgba(c, 255)
     for x, y in ((4, 8), (12, 8), (7, 12)):                      # sparks, as in the blocks they grow from
         if px[x, y][3]:
             px[x, y] = mix(b, white, 0.86)
@@ -1622,7 +1630,8 @@ def main() -> None:
     blocks["ornament_cap"] = brass_plate("ornament_cap", [hx("c08a2e"), hx("dba93e"), hx("ebc154"), hx("f5d676"), hx("fdf0b4")])
     blocks["crystal_berry_bush"] = crystal_berry_bush()
     for color, base in [("ruby", "e0283c"), ("emerald", "35c44f"), ("ice", "52c4e6"), ("gold", "f6ae34")]:
-        blocks[f"{color}_solstice_crystal_block"] = solstice_crystal(f"{color}_solstice", base)
+        for face, light in (("", 1.0), ("_front", 0.91), ("_side", 0.78)):
+            blocks[f"{color}_solstice_crystal_block{face}"] = solstice_crystal(f"{color}_solstice", base, light)
         blocks[f"{color}_crystal_cluster"] = crystal_cluster(f"{color}_cluster", base)
 
     # Clockwork Frostwood Gorge

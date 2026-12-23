@@ -29,6 +29,7 @@
 - There is no `ParticleTypes.ITEM_SNOWBALL`; use `new ItemParticleOption(ParticleTypes.ITEM, Items.SNOWBALL)`.
 - Crafting remainders: override `getCraftingRemainder(ItemInstance)`, returning an `ItemStackTemplate`.
 - No `Block.codec()` / `simpleCodec`.
+- Block models: `"shade": false` is gone and is ignored without a word. Write `"shade_direction_override": "up"` for a face that keeps its own colour on every side.
 
 ### Entities
 - Renderers are a client registry: `DependentDeferredRegister.createEntityRenderers(modid)`, `registerRenderer(holder,
@@ -104,6 +105,8 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
   grounds come from `strewn()` or `ice_grain()`; where one texture would show a grid, `four()` makes four that share their ground (block model
   `varied`). Never turn a texture that has a direction. `tools/textures/check_tiles.py` measures every seam and runs at the end of `gen_assets.py`;
   with a file prefix it draws all blocks laid out as they lie in the world.
+- **Solstice crystals are solid and full of stars**: white four-pointed ones with bright arms, like little pyramids from above (`solstice_crystal()`). Round flecks
+  look like gravel, and see-through crystal only looks right with a glass texture, which is what the baubles have.
 - **The spiral North Star Portal stays as it is.** It is the user's favourite texture.
 - **No ink outlines, no painted highlights, no pupils in skulls.** Form comes from two or three shades and noise.
 - **One texture pixel is one model pixel.** `tools/assets/boxmodel.py` keeps UVs on the pixel grid. Use vanilla textures where they fit:

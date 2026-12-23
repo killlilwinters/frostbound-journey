@@ -1,8 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "all": "frostbound:block/ruby_solstice_crystal_block",
-    "particle": "frostbound:block/ruby_solstice_crystal_block"
+    "particle": "frostbound:block/ruby_solstice_crystal_block",
+    "top": "frostbound:block/ruby_solstice_crystal_block",
+    "front": "frostbound:block/ruby_solstice_crystal_block_front",
+    "side": "frostbound:block/ruby_solstice_crystal_block_side"
   },
   "elements": [
     {
@@ -17,6 +19,7 @@
         16
       ],
       "light_emission": 15,
+      "shade_direction_override": "up",
       "faces": {
         "up": {
           "uv": [
@@ -25,18 +28,8 @@
             16,
             16
           ],
-          "texture": "#all",
+          "texture": "#top",
           "cullface": "up"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#all",
-          "cullface": "down"
         },
         "north": {
           "uv": [
@@ -45,7 +38,7 @@
             16,
             16
           ],
-          "texture": "#all",
+          "texture": "#front",
           "cullface": "north"
         },
         "south": {
@@ -55,7 +48,7 @@
             16,
             16
           ],
-          "texture": "#all",
+          "texture": "#front",
           "cullface": "south"
         },
         "west": {
@@ -65,7 +58,7 @@
             16,
             16
           ],
-          "texture": "#all",
+          "texture": "#side",
           "cullface": "west"
         },
         "east": {
@@ -75,8 +68,18 @@
             16,
             16
           ],
-          "texture": "#all",
+          "texture": "#side",
           "cullface": "east"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#side",
+          "cullface": "down"
         }
       }
     }

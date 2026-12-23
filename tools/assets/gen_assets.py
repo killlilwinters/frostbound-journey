@@ -263,7 +263,12 @@ def block_models(b: B) -> None:
             w(os.path.join(m, name + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": tex(name)}})
         w(bs, {"variants": {"": [{"model": ref(name)} for name in names]}})
     elif b.model == "glow":
-        w(os.path.join(m, b.id + ".json"), glowing_cube(tex(b.id), 15))
+        # The sides are darker by their textures, not by the game: so the stars stay white all round.
+        side = {"up": "top", "north": "front", "south": "front", "west": "side", "east": "side", "down": "side"}
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/block", "textures": {
+            "particle": tex(b.id), "top": tex(b.id), "front": tex(b.id + "_front"), "side": tex(b.id + "_side")}, "elements": [
+            {"from": [0, 0, 0], "to": [16, 16, 16], "light_emission": 15, "shade_direction_override": "up",
+             "faces": {d: {"uv": [0, 0, 16, 16], "texture": "#" + t, "cullface": d} for d, t in side.items()}}]})
         w(bs, single(b))
     elif b.model == "lit_glass":                    # glass that keeps its colour in the dark
         w(os.path.join(m, b.id + ".json"), glowing_cube(tex(b.id), 9))
@@ -319,7 +324,7 @@ def block_models(b: B) -> None:
         w(bs, single(b))
     elif b.model == "strings":                      # one string on each side that has one: a dull wire and shining bulbs
         faces = lambda key: {d: {"uv": [0, 0, 16, 16] if d == "north" else [16, 0, 0, 16], "texture": key} for d in ("north", "south")}  # noqa: E731
-        part = lambda key, **more: {"from": [0, 0, 0.6], "to": [16, 16, 0.6], "shade": False, **more, "faces": faces(key)}  # noqa: E731
+        part = lambda key, **more: {"from": [0, 0, 0.6], "to": [16, 16, 0.6], "shade_direction_override": "up", **more, "faces": faces(key)}  # noqa: E731
         w(os.path.join(m, b.id + ".json"), {"ambientocclusion": False, "textures": {
             "particle": tex(b.id), "wire": tex("string_lights_wire"), "bulbs": tex(b.id)}, "elements": [part("#wire"), part("#bulbs", light_emission=15)]})
         w(bs, {"multipart": [{"apply": {"model": ref(b.id)} | ({"y": k * 90} if k else {}), "when": {d: "true"}}

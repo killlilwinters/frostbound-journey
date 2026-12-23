@@ -1215,7 +1215,7 @@
           "texture": "#star"
         }
       },
-      "shade": false
+      "shade_direction_override": "up"
     },
     {
       "from": [
@@ -1248,7 +1248,7 @@
           "texture": "#star"
         }
       },
-      "shade": false
+      "shade_direction_override": "up"
     }
   ]
 }

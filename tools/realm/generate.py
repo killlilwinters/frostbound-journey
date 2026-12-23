@@ -180,7 +180,7 @@ art("items/north_star_compass", dict(model=dict(type="minecraft:range_dispatch",
 def plane(name, z0, z1):
     faces = {f: dict(uv=[0,0,16,16], texture="#sheet") for f in ("north","south")}
     return dict(ambientocclusion=False, textures=dict(sheet=NS+"block/"+name, particle="#sheet"),
-                elements=[{"from":[0,0,z0], "to":[16,16,z1], "shade":False, "faces":faces}])
+                elements=[{"from":[0,0,z0], "to":[16,16,z1], "faces":faces}])
 
 
 # A rope of spruce twigs: loose needles at its edges, dark underneath, three small baubles hung in it.

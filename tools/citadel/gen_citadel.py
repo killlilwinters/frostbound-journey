@@ -74,7 +74,7 @@ def machines():
             basket.append(box("iron", (x, 7, z), (x + 2, 14, z + 2)))
     coals = box("coal", (4, 7, 4), (12, 11, 12), faces=("up", "north", "south", "east", "west"))
     model("hearth_brazier", basket + [coals], MC + "block/polished_blackstone", iron=MC + "block/polished_blackstone", coal=FB + "block/dying_embers")
-    fire = [turned({"from": [1, 10, 8], "to": [15, 24, 8], "shade": False, "light_emission": 15, "faces": {
+    fire = [turned({"from": [1, 10, 8], "to": [15, 24, 8], "shade_direction_override": "up", "light_emission": 15, "faces": {
         s: {"uv": [0, 0, 16, 16], "texture": "#fire"} for s in ("north", "south")}}, "y", a, (8, 8, 8)) for a in (45, -45)]
     model("hearth_brazier_lit", basket + [coals] + fire, MC + "block/polished_blackstone",
           iron=MC + "block/polished_blackstone", coal=MC + "block/magma", fire=MC + "block/campfire_fire")
@@ -105,7 +105,7 @@ def machines():
         lamp.append(box("brass", (x0, 5, z0), (x1, 6, z1)))
     for x, z in ((1, 1), (13, 1), (1, 13), (13, 13)):
         lamp.append(box("wax", (x, 6, z), (x + 2, 10, z + 2)))
-        lamp.append({"from": [x + .5, 10, z + .5], "to": [x + 1.5, 12, z + 1.5], "shade": False, "light_emission": 15,
+        lamp.append({"from": [x + .5, 10, z + .5], "to": [x + 1.5, 12, z + 1.5], "shade_direction_override": "up", "light_emission": 15,
                      "faces": {s: {"uv": [7, 5, 8, 7], "texture": "#flame"} for s in ("north", "south", "east", "west", "up")}})
     for e in lamp[3:5]:
         e["light_emission"] = 8
@@ -115,7 +115,7 @@ def machines():
     item("solstice_chandelier")
 
     # Cracks of light in the hall's floor, turned at random so no two look the same.
-    model("frost_crack", [{"from": [0, .3, 0], "to": [16, .3, 16], "shade": False, "light_emission": 12, "faces": {
+    model("frost_crack", [{"from": [0, .3, 0], "to": [16, .3, 16], "shade_direction_override": "up", "light_emission": 12, "faces": {
         s: {"uv": [0, 0, 16, 16], "texture": "#crack"} for s in ("up", "down")}}], FB + "block/frost_crack", crack=FB + "block/frost_crack")
     state("frost_crack", {"": [ref("frost_crack", **({"y": a} if a else {})) for a in SIDES.values()]})
 
