@@ -209,15 +209,28 @@ public final class SurvivalTests {
         t.succeed();
     }
 
+    /** Seconds in the recording itself: where the last page of the ogg file says it ends, over its sample rate. */
+    private static float recorded(String song) {
+        try (var in = SurvivalTests.class.getResourceAsStream("/assets/frostbound/sounds/records/" + song + ".ogg")) {
+            var data = java.nio.ByteBuffer.wrap(in.readAllBytes()).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            int last = data.capacity() - 27;
+            while (data.getInt(last) != 0x5367674F) last--;                                              // "OggS"
+            return data.getLong(last + 6) / (float) data.getInt(40);                                       // the rate stands at the same place in every Vorbis header
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
     private static void records(GameTestHelper t) {
-        String[] songs = {"midnight_aurora", "peppermint_waltz", "clockwork_toybox"};
+        String[] songs = dev.frostbound.party.PartyModule.SONGS.toArray(String[]::new);
         for (int i = 0; i < songs.length; i++) {
             BlockPos at = new BlockPos(i, 1, 0);
             t.setBlock(at, Blocks.JUKEBOX);
             JukeboxBlockEntity jukebox = t.getBlockEntity(at, JukeboxBlockEntity.class);
             jukebox.setTheItem(new ItemStack(BuiltInRegistries.ITEM.getValue(Frostbound.id("music_disc_" + songs[i]))));
             t.assertTrue(jukebox.getSongPlayer().isPlaying(), songs[i] + " does not play");
-            t.assertTrue(jukebox.getSongPlayer().getSong().lengthInSeconds() > 100.0F, songs[i] + " has not been given its length");
+            float told = jukebox.getSongPlayer().getSong().lengthInSeconds(), real = recorded(songs[i]);
+            t.assertTrue(told >= real && told < real + 1.01F, songs[i] + " is said to last " + told + " s, but the recording lasts " + real);
             t.assertTrue(jukebox.getComparatorOutput() > 0, songs[i] + " gives no signal");
         }
         t.succeed();

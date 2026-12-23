@@ -49,27 +49,29 @@ final class Harbor {
     private Harbor() {}
 
     private static Settlement.Site shore(Settlement.Land land, int x, int z, long seed, int lots, int needed) {
-        int here = land.height(x, z);
-        if (here > 60) return null;
+        if (land.roughly(x, 68, z)) return null;
         for (Direction out : Direction.Plane.HORIZONTAL) {
-            Direction in = out.getOpposite();
-            if (land.height(x + in.getStepX() * 14, z + in.getStepZ() * 14) < 70 || land.height(x + out.getStepX() * 22, z + out.getStepZ() * 22) > 60) continue;
             Settlement.Site site = new Settlement.Site(new BlockPos(x, DECK, z), out, new int[2 * lots + 1], seed);
+            BlockPos sea = site.at(0, 22, 68), cliff = site.at(0, -14, 60);
+            if (land.roughly(sea.getX(), sea.getY(), sea.getZ()) || !land.roughly(cliff.getX(), cliff.getY(), cliff.getZ())) continue;
+            Settlement.Ground ground = land.ground(site.at(-lots * LOT - 6, -14, 61), site.at(lots * LOT + 6, 24, 70));
+            if (ground.solid(site.at(0, 0, 61)) || ground.solid(site.at(0, 22, 61)) || !ground.solid(site.at(0, -14, 70))) continue;
             int good = 0;
             for (int k = -lots; k <= lots; k++) {
-                int far = -99;
-                for (int u = -6; u <= 6; u += 4) for (int v = -20; v <= 12; v += 2) {
-                    BlockPos q = site.at(k * LOT + u, v, 0);
-                    if (land.height(q.getX(), q.getZ()) >= DECK - 1) far = Math.max(far, v);
-                }
-                BlockPos sea = site.at(k * LOT, far + DEEP + 6, 0);
-                boolean fits = far > -16 && far < 8 && land.height(sea.getX(), sea.getZ()) <= 61;
+                int far = edge(ground, site, k * LOT);
+                boolean fits = far != NONE && !ground.solid(site.at(k * LOT, far + DEEP + 6, 62));
                 site.lie()[k + lots] = fits ? far : NONE;
                 if (fits) good++;
             }
             if (good > needed && site.lie()[lots] != NONE) return site;
         }
         return null;
+    }
+
+    /** How far out to sea the land reaches in front of a lot, or NONE if that is too far or not far enough. */
+    private static int edge(Settlement.Ground ground, Settlement.Site site, int middle) {
+        for (int v = 12; v >= -14; v -= 2) for (int u = -6; u <= 6; u += 4) if (ground.solid(site.at(middle + u, v, DECK - 1))) return v < 8 ? v : NONE;
+        return NONE;
     }
 
     /** True where ships, floes and firs should leave the water to the harbour. */

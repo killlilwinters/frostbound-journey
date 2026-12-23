@@ -50,5 +50,29 @@
         "stream": true
       }
     ]
+  },
+  "music_disc.dies_irae_in_frost": {
+    "sounds": [
+      {
+        "name": "frostbound:records/dies_irae_in_frost",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.the_infinite_cold": {
+    "sounds": [
+      {
+        "name": "frostbound:records/the_infinite_cold",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.waltz_of_the_clockwork_pines": {
+    "sounds": [
+      {
+        "name": "frostbound:records/waltz_of_the_clockwork_pines",
+        "stream": true
+      }
+    ]
   }
 }

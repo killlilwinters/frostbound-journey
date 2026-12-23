@@ -6,11 +6,15 @@ import json
 import random
 import sys
 
+import numpy as np
 from PIL import Image, ImageColor
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / "assets"))
+sys.path.insert(0, str(HERE.parent / "textures"))
+import soft  # noqa: E402
+import surfaces  # noqa: E402
 from boxmodel import brick as box, used  # noqa: E402
 
 RES = ROOT / "src/main/resources"
@@ -210,18 +214,23 @@ def pixels(im, x, y, *rows):
 
 
 def cloth(im, box, ramp, seed=13):
+    """Five close tones between the ramp's three, in threads that run down the cloth; a little darker along the hem and the left seam."""
     x, y, w, h = box
-    rng = random.Random(seed)
+    dark, mid, light = (np.array(ImageColor.getrgb(PALETTE[c])[:3], float) for c in ramp)
+    tones = [mid + (dark - mid) * 0.62, mid + (dark - mid) * 0.30, mid, mid + (light - mid) * 0.26, mid + (light - mid) * 0.52]
+    weave = soft.noise(f"cloth{seed}.{ramp}.{box}", "v" if h > 3 else "h", (h, w))
     for row in range(h):
         for col in range(w):
-            tone = rng.choice((0, 1, 1, 1, 1, 2))
-            if (row == h-1 or col == 0) and rng.random() < 0.7:
-                tone = 0
-            rect(im, x+col, y+row, 1, 1, ramp[tone])
+            v = 2 + weave[row, col] * 1.9 - (0.9 if row == h - 1 else 0) - (0.7 if col == 0 else 0)
+            im.putpixel((x + col, y + row), tuple(int(round(c)) for c in tones[int(np.clip(round(v), 0, 4))]) + (255,))
 
 
 def save(im, path):
     path.parent.mkdir(parents=True, exist_ok=True)
+    if "item" in path.parts:
+        im = surfaces.calm(im, path.stem)
+    elif "block" in path.parts:
+        im = surfaces.finish(im, path.stem)
     im.save(path)
 
 

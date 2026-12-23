@@ -147,6 +147,8 @@ CALM = {"gift_block": (0.80, 0.84), "ornament_glass": (0.95, 0.90), "toy_planks"
 def save(img: Image.Image, kind: str, name: str) -> None:
     if kind == "block":
         img = surfaces.finish(next((settle(img, *how) for part, how in CALM.items() if part in name), img), name)
+    elif kind == "item":
+        img = surfaces.calm(img, name)
     d = os.path.join(OUT, kind)
     os.makedirs(d, exist_ok=True)
     img.save(os.path.join(d, name + ".png"))
@@ -1465,16 +1467,22 @@ def mug(filled: bool) -> Image.Image:
         "...bccccccdb....",
         "...bbbbbbbbbee..",
         "...bbbbbbbbb..e.",
-        "...bwwbbbbbb..e.",
-        "...bbbbbbbbb..e.",
-        "...bbbbwwbbbee..",
+        "...bbwbwbwbb..e.",
+        "...bwbwbwbwb..e.",
+        "...bbbbbbbbbee..",
         "...bbbbbbbbb....",
         "....bbbbbbb.....",
         "....fffffff.....",
         "................",
         "................",
     ], {"a": hx("f6f2ea"), "b": hx("c8343c"), "c": hx("9e1f2a"), "d": hx("9e1f2a"), "e": hx("a8262f"),
-        "w": hx("f6f2ea"), "f": hx("7d1820")})
+        "w": hx("e6cfc4"), "f": hx("7d1820")})
+    px = img.load()                                                 # round: the light falls on its left shoulder
+    for y in range(6, 14):
+        for x in range(3, 12):
+            if px[x, y][3]:
+                k = (0.98, 1.10, 1.14, 1.08, 1.02, 0.97, 0.91, 0.84, 0.76)[x - 3] * (1.03 - 0.015 * (y - 6))
+                px[x, y] = tuple(min(255, round(v * k)) for v in px[x, y][:3]) + (255,)
     if filled:
         put(img, [(4, 5), (5, 5), (6, 5), (7, 5), (8, 5), (9, 5), (10, 5)], hx("6b3a1e"))
         put(img, [(5, 5), (8, 5)], hx("8a5230"))

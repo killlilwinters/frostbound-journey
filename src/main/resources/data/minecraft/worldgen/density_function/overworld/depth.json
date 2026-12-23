@@ -1,0 +1,54 @@
+{
+ "type": "minecraft:range_choice",
+ "input": {
+  "type": "minecraft:cache",
+  "input": {
+   "type": "minecraft:range_choice",
+   "input": "frostbound:realm",
+   "min_inclusive": 0.0,
+   "max_exclusive": 1000.0,
+   "when_in_range": {
+    "type": "minecraft:range_choice",
+    "input": "frostbound:warmth",
+    "min_inclusive": -1000.0,
+    "max_exclusive": -0.29,
+    "when_in_range": {
+     "type": "minecraft:range_choice",
+     "input": "minecraft:overworld/vegetation",
+     "min_inclusive": -1000.0,
+     "max_exclusive": 0.0,
+     "when_in_range": 1.0,
+     "when_out_of_range": 0.0
+    },
+    "when_out_of_range": 0.0
+   },
+   "when_out_of_range": 0.0
+  }
+ },
+ "min_inclusive": 0.5,
+ "max_exclusive": 2.0,
+ "when_in_range": {
+  "type": "minecraft:max",
+  "left": {
+   "type": "minecraft:min",
+   "left": "frostbound:depth",
+   "right": {
+    "type": "minecraft:gradient",
+    "axis": "y",
+    "from_coordinate": 24,
+    "from_value": 1.5,
+    "to_coordinate": 28,
+    "to_value": 0.0
+   }
+  },
+  "right": {
+   "type": "minecraft:gradient",
+   "axis": "y",
+   "from_coordinate": -52,
+   "from_value": 1.0,
+   "to_coordinate": -48,
+   "to_value": -2.0
+  }
+ },
+ "when_out_of_range": "frostbound:depth"
+}

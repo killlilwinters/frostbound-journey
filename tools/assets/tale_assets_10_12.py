@@ -341,7 +341,8 @@ def chests(e, chest, ench, lore) -> dict[str, list]:
                                    e(n("everburning_hearth_candle"), 3)])],
         "toymaker_store": [(3, 5, [e("minecraft:note_block", 6, 1, 3), e(n("clockwork_scrap"), 9, 2, 6), e(n("music_box_cylinder"), 6, 1, 4), e(n("tuning_pin"), 6, 2, 5), e("minecraft:gold_nugget", 7, 3, 12), e("minecraft:redstone", 7, 2, 8), e("minecraft:emerald", 6, 1, 4),
                                    e("minecraft:amethyst_shard", 6, 1, 5)]),
-                           (0, 1, [e(n(f"music_disc_{d}"), 1) for d in ("midnight_aurora", "peppermint_waltz", "clockwork_toybox")] + [e("minecraft:jukebox", 2)])],
+                           (0, 1, [e(n("music_disc_waltz_of_the_clockwork_pines"), 3)] + [e(n(f"music_disc_{d}"), 1) for d in ("midnight_aurora", "peppermint_waltz", "clockwork_toybox")]
+                            + [e("minecraft:jukebox", 2)])],
         "quilter_store": [(3, 6, [e(n("thermal_knit_yarn"), 9, 1, 4), e("minecraft:white_wool", 9, 3, 9), e("minecraft:red_dye", 6, 2, 6), e("minecraft:blue_dye", 6, 2, 6), e("minecraft:yellow_dye", 6, 2, 6), e("minecraft:string", 8, 3, 9), e("minecraft:shears", 5),
                                   e(n("festive_scarf"), 5), e(n("woolen_bunting"), 6, 2, 6), e("minecraft:emerald", 6, 1, 4), e(n("quilted_tapestry"), 3)])],
         "customs_office": [(1, 1, [lore("ledger")]),
@@ -371,6 +372,7 @@ def chests(e, chest, ench, lore) -> dict[str, list]:
         "sunken_hold": [(3, 6, [e("minecraft:iron_ingot", 9, 2, 6), e("minecraft:prismarine_shard", 8, 3, 8), e("minecraft:string", 7, 3, 7), e("minecraft:dried_kelp_block", 6, 1, 4), e("minecraft:lapis_lazuli", 7, 4, 10),
                                 e(n("magenta_frost_coral_shard"), 8, 2, 5), e(n("pearl_frost_coral_shard"), 8, 2, 5), e("minecraft:gunpowder", 5, 2, 6), e("minecraft:gold_nugget", 7, 4, 14), e("minecraft:cooked_cod", 8, 3, 8)])],
         "reliquary": [(1, 1, [e("minecraft:totem_of_undying", 1)]),
+                      (1, 1, [e(n("music_disc_dies_irae_in_frost"), 1)]),
                       (2, 2, [e(n("gilded_relic"), 3), e("minecraft:golden_chestplate", 3, extra=ench), e("minecraft:diamond_sword", 4, extra=ench), e("minecraft:diamond_helmet", 3, extra=ench), e("minecraft:diamond_boots", 3, extra=ench),
                               e("minecraft:mace", 1)]),
                       (3, 5, [e("minecraft:gold_ingot", 9, 4, 10), e("minecraft:gold_block", 3, 1, 2), e("minecraft:golden_apple", 5, 1, 3), e("minecraft:emerald", 7, 3, 8), e("minecraft:diamond", 5, 1, 4), e(n("raw_aurora_star"), 5, 1, 3),
@@ -386,5 +388,6 @@ def chests(e, chest, ench, lore) -> dict[str, list]:
         "astronomer_chest": [(1, 2, [e("minecraft:spyglass", 8), e(n("astrolabe_compass"), 2), e("minecraft:clock", 5), e("minecraft:bow", 5, extra=ench), e("minecraft:crossbow", 5, extra=ench)]),
                              (3, 5, [e("minecraft:gold_ingot", 9, 2, 6), e("minecraft:copper_ingot", 9, 4, 12), e(n("weathered_brass_block"), 7, 2, 6), e(n("raw_aurora_star"), 5, 1, 2), e("minecraft:amethyst_shard", 7, 2, 6),
                                      e(n("hot_cocoa_mug"), 8), e("minecraft:lapis_lazuli", 6, 4, 10), e("minecraft:map", 5), e(n("observatory_lens_glass"), 5, 1, 4), e("minecraft:diamond", 2, 1, 2)]),
+                             (1, 1, [e(n("music_disc_the_infinite_cold"), 1)]),
                              (0, 1, [lore("stars")])],
     }

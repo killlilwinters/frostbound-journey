@@ -1,0 +1,8 @@
+{
+  "sound_event": "frostbound:music_disc.dies_irae_in_frost",
+  "description": {
+    "translate": "jukebox_song.frostbound.dies_irae_in_frost"
+  },
+  "length_in_seconds": 176,
+  "comparator_output": 15
+}

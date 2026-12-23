@@ -1,8 +1,10 @@
 package dev.frostbound.tale.world;
 
+import com.google.common.base.Suppliers;
+import java.util.BitSet;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.QuartPos;
@@ -13,7 +15,11 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
  * Where a town, an abbey or a farm stands. Every kind of place has a grid of its own, and in each cell of it at most one anchor, found from the seed and the shape
@@ -56,6 +62,40 @@ final class Settlement {
         int height(int x, int z) {
             return generator.getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, state);
         }
+
+        /**
+         * Whether the great shapes of the land, without the bumps on them, reach up to {@code y} here. Right to within a few blocks, and very much cheaper than {@link #height}: a search should
+         * rule out with it whatever it can, and look closely at the rest only.
+         */
+        boolean roughly(int x, int y, int z) {
+            if (!(generator instanceof NoiseBasedChunkGenerator noise)) return height(x, z) >= y;
+            return state.getSampler(noise.generatorSettings().value().noiseRouter().depth()).sampleValue(SamplerContext.EMPTY_UNCACHED, x, y, z) >= 0.0F;
+        }
+
+        /** Every block of the box between two corners, worked out in one go as a chunk would be. Asking block by block costs a hundred times as much. */
+        Ground ground(BlockPos one, BlockPos other) {
+            BoundingBox box = BoundingBox.fromCorners(one, other);
+            BitSet solid = new BitSet();
+            DensityVolume volume = new DensityVolume(box.getXSpan(), box.getYSpan(), box.getZSpan(), box.minX(), box.minY(), box.minZ());
+            if (generator instanceof NoiseBasedChunkGenerator noise) {
+                SamplerContext context = SamplerContext.builder().enableCaches().build();
+                try (var density = state.getSampler(noise.generatorSettings().value().noiseRouter().finalDensity()).bind(context).sampleVolume(volume)) {
+                    for (int i = 0; i < volume.size(); i++) if (density.get(i) > 0.0F) solid.set(i);
+                }
+                context.clearCaches();
+            } else {
+                for (int x = box.minX(); x <= box.maxX(); x++) for (int z = box.minZ(); z <= box.maxZ(); z++)
+                    for (int y = Math.min(box.maxY(), height(x, z)); y >= box.minY(); y--) solid.set(volume.indexOfBlock(x, y, z));
+            }
+            return new Ground(volume, solid);
+        }
+    }
+
+    record Ground(DensityVolume volume, BitSet blocks) {
+        boolean solid(BlockPos at) {
+            int i = volume.indexOfBlock(at.getX(), at.getY(), at.getZ());
+            return i >= 0 && blocks.get(i);
+        }
     }
 
     /** Whether a place of this kind can stand here, and how it lies. */
@@ -68,7 +108,7 @@ final class Settlement {
 
     private record Key(long seed, long salt, int x, int z) {}
 
-    private static final Map<Key, Optional<Site>> FOUND = new ConcurrentHashMap<>();
+    private static final Map<Key, Supplier<Site>> FOUND = new ConcurrentHashMap<>();
 
     private Settlement() {}
 
@@ -91,13 +131,13 @@ final class Settlement {
 
     private static Site cell(WorldGenLevel level, Kind kind, int cx, int cz) {
         Key key = new Key(level.getSeed(), kind.salt, cx, cz);
-        Optional<Site> known = FOUND.get(key);
+        Supplier<Site> known = FOUND.get(key);
         if (known == null) {
-            known = Optional.ofNullable(search(level, kind, cx, cz));
             if (FOUND.size() > 4096) FOUND.clear();
-            FOUND.put(key, known);
+            // neighbouring chunks grow on several threads and all ask for the same cell: one of them looks, the others wait for it
+            known = FOUND.computeIfAbsent(key, k -> Suppliers.memoize(() -> search(level, kind, cx, cz)));
         }
-        return known.orElse(null);
+        return known.get();
     }
 
     private static Site search(WorldGenLevel level, Kind kind, int cx, int cz) {
@@ -106,7 +146,7 @@ final class Settlement {
         if (random.nextDouble() >= kind.share) return null;
         var source = level.getLevel().getChunkSource();
         ChunkGenerator generator = source.getGenerator();
-        NoiseBiomeResolver biomes = generator.getBiomeSource().createResolver(source.randomState().createClimateSampler(net.minecraft.world.level.levelgen.densityfunction.SamplerContext.EMPTY_UNCACHED));
+        NoiseBiomeResolver biomes = generator.getBiomeSource().createResolver(source.randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED));
         int margin = kind.radius / 2;
         for (int t = 0; t < 2 * kind.tries; t++) {
             Land land = new Land(generator, source.randomState(), level, biomes, t >= kind.tries);

@@ -2,6 +2,7 @@ package dev.frostbound.party;
 
 import dev.frostbound.Frostbound;
 import dev.frostbound.registry.ModItems;
+import java.util.List;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.registries.Registries;
@@ -44,7 +45,10 @@ public final class PartyModule {
     public static final DeferredHolder<SoundEvent, SoundEvent> TICK = sound("block.countdown_clock.tick");
     public static final DeferredHolder<SoundEvent, SoundEvent> POP = sound("item.party_popper.pop");
 
-    static { for (String disc : new String[]{"midnight_aurora", "peppermint_waltz", "clockwork_toybox"}) disc(disc); }
+    public static final List<String> SONGS = List.of("midnight_aurora", "peppermint_waltz", "clockwork_toybox", "dies_irae_in_frost", "the_infinite_cold",
+        "waltz_of_the_clockwork_pines");
+
+    static { SONGS.forEach(PartyModule::disc); }
 
     private static void disc(String song) {
         sound("music_disc." + song);

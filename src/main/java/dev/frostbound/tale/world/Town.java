@@ -52,6 +52,7 @@ final class Town {
                     int y = land.height(x + d.getStepX() * far + d.getStepZ() * side * reach / 2, z + d.getStepZ() * far + d.getStepX() * side * reach / 2);
                     low = Math.min(low, y);
                     high = Math.max(high, y);
+                    if (high - low > even || low < 62) return null;
                     sum += y;
                 }
                 if (sum < down) {
@@ -59,7 +60,7 @@ final class Town {
                     front = d;
                 }
             }
-            return high - low > even || low < 62 ? null : new Settlement.Site(new BlockPos(x, mid, z), front, new int[0], seed);
+            return new Settlement.Site(new BlockPos(x, mid, z), front, new int[0], seed);
         });
     }
 

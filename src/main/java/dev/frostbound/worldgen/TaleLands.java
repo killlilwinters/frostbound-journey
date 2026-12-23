@@ -21,7 +21,10 @@ import net.minecraft.world.level.biome.Climate;
 final class TaleLands {
     static final float SHIFT = 4;
     private static final float[] HEAT = {-1, -0.29F, -0.06F, 0.15F, 0.38F, 1};
-    private static final Climate.Parameter DRY = Climate.Parameter.span(-1, 0), WET = Climate.Parameter.span(0, 1), ANY = Climate.Parameter.span(-1, 1);
+    private static final Climate.Parameter DRY = Climate.Parameter.span(-1, 0), WET = Climate.Parameter.span(0, 1), ANY = Climate.Parameter.span(-1, 1),
+        BELOW = Climate.Parameter.span(0.05F, 1);
+    /** A small handicap, so that a cavern wins wherever it is really meant to be. */
+    private static final long YIELD = Climate.quantizeCoord(0.002F);
     private static final List<List<ResourceKey<Biome>>> LANDS = List.of(
         List.of(FROZEN_LANTERN_FJORD, SUNKEN_FROST_ARCHIVES),
         List.of(BELLFLOWER_ICE_MEADOW, SLEIGH_BELL_WOODS),
@@ -63,6 +66,8 @@ final class TaleLands {
                         case DEEP_DARK -> Biomes.DEEP_DARK;
                     };
                     mapper.accept(Pair.of(new Climate.ParameterPoint(heat(heat), wet == 0 ? DRY : WET, lie.continent, lie.erosion, lie.depth, lie.weirdness, 0), here));
+                    // The ground below belongs to the land above it. Otherwise the nearest cavern would claim it, however far outside its own borders.
+                    if (lie.depth.max() == 0) mapper.accept(Pair.of(new Climate.ParameterPoint(heat(heat), wet == 0 ? DRY : WET, lie.continent, lie.erosion, BELOW, lie.weirdness, YIELD), here));
                 }
             }
         });

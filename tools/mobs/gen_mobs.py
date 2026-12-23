@@ -13,8 +13,9 @@ import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.join(HERE, '..', 'textures')]
 import art  # noqa: E402
+import surfaces  # noqa: E402
 from PIL import Image  # noqa: E402
 from preview import rigs  # noqa: E402
 
@@ -44,7 +45,7 @@ def model(name):
 
 
 def flat(name, img, parent='minecraft:item/generated'):
-    png(img, 'item', name)
+    png(surfaces.calm(img, name), 'item', name)
     write(f'{ASSETS}/models/item/{name}.json', {'parent': parent, 'textures': {'layer0': FB + 'item/' + name}})
 
 

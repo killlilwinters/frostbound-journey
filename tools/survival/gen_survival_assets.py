@@ -20,9 +20,13 @@ import json
 import math
 import os
 import random
+import sys
 import zipfile
 
 from PIL import Image, ImageDraw, ImageFilter
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "textures"))
+import surfaces  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "frostbound")
@@ -55,6 +59,8 @@ def ramp(stops: list[str], t: float):
 def save(img: Image.Image, *parts: str) -> None:
     path = os.path.join(ASSETS, *parts)
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    if parts[1] == "item" or "equipment" in parts:
+        img = surfaces.calm(img, parts[-1][:-4])
     img.save(path)
 
 
@@ -425,7 +431,7 @@ def hat_layer(main: str, light: str, brim: str, brim_light: str, rows: int = 5, 
     rnd = random.Random(main + brim)
 
     def knit(dx, dy):
-        base = hx(light) if dx % 3 == 1 else hx(main)
+        base = lerp(hx(main), hx(light), 0.55) if dx % 3 == 1 else hx(main)
         return lerp(base, (0, 0, 0, 255), 0.08 * rnd.random())
 
     for sx, sy in HEAD_SIDES:

@@ -888,6 +888,254 @@
       }
     ]
   },
+  "music.sleigh_bell_woods": {
+    "sounds": [
+      {
+        "name": "frostbound:music/sleigh_bell_woods",
+        "stream": true
+      }
+    ]
+  },
+  "music.bellflower_ice_meadow": {
+    "sounds": [
+      {
+        "name": "frostbound:music/bellflower_ice_meadow",
+        "stream": true
+      }
+    ]
+  },
+  "music.snowglobe_terraces": {
+    "sounds": [
+      {
+        "name": "frostbound:music/snowglobe_terraces",
+        "stream": true
+      }
+    ]
+  },
+  "music.candlelit_waxwood": {
+    "sounds": [
+      {
+        "name": "frostbound:music/candlelit_waxwood",
+        "stream": true
+      }
+    ]
+  },
+  "music.music_box_glade": {
+    "sounds": [
+      {
+        "name": "frostbound:music/music_box_glade",
+        "stream": true
+      }
+    ]
+  },
+  "music.patchwork_downs": {
+    "sounds": [
+      {
+        "name": "frostbound:music/patchwork_downs",
+        "stream": true
+      }
+    ]
+  },
+  "music.sunken_frost_archives": {
+    "sounds": [
+      {
+        "name": "frostbound:music/sunken_frost_archives",
+        "stream": true
+      }
+    ]
+  },
+  "music.apothecary_greenhouse_bog": {
+    "sounds": [
+      {
+        "name": "frostbound:music/apothecary_greenhouse_bog",
+        "stream": true
+      }
+    ]
+  },
+  "music.frozen_lantern_fjord": {
+    "sounds": [
+      {
+        "name": "frostbound:music/frozen_lantern_fjord",
+        "stream": true
+      }
+    ]
+  },
+  "music.frost_coral_caverns": {
+    "sounds": [
+      {
+        "name": "frostbound:music/frost_coral_caverns",
+        "stream": true
+      }
+    ]
+  },
+  "music.stained_glass_cathedral_glade": {
+    "sounds": [
+      {
+        "name": "frostbound:music/stained_glass_cathedral_glade",
+        "stream": true
+      }
+    ]
+  },
+  "music.astral_observatory_peaks": {
+    "sounds": [
+      {
+        "name": "frostbound:music/astral_observatory_peaks",
+        "stream": true
+      }
+    ]
+  },
+  "music.candy_cane_canyon": {
+    "sounds": [
+      {
+        "name": "frostbound:music/candy_cane_canyon",
+        "stream": true
+      }
+    ]
+  },
+  "music.shattered_ornament_peaks": {
+    "sounds": [
+      {
+        "name": "frostbound:music/shattered_ornament_peaks",
+        "stream": true
+      }
+    ]
+  },
+  "music.gingerbread_canyon": {
+    "sounds": [
+      {
+        "name": "frostbound:music/gingerbread_canyon",
+        "stream": true
+      }
+    ]
+  },
+  "music.clockwork_frostwood_gorge": {
+    "sounds": [
+      {
+        "name": "frostbound:music/clockwork_frostwood_gorge",
+        "stream": true
+      }
+    ]
+  },
+  "music.starlight_tinsel_canopy": {
+    "sounds": [
+      {
+        "name": "frostbound:music/starlight_tinsel_canopy",
+        "stream": true
+      }
+    ]
+  },
+  "music.midnight_astral_snowfield": {
+    "sounds": [
+      {
+        "name": "frostbound:music/midnight_astral_snowfield",
+        "stream": true
+      }
+    ]
+  },
+  "music.frozen_toybox_valley": {
+    "sounds": [
+      {
+        "name": "frostbound:music/frozen_toybox_valley",
+        "stream": true
+      }
+    ]
+  },
+  "music.gift_tundra": {
+    "sounds": [
+      {
+        "name": "frostbound:music/gift_tundra",
+        "stream": true
+      }
+    ]
+  },
+  "music.aurora_glacier": {
+    "sounds": [
+      {
+        "name": "frostbound:music/aurora_glacier",
+        "stream": true
+      }
+    ]
+  },
+  "music.frosted_pine_valley": {
+    "sounds": [
+      {
+        "name": "frostbound:music/frosted_pine_valley",
+        "stream": true
+      }
+    ]
+  },
+  "music.solstice_crystal_caverns": {
+    "sounds": [
+      {
+        "name": "frostbound:music/solstice_crystal_caverns",
+        "stream": true
+      }
+    ]
+  },
+  "music.boss_frost_king": {
+    "sounds": [
+      {
+        "name": "frostbound:music/boss_frost_king",
+        "stream": true
+      }
+    ]
+  },
+  "music.boss_beast": {
+    "sounds": [
+      {
+        "name": "frostbound:music/boss_beast",
+        "stream": true
+      }
+    ]
+  },
+  "music.raid": {
+    "sounds": [
+      {
+        "name": "frostbound:music/raid",
+        "stream": true
+      }
+    ]
+  },
+  "music.labyrinth": {
+    "sounds": [
+      {
+        "name": "frostbound:music/labyrinth",
+        "stream": true
+      }
+    ]
+  },
+  "music.whiteout": {
+    "sounds": [
+      {
+        "name": "frostbound:music/whiteout",
+        "stream": true
+      }
+    ]
+  },
+  "music.bazaar": {
+    "sounds": [
+      {
+        "name": "frostbound:music/bazaar",
+        "stream": true
+      }
+    ]
+  },
+  "music.santas_realm": {
+    "sounds": [
+      {
+        "name": "frostbound:music/santas_realm",
+        "stream": true
+      }
+    ]
+  },
+  "music.frozen_sea": {
+    "sounds": [
+      {
+        "name": "frostbound:music/frozen_sea",
+        "stream": true
+      }
+    ]
+  },
   "ambient.frozen_nether.loop": {
     "sounds": [
       {
@@ -1119,6 +1367,30 @@
     "sounds": [
       {
         "name": "frostbound:records/clockwork_toybox",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.dies_irae_in_frost": {
+    "sounds": [
+      {
+        "name": "frostbound:records/dies_irae_in_frost",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.the_infinite_cold": {
+    "sounds": [
+      {
+        "name": "frostbound:records/the_infinite_cold",
+        "stream": true
+      }
+    ]
+  },
+  "music_disc.waltz_of_the_clockwork_pines": {
+    "sounds": [
+      {
+        "name": "frostbound:records/waltz_of_the_clockwork_pines",
         "stream": true
       }
     ]

@@ -32,6 +32,10 @@ public final class OutpostTracker extends SavedData {
         if (tracker.conquered.add(new BlockPos(centre.getX(), 0, centre.getZ()))) tracker.setDirty();
     }
 
+    static boolean isConquered(ServerLevel level, ChunkPos start) {
+        return level.getDataStorage().computeIfAbsent(TYPE).conquered.contains(start.getMiddleBlockPosition(0));
+    }
+
     /** Server thread, on compass use. Checks nearest candidates first, up to four spread regions away. */
     public static Optional<BlockPos> nearestUnconquered(ServerLevel level, BlockPos from) {
         var id = Frostbound.id(OutpostModule.ID);

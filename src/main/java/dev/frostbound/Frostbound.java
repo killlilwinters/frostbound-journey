@@ -25,6 +25,7 @@ import dev.frostbound.registry.ModFeatures;
 import dev.frostbound.registry.ModFluids;
 import dev.frostbound.registry.ModParticles;
 import dev.frostbound.registry.ModSounds;
+import dev.frostbound.core.MusicCues;
 import dev.frostbound.core.ServerTasks;
 import dev.frostbound.survival.BlizzardManager;
 import dev.frostbound.survival.SnowSteps;
@@ -85,6 +86,7 @@ public final class Frostbound {
         FrostboundServerEvents.install(NeoForge.EVENT_BUS);
         ServerTasks.install(NeoForge.EVENT_BUS);
         BlizzardManager.install(NeoForge.EVENT_BUS);
+        MusicCues.install(NeoForge.EVENT_BUS);
         WarmthManager.install(NeoForge.EVENT_BUS);
         SnowSteps.install(NeoForge.EVENT_BUS);
         TaleEvents.install(NeoForge.EVENT_BUS);

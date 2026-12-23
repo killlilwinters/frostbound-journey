@@ -25,80 +25,101 @@
        "alpha": "frostbound:shape/tundra_plains",
        "first": {
         "type": "minecraft:lerp",
-        "alpha": "frostbound:shape/lantern_fjord",
+        "alpha": "frostbound:shape/observatory_heights",
         "first": {
          "type": "minecraft:lerp",
-         "alpha": "frostbound:shape/snowglobe_terraces",
+         "alpha": "frostbound:shape/lantern_fjord",
          "first": {
           "type": "minecraft:lerp",
-          "alpha": "frostbound:shape/sunken_archives",
+          "alpha": "frostbound:shape/snowglobe_terraces",
           "first": {
            "type": "minecraft:lerp",
-           "alpha": "frostbound:shape/greenhouse_bog",
+           "alpha": "frostbound:shape/sunken_archives",
            "first": {
             "type": "minecraft:lerp",
-            "alpha": "frostbound:shape/patchwork_downs",
+            "alpha": "frostbound:shape/greenhouse_bog",
             "first": {
              "type": "minecraft:lerp",
-             "alpha": "frostbound:shape/bellflower_meadow",
+             "alpha": "frostbound:shape/patchwork_downs",
              "first": {
               "type": "minecraft:lerp",
-              "alpha": "frostbound:shape/candlelit_waxwood",
+              "alpha": "frostbound:shape/bellflower_meadow",
               "first": {
                "type": "minecraft:lerp",
-               "alpha": "frostbound:shape/music_box_glade",
+               "alpha": "frostbound:shape/candlelit_waxwood",
                "first": {
                 "type": "minecraft:lerp",
-                "alpha": "frostbound:shape/cathedral_glade",
+                "alpha": "frostbound:shape/music_box_glade",
                 "first": {
                  "type": "minecraft:lerp",
-                 "alpha": "frostbound:shape/sleigh_bell_woods",
+                 "alpha": "frostbound:shape/cathedral_glade",
                  "first": {
                   "type": "minecraft:lerp",
-                  "alpha": "frostbound:tales",
-                  "first": "frostbound:vanilla/land",
-                  "second": {
-                   "type": "minecraft:min",
-                   "left": "frostbound:vanilla/land",
-                   "right": {
-                    "type": "minecraft:add",
-                    "left": {
-                     "type": "minecraft:mul",
-                     "left": 0.25,
-                     "right": "frostbound:vanilla/land"
-                    },
-                    "right": 0.28125
+                  "alpha": "frostbound:shape/sleigh_bell_woods",
+                  "first": {
+                   "type": "minecraft:lerp",
+                   "alpha": "frostbound:tales",
+                   "first": "frostbound:vanilla/land",
+                   "second": {
+                    "type": "minecraft:min",
+                    "left": "frostbound:vanilla/land",
+                    "right": {
+                     "type": "minecraft:add",
+                     "left": {
+                      "type": "minecraft:mul",
+                      "left": 0.25,
+                      "right": "frostbound:vanilla/land"
+                     },
+                     "right": 0.28125
+                    }
                    }
+                  },
+                  "second": {
+                   "type": "minecraft:add",
+                   "left": {
+                    "type": "minecraft:mul",
+                    "left": 0.45,
+                    "right": "frostbound:vanilla/land"
+                   },
+                   "right": -0.22421875
                   }
                  },
                  "second": {
                   "type": "minecraft:add",
                   "left": {
                    "type": "minecraft:mul",
-                   "left": 0.45,
+                   "left": 0.22,
                    "right": "frostbound:vanilla/land"
                   },
-                  "right": -0.22421875
+                  "right": -0.336875
                  }
                 },
                 "second": {
                  "type": "minecraft:add",
                  "left": {
                   "type": "minecraft:mul",
-                  "left": 0.22,
+                  "left": 0.18,
                   "right": "frostbound:vanilla/land"
                  },
-                 "right": -0.336875
+                 "right": -0.369375
                 }
                },
                "second": {
                 "type": "minecraft:add",
                 "left": {
-                 "type": "minecraft:mul",
-                 "left": 0.18,
-                 "right": "frostbound:vanilla/land"
+                 "type": "minecraft:add",
+                 "left": {
+                  "type": "minecraft:mul",
+                  "left": 0.25,
+                  "right": "frostbound:vanilla/land"
+                 },
+                 "right": -0.32421875
                 },
-                "right": -0.369375
+                "right": {
+                 "type": "minecraft:mul",
+                 "left": "frostbound:terraces",
+                 "right": 0.15625
+                }
                }
               },
               "second": {
@@ -107,117 +128,122 @@
                 "type": "minecraft:add",
                 "left": {
                  "type": "minecraft:mul",
-                 "left": 0.25,
+                 "left": 0.2,
                  "right": "frostbound:vanilla/land"
                 },
-                "right": -0.32421875
+                "right": -0.3765625
                },
                "right": {
-                "type": "minecraft:mul",
-                "left": "frostbound:terraces",
-                "right": 0.15625
+                "type": "minecraft:spline",
+                "spline": {
+                 "coordinate": "frostbound:gorge",
+                 "points": [
+                  {
+                   "location": 0.012,
+                   "derivative": 0.0,
+                   "value": -0.0078125
+                  },
+                  {
+                   "location": 0.022,
+                   "derivative": 0.0,
+                   "value": 0.0078125
+                  },
+                  {
+                   "location": 0.06,
+                   "derivative": 0.0,
+                   "value": 0.0078125
+                  },
+                  {
+                   "location": 0.07,
+                   "derivative": 0.0,
+                   "value": 0.03125
+                  },
+                  {
+                   "location": 0.12,
+                   "derivative": 0.0,
+                   "value": 0.03125
+                  },
+                  {
+                   "location": 0.132,
+                   "derivative": 0.0,
+                   "value": 0.0546875
+                  },
+                  {
+                   "location": 0.2,
+                   "derivative": 0.0,
+                   "value": 0.0546875
+                  },
+                  {
+                   "location": 0.215,
+                   "derivative": 0.0,
+                   "value": 0.078125
+                  },
+                  {
+                   "location": 0.35,
+                   "derivative": 0.0,
+                   "value": 0.0859375
+                  }
+                 ]
+                }
                }
               }
              },
              "second": {
-              "type": "minecraft:add",
-              "left": {
-               "type": "minecraft:add",
-               "left": {
-                "type": "minecraft:mul",
-                "left": 0.2,
-                "right": "frostbound:vanilla/land"
-               },
-               "right": -0.3765625
-              },
-              "right": {
-               "type": "minecraft:spline",
-               "spline": {
-                "coordinate": "frostbound:gorge",
-                "points": [
-                 {
-                  "location": 0.012,
-                  "derivative": 0.0,
-                  "value": -0.0078125
-                 },
-                 {
-                  "location": 0.022,
-                  "derivative": 0.0,
-                  "value": 0.0078125
-                 },
-                 {
-                  "location": 0.06,
-                  "derivative": 0.0,
-                  "value": 0.0078125
-                 },
-                 {
-                  "location": 0.07,
-                  "derivative": 0.0,
-                  "value": 0.03125
-                 },
-                 {
-                  "location": 0.12,
-                  "derivative": 0.0,
-                  "value": 0.03125
-                 },
-                 {
-                  "location": 0.132,
-                  "derivative": 0.0,
-                  "value": 0.0546875
-                 },
-                 {
-                  "location": 0.2,
-                  "derivative": 0.0,
-                  "value": 0.0546875
-                 },
-                 {
-                  "location": 0.215,
-                  "derivative": 0.0,
-                  "value": 0.078125
-                 },
-                 {
-                  "location": 0.35,
-                  "derivative": 0.0,
-                  "value": 0.0859375
-                 }
-                ]
-               }
-              }
-             }
-            },
-            "second": {
-             "type": "minecraft:max",
-             "left": {
-              "type": "minecraft:add",
+              "type": "minecraft:max",
               "left": {
                "type": "minecraft:add",
                "left": {
                 "type": "minecraft:add",
                 "left": {
-                 "type": "minecraft:mul",
-                 "left": 0.15,
-                 "right": "frostbound:vanilla/land"
+                 "type": "minecraft:add",
+                 "left": {
+                  "type": "minecraft:mul",
+                  "left": 0.15,
+                  "right": "frostbound:vanilla/land"
+                 },
+                 "right": -0.31171875
                 },
-                "right": -0.31171875
+                "right": {
+                 "type": "minecraft:mul",
+                 "left": "frostbound:terraces",
+                 "right": 0.265625
+                }
                },
                "right": {
                 "type": "minecraft:mul",
-                "left": "frostbound:terraces",
-                "right": 0.265625
+                "left": {
+                 "type": "minecraft:noise",
+                 "noise": "frostbound:gorge",
+                 "xz_scale": 1.0,
+                 "y_scale": 0.0
+                },
+                "right": 0.109375
                }
               },
-              "right": {
+              "right": -0.484375
+             }
+            },
+            "second": {
+             "type": "minecraft:add",
+             "left": {
+              "type": "minecraft:add",
+              "left": {
                "type": "minecraft:mul",
-               "left": {
-                "type": "minecraft:noise",
-                "noise": "frostbound:gorge",
-                "xz_scale": 1.0,
-                "y_scale": 0.0
-               },
-               "right": 0.109375
-              }
+               "left": 0.04,
+               "right": "frostbound:vanilla/land"
+              },
+              "right": -0.483125
              },
-             "right": -0.484375
+             "right": {
+              "type": "minecraft:mul",
+              "left": {
+               "type": "minecraft:noise",
+               "noise": "frostbound:gorge",
+               "xz_scale": 1.0,
+               "y_scale": 0.0
+              },
+              "right": 0.0703125
+             }
             }
            },
            "second": {
@@ -225,22 +251,49 @@
             "left": {
              "type": "minecraft:add",
              "left": {
-              "type": "minecraft:mul",
-              "left": 0.04,
-              "right": "frostbound:vanilla/land"
+              "type": "minecraft:add",
+              "left": {
+               "type": "minecraft:mul",
+               "left": 0.15,
+               "right": "frostbound:vanilla/land"
+              },
+              "right": -0.93671875
              },
-             "right": -0.483125
+             "right": {
+              "type": "minecraft:spline",
+              "spline": {
+               "coordinate": "frostbound:terraces",
+               "points": [
+                {
+                 "location": -0.15,
+                 "derivative": 0.0,
+                 "value": -0.4765625
+                },
+                {
+                 "location": -0.128,
+                 "derivative": 0.0,
+                 "value": -0.4375
+                },
+                {
+                 "location": -0.07,
+                 "derivative": 0.0,
+                 "value": -0.4375
+                },
+                {
+                 "location": -0.048,
+                 "derivative": 0.0,
+                 "value": -0.390625
+                },
+                {
+                 "location": 0.2,
+                 "derivative": 0.0,
+                 "value": -0.375
+                }
+               ]
+              }
+             }
             },
-            "right": {
-             "type": "minecraft:mul",
-             "left": {
-              "type": "minecraft:noise",
-              "noise": "frostbound:gorge",
-              "xz_scale": 1.0,
-              "y_scale": 0.0
-             },
-             "right": 0.0703125
-            }
+            "right": 1.0
            }
           },
           "second": {
@@ -251,10 +304,10 @@
              "type": "minecraft:add",
              "left": {
               "type": "minecraft:mul",
-              "left": 0.15,
+              "left": 0.1,
               "right": "frostbound:vanilla/land"
              },
-             "right": -0.93671875
+             "right": -0.9578125
             },
             "right": {
              "type": "minecraft:spline",
@@ -262,29 +315,84 @@
               "coordinate": "frostbound:terraces",
               "points": [
                {
-                "location": -0.15,
+                "location": -0.3,
                 "derivative": 0.0,
                 "value": -0.4765625
                },
                {
-                "location": -0.128,
+                "location": -0.284,
                 "derivative": 0.0,
                 "value": -0.4375
                },
                {
-                "location": -0.07,
+                "location": -0.22499999999999998,
                 "derivative": 0.0,
                 "value": -0.4375
                },
                {
-                "location": -0.048,
+                "location": -0.20899999999999996,
                 "derivative": 0.0,
-                "value": -0.390625
+                "value": -0.3984375
                },
                {
-                "location": 0.2,
+                "location": -0.15,
                 "derivative": 0.0,
-                "value": -0.375
+                "value": -0.3984375
+               },
+               {
+                "location": -0.134,
+                "derivative": 0.0,
+                "value": -0.359375
+               },
+               {
+                "location": -0.07500000000000001,
+                "derivative": 0.0,
+                "value": -0.359375
+               },
+               {
+                "location": -0.05900000000000001,
+                "derivative": 0.0,
+                "value": -0.3203125
+               },
+               {
+                "location": 0.0,
+                "derivative": 0.0,
+                "value": -0.3203125
+               },
+               {
+                "location": 0.016,
+                "derivative": 0.0,
+                "value": -0.28125
+               },
+               {
+                "location": 0.07500000000000001,
+                "derivative": 0.0,
+                "value": -0.28125
+               },
+               {
+                "location": 0.09100000000000001,
+                "derivative": 0.0,
+                "value": -0.2421875
+               },
+               {
+                "location": 0.14999999999999997,
+                "derivative": 0.0,
+                "value": -0.2421875
+               },
+               {
+                "location": 0.16599999999999998,
+                "derivative": 0.0,
+                "value": -0.203125
+               },
+               {
+                "location": 0.22500000000000003,
+                "derivative": 0.0,
+                "value": -0.203125
+               },
+               {
+                "location": 0.24100000000000005,
+                "derivative": 0.0,
+                "value": -0.1640625
                }
               ]
              }
@@ -298,160 +406,929 @@
           "left": {
            "type": "minecraft:add",
            "left": {
-            "type": "minecraft:add",
-            "left": {
-             "type": "minecraft:mul",
-             "left": 0.1,
-             "right": "frostbound:vanilla/land"
-            },
-            "right": -0.9578125
+            "type": "minecraft:mul",
+            "left": 0.12,
+            "right": "frostbound:vanilla/land"
            },
            "right": {
             "type": "minecraft:spline",
             "spline": {
-             "coordinate": "frostbound:terraces",
+             "coordinate": "frostbound:fjord",
              "points": [
               {
-               "location": -0.3,
+               "location": 0.04,
                "derivative": 0.0,
-               "value": -0.4765625
+               "value": -0.6328125
               },
               {
-               "location": -0.284,
+               "location": 0.058,
                "derivative": 0.0,
-               "value": -0.4375
+               "value": -0.53125
               },
               {
-               "location": -0.22499999999999998,
+               "location": 0.07,
                "derivative": 0.0,
-               "value": -0.4375
+               "value": -0.34375
               },
               {
-               "location": -0.20899999999999996,
+               "location": 0.098,
                "derivative": 0.0,
-               "value": -0.3984375
+               "value": -0.328125
               },
               {
-               "location": -0.15,
+               "location": 0.11,
                "derivative": 0.0,
-               "value": -0.3984375
+               "value": -0.171875
               },
               {
-               "location": -0.134,
+               "location": 0.2,
                "derivative": 0.0,
-               "value": -0.359375
+               "value": -0.15625
               },
               {
-               "location": -0.07500000000000001,
+               "location": 0.42,
                "derivative": 0.0,
-               "value": -0.359375
-              },
-              {
-               "location": -0.05900000000000001,
-               "derivative": 0.0,
-               "value": -0.3203125
-              },
-              {
-               "location": 0.0,
-               "derivative": 0.0,
-               "value": -0.3203125
-              },
-              {
-               "location": 0.016,
-               "derivative": 0.0,
-               "value": -0.28125
-              },
-              {
-               "location": 0.07500000000000001,
-               "derivative": 0.0,
-               "value": -0.28125
-              },
-              {
-               "location": 0.09100000000000001,
-               "derivative": 0.0,
-               "value": -0.2421875
-              },
-              {
-               "location": 0.14999999999999997,
-               "derivative": 0.0,
-               "value": -0.2421875
-              },
-              {
-               "location": 0.16599999999999998,
-               "derivative": 0.0,
-               "value": -0.203125
-              },
-              {
-               "location": 0.22500000000000003,
-               "derivative": 0.0,
-               "value": -0.203125
-              },
-              {
-               "location": 0.24100000000000005,
-               "derivative": 0.0,
-               "value": -0.1640625
+               "value": -0.078125
               }
              ]
             }
            }
           },
-          "right": 1.0
+          "right": 0.050624999999999996
          }
         },
         "second": {
-         "type": "minecraft:add",
+         "type": "minecraft:max",
          "left": {
+          "type": "minecraft:lerp",
+          "alpha": "frostbound:shape/lantern_fjord",
+          "first": {
+           "type": "minecraft:lerp",
+           "alpha": "frostbound:shape/snowglobe_terraces",
+           "first": {
+            "type": "minecraft:lerp",
+            "alpha": "frostbound:shape/sunken_archives",
+            "first": {
+             "type": "minecraft:lerp",
+             "alpha": "frostbound:shape/greenhouse_bog",
+             "first": {
+              "type": "minecraft:lerp",
+              "alpha": "frostbound:shape/patchwork_downs",
+              "first": {
+               "type": "minecraft:lerp",
+               "alpha": "frostbound:shape/bellflower_meadow",
+               "first": {
+                "type": "minecraft:lerp",
+                "alpha": "frostbound:shape/candlelit_waxwood",
+                "first": {
+                 "type": "minecraft:lerp",
+                 "alpha": "frostbound:shape/music_box_glade",
+                 "first": {
+                  "type": "minecraft:lerp",
+                  "alpha": "frostbound:shape/cathedral_glade",
+                  "first": {
+                   "type": "minecraft:lerp",
+                   "alpha": "frostbound:shape/sleigh_bell_woods",
+                   "first": {
+                    "type": "minecraft:lerp",
+                    "alpha": "frostbound:tales",
+                    "first": "frostbound:vanilla/land",
+                    "second": {
+                     "type": "minecraft:min",
+                     "left": "frostbound:vanilla/land",
+                     "right": {
+                      "type": "minecraft:add",
+                      "left": {
+                       "type": "minecraft:mul",
+                       "left": 0.25,
+                       "right": "frostbound:vanilla/land"
+                      },
+                      "right": 0.28125
+                     }
+                    }
+                   },
+                   "second": {
+                    "type": "minecraft:add",
+                    "left": {
+                     "type": "minecraft:mul",
+                     "left": 0.45,
+                     "right": "frostbound:vanilla/land"
+                    },
+                    "right": -0.22421875
+                   }
+                  },
+                  "second": {
+                   "type": "minecraft:add",
+                   "left": {
+                    "type": "minecraft:mul",
+                    "left": 0.22,
+                    "right": "frostbound:vanilla/land"
+                   },
+                   "right": -0.336875
+                  }
+                 },
+                 "second": {
+                  "type": "minecraft:add",
+                  "left": {
+                   "type": "minecraft:mul",
+                   "left": 0.18,
+                   "right": "frostbound:vanilla/land"
+                  },
+                  "right": -0.369375
+                 }
+                },
+                "second": {
+                 "type": "minecraft:add",
+                 "left": {
+                  "type": "minecraft:add",
+                  "left": {
+                   "type": "minecraft:mul",
+                   "left": 0.25,
+                   "right": "frostbound:vanilla/land"
+                  },
+                  "right": -0.32421875
+                 },
+                 "right": {
+                  "type": "minecraft:mul",
+                  "left": "frostbound:terraces",
+                  "right": 0.15625
+                 }
+                }
+               },
+               "second": {
+                "type": "minecraft:add",
+                "left": {
+                 "type": "minecraft:add",
+                 "left": {
+                  "type": "minecraft:mul",
+                  "left": 0.2,
+                  "right": "frostbound:vanilla/land"
+                 },
+                 "right": -0.3765625
+                },
+                "right": {
+                 "type": "minecraft:spline",
+                 "spline": {
+                  "coordinate": "frostbound:gorge",
+                  "points": [
+                   {
+                    "location": 0.012,
+                    "derivative": 0.0,
+                    "value": -0.0078125
+                   },
+                   {
+                    "location": 0.022,
+                    "derivative": 0.0,
+                    "value": 0.0078125
+                   },
+                   {
+                    "location": 0.06,
+                    "derivative": 0.0,
+                    "value": 0.0078125
+                   },
+                   {
+                    "location": 0.07,
+                    "derivative": 0.0,
+                    "value": 0.03125
+                   },
+                   {
+                    "location": 0.12,
+                    "derivative": 0.0,
+                    "value": 0.03125
+                   },
+                   {
+                    "location": 0.132,
+                    "derivative": 0.0,
+                    "value": 0.0546875
+                   },
+                   {
+                    "location": 0.2,
+                    "derivative": 0.0,
+                    "value": 0.0546875
+                   },
+                   {
+                    "location": 0.215,
+                    "derivative": 0.0,
+                    "value": 0.078125
+                   },
+                   {
+                    "location": 0.35,
+                    "derivative": 0.0,
+                    "value": 0.0859375
+                   }
+                  ]
+                 }
+                }
+               }
+              },
+              "second": {
+               "type": "minecraft:max",
+               "left": {
+                "type": "minecraft:add",
+                "left": {
+                 "type": "minecraft:add",
+                 "left": {
+                  "type": "minecraft:add",
+                  "left": {
+                   "type": "minecraft:mul",
+                   "left": 0.15,
+                   "right": "frostbound:vanilla/land"
+                  },
+                  "right": -0.31171875
+                 },
+                 "right": {
+                  "type": "minecraft:mul",
+                  "left": "frostbound:terraces",
+                  "right": 0.265625
+                 }
+                },
+                "right": {
+                 "type": "minecraft:mul",
+                 "left": {
+                  "type": "minecraft:noise",
+                  "noise": "frostbound:gorge",
+                  "xz_scale": 1.0,
+                  "y_scale": 0.0
+                 },
+                 "right": 0.109375
+                }
+               },
+               "right": -0.484375
+              }
+             },
+             "second": {
+              "type": "minecraft:add",
+              "left": {
+               "type": "minecraft:add",
+               "left": {
+                "type": "minecraft:mul",
+                "left": 0.04,
+                "right": "frostbound:vanilla/land"
+               },
+               "right": -0.483125
+              },
+              "right": {
+               "type": "minecraft:mul",
+               "left": {
+                "type": "minecraft:noise",
+                "noise": "frostbound:gorge",
+                "xz_scale": 1.0,
+                "y_scale": 0.0
+               },
+               "right": 0.0703125
+              }
+             }
+            },
+            "second": {
+             "type": "minecraft:add",
+             "left": {
+              "type": "minecraft:add",
+              "left": {
+               "type": "minecraft:add",
+               "left": {
+                "type": "minecraft:mul",
+                "left": 0.15,
+                "right": "frostbound:vanilla/land"
+               },
+               "right": -0.93671875
+              },
+              "right": {
+               "type": "minecraft:spline",
+               "spline": {
+                "coordinate": "frostbound:terraces",
+                "points": [
+                 {
+                  "location": -0.15,
+                  "derivative": 0.0,
+                  "value": -0.4765625
+                 },
+                 {
+                  "location": -0.128,
+                  "derivative": 0.0,
+                  "value": -0.4375
+                 },
+                 {
+                  "location": -0.07,
+                  "derivative": 0.0,
+                  "value": -0.4375
+                 },
+                 {
+                  "location": -0.048,
+                  "derivative": 0.0,
+                  "value": -0.390625
+                 },
+                 {
+                  "location": 0.2,
+                  "derivative": 0.0,
+                  "value": -0.375
+                 }
+                ]
+               }
+              }
+             },
+             "right": 1.0
+            }
+           },
+           "second": {
+            "type": "minecraft:add",
+            "left": {
+             "type": "minecraft:add",
+             "left": {
+              "type": "minecraft:add",
+              "left": {
+               "type": "minecraft:mul",
+               "left": 0.1,
+               "right": "frostbound:vanilla/land"
+              },
+              "right": -0.9578125
+             },
+             "right": {
+              "type": "minecraft:spline",
+              "spline": {
+               "coordinate": "frostbound:terraces",
+               "points": [
+                {
+                 "location": -0.3,
+                 "derivative": 0.0,
+                 "value": -0.4765625
+                },
+                {
+                 "location": -0.284,
+                 "derivative": 0.0,
+                 "value": -0.4375
+                },
+                {
+                 "location": -0.22499999999999998,
+                 "derivative": 0.0,
+                 "value": -0.4375
+                },
+                {
+                 "location": -0.20899999999999996,
+                 "derivative": 0.0,
+                 "value": -0.3984375
+                },
+                {
+                 "location": -0.15,
+                 "derivative": 0.0,
+                 "value": -0.3984375
+                },
+                {
+                 "location": -0.134,
+                 "derivative": 0.0,
+                 "value": -0.359375
+                },
+                {
+                 "location": -0.07500000000000001,
+                 "derivative": 0.0,
+                 "value": -0.359375
+                },
+                {
+                 "location": -0.05900000000000001,
+                 "derivative": 0.0,
+                 "value": -0.3203125
+                },
+                {
+                 "location": 0.0,
+                 "derivative": 0.0,
+                 "value": -0.3203125
+                },
+                {
+                 "location": 0.016,
+                 "derivative": 0.0,
+                 "value": -0.28125
+                },
+                {
+                 "location": 0.07500000000000001,
+                 "derivative": 0.0,
+                 "value": -0.28125
+                },
+                {
+                 "location": 0.09100000000000001,
+                 "derivative": 0.0,
+                 "value": -0.2421875
+                },
+                {
+                 "location": 0.14999999999999997,
+                 "derivative": 0.0,
+                 "value": -0.2421875
+                },
+                {
+                 "location": 0.16599999999999998,
+                 "derivative": 0.0,
+                 "value": -0.203125
+                },
+                {
+                 "location": 0.22500000000000003,
+                 "derivative": 0.0,
+                 "value": -0.203125
+                },
+                {
+                 "location": 0.24100000000000005,
+                 "derivative": 0.0,
+                 "value": -0.1640625
+                }
+               ]
+              }
+             }
+            },
+            "right": 1.0
+           }
+          },
+          "second": {
+           "type": "minecraft:add",
+           "left": {
+            "type": "minecraft:add",
+            "left": {
+             "type": "minecraft:mul",
+             "left": 0.12,
+             "right": "frostbound:vanilla/land"
+            },
+            "right": {
+             "type": "minecraft:spline",
+             "spline": {
+              "coordinate": "frostbound:fjord",
+              "points": [
+               {
+                "location": 0.04,
+                "derivative": 0.0,
+                "value": -0.6328125
+               },
+               {
+                "location": 0.058,
+                "derivative": 0.0,
+                "value": -0.53125
+               },
+               {
+                "location": 0.07,
+                "derivative": 0.0,
+                "value": -0.34375
+               },
+               {
+                "location": 0.098,
+                "derivative": 0.0,
+                "value": -0.328125
+               },
+               {
+                "location": 0.11,
+                "derivative": 0.0,
+                "value": -0.171875
+               },
+               {
+                "location": 0.2,
+                "derivative": 0.0,
+                "value": -0.15625
+               },
+               {
+                "location": 0.42,
+                "derivative": 0.0,
+                "value": -0.078125
+               }
+              ]
+             }
+            }
+           },
+           "right": 0.050624999999999996
+          }
+         },
+         "right": {
           "type": "minecraft:add",
           "left": {
            "type": "minecraft:mul",
-           "left": 0.12,
-           "right": "frostbound:vanilla/land"
-          },
-          "right": {
-           "type": "minecraft:spline",
-           "spline": {
-            "coordinate": "frostbound:fjord",
-            "points": [
-             {
-              "location": 0.04,
-              "derivative": 0.0,
-              "value": -0.6328125
+           "left": 0.35,
+           "right": {
+            "type": "minecraft:lerp",
+            "alpha": "frostbound:shape/lantern_fjord",
+            "first": {
+             "type": "minecraft:lerp",
+             "alpha": "frostbound:shape/snowglobe_terraces",
+             "first": {
+              "type": "minecraft:lerp",
+              "alpha": "frostbound:shape/sunken_archives",
+              "first": {
+               "type": "minecraft:lerp",
+               "alpha": "frostbound:shape/greenhouse_bog",
+               "first": {
+                "type": "minecraft:lerp",
+                "alpha": "frostbound:shape/patchwork_downs",
+                "first": {
+                 "type": "minecraft:lerp",
+                 "alpha": "frostbound:shape/bellflower_meadow",
+                 "first": {
+                  "type": "minecraft:lerp",
+                  "alpha": "frostbound:shape/candlelit_waxwood",
+                  "first": {
+                   "type": "minecraft:lerp",
+                   "alpha": "frostbound:shape/music_box_glade",
+                   "first": {
+                    "type": "minecraft:lerp",
+                    "alpha": "frostbound:shape/cathedral_glade",
+                    "first": {
+                     "type": "minecraft:lerp",
+                     "alpha": "frostbound:shape/sleigh_bell_woods",
+                     "first": {
+                      "type": "minecraft:lerp",
+                      "alpha": "frostbound:tales",
+                      "first": "frostbound:vanilla/land",
+                      "second": {
+                       "type": "minecraft:min",
+                       "left": "frostbound:vanilla/land",
+                       "right": {
+                        "type": "minecraft:add",
+                        "left": {
+                         "type": "minecraft:mul",
+                         "left": 0.25,
+                         "right": "frostbound:vanilla/land"
+                        },
+                        "right": 0.28125
+                       }
+                      }
+                     },
+                     "second": {
+                      "type": "minecraft:add",
+                      "left": {
+                       "type": "minecraft:mul",
+                       "left": 0.45,
+                       "right": "frostbound:vanilla/land"
+                      },
+                      "right": -0.22421875
+                     }
+                    },
+                    "second": {
+                     "type": "minecraft:add",
+                     "left": {
+                      "type": "minecraft:mul",
+                      "left": 0.22,
+                      "right": "frostbound:vanilla/land"
+                     },
+                     "right": -0.336875
+                    }
+                   },
+                   "second": {
+                    "type": "minecraft:add",
+                    "left": {
+                     "type": "minecraft:mul",
+                     "left": 0.18,
+                     "right": "frostbound:vanilla/land"
+                    },
+                    "right": -0.369375
+                   }
+                  },
+                  "second": {
+                   "type": "minecraft:add",
+                   "left": {
+                    "type": "minecraft:add",
+                    "left": {
+                     "type": "minecraft:mul",
+                     "left": 0.25,
+                     "right": "frostbound:vanilla/land"
+                    },
+                    "right": -0.32421875
+                   },
+                   "right": {
+                    "type": "minecraft:mul",
+                    "left": "frostbound:terraces",
+                    "right": 0.15625
+                   }
+                  }
+                 },
+                 "second": {
+                  "type": "minecraft:add",
+                  "left": {
+                   "type": "minecraft:add",
+                   "left": {
+                    "type": "minecraft:mul",
+                    "left": 0.2,
+                    "right": "frostbound:vanilla/land"
+                   },
+                   "right": -0.3765625
+                  },
+                  "right": {
+                   "type": "minecraft:spline",
+                   "spline": {
+                    "coordinate": "frostbound:gorge",
+                    "points": [
+                     {
+                      "location": 0.012,
+                      "derivative": 0.0,
+                      "value": -0.0078125
+                     },
+                     {
+                      "location": 0.022,
+                      "derivative": 0.0,
+                      "value": 0.0078125
+                     },
+                     {
+                      "location": 0.06,
+                      "derivative": 0.0,
+                      "value": 0.0078125
+                     },
+                     {
+                      "location": 0.07,
+                      "derivative": 0.0,
+                      "value": 0.03125
+                     },
+                     {
+                      "location": 0.12,
+                      "derivative": 0.0,
+                      "value": 0.03125
+                     },
+                     {
+                      "location": 0.132,
+                      "derivative": 0.0,
+                      "value": 0.0546875
+                     },
+                     {
+                      "location": 0.2,
+                      "derivative": 0.0,
+                      "value": 0.0546875
+                     },
+                     {
+                      "location": 0.215,
+                      "derivative": 0.0,
+                      "value": 0.078125
+                     },
+                     {
+                      "location": 0.35,
+                      "derivative": 0.0,
+                      "value": 0.0859375
+                     }
+                    ]
+                   }
+                  }
+                 }
+                },
+                "second": {
+                 "type": "minecraft:max",
+                 "left": {
+                  "type": "minecraft:add",
+                  "left": {
+                   "type": "minecraft:add",
+                   "left": {
+                    "type": "minecraft:add",
+                    "left": {
+                     "type": "minecraft:mul",
+                     "left": 0.15,
+                     "right": "frostbound:vanilla/land"
+                    },
+                    "right": -0.31171875
+                   },
+                   "right": {
+                    "type": "minecraft:mul",
+                    "left": "frostbound:terraces",
+                    "right": 0.265625
+                   }
+                  },
+                  "right": {
+                   "type": "minecraft:mul",
+                   "left": {
+                    "type": "minecraft:noise",
+                    "noise": "frostbound:gorge",
+                    "xz_scale": 1.0,
+                    "y_scale": 0.0
+                   },
+                   "right": 0.109375
+                  }
+                 },
+                 "right": -0.484375
+                }
+               },
+               "second": {
+                "type": "minecraft:add",
+                "left": {
+                 "type": "minecraft:add",
+                 "left": {
+                  "type": "minecraft:mul",
+                  "left": 0.04,
+                  "right": "frostbound:vanilla/land"
+                 },
+                 "right": -0.483125
+                },
+                "right": {
+                 "type": "minecraft:mul",
+                 "left": {
+                  "type": "minecraft:noise",
+                  "noise": "frostbound:gorge",
+                  "xz_scale": 1.0,
+                  "y_scale": 0.0
+                 },
+                 "right": 0.0703125
+                }
+               }
+              },
+              "second": {
+               "type": "minecraft:add",
+               "left": {
+                "type": "minecraft:add",
+                "left": {
+                 "type": "minecraft:add",
+                 "left": {
+                  "type": "minecraft:mul",
+                  "left": 0.15,
+                  "right": "frostbound:vanilla/land"
+                 },
+                 "right": -0.93671875
+                },
+                "right": {
+                 "type": "minecraft:spline",
+                 "spline": {
+                  "coordinate": "frostbound:terraces",
+                  "points": [
+                   {
+                    "location": -0.15,
+                    "derivative": 0.0,
+                    "value": -0.4765625
+                   },
+                   {
+                    "location": -0.128,
+                    "derivative": 0.0,
+                    "value": -0.4375
+                   },
+                   {
+                    "location": -0.07,
+                    "derivative": 0.0,
+                    "value": -0.4375
+                   },
+                   {
+                    "location": -0.048,
+                    "derivative": 0.0,
+                    "value": -0.390625
+                   },
+                   {
+                    "location": 0.2,
+                    "derivative": 0.0,
+                    "value": -0.375
+                   }
+                  ]
+                 }
+                }
+               },
+               "right": 1.0
+              }
              },
-             {
-              "location": 0.058,
-              "derivative": 0.0,
-              "value": -0.53125
-             },
-             {
-              "location": 0.07,
-              "derivative": 0.0,
-              "value": -0.34375
-             },
-             {
-              "location": 0.098,
-              "derivative": 0.0,
-              "value": -0.328125
-             },
-             {
-              "location": 0.11,
-              "derivative": 0.0,
-              "value": -0.171875
-             },
-             {
-              "location": 0.2,
-              "derivative": 0.0,
-              "value": -0.15625
-             },
-             {
-              "location": 0.42,
-              "derivative": 0.0,
-              "value": -0.078125
+             "second": {
+              "type": "minecraft:add",
+              "left": {
+               "type": "minecraft:add",
+               "left": {
+                "type": "minecraft:add",
+                "left": {
+                 "type": "minecraft:mul",
+                 "left": 0.1,
+                 "right": "frostbound:vanilla/land"
+                },
+                "right": -0.9578125
+               },
+               "right": {
+                "type": "minecraft:spline",
+                "spline": {
+                 "coordinate": "frostbound:terraces",
+                 "points": [
+                  {
+                   "location": -0.3,
+                   "derivative": 0.0,
+                   "value": -0.4765625
+                  },
+                  {
+                   "location": -0.284,
+                   "derivative": 0.0,
+                   "value": -0.4375
+                  },
+                  {
+                   "location": -0.22499999999999998,
+                   "derivative": 0.0,
+                   "value": -0.4375
+                  },
+                  {
+                   "location": -0.20899999999999996,
+                   "derivative": 0.0,
+                   "value": -0.3984375
+                  },
+                  {
+                   "location": -0.15,
+                   "derivative": 0.0,
+                   "value": -0.3984375
+                  },
+                  {
+                   "location": -0.134,
+                   "derivative": 0.0,
+                   "value": -0.359375
+                  },
+                  {
+                   "location": -0.07500000000000001,
+                   "derivative": 0.0,
+                   "value": -0.359375
+                  },
+                  {
+                   "location": -0.05900000000000001,
+                   "derivative": 0.0,
+                   "value": -0.3203125
+                  },
+                  {
+                   "location": 0.0,
+                   "derivative": 0.0,
+                   "value": -0.3203125
+                  },
+                  {
+                   "location": 0.016,
+                   "derivative": 0.0,
+                   "value": -0.28125
+                  },
+                  {
+                   "location": 0.07500000000000001,
+                   "derivative": 0.0,
+                   "value": -0.28125
+                  },
+                  {
+                   "location": 0.09100000000000001,
+                   "derivative": 0.0,
+                   "value": -0.2421875
+                  },
+                  {
+                   "location": 0.14999999999999997,
+                   "derivative": 0.0,
+                   "value": -0.2421875
+                  },
+                  {
+                   "location": 0.16599999999999998,
+                   "derivative": 0.0,
+                   "value": -0.203125
+                  },
+                  {
+                   "location": 0.22500000000000003,
+                   "derivative": 0.0,
+                   "value": -0.203125
+                  },
+                  {
+                   "location": 0.24100000000000005,
+                   "derivative": 0.0,
+                   "value": -0.1640625
+                  }
+                 ]
+                }
+               }
+              },
+              "right": 1.0
              }
-            ]
+            },
+            "second": {
+             "type": "minecraft:add",
+             "left": {
+              "type": "minecraft:add",
+              "left": {
+               "type": "minecraft:mul",
+               "left": 0.12,
+               "right": "frostbound:vanilla/land"
+              },
+              "right": {
+               "type": "minecraft:spline",
+               "spline": {
+                "coordinate": "frostbound:fjord",
+                "points": [
+                 {
+                  "location": 0.04,
+                  "derivative": 0.0,
+                  "value": -0.6328125
+                 },
+                 {
+                  "location": 0.058,
+                  "derivative": 0.0,
+                  "value": -0.53125
+                 },
+                 {
+                  "location": 0.07,
+                  "derivative": 0.0,
+                  "value": -0.34375
+                 },
+                 {
+                  "location": 0.098,
+                  "derivative": 0.0,
+                  "value": -0.328125
+                 },
+                 {
+                  "location": 0.11,
+                  "derivative": 0.0,
+                  "value": -0.171875
+                 },
+                 {
+                  "location": 0.2,
+                  "derivative": 0.0,
+                  "value": -0.15625
+                 },
+                 {
+                  "location": 0.42,
+                  "derivative": 0.0,
+                  "value": -0.078125
+                 }
+                ]
+               }
+              }
+             },
+             "right": 0.050624999999999996
+            }
            }
-          }
-         },
-         "right": 0.050624999999999996
+          },
+          "right": -0.07109375
+         }
         }
        },
        "second": {

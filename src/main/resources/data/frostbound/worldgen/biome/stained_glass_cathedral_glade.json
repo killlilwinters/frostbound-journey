@@ -4,7 +4,7 @@
       "default": {
         "max_delay": 24000,
         "min_delay": 12000,
-        "sound": "minecraft:music.overworld.dripstone_caves"
+        "sound": "frostbound:music.stained_glass_cathedral_glade"
       }
     },
     "minecraft:gameplay/creature_world_gen_spawn_probability": 0.07,

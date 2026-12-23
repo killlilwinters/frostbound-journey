@@ -151,6 +151,11 @@ public final class AutoShot {
                 });
                 case "hold" -> holdKeys(mc, List.of(arg.split(" ")));
                 case "press" -> press(mc, arg);
+                // "music" says what is playing; "music 10" turns the music to a tenth first
+                case "music" -> {
+                    if (!arg.isBlank()) mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(Integer.parseInt(arg) / 100.0);
+                    Frostbound.LOGGER.info("[AutoShot] {}", dev.frostbound.client.sound.BiomeMusicController.report());
+                }
                 case "mods" -> mc.gui.setScreen(net.neoforged.neoforge.client.gui.modlist.ModListScreen.create(null));
                 case "quit" -> { Frostbound.LOGGER.info("[AutoShot] done"); mc.stop(); return; }
                 default -> Frostbound.LOGGER.warn("[AutoShot] unknown step: {}", line);

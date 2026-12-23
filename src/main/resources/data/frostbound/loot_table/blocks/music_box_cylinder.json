@@ -92,6 +92,10 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "frostbound:music_disc_waltz_of_the_clockwork_pines"
+        },
+        {
+          "type": "minecraft:item",
           "name": "frostbound:music_disc_clockwork_toybox"
         },
         {

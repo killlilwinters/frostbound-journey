@@ -139,6 +139,11 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "frostbound:music_disc_waltz_of_the_clockwork_pines",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
           "name": "frostbound:music_disc_midnight_aurora",
           "weight": 1
         },

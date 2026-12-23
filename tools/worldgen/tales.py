@@ -10,32 +10,31 @@ SNOW = "frostbound:drifting_snow"
 
 BIOMES: dict[str, dict] = {
     "sleigh_bell_woods": dict(temp=-0.2, down=0.6, sky="#a6b6d6", fog="#e6e2dc", water="#3f76c4", water_fog="#0a1c3c", grass="#a2b48e", foliage="#86a07a",
-                              parts=[(SNOW, 0.0012)], music="minecraft:music.overworld.forest", creatures=[FOXES, RABBITS, WOLVES]),
+                              parts=[(SNOW, 0.0012)], creatures=[FOXES, RABBITS, WOLVES]),
     "bellflower_ice_meadow": dict(temp=-0.4, down=0.7, sky="#8fb8e8", fog="#cfe8f2", water="#3aa0d0", water_fog="#0a3448", grass="#86b48c", foliage="#5f9a7a",
-                                  glow="#101c24", parts=[(SNOW, 0.0010), ("minecraft:glow", 0.0006)], music="minecraft:music.overworld.meadow", creatures=[RABBITS]),
+                                  glow="#101c24", parts=[(SNOW, 0.0010), ("minecraft:glow", 0.0006)], creatures=[RABBITS]),
     "snowglobe_terraces": dict(temp=0.0, down=0.5, sky="#a8c4ee", fog="#eaf0f0", water="#35c8c0", water_fog="#0c5a5c", grass="#9ab884", foliage="#7c9e6a",
-                               parts=[("minecraft:white_smoke", 0.0004), (SNOW, 0.0008)], music="minecraft:music.overworld.cherry_grove",
+                               parts=[("minecraft:white_smoke", 0.0004), (SNOW, 0.0008)],
                                creatures=[RABBITS, GOATS]),
     "candlelit_waxwood": dict(temp=0.0, down=0.4, sky="#8e93c0", fog="#e2c9a0", water="#6a5a48", water_fog="#241a10", grass="#a8a06c", foliage="#8a8450",
-                              glow="#1c1408", parts=[("minecraft:white_ash", 0.004), ("minecraft:small_flame", 0.0002)],
-                              music="minecraft:music.overworld.old_growth_taiga", creatures=[FOXES, RABBITS]),
+                              glow="#1c1408", parts=[("minecraft:white_ash", 0.004), ("minecraft:small_flame", 0.0002)], creatures=[FOXES, RABBITS]),
     "music_box_glade": dict(temp=-0.2, down=0.5, sky="#9db0e0", fog="#e8dcc4", water="#3f76c4", water_fog="#0a1c3c", grass="#8cae78", foliage="#6d9464",
-                            parts=[(SNOW, 0.0008), ("minecraft:note", 0.0002)], music="minecraft:music.overworld.flower_forest", creatures=[RABBITS]),
+                            parts=[(SNOW, 0.0008), ("minecraft:note", 0.0002)], creatures=[RABBITS]),
     "patchwork_downs": dict(temp=-0.1, down=0.4, sky="#a8c0f0", fog="#f0ece4", water="#3f76e4", water_fog="#0a1c3c", grass="#9ab87e", foliage="#7c9e66",
-                            herds=0.35, parts=[(SNOW, 0.0014)], music="minecraft:music.overworld.meadow", creatures=[("minecraft:sheep", 40, 4), ("frostbound:festive_llama", 5, 2)]),
+                            herds=0.35, parts=[(SNOW, 0.0014)], creatures=[("minecraft:sheep", 40, 4), ("frostbound:festive_llama", 5, 2)]),
     "sunken_frost_archives": dict(temp=-0.5, down=0.6, sky="#7f8cb8", fog="#c4c8dc", water="#31507a", water_fog="#0a1628", grass="#76997a", foliage="#55805e",
-                                  parts=[(SNOW, 0.0010), ("frostbound:archive_page", 0.0011)], music="minecraft:music.overworld.grove", creatures=[RABBITS, FOXES]),
+                                  parts=[(SNOW, 0.0010), ("frostbound:archive_page", 0.0011)], creatures=[RABBITS, FOXES]),
     "apothecary_greenhouse_bog": dict(temp=-0.1, down=0.9, sky="#7f98a8", fog="#a8c0b0", water="#4a8a5c", water_fog="#12301c", grass="#6f9660", foliage="#567e4c",
-                                      parts=[("minecraft:spore_blossom_air", 0.0010), (SNOW, 0.0006)], music="minecraft:music.overworld.swamp",
+                                      parts=[("minecraft:spore_blossom_air", 0.0010), (SNOW, 0.0006)],
                                       creatures=[RABBITS, ("minecraft:frog", 14, 2, 5)]),
     "frozen_lantern_fjord": dict(temp=-0.7, down=0.8, sky="#5f7ab0", fog="#a8bcd4", water="#1c3f78", water_fog="#040c20", grass="#7a9a90", foliage="#5a8278",
-                                 parts=[(SNOW, 0.0030)], music="minecraft:music.overworld.frozen_peaks", creatures=[POLAR, GOATS]),
+                                 parts=[(SNOW, 0.0030)], creatures=[POLAR, GOATS]),
     "frost_coral_caverns": dict(temp=-0.5, down=0.4, sky="#1a2a4c", fog="#101c36", water="#2a7fd8", water_fog="#0a2a58", grass="#6fa89a", foliage="#4f8a7a",
-                                glow="#1c2a48", parts=[("minecraft:warped_spore", 0.0040), ("minecraft:crimson_spore", 0.0026)], music="minecraft:music.under_water", creatures=[], cave=True),
+                                glow="#1c2a48", parts=[("minecraft:warped_spore", 0.0040), ("minecraft:crimson_spore", 0.0026)], creatures=[], cave=True),
     "stained_glass_cathedral_glade": dict(temp=-0.4, down=0.6, sky="#7a84c0", fog="#d8c8dc", water="#3a4fa8", water_fog="#0c1030", grass="#7c9c78", foliage="#5a7e5e",
-                                          parts=[(SNOW, 0.0014)], music="minecraft:music.overworld.dripstone_caves", creatures=[RABBITS]),
+                                          parts=[(SNOW, 0.0014)], creatures=[RABBITS]),
     "astral_observatory_peaks": dict(temp=-0.8, down=0.9, sky="#4a5ab8", fog="#aab4e0", water="#2a3a9a", water_fog="#080a30", grass="#8aa2a0", foliage="#6a8a88",
-                                     glow="#141a34", parts=[(SNOW, 0.0018), ("minecraft:end_rod", 0.0010)], music="minecraft:music.overworld.jagged_peaks",
+                                     glow="#141a34", parts=[(SNOW, 0.0018), ("minecraft:end_rod", 0.0010)],
                                      creatures=[GOATS]),
 }
 
@@ -185,7 +184,7 @@ def features(g, P: dict[str, list]) -> None:
         surface("armillary_spheres", plain("armillary_sphere"), rarity(60), None, "OCEAN_FLOOR"),
         surface("cliff_gantries", plain("cliff_gantry"), rarity(2), None, "OCEAN_FLOOR"),
         surface("starstones", plain("starstone"), count(1), None, "OCEAN_FLOOR"),
-        surface("observatory_firs", plain("observatory_fir"), wcount((1, 1), (2, 2), (4, 1)), on_ground, "OCEAN_FLOOR"),
+        surface("observatory_firs", plain("observatory_fir"), count(5), on_ground, "OCEAN_FLOOR"),
         g.patch("observatory_undergrowth", simple("observatory_undergrowth", (fb("frosted_silver_grass"), 8), (fb("ice_fern"), 4)), 18, 6, patches=1),
     ]
 
@@ -235,6 +234,7 @@ def deep_ground(g) -> list[dict]:
     """Rock that goes on inside the cliffs, above y 60."""
     cond, seq, block, noise = g.cond, g.seq, g.block, g.noise
     lime, slate = block(g.fb("frosted_limestone")), block(g.fb("fjord_slate"))
+    crag = seq(cond(noise("minecraft:gravel", -0.10, 0.10), block("minecraft:deepslate")), block("minecraft:stone"))
     return [
         # Terraces: cream limestone all through, with snow and a little earth on the ledges
         cond(g.biome_is("snowglobe_terraces"), seq(
@@ -244,14 +244,20 @@ def deep_ground(g) -> list[dict]:
                 cond(noise("minecraft:surface", -0.45, -0.12), block("minecraft:grass_block"))))),
             cond(g.UNDER_FLOOR, cond(noise("minecraft:surface", -0.45, -0.05), block("minecraft:dirt"))),
             lime)),
-        # Fjord: slate cliffs, with snow and a little earth on whatever is flat
+        # Fjord: slate cliffs, with snow and a little grass on whatever is flat. No earth below it: on these ledges every step would show a brown stripe
         cond(g.biome_is("frozen_lantern_fjord"), seq(
             cond(g.ON_FLOOR, cond(g.DRY_SURF, seq(
                 cond(g.STEEP, slate),
                 cond(noise("minecraft:surface", -0.30, 9.0), block("minecraft:snow_block")),
                 block("minecraft:grass_block")))),
-            cond(g.UNDER_FLOOR, cond(noise("minecraft:surface", -9.0, 0.05), block("minecraft:dirt"))),
             slate)),
+        # Observatory peaks: grey rock with dark seams, deep snow on whatever is flat, a little earth where the firs stand
+        cond(g.biome_is("astral_observatory_peaks"), seq(
+            cond(g.ON_FLOOR, cond(g.DRY_SURF, seq(
+                cond(g.STEEP, crag),
+                cond(noise("minecraft:surface", -0.16, 9.0), block("minecraft:snow_block")),
+                block("minecraft:grass_block")))),
+            crag)),
     ]
 
 

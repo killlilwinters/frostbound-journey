@@ -57,6 +57,9 @@ final class CastlePiece extends StructurePiece implements PieceBeardifierModifie
     private final Design design;
     private final BlockPos yard;
 
+    /** The height of the courtyard. */
+    int floor() { return yard.getY(); }
+
     CastlePiece(Design design, BlockPos yard) {
         super(OutpostModule.CASTLE.get(), 0, new BoundingBox(yard.getX() - Canvas.R, yard.getY() - Canvas.DOWN, yard.getZ() - Canvas.R,
                 yard.getX() + Canvas.R, yard.getY() + Canvas.UP, yard.getZ() + Canvas.R));

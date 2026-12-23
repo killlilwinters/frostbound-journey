@@ -68,6 +68,15 @@
   so the rivers lie exactly on the canyon floors. `frostbound:cave_river` does the same for the frozen river in the crystal caverns.
 - Which profile applies depends on climate boxes. `gen_terrain.py` and `FrostboundRegion.refine()` hold the same boxes: change both or neither.
 - `minecraft:above_preliminary_surface` is far too coarse for canyons; the canyon rules test the height instead.
+- The Frost-Coral Caverns are one hollow under each fjord. `minecraft:overworld/depth` is overridden (vanilla's value lives on as `frostbound:depth`): in the climate of a fjord
+  it stays under the surface value down to y 24..28 and reaches the bottom value at y -52..-48. `TaleLands` adds a filler entry a little below the surface to every land, so
+  that the caverns win nowhere outside their own box. `sloped_cheese` must keep using `frostbound:depth`, or the ground itself moves.
+- The Observatory Peaks are lifted after all other shapes (`frostbound:shape/observatory_heights`), because river valleys cut through them down to the sea otherwise.
+  Median height is y 110, the tops reach y 170 and more.
+- **Looking for a place before its chunks exist** (`tale/world/Settlement`): `getFirstOccupiedHeight` works out a whole column of noise, and sampling the final density point by
+  point repeats all the large noises each time. The harbour's search did that some 75,000 times per cell; it froze a server for 40 seconds and threw the player out. Now `Land.roughly`
+  (one value of `depth`) rules out most spots, `Land.ground` computes the box of the few that are left in one go, and each cell is searched by one thread while the others wait for it.
+  To see such a thing, profile a dedicated server in a new world (`jcmd <pid> JFR.start settings=profile`), and compare with another biome, not with a number of seconds.
 - `tools/worldgen/terrain_map.sh 16384,64` draws a relief map without making chunks (about a minute), with the share of each biome and a good place in it.
 - Judge the land only on untouched chunks: copy `run/clean_save_frostbound2026` (only `level.dat` and `data` of a save) into a new folder under `run/saves`, then `tools/autoshot/scenes/{land,gate_biomes,gate_places}.py`.
 - Snow layers stay off blocks in `#minecraft:cannot_support_snow_layer`, so the syrup and mirror ice rivers keep showing.
@@ -100,6 +109,10 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
 - **Mute it.** Vanilla blocks have few colours of nearly the same brightness. Measure it: the standard deviation of a texture's luminance
   should be close to the vanilla block it stands beside (usually 10 to 22). `settle()` and the `CALM` table in
   `tools/textures/gen_textures.py` do this when a texture is saved.
+- **No flat patches.** What still looked "8-bit" after that was measured on 2026-12-23: vanilla has no areas of one colour larger than about 16 pixels, ours had 47
+  to 134. `tools/textures/check_soft.py <client jar>` measures it. `surfaces.py` paints every large surface with the brushes of `soft.py` and softens the rest when it
+  is saved (`finish()` for blocks, `calm()` for items and hats), so a new block texture needs nothing. Snow and moss change the colour of a stone and hardly its
+  brightness: white lines in the joints are what makes paving look like a cartoon.
 - **Items may have a rim**, but of their own colour, as vanilla's do: `relief()` in `tools/realm/generate.py` shades any shape that way.
 - **Blocks must join.** The first mirror ice was turned at random, so its glints ran every way, and each block had its own light and dark side. Wide
   grounds come from `strewn()` or `ice_grain()`; where one texture would show a grid, `four()` makes four that share their ground (block model
@@ -173,6 +186,18 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
 - Villages need a bell: the celebration looks for one (`PoiTypes.MEETING`), and villagers gather round it. It hangs in the south gateway of
   `village_square_tree`. Where a village has none, the fireworks go up over the houses.
 - `tools/autoshot/scenes/m7_portal.py` walks through the portal and back as a real player.
+
+## Music
+- Every piece is written as Python in `tools/music`: `lands_new.py` and `lands_old.py` (a land each), `events.py` (bosses, raid, labyrinth, storm, bazaar, Santa's realm,
+  the sea), instruments in `synth.py`. `render.py <piece>` plays one in two to five minutes and needs up to 2 GB, so never two while the game runs. Then `register.py`
+  (sound events, titles, `music_lengths.json`), `export.py --lands` (the three records pressed from lands) and `gen_assets.py`.
+- `client/sound/BiomeMusicController` decides: boss > raid or labyrinth > village > land, a storm lies over the last two. Four seconds of crossfade, ten seconds of patience at
+  a border, none after a teleport. A land plays for about four minutes and then rests as long as vanilla's music frequency option says.
+- What only the server knows (raid, labyrinth, village) comes as `MusicCuePayload` from `core/MusicCues`, once a second and only when it changes.
+- Muffling is done on the samples in `MuffledStream`, not with OpenAL filters: it needs no reflection. Four buffers always wait in line, so a change is heard two to four
+  seconds later.
+- Vanilla's music is switched off in the Overworld and Santa's realm through `SelectMusicEvent`. Without the mod's controller the biomes still name our pieces.
+- In an AutoShot scene `music` logs what is playing and `music 6` sets the volume first (`run/options.txt` has it at 0).
 
 ## New Year's Eve and the server
 - `party/` holds the countdown clock, the firework racks, sparklers and poppers; its data comes from `tools/party/gen_party.py`. The clock keeps the

@@ -1,11 +1,16 @@
 package dev.frostbound.outpost;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.network.MusicCue;
 import dev.frostbound.registry.ModItems;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.Rarity;
@@ -89,6 +94,25 @@ public final class OutpostModule {
         for (var entry : level.getChunk(pos).getAllReferences().entrySet())
             if (entry.getKey() instanceof OutpostStructure && !entry.getValue().isEmpty()) return true;
         return false;
+    }
+
+    /** Is this player lost in a labyrinth, or are its raiders after them? Neither, once the vault has been opened. */
+    public static MusicCue cue(ServerPlayer player) {
+        var level = player.level();
+        var found = level.registryAccess().get(ResourceKey.create(Registries.STRUCTURE, Frostbound.id(ID)));
+        if (found.isEmpty()) return MusicCue.NONE;
+        var structure = found.get().value();
+        var here = level.structureManager().getStructureAt(player.blockPosition(), structure);
+        if (here != null) {
+            if (OutpostTracker.isConquered(level, here.getChunkPos())) return MusicCue.NONE;
+            for (var piece : here.getPieces())
+                if (piece instanceof CastlePiece castle && player.getY() < castle.floor() - 7) return MusicCue.LABYRINTH;
+        }
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(40, 24, 40), m -> m.getTarget() instanceof Player)) {
+            var home = here != null ? here : level.structureManager().getStructureAt(mob.blockPosition(), structure);
+            if (home != null && !OutpostTracker.isConquered(level, home.getChunkPos())) return MusicCue.RAID;
+        }
+        return MusicCue.NONE;
     }
 
     /** For the screenshot tool: the middle of the courtyard and the yaw that looks out of the gate, or null for other pieces. */

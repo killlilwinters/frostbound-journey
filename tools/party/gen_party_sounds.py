@@ -76,6 +76,9 @@ def pop(seed):
     return reverb(norm(bang) + 0.28 * norm(rustle) * np.exp(-t * 2.5), 0.5, 0.18, seed)
 
 
+SONGS = ('midnight_aurora', 'peppermint_waltz', 'clockwork_toybox', 'dies_irae_in_frost', 'the_infinite_cold', 'waltz_of_the_clockwork_pines')
+
+
 def main():
     for i in (1, 2):
         mob.write(f'toll{i}', toll(i))
@@ -88,7 +91,7 @@ def main():
         return {name: {**({} if name.startswith('music') else {'subtitle': 'subtitles.frostbound.' + name}), 'sounds': [{'name': 'frostbound:party/' + f, **extra} if extra else 'frostbound:party/' + f for f in files]}}
     sounds = {**event('block.countdown_clock.toll', ['toll1', 'toll2']), **event('block.countdown_clock.peal', ['peal']),
               **event('block.countdown_clock.tick', ['tick1', 'tick2']), **event('item.party_popper.pop', ['pop1', 'pop2', 'pop3'])}
-    for song in ('midnight_aurora', 'peppermint_waltz', 'clockwork_toybox'):
+    for song in SONGS:
         sounds['music_disc.' + song] = {'sounds': [{'name': 'frostbound:records/' + song, 'stream': True}]}
     with open(os.path.join(ROOT, 'tools/assets/sounds/party.json'), 'w', encoding='utf8', newline='\n') as f:
         f.write(json.dumps(sounds, indent=2) + '\n')

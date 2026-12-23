@@ -1,0 +1,8 @@
+{
+  "sound_event": "frostbound:music_disc.waltz_of_the_clockwork_pines",
+  "description": {
+    "translate": "jukebox_song.frostbound.waltz_of_the_clockwork_pines"
+  },
+  "length_in_seconds": 96,
+  "comparator_output": 11
+}

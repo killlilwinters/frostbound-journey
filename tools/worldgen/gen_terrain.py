@@ -171,10 +171,29 @@ def main(jar: str) -> None:
     for where, form in ((tales, summits), (birches, flat(0.45, 75)), (cathedral, flat(0.22, 73)), (organ, flat(0.18, 71)), (wax, waxhills), (meadow, banks),
                         (downs, hills), (bog, mire), (archives, courts), (terraces, stairs), (fjord, slate)):
         own = mix(where, own, form)
+    # and their valleys are high valleys: only the rivers, the coast and the last step of the range lie low
+    crest = func("shape/observatory_heights", once(mul(tales, fall(E, -0.415, -0.365), rise(C, -0.12, -0.02), rise(fn("abs", input=R), 0.05, 0.16))))
+    own = mix(crest, own, top(own, add(mul(0.35, own), 0.65 * height(114))))
     shaped = mix(ice, mix(crags, mix(gorge, mix(warm, mix(plains, own, open_snow), canyon), ravine), valley), chasm)
     offset = vanilla["offset"]
     offset["input"]["second"] = shaped
     write("minecraft", "density_function/overworld/offset", offset)
+
+    # The coral caverns follow the depth below the ground, so inside a tall cliff of the fjord they would climb far above the sea. What the biomes are
+    # chosen by therefore ends at y 28 there, and at -48 below; the shape of the land keeps vanilla's own depth.
+    deep = func("depth", json.loads(z.read("data/minecraft/worldgen/density_function/overworld/depth.json")))
+    def only(x, a: float, b: float, then) -> dict:
+        return fn("range_choice", input=x, min_inclusive=a, max_exclusive=b, when_in_range=then, when_out_of_range=0.0)
+    slates = once(only(realm, 0.0, 1000.0, only(T, -1000.0, HEAT[0], only(H, -1000.0, 0.0, 1.0))))
+    lid = fn("gradient", axis="y", from_coordinate=24, from_value=1.5, to_coordinate=28, to_value=0.0)
+    base = fn("gradient", axis="y", from_coordinate=-52, from_value=1.0, to_coordinate=-48, to_value=-2.0)
+    write("minecraft", "density_function/overworld/depth",
+          fn("range_choice", input=slates, min_inclusive=0.5, max_exclusive=2.0, when_in_range=top(low(deep, lid), base), when_out_of_range=deep))
+    body = json.loads(z.read("data/minecraft/worldgen/density_function/overworld/sloped_cheese.json"))
+    tilt = body["input"]["left"]["left"]["input"]["left"]
+    assert tilt["left"] == "minecraft:overworld/depth"
+    tilt["left"] = deep
+    write("minecraft", "density_function/overworld/sloped_cheese", body)
 
     # A high factor makes the land follow the profile closely (flat ledges, sheer walls); a low one lets it wander.
     firm = curve(g, (0.020, 40.0), (0.034, 14.0), (0.200, 12.0), (0.300, 7.0))

@@ -4,7 +4,7 @@
       "default": {
         "max_delay": 24000,
         "min_delay": 12000,
-        "sound": "minecraft:music.overworld.forest"
+        "sound": "frostbound:music.frosted_pine_valley"
       }
     },
     "minecraft:gameplay/creature_world_gen_spawn_probability": 0.07,

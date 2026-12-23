@@ -12,6 +12,10 @@ DATA = ROOT / "src/main/resources/data/frostbound"
 ART = ROOT / "src/main/resources/assets/frostbound"
 NS = "frostbound:"
 STRUCTURE = "frost_raider_outpost"
+# Lands with room for a castle, chosen by hand: not the caves, the coast, the bog or the lands whose own ruins would stand in its way.
+BIOMES = ["aurora_glacier", "candy_cane_canyon", "clockwork_frostwood_gorge", "frosted_pine_valley", "frozen_toybox_valley", "gift_tundra", "gingerbread_canyon",
+          "midnight_astral_snowfield", "shattered_ornament_peaks", "starlight_tinsel_canopy", "sleigh_bell_woods", "candlelit_waxwood", "patchwork_downs",
+          "stained_glass_cathedral_glade"]
 BLOCKS = dict(outpost_vault_chest="Reinforced Glacial War Chest", vault_key_pedestal="Warden's Key Pedestal",
               ice_dart_trap="Ice Dart Trap", frost_spike_trap="Frost Spike Trap", ice_ballista="Ice Ballista",
               war_banner="Frost Raider War Banner", weapon_rack="Glacial Weapon Rack", mine_icicle="Icicle",
@@ -50,8 +54,7 @@ def data():
         "entity_type|frostbound:ice_mobs": [dict(id=NS+m, required=False) for m in mobs.split()],
         "worldgen/structure|frostbound:on_frost_raider_maps": [NS + STRUCTURE],
         "worldgen/biome|frostbound:has_structure/" + STRUCTURE: [
-            NS+p.stem for p in sorted((DATA / "worldgen/biome").glob("*.json"))
-            if p.stem not in ("solstice_crystal_caverns", "santas_realm") and "river" not in p.stem and "ocean" not in p.stem],
+            NS + biome for biome in BIOMES],
     })
     write(DATA / f"worldgen/structure/{STRUCTURE}.json",
           dict(type=NS+STRUCTURE, biomes="#frostbound:has_structure/"+STRUCTURE, step="top_layer_modification",

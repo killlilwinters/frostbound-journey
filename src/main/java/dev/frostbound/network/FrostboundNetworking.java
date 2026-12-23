@@ -25,6 +25,7 @@ public final class FrostboundNetworking {
     private static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar r = event.registrar(PROTOCOL);
         r.playToClient(WorldStatePayload.TYPE, WorldStatePayload.STREAM_CODEC);
+        r.playToClient(MusicCuePayload.TYPE, MusicCuePayload.STREAM_CODEC);
         r.playToServer(ClockSettingsPayload.TYPE, ClockSettingsPayload.STREAM_CODEC, ClockSettingsPayload::handle);
     }
 

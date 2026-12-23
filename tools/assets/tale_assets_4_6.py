@@ -232,7 +232,7 @@ def loot(b, g):
                 {"condition": {"type": "minecraft:inverted", "term": silk}, "rolls": 1, "entries": [
                     several(f"{NS}:clockwork_scrap", 1, 2, 6), several("minecraft:gold_nugget", 2, 5, 5), several("minecraft:copper_ingot", 1, 2, 3)]},
                 {"condition": {"type": "minecraft:all_of", "terms": [{"type": "minecraft:inverted", "term": silk}, {"type": "minecraft:random_chance", "chance": 0.012}]}, "rolls": 1, "entries": [
-                    {"type": "minecraft:item", "name": f"{NS}:music_disc_{d}"} for d in ("clockwork_toybox", "peppermint_waltz", "midnight_aurora")]}]
+                    {"type": "minecraft:item", "name": f"{NS}:music_disc_{d}"} for d in ("waltz_of_the_clockwork_pines", "clockwork_toybox", "peppermint_waltz", "midnight_aurora")]}]
     return None
 
 
@@ -287,7 +287,7 @@ def chests(e, chest, ench) -> dict[str, list]:
                                   e("minecraft:cooked_beef", 8, 2, 5), e("minecraft:flint_and_steel", 4), e(n("taper_candle_sapling"), 8, 2, 6)]),
                           (0, 1, [e("minecraft:golden_apple", 4), e(n("raw_aurora_star"), 3), e("minecraft:crossbow", 5, extra=ench), e(n("everburning_hearth_candle"), 6)])],
         # the hollow core of a music box: nowhere in this world are there more records
-        "music_box_core": [(1, 1, [e(n("music_disc_clockwork_toybox"), 5), e(n("music_disc_peppermint_waltz"), 4), e(n("music_disc_midnight_aurora"), 3), e("minecraft:music_disc_otherside", 1),
+        "music_box_core": [(1, 1, [e(n("music_disc_waltz_of_the_clockwork_pines"), 5), e(n("music_disc_clockwork_toybox"), 5), e(n("music_disc_peppermint_waltz"), 4), e(n("music_disc_midnight_aurora"), 3), e("minecraft:music_disc_otherside", 1),
                                    e("minecraft:music_disc_cat", 2), e("minecraft:music_disc_wait", 2), e("minecraft:music_disc_strad", 2)]),
                            (2, 4, [e(n("clockwork_scrap"), 12, 2, 6), e("minecraft:gold_nugget", 10, 5, 14), e("minecraft:copper_ingot", 8, 3, 8), e("minecraft:amethyst_shard", 6, 2, 6),
                                    e(n("tuning_pin"), 6, 3, 8), e("minecraft:note_block", 5, 1, 2)])],

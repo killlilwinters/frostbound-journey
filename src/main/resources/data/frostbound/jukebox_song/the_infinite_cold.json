@@ -1,0 +1,8 @@
+{
+  "sound_event": "frostbound:music_disc.the_infinite_cold",
+  "description": {
+    "translate": "jukebox_song.frostbound.the_infinite_cold"
+  },
+  "length_in_seconds": 172,
+  "comparator_output": 13
+}

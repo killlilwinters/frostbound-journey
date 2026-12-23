@@ -1,12 +1,15 @@
 package dev.frostbound.worldgen;
 
 import dev.frostbound.Frostbound;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 
 /** Keys for the 23 winter biomes; their definitions are data (data/frostbound/worldgen/biome). */
 public final class FrostboundBiomes {
+    private static final List<String> SO_FAR = new ArrayList<>();
     public static final ResourceKey<Biome> CANDY_CANE_CANYON = key("candy_cane_canyon");
     public static final ResourceKey<Biome> SHATTERED_ORNAMENT_PEAKS = key("shattered_ornament_peaks");
     public static final ResourceKey<Biome> GINGERBREAD_CANYON = key("gingerbread_canyon");
@@ -31,7 +34,10 @@ public final class FrostboundBiomes {
     public static final ResourceKey<Biome> STAINED_GLASS_CATHEDRAL_GLADE = key("stained_glass_cathedral_glade");
     public static final ResourceKey<Biome> ASTRAL_OBSERVATORY_PEAKS = key("astral_observatory_peaks");
 
+    public static final List<String> NAMES = List.copyOf(SO_FAR);
+
     private static ResourceKey<Biome> key(String name) {
+        SO_FAR.add(name);
         return ResourceKey.create(Registries.BIOME, Frostbound.id(name));
     }
 

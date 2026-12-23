@@ -28,6 +28,9 @@ RECORDS = {
     "midnight_aurora": ("Midnight Aurora", 14, ("#3f7f77", "#5fa595", "#8fc9b0")),
     "peppermint_waltz": ("Peppermint Waltz", 10, ("#8e3b3a", "#b8564f", "#e0d3c4")),
     "clockwork_toybox": ("Clockwork Toybox", 12, ("#735730", "#a5834b", "#be9d64")),
+    "dies_irae_in_frost": ("Dies Irae in Frost", 15, ("#4a3a66", "#8a6a34", "#c9a75c")),
+    "the_infinite_cold": ("The Infinite Cold", 13, ("#27345e", "#4a68a0", "#a9c3dc")),
+    "waltz_of_the_clockwork_pines": ("Waltz of the Clockwork Pines", 11, ("#39543f", "#6b7f4e", "#b79a5c")),
 }
 
 

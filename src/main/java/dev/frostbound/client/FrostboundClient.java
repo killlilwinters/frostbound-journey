@@ -4,6 +4,8 @@ import dev.frostbound.Frostbound;
 import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.client.particle.BlizzardParticles;
 import dev.frostbound.dev.AutoShot;
+import dev.frostbound.client.sound.BiomeMusicController;
+import dev.frostbound.network.MusicCuePayload;
 import dev.frostbound.network.WorldStatePayload;
 import dev.frostbound.registry.ModFluids;
 import net.minecraft.client.Camera;
@@ -38,6 +40,7 @@ public final class FrostboundClient {
         Repaints.init(modBus);
         dev.frostbound.realm.client.PortalVeil.init();
         BlizzardClient.install(NeoForge.EVENT_BUS);
+        BiomeMusicController.install(NeoForge.EVENT_BUS);
         dev.frostbound.tale.client.TaleClient.install(NeoForge.EVENT_BUS);
         WarmthHud.install(modBus, NeoForge.EVENT_BUS);
         AutoShot.installIfRequested(NeoForge.EVENT_BUS);
@@ -45,6 +48,7 @@ public final class FrostboundClient {
 
     private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(WorldStatePayload.TYPE, (payload, ctx) -> ClientFrostState.accept(payload));
+        event.register(MusicCuePayload.TYPE, (payload, ctx) -> BiomeMusicController.accept(payload.cue()));
     }
 
     private static void registerFluidModels(RegisterFluidModelsEvent event) {

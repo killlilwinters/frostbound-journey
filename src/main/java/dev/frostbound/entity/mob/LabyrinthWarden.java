@@ -37,6 +37,7 @@ public class LabyrinthWarden extends LegionMob {
     public LabyrinthWarden(EntityType<? extends LabyrinthWarden> type, Level level) {
         super(type, level);
         xpReward = 60;
+        bossBar.setPlayBossMusic(true);
     }
 
     protected BossEvent.BossBarColor barColor() {

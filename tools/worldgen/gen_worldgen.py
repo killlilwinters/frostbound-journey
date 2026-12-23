@@ -410,7 +410,7 @@ def build_features() -> dict[str, list[str | None]]:
                                                   "count": uni(2, 5), "radius": 7})
     obelisk = feature("runic_frost_obelisk", {"type": f"{NS}:runic_obelisk"})
     P["midnight_astral_snowfield"] += [
-        surface("crystal_meteor_craters", crater, rarity(16)),
+        surface("crystal_meteor_craters", crater, rarity(9)),
         surface("runic_frost_obelisks", obelisk, rarity(12)),
         surface("floating_star_lanterns", lanterns, rarity(2)),
         fern_sparse, rare_gift,
@@ -610,43 +610,32 @@ WOLVES = ("minecraft:wolf", 8, 4)
 POLAR = ("minecraft:polar_bear", 1, 1, 2)
 GOATS = ("minecraft:goat", 5, 1, 3)
 
-# id: (temperature, downfall, sky, fog, water, water_fog, grass, foliage, particles, music, creatures, freeze)
+# id: (temperature, downfall, sky, fog, water, water_fog, grass, foliage, particles, creatures, freeze)
 BIOME_DEFS: dict[str, dict] = {
     "candy_cane_canyon": dict(temp=-0.1, down=0.4, sky="#a9b8ff", fog="#ffe3ec", water="#e05a7a", water_fog="#5a1426",
-                              grass="#9fc5a0", foliage="#7fae86", parts=[("frostbound:drifting_snow", 0.0012)],
-                              music="minecraft:music.overworld.cherry_grove", creatures=[RABBITS]),
+                              grass="#9fc5a0", foliage="#7fae86", parts=[("frostbound:drifting_snow", 0.0012)], creatures=[RABBITS]),
     "shattered_ornament_peaks": dict(temp=-0.7, down=0.9, sky="#7f9cff", fog="#dbe6ff", water="#3d57d6", water_fog="#050533",
                                      grass="#8fb2a0", foliage="#6f9a86",
-                                     parts=[("frostbound:drifting_snow", 0.0028), ("minecraft:end_rod", 0.0004)],
-                                     music="minecraft:music.overworld.frozen_peaks", creatures=[GOATS]),
+                                     parts=[("frostbound:drifting_snow", 0.0028), ("minecraft:end_rod", 0.0004)], creatures=[GOATS]),
     "gingerbread_canyon": dict(temp=0.0, down=0.3, sky="#b8c6ff", fog="#f7e2c9", water="#7a4a2c", water_fog="#2a1608",
-                               grass="#a8b98a", foliage="#8aa06e", parts=[("minecraft:white_ash", 0.004)],
-                               music="minecraft:music.overworld.desert", creatures=[RABBITS], freeze=False),
+                               grass="#a8b98a", foliage="#8aa06e", parts=[("minecraft:white_ash", 0.004)], creatures=[RABBITS], freeze=False),
     "clockwork_frostwood_gorge": dict(temp=-0.3, down=0.6, sky="#8aa6d8", fog="#c9d6e6", water="#3a6fb0", water_fog="#0a2440",
-                                      grass="#6f9a7a", foliage="#4f7f5e", parts=[("minecraft:white_smoke", 0.0006)],
-                                      music="minecraft:music.overworld.grove", creatures=[WOLVES, FOXES]),
+                                      grass="#6f9a7a", foliage="#4f7f5e", parts=[("minecraft:white_smoke", 0.0006)], creatures=[WOLVES, FOXES]),
     "starlight_tinsel_canopy": dict(temp=-0.3, down=0.8, sky="#5f74c8", fog="#56608f", water="#2c4fa8", water_fog="#081638",
-                                    grass="#5d8a62", foliage="#3f6f4c", parts=[("minecraft:firefly", 0.006)],
-                                    music="minecraft:music.overworld.old_growth_taiga", creatures=[WOLVES, FOXES, RABBITS]),
+                                    grass="#5d8a62", foliage="#3f6f4c", parts=[("minecraft:firefly", 0.006)], creatures=[WOLVES, FOXES, RABBITS]),
     "midnight_astral_snowfield": dict(temp=-0.5, down=0.5, sky="#3a3f9e", fog="#4b3f8f", water="#2a2f8a", water_fog="#0a0830",
                                       grass="#6a7fb0", foliage="#5a6a9e", glow="#1f1c4a",
-                                      parts=[("minecraft:end_rod", 0.0012), ("frostbound:drifting_snow", 0.0012)],
-                                      music="minecraft:music.overworld.meadow", creatures=[RABBITS]),
+                                      parts=[("minecraft:end_rod", 0.0012), ("frostbound:drifting_snow", 0.0012)], creatures=[RABBITS]),
     "frozen_toybox_valley": dict(temp=-0.3, down=0.6, sky="#90a8e0", fog="#d8dfee", water="#3d6ad0", water_fog="#0b1d44",
-                                 grass="#7a9e86", foliage="#5c8a6c", parts=[("frostbound:drifting_snow", 0.0016)],
-                                 music="minecraft:music.overworld.forest", creatures=[RABBITS, FOXES]),
+                                 grass="#7a9e86", foliage="#5c8a6c", parts=[("frostbound:drifting_snow", 0.0016)], creatures=[RABBITS, FOXES]),
     "gift_tundra": dict(temp=-0.2, down=0.5, sky="#8fb3ff", fog="#e2ecff", water="#3d57d6", water_fog="#050533",
-                        grass="#80a88c", foliage="#60906e", herds=0.3, parts=[("frostbound:drifting_snow", 0.002)],
-                        music="minecraft:music.overworld.snowy_slopes", creatures=[RABBITS, FOXES, POLAR]),
+                        grass="#80a88c", foliage="#60906e", herds=0.3, parts=[("frostbound:drifting_snow", 0.002)], creatures=[RABBITS, FOXES, POLAR]),
     "aurora_glacier": dict(temp=-0.9, down=0.9, sky="#6f8fff", fog="#cfe6ff", water="#2a6fd6", water_fog="#04203f",
-                           grass="#8fb0b0", foliage="#709a9a", glow="#122030", parts=[("frostbound:drifting_snow", 0.0045)],
-                           music="minecraft:music.overworld.jagged_peaks", creatures=[POLAR, GOATS]),
+                           grass="#8fb0b0", foliage="#709a9a", glow="#122030", parts=[("frostbound:drifting_snow", 0.0045)], creatures=[POLAR, GOATS]),
     "frosted_pine_valley": dict(temp=-0.2, down=0.6, sky="#9ab8ff", fog="#e6eeff", water="#3f76e4", water_fog="#050533",
-                                grass="#79a07e", foliage="#58865f", parts=[("frostbound:drifting_snow", 0.0012)],
-                                music="minecraft:music.overworld.forest", creatures=[WOLVES, RABBITS, FOXES]),
+                                grass="#79a07e", foliage="#58865f", parts=[("frostbound:drifting_snow", 0.0012)], creatures=[WOLVES, RABBITS, FOXES]),
     "solstice_crystal_caverns": dict(temp=-0.4, down=0.4, sky="#1c2740", fog="#141a2c", water="#2fa8c8", water_fog="#0a3044",
-                                     grass="#6fa89a", foliage="#4f8a7a", glow="#2c3654", parts=[("minecraft:glow", 0.003)],
-                                     music="minecraft:music.overworld.lush_caves", creatures=[], cave=True),
+                                     grass="#6fa89a", foliage="#4f8a7a", glow="#2c3654", parts=[("minecraft:glow", 0.003)], creatures=[], cave=True),
     **tales.BIOMES,
 }
 
@@ -663,7 +652,7 @@ def biome_json(bid: str, d: dict, feats: list[str]) -> dict:
         steps[10] = ["minecraft:freeze_top_layer", *steps[10]]
     return {
         "attributes": {
-            "minecraft:audio/background_music": music(d["music"]),
+            "minecraft:audio/background_music": music(f"frostbound:music.{bid}"),
             "minecraft:gameplay/creature_world_gen_spawn_probability": d.get("herds", 0.07),
             "minecraft:gameplay/natural_mob_spawns": spawns(d["creatures"], underground=d.get("cave", False)),
             "minecraft:visual/ambient_particles": particles(*d["parts"]),
@@ -800,7 +789,9 @@ def material_rule() -> dict:
             cond(UNDER_FLOOR, block("minecraft:packed_ice")))),
         # Midnight Astral Snowfield: indigo snow
         cond(biome_is("midnight_astral_snowfield"), seq(
-            cond(ON_FLOOR, cond(DRY_SURF, block(fb("indigo_snow_block")))),
+            cond(ON_FLOOR, cond(DRY_SURF, seq(                                      # fresh drifts over it: under the aurora they are what looks lavender
+                cond({"type": "minecraft:not", "invert": STEEP}, cond(noise("minecraft:surface", 0.02, 0.30), block("minecraft:snow_block"))),
+                block(fb("indigo_snow_block"))))),
             cond(UNDER_FLOOR, block(fb("indigo_snow_block"))),
             cond(y_above(62), cond({"type": "minecraft:stone_depth", "add_surface_depth": True, "offset": 4, "secondary_depth_range": 0,
                                     "surface_type": "floor"}, block("minecraft:packed_ice"))))),

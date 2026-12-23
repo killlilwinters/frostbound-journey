@@ -81,6 +81,7 @@ public class FrostKing extends LegionMob {
     public FrostKing(EntityType<? extends FrostKing> type, Level level) {
         super(type, level);
         xpReward = 500;
+        bossBar.setPlayBossMusic(true);
         setPersistenceRequired();
     }
 

@@ -53,12 +53,14 @@ def soot_ashlar(k: int) -> Image.Image:
 
 
 PAVING = [(0, 8, [5, 13]), (8, 8, [1, 9])]
+SLABS = [(0, 8, [11]), (8, 8, [4])]
 
 
 def flagstone(k: int) -> Image.Image:
-    img, _ = courses("flagstone", ramp(hx("6a6e6c"), hx("979b96"), 6), pal("5a5e5c 646864"), PAVING, rough=0.8, bevel=0.55)
-    img = overgrow(img, f"flagstone_moss_{k}", MOSS, (0.05, 0.03, 0.08, 0.04)[k], _joints(PAVING) * 0.8, keep=0.25)
-    return dust(img, f"flagstone_snow_{k}", RIME[:4], (0.17, 0.24, 0.13, 0.30)[k], _joints(PAVING) * 0.55)
+    """Broad worn slabs. The snow has mostly been trodden away: a breath of rime on the stone, never white lines in the joints."""
+    img, _ = courses("flagstone", ramp(hx("707374"), hx("8f9290"), 6), pal("5f6263 686b6b"), SLABS, rough=0.8, bevel=0.4)
+    img = overgrow(img, f"flagstone_moss_{k}", MOSS, (0.04, 0.02, 0.07, 0.03)[k], _joints(SLABS) * 0.8, keep=0.35)
+    return overgrow(img, f"flagstone_rime_{k}", pal("8b908c 989e9a a6aca9 b3b9b7"), (0.10, 0.18, 0.05, 0.30)[k], keep=0.35)
 
 
 def terrace_stone() -> Image.Image:
@@ -286,6 +288,22 @@ LEAVE = ("aurora_portal", "solstice_crystal", "ornament_glass", "prism_", "_glas
 # Pieces of a larger picture: their edges belong to the neighbour and not to themselves.
 PIECES = ("storybook_page", "star_chart_tile", "giant_toy", "bed_", "tapestry", "banner")
 DOWN = ("log", "bark", "pillar", "stem", "cone", "kelp", "cylinder", "pipe", "robe", "bell", "candy_stick", "sheet", "coral_pillar")
+
+
+BRIGHT = ("shard", "crystal", "star", "compass", "coral", "aurora", "spawn_egg", "music_disc", "pearl", "bellflower")
+
+
+def calm(img: Image.Image, name: str, grain: float = 3.4, loud: float = 0.52) -> Image.Image:
+    """For things in the hand and on the head: the loudest colours come down a little and flat areas get some life. What is meant to gleam stays as it is."""
+    if any(part in name for part in BRIGHT):
+        return img
+    a = np.asarray(img.convert("RGBA")).astype(float)
+    rgb = a[..., :3]
+    chroma = (rgb.max(-1) - rgb.min(-1)) / 255
+    less = np.where(chroma > loud, (loud + (chroma - loud) * 0.35) / np.maximum(chroma, 1e-6), 1)[..., None]
+    grey = (rgb @ np.array([0.3, 0.59, 0.11]))[..., None]
+    out = np.dstack([np.clip(np.round(grey + (rgb - grey) * less), 0, 255), a[..., 3]]).astype(np.uint8)
+    return soften(Image.fromarray(out, "RGBA"), name, grain, 0.10, wrap=False)
 
 
 def finish(img: Image.Image, name: str) -> Image.Image:

@@ -51,6 +51,7 @@ final class TerrainMap {
             int x0 = cx - size / 2, z0 = cz - size / 2;
             int[][] h = new int[n][n];
             String[][] biome = new String[n][n];
+            int[][][] reef = new int[n][n][];                     // lowest and highest place in this column where the coral caverns are
             long start = System.nanoTime();
             IntStream.range(0, n).parallel().forEach(i -> {
                 NoiseBiomeResolver biomes = generator.getBiomeSource().createCachingResolver(random);
@@ -58,6 +59,9 @@ final class TerrainMap {
                     int x = x0 + j * step, z = z0 + i * step;
                     h[i][j] = generator.getFirstFreeHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, random) - 1;
                     biome[i][j] = biomes.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(h[i][j]), QuartPos.fromBlock(z)).unwrapKey().orElseThrow().identifier().getPath();
+                    if ((i & 1 | j & 1) == 0) for (int y = -60; y < h[i][j]; y += 4)
+                        if (biomes.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z)).is(Frostbound.id("frost_coral_caverns")))
+                            reef[i][j] = new int[] {reef[i][j] == null ? y : reef[i][j][0], y};
                 }
             });
             int zoom = Math.max(1, 1000 / n), cut = a.length > 2 ? 220 : 0;
@@ -105,7 +109,19 @@ final class TerrainMap {
                 Frostbound.LOGGER.info("[Map] {} quantiles{}", name, q);
             }
             Frostbound.LOGGER.info("[Map] {} in {} ms", file, (System.nanoTime() - start) / 1_000_000);
-            share.forEach((b, count) -> Frostbound.LOGGER.info("[Map] {} {}%  best {}", b, Math.round(count * 1000.0 / n / n) / 10.0,
+            Map<String, Integer> above = new TreeMap<>();
+            int low = 999, high = -999;
+            for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) if (reef[i][j] != null) {
+                above.merge(biome[i][j], 1, Integer::sum);
+                low = Math.min(low, reef[i][j][0]);
+                high = Math.max(high, reef[i][j][1]);
+            }
+            Frostbound.LOGGER.info("[Map] coral caverns from y={} to y={}, below {}", low, high, above);
+            Map<String, java.util.List<Integer>> heights = new HashMap<>();
+            for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) heights.computeIfAbsent(biome[i][j], b -> new java.util.ArrayList<>()).add(h[i][j]);
+            heights.values().forEach(java.util.Collections::sort);
+            share.forEach((b, count) -> Frostbound.LOGGER.info("[Map] {} {}%  y {}..{}..{}  best {}", b, Math.round(count * 1000.0 / n / n) / 10.0,
+                heights.get(b).get(count / 10), heights.get(b).get(count / 2), heights.get(b).get(count * 9 / 10),
                 best.containsKey(b) ? "x=%d y=%d z=%d same=%d line=%d".formatted(best.get(b)[1], best.get(b)[2], best.get(b)[3], best.get(b)[4], best.get(b)[5]) : "-"));
         } catch (Exception ex) {
             Frostbound.LOGGER.error("[Map] failed", ex);
