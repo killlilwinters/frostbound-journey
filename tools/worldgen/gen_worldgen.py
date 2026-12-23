@@ -517,8 +517,8 @@ def build_features() -> dict[str, list[str | None]]:
         template_cave("cavern_moss_arc", "moss_arc", rarity(6)),
         placed("cavern_mirror_ice_floes", mirror_river, [count(3), SQUARE, CAVERN_Y, scan("down"), BIOME]),
         placed("cavern_aurora_moss", moss_patch, [count(26), SQUARE, CAVERN_Y, scan("down"), yoff(1), BIOME]),
-        placed("cavern_crystal_spires", floor_spires, [count(22), SQUARE, CAVERN_Y, scan("down"), BIOME]),
-        placed("cavern_crystal_stalactites", hanging_spires, [count(26), SQUARE, CAVERN_Y, scan("up"), BIOME]),
+        placed("cavern_crystal_spires", floor_spires, [count(9), SQUARE, CAVERN_Y, scan("down"), BIOME]),
+        placed("cavern_crystal_stalactites", hanging_spires, [count(10), SQUARE, CAVERN_Y, scan("up"), BIOME]),
         placed("cavern_ceiling_clusters", ceiling_clusters,
                [count(100), SQUARE, CAVERN_Y, scan("up"), yoff(-1), BIOME, filt(AIR)]),
     ]
@@ -644,7 +644,7 @@ BIOME_DEFS: dict[str, dict] = {
     "frosted_pine_valley": dict(temp=-0.2, down=0.6, sky="#9ab8ff", fog="#e6eeff", water="#3f76e4", water_fog="#050533",
                                 grass="#79a07e", foliage="#58865f", parts=[("frostbound:drifting_snow", 0.0012)],
                                 music="minecraft:music.overworld.forest", creatures=[WOLVES, RABBITS, FOXES]),
-    "solstice_crystal_caverns": dict(temp=-0.4, down=0.4, sky="#7fa1ff", fog="#9fd8ff", water="#2fa8c8", water_fog="#0a3044",
+    "solstice_crystal_caverns": dict(temp=-0.4, down=0.4, sky="#1c2740", fog="#141a2c", water="#2fa8c8", water_fog="#0a3044",
                                      grass="#6fa89a", foliage="#4f8a7a", glow="#2c3654", parts=[("minecraft:glow", 0.003)],
                                      music="minecraft:music.overworld.lush_caves", creatures=[], cave=True),
     **tales.BIOMES,
@@ -654,7 +654,9 @@ BIOME_DEFS: dict[str, dict] = {
 def biome_json(bid: str, d: dict, feats: list[str]) -> dict:
     steps: list[list[str]] = [[] for _ in range(11)]
     for i, lst in VANILLA_STEPS.items():
-        steps[i] = [f for f in lst if bid != "solstice_crystal_caverns" or not f.startswith(PALE_BLOBS)]
+        steps[i] = [f for f in lst if bid not in ("solstice_crystal_caverns", "frost_coral_caverns") or not f.startswith(PALE_BLOBS)]
+        if bid == "frost_coral_caverns":                                                     # sealed off: no springs, no lakes, no rooms but its own
+            steps[i] = [f for f in steps[i] if i not in (1, 2, 3, 8)]
     for f in feats:
         steps[step_of(f)].append(f)
     if d.get("freeze", True):
@@ -849,8 +851,9 @@ def tags() -> None:
     tag(NS, "frostbound_surface", surface)
     tag("minecraft", "is_overworld", allb)
     tag("minecraft", "stronghold_biased_to", surface)
-    tag("minecraft", "has_structure/mineshaft", allb)
-    tag("minecraft", "has_structure/trial_chambers", allb)
+    dug = [b for b in allb if b not in ("frost_coral_caverns", "frozen_lantern_fjord")]       # nothing may be dug through the coral halls
+    tag("minecraft", "has_structure/mineshaft", dug)
+    tag("minecraft", "has_structure/trial_chambers", dug)
     tag("minecraft", "has_structure/ruined_portal_standard", [b for b in surface if b not in ("aurora_glacier", "astral_observatory_peaks", "frozen_lantern_fjord")])
     tag("minecraft", "has_structure/ruined_portal_mountain", ["aurora_glacier", "shattered_ornament_peaks", "astral_observatory_peaks"])
     tag("minecraft", "has_structure/igloo", ["gift_tundra", "frosted_pine_valley", "midnight_astral_snowfield", "sleigh_bell_woods"])

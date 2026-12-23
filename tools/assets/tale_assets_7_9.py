@@ -23,7 +23,7 @@ def blocks(B, family, LEAF) -> list:
         B("mossy_archive_bookshelf", "Mossy Archive Bookshelf", model="shelf", loot="books", tags=POWER, tex={"end": "minecraft:block/mossy_stone_bricks", "top": "minecraft:block/mossy_stone_bricks"}),
         B("inscribed_storybook_block", "Inscribed Storybook Block", model="varied"),
         B("storybook_page", "Giant Storybook Page", model="page", tool=None),
-        B("bound_pages", "Bound Pages", model="column", tool=None),
+        B("bound_pages", "Bound Pages", model="shelf", tool=None, tex={"end": "bound_pages_top", "top": "bound_pages_top"}),
         B("snow_dusted_flagstone", "Snow-Dusted Flagstone", model="varied", tags=GROUND),
         B("stacked_tomes", "Stacked Tomes", model="tomes", tool="axe", loot="tomes"),
         B("archive_brass_lantern", "Archive Brass Lantern", model="lantern", tags=[f"{NS}:mild_warmth_sources"]),
@@ -57,7 +57,7 @@ def blocks(B, family, LEAF) -> list:
 
 ITEMS = [("cauldron_spring_bucket", "Bucket of Cauldron Spring Water")]
 MODELS = ("page", "shelf", "tomes", "pane", "vial", "strand", "net", "hung_net", "lens")
-BARE = ["lighthouse_beacon_block"]
+BARE = ["lighthouse_beacon_block", "snow_dusted_flagstone", "storybook_page"]
 
 # The lore of the lecterns. LoreBooks.java has the same list: name, title, author and number of pages.
 LORE = {

@@ -158,10 +158,16 @@
     ],
     [
       "minecraft:monster_room",
-      "minecraft:monster_room_deep"
+      "minecraft:monster_room_deep",
+      "frostbound:abbey_way"
     ],
-    [],
-    [],
+    [
+      "frostbound:abbey_parts"
+    ],
+    [
+      "frostbound:cloister_arches",
+      "frostbound:rose_shrines"
+    ],
     [
       "minecraft:ore_dirt",
       "minecraft:ore_gravel",
@@ -191,7 +197,8 @@
       "minecraft:underwater_magma",
       "minecraft:disk_sand",
       "minecraft:disk_clay",
-      "minecraft:disk_gravel"
+      "minecraft:disk_gravel",
+      "frostbound:ancient_firs"
     ],
     [],
     [
@@ -199,7 +206,11 @@
       "minecraft:spring_lava"
     ],
     [
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "frostbound:glade_mossy_boulders",
+      "frostbound:cathedral_firs",
+      "frostbound:cathedral_roses",
+      "frostbound:cathedral_undergrowth"
     ],
     [
       "minecraft:freeze_top_layer"

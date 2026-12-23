@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:crimson_frost_rose"
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "frostbound:tall_crimson_frost_rose",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 2
+      }
+    ]
+  }
+}

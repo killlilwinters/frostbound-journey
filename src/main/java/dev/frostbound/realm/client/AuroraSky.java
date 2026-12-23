@@ -138,7 +138,7 @@ public final class AuroraSky implements CustomSkyboxRenderer {
     /** How strong the Overworld's aurora is here; it swells and fades over a few seconds when the traveller crosses into another biome. */
     private float overBiome(ClientLevel level) {
         var biome = level.getBiome(Minecraft.getInstance().gameRenderer.mainCamera().blockPosition());
-        float target = biome.is(FrostboundBiomes.MIDNIGHT_ASTRAL_SNOWFIELD) ? 1.15F
+        float target = biome.is(FrostboundBiomes.MIDNIGHT_ASTRAL_SNOWFIELD) || biome.is(FrostboundBiomes.ASTRAL_OBSERVATORY_PEAKS) ? 1.15F
             : biome.is(FrostboundBiomes.AURORA_GLACIER) || biome.is(FrostboundBiomes.SHATTERED_ORNAMENT_PEAKS) ? 1
             : ClientFrostState.state().liberated() ? 0 : .7F;
         long now = System.nanoTime();
@@ -148,11 +148,20 @@ public final class AuroraSky implements CustomSkyboxRenderer {
         return strength;
     }
 
+    private static boolean underground(ClientLevel level) {
+        var eye = Minecraft.getInstance().gameRenderer.mainCamera().blockPosition();
+        return eye.getY() < 46 && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, eye) == 0;
+    }
+
     @Override
     public boolean renderSky(RenderPass pass, LevelRenderState level, SkyRenderState sky, Matrix4fc view) {
         var vanilla = Minecraft.getInstance().levelRenderer.skyRenderer();
         if (disabled || vanilla == null) return false;
         boolean overworld = Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == Level.OVERWORLD;
+        if (overworld && underground(Minecraft.getInstance().level)) {
+            blue = 0;
+            return true;                                             // at the far end of a great cavern there is darkness, not the sky
+        }
         float power = overworld ? overBiome(Minecraft.getInstance().level) * Math.clamp(sky.starBrightness * 2.2F - .1F, 0, 1) : 1;
         blue = overworld ? power : 0;
         if (power < .02F) return false;

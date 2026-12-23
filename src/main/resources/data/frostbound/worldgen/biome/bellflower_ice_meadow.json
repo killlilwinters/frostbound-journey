@@ -165,14 +165,18 @@
     ],
     [
       "minecraft:monster_room",
-      "minecraft:monster_room_deep"
+      "minecraft:monster_room_deep",
+      "frostbound:feast_lanes",
+      "frostbound:feast_town"
     ],
     [
       "frostbound:bellflower_arcades",
       "frostbound:shepherds_folds",
       "frostbound:dry_stone_walls"
     ],
-    [],
+    [
+      "frostbound:feast_wayside"
+    ],
     [
       "minecraft:ore_dirt",
       "minecraft:ore_gravel",

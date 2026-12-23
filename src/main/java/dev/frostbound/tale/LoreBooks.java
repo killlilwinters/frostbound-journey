@@ -36,6 +36,19 @@ public final class LoreBooks {
             new Tale("elegy", "The Last Reader", "The Librarian", 2),
             new Tale("reef", "Log of the Cormorant", "Her First Mate", 3),
             new Tale("solstice", "Tablet from Beneath the Altar", "The Last Sexton", 3),
+            new Tale("post", "The Route Book", "Postmistress Finch", 3),
+            new Tale("feast", "Seating Plan, Fourth Version", "Mother of the Bride", 3),
+            new Tale("guests", "Guest Book of the Warm Inn", "Many Hands", 3),
+            new Tale("candles", "Order Book of the Guild", "Master Tallow", 3),
+            new Tale("waltz", "Notes on a Music Box", "Bram, Toymaker", 3),
+            new Tale("quilt", "Minutes of the Quilting Circle", "Secretary: Ida", 3),
+            new Tale("registry", "The Register, Open Page", "The Registrar", 3),
+            new Tale("bills", "Bills, Paid and Otherwise", "The Apothecary", 3),
+            new Tale("ledger", "Customs Ledger, Volume IX", "Inspector Hale", 3),
+            new Tale("wrasse", "To the Inspector, with Regards", "Captain Wrasse", 3),
+            new Tale("slate", "The Slate of the Drowned Bell", "Mother Bream", 2),
+            new Tale("tides", "The Harbour Master's Book", "Harbour Master Oake", 3),
+            new Tale("tobin", "Letters to Marigold", "Tobin", 3),
             new Tale("stars", "Notes from the Upper Terrace", "The Night Astronomer", 3));
 
     public static ItemStack of(String id) {

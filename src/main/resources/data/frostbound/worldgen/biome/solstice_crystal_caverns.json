@@ -102,8 +102,8 @@
       "modifier": "append"
     },
     "minecraft:visual/ambient_light_color": "#2c3654",
-    "minecraft:visual/fog_color": "#9fd8ff",
-    "minecraft:visual/sky_color": "#7fa1ff",
+    "minecraft:visual/fog_color": "#141a2c",
+    "minecraft:visual/sky_color": "#1c2740",
     "minecraft:visual/water_fog_color": "#0a3044"
   },
   "carvers": [

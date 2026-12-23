@@ -86,6 +86,7 @@ def main(jar: str) -> None:
 
     write("frostbound", "noise/gorge", {"base_octave": -8, "octave_count": 3, "amplitude_modifiers": [1.0, 0.45, 0.12], "base_amplitude": 1.0})
     write("frostbound", "noise/cave_river", {"base_octave": -7, "octave_count": 2, "amplitude_modifiers": [1.0, 0.3], "base_amplitude": 1.0})
+    write("frostbound", "noise/reef", {"base_octave": -6, "octave_count": 3, "amplitude_modifiers": [1.0, 0.45, 0.2], "base_amplitude": 1.0})
     func("warmth", json.loads(z.read("data/minecraft/worldgen/density_function/overworld/temperature.json")))
     write("frostbound", "noise/realm", {"base_octave": -10, "octave_count": 3, "amplitude_modifiers": [1.0, 0.8, 0.25], "base_amplitude": 1.0})
     write("frostbound", "noise/fjord", {"base_octave": -9, "octave_count": 3, "amplitude_modifiers": [1.0, 0.5, 0.15], "base_amplitude": 1.0})

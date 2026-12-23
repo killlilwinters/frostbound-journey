@@ -55,3 +55,14 @@ fall once the Frost King is beaten.
   a trinket for it; carol singers gather at the tree after dark; a trade that only exists while a blizzard lasts. Check first what
   `village/` already does, so that nothing is built twice.
 - Outcomes that fit the biome the gift lies in, and a few that need two friends standing nearby.
+
+## Added 2026-12-23: a villager who sells silk touch
+
+The user: the solstice crystals "should only be broken with a pickaxe with a silk touch. And I guess that pickaxe could be sold by a villager […]
+Or the silk touch enchantment book will be sold by some villager. Right, with some chance." And later: "You can do the soft touch villagers stuff in
+the last milestone add-on when you're going to be working on gifts and villagers."
+
+- The crystal rule itself is already in the game (`tale/CrystalCutting.java`, loot `silk:` for the four `*_solstice_crystal_block`s).
+- For AM13: Winter Merchant, level 4, by chance (3 of 6 offers are drawn): "Crystal-Cutter's Pickaxe", an iron pickaxe with Silk Touch and Unbreaking II,
+  about 22 emeralds and 4 ice solstice shards, 2 uses. Level 5, by chance: a Silk Touch book for about 30 emeralds and a book, 2 uses. Both through
+  `given_item_modifier` / `minecraft:set_enchantments` in `tools/villagers/gen_villager_assets.py`.

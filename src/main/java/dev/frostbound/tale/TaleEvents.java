@@ -73,6 +73,7 @@ public final class TaleEvents {
         bus.addListener(TaleEvents::onLearning);
         bus.addListener(TaleEvents::onSpyglass);
         bus.addListener(TaleEvents::onBlow);
+        CrystalCutting.install(bus);
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {

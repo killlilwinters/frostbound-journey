@@ -3,11 +3,13 @@ package dev.frostbound.tale.world;
 import dev.frostbound.tale.HangingNetBlock;
 import dev.frostbound.tale.HarborBlocks;
 import dev.frostbound.tale.LoreBooks;
+import dev.frostbound.tale.ReefBlocks;
 import dev.frostbound.worldgen.feature.CanyonWalls;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.BannerBlock;
@@ -90,7 +92,7 @@ final class Fjord {
     /** An old sailing ship, frozen in where the ice lifted it: heeled over, with its masts bare or in rags, lamps in the rigging and planks laid across to the cliffs. */
     static boolean ship(Brush b) {
         int sea = b.level().getSeaLevel() - 1;
-        if (b.at().getY() > sea + 3) return false;
+        if (b.at().getY() > sea + 3 || Harbor.covers(b, b.at(), 13)) return false;
         BlockPos o = b.at().atY(sea);
         Direction ahead = null;
         int best = 0;
@@ -107,12 +109,12 @@ final class Fjord {
         }
         if (ahead == null || best < 39 || b.near(LAMP, 15, 1, 18, 1) || b.near(() -> Blocks.DARK_OAK_PLANKS, 15, -2, 8, 2)) return false;
         if (b.chance(0.5)) ahead = ahead.getOpposite();
-        new Ship(new Plan(b, o, ahead), b.in(10, 13), b.in(3, 4), b.any(-1, 1) * (0.05 + 0.07 * b.random().nextDouble()), b.any(-1, 1) * (0.14 + 0.16 * b.random().nextDouble())).build();
+        new Ship(new Plan(b, o, ahead), b.in(10, 13), b.in(3, 4), b.any(-1, 1) * (0.05 + 0.07 * b.random().nextDouble()), b.any(-1, 1) * (0.14 + 0.16 * b.random().nextDouble()), false).build();
         return true;
     }
 
     /** On the plan v runs from stern to bow, u across. {@code pitch} and {@code roll} are how far it rises with every block forward and to the side. */
-    private record Ship(Plan p, int half, int beam, double pitch, double roll) {
+    record Ship(Plan p, int half, int beam, double pitch, double roll, boolean sunk) {
         private static final int DECK = 5;
         private static final BlockState DARK = Blocks.DARK_OAK_PLANKS.defaultBlockState(), LIGHT = Blocks.SPRUCE_PLANKS.defaultBlockState();
 
@@ -168,6 +170,14 @@ final class Fjord {
             rail();
             quarters();
             hold();
+            if (sunk) {
+                breach();
+                stump((int) Math.round(half * 0.02), b.in(9, 12), beam + 1);
+                stump((int) Math.round(half * 0.58), b.in(3, 6), 0);
+                overgrow();
+                p.finish();
+                return;
+            }
             int main = (int) Math.round(half * 0.02), fore = (int) Math.round(half * 0.58), tall = b.in(15, 18), less = tall - b.in(2, 3), nest = b.in(8, 9);
             mast(main, tall, nest, beam + 1);
             mast(fore, less, nest, beam);
@@ -178,6 +188,66 @@ final class Fjord {
             snow();
             p.finish();
             for (int side = -1; side <= 1; side += 2) gangway(side, b.in(-2, 1) - 3);
+        }
+
+        /** Two or three holes that the ice has pressed into the hull. */
+        private void breach() {
+            Brush b = p.b;
+            for (int k = b.in(2, 3); k > 0; k--) {
+                int side = k % 2 == 0 ? 1 : -1, v = b.in(-half / 2, half - 3), h = b.in(1, 4);
+                double r = 1.5 + 1.1 * b.random().nextDouble();
+                for (int a = -3; a <= 3; a++) for (int c = -3; c <= 3; c++) for (int u = beam - 2; u <= beam + 1; u++) {
+                    if (Math.hypot(a, c) + 0.5 * b.random().nextDouble() > r) continue;
+                    BlockPos q = at(side * u, v + a, h + c);
+                    BlockState s = b.get(q);
+                    if (s.is(BlockTags.PLANKS) || s.is(RAIL.get()) || s.is(Blocks.SPRUCE_FENCE)) b.force(q, Brush.AIR);
+                }
+            }
+            for (int v = half - b.in(2, 4); v <= half + 1; v++) for (int u = -beam - 1; u <= beam + 1; u++) for (int h = DECK; h <= DECK + 3; h++) {
+                BlockPos q = at(u, v, h);
+                if (b.chance(0.5) && (b.get(q).is(BlockTags.PLANKS) || b.get(q).is(RAIL.get()) || b.get(q).is(Blocks.SPRUCE_FENCE))) b.force(q, Brush.AIR);
+            }
+        }
+
+        /** What is left of a mast. */
+        private void stump(int v, int tall, int yard) {
+            Brush b = p.b;
+            for (int h = 1; h <= DECK + tall; h++) p.set(at(0, v, h), Brush.pillar(() -> Blocks.DARK_OAK_LOG, Direction.Axis.Y));
+            if (yard == 0) return;
+            BlockPos c = at(0, v, DECK + tall - 2).relative(p.ahead);
+            for (int x = -yard; x <= yard; x++) {
+                if (x == yard && b.chance(0.5)) continue;
+                BlockPos q = c.relative(p.right, x).above((int) Math.round(x * roll * 0.8));
+                p.set(q, Brush.pillar(() -> Blocks.DARK_OAK_LOG, p.right.getAxis()));
+                if (Math.abs(x) == yard - 1) b.hang(q.below(), b.in(0, 1), LAMP);
+                else if (b.chance(0.45)) p.add(q.below(), SAIL.get().defaultBlockState());
+                else if (b.chance(0.5)) b.icicle(q.below(), b.in(1, 3));
+            }
+        }
+
+        /** Clear ice and coral have grown over whatever lay still long enough. */
+        private void overgrow() {
+            Brush b = p.b;
+            BlockState glass = ReefBlocks.GLACIER_GLASS_ICE.get().defaultBlockState();
+            for (int k = b.in(5, 8); k > 0; k--) {
+                int v = b.in(-half, half), side = b.any(-1, 1), h = b.in(2, DECK + 2);
+                BlockPos c = at(side * ((int) wide(v) + 1), v, h);
+                for (BlockPos q : BlockPos.betweenClosed(c, c.offset(b.in(0, 1), b.in(0, 1), b.in(0, 1)))) if (b.isOpen(q)) b.force(q, glass);
+            }
+            ReefBlocks.Hue one = b.any(ReefBlocks.Hue.values()), two = b.any(ReefBlocks.Hue.CYAN, ReefBlocks.Hue.MAGENTA);
+            for (int v = -half; v <= half; v++) for (int u = -beam - 1; u <= beam + 1; u++) {
+                int top = cabin(v) ? DECK + 4 : bow(v) ? DECK + 1 : DECK;
+                BlockPos deck = at(u, v, top);
+                boolean rim = !hull(u + 1, v, DECK) || !hull(u - 1, v, DECK);
+                if (!b.get(deck).canOcclude() || !hull(u, v, DECK)) continue;
+                if (b.chance(rim ? 0.16 : 0.07)) b.force(deck, ReefBlocks.CORAL.get(b.chance(0.5) ? one : two));
+                if (b.isOpen(deck.above()) && b.chance(rim ? 0.24 : 0.13)) b.force(deck.above(), Reef.fan(b.chance(0.5) ? one : two, Direction.UP));
+                if (rim && b.chance(0.3)) {                                                                // blooms on the outer planks
+                    Direction out = u > 0 ? p.right : p.right.getOpposite();
+                    BlockPos side = at(u, v, b.in(1, 4)).relative(out);
+                    if (b.isOpen(side) && b.get(side.relative(out.getOpposite())).canOcclude()) b.force(side, Reef.fan(b.any(one, two), out));
+                }
+            }
         }
 
         private void keel() {
@@ -217,11 +287,11 @@ final class Fjord {
             // inside: the captain's table, bed and chest
             int back = -half + 1;
             put(-1, back + 1, DECK + 1, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, p.ahead));
-            b.stock(at(-1, back + 1, DECK + 1), "ship_cabin");
+            b.stock(at(-1, back + 1, DECK + 1), sunk ? "sunken_cabin" : "ship_cabin");
             put(0, back + 1, DECK + 1, Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
             put(1, back + 1, DECK + 1, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, p.ahead).setValue(LecternBlock.HAS_BOOK, true));
             if (b.reach(at(1, back + 1, DECK + 1)) && b.level().getBlockEntity(at(1, back + 1, DECK + 1)) instanceof LecternBlockEntity desk) {
-                desk.setBook(b.chance(0.6) ? LoreBooks.of("harbor") : LoreBooks.any(b.random()));
+                desk.setBook(sunk ? LoreBooks.of("reef") : b.chance(0.6) ? LoreBooks.of("harbor") : LoreBooks.any(b.random()));
             }
             b.hang(at(0, back + 3, DECK + 4).below(), 0, LAMP);
             for (int u = -1; u <= 1; u++) for (int v = back + 2; v <= back + 3; v++) if (b.isOpen(at(u, v, DECK + 1))) put(u, v, DECK + 1, Blocks.CARPET.pick(DyeColor.RED).defaultBlockState());
@@ -244,7 +314,7 @@ final class Fjord {
                 if (!b.get(q).isAir() || !b.get(q.below()).canOcclude()) continue;
                 boolean stocked = k < 3;
                 p.set(q, k == 5 ? Blocks.HAY_BLOCK.defaultBlockState() : Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, k % 3 == 0 ? Direction.UP : b.side()));
-                if (stocked) b.stock(q, "ship_hold");
+                if (stocked) b.stock(q, sunk ? "sunken_hold" : "ship_hold");
                 if (!stocked && b.chance(0.4) && b.get(q.above()).isAir()) p.set(q.above(), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
             }
             int hatch = (int) Math.round(half * 0.3);
@@ -418,7 +488,7 @@ final class Fjord {
     static boolean pier(Brush b) {
         int sea = b.level().getSeaLevel(), y = sea + b.in(3, 7);
         CanyonWalls.Spot s = CanyonWalls.find(b.level(), b.random(), b.at(), 8, 40);
-        if (s == null || s.rim() < y + 2 || s.foot() > y - 2) return false;
+        if (s == null || s.rim() < y + 2 || s.foot() > y - 2 || Harbor.covers(b, s.open(), 6)) return false;
         int[] face = Catwalk.faces(b, s.open(), s.out(), b.in(7, 11), y);
         if (!Catwalk.along(b, s.open(), s.out(), face, y, PIER, 26)) return false;
         for (int k = 0; k < 5; k++) {                                                                    // nets hung up below it to dry
@@ -460,7 +530,7 @@ final class Fjord {
     /** A round tower of slate on the edge of the cliff, a little out of true, with a winding stair and a lamp that still turns. */
     static boolean lighthouse(Brush b) {
         int sea = b.level().getSeaLevel(), rim = b.at().getY();
-        if (rim < sea + 12 || b.near(HarborBlocks.LIGHTHOUSE_BEACON_BLOCK, 16, 0, 30, 1)) return false;
+        if (rim < sea + 12 || Harbor.covers(b, b.at(), 8) || b.near(HarborBlocks.LIGHTHOUSE_BEACON_BLOCK, 16, 0, 30, 1)) return false;
         Direction out = null;
         for (Direction d : Direction.Plane.HORIZONTAL) for (int far = 7; far <= 14 && out == null; far += 3) {
             if (b.ground(b.at().getX() + d.getStepX() * far, b.at().getZ() + d.getStepZ() * far, sea + 60) < rim - 9) out = d;

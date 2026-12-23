@@ -17,6 +17,25 @@ final class Firs {
         return fir(b, SPRUCE, b.in(9, 16));
     }
 
+    /** A fir as old as the cathedral: a trunk of five blocks and boughs six wide. */
+    static boolean ancient(Brush b) {
+        int h = b.in(20, 30);
+        BlockPos foot = b.at();
+        if (b.unevenness(2) > 3 || b.get(foot).is(net.minecraft.tags.BlockTags.ICE)) return false;
+        for (int y = 2; y <= h; y += 3) for (int x = -2; x <= 2; x += 2) for (int z = -2; z <= 2; z += 2) if (!b.isOpen(foot.offset(x, y, z))) return false;
+        int bare = b.in(5, 8);
+        tiers(b, foot, h, 6, bare, SPRUCE);
+        for (int y = 0; y < h; y++) {
+            b.force(foot.above(y), Brush.pillar(() -> Blocks.SPRUCE_LOG, Direction.Axis.Y));
+            if (y < h * 0.6) for (Direction d : Direction.Plane.HORIZONTAL) b.force(foot.relative(d).above(y), Brush.pillar(() -> Blocks.SPRUCE_LOG, Direction.Axis.Y));
+        }
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            b.footing(foot.relative(d), 5, () -> Brush.pillar(() -> Blocks.SPRUCE_LOG, Direction.Axis.Y));
+            if (b.chance(0.7)) b.open(foot.relative(d, 2).above(), Brush.pillar(() -> Blocks.SPRUCE_LOG, d.getAxis()));
+        }
+        return true;
+    }
+
     static boolean crimson(Brush b) {
         return fir(b, CandleBlocks.CRIMSON_FIR_LEAVES.get().defaultBlockState(), b.in(8, 13));
     }

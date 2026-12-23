@@ -172,14 +172,18 @@
     ],
     [
       "minecraft:monster_room",
-      "minecraft:monster_room_deep"
+      "minecraft:monster_room_deep",
+      "frostbound:post_lanes",
+      "frostbound:post_town"
     ],
     [
       "frostbound:bell_shrine_arbors",
       "frostbound:fairy_rings",
       "frostbound:mossy_boulders"
     ],
-    [],
+    [
+      "frostbound:post_wayside"
+    ],
     [
       "minecraft:ore_dirt",
       "minecraft:ore_gravel",

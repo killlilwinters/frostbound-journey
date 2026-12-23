@@ -426,6 +426,230 @@
               "type": "minecraft:set_components",
               "components": {
                 "minecraft:written_book_content": {
+                  "title": "The Route Book",
+                  "author": "Postmistress Finch",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.post.1"
+                    },
+                    {
+                      "translate": "book.frostbound.post.2"
+                    },
+                    {
+                      "translate": "book.frostbound.post.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Seating Plan, Fourth Version",
+                  "author": "Mother of the Bride",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.feast.1"
+                    },
+                    {
+                      "translate": "book.frostbound.feast.2"
+                    },
+                    {
+                      "translate": "book.frostbound.feast.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Guest Book of the Warm Inn",
+                  "author": "Many Hands",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.guests.1"
+                    },
+                    {
+                      "translate": "book.frostbound.guests.2"
+                    },
+                    {
+                      "translate": "book.frostbound.guests.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Order Book of the Guild",
+                  "author": "Master Tallow",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.candles.1"
+                    },
+                    {
+                      "translate": "book.frostbound.candles.2"
+                    },
+                    {
+                      "translate": "book.frostbound.candles.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Notes on a Music Box",
+                  "author": "Bram, Toymaker",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.waltz.1"
+                    },
+                    {
+                      "translate": "book.frostbound.waltz.2"
+                    },
+                    {
+                      "translate": "book.frostbound.waltz.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Minutes of the Quilting Circle",
+                  "author": "Secretary: Ida",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.quilt.1"
+                    },
+                    {
+                      "translate": "book.frostbound.quilt.2"
+                    },
+                    {
+                      "translate": "book.frostbound.quilt.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Register, Open Page",
+                  "author": "The Registrar",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.registry.1"
+                    },
+                    {
+                      "translate": "book.frostbound.registry.2"
+                    },
+                    {
+                      "translate": "book.frostbound.registry.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Bills, Paid and Otherwise",
+                  "author": "The Apothecary",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.bills.1"
+                    },
+                    {
+                      "translate": "book.frostbound.bills.2"
+                    },
+                    {
+                      "translate": "book.frostbound.bills.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
                   "title": "Log of the Cormorant",
                   "author": "Her First Mate",
                   "generation": 1,
@@ -466,6 +690,143 @@
                     },
                     {
                       "translate": "book.frostbound.solstice.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Customs Ledger, Volume IX",
+                  "author": "Inspector Hale",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.ledger.1"
+                    },
+                    {
+                      "translate": "book.frostbound.ledger.2"
+                    },
+                    {
+                      "translate": "book.frostbound.ledger.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "To the Inspector, with Regards",
+                  "author": "Captain Wrasse",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.wrasse.1"
+                    },
+                    {
+                      "translate": "book.frostbound.wrasse.2"
+                    },
+                    {
+                      "translate": "book.frostbound.wrasse.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Slate of the Drowned Bell",
+                  "author": "Mother Bream",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.slate.1"
+                    },
+                    {
+                      "translate": "book.frostbound.slate.2"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Harbour Master's Book",
+                  "author": "Harbour Master Oake",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.tides.1"
+                    },
+                    {
+                      "translate": "book.frostbound.tides.2"
+                    },
+                    {
+                      "translate": "book.frostbound.tides.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Letters to Marigold",
+                  "author": "Tobin",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.tobin.1"
+                    },
+                    {
+                      "translate": "book.frostbound.tobin.2"
+                    },
+                    {
+                      "translate": "book.frostbound.tobin.3"
                     }
                   ]
                 }

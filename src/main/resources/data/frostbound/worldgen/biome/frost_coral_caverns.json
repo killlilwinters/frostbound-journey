@@ -94,16 +94,22 @@
       "argument": [
         {
           "particle": {
-            "type": "minecraft:glow"
+            "type": "minecraft:warped_spore"
           },
-          "probability": 0.002
+          "probability": 0.004
+        },
+        {
+          "particle": {
+            "type": "minecraft:crimson_spore"
+          },
+          "probability": 0.0026
         }
       ],
       "modifier": "append"
     },
     "minecraft:visual/ambient_light_color": "#1c2a48",
-    "minecraft:visual/fog_color": "#7fb0e8",
-    "minecraft:visual/sky_color": "#5f7ab0",
+    "minecraft:visual/fog_color": "#101c36",
+    "minecraft:visual/sky_color": "#1a2a4c",
     "minecraft:visual/water_fog_color": "#0a2a58"
   },
   "carvers": [
@@ -120,27 +126,18 @@
   "features": [
     [],
     [
-      "minecraft:lake_lava_underground",
-      "minecraft:lake_lava_surface"
-    ],
-    [
-      "minecraft:amethyst_geode"
-    ],
-    [
-      "minecraft:monster_room",
-      "minecraft:monster_room_deep"
+      "frostbound:coral_vault"
     ],
     [],
     [],
     [
-      "minecraft:ore_dirt",
-      "minecraft:ore_gravel",
-      "minecraft:ore_granite_upper",
-      "minecraft:ore_granite_lower",
-      "minecraft:ore_diorite_upper",
-      "minecraft:ore_diorite_lower",
-      "minecraft:ore_andesite_upper",
-      "minecraft:ore_andesite_lower",
+      "frostbound:sunken_ships"
+    ],
+    [
+      "frostbound:crew_camps",
+      "frostbound:whale_bones"
+    ],
+    [
       "minecraft:ore_tuff",
       "minecraft:ore_coal_upper",
       "minecraft:ore_coal_lower",
@@ -164,10 +161,7 @@
       "minecraft:disk_gravel"
     ],
     [],
-    [
-      "minecraft:spring_water",
-      "minecraft:spring_lava"
-    ],
+    [],
     [
       "minecraft:glow_lichen"
     ],

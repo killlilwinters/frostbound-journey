@@ -1,0 +1,9 @@
+{
+  "feature": "frostbound:crew_camp",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 26
+    }
+  ]
+}

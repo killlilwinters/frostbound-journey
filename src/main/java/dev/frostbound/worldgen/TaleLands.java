@@ -67,7 +67,8 @@ final class TaleLands {
             }
         });
         Climate.Parameter under = Climate.Parameter.span(0.2F, 0.9F), damp = Climate.Parameter.span(0.25F, 1), inland = Climate.Parameter.span(0.55F, 1);
-        mapper.accept(cave(heat(0), DRY, ANY, Climate.Parameter.span(0.22F, 0.98F), FROST_CORAL_CAVERNS));
+        // only where the land above is fjord: neither under the open sea nor under the mountains (Reef.Shape closes its halls along the same borders)
+        mapper.accept(Pair.of(new Climate.ParameterPoint(heat(0), DRY, Climate.Parameter.span(-0.19F, 1), Climate.Parameter.span(-0.375F, 1), Climate.Parameter.span(0.22F, 0.98F), ANY, 0), FROST_CORAL_CAVERNS));
         mapper.accept(cave(Climate.Parameter.span(SHIFT - 1, SHIFT + 1), damp, ANY, under, SOLSTICE_CRYSTAL_CAVERNS));
         for (int heat = 0; heat < LANDS.size(); heat++) {
             mapper.accept(cave(heat(heat), WET, inland, under, SOLSTICE_CRYSTAL_CAVERNS));

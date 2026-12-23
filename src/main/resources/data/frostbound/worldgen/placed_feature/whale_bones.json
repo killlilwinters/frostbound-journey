@@ -1,0 +1,9 @@
+{
+  "feature": "frostbound:whale_bones",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 34
+    }
+  ]
+}

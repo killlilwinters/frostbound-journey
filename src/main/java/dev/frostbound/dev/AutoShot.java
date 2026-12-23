@@ -98,7 +98,7 @@ public final class AutoShot {
             String line = steps.poll();
             String op = line.contains(" ") ? line.substring(0, line.indexOf(' ')) : line;
             String arg = line.contains(" ") ? line.substring(line.indexOf(' ') + 1).strip() : "";
-            if (server == null && java.util.Set.of("goto", "near", "frame", "gorge", "struct", "clearing").contains(op)) {
+            if (server == null && java.util.Set.of("goto", "near", "frame", "gorge", "struct", "clearing", "site").contains(op)) {
                 Frostbound.LOGGER.warn("[AutoShot] only in single player: {}", line);
                 continue;
             }
@@ -136,6 +136,10 @@ public final class AutoShot {
                     server.execute(() -> alongGorge(server, a));
                 }
                 case "clearing" -> server.execute(() -> clearing(server));
+                case "site" -> {
+                    String[] a = arg.split(" ");
+                    server.execute(() -> standIn(server, a));
+                }
                 case "struct" -> {
                     String[] a = arg.split(" ");
                     server.execute(() -> gotoStructure(server, a));
@@ -165,6 +169,25 @@ public final class AutoShot {
             @Override public boolean shouldInformAdmins() { return false; }
         };
         return server.createCommandSourceStack().withSource(logger);
+    }
+
+    /** {@code site <kind> u v y lookU lookV lookY}: stands in the nearest town or abbey, in its own coordinates, and looks at a point of it. */
+    private static void standIn(IntegratedServer server, String[] a) {
+        var players = server.getPlayerList().getPlayers();
+        if (players.isEmpty()) return;
+        ServerLevel level = players.getFirst().level();
+        BlockPos from = players.getFirst().blockPosition();
+        var place = dev.frostbound.tale.world.Sites.find(level, a[0], from.getX(), from.getZ(), 3);
+        if (place == null) {
+            Frostbound.LOGGER.warn("[AutoShot] no {} near {}", a[0], from.toShortString());
+            return;
+        }
+        int[] n = java.util.Arrays.stream(a).skip(1).mapToInt(Integer::parseInt).toArray();
+        BlockPos eye = place.at(n[0], n[1], n[2]), look = place.at(n[3], n[4], n[5]);
+        double dx = look.getX() - eye.getX(), dy = look.getY() - eye.getY(), dz = look.getZ() - eye.getZ();
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = (float) Math.toDegrees(-Math.atan2(dy, Math.hypot(dx, dz)));
+        Frostbound.LOGGER.info("[AutoShot] {} at {} facing {}; camera {}", a[0], place.heart().toShortString(), place.front(), eye.toShortString());
+        server.getCommands().performPrefixedCommand(source(server, "site"), String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", eye.getX() + 0.5, eye.getY() - 0.62, eye.getZ() + 0.5, yaw, pitch));
     }
 
     /** Teleports every player to a framed view of the nearest biome {@code id}; caverns get an open cave pocket. */

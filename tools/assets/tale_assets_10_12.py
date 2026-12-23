@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 
+import tale_words
 from boxmodel import box
 from tale_assets_4_6 import BRIGHT, GROUND, SIDES, plane
 
@@ -18,7 +19,7 @@ def blocks(B, family, LEAF) -> list:
     warm = [f"{NS}:mild_warmth_sources"]
     return [
         # ---- Frost-Coral Caverns
-        *(B(f"frost_coral_{h}", f"{title(h)} Frost-Coral Block", model="lit_glass", loot=f"crop:{h}_frost_coral_shard:1:3") for h in HUES),
+        *(B(f"frost_coral_{h}", f"{title(h)} Frost-Coral Block", model="coral", loot=f"crop:{h}_frost_coral_shard:1:3") for h in HUES),
         *(B(f"frost_coral_{h}_fan", f"{title(h)} Frost-Coral Fan", model="cluster", tool=None, loot=f"crop:{h}_frost_coral_shard:1:1") for h in HUES),
         B("luminous_kelp_pillar", "Luminous Kelp Pillar", model="column"),
         B("luminous_kelp", "Luminous Kelp", model="lit_strand", tool=None),
@@ -56,11 +57,12 @@ ITEMS = [
     ("abyssal_frost_charm", "Abyssal Frost Charm"),
     ("gilded_relic", "Gilded Relic"),
 ]
-MODELS = ("lit_strand", "chandelier", "stained_light", "candle_shrine", "star_chart", "telescope")
+MODELS = ("coral", "lit_strand", "chandelier", "stained_light", "candle_shrine", "star_chart", "telescope")
 BARE = [*(f"frost_coral_{h}" for h in HUES), "luminous_kelp_pillar", "star_chart_tile", "gilded_constellation_tile"]
 
 # More books for LORE in tale_assets_7_9.py, in the same form
 LORE = {
+    **tale_words.LORE,
     "reef": ("Log of the Cormorant", "Her First Mate", [
         "The solstice bell had not finished ringing when the harbour froze, all of it, between one stroke and the next. Nine ships. We heard the ice take hold of the keels like a hand.",
         "Then it pulled. The Marigold was near the cliff and stayed. We went down through the dark, upright, sails and all, and nobody was so much as wet. It set us on the floor of a place with no sky.",
@@ -69,13 +71,78 @@ LORE = {
         "On the longest night we opened all the doors, as we did every year, and lit one candle for each house in the valley. He came in among the others and sat down in the last row.",
         "We knew him. He was the king from the far north, whose own hall had grown so quiet. He asked us what the windows showed. We said: everybody who was ever welcome here. He looked for a long time and did not find himself.",
         "When he left, the candles leaned after him and went out, all but those that stand on stone. He swore that night that no door would open at midwinter again. Keep a shrine burning. He has never crossed a threshold that has one."]),
+    "ledger": ("Customs Ledger, Volume IX", "Inspector Hale", [
+        "17th. One sledge of blue glass for the abbey windows, no duty. One crate of brass for the observatory. Nine casks marked HERRING that ticked. Seized. They were clocks.",
+        "19th. Found star shards in a cheese. The cheese belongs to Captain Wrasse, who says it was a present for me. The raiders inland pay him well for them. What do they want with so many stars?",
+        "21st, the solstice. All hands off at noon for young Tobin's wedding. I have stamped his papers myself: ONE HEART, UNDECLARED, NO DUTY. Locking up at six. The water looks odd. It is not moving."]),
+    "wrasse": ("To the Inspector, with Regards", "Captain Wrasse", [
+        "My dear Hale, your men took my cheese. I enclose another. Kindly look inside before you slice it, the last fellow lost a tooth on a star.",
+        "You ask what the raiders want with them. I never asked. They pay in old gold, and they do not blow on their hands in the cold. That last thing I do not like at all.",
+        "After this load I am done with them. I mean to ask you for a licence, and for the name of whoever made that wedding cake. Come round the point on solstice night. The gate will be open. I shall be the one without a knife. W."]),
+    "slate": ("The Slate of the Drowned Bell", "Mother Bream", [
+        "Old Pell: 4 chowders, 11 ales, 1 window. The crew of the Cormorant: everything since Tuesday (Tobin pays after the wedding). Inspector Hale: 1 tea. Captain Wrasse: 1 tea, same table. Tell nobody.",
+        "Solstice. Free supper for whoever is not at the wedding. Six tables full. The bell on the porch rang by itself at the stroke of six, and everybody went out to look. I am keeping the fire up until they come back in."]),
+    "tides": ("The Harbour Master's Book", "Harbour Master Oake", [
+        "High water 5:12, low water 11:40. Cormorant in her berth, Marigold in hers, seven more at anchor, all of them dressed with flags for the wedding.",
+        "5:58. Sent the pilot boat back with Tobin, who had forgotten the ring. 6:00. The bell. The harbour has stopped. I do not know how else to write it. 6:01. There is frost on the inside of my window, in the shape of a hand.",
+        "Morning. Where the Cormorant lay the ice is as smooth as a table. Lamps burn under it, going down in a row, quite calmly. We leave by the cliff stairs at noon. All lanterns stay lit. Somebody may need to find the way up."]),
+    "tobin": ("Letters to Marigold", "Tobin", [
+        "Marigold, I am alive, and so are we all, and I am late, and I am sorry. The ship went down like a lift in a mine. We have air, coral to see by, and forty casks of herring.",
+        "Day 9. The cook has made a stove of the anchor. We sing at six, so that we do not lose count. I have planted a garden of the blue ones that ring. It sounds like your father's bees, a little.",
+        "Day 31. We are building a stair toward a light in the roof. If it is the moon, I know where I am. Should you read this before I reach you: the ring is in the eye of the whale, where nobody will look. Keep the candles lit. T."]),
     "stars": ("Notes from the Upper Terrace", "The Night Astronomer", [
         "Clear. Minus thirty. Coffee frozen in the pot. The great glass moves again since we warmed the bearings with lamps.",
         "It has become plain what the raiders are after. Wherever a stockade stands, a star has fallen beside it. Turn the eyepiece by night and the sky draws the way to the nearest of them by itself, in gold.",
         "Stand on the chart with a spyglass if your hands are too cold for the wheel; the instrument will understand. And look straight up once. There is a light at the top of everything that is not on any chart. It has windows."]),
 }
 
+SIGNS = {
+    **tale_words.SIGNS,
+    "harbor.customs": ("HARBOUR", "CUSTOMS", "Declare wool,", "glass & stars"),
+    "harbor.seized": ("SEIZED GOODS", "", "(also: the", "broom closet)"),
+    "harbor.barrier": ("HALT!", "Pay first.", "Complain", "afterwards."),
+    "harbor.tavern": ("", "The", "Drowned Bell", ""),
+    "harbor.menu": ("Tonight:", "chowder", "Tomorrow:", "what is left"),
+    "harbor.warehouse": ("NO SMOKING", "NO SLEEPING", "NO PIRATES", "(Wrasse!)"),
+    "harbor.sails": ("Sails & Veils", "The bride's is", "almost done.", "Knock!"),
+    "harbor.hull": ("Hull No. 12", "for T. & M.", "paid in full", "by all of us"),
+    "harbor.fish": ("TODAY: cod", "TOMORROW: cod", "SOLSTICE:", "wedding, closed"),
+    "harbor.home": ("Gone to see the", "ice. Soup is on", "the stove.", "J."),
+    "cove.den": ("The Honest Den", "", "No customs men", "after dark"),
+    "cove.keepout": ("NOT A COVE", "", "Nothing here.", "Turn around."),
+    "fjord.captain_snow": ("Capt. Snow", "has the watch.", "Do not relieve", "him till spring"),
+    "fjord.grave_1": ("Old Pell", "went out to", "look at the", "weather"),
+    "fjord.grave_2": ("Here lies the", "left boot of", "Insp. Hale. The", "right escaped."),
+    "fjord.grave_3": ("Nan Tarry", "never once", "lost at cards", ""),
+    "fjord.grave_4": ("A sailor.", "He sang low", "and tipped", "well."),
+    "fjord.way_1": ("HARBOUR", "1 mile by ice", "7 miles by", "cliff"),
+    "fjord.way_2": ("To the wedding:", "follow the", "lanterns", ""),
+    "fjord.way_3": ("Thin ice.", "Thick skull?", "Go ahead.", "Harbour Master"),
+    "abbey.gate": ("All are welcome", "", "Wipe your boots", "all the same."),
+    "abbey.banns": ("BANNS", "Marigold & Tobin", "Solstice night", "Bring candles"),
+    "abbey.bell": ("Old Gregor", "rang once by", "himself, then", "lay down."),
+    "abbey.supper": ("Supper at six.", "Seconds at", "half past. No", "thirds, Brother."),
+    "abbey.silence": ("SILENCE", "(this means the", "goose, too)", ""),
+    "abbey.garden": ("Take what heals.", "Leave the bees", "alone.", "Sr. Emberly"),
+    "abbey.founder": ("She laid the", "first stone and", "left the door", "open."),
+    "abbey.sexton": ("Knock loudly.", "I am only deaf", "on one side.", "The Sexton"),
+    "abbey.hostel": ("Wedding guests:", "upstairs, please", "Horses:", "please not"),
+    "abbey.grave_1": ("Brother Anselm", "He sang flat.", "We miss it.", ""),
+    "abbey.grave_2": ("Sister Maud", "kept the bees", "and the peace", ""),
+    "abbey.grave_3": ("Osric Mason", "The third arch", "is his. So is", "the crooked one."),
+    "abbey.grave_4": ("Little Wren", "Loved the snow.", "", ""),
+    "abbey.grave_5": ("The Ferryman", "Paid in full,", "both ways", ""),
+    "abbey.grave_6": ("Ida & Thom", "Seventy winters.", "One quilt.", ""),
+    "abbey.grave_7": ("A Goose", "Faithful,", "loud", ""),
+    "abbey.grave_8": ("Name unknown.", "Came in from", "the cold.", "Was welcome."),
+    "reef.garden": ("Tobin's garden", "They ring.", "Please do not", "step on Clara."),
+    "reef.tally": ("Day 31", "214 steps done.", "How many more?", "Ask the moon."),
+}
+
 LANG = {
+    **{f"sign.frostbound.{key}.{k + 1}": line for key, lines in SIGNS.items() for k, line in enumerate(lines)},
+    "item.frostbound.tobins_ring": "Tobin's Ring",
+    "block.frostbound.solstice_crystal.splintered": "It splinters. Only a silken touch brings a crystal home whole.",
     "item.frostbound.astrolabe_compass": "Astrolabe Compass",
     "item.frostbound.astrolabe_compass.outpost": "Pointing to the nearest raider outpost",
     "item.frostbound.astrolabe_compass.village": "Pointing to the nearest festive village",
@@ -98,10 +165,17 @@ def model(b, g) -> str | None:
     shape = lambda textures, elements, **more: {"parent": "minecraft:block/block", "textures": {"particle": next(iter(textures.values())), **textures}, "elements": elements, **more}  # noqa: E731
     turn = lambda name, k: {"model": name, "y": 90 * k} if k else {"model": name}  # noqa: E731
 
+    if b.model == "coral":
+        put(b.id, g.glowing_cube(t(b.id), 13))
+        g.w(bs, g.single(b))
+        return me
     if b.model == "lit_strand":
-        end = "_tip" if "kelp" in b.id else "_end"
+        # two crossed sheets that glow a little by themselves: enough to be seen in the dark, never as bright as a lamp
+        end, glow = ("_tip", 9) if "kelp" in b.id else ("_end", 5)
         for suffix in ("", end):
-            put(b.id + suffix, {"parent": "minecraft:block/cross_emissive", "textures": {"cross": t(b.id + suffix), "cross_emissive": t(b.id + suffix)}})
+            sheets = [{"from": [0.8, 0, 8], "to": [15.2, 16, 8], "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": a, "rescale": True}, "light_emission": glow, "shade_direction_override": "up",
+                       "faces": {d: {"uv": [0, 0, 16, 16], "texture": "#cross"} for d in ("north", "south")}} for a in (45, -45)]
+            put(b.id + suffix, {"ambientocclusion": False, "textures": {"particle": t(b.id + suffix), "cross": t(b.id + suffix)}, "elements": sheets})
         g.w(bs, {"variants": {"tip=false": {"model": me}, "tip=true": {"model": me + end}}})
         return g.generated_item(b.id, t(b.id + end))
     if b.model == "chandelier":
@@ -223,6 +297,45 @@ def chests(e, chest, ench, lore) -> dict[str, list]:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     scroll = lambda *names: [{"type": "minecraft:set_components", "components": {"minecraft:recipes": [n(x) for x in names]}}]  # noqa: E731
     return {
+        "post_letters": [(2, 5, [e("minecraft:paper", 12, 2, 8), e("minecraft:ink_sac", 6, 1, 4), e("minecraft:feather", 7, 1, 4), e("minecraft:writable_book", 5), e("minecraft:map", 4), e("minecraft:emerald", 6, 1, 3), e("minecraft:gold_nugget", 6, 2, 8)]),
+                         (1, 1, [lore("post"), e("minecraft:paper", 1, 1, 3)])],
+        "post_parcels": [(3, 5, [e(n("red_gift_block"), 3), e(n("gingerbread_cookie"), 8, 3, 8), e(n("festive_scarf"), 5), e(n("santa_hat"), 4), e("minecraft:clock", 4), e(n("peppermint_bark"), 7, 2, 6), e("minecraft:emerald", 7, 1, 5), e("minecraft:leather", 7, 2, 6),
+                                 e(n("brass_sleigh_bell"), 7, 1, 3), e("minecraft:lead", 5, 1, 2), e("minecraft:golden_carrot", 5, 1, 4), e("minecraft:honey_bottle", 6, 1, 3)])],
+        "foundry_store": [(3, 5, [e(n("brass_sleigh_bell"), 9, 2, 5), e("minecraft:gold_ingot", 8, 2, 6), e("minecraft:copper_ingot", 10, 5, 14), e("minecraft:coal", 9, 4, 12), e("minecraft:bell", 3), e(n("weathered_brass_block"), 6, 1, 4), e("minecraft:iron_ingot", 8, 2, 7)])],
+        "honey_store": [(3, 6, [e("minecraft:honey_bottle", 12, 2, 5), e("minecraft:honeycomb", 10, 2, 6), e("minecraft:wheat", 8, 4, 12), e("minecraft:bread", 8, 2, 6), e("minecraft:egg", 6, 2, 8), e("minecraft:sugar", 7, 2, 8), e(n("luminous_bellflower_petals"), 6, 1, 4),
+                                e("minecraft:pumpkin_pie", 6, 1, 3), e("minecraft:shears", 4), e("minecraft:honey_block", 4, 1, 2)])],
+        "bride_chest": [(1, 1, [lore("feast")]), (3, 5, [e("minecraft:white_wool", 8, 3, 9), e(n("luminous_bellflower_petals"), 8, 2, 6), e("minecraft:gold_nugget", 7, 3, 12), e("minecraft:emerald", 6, 1, 4), e("minecraft:golden_apple", 3), e("minecraft:diamond", 2),
+                                                         e(n("charm_of_the_bloom"), 2), e("minecraft:honey_bottle", 7, 1, 3), e(n("festive_scarf"), 5)])],
+        "bath_store": [(3, 5, [e(n("bottled_spring_steam"), 9, 1, 3), e("minecraft:honey_bottle", 7, 1, 3), e(n("hot_cocoa_mug"), 8, 1, 2), e("minecraft:white_carpet", 7, 2, 8), e("minecraft:candle", 8, 1, 5), e("minecraft:emerald", 7, 1, 4), e("minecraft:cooked_salmon", 8, 2, 5),
+                               e("minecraft:gold_ingot", 5, 1, 4), e(n("glacier_mint"), 6, 1, 4)])],
+        "chandler_store": [(1, 1, [lore("candles"), e(n("enchanted_beeswax"), 3, 2, 5)]),
+                           (3, 5, [e("minecraft:candle", 10, 3, 9), e("minecraft:honeycomb", 9, 2, 7), e("minecraft:string", 8, 3, 9), e(n("enchanted_beeswax"), 7, 1, 4), e(n("stormproof_wax_lantern"), 6, 1, 3), e("minecraft:gold_nugget", 7, 3, 12), e("minecraft:emerald", 6, 1, 4),
+                                   e(n("everburning_hearth_candle"), 3)])],
+        "toymaker_store": [(3, 5, [e("minecraft:note_block", 6, 1, 3), e(n("clockwork_scrap"), 9, 2, 6), e(n("music_box_cylinder"), 6, 1, 4), e(n("tuning_pin"), 6, 2, 5), e("minecraft:gold_nugget", 7, 3, 12), e("minecraft:redstone", 7, 2, 8), e("minecraft:emerald", 6, 1, 4),
+                                   e("minecraft:amethyst_shard", 6, 1, 5)]),
+                           (0, 1, [e(n(f"music_disc_{d}"), 1) for d in ("midnight_aurora", "peppermint_waltz", "clockwork_toybox")] + [e("minecraft:jukebox", 2)])],
+        "quilter_store": [(3, 6, [e(n("thermal_knit_yarn"), 9, 1, 4), e("minecraft:white_wool", 9, 3, 9), e("minecraft:red_dye", 6, 2, 6), e("minecraft:blue_dye", 6, 2, 6), e("minecraft:yellow_dye", 6, 2, 6), e("minecraft:string", 8, 3, 9), e("minecraft:shears", 5),
+                                  e(n("festive_scarf"), 5), e(n("woolen_bunting"), 6, 2, 6), e("minecraft:emerald", 6, 1, 4), e(n("quilted_tapestry"), 3)])],
+        "customs_office": [(1, 1, [lore("ledger")]),
+                           (3, 5, [e("minecraft:paper", 10, 3, 9), e("minecraft:ink_sac", 8, 2, 5), e("minecraft:emerald", 9, 2, 6), e("minecraft:gold_nugget", 8, 5, 16), e("minecraft:gold_ingot", 6, 1, 4), e("minecraft:map", 5),
+                                   e("minecraft:compass", 5), e("minecraft:writable_book", 5), e("minecraft:iron_ingot", 7, 2, 5)])],
+        "smuggled_goods": [(3, 5, [e("minecraft:clock", 9, 1, 3), e(n("raw_aurora_star"), 5, 1, 2), e("minecraft:honey_bottle", 6, 1, 3), e("minecraft:gunpowder", 7, 2, 6), e("minecraft:emerald", 6, 1, 4), e("minecraft:gold_ingot", 6, 1, 4),
+                                   e(n("mulled_cider"), 8, 1, 4), e("minecraft:firework_rocket", 6, 3, 9)])],
+        "harbor_store": [(3, 6, [e("minecraft:string", 9, 4, 12), e("minecraft:spruce_planks", 8, 8, 24), e(n("frost_rimed_sail"), 7, 3, 8), e(n("rope_net_bridge"), 6, 3, 8), e("minecraft:iron_ingot", 8, 2, 6), e("minecraft:coal", 9, 4, 12),
+                                 e("minecraft:honeycomb", 5, 1, 4), e(n("harbor_storm_lantern"), 6, 1, 3), e("minecraft:lead", 5, 1, 2), e("minecraft:copper_ingot", 8, 3, 9)]),
+                         (0, 1, [e("minecraft:iron_axe", 5, extra=ench), e("minecraft:shears", 5), e("minecraft:diamond", 1)])],
+        "tavern_cellar": [(1, 1, [lore("slate"), lore("tides")]),
+                          (4, 6, [e(n("mulled_cider"), 12, 2, 5), e("minecraft:bread", 9, 3, 8), e("minecraft:cooked_cod", 9, 3, 8), e("minecraft:rabbit_stew", 6), e("minecraft:pumpkin_pie", 7, 1, 4), e("minecraft:golden_carrot", 4, 1, 4),
+                                  e("minecraft:emerald", 6, 1, 4), e("minecraft:glass_bottle", 7, 2, 6), e(n("gingerbread_cookie"), 8, 3, 9)])],
+        "sailor_trunk": [(2, 4, [e("minecraft:leather_boots", 5, extra=ench), e("minecraft:leather_chestplate", 4, extra=ench), e(n("festive_scarf"), 5), e("minecraft:string", 8, 2, 6), e("minecraft:gold_nugget", 8, 3, 12), e("minecraft:bread", 8, 1, 4),
+                                 e(n("mulled_cider"), 7, 1, 2), e("minecraft:spyglass", 3), e("minecraft:fishing_rod", 6), e("minecraft:paper", 7, 1, 4), e("minecraft:emerald", 5, 1, 3), e(n("woolen_ear_flap_hat"), 3)])],
+        "smuggler_cache": [(1, 1, [lore("wrasse"), e("minecraft:gold_block", 1), e("minecraft:golden_apple", 2, 1, 2)]),
+                           (4, 6, [e(n("raw_aurora_star"), 8, 1, 3), e("minecraft:gold_ingot", 9, 3, 9), e("minecraft:emerald", 8, 3, 9), e("minecraft:diamond", 4, 1, 3), e("minecraft:gunpowder", 7, 3, 9), e("minecraft:ender_pearl", 5, 1, 4),
+                                   e(n("mulled_cider"), 7, 1, 4), e("minecraft:experience_bottle", 6, 2, 6)]),
+                           (0, 1, [e("minecraft:crossbow", 4, extra=ench), e("minecraft:diamond_sword", 2, extra=ench), e("minecraft:trident", 1)])],
+        "whale_eye": [(1, 1, [e("minecraft:gold_nugget", 1, extra=[{"type": "minecraft:set_components", "components": {
+                          "minecraft:item_name": {"translate": "item.frostbound.tobins_ring"}, "minecraft:enchantment_glint_override": True, "minecraft:max_stack_size": 1}}])]),
+                      (1, 2, [e(n("sea_pearl_core"), 3), e(n("prism_coral_core"), 2), e("minecraft:heart_of_the_sea", 1)])],
         "sunken_cabin": [(1, 1, [e("minecraft:heart_of_the_sea", 3), e(n("prism_coral_core"), 4), e("minecraft:trident", 3, extra=ench), e("minecraft:diamond_sword", 2, extra=ench)]),
                          (3, 5, [e("minecraft:diamond", 5, 1, 3), e("minecraft:gold_ingot", 9, 3, 8), e("minecraft:emerald", 7, 2, 6), e("minecraft:nautilus_shell", 5, 1, 3), e("minecraft:prismarine_crystals", 8, 2, 6),
                                  e(n("sea_pearl_core"), 3), e(n("cyan_frost_coral_shard"), 7, 2, 6), e(n("violet_frost_coral_shard"), 7, 2, 6)]),
@@ -235,6 +348,9 @@ def chests(e, chest, ench, lore) -> dict[str, list]:
                       (3, 5, [e("minecraft:gold_ingot", 9, 4, 10), e("minecraft:gold_block", 3, 1, 2), e("minecraft:golden_apple", 5, 1, 3), e("minecraft:emerald", 7, 3, 8), e("minecraft:diamond", 5, 1, 4), e(n("raw_aurora_star"), 5, 1, 3),
                               e("minecraft:experience_bottle", 7, 4, 10)]),
                       (1, 1, [lore("solstice")])],
+        "abbey_store": [(3, 6, [e("minecraft:candle", 10, 2, 6), e("minecraft:honey_bottle", 7, 1, 3), e("minecraft:honeycomb", 7, 1, 4), e("minecraft:bread", 9, 2, 6), e("minecraft:pumpkin_pie", 6, 1, 3), e("minecraft:book", 7, 1, 3),
+                                e("minecraft:gold_nugget", 7, 3, 12), e("minecraft:string", 7, 2, 6), e("minecraft:emerald", 5, 1, 3), e(n("hearth_sage"), 6, 1, 4), e(n("festive_scarf"), 4), e("minecraft:lantern", 6, 1, 2)]),
+                        (0, 1, [e("minecraft:golden_apple", 2), e("minecraft:book", 4, extra=ench), e("minecraft:diamond", 1), e("minecraft:iron_shovel", 5, extra=ench)])],
         "altar": [(1, 1, [e("minecraft:knowledge_book", 1, extra=scroll("sanctuary_candle_shrine", "illuminated_stained_glass_ruby", "illuminated_stained_glass_sapphire", "illuminated_stained_glass_emerald",
                                                                          "illuminated_stained_glass_gold", "illuminated_stained_glass_amethyst", "illuminated_stained_glass_rose_mosaic", "stained_light_snow"))]),
                   (2, 4, [e("minecraft:candle", 9, 2, 6), e("minecraft:honeycomb", 7, 1, 4), e("minecraft:glowstone_dust", 7, 3, 9), e("minecraft:gold_nugget", 8, 4, 12), e(n("enchanted_beeswax"), 7, 1, 4), e("minecraft:book", 4, extra=ench)]),

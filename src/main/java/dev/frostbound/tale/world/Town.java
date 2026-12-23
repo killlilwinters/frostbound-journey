@@ -1,0 +1,154 @@
+package dev.frostbound.tale.world;
+
+import dev.frostbound.worldgen.feature.FeatureUtil;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** A place on dry land with several buildings, the lanes between them, and lamps along the lanes. Which building stands where is written down once; each chunk builds its own share. */
+final class Town {
+    interface Part {
+        void build(Plan p, Brush b, Settlement.Site s);
+    }
+
+    /** {@code u} to the right and {@code v} toward whoever comes in from the front; {@code half} is how far the lot reaches. The plan of a part looks toward the front. */
+    record Lot(int u, int v, int half, Part part) {}
+
+    final Settlement.Kind kind;
+    private final Function<Brush, BlockState> lane;
+    private final Supplier<? extends Block> post, lamp;
+    private final int steep;
+    private final Lot[] lots;
+
+    /** @param steep how much higher or lower than the heart a lot may lie */
+    Town(Settlement.Kind kind, int steep, Function<Brush, BlockState> lane, Supplier<? extends Block> post, Supplier<? extends Block> lamp, Lot... lots) {
+        this.kind = kind;
+        this.steep = steep;
+        this.lane = lane;
+        this.post = post;
+        this.lamp = lamp;
+        this.lots = lots;
+    }
+
+    /** Ground that does not differ by more than {@code even} within {@code reach} blocks. */
+    static Settlement.Kind inland(ResourceKey<Biome> biome, int cell, int radius, long salt, int reach, int even) {
+        return new Settlement.Kind(biome, cell, radius, 34, 1.0, salt, (land, x, z, seed) -> {
+            int mid = land.height(x, z), low = mid, high = mid;
+            if (mid < 63) return null;
+            Direction front = Direction.NORTH;
+            int down = Integer.MAX_VALUE;
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                int sum = 0;
+                for (int far = reach / 2; far <= reach; far += reach / 2) for (int side = -1; side <= 1; side++) {
+                    int y = land.height(x + d.getStepX() * far + d.getStepZ() * side * reach / 2, z + d.getStepZ() * far + d.getStepX() * side * reach / 2);
+                    low = Math.min(low, y);
+                    high = Math.max(high, y);
+                    sum += y;
+                }
+                if (sum < down) {
+                    down = sum;
+                    front = d;
+                }
+            }
+            return high - low > even || low < 62 ? null : new Settlement.Site(new BlockPos(x, mid, z), front, new int[0], seed);
+        });
+    }
+
+    private Settlement.Site near(Brush b) {
+        return Settlement.near(b.level(), kind, b.at().getX(), b.at().getZ());
+    }
+
+    boolean covers(Brush b, int margin) {
+        Settlement.Site s = near(b);
+        if (s == null) return false;
+        int u = s.u(b.at().getX(), b.at().getZ()), v = s.v(b.at().getX(), b.at().getZ());
+        for (Lot l : lots) if (Math.abs(u - l.u) <= l.half + margin && Math.abs(v - l.v) <= l.half + margin || along(l, u, v) < 2.6) return true;
+        return false;
+    }
+
+    /** How far (u, v) lies from the lane that leads to this lot. */
+    private static double along(Lot l, int u, int v) {
+        double long_ = Math.hypot(l.u, l.v), t = long_ < 1 ? 0 : Math.clamp((u * l.u + v * l.v) / (long_ * long_), 0, 1);
+        double bend = Math.sin(t * Math.PI) * Math.sin(l.u * 0.7 + l.v) * long_ * 0.14;
+        return Math.hypot(u - l.u * t + (long_ < 1 ? 0 : l.v / long_ * bend), v - l.v * t - (long_ < 1 ? 0 : l.u / long_ * bend));
+    }
+
+    boolean lanes(Brush b) {
+        int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
+        Settlement.Site s = Settlement.near(b.level(), kind, x0 + 8, z0 + 8);
+        if (s == null) return false;
+        for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) {
+            int u = s.u(x, z), v = s.v(x, z);
+            double d = 99;
+            for (Lot l : lots) d = Math.min(d, along(l, u, v));
+            if (d > 3.2) continue;
+            int y = b.ground(x, z, Settlement.NONE);
+            if (y == Settlement.NONE || Math.abs(y - s.heart().getY()) > steep + 4) continue;
+            BlockPos q = new BlockPos(x, y, z);
+            if (d < 1.4 && b.chance(0.92)) {
+                b.force(q, lane.apply(b));
+                if (!b.get(q.above()).isAir()) b.force(q.above(), Brush.AIR);
+            } else if (d > 2 && Math.floorMod(x * 5 + z * 11, 47) == 0 && b.isOpen(q.above())) {
+                b.force(q.above(), post.get().defaultBlockState());
+                b.force(q.above(2), post.get().defaultBlockState());
+                b.force(q.above(3), lamp.get().defaultBlockState());
+            }
+        }
+        return true;
+    }
+
+    boolean parts(Brush b) {
+        int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
+        Settlement.Site s = Settlement.near(b.level(), kind, x0 + 8, z0 + 8);
+        if (s == null) return false;
+        for (Lot l : lots) {
+            BlockPos q = s.at(l.u, l.v, 0);
+            if ((q.getX() & ~15) != x0 || (q.getZ() & ~15) != z0) continue;
+            int y = b.ground(q.getX(), q.getZ(), Settlement.NONE);
+            if (y == Settlement.NONE || Math.abs(y - s.heart().getY()) > steep || !b.level().getFluidState(q.atY(y + 1)).isEmpty()) continue;
+            Brush here = new Brush(b.level(), b.random(), q.atY(y));
+            Plan p = new Plan(here, here.at(), s.front());
+            l.part.build(p, here, s);
+            p.finish();
+        }
+        return true;
+    }
+
+    // ------------------------------------------------------------------------- what every part needs
+    /** Cuts and fills the ground to the floor of the plan, and keeps whatever it was covered with. */
+    static void terrace(Plan p, int u0, int v0, int u1, int v1) {
+        Brush b = p.b;
+        for (int u = u0; u <= u1; u++) for (int v = v0; v <= v1; v++) {
+            BlockPos q = p.at(u, v, 0);
+            int g = b.ground(q.getX(), q.getZ(), Settlement.NONE);
+            if (g == Settlement.NONE || Math.abs(g - q.getY()) > 9) continue;
+            BlockState cover = b.get(q.atY(g));
+            for (int y = Math.max(g, q.getY()) + 9; y > q.getY(); y--) {
+                BlockState s = b.get(q.atY(y));
+                if (!s.isAir() && (y <= g + 1 || FeatureUtil.isFoliage(s) || s.is(net.minecraft.tags.BlockTags.LOGS) || s.canBeReplaced())) b.force(q.atY(y), Brush.AIR);
+            }
+            for (int y = g; y < q.getY(); y++) b.force(q.atY(y), Blocks.DIRT.defaultBlockState());
+            if (g != q.getY()) b.force(q, cover);
+        }
+    }
+
+    /** Somebody who stayed behind. */
+    static void animal(Brush b, BlockPos at, EntityType<? extends Mob> type) {
+        if (!b.isOpen(at) || !b.reach(at)) return;
+        Mob mob = type.create(b.level().getLevel(), EntitySpawnReason.STRUCTURE);
+        if (mob == null) return;
+        mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, b.random().nextFloat() * 360, 0);
+        mob.finalizeSpawn(b.level(), b.level().getCurrentDifficultyAt(at), EntitySpawnReason.STRUCTURE, null);
+        mob.setPersistenceRequired();
+        b.level().addFreshEntityWithPassengers(mob);
+    }
+}

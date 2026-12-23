@@ -112,7 +112,7 @@ def kelp(tip: bool) -> Image.Image:
     return img
 
 
-PEARL_ICE = [hx("7fb6cc"), hx("a3d2e0"), hx("c8e8ee"), hx("e6f6f7"), hx("ffffff")]
+PEARL_ICE = [hx("5f8fa8"), hx("7facc0"), hx("9cc6d3"), hx("b9dbe2"), hx("d6ecee")]
 
 
 def pearl_cluster(end: bool) -> Image.Image:
@@ -128,7 +128,7 @@ def pearl_cluster(end: bool) -> Image.Image:
                 tone = 4 if i == (1 if wide == 3 else 0) else 2 if i == 0 else 1
                 c = PEARL_ICE[tone if (y + k) % 5 else max(0, tone - 1)]
                 if (y + 2 * k) % 9 == 3:
-                    c = mix(c, hx("e9b9dc"), 0.45)
+                    c = mix(c, hx("c9a6cc"), 0.4)
                 px[min(15, x0 + i), y] = c
     return img
 

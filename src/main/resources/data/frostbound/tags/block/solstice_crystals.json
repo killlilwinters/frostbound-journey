@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:ruby_solstice_crystal_block",
+    "frostbound:emerald_solstice_crystal_block",
+    "frostbound:ice_solstice_crystal_block",
+    "frostbound:gold_solstice_crystal_block"
+  ]
+}

@@ -30,8 +30,8 @@ BIOMES: dict[str, dict] = {
                                       creatures=[RABBITS, ("minecraft:frog", 14, 2, 5)]),
     "frozen_lantern_fjord": dict(temp=-0.7, down=0.8, sky="#5f7ab0", fog="#a8bcd4", water="#1c3f78", water_fog="#040c20", grass="#7a9a90", foliage="#5a8278",
                                  parts=[(SNOW, 0.0030)], music="minecraft:music.overworld.frozen_peaks", creatures=[POLAR, GOATS]),
-    "frost_coral_caverns": dict(temp=-0.5, down=0.4, sky="#5f7ab0", fog="#7fb0e8", water="#2a7fd8", water_fog="#0a2a58", grass="#6fa89a", foliage="#4f8a7a",
-                                glow="#1c2a48", parts=[("minecraft:glow", 0.002)], music="minecraft:music.under_water", creatures=[], cave=True),
+    "frost_coral_caverns": dict(temp=-0.5, down=0.4, sky="#1a2a4c", fog="#101c36", water="#2a7fd8", water_fog="#0a2a58", grass="#6fa89a", foliage="#4f8a7a",
+                                glow="#1c2a48", parts=[("minecraft:warped_spore", 0.0040), ("minecraft:crimson_spore", 0.0026)], music="minecraft:music.under_water", creatures=[], cave=True),
     "stained_glass_cathedral_glade": dict(temp=-0.4, down=0.6, sky="#7a84c0", fog="#d8c8dc", water="#3a4fa8", water_fog="#0c1030", grass="#7c9c78", foliage="#5a7e5e",
                                           parts=[(SNOW, 0.0014)], music="minecraft:music.overworld.dripstone_caves", creatures=[RABBITS]),
     "astral_observatory_peaks": dict(temp=-0.8, down=0.9, sky="#4a5ab8", fog="#aab4e0", water="#2a3a9a", water_fog="#080a30", grass="#8aa2a0", foliage="#6a8a88",
@@ -43,6 +43,9 @@ BIOMES: dict[str, dict] = {
 # =========================================================================== features
 # Landmarks by the step they are built in; everything else is planted in step 9.
 STEP_OF = {
+    "post_lanes": 3, "post_town": 3, "feast_lanes": 3, "feast_town": 3, "baths_lanes": 3, "baths_town": 3, "guild_lanes": 3, "guild_town": 3, "school_lanes": 3, "school_town": 3, 
+    "quilters_lanes": 3, "quilters_town": 3, "scribes_lanes": 3, "scribes_town": 3, "cure_lanes": 3, "cure_town": 3, "watch_lanes": 3, "watch_town": 3,
+    "post_wayside": 5, "feast_wayside": 5, "baths_wayside": 5, "guild_wayside": 5, "school_wayside": 5, "quilters_wayside": 5, "scribes_wayside": 5, "cure_wayside": 5, "watch_wayside": 5,
     "frozen_falls": 2, "ledge_ice": 4,
     "mossy_boulders": 4, "fairy_rings": 4, "bell_shrine_arbors": 4,
     "taper_groves": 4, "tuning_spirals": 4, "pipe_organs": 4, "music_drums": 4, "glade_boulders": 4,
@@ -51,7 +54,15 @@ STEP_OF = {
     "buried_studies": 3, "shelf_cliffs": 4, "enchanting_circles": 4, "open_storybooks": 4, "reading_courts": 4, "library_trees": 4, "shelf_ruins": 5,
     "apothecary_greenhouses": 4, "cauldron_pools": 4, "bog_boardwalks": 5, "bog_willows": 6, "bog_thaw": 10,
     "fjord_floes": 2, "fishing_holes": 4, "frozen_ships": 4, "lighthouses": 4, "fjord_piers": 5, "fjord_crossings": 5,
+    "star_plazas": 5, "lone_telescopes": 5, "armillary_spheres": 6, "cliff_gantries": 6,
+    "abbey_way": 3, "abbey_parts": 4, "cloister_arches": 5, "rose_shrines": 5, "ancient_firs": 6,
+    "harbor_quay": 3, "smugglers_cove": 3, "harbor_town": 4, "fjord_flotsam": 5, "crew_camps": 5, "whale_bones": 5,
+    "coral_vault": 1, "sunken_ships": 4, "glacier_fissures": 5,
 }
+
+
+# The settlement of each land and how often something lies by the way (one chunk in so many)
+TOWNS = {"sleigh_bell_woods": ("post", 3), "bellflower_ice_meadow": ("feast", 4), "snowglobe_terraces": ("baths", 3), "candlelit_waxwood": ("guild", 3), "music_box_glade": ("school", 4), "patchwork_downs": ("quilters", 4), "sunken_frost_archives": ("scribes", 4), "apothecary_greenhouse_bog": ("cure", 3), "astral_observatory_peaks": ("watch", 4)}
 
 
 def features(g, P: dict[str, list]) -> None:
@@ -61,6 +72,10 @@ def features(g, P: dict[str, list]) -> None:
     simple = lambda name, *of: g.feature(name, {"type": "minecraft:simple_block", "to_place": weighted(*of)})  # noqa: E731
     on_ground = [g.filt(g.ON_FROST_GROUND)]
     tall_grass = st(fb("tall_silver_grass"), half="lower")
+
+    for land, (town, rare) in TOWNS.items():
+        P[land] += [g.placed(f"{town}_lanes", plain(f"{town}_lanes"), []), g.placed(f"{town}_town", plain(f"{town}_town"), []),
+                    surface(f"{town}_wayside", plain(f"{town}_wayside"), rarity(rare), on_ground if land != "astral_observatory_peaks" else None, "OCEAN_FLOOR")]
 
     # ---- 1. Silver Birch & Sleigh-Bell Woods
     holly = simple("holly_bush", (fb("holly_bush"), 1))
@@ -105,7 +120,7 @@ def features(g, P: dict[str, list]) -> None:
         surface("taper_groves", plain("taper_grove"), rarity(5)),
         surface("waxwoods", plain("waxwood"), count(3), on_ground, "OCEAN_FLOOR"),
         surface("crimson_firs", plain("crimson_fir"), count(2), on_ground, "OCEAN_FLOOR"),
-        surface("waxwood_firs", plain("dark_fir"), count(5), on_ground, "OCEAN_FLOOR"),
+        surface("waxwood_firs", plain("waxwood_fir"), count(5), on_ground, "OCEAN_FLOOR"),
         g.patch("waxwood_undergrowth", wax_floor, 30, 6, patches=3),
         g.patch("waxwood_tapers", simple("taper_candles", (fb("taper_candle_sapling"), 1)), 9, 2, patches=2),
     ]
@@ -116,7 +131,7 @@ def features(g, P: dict[str, list]) -> None:
         surface("pipe_organs", plain("pipe_organ"), count(1)),
         surface("music_drums", plain("music_drum"), rarity(3)),
         surface("chime_pines", plain("chime_pine"), wcount((1, 1), (2, 2)), on_ground, "OCEAN_FLOOR"),
-        surface("glade_firs", plain("dark_fir"), wcount((0, 2), (1, 1)), on_ground, "OCEAN_FLOOR"),
+        surface("glade_firs", plain("music_fir"), wcount((0, 2), (1, 1)), on_ground, "OCEAN_FLOOR"),
         surface("glade_boulders", plain("mossy_boulder"), rarity(2)),
         g.patch("glade_undergrowth", simple("glade_undergrowth", (fb("frosted_fern"), 9), (fb("frosted_silver_grass"), 7), (fb("ice_fern"), 2)), 34, 6, patches=3),
     ]
@@ -163,6 +178,38 @@ def features(g, P: dict[str, list]) -> None:
         g.patch("bog_herbs", simple("bog_herbs", *((fb(h), 1) for h in ("hearth_sage", "ember_thyme", "glacier_mint"))), 7, 3, rare=2),
     ]
 
+    # ---- 12. Astral Observatory Peaks
+    P["astral_observatory_peaks"] += [
+        surface("star_plazas", plain("star_plaza"), rarity(26), None, "OCEAN_FLOOR"),
+        surface("lone_telescopes", plain("lone_telescope"), rarity(30), None, "OCEAN_FLOOR"),
+        surface("armillary_spheres", plain("armillary_sphere"), rarity(60), None, "OCEAN_FLOOR"),
+        surface("cliff_gantries", plain("cliff_gantry"), rarity(2), None, "OCEAN_FLOOR"),
+        surface("starstones", plain("starstone"), count(1), None, "OCEAN_FLOOR"),
+        surface("observatory_firs", plain("observatory_fir"), wcount((1, 1), (2, 2), (4, 1)), on_ground, "OCEAN_FLOOR"),
+        g.patch("observatory_undergrowth", simple("observatory_undergrowth", (fb("frosted_silver_grass"), 8), (fb("ice_fern"), 4)), 18, 6, patches=1),
+    ]
+
+    # ---- 11. Stained-Glass Cathedral Glade
+    P["stained_glass_cathedral_glade"] += [
+        g.placed("abbey_way", plain("abbey_way"), []),
+        g.placed("abbey_parts", plain("abbey_parts"), []),
+        surface("cloister_arches", plain("cloister_arches"), rarity(4), on_ground, "OCEAN_FLOOR"),
+        surface("rose_shrines", plain("rose_shrine"), rarity(3), on_ground, "OCEAN_FLOOR"),
+        surface("glade_mossy_boulders", plain("mossy_boulder"), rarity(3)),
+        surface("ancient_firs", plain("ancient_fir"), count(2), on_ground, "OCEAN_FLOOR"),
+        surface("cathedral_firs", plain("glade_fir"), count(5), on_ground, "OCEAN_FLOOR"),
+        g.patch("cathedral_roses", simple("cathedral_roses", (fb("crimson_frost_rose"), 3), (st(fb("tall_crimson_frost_rose"), half="lower"), 2)), 12, 3, rare=2),
+        g.patch("cathedral_undergrowth", simple("cathedral_undergrowth", (fb("frosted_fern"), 9), (fb("frosted_silver_grass"), 8), (tall_grass, 3), (fb("holly_bush"), 2), (fb("snowdrop_cluster"), 1)), 30, 6, patches=3),
+    ]
+
+    # ---- 10. Frost-Coral Caverns, chunk by chunk under the fjord
+    P["frost_coral_caverns"] += [
+        g.placed("coral_vault", plain("coral_vault"), []),
+        g.placed("sunken_ships", plain("sunken_ship"), [rarity(12)]),
+        g.placed("crew_camps", plain("crew_camp"), [rarity(26)]),
+        g.placed("whale_bones", plain("whale_bones"), [rarity(34)]),
+    ]
+
     # ---- 9. Frozen Lantern Fjord
     P["frozen_lantern_fjord"] += [
         surface("fjord_floes", plain("fjord_floes"), count(1)),
@@ -171,7 +218,12 @@ def features(g, P: dict[str, list]) -> None:
         surface("lighthouses", plain("lighthouse"), rarity(38)),
         surface("fjord_piers", plain("fjord_pier"), rarity(2)),
         surface("fjord_crossings", plain("fjord_crossing"), rarity(4)),
-        surface("fjord_firs", plain("dark_fir"), count(5), on_ground, "OCEAN_FLOOR"),
+        surface("glacier_fissures", plain("glacier_fissure"), rarity(8)),
+        g.placed("harbor_quay", plain("harbor_quay"), []),
+        g.placed("harbor_town", plain("harbor_town"), []),
+        g.placed("smugglers_cove", plain("smugglers_cove"), []),
+        surface("fjord_flotsam", plain("fjord_flotsam"), count(2)),
+        surface("fjord_firs", plain("fjord_fir"), count(5), on_ground, "OCEAN_FLOOR"),
         g.patch("fjord_undergrowth", simple("fjord_undergrowth", (fb("frosted_silver_grass"), 9), (fb("ice_fern"), 3), (fb("frosted_fern"), 3)), 20, 6, patches=2),
     ]
 
@@ -219,10 +271,17 @@ def ground(g) -> list[dict]:
         cond(g.biome_is("sunken_frost_archives"), seq(
             cond(g.ON_FLOOR, cond(g.DRY_SURF, seq(
                 cond(g.STEEP, seq(cond(noise("minecraft:surface", -0.1, 9.0), block("minecraft:mossy_cobblestone")), block("minecraft:stone"))),
-                cond(noise(g.fb("gorge"), -0.012, 0.012), seq(cond(noise("minecraft:surface", 0.25, 9.0), block("minecraft:snow_block")), block("minecraft:mossy_cobblestone"))),
+                cond(noise(g.fb("gorge"), -0.012, 0.012), seq(cond(noise("minecraft:surface", 0.25, 9.0), block("minecraft:mossy_cobblestone")), block(g.fb("snow_dusted_flagstone")))),
                 cond(noise("minecraft:surface", -0.05, 9.0), block("minecraft:snow_block")),
                 cond(noise("minecraft:surface", -0.30, -0.18), block("minecraft:podzol"))))),
             cond(g.UNDER_FLOOR, cond(g.STEEP, block("minecraft:mossy_cobblestone"))))),
+        # Cathedral glade: the old processional ways of flagstone, moss and needles under the firs
+        cond(g.biome_is("stained_glass_cathedral_glade"), cond(g.ON_FLOOR, cond(g.DRY_SURF, seq(
+            cond(g.STEEP, seq(cond(noise("minecraft:surface", -0.1, 9.0), block("minecraft:mossy_cobblestone")), block("minecraft:stone"))),
+            cond(noise(g.fb("gorge"), -0.014, 0.014), seq(cond(noise("minecraft:surface", 0.18, 9.0), block("minecraft:mossy_cobblestone")), block(g.fb("snow_dusted_flagstone")))),
+            cond(noise("minecraft:surface", -0.08, 9.0), block("minecraft:snow_block")),
+            cond(noise("minecraft:surface", -0.24, -0.08), block("minecraft:moss_block")),
+            cond(noise("minecraft:surface", -0.40, -0.24), block("minecraft:podzol")))))),
         # Bog: moss and mud between the pools, snow only where it stays dry
         cond(g.biome_is("apothecary_greenhouse_bog"), cond(g.ON_FLOOR, seq(
             cond(g.DRY_SURF, seq(
