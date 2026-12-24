@@ -3,6 +3,7 @@ package dev.frostbound.village;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.frostbound.tale.world.Minster;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -60,7 +61,7 @@ public final class StiltVillageStructure extends Structure {
 
     @Override
     public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        if (!level(context)) return Optional.empty();
+        if (Minster.distance(context.seed(), context.chunkPos().getMiddleBlockX(), context.chunkPos().getMiddleBlockZ()) < Minster.KEEP_AWAY || !level(context)) return Optional.empty();
         return settle(context, 0).flatMap(village -> {
             int lift = lift(context, village.position());
             return lift == 0 ? Optional.of(village) : settle(afresh(context), lift);

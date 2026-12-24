@@ -1,22 +1,26 @@
 package dev.frostbound.tale.world;
 
+import dev.frostbound.keeper.KeeperModule;
+import dev.frostbound.keeper.WeepingFrostStatue;
 import dev.frostbound.nether.EverfrostIcicleBlock;
 import dev.frostbound.nether.NetherModule;
 import dev.frostbound.tale.ArchiveBlocks;
-import dev.frostbound.tale.CathedralBlocks;
 import dev.frostbound.tale.CathedralBlocks.Glass;
+import dev.frostbound.tale.CathedralBlocks;
 import dev.frostbound.tale.MournerBlock;
 import dev.frostbound.tale.StainedLightBlock;
 import dev.frostbound.tale.StarBlocks;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /**
@@ -57,12 +61,12 @@ final class Dom {
     }
 
     /** World direction of a step in the building's own axes. */
-    private Direction way(int dx, int dz) {
+    Direction way(int dx, int dz) {
         return dx > 0 ? site.side() : dx < 0 ? site.side().getOpposite() : dz > 0 ? east : east.getOpposite();
     }
 
     // ------------------------------------------------------------------------- stone
-    private double hash(int x, int y, int z) {
+    double hash(int x, int y, int z) {
         long h = seed ^ x * 341873128712L ^ y * 42317861L ^ z * 132897987541L;
         h = (h ^ h >>> 30) * 0xBF58476D1CE4E5B9L;
         h = (h ^ h >>> 27) * 0x94D049BB133111EBL;
@@ -543,6 +547,7 @@ final class Dom {
         if (s == null) return false;
         Dom d = new Dom(s);
         Fit fit = new Fit(b, d, x0, z0);
+        Fittings.place(fit);
         fit.nave();
         fit.rest();
         BlockPos altar = d.pos(0, 0, 88);
@@ -550,24 +555,57 @@ final class Dom {
         return true;
     }
 
-    private record Fit(Brush b, Dom d, int x0, int z0) {
+    /** No candle in this church burns, but they are all still there (Relief lights them again). */
+    static BlockState cold(BlockState s) {
+        return s.hasProperty(BlockStateProperties.LIT) && !s.is(Blocks.SOUL_CAMPFIRE) ? s.setValue(BlockStateProperties.LIT, false) : s;
+    }
+
+    /** One of the choir that sang that night, among the figures of stone. */
+    static void weeper(Brush b, BlockPos p, Direction look) {
+        if (!b.isOpen(p) || !b.isOpen(p.above()) || !b.get(p.below()).canOcclude()) return;
+        WeepingFrostStatue statue = KeeperModule.STATUE.get().create(b.level().getLevel(), EntitySpawnReason.STRUCTURE);
+        if (statue == null) return;
+        statue.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, look.toYRot(), 0);
+        statue.setYBodyRot(look.toYRot());
+        statue.setYHeadRot(look.toYRot());
+        statue.stance((p.getX() + p.getZ()) % 2 == 0 ? WeepingFrostStatue.Stance.PRAYING : WeepingFrostStatue.Stance.WEEPING);
+        b.level().addFreshEntityWithPassengers(statue);
+    }
+
+    record Fit(Brush b, Dom d, int x0, int z0) {
         boolean here(BlockPos p) {
             return (p.getX() & ~15) == x0 && (p.getZ() & ~15) == z0;
         }
 
         void put(int x, int y, int z, BlockState s) {
             BlockPos p = d.pos(x, y, z);
-            if (here(p) && b.isOpen(p) && (y > 1 || b.get(p.below()).canOcclude())) b.force(p, s);
+            if (here(p) && b.isOpen(p) && (y > 1 || b.get(p.below()).canOcclude())) b.force(p, cold(s));
         }
 
         void mourner(int x, int y, int z, int dx, int dz) {
             BlockPos p = d.pos(x, y, z);
-            if (here(p)) figure(b, p, d.way(dx, dz));
+            if (!here(p)) return;
+            if (y == 1 && z > 20 && d.hash(x, 9, z) < 0.13) Dom.weeper(b, p, d.way(dx, dz));                         // nobody knows which of them are stone
+            else figure(b, p, d.way(dx, dz));
+        }
+
+        void weeper(int x, int y, int z, int dx, int dz) {
+            BlockPos p = d.pos(x, y, z);
+            if (here(p)) Dom.weeper(b, p, d.way(dx, dz));
+        }
+
+        /** The wheel of candles that hung here has come down on the benches. */
+        private static double fallen(int x, int z) {
+            return Math.hypot(x - 2, z - 46);
         }
 
         void nave() {
             for (int z = 27; z <= 55; z += 2) for (int side = -1; side <= 1; side += 2) for (int x = 2; x <= 5; x++) {          // benches; some rows are not empty
-                double k = d.hash(side * x, 3, z);
+                double k = d.hash(side * x, 3, z), crash = fallen(side * x, z);
+                if (crash < 3.7) {
+                    put(side * x, 1, z, crash > 2.4 ? Plan.slab(() -> Blocks.POLISHED_DEEPSLATE_SLAB, k < 0.5) : k < 0.45 ? Plan.slab(() -> Blocks.DARK_OAK_SLAB, false) : k < 0.6 ? Plan.candles(1) : Brush.AIR);
+                    continue;
+                }
                 if (k < 0.10) continue;
                 boolean over = k > 0.96;
                 put(side * x, 1, z, Brush.stairs(() -> Blocks.DARK_OAK_STAIRS, over ? d.way(1, 0) : d.way(0, -1), over));
@@ -580,14 +618,15 @@ final class Dom {
                 for (int side = -1; side <= 1; side += 2) {                                                  // at every pier a figure on a plinth, and a light at its feet
                     put(side * 5, 1, z, trim());
                     mourner(side * 5, 2, z, -side, 0);
-                    put(side * 5, 1, z + 1, z % 2 == 0 ? SHRINE.get().defaultBlockState() : Plan.candles(b.in(2, 4)));
+                    put(side * 5, 1, z + 1, z % 2 == 0 ? SHRINE.get().defaultBlockState() : Blocks.SOUL_LANTERN.defaultBlockState());
                     put(side * 12, 1, z, SHRINE.get().defaultBlockState());
                     mourner(side * 9, 1, z, side, 0);
                 }
             }
             for (int z = 32; z <= 84; z += 14) {                                                              // wheels of iron and candles on chains from the vault
                 if (Math.abs(z - CROSS) < 8) continue;
-                for (int y = 18; y <= 31; y++) put(0, y, z, Brush.CHAIN);
+                for (int y = z == 46 ? 25 : 18; y <= 31; y++) put(0, y, z, Brush.CHAIN);
+                if (z == 46) continue;
                 put(0, 17, z, WALL.get().defaultBlockState());
                 for (int x = -3; x <= 3; x++) for (int w = -3; w <= 3; w++) {
                     double r = Math.hypot(x, w);
@@ -624,8 +663,6 @@ final class Dom {
                     put(side * 21, 1, z, Blocks.SOUL_LANTERN.defaultBlockState());
                 }
                 mourner(side * 8, 1, 4, 0, -1);
-                put(side * 16, 1, 11, trim());
-                mourner(side * 16, 2, 11, 0, -1);
                 put(side * 19, 27, 5, Blocks.CHEST.defaultBlockState());
                 if (here(d.pos(side * 19, 27, 5))) b.stock(d.pos(side * 19, 27, 5), "abbey_store");
                 put(side * 14, 52, 7, Blocks.CHEST.defaultBlockState());

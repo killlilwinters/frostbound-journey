@@ -9,6 +9,7 @@ import dev.frostbound.citadel.Advances;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -30,6 +31,7 @@ import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -98,6 +100,14 @@ public record IceBound(float stride, float pace) {
     private static void onTick(EntityTickEvent.Pre event) {
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide() || !holds(mob)) return;
         event.setCanceled(true);
+        if (mob.isDeadOrDying()) {                                                                                          // by a command, or by the edge of the world: ice does not fall over
+            if (mob.level() instanceof ServerLevel level) {
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLUE_ICE.defaultBlockState()), mob.getX(), mob.getY(0.5), mob.getZ(), 40, mob.getBbWidth() * 0.4, mob.getBbHeight() * 0.3, mob.getBbWidth() * 0.4, 0.1);
+                level.playSound(null, mob.blockPosition(), CitadelSounds.vanilla("block.glass.break"), SoundSource.NEUTRAL, 1.0F, 0.7F);
+            }
+            mob.discard();
+            return;
+        }
         if (mob.isPassenger()) mob.stopRiding();
         mob.setOldPosAndRot();
         Vec3 v = mob.getDeltaMovement().add(0, mob.isInWater() ? 0.01 : -0.08, 0);

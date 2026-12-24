@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
+import keeper
 from lands_new import UNDER, WALTZ, _whale, arc, broken, held, minor, part, rooms, up, weather
 from lands_old import KING
 from synth import (CELLO, VIOLIN, Mix, axis, bell, bump, celesta, choir, drum, felt, flute, glass, glock, horn, midi, music_box, notes, organ, pad, pluck, reed, shaker, shaped_noise, sleigh, solo,
@@ -335,7 +336,7 @@ def frozen_sea():
     return m, r, -21.5
 
 
-PIECES = {
+PIECES = keeper.PIECES | {
     "boss_frost_king": ("The Unnamed Guest", boss_frost_king),
     "boss_beast": ("Winter Bares Its Teeth", boss_beast),
     "raid": ("Drums on the Ridge", raid),

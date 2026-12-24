@@ -74,7 +74,7 @@ LORE = {
     "solstice": ("Tablet from Beneath the Altar", "The Last Sexton", [
         "On the longest night we opened all the doors, as we did every year, and lit one candle for each house in the valley. He came in among the others and sat down in the last row.",
         "We knew him. He was the king from the far north, whose own hall had grown so quiet. He asked us what the windows showed. We said: everybody who was ever welcome here. He looked for a long time and did not find himself.",
-        "When he left, the candles leaned after him and went out, all but those that stand on stone. He swore that night that no door would open at midwinter again. Keep a shrine burning. He has never crossed a threshold that has one."]),
+        "He did not go home. The Arch-Deacon sat down beside him, and they talked until the last bell. Then the candles leaned toward the altar and went out, all but those that stand on stone. Keep a shrine burning. He has never crossed a threshold that has one."]),
     "ledger": ("Customs Ledger, Volume IX", "Inspector Hale", [
         "17th. One sledge of blue glass for the abbey windows, no duty. One crate of brass for the observatory. Nine casks marked HERRING that ticked. Seized. They were clocks.",
         "19th. Found star shards in a cheese. The cheese belongs to Captain Wrasse, who says it was a present for me. The raiders inland pay him well for them. What do they want with so many stars?",
@@ -96,7 +96,7 @@ LORE = {
         "Day 31. We are building a stair toward a light in the roof. If it is the moon, I know where I am. Should you read this before I reach you: the ring is in the eye of the whale, where nobody will look. Keep the candles lit. T."]),
     "stars": ("Notes from the Upper Terrace", "The Night Astronomer", [
         "Clear. Minus thirty. Coffee frozen in the pot. The great glass moves again since we warmed the bearings with lamps.",
-        "It has become plain what the raiders are after. Wherever a stockade stands, a star has fallen beside it. Turn the eyepiece by night and the sky draws the way to the nearest of them by itself, in gold.",
+        "It has become plain what the raiders are after. Wherever a stockade stands, a star has fallen beside it. Turn the eyepiece by night and the sky draws the way to the nearest in gold. They build nothing with the stars. They only see to it that nobody else does.",
         "Stand on the chart with a spyglass if your hands are too cold for the wheel; the instrument will understand. And look straight up once. There is a light at the top of everything that is not on any chart. It has windows."]),
 }
 
@@ -134,6 +134,10 @@ SIGNS = {
     "abbey.founder": ("She laid the", "first stone and", "left the door", "open."),
     "abbey.sexton": ("Knock loudly.", "I am only deaf", "on one side.", "The Sexton"),
     "abbey.hostel": ("Wedding guests:", "upstairs, please", "Horses:", "please not"),
+    "abbey.ropes": ("Ring for joy,", "ring for sorrow.", "Not for him.", "The Ringers"),
+    "abbey.clock": ("Stopped at six.", "DO NOT WIND", "It was not", "the clock."),
+    "abbey.guests": ("Coats, sticks", "and presents.", "Collect them", "when you leave."),
+    "abbey.confession": ("One at a time.", "He can hear you", "from the altar.", ""),
     "abbey.grave_1": ("Brother Anselm", "He sang flat.", "We miss it.", ""),
     "abbey.grave_2": ("Sister Maud", "kept the bees", "and the peace", ""),
     "abbey.grave_3": ("Osric Mason", "The third arch", "is his. So is", "the crooked one."),
@@ -217,13 +221,15 @@ def model(b, g) -> str | None:
         return me + "_ruby"
     if b.model == "candle_shrine":
         # CandleShrineBlock.WICKS has the places of these flames
-        parts = [box("stone", (0, 0, 0), (16, 4, 16), cull=("down",)), box("stone", (2, 4, 2), (14, 8, 14)), box("wax", (3, 8, 3), (13, 9, 13))]
+        parts, cold = [[box("stone", (0, 0, 0), (16, 4, 16), cull=("down",)), box("stone", (2, 4, 2), (14, 8, 14)), box("wax", (3, 8, 3), (13, 9, 13))] for _ in range(2)]
         for (cx, cz, wide, high) in ((8, 7, 4, 7), (4, 6, 2, 3), (12, 5, 2, 4), (5, 12, 2, 1), (11, 11, 2, 2)):
             x, z, top = cx - wide // 2, cz - wide // 2, 9 + high
             uv = [6, 9, 10, 16]
+            cold += [box("wax", (x, 9, z), (x + wide, top, z + wide)), box("wick", (cx - 0.3, top, cz - 0.3), (cx + 0.3, top + 0.9, cz + 0.3))]
             parts += [box("wax", (x, 9, z), (x + wide, top, z + wide)), plane("flame", "z", cz, (top, top + 7), (cx - 2, cx + 2), uv, **BRIGHT), plane("flame", "x", cx, (top, top + 7), (cz - 2, cz + 2), uv, **BRIGHT)]
         put(b.id, shape({"stone": t("cathedral_mossy_ashlar"), "wax": t("shrine_wax"), "flame": t("taper_flame")}, parts))
-        g.w(bs, g.single(b))
+        put(b.id + "_out", shape({"stone": t("cathedral_mossy_ashlar"), "wax": t("shrine_wax"), "wick": "minecraft:block/black_concrete_powder"}, cold))
+        g.w(bs, {"variants": {"lit=true": {"model": me}, "lit=false": {"model": f"{me}_out"}}})
         return me
     if b.model == "star_chart":
         for part in range(16):

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "frostbound:item/weeping_frost_statue_spawn_egg"
+  }
+}

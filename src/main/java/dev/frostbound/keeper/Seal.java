@@ -39,6 +39,13 @@ public final class Seal {
         return out;
     }
 
+    /** The three ways into the chapels behind the altar. They stay shut until he has fallen. */
+    public static List<int[]> chapels() {
+        List<int[]> out = new ArrayList<>();
+        for (int x = -11; x <= 11; x++) if (Math.abs(x) <= 2 || Math.abs(x) >= 9) for (int y = 1; y <= 5; y++) out.add(new int[] {x, y, 101});
+        return out;
+    }
+
     /** One of the anchors has gone. */
     static void release(ServerLevel level, BlockPos anchor) {
         Church church = Church.of(level).orElse(null);
@@ -65,9 +72,13 @@ public final class Seal {
 
     /** The dome falls to pieces. Whoever sleeps beneath it wakes by himself, as soon as nothing covers him any more. */
     static void open(ServerLevel level, Church church) {
+        shatter(level, church, dome());
+    }
+
+    static void shatter(ServerLevel level, Church church, List<int[]> ice) {
         BlockParticleOption shards = new BlockParticleOption(ParticleTypes.BLOCK, KeeperBlocks.SEAL_ICE.get().defaultBlockState());
         boolean any = false;
-        for (int[] c : dome()) {
+        for (int[] c : ice) {
             BlockPos p = church.at(c[0], c[1], c[2]);
             if (!level.getBlockState(p).is(KeeperBlocks.SEAL_ICE.get())) continue;
             any = true;

@@ -6,6 +6,7 @@ import dev.frostbound.Frostbound;
 import dev.frostbound.citadel.FrostKing;
 import dev.frostbound.client.BlizzardClient;
 import dev.frostbound.core.MusicTimetable;
+import dev.frostbound.keeper.FallenArchDeacon;
 import dev.frostbound.network.MusicCue;
 import dev.frostbound.realm.RealmModule;
 import java.io.InputStreamReader;
@@ -53,9 +54,9 @@ public final class BiomeMusicController {
     private static final double TELEPORT = 64.0, EARSHOT = 48.0, DEEP = 45.0;
     private static final int SEA = 60;
     private static final double UNDER_WATER = 850.0, UNDER_GROUND = 550.0, FAR_ABOVE = 260.0;
-    private static final Set<String> SANCTUARIES = Set.of("candlelit_waxwood", "stained_glass_cathedral_glade");
+    private static final Set<String> SANCTUARIES = Set.of("candlelit_waxwood", "stained_glass_cathedral_glade", "abbey");
     private static final Set<String> CAVES = Set.of("solstice_crystal_caverns", "frost_coral_caverns");
-    private static final String FIRST = "frosted_pine_valley", STORM = "whiteout", VILLAGE = "bazaar", CASTLE = "santas_realm", SILENCE = "";
+    private static final String FIRST = "frosted_pine_valley", STORM = "whiteout", VILLAGE = "bazaar", CASTLE = "santas_realm", SILENCE = "", ABBEY = "abbey", ABBEY_PIECE = "stained_glass_cathedral_glade";
     private static final Repertoire BOOK = Repertoire.read();
 
     private static final List<MusicVoice> LEAVING = new ArrayList<>();
@@ -70,7 +71,7 @@ public final class BiomeMusicController {
     private static int time, waited, retryAt;
     /** The player did not walk here and the land has not been looked at yet. */
     private static boolean arrived;
-    private static boolean kingNear;
+    private static String battle = "boss_beast";
 
     private BiomeMusicController() {}
 
@@ -150,7 +151,7 @@ public final class BiomeMusicController {
         where = level;
         stood = player.position();
         if (!level.hasChunk(player.chunkPosition().x(), player.chunkPosition().z())) return land == null ? SILENCE : land;     // nothing to see yet
-        String here = cue == MusicCue.BAZAAR ? VILLAGE : landAt(level, player.blockPosition());
+        String here = cue == MusicCue.BAZAAR ? VILLAGE : cue == MusicCue.ABBEY ? ABBEY : landAt(level, player.blockPosition());
         if (land == null || arrived) {
             settle(here);
             arrived = false;
@@ -176,6 +177,7 @@ public final class BiomeMusicController {
     private static String landAt(ClientLevel level, BlockPos pos) {
         var key = level.getBiome(pos).unwrapKey();
         String path = key.isEmpty() ? "" : key.get().identifier().getPath();
+        if (path.equals("hushed_parish")) return ABBEY;
         if (BOOK.knows(path)) return ground = path;
         if (path.contains("ocean")) return "frozen_sea";
         if (path.equals("deep_dark")) return SILENCE;
@@ -184,14 +186,16 @@ public final class BiomeMusicController {
 
     private static @Nullable String event(ClientLevel level, LocalPlayer player, boolean boss) {
         if (boss) {
-            if (time % 10 == 0 || voice == null || !voice.track.startsWith("boss"))
-                kingNear = !level.getEntitiesOfClass(FrostKing.class, player.getBoundingBox().inflate(96.0)).isEmpty();
-            return kingNear ? "boss_frost_king" : "boss_beast";
+            if (time % 10 == 0 || voice == null || !voice.track.startsWith("boss")) {
+                var near = player.getBoundingBox().inflate(96.0);
+                battle = !level.getEntitiesOfClass(FrostKing.class, near).isEmpty() ? "boss_frost_king" : !level.getEntitiesOfClass(FallenArchDeacon.class, near).isEmpty() ? "boss_arch_deacon" : "boss_beast";
+            }
+            return battle;
         }
         return switch (cue) {
             case RAID -> "raid";
             case LABYRINTH -> "labyrinth";
-            case BAZAAR, NONE -> null;
+            case BAZAAR, ABBEY, NONE -> null;
         };
     }
 
@@ -302,7 +306,9 @@ public final class BiomeMusicController {
         boolean knows(String land) { return lengths.containsKey(land); }
 
         @Override
-        public String piece(String land, MusicTimetable.Hour hour) { return hours.getOrDefault(land + " " + hour.key(), land); }
+        public String piece(String land, MusicTimetable.Hour hour) {
+            return ABBEY.equals(land) ? ABBEY_PIECE : hours.getOrDefault(land + " " + hour.key(), land);                       // it is always night there
+        }
 
         @Override
         public int length(String piece) { return lengths.getOrDefault(piece, 2400); }

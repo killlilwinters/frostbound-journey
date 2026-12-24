@@ -51,7 +51,7 @@ public class SantaClaus extends WorkshopFolk {
     static final TagKey<Item> FESTIVE_HATS = TagKey.create(Registries.ITEM, Frostbound.id("festive_hats"));
     private static final EntityDataAccessor<Boolean> FREE = SynchedEntityData.defineId(SantaClaus.class, EntityDataSerializers.BOOLEAN);
     private static final RawAnimation CAPTIVE = RawAnimation.begin().thenLoop("misc.captive");
-    private static final int GREETINGS = 8, PLEAS = 5;
+    private static final int GREETINGS = 9, PLEAS = 5;
     private static final String[] SHOP = {"machines", "hats", "fireworks", "gear", "crystals"};
 
     /** Fighters he has not thanked yet. They get their due whenever they come to see him. */

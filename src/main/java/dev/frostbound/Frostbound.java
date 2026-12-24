@@ -60,6 +60,7 @@ public final class Frostbound {
         CandleBlocks.init(modBus);
         HarborBlocks.init(modBus);
         dev.frostbound.tale.StarBlocks.init(modBus);
+        dev.frostbound.keeper.KeeperBlocks.load();                 // before the first item: that is when the list of blocks with items is read
         TaleItems.load();
         KeeperModule.init(modBus);
         ModBlocks.BLOCKS.register(modBus);

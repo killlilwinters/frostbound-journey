@@ -41,10 +41,11 @@ public final class KeeperModule {
     public static final DeferredHolder<EntityType<?>, EntityType<SolsticeEye>> EYE_IN_FLIGHT = MOBS.registerEntityType("eye_of_the_solstice", SolsticeEye::new,
             MobCategory.MISC, b -> b.noLootTable().sized(0.25F, 0.25F).clientTrackingRange(8).updateInterval(4));
 
+    public static final DeferredItem<Item> ICE_BLAZE_POWDER = ITEMS.registerSimpleItem("ice_blaze_powder");
     public static final DeferredItem<SolsticeEyeItem> EYE = ITEMS.registerItem("eye_of_the_solstice", SolsticeEyeItem::new, p -> p.rarity(Rarity.UNCOMMON));
     /** Strikes like a mace of bronze, and rings: the ring of frost now runs for whoever holds it. */
     public static final DeferredItem<BellStaffItem> STAFF = ITEMS.registerItem("arch_deacons_bell_staff", BellStaffItem::new,
-            p -> p.sword(ToolMaterial.NETHERITE, 5.0F, -3.0F).repairable(ModItems.AURORA_STAR_INGOT.get()).fireResistant().rarity(Rarity.EPIC));
+            p -> p.sword(ToolMaterial.NETHERITE, 5.0F, -3.0F).repairable(dev.frostbound.gear.WinterGear.REPAIRS_AURORA).fireResistant().rarity(Rarity.EPIC));
     /** The Legion takes whoever wears it for one of its own, as long as they keep their distance ({@code LegionMob.notices}). */
     public static final DeferredItem<Item> MITRE = ITEMS.registerItem("cursed_mitre", dev.frostbound.tale.TaleItems.Charm::new, p -> p
             .humanoidArmor(new ArmorMaterial(37, defense(), 22, SoundEvents.ARMOR_EQUIP_NETHERITE, 3.0F, 0.1F, dev.frostbound.gear.WinterGear.REPAIRS_AURORA,
@@ -59,8 +60,7 @@ public final class KeeperModule {
     }
 
     public static void init(IEventBus modBus) {
-        KeeperBlocks.load();
-        ModItems.CREATIVE_ORDER.addAll(List.of(EYE, STAFF, MITRE));
+        ModItems.CREATIVE_ORDER.addAll(List.of(ICE_BLAZE_POWDER, EYE, STAFF, MITRE));
         for (var mob : List.of(STATUE, KEEPER)) {
             ModItems.CREATIVE_ORDER.add(ITEMS.registerItem(mob.getId().getPath() + "_spawn_egg", SpawnEggItem::new, p -> p.spawns(mob.get())));
         }
@@ -72,8 +72,10 @@ public final class KeeperModule {
             event.put(STATUE.get(), WeepingFrostStatue.createAttributes().build());
         });
         IceBound.init(modBus, NeoForge.EVENT_BUS);
+        Hush.init(NeoForge.EVENT_BUS);
         Spark.init(NeoForge.EVENT_BUS);
         Minster.install(NeoForge.EVENT_BUS);
+        KeeperTests.init(modBus);
     }
 
     private KeeperModule() {}

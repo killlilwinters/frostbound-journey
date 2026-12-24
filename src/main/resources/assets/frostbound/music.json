@@ -1,0 +1,222 @@
+{
+  "lengths": {
+    "sleigh_bell_woods": 116,
+    "bellflower_ice_meadow": 120,
+    "snowglobe_terraces": 120,
+    "candlelit_waxwood": 113,
+    "music_box_glade": 135,
+    "patchwork_downs": 71,
+    "sunken_frost_archives": 128,
+    "apothecary_greenhouse_bog": 94,
+    "frozen_lantern_fjord": 142,
+    "frost_coral_caverns": 143,
+    "stained_glass_cathedral_glade": 175,
+    "astral_observatory_peaks": 171,
+    "candy_cane_canyon": 125,
+    "shattered_ornament_peaks": 130,
+    "gingerbread_canyon": 121,
+    "clockwork_frostwood_gorge": 134,
+    "starlight_tinsel_canopy": 128,
+    "midnight_astral_snowfield": 130,
+    "frozen_toybox_valley": 128,
+    "gift_tundra": 133,
+    "aurora_glacier": 124,
+    "frosted_pine_valley": 133,
+    "solstice_crystal_caverns": 131,
+    "boss_arch_deacon": 120,
+    "boss_frost_king": 111,
+    "boss_beast": 87,
+    "raid": 98,
+    "labyrinth": 120,
+    "whiteout": 80,
+    "bazaar": 116,
+    "santas_realm": 133,
+    "frozen_sea": 132,
+    "sleigh_bell_woods_morning": 60,
+    "sleigh_bell_woods_evening": 66,
+    "sleigh_bell_woods_night": 130,
+    "bellflower_ice_meadow_morning": 63,
+    "bellflower_ice_meadow_day": 115,
+    "bellflower_ice_meadow_evening": 62,
+    "snowglobe_terraces_morning": 60,
+    "snowglobe_terraces_evening": 64,
+    "snowglobe_terraces_night": 124,
+    "candlelit_waxwood_morning": 60,
+    "candlelit_waxwood_day": 107,
+    "candlelit_waxwood_evening": 60,
+    "music_box_glade_morning": 65,
+    "music_box_glade_day": 105,
+    "music_box_glade_evening": 66,
+    "patchwork_downs_morning": 61,
+    "patchwork_downs_evening": 60,
+    "patchwork_downs_night": 116,
+    "sunken_frost_archives_morning": 62,
+    "sunken_frost_archives_day": 111,
+    "sunken_frost_archives_evening": 64,
+    "apothecary_greenhouse_bog_morning": 63,
+    "apothecary_greenhouse_bog_day": 106,
+    "apothecary_greenhouse_bog_evening": 62,
+    "frozen_lantern_fjord_morning": 62,
+    "frozen_lantern_fjord_day": 112,
+    "frozen_lantern_fjord_evening": 64,
+    "stained_glass_cathedral_glade_morning": 65,
+    "stained_glass_cathedral_glade_day": 112,
+    "stained_glass_cathedral_glade_evening": 67,
+    "astral_observatory_peaks_morning": 65,
+    "astral_observatory_peaks_day": 111,
+    "astral_observatory_peaks_evening": 65,
+    "candy_cane_canyon_morning": 60,
+    "candy_cane_canyon_evening": 62,
+    "candy_cane_canyon_night": 120,
+    "shattered_ornament_peaks_morning": 59,
+    "shattered_ornament_peaks_day": 109,
+    "shattered_ornament_peaks_evening": 59,
+    "gingerbread_canyon_morning": 59,
+    "gingerbread_canyon_evening": 62,
+    "gingerbread_canyon_night": 110,
+    "clockwork_frostwood_gorge_morning": 62,
+    "clockwork_frostwood_gorge_day": 109,
+    "clockwork_frostwood_gorge_evening": 63,
+    "starlight_tinsel_canopy_morning": 60,
+    "starlight_tinsel_canopy_day": 112,
+    "starlight_tinsel_canopy_evening": 62,
+    "midnight_astral_snowfield_morning": 66,
+    "midnight_astral_snowfield_day": 108,
+    "midnight_astral_snowfield_evening": 65,
+    "frozen_toybox_valley_morning": 60,
+    "frozen_toybox_valley_day": 113,
+    "frozen_toybox_valley_evening": 58,
+    "gift_tundra_morning": 58,
+    "gift_tundra_evening": 64,
+    "gift_tundra_night": 124,
+    "aurora_glacier_morning": 62,
+    "aurora_glacier_day": 112,
+    "aurora_glacier_evening": 62,
+    "frosted_pine_valley_morning": 59,
+    "frosted_pine_valley_day": 107,
+    "frosted_pine_valley_night": 106,
+    "frozen_sea_morning": 64,
+    "frozen_sea_day": 114,
+    "frozen_sea_evening": 62,
+    "bazaar_morning": 58,
+    "bazaar_evening": 60,
+    "bazaar_night": 110
+  },
+  "hours": {
+    "sleigh_bell_woods": {
+      "morning": "sleigh_bell_woods_morning",
+      "evening": "sleigh_bell_woods_evening",
+      "night": "sleigh_bell_woods_night"
+    },
+    "bellflower_ice_meadow": {
+      "morning": "bellflower_ice_meadow_morning",
+      "day": "bellflower_ice_meadow_day",
+      "evening": "bellflower_ice_meadow_evening"
+    },
+    "snowglobe_terraces": {
+      "morning": "snowglobe_terraces_morning",
+      "evening": "snowglobe_terraces_evening",
+      "night": "snowglobe_terraces_night"
+    },
+    "candlelit_waxwood": {
+      "morning": "candlelit_waxwood_morning",
+      "day": "candlelit_waxwood_day",
+      "evening": "candlelit_waxwood_evening"
+    },
+    "music_box_glade": {
+      "morning": "music_box_glade_morning",
+      "day": "music_box_glade_day",
+      "evening": "music_box_glade_evening"
+    },
+    "patchwork_downs": {
+      "morning": "patchwork_downs_morning",
+      "evening": "patchwork_downs_evening",
+      "night": "patchwork_downs_night"
+    },
+    "sunken_frost_archives": {
+      "morning": "sunken_frost_archives_morning",
+      "day": "sunken_frost_archives_day",
+      "evening": "sunken_frost_archives_evening"
+    },
+    "apothecary_greenhouse_bog": {
+      "morning": "apothecary_greenhouse_bog_morning",
+      "day": "apothecary_greenhouse_bog_day",
+      "evening": "apothecary_greenhouse_bog_evening"
+    },
+    "frozen_lantern_fjord": {
+      "morning": "frozen_lantern_fjord_morning",
+      "day": "frozen_lantern_fjord_day",
+      "evening": "frozen_lantern_fjord_evening"
+    },
+    "stained_glass_cathedral_glade": {
+      "morning": "stained_glass_cathedral_glade_morning",
+      "day": "stained_glass_cathedral_glade_day",
+      "evening": "stained_glass_cathedral_glade_evening"
+    },
+    "astral_observatory_peaks": {
+      "morning": "astral_observatory_peaks_morning",
+      "day": "astral_observatory_peaks_day",
+      "evening": "astral_observatory_peaks_evening"
+    },
+    "candy_cane_canyon": {
+      "morning": "candy_cane_canyon_morning",
+      "evening": "candy_cane_canyon_evening",
+      "night": "candy_cane_canyon_night"
+    },
+    "shattered_ornament_peaks": {
+      "morning": "shattered_ornament_peaks_morning",
+      "day": "shattered_ornament_peaks_day",
+      "evening": "shattered_ornament_peaks_evening"
+    },
+    "gingerbread_canyon": {
+      "morning": "gingerbread_canyon_morning",
+      "evening": "gingerbread_canyon_evening",
+      "night": "gingerbread_canyon_night"
+    },
+    "clockwork_frostwood_gorge": {
+      "morning": "clockwork_frostwood_gorge_morning",
+      "day": "clockwork_frostwood_gorge_day",
+      "evening": "clockwork_frostwood_gorge_evening"
+    },
+    "starlight_tinsel_canopy": {
+      "morning": "starlight_tinsel_canopy_morning",
+      "day": "starlight_tinsel_canopy_day",
+      "evening": "starlight_tinsel_canopy_evening"
+    },
+    "midnight_astral_snowfield": {
+      "morning": "midnight_astral_snowfield_morning",
+      "day": "midnight_astral_snowfield_day",
+      "evening": "midnight_astral_snowfield_evening"
+    },
+    "frozen_toybox_valley": {
+      "morning": "frozen_toybox_valley_morning",
+      "day": "frozen_toybox_valley_day",
+      "evening": "frozen_toybox_valley_evening"
+    },
+    "gift_tundra": {
+      "morning": "gift_tundra_morning",
+      "evening": "gift_tundra_evening",
+      "night": "gift_tundra_night"
+    },
+    "aurora_glacier": {
+      "morning": "aurora_glacier_morning",
+      "day": "aurora_glacier_day",
+      "evening": "aurora_glacier_evening"
+    },
+    "frosted_pine_valley": {
+      "morning": "frosted_pine_valley_morning",
+      "day": "frosted_pine_valley_day",
+      "night": "frosted_pine_valley_night"
+    },
+    "frozen_sea": {
+      "morning": "frozen_sea_morning",
+      "day": "frozen_sea_day",
+      "evening": "frozen_sea_evening"
+    },
+    "bazaar": {
+      "morning": "bazaar_morning",
+      "evening": "bazaar_evening",
+      "night": "bazaar_night"
+    }
+  }
+}

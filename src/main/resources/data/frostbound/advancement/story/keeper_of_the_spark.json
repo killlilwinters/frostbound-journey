@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/arch_deacon",
+  "display": {
+    "icon": {
+      "id": "frostbound:solstice_spark"
+    },
+    "title": {
+      "translate": "advancement.frostbound.keeper_of_the_spark"
+    },
+    "description": {
+      "translate": "advancement.frostbound.keeper_of_the_spark.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

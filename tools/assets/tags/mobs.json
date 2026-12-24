@@ -14,6 +14,8 @@
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
     "frostbound:labyrinth_warden",
+    "frostbound:weeping_frost_statue",
+    "frostbound:fallen_arch_deacon",
     "frostbound:frost_king"
   ],
   "entity_type|frostbound:blizzard_spawns": [
@@ -37,6 +39,8 @@
     "frostbound:labyrinth_warden",
     "frostbound:gilded_warden",
     "frostbound:tallow_mimic",
+    "frostbound:fallen_arch_deacon",
+    "frostbound:weeping_frost_statue",
     "frostbound:frost_king",
     "frostbound:permafrost_pylon",
     "frostbound:santa_claus",
@@ -74,6 +78,8 @@
     "frostbound:reindeer"
   ],
   "entity_type|minecraft:fall_damage_immune": [
+    "frostbound:fallen_arch_deacon",
+    "frostbound:weeping_frost_statue",
     "frostbound:frost_king",
     "frostbound:santa_claus",
     "frostbound:frost_wraith",

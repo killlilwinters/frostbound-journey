@@ -1,5 +1,6 @@
 package dev.frostbound.tale.world;
 
+import dev.frostbound.keeper.CathedralData;
 import dev.frostbound.keeper.CreepingFrostBlock;
 import dev.frostbound.keeper.IceBound;
 import dev.frostbound.keeper.KeeperBlocks;
@@ -7,13 +8,19 @@ import dev.frostbound.nether.EverfrostIcicleBlock;
 import dev.frostbound.nether.NetherModule;
 import dev.frostbound.tale.ArchiveBlocks;
 import dev.frostbound.tale.CandleShrineBlock;
+import dev.frostbound.worldgen.FrostboundBiomes;
 import dev.frostbound.worldgen.feature.FeatureUtil;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -23,6 +30,7 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluids;
 
@@ -97,32 +105,35 @@ final class DeadZone {
     }
 
     // ------------------------------------------------------------------------- and the ones that climb
-    private static final int APART = 6;
+    private static final int APART = 9;
 
     /** Whether frost climbs the wall here, {@code c} along it and {@code y} up: like lightning from the ground, forking as it rises. {@code plane} tells one wall from the next. */
     private static boolean climbs(long seed, int plane, int c, int y, double much) {
         int here = Math.floorDiv(c, APART);
         for (int i = here - 1; i <= here + 1; i++) {
             if (hash(seed, i, 80, plane) > much) continue;
-            int root = i * APART + 1 + (int) (hash(seed, i, 81, plane) * 4), high = 3 + (int) (Math.pow(hash(seed, i, 82, plane), 1.5) * 15 * much), fork = 2 + (int) (hash(seed, i, 83, plane) * 4);
+            int root = i * APART + 1 + (int) (hash(seed, i, 81, plane) * 7), high = 3 + (int) (Math.pow(hash(seed, i, 82, plane), 1.5) * 15 * much), fork = 2 + (int) (hash(seed, i, 83, plane) * 4);
             if (y > high) continue;
-            if (on(seed, i, plane, root, 0, c, y)) return true;
-            if (y >= fork && y <= high - 2 && on(seed, i + 1000, plane, at(seed, i, plane, root, fork), fork, c, y)) return true;
+            int lean = hash(seed, i, 84, plane) < 0.5 ? -1 : 1;                                                     // the trunk goes to one side, the fork to the other: they never run side by side
+            if (on(seed, i, plane, root, lean, 0, 0, c, y)) return true;
+            if (y >= fork && y <= high - 2 && on(seed, i + 1000, plane, at(seed, i, plane, root, lean, 0, fork), -lean, 2, fork, c, y)) return true;
         }
         return false;
     }
 
-    private static int at(long seed, int i, int plane, int root, int y) {
-        int c = root;
+    /** Where a crack is after {@code y} blocks of its way: straight up, with a step to its side now and then, never two in a row. */
+    private static int at(long seed, int i, int plane, int root, int lean, int leap, int y) {
+        int steps = y > 0 ? leap : 0;
+        boolean stepped = leap > 0;
         for (int k = 1; k <= y; k++) {
-            double h = hash(seed, i, 90 + k, plane);
-            c += h < 0.27 ? -1 : h > 0.73 ? 1 : 0;
+            stepped = !stepped && hash(seed, i, 90 + k, plane) < 0.55;
+            if (stepped) steps++;
         }
-        return c;
+        return root + lean * steps;
     }
 
-    private static boolean on(long seed, int i, int plane, int root, int from, int c, int y) {
-        int now = at(seed, i, plane, root, y - from), next = at(seed, i, plane, root, y + 1 - from);
+    private static boolean on(long seed, int i, int plane, int root, int lean, int leap, int from, int c, int y) {
+        int now = at(seed, i, plane, root, lean, leap, y - from), next = at(seed, i, plane, root, lean, leap, y + 1 - from);
         return c >= Math.min(now, next) && c <= Math.max(now, next);
     }
 
@@ -131,7 +142,9 @@ final class DeadZone {
         int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
         Settlement.Site s = Minster.near(b.level(), x0 + 8, z0 + 8);
         if (s == null || depth(s, x0 + 8, z0 + 8) < -34) return false;
+        hush(b, s, x0, z0);
         Pass pass = new Pass(b.moved(new BlockPos(x0 + 8, s.heart().getY(), z0 + 8)), s, new Dom(s), new LinkedHashSet<>());
+        pass.fell(x0, z0);
         for (int x = x0 - MARGIN; x < x0 + 16 + MARGIN; x++) for (int z = z0 - MARGIN; z < z0 + 16 + MARGIN; z++) {
             double deep = depth(s, x, z);
             if (deep > 0) pass.column(x, z, deep);
@@ -142,7 +155,35 @@ final class DeadZone {
         return true;
     }
 
+    /** The land round the church has an air of its own, whatever land it is. It lasts as long as the keeper does. */
+    private static void hush(Brush b, Settlement.Site s, int x0, int z0) {
+        var there = b.level().registryAccess().lookupOrThrow(Registries.BIOME);
+        Holder<Biome> air = there.getOrThrow(CathedralData.get(b.level().getLevel().getServer()).fallen() ? FrostboundBiomes.STAINED_GLASS_CATHEDRAL_GLADE : FrostboundBiomes.HUSHED_PARISH);
+        ChunkAccess chunk = b.level().getChunk(x0 >> 4, z0 >> 4);
+        int deepest = s.heart().getY() - 40;
+        chunk.fillBiomes((bx, by, bz) -> by >= deepest && depth(s, bx, bz) > 2 ? air : chunk.getBiome(bx, by, bz));
+    }
+
     private record Pass(Brush b, Settlement.Site s, Dom dom, Set<BlockPos> cracks) {
+        /** Takes out whatever trees have come up in the clearing. All of them are looked for first, since a trunk is only known by the leaves on it. */
+        void fell(int x0, int z0) {
+            List<BlockPos> gone = new ArrayList<>();
+            for (int x = x0 - MARGIN; x < x0 + 16 + MARGIN; x++) for (int z = z0 - MARGIN; z < z0 + 16 + MARGIN; z++) {
+                if (!Abbey.bare(s, s.u(x, z), s.v(x, z)) || Dom.footprint(dom.x(x, z), dom.z(x, z))) continue;
+                BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, 0, z);
+                int top = b.level().getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+                for (int y = top; y > top - 60 && y > b.level().getMinY() + 1; y--) {
+                    BlockState now = b.get(p.setY(y));
+                    if (soil(now)) break;
+                    if (FeatureUtil.isFoliage(now) || now.is(BlockTags.LOGS) && grown(p)) gone.add(p.immutable());
+                }
+            }
+            for (BlockPos p : gone) {
+                set(p, AIR);
+                if (b.get(p.above()).getBlock() instanceof SnowLayerBlock) set(p.above(), AIR);
+            }
+        }
+
         /** Everything in one column, from the top down to a few blocks below the ground. */
         void column(int wx, int wz, double deep) {
             int x = dom.x(wx, wz), z = dom.z(wx, wz);
@@ -152,8 +193,9 @@ final class DeadZone {
             if (church) return;
             boolean warm = Abbey.sextons(s, s.u(wx, wz), s.v(wx, wz));
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(wx, 0, wz);
-            int top = b.level().getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz), ground = Settlement.NONE;
-            for (int y = top; y > top - 96 && y > b.level().getMinY() + 1 && (ground == Settlement.NONE || y > ground - DEEP); y--) {
+            int top = b.level().getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz), ground = Settlement.NONE, foot = top;
+            for (Direction d : Direction.Plane.HORIZONTAL) foot = Math.min(foot, b.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx + d.getStepX(), wz + d.getStepZ()));
+            for (int y = top; y > top - 96 && y > b.level().getMinY() + 1 && (ground == Settlement.NONE || y > Math.min(ground, foot) - DEEP); y--) {                 // and down the side of whatever is steep
                 BlockState now = b.get(p.setY(y));
                 if (now.isAir()) continue;
                 if (soil(now)) {
@@ -213,7 +255,7 @@ final class DeadZone {
                     BlockPos wall = p.relative(d);
                     if (!Dom.footprint(dom.x(wall.getX(), wall.getZ()), dom.z(wall.getX(), wall.getZ()))) continue;
                     boolean alongZ = d.getAxis() == Direction.Axis.X;
-                    if (!climbs(s.seed(), (alongZ ? wall.getX() * 2 : wall.getZ() * 2 + 1) * 4 + d.get2DDataValue(), alongZ ? wz : wx, y, inside ? 0.30 : 0.88)) continue;
+                    if (!climbs(s.seed(), (alongZ ? wall.getX() * 2 : wall.getZ() * 2 + 1) * 4 + d.get2DDataValue(), alongZ ? wz : wx, y, inside ? 0.22 : 0.92)) continue;
                     if (!b.get(wall).isFaceSturdy(b.level(), wall, d.getOpposite())) continue;
                     BlockPos at = p.immutable();
                     set(at, KeeperBlocks.CREEPING_FROST.get().defaultBlockState().setValue(CreepingFrostBlock.ON, d));
@@ -231,7 +273,8 @@ final class DeadZone {
                 BlockState now = b.get(p);
                 if (!now.is(KeeperBlocks.CREEPING_FROST.get())) continue;
                 BlockState then = CreepingFrostBlock.joined(now, b.level(), p);
-                if (then != now) set(p, then);
+                if (CreepingFrostBlock.alone(then)) set(p, AIR);
+                else if (then != now) set(p, then);
             }
         }
 
@@ -313,6 +356,6 @@ final class DeadZone {
     private static boolean soil(BlockState now) {
         return now.is(BlockTags.DIRT) || now.is(BlockTags.BASE_STONE_OVERWORLD) || now.is(BlockTags.SAND) || now.is(Blocks.GRASS_BLOCK) || now.is(Blocks.PODZOL) || now.is(Blocks.MYCELIUM) || now.is(Blocks.COARSE_DIRT) || now.is(Blocks.ROOTED_DIRT)
             || now.is(Blocks.MUD) || now.is(Blocks.MOSS_BLOCK) || now.is(Blocks.CLAY) || now.is(Blocks.GRAVEL) || now.is(Blocks.SNOW_BLOCK) || now.is(Blocks.POWDER_SNOW) || now.is(Blocks.DIRT_PATH) || now.is(Blocks.FARMLAND)
-            || now.is(Blocks.PACKED_ICE) || now.is(KeeperBlocks.CURSED_PERMAFROST.get());
+            || now.is(BlockTags.TERRACOTTA) || now.is(Blocks.SANDSTONE) || now.is(Blocks.RED_SANDSTONE) || now.is(Blocks.CALCITE) || now.is(Blocks.PACKED_ICE) || now.is(KeeperBlocks.CURSED_PERMAFROST.get());
     }
 }

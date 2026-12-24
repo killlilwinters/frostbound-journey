@@ -31,6 +31,7 @@ RECORDS = {
     "dies_irae_in_frost": ("Dies Irae in Frost", 15, ("#4a3a66", "#8a6a34", "#c9a75c")),
     "the_infinite_cold": ("The Infinite Cold", 13, ("#27345e", "#4a68a0", "#a9c3dc")),
     "waltz_of_the_clockwork_pines": ("Waltz of the Clockwork Pines", 11, ("#39543f", "#6b7f4e", "#b79a5c")),
+    "the_keeper_of_the_seal": ("The Keeper of the Seal", 15, ("#1f2a3a", "#3f7f98", "#b9dbe6")),
 }
 
 

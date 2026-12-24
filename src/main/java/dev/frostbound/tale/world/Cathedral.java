@@ -1,5 +1,7 @@
 package dev.frostbound.tale.world;
 
+import dev.frostbound.keeper.KeeperBlocks;
+import dev.frostbound.keeper.Seal;
 import dev.frostbound.tale.ArchiveBlocks;
 import dev.frostbound.tale.CathedralBlocks;
 import dev.frostbound.tale.CathedralBlocks.Glass;
@@ -22,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.Half;
 
-/** What the cathedral glade is made of besides the cathedral itself (see {@link Dom}): the altar and the crypt, stretches of old cloister in the woods, and the shrines somebody still tends. */
+/** What the cathedral glade is made of besides the cathedral itself (see {@link Dom}): the altar, stretches of old cloister in the woods, and the shrines somebody still tends. */
 final class Cathedral {
     private static final Supplier<? extends Block> ASHLAR = CathedralBlocks.CATHEDRAL_MOSSY_ASHLAR, STAIRS = CathedralBlocks.CATHEDRAL_MOSSY_ASHLAR_STAIRS, SLAB = CathedralBlocks.CATHEDRAL_MOSSY_ASHLAR_SLAB,
         WALL = CathedralBlocks.CATHEDRAL_MOSSY_ASHLAR_WALL, PILLAR = CathedralBlocks.CARVED_GOTHIC_PILLAR, SHRINE = CathedralBlocks.SANCTUARY_CANDLE_SHRINE;
@@ -85,14 +87,17 @@ final class Cathedral {
         }
     }
 
-    // ------------------------------------------------------------------------- the altar and what lies under it
+    // ------------------------------------------------------------------------- the altar
     private static final int EAST = 18;
 
-    /** The steps, the altar and the crypt, for a church that stands already. {@code at} is the floor beneath the altar, {@code ahead} the way one looks at it. */
+    /** The steps and the altar, for a church that stands already, and the seal over them. {@code at} is the floor beneath the altar, {@code ahead} the way one looks at it. */
     static void sanctuary(Brush at, Direction ahead) {
         Plan p = new Plan(at, at.at().relative(ahead, -15), ahead);
         altar(at, p);
-        crypt(at, p);
+        for (int[] c : Seal.dome()) {                                                                   // x, y and z of the building; the altar is at 88
+            BlockPos q = p.at(c[0], c[2] - 73, c[1]);
+            if (at.isOpen(q)) at.force(q, KeeperBlocks.SEAL_ICE.get().defaultBlockState());
+        }
     }
 
     private static void altar(Brush b, Plan p) {
@@ -104,68 +109,18 @@ final class Cathedral {
         }
         for (int u = -2; u <= 2; u++) {
             p.put(u, 15, 3, Math.abs(u) == 2 ? Blocks.CHISELED_STONE_BRICKS.defaultBlockState() : Brush.pillar(PILLAR, p.right.getAxis()));
-            p.put(u, 15, 4, u == 0 ? Blocks.CANDLE_CAKE.defaultBlockState() : Plan.candles(b.in(2, 4)));
+            if (u != 0) p.put(u, 15, 4, Dom.cold(Plan.candles(b.in(2, 4))));
         }
-        p.put(0, 15, 4, Blocks.GOLD_BLOCK.defaultBlockState());
-        p.put(0, 15, 5, Plan.candles(3));
+        p.put(0, 15, 4, KeeperBlocks.SPARK_SHRINE.get().defaultBlockState());
         for (int s = -1; s <= 1; s += 2) {
-            p.put(s * 4, 14, 3, SHRINE);
+            p.put(s * 5, 14, 3, Dom.cold(SHRINE.get().defaultBlockState()));
             p.put(s * 5, 16, 3, shaft());
-            p.put(s * 5, 16, 4, SHRINE);
-            p.put(s * 3, 16, 3, Plan.candles(b.in(2, 4)));
+            p.put(s * 5, 16, 4, Dom.cold(SHRINE.get().defaultBlockState()));
         }
         p.put(-2, 14, 3, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, p.ahead.getOpposite()).setValue(LecternBlock.HAS_BOOK, true));
-        if (b.level().getBlockEntity(p.at(-2, 14, 3)) instanceof LecternBlockEntity desk) desk.setBook(LoreBooks.of(b.chance(0.6) ? "king" : "warmth"));
+        if (b.level().getBlockEntity(p.at(-2, 14, 3)) instanceof LecternBlockEntity desk) desk.setBook(LoreBooks.of("solstice"));
         p.put(2, 16, 3, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, p.ahead.getOpposite()));
         b.stock(p.at(2, 16, 3), "altar");
-    }
-
-    /** Behind the altar one of the flagstones is a trapdoor. */
-    private static void crypt(Brush b, Plan p) {
-        int deep = -9;
-        if (!b.reach(p.at(0, EAST - 1, deep))) return;
-        for (int u = -5; u <= 5; u++) for (int v = 3; v <= 14; v++) for (int y = deep - 1; y <= deep + 5; y++) {           // the vault itself
-            boolean shell = Math.abs(u) == 5 || v == 3 || v == 14 || y == deep - 1 || y == deep + 5;
-            boolean corbel = y == deep + 4 && Math.abs(u) == 4;
-            p.put(u, v, y, shell ? stone(b) : corbel ? Brush.stairs(STAIRS, u > 0 ? p.right : p.right.getOpposite(), true) : Brush.AIR);
-        }
-        // a stair that winds down round a pillar
-        int[][] round = {{1, 1}, {1, 0}, {1, -1}, {0, -1}, {-1, -1}, {-1, 0}, {-1, 1}, {0, 1}};
-        Direction[] up = {p.ahead, p.ahead, p.right, p.right, p.ahead.getOpposite(), p.ahead.getOpposite(), p.right.getOpposite(), p.right.getOpposite()};
-        for (int y = 2; y >= deep - 1; y--) for (int u = -2; u <= 2; u++) for (int v = -2; v <= 2; v++) {
-            int vv = 16 + v;
-            if (vv > EAST - 1 && y > 0) continue;
-            if (u == 0 && v == 0) p.put(u, vv, y, shaft());
-            else if (Math.max(Math.abs(u), Math.abs(v)) == 2 || y == deep - 1) {
-                if (y < 1) p.put(u, vv, y, stone(b));
-            } else p.put(u, vv, y, Brush.AIR);
-        }
-        int step = 0;
-        for (int y = 1; y >= deep; y--, step++) {
-            int[] c = round[Math.floorMod(step + 7, 8)];
-            p.put(c[0], 16 + c[1], y, Brush.stairs(STAIRS, up[Math.floorMod(step + 7, 8)], false));
-            if (y > deep) p.put(c[0], 16 + c[1], y - 1, stone(b));
-        }
-        for (int u = -1; u <= 1; u++) for (int v = 15; v <= 17; v++) p.put(u, v, 2, v == 15 ? Blocks.CHISELED_STONE_BRICKS.defaultBlockState() : Plan.slab(SLAB, true));
-        p.put(0, 17, 2, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING, p.ahead.getOpposite()).setValue(TrapDoorBlock.HALF, Half.TOP));
-        for (int y = 1; y >= 0; y--) if (!b.get(p.at(0, 17, y)).getBlock().equals(STAIRS.get())) p.put(0, 17, y, Brush.AIR);
-        for (int y = deep; y <= deep + 2; y++) for (int v = 14; v <= 14; v++) p.put(0, v, y, Brush.AIR);
-        p.put(0, 14, deep + 2, Brush.stairs(STAIRS, p.right, true));
-        // two tombs, shrines in the corners and what they kept
-        for (int s = -1; s <= 1; s += 2) {
-            for (int v = 6; v <= 8; v++) {
-                p.put(s * 3, v, deep, Blocks.CHISELED_STONE_BRICKS);
-                p.put(s * 3, v, deep + 1, v == 7 ? Plan.slab(SLAB, false) : Brush.stairs(STAIRS, v == 6 ? p.ahead : p.ahead.getOpposite(), false));
-            }
-            for (int v = 4; v <= 12; v += 8) p.put(s * 4, v, deep, SHRINE);
-            for (int y = deep; y <= deep + 3; y++) p.put(s * 4, 10, y, shaft());
-            p.put(s * 2, 4, deep, Plan.candles(b.in(2, 4)));
-        }
-        p.put(0, 4, deep, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, p.ahead));
-        b.stock(p.at(0, 4, deep), "reliquary");
-        for (int s = -1; s <= 1; s += 2) p.put(s, 4, deep, Blocks.GOLD_BLOCK.defaultBlockState());
-        for (int y = deep + 1; y <= deep + 3; y++) for (int u = -1; u <= 1; u++) if (y < deep + 3 || u == 0) p.put(u, 3, y, glass(Glass.GOLD));
-        for (int v = 5; v <= 13; v++) if (b.chance(0.8)) p.put(0, v, deep, Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState());
     }
 
     // ------------------------------------------------------------------------- cloisters

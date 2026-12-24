@@ -284,7 +284,7 @@ ELSEWHERE = ("worn_iron", "cracked_glacial_wall_0", "cracked_glacial_wall_1", "c
 
 # Settled by eye and not to be touched: the portal, the crystals, the baubles, and everything seen through.
 LEAVE = ("aurora_portal", "solstice_crystal", "ornament_glass", "prism_", "_glass", "glowstone", "note_chime", "aurora_star", "flame", "string_lights", "stained_light", "lantern", "_still", "_flow", "mourner_void",
-         "star_chart_lines", "ice_cage")
+         "star_chart_lines", "ice_cage", "creeping_frost", "seal_ice", "ice_bound", "cursed_permafrost", "spire_anchor", "relic_")
 # Pieces of a larger picture: their edges belong to the neighbour and not to themselves.
 PIECES = ("storybook_page", "star_chart_tile", "giant_toy", "bed_", "tapestry", "banner")
 DOWN = ("log", "bark", "pillar", "stem", "cone", "kelp", "cylinder", "pipe", "robe", "bell", "candy_stick", "sheet", "coral_pillar")

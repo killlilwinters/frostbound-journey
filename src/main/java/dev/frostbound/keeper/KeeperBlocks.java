@@ -42,6 +42,8 @@ public final class KeeperBlocks {
     /** The heart of ice that has grown round the bell of a tower and holds one of the chains. */
     public static final DeferredBlock<SpireAnchorBlock> SPIRE_ANCHOR = register("spire_anchor", SpireAnchorBlock::new, p -> p.mapColor(MapColor.DIAMOND).strength(40.0f, 3600000.0f).noLootTable().sound(BlockSoundSets.GLASS)
             .noOcclusion().lightLevel(s -> 12).pushReaction(PushReaction.IMMOVEABLE));
+    public static final DeferredBlock<BellRopeBlock> BELL_ROPE = register("bell_rope", BellRopeBlock::new, p -> p.mapColor(MapColor.WOOL).strength(0.4f).sound(BlockSoundSets.WOOL).noOcclusion().noCollision().ignitedByLava()
+            .pushReaction(PushReaction.POPPED));
     /** The stone on the altar over which the Spark hovers. */
     public static final DeferredBlock<SparkShrineBlock> SPARK_SHRINE = register("spark_shrine", SparkShrineBlock::new, p -> p.mapColor(MapColor.GOLD).strength(-1.0f, 3600000.0f).noLootTable().sound(BlockSoundSets.DEEPSLATE_BRICKS)
             .noOcclusion().lightLevel(s -> 15).pushReaction(PushReaction.IMMOVEABLE));
@@ -52,7 +54,7 @@ public final class KeeperBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SparkShrineBlock.Hold>> SHRINE = ENTITIES.register("spark_shrine",
             () -> new BlockEntityType<>(SparkShrineBlock.Hold::new, Set.of(SPARK_SHRINE.get())));
 
-    static void load() {}
+    public static void load() {}
 
     private KeeperBlocks() {}
 }

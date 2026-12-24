@@ -500,6 +500,14 @@ EGGS = {
         '...IIIIiiIIII...', '...I.I.ii.I.I...', '...II.IiiI.II...', B, '..CCCCCCCCCCCC..', '..CC..yyyy..CC..', '...C..yccy..C...',
         '.......yy.......'],
         dict(y='#d8bc7c', I='#9a7a40', i='#c2a260', k='#1c1309', E='#ffd88a', C='#5a1c28', c='#fff0c8'))),
+    'fallen_arch_deacon': ('#1f2831', [('#313d48', 7), ('#141a21', 5)], ([
+        '.......ll.......', '......mmmm......', '.....mmggmm.....', '....mmmggmmm....', '....gggggggg....', '....ssssssss....', '....kksssskk....',
+        '....sEsnnsEs....', '....sssnnsss....', '....ssssssss....', '...gggggggggg...', '..g...g..g...g..', '......g..g......', '......g..g......'],
+        dict(l='#cfe6ee', m='#33475a', g='#8f7a4c', s='#8b979f', n='#a3aeb4', k='#333f4a', E='#7ff0ff'))),
+    'weeping_frost_statue': ('#7398b5', [('#8fb0c8', 8), ('#58799a', 6)], ([
+        B, B, '.....hhhhhh.....', '....hkkkkkkh....', '....hkaaaakh....', '....hEaaaaEh....', '....hTaaaaTh....', '....hTaaaaTh....', '....hTakkaTh....', '.....h.aa.h.....',
+        '....h......h....'],
+        dict(h='#4f6f8c', k='#20344a', a='#a5c2d4', E='#8df2ff', T='#def4fb'))),
     'tallow_mimic': ('#cdac74', [('#e0c591', 7), ('#a88552', 5)], ([
         '....o...o.......', '....w...w..o....', '....w...w..w....', '...wwwwwwwwww...', '..wwwwwwwwwwww..', '..wkkwwwwwwkkw..', '..kook.ww.kook..',
         '..wkkwwwwwwkkw..', '..wwwwwwwwwwww..', '..wwwkkkkkkwww..', '..w.wk....kw.w..', '..w..w.ww.w..w..'],

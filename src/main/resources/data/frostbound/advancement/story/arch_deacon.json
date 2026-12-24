@@ -1,0 +1,23 @@
+{
+  "parent": "frostbound:story/last_lock",
+  "display": {
+    "icon": {
+      "id": "frostbound:cursed_mitre"
+    },
+    "title": {
+      "translate": "advancement.frostbound.arch_deacon"
+    },
+    "description": {
+      "translate": "advancement.frostbound.arch_deacon.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

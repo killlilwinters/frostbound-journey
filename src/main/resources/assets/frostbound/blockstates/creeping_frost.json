@@ -1,0 +1,564 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "frostbound:block/creeping_frost_knot"
+      },
+      "when": {
+        "facing": "down"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_north_0"
+        },
+        {
+          "model": "frostbound:block/creeping_frost_north_1"
+        },
+        {
+          "model": "frostbound:block/creeping_frost_north_2"
+        }
+      ],
+      "when": {
+        "facing": "down",
+        "north": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_east_0"
+        },
+        {
+          "model": "frostbound:block/creeping_frost_east_1"
+        },
+        {
+          "model": "frostbound:block/creeping_frost_east_2"
+        }
+      ],
+      "when": {
+        "facing": "down",
+        "east": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_south_0"
+        },
+        {
+          "model": "frostbound:block/creeping_frost_south_1"
+        },
+        {
+          "model": "frostbound:block/creeping_frost_south_2"
+        }
+      ],
+      "when": {
+        "facing": "down",
+        "south": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_west_0"
+        },
+        {
+          "model": "frostbound:block/creeping_frost_west_1"
+        },
+        {
+          "model": "frostbound:block/creeping_frost_west_2"
+        }
+      ],
+      "when": {
+        "facing": "down",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/creeping_frost_knot",
+        "x": 180
+      },
+      "when": {
+        "facing": "up"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_south_0",
+          "x": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_south_1",
+          "x": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_south_2",
+          "x": 180
+        }
+      ],
+      "when": {
+        "facing": "up",
+        "north": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_east_0",
+          "x": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_east_1",
+          "x": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_east_2",
+          "x": 180
+        }
+      ],
+      "when": {
+        "facing": "up",
+        "east": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_north_0",
+          "x": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_north_1",
+          "x": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_north_2",
+          "x": 180
+        }
+      ],
+      "when": {
+        "facing": "up",
+        "south": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_west_0",
+          "x": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_west_1",
+          "x": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_west_2",
+          "x": 180
+        }
+      ],
+      "when": {
+        "facing": "up",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/creeping_frost_knot",
+        "x": 90
+      },
+      "when": {
+        "facing": "south"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_east_0",
+          "x": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_east_1",
+          "x": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_east_2",
+          "x": 90
+        }
+      ],
+      "when": {
+        "facing": "south",
+        "east": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_west_0",
+          "x": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_west_1",
+          "x": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_west_2",
+          "x": 90
+        }
+      ],
+      "when": {
+        "facing": "south",
+        "west": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_south_0",
+          "x": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_south_1",
+          "x": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_south_2",
+          "x": 90
+        }
+      ],
+      "when": {
+        "facing": "south",
+        "up": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_north_0",
+          "x": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_north_1",
+          "x": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_north_2",
+          "x": 90
+        }
+      ],
+      "when": {
+        "facing": "south",
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/creeping_frost_knot",
+        "x": 90,
+        "y": 90
+      },
+      "when": {
+        "facing": "west"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_west_0",
+          "x": 90,
+          "y": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_west_1",
+          "x": 90,
+          "y": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_west_2",
+          "x": 90,
+          "y": 90
+        }
+      ],
+      "when": {
+        "facing": "west",
+        "north": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_east_0",
+          "x": 90,
+          "y": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_east_1",
+          "x": 90,
+          "y": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_east_2",
+          "x": 90,
+          "y": 90
+        }
+      ],
+      "when": {
+        "facing": "west",
+        "south": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_south_0",
+          "x": 90,
+          "y": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_south_1",
+          "x": 90,
+          "y": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_south_2",
+          "x": 90,
+          "y": 90
+        }
+      ],
+      "when": {
+        "facing": "west",
+        "up": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_north_0",
+          "x": 90,
+          "y": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_north_1",
+          "x": 90,
+          "y": 90
+        },
+        {
+          "model": "frostbound:block/creeping_frost_north_2",
+          "x": 90,
+          "y": 90
+        }
+      ],
+      "when": {
+        "facing": "west",
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/creeping_frost_knot",
+        "x": 90,
+        "y": 180
+      },
+      "when": {
+        "facing": "north"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_west_0",
+          "x": 90,
+          "y": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_west_1",
+          "x": 90,
+          "y": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_west_2",
+          "x": 90,
+          "y": 180
+        }
+      ],
+      "when": {
+        "facing": "north",
+        "east": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_east_0",
+          "x": 90,
+          "y": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_east_1",
+          "x": 90,
+          "y": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_east_2",
+          "x": 90,
+          "y": 180
+        }
+      ],
+      "when": {
+        "facing": "north",
+        "west": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_south_0",
+          "x": 90,
+          "y": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_south_1",
+          "x": 90,
+          "y": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_south_2",
+          "x": 90,
+          "y": 180
+        }
+      ],
+      "when": {
+        "facing": "north",
+        "up": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_north_0",
+          "x": 90,
+          "y": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_north_1",
+          "x": 90,
+          "y": 180
+        },
+        {
+          "model": "frostbound:block/creeping_frost_north_2",
+          "x": 90,
+          "y": 180
+        }
+      ],
+      "when": {
+        "facing": "north",
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/creeping_frost_knot",
+        "x": 90,
+        "y": 270
+      },
+      "when": {
+        "facing": "east"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_east_0",
+          "x": 90,
+          "y": 270
+        },
+        {
+          "model": "frostbound:block/creeping_frost_east_1",
+          "x": 90,
+          "y": 270
+        },
+        {
+          "model": "frostbound:block/creeping_frost_east_2",
+          "x": 90,
+          "y": 270
+        }
+      ],
+      "when": {
+        "facing": "east",
+        "north": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_west_0",
+          "x": 90,
+          "y": 270
+        },
+        {
+          "model": "frostbound:block/creeping_frost_west_1",
+          "x": 90,
+          "y": 270
+        },
+        {
+          "model": "frostbound:block/creeping_frost_west_2",
+          "x": 90,
+          "y": 270
+        }
+      ],
+      "when": {
+        "facing": "east",
+        "south": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_south_0",
+          "x": 90,
+          "y": 270
+        },
+        {
+          "model": "frostbound:block/creeping_frost_south_1",
+          "x": 90,
+          "y": 270
+        },
+        {
+          "model": "frostbound:block/creeping_frost_south_2",
+          "x": 90,
+          "y": 270
+        }
+      ],
+      "when": {
+        "facing": "east",
+        "up": "true"
+      }
+    },
+    {
+      "apply": [
+        {
+          "model": "frostbound:block/creeping_frost_north_0",
+          "x": 90,
+          "y": 270
+        },
+        {
+          "model": "frostbound:block/creeping_frost_north_1",
+          "x": 90,
+          "y": 270
+        },
+        {
+          "model": "frostbound:block/creeping_frost_north_2",
+          "x": 90,
+          "y": 270
+        }
+      ],
+      "when": {
+        "facing": "east",
+        "down": "true"
+      }
+    }
+  ]
+}

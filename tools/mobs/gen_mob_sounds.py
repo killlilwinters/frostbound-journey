@@ -328,7 +328,43 @@ def star_shot(seed):
     return reverb(norm(out) + 0.2 * norm(filtered(rng.standard_normal(len(t)), band(5000, 1500))) * np.exp(-t * 9), 0.9, 0.3, seed, 6500)
 
 
-SYNTH = {'reindeer/bells': (bells, 3, 0.7), 'frost_pillager/horn': (war_horn, 1, 0.95), 'frost_wraith/shriek': (shriek, 2, 0.8),
+def chant(seed):
+    """One voice alone in a church too large for it: a line of plainsong, no words left, over a hum a fifth below."""
+    rng = np.random.default_rng(seed)
+    line = ([0, 0, 2, 3, 2, 0], [3, 2, 0, -2, 0], [0, -2, -4, -2, 0, 0])[seed % 3]
+    beats = [0.55, 0.4, 0.45, 0.8, 0.45, 1.3][-len(line):]
+    steps = np.concatenate([np.full(int(b * SR), s, float) for b, s in zip(beats, line)])
+    glide = filtered(np.pad(steps, (SR // 2, SR // 2), 'edge'), lambda f: 1 / (1 + (f / 7) ** 4))[SR // 2:-SR // 2]            # the voice slides into every note
+    t = np.arange(len(glide)) / SR
+    end = t[-1]
+    def sing(root, gain):
+        pitch = root * 2 ** (glide / 12) * (1 + 0.007 * np.sin(2 * np.pi * 4.7 * t + rng.uniform(0, 6)) + 0.002 * rng.standard_normal(len(t)).cumsum() / 120)
+        ph = 2 * np.pi * np.cumsum(pitch) / SR
+        voice = sum(np.sin(k * ph) / k ** 0.95 for k in range(1, 30))
+        return gain * norm(filtered(voice, lambda f: 0.6 * band(130, 60)(f) + band(390, 90)(f) + 0.5 * band(720, 120)(f) + 0.12 * band(2500, 300)(f)))
+    breath = filtered(rng.standard_normal(len(t)), band(700, 350)) * 0.02
+    env = np.clip(t / 0.3, 0, 1) * np.clip((end - t) / 0.9, 0, 1)
+    return reverb((sing(98.0, 1.0) + sing(65.4, 0.45) + breath) * env, 3.2, 0.62, seed, 1500)
+
+
+def weep(seed):
+    """Quiet crying, far down a stone passage: three or four short breaths that catch, then a long one going out."""
+    rng, parts = np.random.default_rng(seed), []
+    base = rng.uniform(330, 390)
+    for i in range(3 + seed % 2):
+        last = i == 2 + seed % 2
+        t = t_axis(rng.uniform(0.16, 0.24) if not last else 1.1)
+        fall = np.exp(-t * (3.2 if not last else 1.1))
+        f = base * (0.82 + 0.3 * fall) * (1 + 0.02 * np.sin(2 * np.pi * 8.5 * t))
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        voice = filtered(sum(np.sin(k * ph) / k ** 1.3 for k in range(1, 12)), lambda fr: band(520, 160)(fr) + 0.5 * band(1050, 200)(fr) + 0.15 * band(2700, 400)(fr))
+        air = filtered(rng.standard_normal(len(t)), band(1900, 800))
+        env = np.clip(t / 0.03, 0, 1) * np.clip((t[-1] - t) / (0.08 if not last else 0.7), 0, 1)
+        parts += [(norm(voice) * 0.8 + norm(air) * 0.3) * env * (1 - 0.1 * i), np.zeros(int(rng.uniform(0.09, 0.2) * SR))]
+    return reverb(np.concatenate(parts), 2.4, 0.6, seed, 2400)
+
+
+SYNTH = {'fallen_arch_deacon/chant': (chant, 3, 0.8), 'weeping_frost_statue/weep': (weep, 4, 0.6), 'reindeer/bells': (bells, 3, 0.7), 'frost_pillager/horn': (war_horn, 1, 0.95), 'frost_wraith/shriek': (shriek, 2, 0.8),
          'frost_wraith/whisper': (whisper, 3, 0.6), 'snowball_goblin/cackle': (cackle, 4, 0.7), 'frost_brute/slam': (slam, 2, 0.95),
          'nutcracker_golem/clockwork': (clockwork, 2, 0.6), 'labyrinth_warden/roar': (roar, 2, 0.95), 'sled/glide': (glide, 2, 0.5),
          'frost_king/roar': (king_roar, 2, 0.95), 'frost_king/voice': (king_voice, 3, 0.85), 'frost_king/breath': (king_breath, 2, 0.6),
@@ -371,6 +407,9 @@ EVENTS = {
     'santa_claus.ambient': ours('santa_claus/hum', 0.7), 'santa_claus.hurt': vanilla('entity.villager.hurt', 0.7), 'santa_claus.death': vanilla('entity.villager.death', 0.7),
     'santa_claus.laugh': ours('santa_claus/laugh'),
     'workshop_elf.ambient': vanilla('entity.villager.ambient', 1.55, 0.7), 'workshop_elf.hurt': vanilla('entity.villager.hurt', 1.6), 'workshop_elf.death': vanilla('entity.villager.death', 1.6),
+    'fallen_arch_deacon.ambient': ours('fallen_arch_deacon/chant'), 'fallen_arch_deacon.hurt': vanilla('entity.vindicator.hurt', 0.55) + vanilla('block.packed_ice.break', 0.7, 1.0),
+    'fallen_arch_deacon.death': ours('frost_king/roar', 0.9, 1.15),
+    'weeping_frost_statue.ambient': ours('weeping_frost_statue/weep', 0.7), 'weeping_frost_statue.hurt': vanilla('block.packed_ice.hit', 0.8, 1.0), 'weeping_frost_statue.death': vanilla('block.glass.break', 0.6, 1.0),
     'solstice_star.burst': vanilla('entity.firework_rocket.twinkle', 1.3, 0.8) + ours('solstice_star/shoot', 0.5, 0.7),
     'ice_chunk.shatter': vanilla('block.glass.break', 0.55, 1.0), 'sled.glide': ours('sled/glide'),
 }

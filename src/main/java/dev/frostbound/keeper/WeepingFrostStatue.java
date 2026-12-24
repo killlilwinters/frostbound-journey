@@ -187,6 +187,14 @@ public class WeepingFrostStatue extends LegionMob {
     @Override public boolean isPushable() { return false; }
     @Override protected void playStepSound(BlockPos pos, BlockState state) {}
 
+    /** It cries only while it believes itself alone. Whoever hears it has just looked the wrong way. */
+    @Override
+    protected net.minecraft.sounds.@org.jspecify.annotations.Nullable SoundEvent getAmbientSound() {
+        return seen || spent > 0 ? null : super.getAmbientSound();
+    }
+
+    @Override public int getAmbientSoundInterval() { return 260; }
+
     /** It dies as what it is: no toppling over, no red. */
     @Override
     protected void tickDeath() {

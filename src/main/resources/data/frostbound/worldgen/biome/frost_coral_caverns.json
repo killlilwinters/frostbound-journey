@@ -4,7 +4,9 @@
       "default": {
         "max_delay": 24000,
         "min_delay": 12000,
-        "sound": "frostbound:music.frost_coral_caverns"
+        "sound": {
+          "sound_id": "frostbound:music.frost_coral_caverns"
+        }
       }
     },
     "minecraft:gameplay/creature_world_gen_spawn_probability": 0.07,

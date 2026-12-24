@@ -110,6 +110,10 @@ def loot():
             table["pools"].append({"rolls": 1, "entries": [{"type": "minecraft:item", "name": FB + "frost_charge", "modifier": [
                 {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0, "max": 2}},
                 {"type": "minecraft:enchanted_count_increase", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}, "enchantment": "minecraft:looting"}]}]})
+        if new == "ice_blaze":                                     # what the Eye of the Solstice is made with
+            table["pools"].append({"rolls": 1, "entries": [{"type": "minecraft:item", "name": FB + "ice_blaze_powder", "modifier": [
+                {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 0, "max": 2}},
+                {"type": "minecraft:enchanted_count_increase", "count": {"type": "minecraft:uniform", "min": 0, "max": 1}, "enchantment": "minecraft:looting"}]}]})
         write(f"{RES}/data/frostbound/loot_table/entities/{new}.json", table)
 
 

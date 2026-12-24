@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "frostbound:fallen_arch_deacon",
+    "frostbound:weeping_frost_statue",
     "frostbound:frost_king",
     "frostbound:santa_claus",
     "frostbound:frost_wraith",

@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class WorkshopElf extends WorkshopFolk {
     public static final int COATS = 3;
-    private static final int WHISPERS = 10, CHEERS = 6;
+    private static final int WHISPERS = 11, CHEERS = 6;
     private static final EntityDataAccessor<Byte> COAT = SynchedEntityData.defineId(WorkshopElf.class, EntityDataSerializers.BYTE);
     private static final List<Supplier<? extends Item>> TREATS = List.of(ModItems.GINGERBREAD_COOKIE, ModItems.PEPPERMINT_BARK, ModItems.HOT_COCOA_MUG);
 

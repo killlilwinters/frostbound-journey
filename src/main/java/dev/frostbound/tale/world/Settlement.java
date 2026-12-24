@@ -151,7 +151,7 @@ final class Settlement {
         for (int t = 0; t < 2 * kind.tries; t++) {
             Land land = new Land(generator, source.randomState(), level, biomes, t >= kind.tries);
             int x = cx * kind.cell + margin + random.nextInt(kind.cell - 2 * margin), z = cz * kind.cell + margin + random.nextInt(kind.cell - 2 * margin);
-            if (!land.is(x, z, kind.biome)) continue;
+            if (!land.is(x, z, kind.biome) || Minster.distance(level.getSeed(), x, z) < Minster.RADIUS + kind.radius) continue;
             Site s = kind.lie.fit(land, x, z, own);
             if (s != null) return s;
         }

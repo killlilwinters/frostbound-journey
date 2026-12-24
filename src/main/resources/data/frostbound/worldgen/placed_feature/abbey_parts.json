@@ -1,8 +1,4 @@
 {
   "feature": "frostbound:abbey_parts",
-  "placement": [
-    {
-      "type": "frostbound:clear_of_structures"
-    }
-  ]
+  "placement": []
 }

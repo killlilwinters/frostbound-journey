@@ -4,6 +4,7 @@ import dev.frostbound.citadel.Advances;
 import dev.frostbound.citadel.CitadelSounds;
 import dev.frostbound.core.ServerTasks;
 import dev.frostbound.tale.CandleShrineBlock;
+import dev.frostbound.tale.world.Minster;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -40,7 +41,9 @@ final class Relief {
         for (ServerPlayer p : present) p.sendOverlayMessage(Component.translatable("frostbound.keeper.falls"));
         if (Church.of(level).filter(church::equals).isEmpty()) return;                                         // somebody else's keeper: his church is not this one
         CathedralData.get(level.getServer()).fall();
+        Minster.lift(level);
         for (WeepingFrostStatue statue : level.getEntitiesOfClass(WeepingFrostStatue.class, church.hall().inflate(20, 50, 20))) statue.crumble(level);
+        ServerTasks.schedule(30, () -> Seal.shatter(level, church, Seal.chapels()));
         for (int i = 0; i < 12; i++) {
             boolean southern = i % 2 == 0;
             ServerTasks.schedule(50 + i * 34, () -> Seal.toll(church.near(level, 220), SoundEvents.BELL_BLOCK, 1.6F, southern ? 0.5F : 0.6F));

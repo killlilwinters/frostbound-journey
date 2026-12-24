@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/first_chain",
+  "display": {
+    "icon": {
+      "id": "frostbound:seal_ice"
+    },
+    "title": {
+      "translate": "advancement.frostbound.last_lock"
+    },
+    "description": {
+      "translate": "advancement.frostbound.last_lock.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

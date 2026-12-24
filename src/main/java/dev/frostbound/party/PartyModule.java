@@ -5,6 +5,7 @@ import dev.frostbound.registry.ModItems;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Item;
@@ -46,7 +47,7 @@ public final class PartyModule {
     public static final DeferredHolder<SoundEvent, SoundEvent> POP = sound("item.party_popper.pop");
 
     public static final List<String> SONGS = List.of("midnight_aurora", "peppermint_waltz", "clockwork_toybox", "dies_irae_in_frost", "the_infinite_cold",
-        "waltz_of_the_clockwork_pines");
+        "waltz_of_the_clockwork_pines", "the_keeper_of_the_seal");
 
     static { SONGS.forEach(PartyModule::disc); }
 
@@ -55,6 +56,11 @@ public final class PartyModule {
         DeferredItem<Item> disc = ITEMS.registerSimpleItem("music_disc_" + song, p -> p.stacksTo(1).rarity(Rarity.UNCOMMON)
             .jukeboxPlayable(ResourceKey.create(Registries.JUKEBOX_SONG, Frostbound.id(song))));
         ModItems.CREATIVE_ORDER.add(disc);
+    }
+
+    /** The record with this song on it. */
+    public static Item record(String song) {
+        return BuiltInRegistries.ITEM.getValue(Frostbound.id("music_disc_" + song));
     }
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String path) {

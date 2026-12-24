@@ -74,5 +74,13 @@
         "stream": true
       }
     ]
+  },
+  "music_disc.the_keeper_of_the_seal": {
+    "sounds": [
+      {
+        "name": "frostbound:records/the_keeper_of_the_seal",
+        "stream": true
+      }
+    ]
   }
 }

@@ -1,6 +1,8 @@
 """The twelve fairy-tale biomes: their definitions, features and ground. Loaded by gen_worldgen.py, whose small builders it uses."""
 from __future__ import annotations
 
+import os
+
 RABBITS = ("minecraft:rabbit", 10, 2, 3)
 FOXES = ("minecraft:fox", 8, 2, 4)
 WOLVES = ("minecraft:wolf", 8, 4)
@@ -33,6 +35,9 @@ BIOMES: dict[str, dict] = {
                                 glow="#1c2a48", parts=[("minecraft:warped_spore", 0.0040), ("minecraft:crimson_spore", 0.0026)], creatures=[], cave=True),
     "stained_glass_cathedral_glade": dict(temp=-0.4, down=0.6, sky="#7a84c0", fog="#d8c8dc", water="#3a4fa8", water_fog="#0c1030", grass="#7c9c78", foliage="#5a7e5e",
                                           parts=[(SNOW, 0.0014)], creatures=[RABBITS]),
+    # not on any map: tale/world/DeadZone lays it over the land round the cathedral
+    "hushed_parish": dict(temp=-0.8, down=0.3, sky="#46526e", fog="#6d7c92", water="#24384e", water_fog="#060c16", grass="#5c6a70", foliage="#4c5a60", glow="#0e1a24",
+                          parts=[("minecraft:white_ash", 0.0075), (SNOW, 0.0012)], creatures=[], herds=0.0, painted=True, music="stained_glass_cathedral_glade"),
     "astral_observatory_peaks": dict(temp=-0.8, down=0.9, sky="#4a5ab8", fog="#aab4e0", water="#2a3a9a", water_fog="#080a30", grass="#8aa2a0", foliage="#6a8a88",
                                      glow="#141a34", parts=[(SNOW, 0.0018), ("minecraft:end_rod", 0.0010)],
                                      creatures=[GOATS]),
@@ -54,7 +59,7 @@ STEP_OF = {
     "apothecary_greenhouses": 4, "cauldron_pools": 4, "bog_boardwalks": 5, "bog_willows": 6, "bog_thaw": 10,
     "fjord_floes": 2, "fishing_holes": 4, "frozen_ships": 4, "lighthouses": 4, "fjord_piers": 5, "fjord_crossings": 5,
     "star_plazas": 5, "lone_telescopes": 5, "armillary_spheres": 6, "cliff_gantries": 6,
-    "dom_walls": 3, "abbey_way": 3, "abbey_parts": 4, "dom_furnish": 4, "cloister_arches": 5, "rose_shrines": 5, "ancient_firs": 6,
+    "cloister_arches": 5, "rose_shrines": 5, "ancient_firs": 6,
     "harbor_quay": 3, "smugglers_cove": 3, "harbor_town": 4, "fjord_flotsam": 5, "crew_camps": 5, "whale_bones": 5,
     "coral_vault": 1, "sunken_ships": 4, "glacier_fissures": 5,
 }
@@ -62,6 +67,16 @@ STEP_OF = {
 
 # The settlement of each land and how often something lies by the way (one chunk in so many)
 TOWNS = {"sleigh_bell_woods": ("post", 3), "bellflower_ice_meadow": ("feast", 4), "snowglobe_terraces": ("baths", 3), "candlelit_waxwood": ("guild", 3), "music_box_glade": ("school", 4), "patchwork_downs": ("quilters", 4), "sunken_frost_archives": ("scribes", 4), "apothecary_greenhouse_bog": ("cure", 3), "astral_observatory_peaks": ("watch", 4)}
+
+
+# The one cathedral of a world may reach out of its glade, or stand in another land altogether. So its parts belong to every land; each looks first whether it is anywhere near.
+CATHEDRAL = {"surface_structures": ["dom_walls", "abbey_way", "abbey_parts", "dom_furnish"], "top_layer_modification": ["dead_zone"]}
+
+
+def everywhere(g) -> None:
+    for step, parts in CATHEDRAL.items():
+        g.w(os.path.join(os.path.dirname(g.WG), "neoforge", "biome_modifier", "cathedral.json" if step == "surface_structures" else "dead_zone.json"), {
+            "type": "neoforge:add_features", "biomes": "#minecraft:is_overworld", "features": [g.fb(p) for p in parts], "step": step})
 
 
 def features(g, P: dict[str, list]) -> None:
@@ -188,12 +203,10 @@ def features(g, P: dict[str, list]) -> None:
         g.patch("observatory_undergrowth", simple("observatory_undergrowth", (fb("frosted_silver_grass"), 8), (fb("ice_fern"), 4)), 18, 6, patches=1),
     ]
 
-    # ---- 11. Stained-Glass Cathedral Glade
+    # ---- 11. Stained-Glass Cathedral Glade; the cathedral itself, see everywhere()
+    for part in sum(CATHEDRAL.values(), []):
+        g.placed(part, plain(part), [])
     P["stained_glass_cathedral_glade"] += [
-        g.placed("dom_walls", plain("dom_walls"), []),
-        g.placed("abbey_way", plain("abbey_way"), []),
-        g.placed("abbey_parts", plain("abbey_parts"), []),
-        g.placed("dom_furnish", plain("dom_furnish"), []),
         surface("cloister_arches", plain("cloister_arches"), rarity(4), on_ground, "OCEAN_FLOOR"),
         surface("rose_shrines", plain("rose_shrine"), rarity(3), on_ground, "OCEAN_FLOOR"),
         surface("glade_mossy_boulders", plain("mossy_boulder"), rarity(3)),

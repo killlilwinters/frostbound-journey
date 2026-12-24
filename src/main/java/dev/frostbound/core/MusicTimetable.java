@@ -128,7 +128,7 @@ public final class MusicTimetable {
 
     /** Something louder than a land is happening: whatever was playing is over, and the land takes its time to come back. */
     public void interrupt(int time) {
-        if (now != null) quietSince = time;
+        quietSince = time;
         now = null;
         restUntil = Math.max(restUntil, time + dice.applyAsInt(AFTER_EVENT[0], AFTER_EVENT[1]));
     }

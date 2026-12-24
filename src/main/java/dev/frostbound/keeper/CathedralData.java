@@ -77,6 +77,14 @@ public final class CathedralData extends SavedData {
         setDirty();
     }
 
+    /** For the tests: as if none of this had happened. */
+    void forget(Optional<Stand> where) {
+        stand = where;
+        south = north = fallen = false;
+        sparks = 0;
+        setDirty();
+    }
+
     public void fall() {
         fallen = true;
         setDirty();

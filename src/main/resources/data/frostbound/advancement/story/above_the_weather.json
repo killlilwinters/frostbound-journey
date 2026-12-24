@@ -1,5 +1,5 @@
 {
-  "parent": "frostbound:story/north_star",
+  "parent": "frostbound:story/keeper_of_the_spark",
   "display": {
     "icon": {
       "id": "frostbound:cloud_wool"

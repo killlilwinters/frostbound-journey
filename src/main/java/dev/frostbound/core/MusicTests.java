@@ -80,7 +80,7 @@ public final class MusicTests {
             for (int i = 1; i < heard.size(); i++)
                 t.assertTrue(heard.get(i).time - heard.get(i - 1).what.until() >= (heard.get(i).what.occasion() == Occasion.TURN || pace != Pace.DEFAULT ? 3_000 : 6_000), "no peace between two pieces");
         }
-        List<Heard> cave = listen(timetable(3), 0, DAY, "cave", 0, false, Pace.DEFAULT);
+        List<Heard> cave = listen(timetable(3), 0, 2 * DAY, "cave", 0, false, Pace.DEFAULT);
         t.assertTrue(cave.size() >= 3 && cave.stream().noneMatch(h -> h.what.occasion() == Occasion.TURN), "the sun rises in a cave");
     }
 

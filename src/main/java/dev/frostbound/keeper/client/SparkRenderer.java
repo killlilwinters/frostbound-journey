@@ -28,6 +28,7 @@ import org.jspecify.annotations.Nullable;
 
 /** The Solstice Spark over the altar, and the two chains of light that go from it through the vault and into the towers. */
 final class SparkRenderer implements BlockEntityRenderer<SparkShrineBlock.Hold, SparkRenderer.State> {
+    private static final Identifier SHAFT = Frostbound.id("textures/entity/spark_shaft.png");
     private static final Identifier CHAIN = Frostbound.id("textures/entity/seal_chain.png");
     private static final float HEIGHT = 1.35F, LINK = 1.0F, WIDE = 0.34F;
     private static final int GOLD = 0xFFE3A0, COLD = 0xA8E4FF;
@@ -90,15 +91,15 @@ final class SparkRenderer implements BlockEntityRenderer<SparkShrineBlock.Hold, 
             pose.pushPose();
             pose.rotateDegrees(Axis.YP, i * 137.5F + time * (0.25F + 0.3F * own));
             pose.rotateDegrees(Axis.XP, i * 73.0F + time * 0.2F);
-            nodes.submitCustomGeometry(pose, RenderTypes.lightning(), (at, out) -> {
-                int lit = ARGB.color(70, colour), dark = ARGB.color(0, colour);
-                float w = 0.05F, far = 0.16F + 0.12F * own;
+            nodes.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(SHAFT), (at, out) -> {
+                int lit = ARGB.color(150, colour);
+                float w = 0.06F, far = 0.2F + 0.14F * own;
                 for (int k = 0; k < 2; k++) {
                     float x = k == 0 ? 1 : 0, z = 1 - x;
-                    out.addVertex(at, -w * x, 0, -w * z).setColor(lit);
-                    out.addVertex(at, w * x, 0, w * z).setColor(lit);
-                    out.addVertex(at, far * x, length, far * z).setColor(dark);
-                    out.addVertex(at, -far * x, length, -far * z).setColor(dark);
+                    vertex(at, out, lit, -w * x, 0.1F, -w * z, 0, 1);
+                    vertex(at, out, lit, w * x, 0.1F, w * z, 1, 1);
+                    vertex(at, out, lit, far * x, length, far * z, 1, 0);
+                    vertex(at, out, lit, -far * x, length, -far * z, 0, 0);
                 }
             });
             pose.popPose();

@@ -2,6 +2,7 @@ package dev.frostbound.worldgen.feature;
 
 import com.mojang.serialization.MapCodec;
 import dev.frostbound.Frostbound;
+import dev.frostbound.tale.world.Minster;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
@@ -11,7 +12,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 
-/** Keeps the big scenery off our villages and outposts: no toy train in a living room, no lollipop through a castle wall. */
+/** Keeps the big scenery off our villages, our outposts and the land round the cathedral: no toy train in a living room, no lollipop through a castle wall. */
 public record ClearOfStructuresFilter() implements PlacementFilter {
     public static final MapCodec<ClearOfStructuresFilter> CODEC = MapCodec.unit(new ClearOfStructuresFilter());
     private static final int MARGIN = 8;
@@ -25,6 +26,7 @@ public record ClearOfStructuresFilter() implements PlacementFilter {
     }
 
     private static boolean taken(WorldGenLevel level, int x, int z) {
+        if (Minster.touches(level, x, z, 0)) return true;
         var chunk = level.getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z), ChunkStatus.STRUCTURE_REFERENCES, false);
         if (chunk == null) return false;
         var names = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);

@@ -58,8 +58,30 @@ public class CreepingFrostBlock extends Block {
     /** The crack with its arms toward every neighbour that lies on the same side. */
     public static BlockState joined(BlockState state, BlockGetter level, BlockPos pos) {
         Direction on = state.getValue(ON);
-        for (Direction d : Direction.values()) state = state.setValue(ARMS.get(d), d.getAxis() != on.getAxis() && meets(level, pos, on, d));
+        for (Direction d : Direction.values()) state = state.setValue(ARMS.get(d), d.getAxis() != on.getAxis() && meets(level, pos, on, d) && !rung(level, pos, on, d));
         return state;
+    }
+
+    public static BlockState arm(BlockState state, Direction toward, boolean there) {
+        return state.setValue(ARMS.get(toward), there);
+    }
+
+    /** A crack that leads nowhere. */
+    public static boolean alone(BlockState state) {
+        return ARMS.values().stream().noneMatch(state::getValue);
+    }
+
+    /** Where cracks fill a square, one side of it stays open: two of them running side by side would otherwise look like a ladder. */
+    private static boolean rung(BlockGetter level, BlockPos pos, Direction on, Direction toward) {
+        if (toward.getAxis() != (on.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X)) return false;
+        Direction next = on.getAxis() == Direction.Axis.Y ? Direction.SOUTH : Direction.UP;
+        BlockPos side = pos.relative(toward);
+        return lies(level, side, on) && lies(level, pos.relative(next), on) && lies(level, side.relative(next), on);
+    }
+
+    private static boolean lies(BlockGetter level, BlockPos pos, Direction on) {
+        BlockState s = level.getBlockState(pos);
+        return s.getBlock() instanceof CreepingFrostBlock && s.getValue(ON) == on;
     }
 
     private static boolean meets(BlockGetter level, BlockPos pos, Direction on, Direction toward) {

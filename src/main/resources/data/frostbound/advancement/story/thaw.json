@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/arch_deacon",
+  "display": {
+    "icon": {
+      "id": "frostbound:ice_bound_leaves"
+    },
+    "title": {
+      "translate": "advancement.frostbound.thaw"
+    },
+    "description": {
+      "translate": "advancement.frostbound.thaw.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

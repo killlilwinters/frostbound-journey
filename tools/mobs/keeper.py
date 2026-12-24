@@ -31,7 +31,7 @@ def point(f):
     f.material(SHARD[3:], grain=.4, fall=.8)
 
 
-def spike(bone, x, z, y, tall, wide, rot, share=None, mirror=False):
+def spike(bone, x, z, y, tall, wide, rot, share=None, mirror=False, fat=0.0):
     """A tapering icicle that stands on (x, y, z); a negative height lets it hang."""
     up = tall > 0
     tall = abs(tall)
@@ -42,7 +42,7 @@ def spike(bone, x, z, y, tall, wide, rot, share=None, mirror=False):
             break
         low = y + start - (.6 if i == 0 else 0) if up else y - start - size
         bone.cube((x - w / 2, low, z - w / 2), (w, size + (1 if i == 0 and up else 0), w), shard if w > 1 else point, rot=rot, pivot=pivot,
-                  share=share and f'{share}{i}', mirror=mirror, inflate=-.08 * i)
+                  share=share and f'{share}{i}', mirror=mirror, inflate=fat - .08 * i)
         w = max(1, w - 1)
 
 
@@ -86,7 +86,7 @@ def fallen_arch_deacon():
     for s, sx in (('r', -1), ('l', 1)):
         leg = root.bone('leg_' + s, (sx * 3.6, 20, 0))
         leg.cube((sx * 3.6 - 2.5, 0, -3), (5, 18, 6), lambda f: f.material(ROBE[:4], grain=.7, fall=.8), mirror=sx > 0, share='boot')
-        leg.cube((sx * 3.6 - 2.5, 0, -4.4), (5, 3, 2), lambda f: f.material(FROST[1:], grain=.6), mirror=sx > 0, share='toe')
+        leg.cube((sx * 3.6 - 2.5, 0, -4.8), (5, 3, 2), lambda f: f.material(FROST[1:], grain=.6), mirror=sx > 0, share='toe', inflate=.12)
 
     def alb(f):
         f.material(LINEN, grain=.8, fall=1.4, streak=.8).tatter(3, edge=SHARD[2:])
@@ -250,7 +250,7 @@ def fallen_arch_deacon():
         staff.cube((-9.8 + sx * 7 - 1, 36, -1), (2, 13, 2), lambda f: f.material(BRONZE, grain=.6, fall=.6), mirror=sx > 0, share='post')
         spike(staff, -9.8 + sx * 7, 0, 49.5, 6, 2, (0, 0, sx * 14), 'horn', sx > 0)
         spike(staff, -9.8 + sx * 5.4, 0, 35.4, -5, 1, (0, 0, 0), 'drip', sx > 0)
-    staff.cube((-17.8, 48, -1.5), (16, 2, 3), lambda f: f.plate(BRONZE))
+    staff.cube((-17.8, 48, -1.5), (16, 2, 3), lambda f: f.plate(BRONZE), inflate=.15)
     spike(staff, -9.8, 0, 50, 10, 3, (0, 0, 0))
     bell = staff.bone('bell', (-9.8, 48, 0))
 
@@ -296,7 +296,7 @@ def links(f):
                     a[1, x] = f.pick(IRON)
 
 
-HOLD = dict(arm_r=(-20, 0, 10), forearm_r=(-30, 0, 0), staff=(50, 0, -10), arm_l=(-10, 0, -8), forearm_l=(-34, 0, 0), censer=(44, 0, 8))
+HOLD = dict(arm_r=(-12, 0, 28), forearm_r=(-28, 0, 0), staff=(40, 0, -36), arm_l=(-10, 0, -8), forearm_l=(-34, 0, 0), censer=(44, 0, 8))
 
 
 def deacon_anims(r):
@@ -516,7 +516,7 @@ def glacial_seraph():
             # A second, shorter row of feathers in front gives the wing a body.
             wing.cube((x0 if m else x0 - inner_l, y - round(11 * scale), back - 1.2), (inner_l, round(11 * scale), 0), plumes((.8, .95, .7, 1.0, .86), 1), mirror=m, share=f'cover{tier}')
             hand.cube((x0 + sx * inner_l if m else x0 + sx * inner_l - outer_l, y - round(12 * scale), back - 1.0), (outer_l, round(12 * scale), 0), plumes((1.0, .84, .96, .74, .82, .6, .66, .5, .4, .3), 1), mirror=m, share=f'coverb{tier}')
-            spike(hand, x0 + sx * (inner_l + outer_l - 1), back, y, 9, 2, (0, 0, sx * 76), f'claw{tier}', m)
+            spike(hand, x0 + sx * (inner_l + outer_l - 1), back, y, 9, 2, (0, 0, sx * 76), f"claw{tier}", m, .1)
             spike(wing, x0 + sx * inner_l, back, y + 1, 7, 2, (0, 0, sx * 14), f'thumb{tier}', m)
     seraph_anims(r)
     return r
@@ -627,8 +627,8 @@ def weeping_frost_statue():
                 continue
             x = int(f.rng.integers(0, a.shape[1]))
             for y in range(int(f.rng.integers(0, 3)), a.shape[0]):
-                if f.rng.random() < .82:
-                    a[y, x] = f.pick([dark[2], ice[0]])
+                if f.rng.random() < .66:
+                    a[y, x] = f.pick([mix(dark[2], ice[1], .55), ice[0], ice[1]])
                 x = int(min(a.shape[1] - 1, max(0, x + f.rng.integers(-1, 2))))
 
     def habit(f):

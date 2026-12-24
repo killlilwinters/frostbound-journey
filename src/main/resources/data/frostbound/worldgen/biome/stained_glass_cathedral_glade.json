@@ -4,7 +4,9 @@
       "default": {
         "max_delay": 24000,
         "min_delay": 12000,
-        "sound": "frostbound:music.stained_glass_cathedral_glade"
+        "sound": {
+          "sound_id": "frostbound:music.stained_glass_cathedral_glade"
+        }
       }
     },
     "minecraft:gameplay/creature_world_gen_spawn_probability": 0.07,
@@ -158,14 +160,9 @@
     ],
     [
       "minecraft:monster_room",
-      "minecraft:monster_room_deep",
-      "frostbound:dom_walls",
-      "frostbound:abbey_way"
+      "minecraft:monster_room_deep"
     ],
-    [
-      "frostbound:abbey_parts",
-      "frostbound:dom_furnish"
-    ],
+    [],
     [
       "frostbound:cloister_arches",
       "frostbound:rose_shrines"

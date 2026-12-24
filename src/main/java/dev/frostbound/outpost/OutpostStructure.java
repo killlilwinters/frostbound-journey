@@ -3,6 +3,7 @@ package dev.frostbound.outpost;
 import com.mojang.serialization.MapCodec;
 import dev.frostbound.Frostbound;
 import dev.frostbound.entity.FrostSpawns;
+import dev.frostbound.tale.world.Minster;
 import java.util.Arrays;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -42,6 +43,7 @@ final class OutpostStructure extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         if (!context.couldValidBiomeExistOnTopOfChunkCenter()) return Optional.empty();
         int x = context.chunkPos().getMiddleBlockX(), z = context.chunkPos().getMiddleBlockZ();
+        if (Minster.distance(context.seed(), x, z) < Minster.KEEP_AWAY) return Optional.empty();
         // The courtyard sits a little above most of the land it covers, so the castle always has a mound to stand on.
         int[] heights = new int[25];
         for (int i = 0; i < heights.length; i++) heights[i] = context.chunkGenerator().getFirstOccupiedHeight(

@@ -59,21 +59,20 @@ for test in ("north_star_portal", "realm_islands", "citadel_ways", "cloud_routes
 
 ingot = NS+"aurora_star_ingot"
 for name, ingredients, count in [
-        ("north_star_igniter", ["minecraft:flint_and_steel", ingot] + ["minecraft:glowstone_dust"]*2, 1),
         ("festive_garland", ["minecraft:spruce_leaves", "minecraft:sweet_berries", "minecraft:glowstone_dust"], 4),
         ("elf_gift_crate", ["minecraft:barrel", NS+"cloud_wool", NS+"peppermint_crystals", NS+"clockwork_brass"], 1)]:
     data("recipe/"+name, dict(type="minecraft:crafting_shapeless", category="misc", ingredients=ingredients,
                                result=dict(id=NS+name, count=count)))
 data("recipe/north_star_compass", dict(type="minecraft:crafting_shaped", category="equipment", pattern=[" I ", "ICI", " I "],
      key={"I": ingot, "C": "minecraft:compass"}, result=dict(id=NS+"north_star_compass")))
-data("advancement/recipes/north_star_igniter", dict(parent="minecraft:recipes/root",
+data("advancement/recipes/north_star_compass", dict(parent="minecraft:recipes/root",
      criteria=dict(first_ingot=dict(trigger="minecraft:inventory_changed", conditions=dict(items=[dict(items=ingot)]))),
-     rewards=dict(recipes=[NS+"north_star_igniter", NS+"north_star_compass"])))
+     rewards=dict(recipes=[NS+"north_star_compass"])))
 
 materials = ["cloud_wool", "peppermint_crystals", "clockwork_brass", "aurora_dust"]
 blocks = ["aurora_portal", "festive_garland", "elf_gift_crate", "frost_tuft"]
 lang = {"biome.frostbound.santas_realm": "Santa's Cloud Realm", "dimension.frostbound.santas_realm": "Santa's Cloud Realm"}
-for name in materials + blocks + ["north_star_igniter", "north_star_compass"]:
+for name in materials + blocks + ["north_star_compass"]:
     lang[("block" if name in blocks else "item")+".frostbound."+name] = name.replace("_", " ").title()
 lang["block.frostbound.aurora_portal"] = "North Star Portal"
 write(ROOT / "tools/assets/lang/realm.json", lang)
@@ -130,13 +129,6 @@ def relief(d, mask, ramp, seed=0):
 BRASS = ["#4f3516", "#6f4d20", "#97702f", "#b98f42", "#caa254", "#ecd08a"]
 STEEL = ["#2b3138", "#434c56", "#66727e", "#8794a0", "#99a6b1", "#c9d3da"]
 
-im, d = canvas()
-horn = {(x, y) for x in range(16) for y in range(16) if 3.2 <= math.hypot(x-5.5, y-9.5) <= 5.9 and not (x > 6 and y < 10)}
-relief(d, horn, STEEL)
-star = {(x, y) for x in range(16) for y in range(16) if (abs(x-10)/5)**.75 + (abs(y-5)/5)**.75 <= 1.02}
-relief(d, star, ["#8a6a2c", "#b18a3c", "#d0a850", "#e6c772", "#efd68c", "#fff3cc"])
-d.point((10, 5), "#fffbea")
-make_item("north_star_igniter", im)
 im, d = canvas()
 relief(d, {(x, y) for x in range(16) for y in range(16) if any(math.hypot(x-a, y-b) < r for a, b, r in ((4.5, 9.5, 3.6), (6, 6, 3.4), (10.5, 5.5, 3.2), (11.5, 9.5, 3.5), (8, 11, 3.6)))},
        ["#8ba0b5", "#a9bccd", "#c4d3df", "#dde7ee", "#e8eff4", "#fbfdfe"], 3)

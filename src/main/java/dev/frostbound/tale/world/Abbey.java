@@ -38,9 +38,9 @@ final class Abbey {
 
     /**
      * The cathedral as it would stand here, or null where the land does not take it. {@code lie}: the middle of the village as u, v and the height of the ground there, or {@link #NONE}
-     * where the land has no room for one. The heart is on the floor of the church. {@code glade}: the village must stand in the glade as well.
+     * where the land has no room for one. The heart is on the floor of the church.
      */
-    static Settlement.Site fit(Settlement.Land land, int ox, int oz, long seed, boolean glade) {
+    static Settlement.Site fit(Settlement.Land land, int ox, int oz, long seed) {
         int x = (ox & ~15) + 8, z = (oz & ~15) + 8, turn = (int) (seed >>> 20 & 3);
         for (int[] far : new int[][] {{0, 0}, {56, 0}, {-56, 0}, {0, 56}, {0, -56}, {40, 40}, {-40, -40}, {40, -40}, {-40, 40}}) if (!land.roughly(x + far[0], 60, z + far[1])) return null;           // in the sea
         for (int k = 0; k < 2; k++) {
@@ -49,7 +49,7 @@ final class Abbey {
             if (floor == NONE) continue;
             for (int way = 0; way < 2; way++) {
                 Settlement.Site s = new Settlement.Site(new BlockPos(x, floor, z), way == 0 ? along : along.getOpposite(), new int[] {NONE, NONE, NONE}, seed);
-                if (villageOf(land, s, glade) || land.last()) return s;
+                if (villageOf(land, s) || land.last()) return s;
             }
         }
         return null;
@@ -72,10 +72,10 @@ final class Abbey {
 
     private static final int[][] ROOM = {{0, 166}, {28, 160}, {-28, 160}, {50, 152}, {-50, 152}, {0, 150}};
 
-    private static boolean villageOf(Settlement.Land land, Settlement.Site s, boolean glade) {
+    private static boolean villageOf(Settlement.Land land, Settlement.Site s) {
         for (int[] r : ROOM) {
             BlockPos c = s.at(r[0], r[1], 0);
-            if (!land.roughly(c.getX(), 60, c.getZ()) || glade && !land.is(c.getX(), c.getZ(), FrostboundBiomes.STAINED_GLASS_CATHEDRAL_GLADE)) continue;
+            if (!land.roughly(c.getX(), 60, c.getZ())) continue;
             int mid = land.height(c.getX(), c.getZ());
             if (mid < 63 || Math.abs(mid - s.heart().getY()) > 26) continue;
             boolean fits = true;
@@ -132,6 +132,11 @@ final class Abbey {
         if (Math.hypot(u, Math.max(Math.abs(v) - 24, 0)) < 66 || Math.abs(u) < 14 && v > 0 && v < GATE + 26 || road(s, u, v) < 5) return true;
         if (hasVillage(s)) for (Lot l : VILLAGE) if (Math.abs(u - s.lie()[0] - l.u) <= l.half + 2 && Math.abs(v - s.lie()[1] - l.v) <= l.half + 2) return true;
         return false;
+    }
+
+    /** The clearing round the church, where nothing taller than a gravestone may stand but what the abbey has planted. In the glade no tree tries to; other lands do not know that. */
+    static boolean bare(Settlement.Site s, double u, double v) {
+        return v < 78 && Math.hypot(u, Math.max(Math.abs(v) - 24, 0)) < 62;
     }
 
     /** Whether something of the abbey stands here or passes by: a house, a grave, a wall, the road or a path. */
@@ -457,6 +462,7 @@ final class Abbey {
         }
         h.furnish(House.Room.KITCHEN, 0, -9, -7, -5, -4, "abbey_store").furnish(House.Room.STORE, 0, 6, -4, 9, 3, null);
         h.weather().weather();
+        Clutter.lectern(b, p.at(-9, 2, 1), p.right, "emberly");
         Clutter.plaque(b, p.at(2, 5, 2), p.ahead, "abbey.supper");
     }
 
@@ -514,6 +520,7 @@ final class Abbey {
             Plan own = new Plan(b, q.atY(y), p.ahead);
             Clutter.grave(own, 0, 0, 1, b.chance(0.7) ? names[k++ % 8] : null);
             if (b.chance(0.25)) Cathedral.rose(b, own.at(1, 0, 1));
+            else if (b.chance(0.09)) Dom.weeper(b, own.at(-1, 2, 1), p.ahead);
             own.finish();
         }
         for (int e = -10; e <= 10; e++) {
@@ -543,7 +550,7 @@ final class Abbey {
     private static void sexton(Plan p, Brush b, Settlement.Site s) {
         House h = new House(p, COTTAGE).wing(-5, -4, 2, 2, 1).wing(-1, -1, 4, 5, 1).raise();
         h.door(2, 5).hearth(-5, -1, true).windows(1.0);
-        Clutter.lectern(b, p.at(0, 1, 1), p.ahead, "solstice");
+        Clutter.lectern(b, p.at(0, 1, 1), p.ahead, "sexton");
         h.keep(0, 1, 1, p.get(0, 1, 1));
         h.furnish(House.Room.KITCHEN, 0, -4, -3, -1, 1, null).furnish(House.Room.BUNKS, 0, 0, 0, 3, 4, "abbey_store").weather();
         Clutter.woodpile(p, -5, 4, 1, () -> Blocks.SPRUCE_LOG);

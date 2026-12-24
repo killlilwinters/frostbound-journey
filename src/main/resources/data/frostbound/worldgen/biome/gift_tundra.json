@@ -4,7 +4,9 @@
       "default": {
         "max_delay": 24000,
         "min_delay": 12000,
-        "sound": "frostbound:music.gift_tundra"
+        "sound": {
+          "sound_id": "frostbound:music.gift_tundra"
+        }
       }
     },
     "minecraft:gameplay/creature_world_gen_spawn_probability": 0.3,

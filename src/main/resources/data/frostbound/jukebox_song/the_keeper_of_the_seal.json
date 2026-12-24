@@ -1,0 +1,8 @@
+{
+  "sound_event": "frostbound:music_disc.the_keeper_of_the_seal",
+  "description": {
+    "translate": "jukebox_song.frostbound.the_keeper_of_the_seal"
+  },
+  "length_in_seconds": 120,
+  "comparator_output": 15
+}
