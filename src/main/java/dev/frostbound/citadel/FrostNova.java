@@ -11,6 +11,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -25,6 +27,7 @@ public class FrostNova extends Entity {
     private static final float DAMAGE = 12.0F;
 
     private @Nullable LivingEntity owner;
+    private float damage = DAMAGE;
     private final Set<UUID> struck = new HashSet<>();
 
     public FrostNova(EntityType<? extends FrostNova> type, Level level) {
@@ -33,8 +36,13 @@ public class FrostNova extends Entity {
     }
 
     static void spread(ServerLevel level, LivingEntity king) {
+        spread(level, king, DAMAGE);
+    }
+
+    public static void spread(ServerLevel level, LivingEntity king, float damage) {
         FrostNova nova = new FrostNova(CitadelModule.FROST_NOVA.get(), level);
         nova.owner = king;
+        nova.damage = damage;
         nova.snapTo(king.getX(), king.getY(), king.getZ(), 0.0F, 0.0F);
         level.addFreshEntity(nova);
     }
@@ -63,17 +71,22 @@ public class FrostNova extends Entity {
         if (owner == null) return;
         AABB reach = new AABB(position(), position()).inflate(r + 2.0, 3.0, r + 2.0);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, reach)) {
-            if (victim == owner || owner.isAlliedTo(victim) || !owner.canAttack(victim) || struck.contains(victim.getUUID())) continue;
+            if (victim == owner || spares(victim) || struck.contains(victim.getUUID())) continue;
             Vec3 to = victim.position().subtract(position());
             double lift = to.y;
             if (Math.abs(to.horizontalDistance() - r) > THICK || lift > KNEE || lift < -1.5) continue;
             struck.add(victim.getUUID());
             DamageSource source = damageSources().mobAttack(owner);
-            if (victim.hurtServer(level, source, DAMAGE)) {
-                victim.knockback(0.9, getX() - victim.getX(), getZ() - victim.getZ(), source, DAMAGE);
+            if (victim.hurtServer(level, source, damage)) {
+                victim.knockback(0.9, getX() - victim.getX(), getZ() - victim.getZ(), source, damage);
                 ChilledEffect.apply(victim, 8, 2, owner);
             }
         }
+    }
+
+    /** In a player's hands the ring only means the enemy; friends, cattle and pets may stand in it. */
+    private boolean spares(LivingEntity victim) {
+        return owner.isAlliedTo(victim) || !owner.canAttack(victim) || owner instanceof Player && !(victim instanceof Enemy);
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder entityData) {}

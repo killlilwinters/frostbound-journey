@@ -4,6 +4,7 @@ import dev.frostbound.Frostbound;
 import dev.frostbound.network.MusicCue;
 import dev.frostbound.network.MusicCuePayload;
 import dev.frostbound.outpost.OutpostModule;
+import dev.frostbound.tale.world.Minster;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Once a second: is this player fighting for an outpost, lost under one, or at home in a village? The client is told when the answer changes. */
+/** Once a second: is this player fighting for an outpost, lost under one, at home in a village, or on the dead ground round the cathedral? The client is told when the answer changes. */
 public final class MusicCues {
     private static final int EVERY = 20;
     /** A raid goes on for this long after the last raider has lost sight of the player. */
@@ -49,6 +50,7 @@ public final class MusicCues {
         if (level.dimension() != Level.OVERWORLD) return MusicCue.NONE;
         MusicCue outpost = OutpostModule.cue(player);
         if (outpost != MusicCue.NONE) return outpost;
+        if (Minster.chill(level, player.blockPosition()) > 0.9) return MusicCue.ABBEY;
         var village = level.registryAccess().get(ResourceKey.create(Registries.STRUCTURE, Frostbound.id("festive_village")));
         return village.isPresent() && level.structureManager().getStructureAt(player.blockPosition(), village.get().value()) != null
             ? MusicCue.BAZAAR : MusicCue.NONE;

@@ -77,6 +77,7 @@ public final class TaleFeatures {
         add("abbey_way", Abbey::way);
         add("abbey_parts", Abbey::parts);
         add("dom_furnish", Dom::furnish);
+        add("dead_zone", DeadZone::freeze);
         add("glade_fir", b -> !Abbey.covers(b, b.at()) && Firs.dark(b));
         add("cloister_arches", b -> !Abbey.covers(b, b.at()) && Cathedral.cloister(b));
         add("rose_shrine", b -> !Abbey.covers(b, b.at()) && Cathedral.shrine(b));

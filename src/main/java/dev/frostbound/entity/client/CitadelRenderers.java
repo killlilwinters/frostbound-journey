@@ -138,27 +138,33 @@ final class CitadelRenderers {
             super.submit(state, pose, nodes, camera);
             Vec3 to = state.getGeckolibData(FEEDS);
             if (to == null) return;
-            float length = (float) to.length();
             pose.pushPose();
             pose.translate(0.0F, HEART, 0.0F);
-            pose.rotate(Axis.YP, (float) Math.atan2(to.x, to.z));
-            pose.rotate(Axis.XP, (float) Math.acos(Math.clamp(to.y / length, -1.0, 1.0)));
-            pose.rotateDegrees(Axis.YP, state.ageInTicks * 4.0F);
-            float flow = -state.ageInTicks * 0.06F;
-            nodes.submitCustomGeometry(pose, RenderTypes.beaconBeam(BEAM, false), (at, out) -> beam(at, out, 0xFFFFFFFF, 0.07F, length, flow));
-            nodes.submitCustomGeometry(pose, RenderTypes.beaconBeam(BEAM, true), (at, out) -> beam(at, out, 0x48FFFFFF, 0.2F, length, flow * 0.6F));
+            beam(pose, nodes, to, state.ageInTicks, 0.07F, 0.2F);
             pose.popPose();
         }
+    }
 
-        private static void beam(PoseStack.Pose at, VertexConsumer out, int colour, float r, float length, float flow) {
-            float[][] corners = {{-r, -r}, {-r, r}, {r, r}, {r, -r}};
-            for (int i = 0; i < 4; i++) {
-                float[] a = corners[i], b = corners[(i + 1) % 4];
-                vertex(at, out, colour, LightCoordsUtil.FULL_BRIGHT, a[0], length, a[1], 1, length * 0.5F + flow, 1);
-                vertex(at, out, colour, LightCoordsUtil.FULL_BRIGHT, a[0], 0, a[1], 1, flow, 1);
-                vertex(at, out, colour, LightCoordsUtil.FULL_BRIGHT, b[0], 0, b[1], 0, flow, 1);
-                vertex(at, out, colour, LightCoordsUtil.FULL_BRIGHT, b[0], length, b[1], 0, length * 0.5F + flow, 1);
-            }
+    /** A shaft of cold light from here to there: a hard core and a soft coat, both running. */
+    static void beam(PoseStack pose, SubmitNodeCollector nodes, Vec3 to, float time, float core, float coat) {
+        float length = (float) to.length(), flow = -time * 0.06F;
+        pose.pushPose();
+        pose.rotate(Axis.YP, (float) Math.atan2(to.x, to.z));
+        pose.rotate(Axis.XP, (float) Math.acos(Math.clamp(to.y / length, -1.0, 1.0)));
+        pose.rotateDegrees(Axis.YP, time * 4.0F);
+        nodes.submitCustomGeometry(pose, RenderTypes.beaconBeam(BEAM, false), (at, out) -> shaft(at, out, 0xFFFFFFFF, core, length, flow));
+        nodes.submitCustomGeometry(pose, RenderTypes.beaconBeam(BEAM, true), (at, out) -> shaft(at, out, 0x48FFFFFF, coat, length, flow * 0.6F));
+        pose.popPose();
+    }
+
+    private static void shaft(PoseStack.Pose at, VertexConsumer out, int colour, float r, float length, float flow) {
+        float[][] corners = {{-r, -r}, {-r, r}, {r, r}, {r, -r}};
+        for (int i = 0; i < 4; i++) {
+            float[] a = corners[i], b = corners[(i + 1) % 4];
+            vertex(at, out, colour, LightCoordsUtil.FULL_BRIGHT, a[0], length, a[1], 1, length * 0.5F + flow, 1);
+            vertex(at, out, colour, LightCoordsUtil.FULL_BRIGHT, a[0], 0, a[1], 1, flow, 1);
+            vertex(at, out, colour, LightCoordsUtil.FULL_BRIGHT, b[0], 0, b[1], 0, flow, 1);
+            vertex(at, out, colour, LightCoordsUtil.FULL_BRIGHT, b[0], length, b[1], 0, length * 0.5F + flow, 1);
         }
     }
 

@@ -107,6 +107,7 @@ GREETINGS = [
     "%s, tell me honestly: is the beard thawing evenly?",
     "The reindeer ask after you, %s. Mostly they ask after your pockets.",
     "Next year's list has your name on the first line, %s. I wrote it in ink.",
+    "You carried the Spark home, %s? Keep it. We lent it out every winter, and it never came back any smaller.",
 ]
 HATS = {  # %1$s: the player, %2$s: the hat
     "": "Now that is a proper hat, %1$s! A %2$s suits you.",
@@ -127,6 +128,7 @@ WHISPERS = [
     "He vanishes and comes down where you were. So be somewhere else.",
     "The Nutcrackers were built to guard Santa. If they hear his hall is in trouble, they will come.",
     "When his crown cracks, the whole hall goes dark. Do not stop then. That is when he is afraid.",
+    "The abbey had our Spark for one night every winter. One year it did not come home. The next night, he did.",
 ]
 CHEERS = [
     "He is out! He is really out! I cried into the glue pot.",

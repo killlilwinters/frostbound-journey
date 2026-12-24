@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/frozen_nether",
+  "display": {
+    "icon": {
+      "id": "frostbound:eye_of_the_solstice"
+    },
+    "title": {
+      "translate": "advancement.frostbound.eye_of_the_solstice"
+    },
+    "description": {
+      "translate": "advancement.frostbound.eye_of_the_solstice.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

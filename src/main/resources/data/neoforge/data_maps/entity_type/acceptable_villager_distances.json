@@ -32,6 +32,12 @@
     },
     "frostbound:tallow_mimic": {
       "acceptable_villager_distance": 6.0
+    },
+    "frostbound:weeping_frost_statue": {
+      "acceptable_villager_distance": 10.0
+    },
+    "frostbound:fallen_arch_deacon": {
+      "acceptable_villager_distance": 20.0
     }
   }
 }

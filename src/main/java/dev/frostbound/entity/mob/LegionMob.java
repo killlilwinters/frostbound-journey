@@ -1,5 +1,6 @@
 package dev.frostbound.entity.mob;
 
+import dev.frostbound.keeper.IceBound;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -11,6 +12,7 @@ import dev.frostbound.citadel.WorkshopFolk;
 import dev.frostbound.core.FrostboundWorldData;
 import dev.frostbound.entity.MobSounds;
 import dev.frostbound.entity.MobTags;
+import dev.frostbound.keeper.KeeperModule;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -18,6 +20,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -69,7 +72,7 @@ public abstract class LegionMob extends Monster implements GeoEntity {
 
     /** Whether this mob is alert enough to pick a fight with someone it can see. */
     protected boolean notices(LivingEntity target) {
-        return true;
+        return !target.getItemBySlot(EquipmentSlot.HEAD).is(KeeperModule.MITRE.get()) || distanceToSqr(target) < 49.0;
     }
 
     /** How far this mob's battle cry carries when it finds prey; 0 for loners. */
@@ -165,7 +168,7 @@ public abstract class LegionMob extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<LegionMob>("loop", 5, test -> test.setAndContinue(loop())));
+        controllers.add(new AnimationController<LegionMob>("loop", 5, test -> IceBound.holds(this) ? PlayState.STOP : test.setAndContinue(loop())));
         AnimationController<LegionMob> action = new AnimationController<>("action", 2, test -> PlayState.STOP);
         addActions(action);
         controllers.add(action);

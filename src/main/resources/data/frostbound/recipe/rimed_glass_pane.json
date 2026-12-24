@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "PSP",
+    "PPP"
+  ],
+  "key": {
+    "P": "minecraft:glass_pane",
+    "S": "minecraft:snowball"
+  },
+  "result": {
+    "id": "frostbound:rimed_glass_pane",
+    "count": 8
+  }
+}

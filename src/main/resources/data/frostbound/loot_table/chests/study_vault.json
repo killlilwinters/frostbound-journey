@@ -401,6 +401,31 @@
               "type": "minecraft:set_components",
               "components": {
                 "minecraft:written_book_content": {
+                  "title": "How to Find What Is Lost",
+                  "author": "The Night Astronomer",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.eye.1"
+                    },
+                    {
+                      "translate": "book.frostbound.eye.2"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
                   "title": "The Route Book",
                   "author": "Postmistress Finch",
                   "generation": 1,

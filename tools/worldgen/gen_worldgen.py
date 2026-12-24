@@ -601,7 +601,8 @@ def particles(*pairs) -> dict:
 
 
 def music(sound: str) -> dict:
-    return {"default": {"max_delay": 24000, "min_delay": 12000, "sound": sound}}
+    """The client plays our pieces by itself (BiomeMusicController), so they are in no registry: the biome names the file. Only seen where one of our biomes is used in another world."""
+    return {"default": {"max_delay": 24000, "min_delay": 12000, "sound": {"sound_id": sound}}}
 
 
 RABBITS = ("minecraft:rabbit", 10, 2, 3)
@@ -652,7 +653,7 @@ def biome_json(bid: str, d: dict, feats: list[str]) -> dict:
         steps[10] = ["minecraft:freeze_top_layer", *steps[10]]
     return {
         "attributes": {
-            "minecraft:audio/background_music": music(f"frostbound:music.{bid}"),
+            "minecraft:audio/background_music": music(f"frostbound:music.{d.get('music', bid)}"),
             "minecraft:gameplay/creature_world_gen_spawn_probability": d.get("herds", 0.07),
             "minecraft:gameplay/natural_mob_spawns": spawns(d["creatures"], underground=d.get("cave", False)),
             "minecraft:visual/ambient_particles": particles(*d["parts"]),
@@ -830,14 +831,38 @@ def moonlight() -> None:
 
 
 # =========================================================================== tags
+def dead_ground() -> None:
+    """Whatever our lands are made of on top, from the rule that lays it: near the cathedral the frost turns all of it black."""
+    found = set()
+
+    def look(node) -> None:
+        if isinstance(node, dict):
+            state = node.get("result_state")
+            if state:
+                found.add(state if isinstance(state, str) else state.get("id") or state.get("Name") or state["name"])
+            for v in node.values():
+                look(v)
+        elif isinstance(node, list):
+            for v in node:
+                look(v)
+
+    with open(os.path.join(DATA, NS, "worldgen", "material_rule", "overworld_surface.json"), encoding="utf-8") as f:
+        look(json.load(f))
+    paved = {"minecraft:ice", "minecraft:blue_ice", "minecraft:mossy_cobblestone", fb("snow_dusted_flagstone")}      # the abbey has built with these
+    w(os.path.join(DATA, NS, "tags", "block", "dead_ground.json"), {"replace": False, "values": sorted(found - paved)})
+
+
 def tags() -> None:
-    surface = [b for b in BIOME_DEFS if not BIOME_DEFS[b].get("cave")]
+    surface = [b for b in BIOME_DEFS if not BIOME_DEFS[b].get("cave") and not BIOME_DEFS[b].get("painted")]
     allb = list(BIOME_DEFS)
     t = os.path.join(DATA, "{ns}", "tags", "worldgen", "biome")
 
     def tag(ns: str, path: str, ids: list[str]) -> None:
         w(os.path.join(t.format(ns=ns), path + ".json"), {"replace": False, "values": [fb(i) for i in ids]})
     tag(NS, "is_frostbound", allb)
+    w(os.path.join(t.format(ns=NS), "cathedral_grounds.json"), {"replace": False, "values": [fb(b) for b in (
+        "stained_glass_cathedral_glade", "midnight_astral_snowfield", "frosted_pine_valley", "sleigh_bell_woods", "bellflower_ice_meadow", "aurora_glacier")] + [f"minecraft:{b}" for b in (
+        "plains", "snowy_plains", "taiga", "snowy_taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "forest", "birch_forest", "dark_forest", "meadow", "grove", "windswept_forest", "snowy_slopes")]})
     tag(NS, "extreme_cold", ["aurora_glacier", "shattered_ornament_peaks", "frozen_lantern_fjord", "astral_observatory_peaks"])
     tag(NS, "frostbound_surface", surface)
     tag("minecraft", "is_overworld", allb)
@@ -880,7 +905,9 @@ def main() -> None:
     for name, cfg in PLACED.items():
         w(os.path.join(WG, "placed_feature", name + ".json"), cfg)
     w(os.path.join(WG, "material_rule", "overworld_surface.json"), material_rule())
+    tales.everywhere(sys.modules[__name__])
     tags()
+    dead_ground()
     moonlight()
     print(f"{len(BIOME_DEFS)} biomes, {len(FEATURES)} features, {len(PLACED)} placed features, "
           f"{len(TEMPLATES)} Astra templates available")

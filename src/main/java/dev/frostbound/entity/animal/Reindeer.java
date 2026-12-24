@@ -1,5 +1,6 @@
 package dev.frostbound.entity.animal;
 
+import dev.frostbound.keeper.IceBound;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -264,7 +265,7 @@ public class Reindeer extends AbstractHorse implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<Reindeer>("loop", 4, test ->
-            test.setAndContinue(airTicks > 3 ? LEAP : isEating() ? GRAZE : IDLE)));
+            IceBound.holds(this) ? PlayState.STOP : test.setAndContinue(airTicks > 3 ? LEAP : isEating() ? GRAZE : IDLE)));
         controllers.add(new AnimationController<Reindeer>("bells", 2, test -> {
             if (!isTamed() || walkAnimation.speed() < 0.15F) return PlayState.STOP;
             return test.setAndContinue(JINGLE);

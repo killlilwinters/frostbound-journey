@@ -55,6 +55,7 @@ public final class MobClient {
         renderers.registerRenderer(ModEntities.ICE_CHUNK, IceChunkRenderer::new);
         renderers.registerRenderer(ModEntities.SLED, c -> new SledRenderer<>(c));
         CitadelRenderers.register(renderers);
+        KeeperRenderers.register(renderers);
         renderers.register(bus);
     }
 

@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
+    "frostbound:cursed_permafrost",
+    "frostbound:seal_ice",
+    "frostbound:spire_anchor",
+    "frostbound:spark_shrine",
     "frostbound:santa_ice_cage"
   ]
 }

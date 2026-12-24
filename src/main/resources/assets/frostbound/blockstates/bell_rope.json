@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=rope": {
+      "model": "frostbound:block/bell_rope_rope"
+    },
+    "part=grip": {
+      "model": "frostbound:block/bell_rope_grip"
+    },
+    "part=tail": {
+      "model": "frostbound:block/bell_rope_tail"
+    }
+  }
+}

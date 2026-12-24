@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "S",
+    "W",
+    "S"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "W": "minecraft:red_wool"
+  },
+  "result": {
+    "id": "frostbound:bell_rope",
+    "count": 3
+  }
+}

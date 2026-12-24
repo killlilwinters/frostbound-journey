@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:stained_glass_cathedral_glade",
+    "frostbound:midnight_astral_snowfield",
+    "frostbound:frosted_pine_valley",
+    "frostbound:sleigh_bell_woods",
+    "frostbound:bellflower_ice_meadow",
+    "frostbound:aurora_glacier",
+    "minecraft:plains",
+    "minecraft:snowy_plains",
+    "minecraft:taiga",
+    "minecraft:snowy_taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:old_growth_spruce_taiga",
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:dark_forest",
+    "minecraft:meadow",
+    "minecraft:grove",
+    "minecraft:windswept_forest",
+    "minecraft:snowy_slopes"
+  ]
+}

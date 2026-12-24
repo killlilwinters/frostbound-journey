@@ -1,14 +1,13 @@
 package dev.frostbound.core;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Objects;
 import java.util.function.IntBinaryOperator;
 import org.jspecify.annotations.Nullable;
 
 /**
- * When a land may play and how loud. A land greets whoever comes in: its piece rises quietly, goes on for a little while and settles. To those who stay it plays the
- * whole of it, later, once they have got a feel for the place, and then again after a good long rest. The turning of the day has a short piece of its own. In between
- * there is the wind. Every hour has its own arrangement, and nothing is begun that the sun would cut short.
+ * When a land may play. Walking through is not enough: only those who have stayed for a good while hear its piece, softly, once, and then there is only the wind again for
+ * longer than it lasted. The rest between two pieces belongs to the player and not to the land, so whoever crosses five borders does not get five songs. The turning of the
+ * day has a short piece of its own, on the same terms. Every hour has its own arrangement, and nothing is begun that the sun would cut short.
  * <p>Knows nothing of sounds or of the client: it is told where the player is and what the clock says, and answers with what should be heard. Times are in ticks.
  */
 public final class MusicTimetable {
@@ -39,20 +38,15 @@ public final class MusicTimetable {
     }
 
     public enum Occasion {
-        /** Somebody has come into the land. */
-        ARRIVAL(0.5F, 160),
         /** The sun has just come up, or is about to go down. */
-        TURN(0.8F, 160),
-        /** They have been here for a while. */
-        STAY(1.0F, 100);
+        TURN(0.4F),
+        /** They have been here for a long while. */
+        STAY(0.45F);
 
         public final float loudness;
-        /** Ticks in which it rises. */
-        public final int rise;
 
-        Occasion(float loudness, int rise) {
+        Occasion(float loudness) {
             this.loudness = loudness;
-            this.rise = rise;
         }
     }
 
@@ -77,19 +71,21 @@ public final class MusicTimetable {
         int length(String piece);
     }
 
-    /** Ticks in which a piece goes away, at its end or anywhere else. */
-    public static final int FALL = 160;
-    static final int GREETING = 1_100;
-    private static final int GREET_AGAIN = 9_600, BETWEEN_GREETINGS = 1_500, QUIET_BEFORE_TURN = 2_400, TURN_LASTS = 500;
-    private static final int[] FEEL = {3_000, 4_200}, AFTER_EVENT = {1_200, 2_400};
+    /** Ticks in which a piece rises, and in which it goes away, at its end or anywhere else. */
+    public static final int RISE = 240, FALL = 200;
+    /** How long somebody has to be in a land before it plays: three to five minutes, and hardly any time where the land itself is the event. */
+    private static final int[] FEEL = {3_600, 6_000}, FEEL_GRAND = {300, 500}, AFTER_EVENT = {2_400, 3_600};
+    /** Back over the border within this time, and it is as if they had never left. */
+    private static final int STEPPED_OUT = 1_200;
+    private static final int QUIET_BEFORE_TURN = 3_600, TURN_LASTS = 500;
 
     private final Book book;
     private final IntBinaryOperator dice;
-    private final Map<String, Integer> greeted = new HashMap<>();
-    private @Nullable String land;
+    private @Nullable String land, before;
     private @Nullable Hour hour;
     private @Nullable Performance now;
-    private int greetAt = -1, stayAt, turned = -1, quietSince = -QUIET_BEFORE_TURN, lastGreeting = -BETWEEN_GREETINGS;
+    /** When they will have been here for long enough, the same for the land they have come from, and until when there is silence in any case. */
+    private int feltAt, feltBefore, left = -STEPPED_OUT, restUntil, quietSince = -QUIET_BEFORE_TURN, turned = -1;
 
     /** @param dice a number from the first (included) to the second (excluded) */
     public MusicTimetable(Book book, IntBinaryOperator dice) {
@@ -101,77 +97,66 @@ public final class MusicTimetable {
      * Once a tick.
      * @param where  the land, or null where there is no music
      * @param sky    whether the player can see what the sun is doing
-     * @param grand  a place that does not begin quietly
+     * @param grand  a place that is an event in itself
      */
     public @Nullable Performance tick(int time, @Nullable String where, long clock, boolean sky, boolean grand, Pace pace) {
+        if (now != null && (time >= now.until || !Objects.equals(where, land))) {
+            now = null;
+            quietSince = time;
+            restUntil = time + FALL + dice.applyAsInt(pace.least, pace.most);
+        }
         if (where == null) {
-            stop(time);
-            land = null;
+            if (land != null) leave(time);
             return null;
         }
-        Hour before = hour;
+        Hour earlier = hour;
         hour = Hour.at(clock);
-        if (before != null && before != hour && hour.brief() && sky) turned = time;
-        if (!where.equals(land)) enter(where, time, grand, pace);
-        if (now != null) {
-            if (time < now.until) return now;
-            Occasion was = now.occasion;
-            stop(time);
-            if (was != Occasion.ARRIVAL) stayAt = time + FALL + dice.applyAsInt(pace.least, pace.most);
-        }
-        if (greetAt >= 0 && time >= greetAt) {
-            greetAt = -1;
-            greeted.put(where, time);
-            lastGreeting = time;
-            return begin(Occasion.ARRIVAL, where, time);
-        }
-        if (greetAt >= 0) return null;
+        if (earlier != null && earlier != hour && hour.brief() && sky) turned = time;
         if (turned >= 0 && time - turned > TURN_LASTS) turned = -1;
+        if (!where.equals(land)) enter(where, time, grand, pace);
+        if (now != null) return now;
+        if (time < feltAt) return null;
         if (turned >= 0 && sky && time - quietSince >= QUIET_BEFORE_TURN) {
             turned = -1;
             return begin(Occasion.TURN, where, time);
         }
         String piece = book.piece(where, hour);
         boolean hourless = piece.equals(book.piece(where, Hour.values()[(hour.ordinal() + 2) % 4]));
-        if (time >= stayAt && (hourless || Hour.left(clock) >= book.length(piece) / 2)) return begin(Occasion.STAY, where, time);
+        if (time >= restUntil && (hourless || Hour.left(clock) >= book.length(piece) / 2)) return begin(Occasion.STAY, where, time);
         return null;
     }
 
-    /** Something louder than a land has happened: whatever was playing is over, and the land takes its time to come back. */
+    /** Something louder than a land is happening: whatever was playing is over, and the land takes its time to come back. */
     public void interrupt(int time) {
-        stop(time);
-        greetAt = -1;
-        stayAt = Math.max(stayAt, time + dice.applyAsInt(AFTER_EVENT[0], AFTER_EVENT[1]));
+        quietSince = time;
+        now = null;
+        restUntil = Math.max(restUntil, time + dice.applyAsInt(AFTER_EVENT[0], AFTER_EVENT[1]));
     }
 
     public @Nullable Performance now() { return now; }
 
-    /** For the debug line: ticks until the land plays the whole piece, if nothing comes between. */
-    public int untilStay(int time) { return Math.max(0, stayAt - time); }
+    /** For the debug line: ticks until the land plays, if nothing comes between. */
+    public int untilStay(int time) { return Math.max(0, Math.max(feltAt, restUntil) - time); }
 
     private void enter(String where, int time, boolean grand, Pace pace) {
-        stop(time);
+        boolean back = where.equals(before) && time - left < STEPPED_OUT;
+        int felt = back ? feltBefore + time - left : 0;
+        if (land != null) leave(time);
         land = where;
-        if (grand || pace == Pace.CONSTANT) {
-            greetAt = -1;
-            stayAt = time;
-            return;
-        }
-        boolean known = greeted.containsKey(where) && time - greeted.get(where) < GREET_AGAIN;
-        greetAt = known ? -1 : Math.max(time, lastGreeting + BETWEEN_GREETINGS);
-        int feel = Math.max(time, greetAt) + dice.applyAsInt(FEEL[0], FEEL[1]);
-        stayAt = known ? Math.max(stayAt, feel) : feel;
+        int[] feel = grand || pace == Pace.CONSTANT ? FEEL_GRAND : FEEL;
+        feltAt = back ? felt : time + dice.applyAsInt(feel[0], feel[1]);
+    }
+
+    private void leave(int time) {
+        before = land;
+        feltBefore = feltAt;
+        left = time;
+        land = null;
     }
 
     private Performance begin(Occasion occasion, String where, int time) {
         String piece = book.piece(where, hour);
-        int whole = book.length(piece) - FALL;
-        now = new Performance(piece, occasion, time + (occasion == Occasion.ARRIVAL ? Math.min(GREETING, whole) : whole));
+        now = new Performance(piece, occasion, time + book.length(piece) - FALL);
         return now;
-    }
-
-    private void stop(int time) {
-        if (now != null) quietSince = time;
-        now = null;
     }
 }

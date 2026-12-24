@@ -1,10 +1,15 @@
 package dev.frostbound.tale.world;
 
+import dev.frostbound.keeper.KeeperBlocks;
+import dev.frostbound.nether.EverfrostIcicleBlock;
+import dev.frostbound.nether.NetherModule;
 import dev.frostbound.tale.ArchiveBlocks;
 import dev.frostbound.tale.CathedralBlocks;
 import dev.frostbound.tale.CathedralBlocks.Glass;
 import dev.frostbound.tale.StarBlocks;
 import dev.frostbound.worldgen.FrostboundBiomes;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -36,9 +41,13 @@ final class Abbey {
     /** Where the gate stands, before the west front. */
     private static final int GATE = 88;
 
-    /** {@code lie}: the middle of the village as u, v and the height of the ground there, or {@link #NONE} where the land has no room for one. The heart is on the floor of the church. */
-    static final Settlement.Kind ABBEY_SITE = new Settlement.Kind(FrostboundBiomes.STAINED_GLASS_CATHEDRAL_GLADE, 512, 212, 34, 1.0, 9011, (land, ox, oz, seed) -> {
+    /**
+     * The cathedral as it would stand here, or null where the land does not take it. {@code lie}: the middle of the village as u, v and the height of the ground there, or {@link #NONE}
+     * where the land has no room for one. The heart is on the floor of the church.
+     */
+    static Settlement.Site fit(Settlement.Land land, int ox, int oz, long seed) {
         int x = (ox & ~15) + 8, z = (oz & ~15) + 8, turn = (int) (seed >>> 20 & 3);
+        for (int[] far : new int[][] {{0, 0}, {56, 0}, {-56, 0}, {0, 56}, {0, -56}, {40, 40}, {-40, -40}, {40, -40}, {-40, 40}}) if (!land.roughly(x + far[0], 60, z + far[1])) return null;           // in the sea
         for (int k = 0; k < 2; k++) {
             Direction along = Direction.from2DDataValue(turn + k & 3);
             int floor = level(land, x, z, along);
@@ -49,7 +58,7 @@ final class Abbey {
             }
         }
         return null;
-    });
+    }
 
     /** The floor of a cathedral that looks along {@code front} here: four steps above most of the ground, or NONE where the ground is too uneven or too wet. */
     private static int level(Settlement.Land land, int x, int z, Direction front) {
@@ -71,8 +80,9 @@ final class Abbey {
     private static boolean villageOf(Settlement.Land land, Settlement.Site s) {
         for (int[] r : ROOM) {
             BlockPos c = s.at(r[0], r[1], 0);
+            if (!land.roughly(c.getX(), 60, c.getZ())) continue;
             int mid = land.height(c.getX(), c.getZ());
-            if (!land.is(c.getX(), c.getZ(), FrostboundBiomes.STAINED_GLASS_CATHEDRAL_GLADE) || mid < 63 || Math.abs(mid - s.heart().getY()) > 26) continue;
+            if (mid < 63 || Math.abs(mid - s.heart().getY()) > 26) continue;
             boolean fits = true;
             for (int k = 0; k < 8 && fits; k++) {
                 double a = k * Math.PI / 4;
@@ -112,7 +122,7 @@ final class Abbey {
     }
 
     static Settlement.Site near(net.minecraft.world.level.WorldGenLevel level, int x, int z) {
-        return Settlement.near(level, ABBEY_SITE, x, z);
+        return Minster.near(level, x, z);
     }
 
     private static boolean hasVillage(Settlement.Site s) {
@@ -127,6 +137,25 @@ final class Abbey {
         if (Math.hypot(u, Math.max(Math.abs(v) - 24, 0)) < 66 || Math.abs(u) < 14 && v > 0 && v < GATE + 26 || road(s, u, v) < 5) return true;
         if (hasVillage(s)) for (Lot l : VILLAGE) if (Math.abs(u - s.lie()[0] - l.u) <= l.half + 2 && Math.abs(v - s.lie()[1] - l.v) <= l.half + 2) return true;
         return false;
+    }
+
+    /** The clearing round the church, where nothing taller than a gravestone may stand but what the abbey has planted. In the glade no tree tries to; other lands do not know that. */
+    static boolean bare(Settlement.Site s, double u, double v) {
+        return v < 78 && Math.hypot(u, Math.max(Math.abs(v) - 24, 0)) < 62;
+    }
+
+    /** Whether something of the abbey stands here or passes by: a house, a grave, a wall, the road or a path. */
+    static boolean occupied(Settlement.Site s, double u, double v, double margin) {
+        if (road(s, u, v) < 3 + margin || paths(s, u, v) < 1.5 + margin) return true;
+        for (Lot l : CLEARING) if (Math.abs(u - l.u) <= l.half + margin && Math.abs(v - l.v) <= l.half + margin) return true;
+        if (hasVillage(s)) for (Lot l : VILLAGE) if (Math.abs(u - s.lie()[0] - l.u) <= l.half + margin && Math.abs(v - s.lie()[1] - l.v) <= l.half + margin) return true;
+        return false;
+    }
+
+    /** The sexton's house and yard. His fire is the only one that never went out. */
+    static boolean sextons(Settlement.Site s, double u, double v) {
+        Lot l = VILLAGE[0];
+        return hasVillage(s) && Math.abs(u - s.lie()[0] - l.u) <= l.half + 2 && Math.abs(v - s.lie()[1] - l.v) <= l.half + 2;
     }
 
     static boolean parts(Brush b) {
@@ -157,13 +186,19 @@ final class Abbey {
         double d = segment(u, v, 0, 60, 0, GATE + 6);
         if (!hasVillage(s)) return Math.min(d, segment(u, v, 0, GATE + 6, 0, GATE + 40));
         double tu = s.lie()[0], tv = s.lie()[1];
-        double t = Math.clamp((v - GATE - 6) / (tv - 22 - GATE - 6), 0, 1), middle = tu * t * t * (3 - 2 * t) + 5 * Math.sin(t * Math.PI * 2);
-        if (v > GATE + 5 && v < tv - 21) d = Math.min(d, Math.abs(u - middle));
+        if (v > GATE + 5 && v < tv - 21) d = Math.min(d, Math.abs(u - middle(s, v)));
         d = Math.min(d, segment(u, v, tu, tv - 22, tu, tv + 44));
         return d;
     }
 
-    private static double segment(double u, double v, double u0, double v0, double u1, double v1) {
+    /** Where the middle of the road runs at this distance from the church. */
+    static double middle(Settlement.Site s, double v) {
+        if (!hasVillage(s) || v <= GATE + 5) return 0;
+        double tu = s.lie()[0], t = Math.clamp((v - GATE - 6) / (s.lie()[1] - 22.0 - GATE - 6), 0, 1);
+        return tu * t * t * (3 - 2 * t) + 5 * Math.sin(t * Math.PI * 2);
+    }
+
+    static double segment(double u, double v, double u0, double v0, double u1, double v1) {
         double du = u1 - u0, dv = v1 - v0, t = Math.clamp(((u - u0) * du + (v - v0) * dv) / (du * du + dv * dv), 0, 1);
         return Math.hypot(u - u0 - du * t, v - v0 - dv * t);
     }
@@ -313,37 +348,56 @@ final class Abbey {
         Clutter.sign(b, p.at(3, 7, 1), p.ahead, "abbey.bell");
     }
 
-    /** An old tree without a single leaf. Its boughs reach out crooked, always away from the church. */
+    /** One of the old trees of the churchyard. It had no leaves that night, so the ice has taken every bough by itself, and hangs from them all. */
     private static void bareTree(Plan p, Brush b, Settlement.Site s) {
-        BlockState bark = Blocks.DARK_OAK_WOOD.defaultBlockState();
         BlockPos foot = p.o;
-        int h = b.in(7, 11);
-        double lean = b.turn(), x = 0, z = 0, away = Math.atan2(foot.getZ() - s.heart().getZ(), foot.getX() - s.heart().getX());
-        for (Direction d : Direction.Plane.HORIZONTAL) if (b.chance(0.7)) {
+        BlockState wood = KeeperBlocks.ICE_BOUND_LOG.get().defaultBlockState();
+        int h = b.in(8, 12), many = b.in(5, 7);
+        double lean = b.turn(), first = b.turn();
+        for (Direction d : Direction.Plane.HORIZONTAL) if (b.chance(0.6)) {
             BlockPos root = foot.relative(d);
-            b.open(root.above(), bark);
-            b.footing(root, 4, () -> bark);
+            b.open(root.above(), wood);
+            b.footing(root, 4, () -> wood);
         }
+        List<BlockPos> boughs = new ArrayList<>();
+        BlockPos trunk = foot;
         for (int y = 1; y <= h; y++) {
-            b.force(foot.offset((int) Math.round(x), y, (int) Math.round(z)), bark);
-            if (y < h / 2) b.open(foot.offset((int) Math.round(x) + 1, y, (int) Math.round(z)), bark);
-            double was = Math.round(x) * 31 + Math.round(z);
-            x += Math.cos(lean) * 0.3;
-            z += Math.sin(lean) * 0.3;
-            if (Math.round(x) * 31 + Math.round(z) != was) b.open(foot.offset((int) Math.round(x), y, (int) Math.round(z)), bark);
-            if (y < h / 2 || b.chance(0.25)) continue;
-            double a = away + (b.random().nextDouble() - 0.5) * 3.4, bx = x, bz = z, by = y;                       // one bough
-            int far = b.in(3, 6);
-            for (int k = 0; k < far; k++) {
-                a += (b.random().nextDouble() - 0.5) * 1.1;
-                bx += Math.cos(a);
-                bz += Math.sin(a);
-                boolean up = k > 0 && b.chance(0.55);
-                b.open(foot.offset((int) Math.round(bx), (int) by, (int) Math.round(bz)), k > 2 ? Blocks.DARK_OAK_FENCE.defaultBlockState() : bark);
-                if (up) b.open(foot.offset((int) Math.round(bx), (int) ++by, (int) Math.round(bz)), k > 2 ? Blocks.DARK_OAK_FENCE.defaultBlockState() : bark);
+            BlockPos next = foot.offset((int) Math.round(Math.cos(lean) * y * 0.14), y, (int) Math.round(Math.sin(lean) * y * 0.14));
+            b.force(next, wood);
+            if (next.getX() != trunk.getX() || next.getZ() != trunk.getZ()) b.open(next.below(), wood);                 // where it bends it holds on to itself
+            trunk = next;
+            int from = h - many;
+            if (y <= from) continue;
+            // the lower a bough, the longer; every one goes out and then up, away from the one below it
+            double a = first + (y - from) * 2.4;
+            int far = Math.max(1, (int) Math.round((h - y) * 0.6) + b.in(1, 3));
+            BlockPos at = next;
+            for (int k = 1; k <= far; k++) {
+                BlockPos out = next.offset((int) Math.round(Math.cos(a) * k), at.getY() - next.getY(), (int) Math.round(Math.sin(a) * k));
+                if (out.getX() != at.getX() && out.getZ() != at.getZ()) b.open(new BlockPos(out.getX(), at.getY(), at.getZ()), wood.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+                b.open(out, wood.setValue(RotatedPillarBlock.AXIS, Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? Direction.Axis.X : Direction.Axis.Z));
+                boughs.add(out);
+                at = out;
+                if (k == far) icicle(b, out.above(), Direction.UP, b.in(1, 2));                                        // it ends in a point, like every twig
+                else if (k % 2 == 0) {
+                    at = out.above();
+                    b.open(at, wood);
+                }
             }
-            if (b.chance(0.3)) b.hang(foot.offset((int) Math.round(bx), (int) by - 1, (int) Math.round(bz)), b.in(1, 2), () -> Blocks.SOUL_LANTERN);
         }
+        icicle(b, trunk.above(), Direction.UP, 2);
+        if (b.chance(0.5)) b.hang(boughs.get(b.in(0, 2)).below(), 1, () -> Blocks.SOUL_LANTERN);
+        for (BlockPos bough : boughs) {
+            if (!b.chance(0.45)) continue;
+            int length = b.in(1, 2);
+            boolean free = true;
+            for (int k = 1; k <= length + 1; k++) free &= b.isOpen(bough.below(k));
+            if (free) icicle(b, bough.below(), Direction.DOWN, length);
+        }
+    }
+
+    private static void icicle(Brush b, BlockPos from, Direction tip, int length) {
+        for (int k = 0; k < length; k++) b.open(from.relative(tip, k), EverfrostIcicleBlock.segment(NetherModule.EVERFROST_ICICLE.get().defaultBlockState(), tip, k, length));
     }
 
     /** A pump, a bench and the board on which the abbey let the village know what it needed to know. */
@@ -432,6 +486,7 @@ final class Abbey {
         }
         h.furnish(House.Room.KITCHEN, 0, -9, -7, -5, -4, "abbey_store").furnish(House.Room.STORE, 0, 6, -4, 9, 3, null);
         h.weather().weather();
+        Clutter.lectern(b, p.at(-9, 2, 1), p.right, "emberly");
         Clutter.plaque(b, p.at(2, 5, 2), p.ahead, "abbey.supper");
     }
 
@@ -489,6 +544,7 @@ final class Abbey {
             Plan own = new Plan(b, q.atY(y), p.ahead);
             Clutter.grave(own, 0, 0, 1, b.chance(0.7) ? names[k++ % 8] : null);
             if (b.chance(0.25)) Cathedral.rose(b, own.at(1, 0, 1));
+            else if (b.chance(0.09)) Dom.weeper(b, own.at(-1, 2, 1), p.ahead);
             own.finish();
         }
         for (int e = -10; e <= 10; e++) {
@@ -518,7 +574,7 @@ final class Abbey {
     private static void sexton(Plan p, Brush b, Settlement.Site s) {
         House h = new House(p, COTTAGE).wing(-5, -4, 2, 2, 1).wing(-1, -1, 4, 5, 1).raise();
         h.door(2, 5).hearth(-5, -1, true).windows(1.0);
-        Clutter.lectern(b, p.at(0, 1, 1), p.ahead, "solstice");
+        Clutter.lectern(b, p.at(0, 1, 1), p.ahead, "sexton");
         h.keep(0, 1, 1, p.get(0, 1, 1));
         h.furnish(House.Room.KITCHEN, 0, -4, -3, -1, 1, null).furnish(House.Room.BUNKS, 0, 0, 0, 3, 4, "abbey_store").weather();
         Clutter.woodpile(p, -5, 4, 1, () -> Blocks.SPRUCE_LOG);

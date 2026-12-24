@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/cursed_permafrost"
+      },
+      {
+        "model": "frostbound:block/cursed_permafrost_1"
+      },
+      {
+        "model": "frostbound:block/cursed_permafrost_2"
+      },
+      {
+        "model": "frostbound:block/cursed_permafrost_3"
+      }
+    ]
+  }
+}

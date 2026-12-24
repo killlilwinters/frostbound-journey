@@ -33,6 +33,8 @@ public final class FrostboundBiomes {
     public static final ResourceKey<Biome> FROST_CORAL_CAVERNS = key("frost_coral_caverns");
     public static final ResourceKey<Biome> STAINED_GLASS_CATHEDRAL_GLADE = key("stained_glass_cathedral_glade");
     public static final ResourceKey<Biome> ASTRAL_OBSERVATORY_PEAKS = key("astral_observatory_peaks");
+    /** The ground round the cathedral, as long as its keeper lives. No part of the map of climates: tale/world/DeadZone lays it over whatever land the church stands in. */
+    public static final ResourceKey<Biome> HUSHED_PARISH = key("hushed_parish");
 
     public static final List<String> NAMES = List.copyOf(SO_FAR);
 

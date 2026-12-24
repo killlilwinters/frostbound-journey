@@ -26,7 +26,8 @@ Santa inside a Glacial Prison Cage in his own steampunk workshop.
 
 The curse spilled into every dimension. The Overworld froze into a strange, glittering winter where festive anomalies
 erupt from the snow, and the Nether choked into an ash-grey, sub-zero wasteland. The only way up to the Cloud Realm is
-a portal forged from **Aurora Star Ore**, and the Legion has built Frost Raider Outposts on top of every vein.
+a portal forged from **Aurora Star Ore**, and the Legion has built Frost Raider Outposts on top of every vein. And the
+only spark that can light it hangs in chains over the altar of a cathedral that nobody has come back from. ⛪
 
 Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the clock strikes midnight. 🕛
 
@@ -42,7 +43,8 @@ Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the c
 | ✅ | **M6** The Frozen Nether: ice over fire, six frozen mobs and Flash Freeze | [`m6-frozen-nether`](../../tree/m6-frozen-nether) |
 | ✅ | **M7** North Star Portal, Santa's Cloud Realm, the Citadel, the Frost King and liberation | [`m7-frost-king`](../../tree/m7-frost-king) |
 | ✅ | **M8** New Year's Eve: the countdown clock and firework racks, party toys, three music discs, a layered soundscape and dedicated-server testing | [`m8-new-year`](../../tree/m8-new-year) |
-| 🎁 | **AM9** 12 fairy-tale biomes, and an original soundtrack with a theme for every biome in the mod | |
+| ✅ | **AM9** 12 fairy-tale biomes, and an original soundtrack with a theme for every biome in the mod | [`AM9`](../../tree/AM9) |
+| ✅ | **AM9b** One lonely cathedral on a dead black hill, its keeper, and the only spark that can open the way up. Every land's theme now has a morning, day, evening and night version | [`AM9b`](../../tree/AM9b) |
 | 🎁 | **AM10** Santa's realm grows into the Heavens: the Chocolate Factory, gift trains and 8 confectionery biomes | |
 | 🎁 | **AM11** RPG character upgrades: spend your normal XP in a new inventory tab and learn to withstand the winter | |
 | 🎁 | **AM12** Monster camps scattered through the biomes, and something that crawls out of the ground behind you | |

@@ -24,7 +24,7 @@ final class MidnightBell {
         if (level.dimension() != Level.OVERWORLD) return;
         long clock = Math.floorMod(level.getOverworldClockTime(), 24000L), since = clock - MIDNIGHT;
         boolean stroke = since >= 0 && since < (long) PAUSE * STROKES && since % PAUSE == 0, breath = clock > 13500 && clock < 22800 && (level.getGameTime() + player.getId() * 31L) % 400 == 0 && level.getRandom().nextInt(3) == 0;
-        if (!stroke && !breath || !level.getBiome(player.blockPosition()).is(FrostboundBiomes.STAINED_GLASS_CATHEDRAL_GLADE)) return;
+        if (!stroke && !breath || !level.getBiome(player.blockPosition()).is(k -> k == FrostboundBiomes.STAINED_GLASS_CATHEDRAL_GLADE || k == FrostboundBiomes.HUSHED_PARISH)) return;
         Sites.Place church = Sites.abbey(level, player.blockPosition());
         if (church == null) return;
         if (stroke) {

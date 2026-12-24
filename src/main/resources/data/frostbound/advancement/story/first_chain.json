@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/eye_of_the_solstice",
+  "display": {
+    "icon": {
+      "id": "frostbound:spire_anchor"
+    },
+    "title": {
+      "translate": "advancement.frostbound.first_chain"
+    },
+    "description": {
+      "translate": "advancement.frostbound.first_chain.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -37,6 +37,7 @@ public final class FrostboundClient {
         modBus.addListener(FrostboundClient::registerClientExtensions);
         BlizzardParticles.init(modBus);
         dev.frostbound.tale.client.TaleClient.init(modBus);
+        dev.frostbound.keeper.client.KeeperClient.init(modBus, NeoForge.EVENT_BUS);
         Repaints.init(modBus);
         dev.frostbound.realm.client.PortalVeil.init();
         BlizzardClient.install(NeoForge.EVENT_BUS);

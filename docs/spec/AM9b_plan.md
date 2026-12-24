@@ -25,7 +25,9 @@ Source: `addon7_cathedral_spark.md`, pictures in `docs/reference_art/addon7/`. T
 
 ## The dead zone
 
-Radius about 130 round the church, with a ragged edge, and a tongue along the road round the village (v 150 to 166).
+Wish of 2026-12-24: "the radius around the cathedral frozen stuff has to be much bigger", one should notice it from far away and think "we're coming up to it now".
+So: all dead up to about 190 blocks round the church, with a ragged edge and a tongue along the road round the village; in front of it another 250 blocks in which the frost grows
+(`DeadZone.share`): single ice trees and a lone frozen animal first, then groves, frozen ponds, early snow and patches of black ground, then herds. The cold grows on the same way.
 
 - One feature, last of all steps, goes over what stands there and freezes it, whatever made it: soil and stone of the surface to `cursed_permafrost` (6 deep, 40 deep under and round the church, hardness 180), logs and leaves to
   `ice_bound_log` and `ice_bound_leaves` (translucent, needles inside), plants to `rimed_husk`, water to ice, campfires, candles, furnaces out, lanterns to dead ones, panes to `rimed_glass_pane`, stalls and carpets with rime.

@@ -64,6 +64,8 @@
     "frostbound:frost_coral_violet",
     "frostbound:luminous_kelp_pillar",
     "frostbound:star_chart_tile",
-    "frostbound:gilded_constellation_tile"
+    "frostbound:gilded_constellation_tile",
+    "frostbound:seal_ice",
+    "frostbound:ice_bound_leaves"
   ]
 }

@@ -101,6 +101,29 @@ SIGNS = {
 
 # name: (title, author, pages); LoreBooks.java has the same list
 LORE = {
+    # ---- the abbey: what became of the Spark, in the words of those who were there
+    "eye": ("How to Find What Is Lost", "The Night Astronomer", [
+        "Every star that falls remembers the fire it was lit from. Take a raw one, and rub it with the powder of a blaze that burns cold, such as one finds in the frozen furnaces under the world. It opens. I do not like to say like an eye.",
+        "Throw it. It rises, looks about, and hurries off toward the Solstice Spark, and leaves a track of all colours behind it. Mine went over the hills to the great abbey, sank into the ground there and would not come up. I should like to know what it saw."]),
+    "corvin_1": ("Sermons for the Longest Night", "Arch-Deacon Corvin", [
+        "First year. At dusk the house above lent us its Spark, as it has every longest night since the abbey stood. I carried it up the nave in my bare hands. Every door in the valley opened at once, and people I had never met wished me a good winter.",
+        "Twelfth year. Four thousand candles were lit from it tonight. I stood by and counted, and it did not so much as flicker. But I ask you, brothers: has anyone ever seen a purse that was open to everybody and stayed full?",
+        "Thirty-first year. I have had the west door made narrower. One at a time is quite enough."]),
+    "corvin_2": ("An Account of the Light", "Arch-Deacon Corvin", [
+        "Thirty-eighth year. I measure it every night now, with a string and a candle end. It has grown smaller. The sexton says my string has stretched. The sexton cannot count.",
+        "Thirty-ninth year. I did not send it back. I wrote to the house that it had gone out. It hangs over the altar behind a curtain, and nobody knows but me. It is very beautiful when nobody else is looking.",
+        "A light that everyone may take belongs to nobody. I have kept it for forty years. Who would say that it is not mine?"]),
+    "corvin_3": ("The Last Entry", "Arch-Deacon Corvin", [
+        "He sat in the last row and stayed when the others went home. He asked me what I was afraid of. Nobody has asked me that since I was a boy.",
+        "He can make a thing so that it never burns down and never leaves. I told him my wish: that nobody shall walk out of my church again, and that no candle in it shall grow shorter. In return he would borrow the Spark, only for as long as it takes to open a door.",
+        "The door is open. I hear them coming down the stairs of the sky, thousands of them, and it is so quiet in here. The candles have stopped, every one. Nobody is leaving. He has kept his word. He has kept every word of it."]),
+    "sexton": ("The Sexton's Diary", "The Last Sexton", [
+        "I was outside the wall for firewood, or I would be standing there with the rest. The bell struck once. Something white came out of the west door as fast as a dog runs, and it did not stop at anybody.",
+        "I have spoken to them all: the cows, the pedlar, the little ones on the road. They are not dead. They are only very cold, and they are waiting. My fire does not reach them. No fire will, as long as that thing over the altar is locked up.",
+        "Two chains hold it, one from each tower, and each grows out of a heart of ice where a bell should hang. He kneels before it and does not know that he is cold. If you go in, mind the stone mourners. I dusted them for thirty years. There are more of them now."]),
+    "emberly": ("Solstice, After Supper", "Sister Emberly", [
+        "Half the wedding is still in church. The Arch-Deacon preaches longer every year, and the soup will not wait. From the refectory I can see the west door. It is lit up blue. We never had blue glass there.",
+        "They are running down the road now. They run well, and then they do not. I have filled a bowl for whoever gets as far as the table. If you read this, it is still warm in the middle, I am nearly sure of it. Sit down. You must be"]),
     "post": ("The Route Book", "Postmistress Finch", [
         "20th. Thirty-eight invitations delivered, thirty-eight answers back. Thirty-seven say yes. The thirty-eighth says: \"I am not asked to things. I shall come and look.\" No name. The ink had frozen.",
         "21st. Pudding has eaten Aunt Ida's reply. We are putting her down as a yes. Last sleigh out at two with the wedding presents, Duchess in front.",

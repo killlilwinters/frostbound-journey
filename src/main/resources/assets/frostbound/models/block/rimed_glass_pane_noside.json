@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_noside",
+  "textures": {
+    "pane": "frostbound:block/rimed_glass",
+    "edge": "frostbound:block/rimed_glass_edge"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/seal_ice",
+        "weight": 9
+      },
+      {
+        "model": "frostbound:block/seal_ice_1",
+        "weight": 1
+      },
+      {
+        "model": "frostbound:block/seal_ice_2",
+        "weight": 9
+      },
+      {
+        "model": "frostbound:block/seal_ice_3",
+        "weight": 1
+      }
+    ]
+  }
+}

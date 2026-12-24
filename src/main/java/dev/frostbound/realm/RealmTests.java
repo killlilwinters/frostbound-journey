@@ -94,7 +94,7 @@ final class RealmTests {
             }
         }
         for (String recipe : List.of("aurora_star_ingot_from_smelting", "aurora_star_ingot_from_blasting", "aurora_star_block",
-                "north_star_igniter", "north_star_compass", "elf_gift_crate", "festive_garland"))
+                "eye_of_the_solstice", "north_star_compass", "elf_gift_crate", "festive_garland"))
             t.assertTrue(level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Frostbound.id(recipe))).isPresent(), recipe);
         t.succeed();
     }

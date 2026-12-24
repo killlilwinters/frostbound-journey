@@ -1,0 +1,9 @@
+{
+  "item|frostbound:thaws_ice_bound": [
+    "minecraft:torch", "minecraft:lantern", "minecraft:campfire", "minecraft:flint_and_steel", "minecraft:fire_charge", "minecraft:lava_bucket", "minecraft:blaze_powder",
+    "frostbound:solstice_spark", "frostbound:hot_cocoa_mug", "frostbound:hot_cocoa_bucket", "frostbound:mulled_cider", "frostbound:bottled_spring_steam", "frostbound:hearth_sage", "frostbound:ember_thyme"
+  ],
+  "item|minecraft:swords": ["frostbound:arch_deacons_bell_staff"],
+  "item|minecraft:head_armor": ["frostbound:cursed_mitre"],
+  "item|minecraft:freeze_immune_wearables": ["frostbound:cursed_mitre"]
+}

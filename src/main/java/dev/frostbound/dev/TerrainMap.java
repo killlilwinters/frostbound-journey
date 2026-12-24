@@ -37,7 +37,8 @@ final class TerrainMap {
     private TerrainMap() {}
 
     static void draw(MinecraftServer server, String specs) {
-        for (String spec : specs.split("/")) drawOne(server, spec);
+        if (specs.startsWith("cathedrals")) dev.frostbound.tale.world.Minster.survey(server.overworld(), Integer.parseInt(specs.substring(10)));
+        else for (String spec : specs.split("/")) drawOne(server, spec);
     }
 
     private static void drawOne(MinecraftServer server, String spec) {

@@ -384,3 +384,5 @@ def draw(blocks: dict[str, Image.Image]) -> None:
     seven_to_nine.draw(blocks)
     import tale_textures_10_12 as ten_to_twelve
     ten_to_twelve.draw(blocks)
+    import tale_textures_keeper as the_keeper
+    the_keeper.draw(blocks)

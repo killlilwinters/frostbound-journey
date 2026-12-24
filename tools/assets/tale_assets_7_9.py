@@ -63,7 +63,7 @@ BARE = ["lighthouse_beacon_block", "snow_dusted_flagstone", "storybook_page"]
 LORE = {
     "pact": ("What I Saw at the Gate", "A Scribe in Hiding", [
         "I was copying maps in the gatehouse when the pillagers' captain came alone, without his banner. He knelt in the snow, and the snow answered him.",
-        "It had a crown and a voice like a lake cracking. \"Keep the roads for me,\" it said, \"and my winter will not touch your fires.\" The captain bared his arm. Frost ran up it, and he smiled.",
+        "It had a crown and a voice like a lake cracking. \"Bring me every star that falls, so that nobody else can build the door,\" it said, \"and my winter will not touch your fires.\" The captain bared his arm. Frost ran up it, and he smiled.",
         "They were men once, the raiders. Now their breath makes no cloud. If you meet one with blue eyes, do not offer him your hand."]),
     "vaults": ("Under the Stockades", "Prisoner No. 9", [
         "Every stockade is a lid. Below the yard there are stairs, and below the stairs they made us dig: corridor after corridor, so that nobody finds his way who was not shown.",
@@ -71,8 +71,8 @@ LORE = {
         "The key hangs with the Warden. He does not sleep, but he is slow to turn. Bring a shield, bring a friend, and count the turnings on your way in."]),
     "clouds": ("The House Above the Weather", "Old Tale, Copied Thrice", [
         "Where the snow ends, upward, there is a house. Its windows are never dark. Whoever saw it said the same: it smelled of oranges and new wood.",
-        "One door leads there from our side. It is framed in fallen stars, taller than a man on a horse, and it opens like a rose of all colours. One stockade does not hold enough stars for it. Two may. Three will.",
-        "Since the long winter began, nobody has come back from there with a present. The lights still burn. But who lit them?"]),
+        "One door leads there from our side, framed in fallen stars, taller than a man on a horse. One stockade does not hold enough of them. Two may. Three will. But stars alone stay dark. Only the Spark of the house itself can light them, and then it opens like a rose of all colours.",
+        "Every winter the house lends its Spark to the great abbey, for one night. This time it did not come home, and nor has anybody with a present. The lights up there still burn. But who lit them?"]),
     "warmth": ("On Keeping Warm", "Sister Emberly", [
         "Wool before leather, and fur over both. Wet feet undo all of it. A hot drink thaws what fire cannot reach in time.",
         "Read by candlelight. I have measured it: beside an open book and a flame the mind holds on to a good deal more, and the fingers stop aching.",
@@ -94,6 +94,9 @@ LORE = {
         "Now the spruces hold up the shelves, and pages rise at dusk like moths. Take what you can carry. A book in a warm pocket is a library that got away."]),
     **later.LORE,
 }
+
+# These lie open in one place only. Whoever wants to read them has to go there. LoreBooks.any() leaves them out as well.
+AT_THE_ABBEY = {"corvin_1", "corvin_2", "corvin_3", "sexton", "emberly"}
 
 LANG = {
     **{f"book.frostbound.{name}.{k + 1}": page for name, (_, _, pages) in LORE.items() for k, page in enumerate(pages)},
@@ -292,7 +295,7 @@ def volume(e, name: str) -> dict:
 
 def chests(e, chest, ench) -> dict[str, list]:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
-    lore = [volume(e, name) for name in LORE]
+    lore = [volume(e, name) for name in LORE if name not in AT_THE_ABBEY]
     winter = [{"type": "minecraft:enchant_randomly", "options": [n("snowshoes"), n("frost_ward"), n("hearthfire")]}]
     potion = lambda which, weight: e("minecraft:potion", weight, extra=[{"type": "minecraft:set_potion", "id": which}])  # noqa: E731
     return {

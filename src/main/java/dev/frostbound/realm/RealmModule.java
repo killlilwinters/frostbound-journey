@@ -5,6 +5,7 @@ import dev.frostbound.Frostbound;
 import dev.frostbound.registry.ModItems;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -32,9 +33,13 @@ public final class RealmModule {
     static final DeferredBlock<FrostTuft> TUFT = BLOCKS.registerBlock("frost_tuft", FrostTuft::new,
             p -> p.noCollision().noOcclusion().instabreak().replaceable().randomTicks().sound(BlockSoundSets.GRASS));
 
+    /** The light the way home is lit with. There is no other, it does not wear out, and it cannot be lost for good (keeper/Spark). */
+    public static final DeferredItem<Igniter> SPARK = ITEMS.registerItem("solstice_spark", Igniter::new, p -> p.stacksTo(1).fireResistant().rarity(Rarity.EPIC));
+
     public static void init(IEventBus modBus) {
         GENERATORS.register("cloud_realm", () -> CloudRealmChunkGenerator.CODEC);
-        ModItems.CREATIVE_ORDER.add(ITEMS.registerItem("north_star_igniter", Igniter::new, p -> p.durability(64)));
+        ModItems.CREATIVE_ORDER.add(SPARK);
+        ITEMS.addAlias(Frostbound.id("north_star_igniter"), SPARK.getId());                                       // what lit the way in older worlds
         ModItems.CREATIVE_ORDER.add(ITEMS.registerItem("north_star_compass", NorthStarTargets.Compass::new, p -> p.stacksTo(1)));
         for (String id : new String[]{"cloud_wool", "peppermint_crystals", "clockwork_brass", "aurora_dust"}) {
             ModItems.CREATIVE_ORDER.add(ITEMS.registerSimpleItem(id));

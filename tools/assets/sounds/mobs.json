@@ -806,6 +806,105 @@
       }
     ]
   },
+  "entity.fallen_arch_deacon.ambient": {
+    "subtitle": "subtitles.frostbound.entity.fallen_arch_deacon.ambient",
+    "sounds": [
+      {
+        "name": "frostbound:entity/fallen_arch_deacon/chant1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/fallen_arch_deacon/chant2",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/fallen_arch_deacon/chant3",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.fallen_arch_deacon.hurt": {
+    "subtitle": "subtitles.frostbound.entity.fallen_arch_deacon.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.hurt",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.packed_ice.break",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.fallen_arch_deacon.death": {
+    "subtitle": "subtitles.frostbound.entity.fallen_arch_deacon.death",
+    "sounds": [
+      {
+        "name": "frostbound:entity/frost_king/roar1",
+        "volume": 0.9,
+        "pitch": 1.15
+      },
+      {
+        "name": "frostbound:entity/frost_king/roar2",
+        "volume": 0.9,
+        "pitch": 1.15
+      }
+    ]
+  },
+  "entity.weeping_frost_statue.ambient": {
+    "subtitle": "subtitles.frostbound.entity.weeping_frost_statue.ambient",
+    "sounds": [
+      {
+        "name": "frostbound:entity/weeping_frost_statue/weep1",
+        "volume": 0.7,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/weeping_frost_statue/weep2",
+        "volume": 0.7,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/weeping_frost_statue/weep3",
+        "volume": 0.7,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/weeping_frost_statue/weep4",
+        "volume": 0.7,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.weeping_frost_statue.hurt": {
+    "subtitle": "subtitles.frostbound.entity.weeping_frost_statue.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.packed_ice.hit",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.weeping_frost_statue.death": {
+    "subtitle": "subtitles.frostbound.entity.weeping_frost_statue.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ]
+  },
   "entity.solstice_star.burst": {
     "subtitle": "subtitles.frostbound.entity.solstice_star.burst",
     "sounds": [

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:raw_aurora_star",
+    "frostbound:ice_blaze_powder"
+  ],
+  "result": {
+    "id": "frostbound:eye_of_the_solstice",
+    "count": 2
+  }
+}

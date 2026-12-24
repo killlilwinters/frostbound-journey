@@ -60,7 +60,7 @@ public final class CathedralBlocks {
     public static final DeferredBlock<TallFrostPlantBlock> TALL_CRIMSON_FROST_ROSE = register("tall_crimson_frost_rose", TallFrostPlantBlock::new, p -> p
             .mapColor(MapColor.COLOR_RED).noCollision().instabreak().sound(BlockSoundSets.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
     public static final DeferredBlock<CandleShrineBlock> SANCTUARY_CANDLE_SHRINE = register("sanctuary_candle_shrine", CandleShrineBlock::new, p -> STONE.apply(p)
-            .noOcclusion().lightLevel(s -> 14));
+            .noOcclusion().lightLevel(s -> s.getValue(CandleShrineBlock.LIT) ? 14 : 0));
 
     private static Map<Glass, DeferredBlock<TransparentBlock>> stained() {
         Map<Glass, DeferredBlock<TransparentBlock>> out = new EnumMap<>(Glass.class);

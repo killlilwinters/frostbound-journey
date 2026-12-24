@@ -1,5 +1,6 @@
 package dev.frostbound.entity.golem;
 
+import dev.frostbound.keeper.IceBound;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -150,7 +151,7 @@ public class NutcrackerGolem extends IronGolem implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<NutcrackerGolem>("loop", 4, test -> test.setAndContinue(IDLE)));
+        controllers.add(new AnimationController<NutcrackerGolem>("loop", 4, test -> IceBound.holds(this) ? PlayState.STOP : test.setAndContinue(IDLE)));
         controllers.add(new AnimationController<NutcrackerGolem>("action", 2, test -> PlayState.STOP)
             .triggerableAnim("swing", RawAnimation.begin().thenPlay("attack.swing"))
             .triggerableAnim("slam", RawAnimation.begin().thenPlay("attack.slam"))

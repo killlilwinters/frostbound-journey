@@ -1,6 +1,7 @@
 package dev.frostbound.tale;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -36,6 +37,12 @@ public final class LoreBooks {
             new Tale("elegy", "The Last Reader", "The Librarian", 2),
             new Tale("reef", "Log of the Cormorant", "Her First Mate", 3),
             new Tale("solstice", "Tablet from Beneath the Altar", "The Last Sexton", 3),
+            new Tale("eye", "How to Find What Is Lost", "The Night Astronomer", 2),
+            new Tale("corvin_1", "Sermons for the Longest Night", "Arch-Deacon Corvin", 3),
+            new Tale("corvin_2", "An Account of the Light", "Arch-Deacon Corvin", 3),
+            new Tale("corvin_3", "The Last Entry", "Arch-Deacon Corvin", 3),
+            new Tale("sexton", "The Sexton's Diary", "The Last Sexton", 3),
+            new Tale("emberly", "Solstice, After Supper", "Sister Emberly", 2),
             new Tale("post", "The Route Book", "Postmistress Finch", 3),
             new Tale("feast", "Seating Plan, Fourth Version", "Mother of the Bride", 3),
             new Tale("guests", "Guest Book of the Warm Inn", "Many Hands", 3),
@@ -55,8 +62,12 @@ public final class LoreBooks {
         return ALL.stream().filter(tale -> tale.id().equals(id)).findFirst().orElseThrow().book();
     }
 
+    /** These lie open in one place only: whoever wants to read them has to go there. */
+    private static final Set<String> AT_THE_ABBEY = Set.of("corvin_1", "corvin_2", "corvin_3", "sexton", "emberly");
+    private static final List<Tale> ELSEWHERE = ALL.stream().filter(tale -> !AT_THE_ABBEY.contains(tale.id())).toList();
+
     public static ItemStack any(RandomSource random) {
-        return ALL.get(random.nextInt(ALL.size())).book();
+        return ELSEWHERE.get(random.nextInt(ELSEWHERE.size())).book();
     }
 
     private LoreBooks() {}

@@ -21,7 +21,7 @@ public final class MobSounds {
     /** Mobs with their own ambient, hurt and death events. */
     public static final List<String> VOICED = List.of("reindeer", "nutcracker_golem", "ice_walker", "ice_archer", "frost_wraith",
         "snowball_goblin", "frost_pillager", "frost_brute", "undead_iceman", "undead_ice_archer", "labyrinth_warden", "gilded_warden", "tallow_mimic",
-        "frost_king", "santa_claus", "workshop_elf");
+        "frost_king", "santa_claus", "workshop_elf", "fallen_arch_deacon", "weeping_frost_statue");
 
     private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> VOICES = new HashMap<>();
 

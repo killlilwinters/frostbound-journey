@@ -5,7 +5,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-SETS = ('wildlife', 'legion', 'garrison', 'citadel')
+SETS = ('wildlife', 'legion', 'garrison', 'citadel', 'keeper')
 
 
 def rigs():

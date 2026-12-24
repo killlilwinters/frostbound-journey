@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "lit=true": {
       "model": "frostbound:block/sanctuary_candle_shrine"
+    },
+    "lit=false": {
+      "model": "frostbound:block/sanctuary_candle_shrine_out"
     }
   }
 }

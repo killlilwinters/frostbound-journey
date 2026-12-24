@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "frostbound:dom_walls",
+    "frostbound:abbey_way",
+    "frostbound:abbey_parts",
+    "frostbound:dom_furnish"
+  ],
+  "step": "surface_structures"
+}

@@ -10,7 +10,7 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parents[2] / "src/main/resources/data/frostbound"
 STARS = {"frostbound:raw_aurora_star": 1, "frostbound:aurora_star_ingot": 1, "frostbound:aurora_star_block": 9}
 BONUS = json.loads((DATA / "loot_table/blocks/aurora_star_ore.json").read_text())["pools"][0]["entries"][0]["children"][1]["modifier"][0]["parameters"]["probability"]
-FRAME, IGNITER = 10 * 9, 1           # ten blocks: the smallest frame, 4 by 5, without its corners
+FRAME, EYES = 10 * 9, 3              # ten blocks: the smallest frame, 4 by 5, without its corners; and six Eyes of the Solstice to find the Spark with
 
 
 def between(value):
@@ -85,12 +85,12 @@ def outpost(rng, ore, fortune):
 
 def main():
     ore, rng = ores(), random.Random(1)
-    print(f"The smallest portal: {FRAME} stars for ten blocks and {IGNITER} for the igniter. One drift holds {ore} ores.")
+    print(f"The smallest portal: {FRAME} stars for ten blocks and {EYES} for six eyes to find the Spark. One drift holds {ore} ores.")
     for fortune in range(4):
         needed = []
         for _ in range(10000):
             stars = n = 0
-            while stars < FRAME + IGNITER:
+            while stars < FRAME + EYES:
                 stars += outpost(rng, ore, fortune)
                 n += 1
             needed.append(n)
@@ -101,10 +101,10 @@ def main():
     for colour in ("red", "green", "blue", "gold"):
         print(f"  {colour} gift {good * mean('gifts/'+colour+'_good'):.3f}", end="")
     mix = sum(w * mean("gifts/"+c+"_good") for c, w in (("red", 40), ("green", 30), ("blue", 20), ("gold", 6))) / 96 * good
-    print(f"; a gift found in the snow {mix:.3f}, so a portal is {(FRAME+IGNITER)/mix:.0f} of them")
+    print(f"; a gift found in the snow {mix:.3f}, so a portal is {(FRAME+EYES)/mix:.0f} of them")
     for wager, jackpot in (("an emerald or a token", .003), ("a diamond", .015)):
         spin = .085 * mean("fair/slots_big") + jackpot * mean("fair/slots_jackpot")
-        print(f"  a spin for {wager} {spin:.3f}, so a portal is {(FRAME+IGNITER)/spin:.0f} spins")
+        print(f"  a spin for {wager} {spin:.3f}, so a portal is {(FRAME+EYES)/spin:.0f} spins")
     print(f"  a bauble chest {mean('chests/ornament_bauble'):.2f}, a barter {mean('gameplay/winter_barter'):.3f}")
 
 

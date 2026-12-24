@@ -1,0 +1,28 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:cherry_syrup_ice",
+    "frostbound:fjord_slate",
+    "frostbound:frosted_limestone",
+    "frostbound:gingerbread_stone",
+    "frostbound:gold_veined_ice",
+    "frostbound:icing_snow",
+    "frostbound:indigo_snow_block",
+    "frostbound:red_candy_block",
+    "frostbound:wafer_block",
+    "frostbound:white_icing_block",
+    "minecraft:calcite",
+    "minecraft:coarse_dirt",
+    "minecraft:deepslate",
+    "minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:moss_block",
+    "minecraft:mud",
+    "minecraft:packed_ice",
+    "minecraft:podzol",
+    "minecraft:powder_snow",
+    "minecraft:snow_block",
+    "minecraft:stone",
+    "minecraft:tuff"
+  ]
+}
