@@ -98,7 +98,7 @@ public final class AutoShot {
             String line = steps.poll();
             String op = line.contains(" ") ? line.substring(0, line.indexOf(' ')) : line;
             String arg = line.contains(" ") ? line.substring(line.indexOf(' ') + 1).strip() : "";
-            if (server == null && java.util.Set.of("goto", "near", "frame", "gorge", "struct", "clearing", "site").contains(op)) {
+            if (server == null && java.util.Set.of("goto", "near", "frame", "gorge", "struct", "clearing", "site", "ruin").contains(op)) {
                 Frostbound.LOGGER.warn("[AutoShot] only in single player: {}", line);
                 continue;
             }
@@ -139,6 +139,10 @@ public final class AutoShot {
                 case "site" -> {
                     String[] a = arg.split(" ");
                     server.execute(() -> standIn(server, a));
+                }
+                case "ruin" -> {
+                    String[] a = arg.split(" ");
+                    server.execute(() -> seeRuin(server, a));
                 }
                 case "struct" -> {
                     String[] a = arg.split(" ");
@@ -193,6 +197,26 @@ public final class AutoShot {
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = (float) Math.toDegrees(-Math.atan2(dy, Math.hypot(dx, dz)));
         Frostbound.LOGGER.info("[AutoShot] {} at {} facing {}; camera {}", a[0], place.heart().toShortString(), place.front(), eye.toShortString());
         server.getCommands().performPrefixedCommand(source(server, "site"), String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", eye.getX() + 0.5, eye.getY() - 0.62, eye.getZ() + 0.5, yaw, pitch));
+    }
+
+    /** {@code ruin <kind> <n> [back] [up] [turn]}: before the n-th ruin of this kind, counted from the cathedral outward. */
+    private static void seeRuin(IntegratedServer server, String[] a) {
+        var players = server.getPlayerList().getPlayers();
+        if (players.isEmpty()) return;
+        ServerLevel level = players.getFirst().level();
+        var place = dev.frostbound.tale.world.Sites.ruin(level, a[0], Integer.parseInt(a[1]));
+        if (place == null) {
+            Frostbound.LOGGER.warn("[AutoShot] no {} number {}", a[0], a[1]);
+            return;
+        }
+        double back = a.length > 2 ? Double.parseDouble(a[2]) : 16, up = a.length > 3 ? Double.parseDouble(a[3]) : 6, turn = Math.toRadians(a.length > 4 ? Double.parseDouble(a[4]) : 25);
+        BlockPos at = place.heart();
+        level.getChunk(at);
+        double y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX() + place.front().getStepX() * 11, at.getZ() + place.front().getStepZ() * 11);
+        double fx = place.front().getStepX(), fz = place.front().getStepZ(), ox = fx * Math.cos(turn) - fz * Math.sin(turn), oz = fz * Math.cos(turn) + fx * Math.sin(turn);
+        float yaw = (float) Math.toDegrees(Math.atan2(ox, -oz)), pitch = (float) Math.toDegrees(Math.atan2(up - 2, back));
+        Frostbound.LOGGER.info("[AutoShot] {} {} at {}", a[0], a[1], at.toShortString());
+        server.getCommands().performPrefixedCommand(source(server, "ruin"), String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", at.getX() + 0.5 + ox * back, y + up, at.getZ() + 0.5 + oz * back, yaw, pitch));
     }
 
     /** Teleports every player to a framed view of the nearest biome {@code id}; caverns get an open cave pocket. */

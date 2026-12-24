@@ -65,3 +65,18 @@ So: all dead up to about 190 blocks round the church, with a ragged edge and a t
 ## Order of work
 
 1 one site and its data, eye. 2 dead zone, ice-bound creatures. 3 frost and furniture of the church. 4 seal, anchors, statues. 5 both shapes of the keeper. 6 Spark, portal, advancements, lore. 7 music of the fight. 8 game tests, two clients, pictures, tag `AM9b`.
+
+## The way up to it
+
+Wish of 2026-12-24, with pictures 5 and 6: the land round the cathedral is too empty. First the frozen land with frozen animals, then a ruin, then more and more of them, then the church with its own grounds.
+
+- **Story.** There was a town here with a church of its own. The Arch-Deacon had it taken down house by house, because his towers needed stone. Whatever stands has lost the side that looked at the church. Four old roads lead to the same door.
+- **Rings** (`Parish`): from 440 blocks out single frozen animals, a cross, a cairn, the corner of a wall. Then arches, wells, columns, folds with sheep, houses with a chimney and nothing else. Near the wall towers, chapels, a church without a roof,
+  the masons' yard with the stones that were never used. Seventeen kinds in `Ruins`; every one turns toward its road, and how much is left of it depends on where it stands. Modest loot: `parish_ruin`, `parish_cellar`, `parish_crypt`, `household`.
+- **Water** (`Aqueduct`): a row of arches from the west, frozen as it fell out of them, ends in a cistern.
+- **The close** (`Close`, `Forecourt`): a wall with railings and one gate; behind it the fountain with a bowl, icicles and two wings of ice, the ruined cloister walk with coloured glass and crates, crypts with stairs, table tombs, urns, families behind
+  railings of their own, lanes with lamps from door to door, about two hundred headstones, thirty epitaphs. Snow in drifts, less of it the nearer the church is; frosted tufts.
+- **Frozen animals** can be pushed and killed for their food. People and iron golems cannot be hurt: they wait for the Spark.
+- Presents hardly lie on dead ground.
+
+Rule for every great building from now on: what lies round it is planned together with it, in rings, so that one notices it long before one sees it.

@@ -27,6 +27,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -43,8 +44,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * A creature that the cold of the open door has caught in the middle of a step. It is still the same creature, only it does nothing any more: it neither thinks nor breathes nor
- * can be hurt, and it slides like a block of ice when somebody leans against it.
+ * A creature that the cold of the open door has caught in the middle of a step. It is still the same creature, only it does nothing any more: it neither thinks nor breathes, and it
+ * slides like a block of ice when somebody leans against it. A player may break a beast or a monster and take what is in it, meat above all. People cannot be hurt, nor can the golem that
+ * went to meet the frost: they are waiting for somebody.
  *
  * @param stride where in its walk it was caught, @param pace how fast it was running then (0 to 1)
  */
@@ -100,7 +102,8 @@ public record IceBound(float stride, float pace) {
     private static void onTick(EntityTickEvent.Pre event) {
         if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide() || !holds(mob)) return;
         event.setCanceled(true);
-        if (mob.isDeadOrDying()) {                                                                                          // by a command, or by the edge of the world: ice does not fall over
+        if (mob.damageCooldownTime > 0) mob.damageCooldownTime--;
+        if (mob.isDeadOrDying()) {                                                                                          // ice does not fall over, it breaks
             if (mob.level() instanceof ServerLevel level) {
                 level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLUE_ICE.defaultBlockState()), mob.getX(), mob.getY(0.5), mob.getZ(), 40, mob.getBbWidth() * 0.4, mob.getBbHeight() * 0.3, mob.getBbWidth() * 0.4, 0.1);
                 level.playSound(null, mob.blockPosition(), CitadelSounds.vanilla("block.glass.break"), SoundSource.NEUTRAL, 1.0F, 0.7F);
@@ -123,8 +126,14 @@ public record IceBound(float stride, float pace) {
 
     private static void onHurt(LivingIncomingDamageEvent event) {
         if (!holds(event.getEntity()) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
-        event.setCanceled(true);
+        if (event.getSource().getEntity() instanceof Player && !waits(event.getEntity())) event.getEntity().setSilent(true);              // no lowing out of the ice
+        else event.setCanceled(true);
         if (event.getSource().getDirectEntity() instanceof Player && event.getEntity().level() instanceof ServerLevel level) chips(level, event.getEntity(), 6);
+    }
+
+    /** Whoever wants to be woken one day. */
+    private static boolean waits(Entity mob) {
+        return mob instanceof AbstractVillager || mob instanceof IronGolem;
     }
 
     private static void chips(ServerLevel level, Entity mob, int many) {
@@ -153,6 +162,7 @@ public record IceBound(float stride, float pace) {
 
     public static void thaw(ServerLevel level, Mob mob) {
         mob.removeData(HELD);
+        mob.setSilent(false);
         level.sendParticles(ParticleTypes.SPLASH, mob.getX(), mob.getY(0.6), mob.getZ(), 40, mob.getBbWidth() * 0.5, mob.getBbHeight() * 0.35, mob.getBbWidth() * 0.5, 0.1);
         level.sendParticles(ParticleTypes.CLOUD, mob.getX(), mob.getY(0.8), mob.getZ(), 10, 0.3, 0.3, 0.3, 0.02);
         level.playSound(null, mob.blockPosition(), CitadelSounds.vanilla("block.glass.break"), SoundSource.NEUTRAL, 0.9F, 0.8F);

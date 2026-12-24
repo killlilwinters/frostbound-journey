@@ -23,8 +23,8 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The abbey in the glade. The black cathedral ({@link Dom}) stands alone in a wide clearing, with nothing round it but graves, bare trees and stone figures, and a wall
- * with one gate. Whoever kept it did not care to live beside it: their village lies a good walk outside the gate, and the only house in it whose hearth is still warm is
+ * The abbey in the glade. The black cathedral ({@link Dom}) stands in a wide close full of graves, crypts, bare trees and stone figures, with a frozen fountain before its
+ * door ({@link Forecourt}), and a wall with one gate round it. Outside of the wall lies what is left of the old town ({@link Parish}). Whoever kept it did not care to live beside it: their village lies a good walk outside the gate, and the only house in it whose hearth is still warm is
  * the sexton's.
  */
 final class Abbey {
@@ -34,12 +34,12 @@ final class Abbey {
     private static final Function<Brush, BlockState> STONE = Cathedral::stone;
     private static final House.Style ABBEY = new House.Style(STONE, STONE, PILLAR, () -> Blocks.DARK_OAK_PLANKS, () -> Blocks.DARK_OAK_STAIRS, () -> Blocks.DARK_OAK_SLAB, () -> Blocks.DARK_OAK_FENCE,
         () -> Blocks.DEEPSLATE_TILE_STAIRS, () -> Blocks.DEEPSLATE_TILE_SLAB, () -> Blocks.DEEPSLATE_TILES, () -> Blocks.DARK_OAK_DOOR, () -> Blocks.DARK_OAK_TRAPDOOR, () -> Blocks.LANTERN, 0.55);
-    private static final House.Style COTTAGE = new House.Style(STONE, b -> (b.chance(0.9) ? Blocks.CALCITE : Blocks.DIORITE).defaultBlockState(), () -> Blocks.DARK_OAK_LOG, () -> Blocks.SPRUCE_PLANKS,
+    static final House.Style COTTAGE = new House.Style(STONE, b -> (b.chance(0.9) ? Blocks.CALCITE : Blocks.DIORITE).defaultBlockState(), () -> Blocks.DARK_OAK_LOG, () -> Blocks.SPRUCE_PLANKS,
         () -> Blocks.SPRUCE_STAIRS, () -> Blocks.SPRUCE_SLAB, () -> Blocks.SPRUCE_FENCE, () -> Blocks.DARK_OAK_STAIRS, () -> Blocks.DARK_OAK_SLAB, () -> Blocks.DARK_OAK_PLANKS, () -> Blocks.DARK_OAK_DOOR,
         () -> Blocks.DARK_OAK_TRAPDOOR, () -> Blocks.LANTERN, 0.04);
 
     /** Where the gate stands, before the west front. */
-    private static final int GATE = 88;
+    static final int GATE = 104;
 
     /**
      * The cathedral as it would stand here, or null where the land does not take it. {@code lie}: the middle of the village as u, v and the height of the ground there, or {@link #NONE}
@@ -106,16 +106,32 @@ final class Abbey {
     private record Lot(int u, int v, int half, Part part) {}
 
     private static final Lot[] CLEARING = {
-        new Lot(-40, 26, 11, Abbey::graves), new Lot(40, 26, 11, Abbey::graves), new Lot(-38, 48, 11, Abbey::graves), new Lot(38, 47, 11, Abbey::graves), new Lot(-37, -44, 11, Abbey::graves), new Lot(37, -43, 11, Abbey::graves),
-        new Lot(-56, -12, 6, Abbey::mausoleum), new Lot(-24, 73, 9, Abbey::fallenBell), new Lot(0, GATE, 9, Abbey::gatehouse),
-        new Lot(-22, GATE, 13, Abbey::wall), new Lot(22, GATE, 13, Abbey::wall), new Lot(-48, GATE - 3, 13, Abbey::wall), new Lot(48, GATE - 3, 13, Abbey::wall),
-        new Lot(26, 76, 3, Abbey::bareTree), new Lot(47, 66, 3, Abbey::bareTree), new Lot(-52, 64, 3, Abbey::bareTree), new Lot(-56, 34, 3, Abbey::bareTree), new Lot(57, 8, 3, Abbey::bareTree), new Lot(-46, 8, 3, Abbey::bareTree),
-        new Lot(54, -30, 3, Abbey::bareTree), new Lot(-54, -34, 3, Abbey::bareTree), new Lot(-22, -66, 3, Abbey::bareTree), new Lot(26, -68, 3, Abbey::bareTree), new Lot(3, -74, 3, Abbey::bareTree), new Lot(58, 38, 3, Abbey::bareTree)};
+        new Lot(0, Parish.COURT, 9, Forecourt::fountain), new Lot(-36, 80, 16, Forecourt::walk), new Lot(26, 72, 9, Abbey::fallenBell), new Lot(0, GATE, 9, Abbey::gatehouse), new Lot(-56, -12, 6, Abbey::mausoleum),
+        new Lot(48, 80, 6, crypt(-1, 0)), new Lot(38, 92, 6, crypt(0, -1)), new Lot(55, 34, 6, crypt(-1, 0)), new Lot(-54, 38, 6, crypt(1, 0)), new Lot(42, -54, 6, crypt(0, 1)), new Lot(-30, -66, 6, crypt(1, 0)),
+        new Lot(54, 58, 10, vault(-1, 0)), new Lot(-50, -42, 10, vault(0, 1)),
+        new Lot(26, 90, 3, Abbey::bareTree), new Lot(58, 72, 3, Abbey::bareTree), new Lot(-53, 58, 3, Abbey::bareTree), new Lot(-58, 14, 3, Abbey::bareTree), new Lot(57, 8, 3, Abbey::bareTree), new Lot(-46, 8, 3, Abbey::bareTree),
+        new Lot(55, -30, 3, Abbey::bareTree), new Lot(-14, -70, 3, Abbey::bareTree), new Lot(22, -70, 3, Abbey::bareTree), new Lot(42, 44, 3, Abbey::bareTree), new Lot(-18, 94, 3, Abbey::bareTree)};
+    /** Where candles burn, in spite of everything. */
+    static final int[][] TENDED = {{48, 80}, {38, 92}, {55, 34}, {-54, 38}, {42, -54}, {-30, -66}, {54, 58}, {-50, -42}};
     private static final Lot[] VILLAGE = {
         new Lot(-19, -18, 10, Abbey::sexton), new Lot(5, -15, 14, Abbey::hostel), new Lot(-19, 6, 11, Abbey::refectory), new Lot(22, 9, 10, Abbey::scriptorium), new Lot(-15, 30, 10, Abbey::cloister), new Lot(12, 31, 9, Abbey::garden),
         new Lot(0, 3, 4, Abbey::square)};
 
     private Abbey() {}
+
+    /** A crypt with its door toward (u, v), and one with a stair. */
+    private static Part crypt(int u, int v) {
+        return (p, b, s) -> Forecourt.crypt(new Plan(b, p.o, u != 0 ? u > 0 ? s.side() : s.side().getOpposite() : v > 0 ? s.front() : s.front().getOpposite()), b, s);
+    }
+
+    private static Part vault(int u, int v) {
+        return (p, b, s) -> Forecourt.vault(new Plan(b, p.o, u != 0 ? u > 0 ? s.side() : s.side().getOpposite() : v > 0 ? s.front() : s.front().getOpposite()), b, s);
+    }
+
+    /** Whether the sexton looks after this corner of the close. */
+    static boolean tended(Settlement.Site s, int u, int v) {
+        return Forecourt.tended(u, v, TENDED);
+    }
 
     static Settlement.Site near(Brush b, int x, int z) {
         return near(b.level(), x, z);
@@ -134,14 +150,14 @@ final class Abbey {
         Settlement.Site s = near(b, at.getX(), at.getZ());
         if (s == null) return false;
         int u = s.u(at.getX(), at.getZ()), v = s.v(at.getX(), at.getZ());
-        if (Math.hypot(u, Math.max(Math.abs(v) - 24, 0)) < 66 || Math.abs(u) < 14 && v > 0 && v < GATE + 26 || road(s, u, v) < 5) return true;
+        if (Parish.wall(u, v) < 4 || Math.abs(u) < 14 && v > 0 && v < GATE + 26 || road(s, u, v) < 5) return true;
         if (hasVillage(s)) for (Lot l : VILLAGE) if (Math.abs(u - s.lie()[0] - l.u) <= l.half + 2 && Math.abs(v - s.lie()[1] - l.v) <= l.half + 2) return true;
         return false;
     }
 
     /** The clearing round the church, where nothing taller than a gravestone may stand but what the abbey has planted. In the glade no tree tries to; other lands do not know that. */
     static boolean bare(Settlement.Site s, double u, double v) {
-        return v < 78 && Math.hypot(u, Math.max(Math.abs(v) - 24, 0)) < 62;
+        return Parish.wall(u, v) < -2;
     }
 
     /** Whether something of the abbey stands here or passes by: a house, a grave, a wall, the road or a path. */
@@ -182,8 +198,8 @@ final class Abbey {
 
     // ------------------------------------------------------------------------- the way in
     /** How far (u, v) lies from the middle of the road that leads from the west door through the gate, and on to the village and beyond it. */
-    private static double road(Settlement.Site s, double u, double v) {
-        double d = segment(u, v, 0, 60, 0, GATE + 6);
+    static double road(Settlement.Site s, double u, double v) {
+        double d = Math.min(Math.min(segment(u, v, 0, 60, 0, Parish.COURT - 12), segment(u, v, 0, Parish.COURT + 12, 0, GATE + 6)), v < GATE ? Math.abs(Math.hypot(u, v - Parish.COURT) - 11) : 99);           // round the fountain
         if (!hasVillage(s)) return Math.min(d, segment(u, v, 0, GATE + 6, 0, GATE + 40));
         double tu = s.lie()[0], tv = s.lie()[1];
         if (v > GATE + 5 && v < tv - 21) d = Math.min(d, Math.abs(u - middle(s, v)));
@@ -229,7 +245,7 @@ final class Abbey {
             if (!b.get(q.above()).isAir()) b.force(q.above(), Brush.AIR);
         }
         int last = hasVillage(s) ? s.lie()[1] + 40 : GATE + 40;
-        for (int v = 68; v <= last; v += 7) for (int side = -1; side <= 1; side += 2) {
+        for (int v = Parish.COURT + 16; v <= last; v += 7) for (int side = -1; side <= 1; side += 2) {
             double near = 99;
             int mid = 0;
             for (int u = -70; u <= 70; u++) {
@@ -305,24 +321,6 @@ final class Abbey {
         Cathedral.ivy(b, p.at(-6, 4, b.in(5, 9)), p.ahead.getOpposite(), 6);
         Cathedral.ivy(b, p.at(7, 4, b.in(5, 9)), p.ahead.getOpposite(), 7);
         Clutter.cart(p, 1, 8, 1, true);
-    }
-
-    /** A length of the abbey wall, with a breach where a fir has pushed through. */
-    private static void wall(Plan p, Brush b, Settlement.Site s) {
-        int gap = b.in(-8, 8);
-        for (int u = -13; u <= 13; u++) {
-            BlockPos q = p.at(u, 0, 0);
-            int y = b.ground(q.getX(), q.getZ(), NONE);
-            if (y == NONE) continue;
-            int h = Math.max(1, 4 - Math.max(0, 4 - Math.abs(u - gap))) + (u % 6 == 0 ? 1 : 0);
-            for (int k = 0; k <= h; k++) b.force(q.atY(y + k), u % 6 == 0 && k > 0 ? PILLAR.get().defaultBlockState() : STONE.apply(b));
-            if (h > 3) b.force(q.atY(y + h + 1), Plan.slab(SLAB, false));
-            if (b.chance(0.4)) Cathedral.ivy(b, q.atY(y + h).relative(p.ahead), p.ahead.getOpposite(), b.in(2, 4));
-            if (b.chance(0.12)) Cathedral.rose(b, q.atY(y + 1).relative(p.ahead.getOpposite()));
-        }
-        BlockPos foot = p.at(gap, 0, 0);
-        int y = b.ground(foot.getX(), foot.getZ(), NONE);
-        if (y != NONE) Firs.dark(b.moved(foot.atY(y)));
     }
 
     // ------------------------------------------------------------------------- beside the church
@@ -530,29 +528,6 @@ final class Abbey {
         }
         Clutter.sign(b, p.at(1, 6, 1), p.ahead, "abbey.garden");
         p.open(-2, 5, 1, Blocks.COMPOSTER);
-    }
-
-    /** Rows of stones, most of them with a name. Somebody has brushed the snow off a few. */
-    private static void graves(Plan p, Brush b, Settlement.Site s) {
-        String[] names = {"abbey.grave_1", "abbey.grave_2", "abbey.grave_3", "abbey.grave_4", "abbey.grave_5", "abbey.grave_6", "abbey.grave_7", "abbey.grave_8"};
-        int k = b.in(0, 7);
-        for (int u = -8; u <= 8; u += 4) for (int v = -8; v <= 6; v += 5) {
-            if (b.chance(0.16)) continue;
-            BlockPos q = p.at(u + b.in(0, 1), v, 0);
-            int y = b.ground(q.getX(), q.getZ(), NONE);
-            if (y == NONE || Math.abs(y - p.o.getY()) > 7 || !b.isOpen(q.atY(y + 1))) continue;
-            Plan own = new Plan(b, q.atY(y), p.ahead);
-            Clutter.grave(own, 0, 0, 1, b.chance(0.7) ? names[k++ % 8] : null);
-            if (b.chance(0.25)) Cathedral.rose(b, own.at(1, 0, 1));
-            else if (b.chance(0.09)) Dom.weeper(b, own.at(-1, 2, 1), p.ahead);
-            own.finish();
-        }
-        for (int e = -10; e <= 10; e++) {
-            if (Math.abs(e) <= 1) continue;
-            BlockPos q = p.at(e, 9, 0);
-            int y = b.ground(q.getX(), q.getZ(), NONE);
-            if (y != NONE && b.chance(0.8)) b.open(q.atY(y + 1), e % 5 == 0 ? Brush.pillar(PILLAR, Direction.Axis.Y) : Blocks.IRON_BARS.defaultBlockState());
-        }
     }
 
     private static void mausoleum(Plan p, Brush b, Settlement.Site s) {

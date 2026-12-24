@@ -96,7 +96,7 @@ LORE = {
 }
 
 # These lie open in one place only. Whoever wants to read them has to go there. LoreBooks.any() leaves them out as well.
-AT_THE_ABBEY = {"corvin_1", "corvin_2", "corvin_3", "sexton", "emberly"}
+AT_THE_ABBEY = {"corvin_1", "corvin_2", "corvin_3", "sexton", "stone", "emberly"}
 
 LANG = {
     **{f"book.frostbound.{name}.{k + 1}": page for name, (_, _, pages) in LORE.items() for k, page in enumerate(pages)},

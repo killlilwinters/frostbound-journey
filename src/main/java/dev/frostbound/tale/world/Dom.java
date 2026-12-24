@@ -463,7 +463,7 @@ final class Dom {
     /** Brings one column of ground near the church to its level, the less so the farther out. Doing it twice changes nothing, so whoever comes first may do it. */
     static void ease(Brush b, Settlement.Site s, int wx, int wz) {
         int x = s.u(wx, wz), z = LENGTH / 2 - s.v(wx, wz);
-        double far = outside(x, z), d = Math.max(0, far - 1.5 + 1.8 * Math.sin(wx * 0.23 + 1) * Math.cos(wz * 0.19) + 1.2 * Math.sin(wx * 0.07 - wz * 0.11));            // not in rings
+        double far = Math.min(outside(x, z), box(Math.abs(x), z, 22, -48, -11)), d = Math.max(0, far - 1.5 + 1.8 * Math.sin(wx * 0.23 + 1) * Math.cos(wz * 0.19) + 1.2 * Math.sin(wx * 0.07 - wz * 0.11));            // not in rings
         if (far > EASE || footprint(x, z)) return;
         int g = b.ground(wx, wz, Settlement.NONE), slope = (int) Math.round(d * 0.2 + d * d * 0.05), most = s.heart().getY() - STEPS + slope, least = s.heart().getY() - STEPS - slope;
         if (g == Settlement.NONE) return;
@@ -496,7 +496,7 @@ final class Dom {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int wx = x0; wx < x0 + 16; wx++) for (int wz = z0; wz < z0 + 16; wz++) {
             int x = dom.x(wx, wz), z = dom.z(wx, wz);
-            if (outside(x, z) > EASE) continue;
+            if (outside(x, z) > EASE && box(Math.abs(x), z, 22, -48, -11) > EASE) continue;
             any = true;
             ease(b, s, wx, wz);
             int g = b.ground(wx, wz, Settlement.NONE);

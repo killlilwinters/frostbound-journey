@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 from gen_textures import N, OUT, Color, four, hx, lantern_item, lantern_sheet, mix, new, rgba, rng_for, save
-from soft import noise, plate, ramp, slopes, spread
+from soft import noise, overgrow, plate, ramp, slopes, spread
 from surfaces import pal
 from tale_textures import rings
 
@@ -135,24 +135,21 @@ def bound_leaves() -> Image.Image:
 
 
 def husk() -> Image.Image:
-    """What stood in the field or by the road that night: stalks bent one way, every one in a sleeve of rime."""
+    """What stood in the field or by the road that night: a tuft of stalks, bent one way more than the other, every one in a sleeve of rime."""
     img = new()
     px = img.load()
-    straw, rime = pal("6f7a80 8a979d a4b3b9"), pal("a9cbd9 c8e2ec e9f7fb")
-    for i, (x, high, lean) in enumerate(((2, 8, .28), (4, 11, .22), (6, 9, .30), (8, 13, .18), (10, 10, .26), (12, 12, .16), (13, 7, .20))):
+    stalk, rime = pal("667a86 8297a4 a2b8c4"), pal("bdd8e4 d4e8f0 eef8fb")
+    for x, high in ((6, 4), (11, 3)):                                           # what is behind, in the shade
         for k in range(high):
-            u = x + lean * k * k / high * 1.3
-            if not 0 <= int(u) < N:
-                break
-            y = N - 1 - k
-            px[int(u), y] = straw[min(2, k * 3 // high)] if (k + i) % 4 else rime[0]
-            if k > high * 0.45 and int(u) + 1 < N and (k + i) % 2 == 0:
-                px[int(u) + 1, y] = rime[1 + (k > high * .75)]
-        top = N - high
-        u = int(min(N - 1, x + lean * high * 1.3))
-        for d in range(3):
-            if u + d % 2 < N:
-                px[u + d % 2, max(0, top - 1 + d)] = rime[2 - d % 2]
+            px[x, N - 1 - k] = stalk[0]
+    for i, (x, high, reach) in enumerate(((3, 8, -2), (5, 11, -2), (7, 13, 0), (8, 9, 2), (10, 12, 2), (12, 8, 3))):
+        for k in range(high):
+            t = k / (high - 1)
+            u = x + int(round(reach * t * t))
+            c = mix(stalk[min(2, int(t * 4))], rime[min(2, int(t * 3))], min(1, max(0, t * 1.25 - 0.1)))
+            px[min(N - 1, max(0, u)), N - 1 - k] = c
+            if k in (high // 2, high - 3) and high > 8:                                         # rime on the side the wind came from
+                px[min(N - 1, u + 1), N - 1 - k] = rime[k * 2 // high]
     return img
 
 
@@ -284,6 +281,37 @@ def spark_shaft() -> Image.Image:
     return im
 
 
+GRAVE = pal("585b57 676a64 767972 868980 95978d a5a69b")
+LICHEN = pal("4d5a3c 5f6e47 748255 8c9668")
+
+
+def headstone(name: str = "headstone") -> Image.Image:
+    """Stone that has stood in the rain for a hundred years: smooth, a little streaked, green at its foot."""
+    v = 0.6 * slopes("headstone", 82, 6.0, 2.4, 0.12, 0.7) + 0.4 * (noise(name, "d") + 1) / 2
+    img = spread(np.argsort(np.argsort(v, axis=None)).reshape(N, N) / (N * N - 1), GRAVE, [0.10, 0.20, 0.27, 0.24, 0.14, 0.05])
+    foot = np.clip((np.arange(N)[:, None] - 6) / 10, 0, 1) * np.ones((N, N))
+    return overgrow(img, name, LICHEN, 0.16, foot)
+
+
+# what the mason cut into each of them, as columns of every line; a face is read from the north, where the picture runs from right to left
+MARKS = ([(3, 7, 8), (4, 6, 7, 8, 9), (5, 7, 8), (8, 5, 6, 7, 9, 10), (10, 5, 6, 8, 9, 10), (12, 6, 7, 8, 9)],
+         [(5, 7, 8), (8, 7, 8)],
+         [(9, 6, 7, 8, 9), (11, 4, 5, 6, 8, 9, 10, 11), (13, 5, 6, 7, 9, 10)],
+         [(10, 9, 10, 11), (12, 5, 6, 8, 9, 10), (13, 5, 6, 7, 9)])
+
+
+def headstone_face(k: int) -> Image.Image:
+    img = headstone(f"headstone_face_{k}")
+    px = img.load()
+    cut = {(y, x) for y, *xs in MARKS[k] for x in xs}
+    for y, *xs in MARKS[k]:
+        for x in xs:
+            px[x, y] = mix(px[x, y], hx("3d403d"), 0.72)
+            if y + 1 < N and (y + 1, x) not in cut:
+                px[x, y + 1] = mix(px[x, y + 1], GRAVE[5], 0.40)          # the lower edge of a cut catches the light
+    return img
+
+
 def seal_chain() -> Image.Image:
     """Two views of a chain of light, side by side: where one shows a link from the front, the other shows its edge."""
     img = new()
@@ -312,6 +340,9 @@ def draw(blocks: dict[str, Image.Image]) -> None:
         blocks[f"creeping_frost_{k}"] = crack_arm(k)
     blocks["creeping_frost_knot"] = crack_knot()
     save(crack_item(), "item", "creeping_frost")
+    blocks["headstone"] = headstone()
+    for k in range(4):
+        blocks[f"headstone_face_{k}"] = headstone_face(k)
     blocks["bell_rope"], blocks["bell_rope_grip"] = rope(False), rope(True)
     save(rope_item(), "item", "bell_rope")
     blocks["ice_bound_log"], blocks["ice_bound_log_top"] = bound_log(), rings("ice_bound_log_top", BOUND[1:4], DEEP[:3])

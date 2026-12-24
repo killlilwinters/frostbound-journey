@@ -3,7 +3,7 @@
   "function": "frostbound:solstice_seal",
   "environment": "frostbound:alone",
   "structure": "minecraft:empty",
-  "max_ticks": 1600,
+  "max_ticks": 40000,
   "setup_ticks": 1,
   "required": true
 }

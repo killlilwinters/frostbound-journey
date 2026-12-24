@@ -16,13 +16,16 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -259,7 +262,7 @@ public final class KeeperTests {
         who.setXRot(0);
     }
 
-    /** Frozen in the middle of a step: it does not walk, cannot be hurt, slides when it is pushed and wakes only when the keeper has gone. */
+    /** Frozen in the middle of a step: it does not walk, slides when it is pushed, gives its meat to a player who breaks it, and wakes only when the keeper has gone. People cannot be broken. */
     private static void bound(GameTestHelper t) {
         ServerLevel level = t.getLevel();
         BlockPos floor = t.absolutePos(new BlockPos(0, 1, 0));
@@ -282,6 +285,24 @@ public final class KeeperTests {
                 cow.kill(level);
             })
             .thenExecuteAfter(3, () -> t.assertTrue(cow.isRemoved(), "Killed ice lies about"))
+            .thenExecute(() -> {
+                ServerPlayer hunter = CitadelTests.fighter(t, new Vec3(1.5, 2, 1.5));
+                hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_SWORD));
+                Cow meat = IceBound.place(level, EntityTypes.COW, spot.add(2, 0, 2), 90, level.getRandom(), c -> {});
+                Villager guest = IceBound.place(level, EntityTypes.VILLAGER, spot.add(4, 0, 2), 90, level.getRandom(), c -> {});
+                for (int k = 0; k < 2; k++) {
+                    guest.hurtServer(level, level.damageSources().playerAttack(hunter), 100);
+                    meat.hurtServer(level, level.damageSources().playerAttack(hunter), 6);
+                }
+                t.assertTrue(guest.isAlive() && guest.getHealth() == guest.getMaxHealth(), "A guest can be broken");
+                t.assertTrue(meat.isAlive() && meat.getHealth() < meat.getMaxHealth(), "A player cannot hurt a frozen cow, or two blows at once count twice");
+                CitadelTests.leave(hunter);
+                t.runAfterDelay(12, () -> meat.hurtServer(level, level.damageSources().playerAttack(hunter), 6));
+            })
+            .thenExecuteAfter(16, () -> {
+                t.assertTrue(level.getEntitiesOfClass(Cow.class, new AABB(floor).inflate(8)).isEmpty(), "The frozen cow is still whole");
+                t.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(floor).inflate(8), i -> i.getItem().is(Items.BEEF)).size() > 0, "There is no meat in it");
+            })
             .thenSucceed();
     }
 

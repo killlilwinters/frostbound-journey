@@ -288,7 +288,7 @@ final class House {
         }
         for (int k = 0; k < 5; k++) {
             int u = b.in(minU, maxU), v = b.in(minV, maxV);
-            if (in(u, v, 0) && !wall(u, v, 0)) p.open(u, v, 3, Blocks.COBWEB);
+            if (in(u, v, 0) && !wall(u, v, 0) && Direction.stream().anyMatch(d -> b.get(p.at(u, v, 3).relative(d)).canOcclude())) p.open(u, v, 3, Blocks.COBWEB);
         }
         return this;
     }

@@ -1,5 +1,6 @@
 package dev.frostbound.tale.world;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
@@ -42,6 +43,25 @@ public final class Sites {
             if (s != null && (best == null || s.heart().distSqr(new BlockPos(x, s.heart().getY(), z)) < best.heart().distSqr(new BlockPos(x, best.heart().getY(), z)))) best = s;
         }
         return best == null ? null : new Place(best.heart(), best.front());
+    }
+
+    /** The {@code n}th ruin of this kind round the cathedral, counted outward, on the level of the church. */
+    public static Place ruin(WorldGenLevel level, String kind, int n) {
+        Settlement.Site s = Minster.site(level);
+        int[] q = s == null ? null : Parish.find(s, kind, n);
+        return q == null ? null : new Place(s.at(q[0], q[1], s.heart().getY()), Direction.from2DDataValue(q[2]));
+    }
+
+    /** How many ruins there are round the cathedral. */
+    public static int ruins(WorldGenLevel level) {
+        Settlement.Site s = Minster.site(level);
+        return s == null ? 0 : Parish.count(s);
+    }
+
+    /** Every ruin round the cathedral with its place in the world, from the church outward. */
+    public static List<String> list(WorldGenLevel level) {
+        Settlement.Site s = Minster.site(level);
+        return s == null ? List.of() : Parish.list(s);
     }
 
     /** The cathedral whose clearing or village this place belongs to, or null. */

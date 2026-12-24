@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "cut=0,facing=north": {
+      "model": "frostbound:block/weathered_headstone_0"
+    },
+    "cut=0,facing=east": {
+      "model": "frostbound:block/weathered_headstone_0",
+      "y": 90
+    },
+    "cut=0,facing=south": {
+      "model": "frostbound:block/weathered_headstone_0",
+      "y": 180
+    },
+    "cut=0,facing=west": {
+      "model": "frostbound:block/weathered_headstone_0",
+      "y": 270
+    },
+    "cut=1,facing=north": {
+      "model": "frostbound:block/weathered_headstone_1"
+    },
+    "cut=1,facing=east": {
+      "model": "frostbound:block/weathered_headstone_1",
+      "y": 90
+    },
+    "cut=1,facing=south": {
+      "model": "frostbound:block/weathered_headstone_1",
+      "y": 180
+    },
+    "cut=1,facing=west": {
+      "model": "frostbound:block/weathered_headstone_1",
+      "y": 270
+    },
+    "cut=2,facing=north": {
+      "model": "frostbound:block/weathered_headstone_2"
+    },
+    "cut=2,facing=east": {
+      "model": "frostbound:block/weathered_headstone_2",
+      "y": 90
+    },
+    "cut=2,facing=south": {
+      "model": "frostbound:block/weathered_headstone_2",
+      "y": 180
+    },
+    "cut=2,facing=west": {
+      "model": "frostbound:block/weathered_headstone_2",
+      "y": 270
+    },
+    "cut=3,facing=north": {
+      "model": "frostbound:block/weathered_headstone_3"
+    },
+    "cut=3,facing=east": {
+      "model": "frostbound:block/weathered_headstone_3",
+      "y": 90
+    },
+    "cut=3,facing=south": {
+      "model": "frostbound:block/weathered_headstone_3",
+      "y": 180
+    },
+    "cut=3,facing=west": {
+      "model": "frostbound:block/weathered_headstone_3",
+      "y": 270
+    }
+  }
+}

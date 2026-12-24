@@ -42,6 +42,7 @@ public final class LoreBooks {
             new Tale("corvin_2", "An Account of the Light", "Arch-Deacon Corvin", 3),
             new Tale("corvin_3", "The Last Entry", "Arch-Deacon Corvin", 3),
             new Tale("sexton", "The Sexton's Diary", "The Last Sexton", 3),
+            new Tale("stone", "Day Book of the Masons' Lodge", "Osric Mason", 3),
             new Tale("emberly", "Solstice, After Supper", "Sister Emberly", 2),
             new Tale("post", "The Route Book", "Postmistress Finch", 3),
             new Tale("feast", "Seating Plan, Fourth Version", "Mother of the Bride", 3),
@@ -63,7 +64,7 @@ public final class LoreBooks {
     }
 
     /** These lie open in one place only: whoever wants to read them has to go there. */
-    private static final Set<String> AT_THE_ABBEY = Set.of("corvin_1", "corvin_2", "corvin_3", "sexton", "emberly");
+    private static final Set<String> AT_THE_ABBEY = Set.of("corvin_1", "corvin_2", "corvin_3", "sexton", "stone", "emberly");
     private static final List<Tale> ELSEWHERE = ALL.stream().filter(tale -> !AT_THE_ABBEY.contains(tale.id())).toList();
 
     public static ItemStack any(RandomSource random) {

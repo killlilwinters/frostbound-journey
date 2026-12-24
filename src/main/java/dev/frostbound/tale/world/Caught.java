@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
@@ -48,8 +49,10 @@ final class Caught {
             int cx = i * CELL + 4 + random.nextInt(CELL - 8), cz = j * CELL + 4 + random.nextInt(CELL - 8);
             Band band = bands.get(random.nextInt(bands.size()));
             double share = DeadZone.share(s, cx, cz);
-            if (random.nextDouble() > 0.85 * share * Math.sqrt(share) || Dom.outside(dom.x(cx, cz), dom.z(cx, cz)) < 14) continue;
-            int many = share < 0.35 ? 1 : band.least + random.nextInt(band.most - band.least + 1);                    // the first ones one meets are alone
+            boolean first = share < 0.35;                                                                             // the first sign of all, long before the ruins: a sheep or a hare that does not move
+            while (first && (band.type == EntityTypes.CREEPER || band.type == EntityTypes.ZOMBIE || band.type == EntityTypes.SKELETON)) band = bands.get(random.nextInt(bands.size()));
+            if (share < 0.04 || random.nextDouble() > 0.85 * Math.max(share * Math.sqrt(share), 0.9) || Dom.outside(dom.x(cx, cz), dom.z(cx, cz)) < 14) continue;
+            int many = first ? random.nextInt(3) == 0 ? 2 : 1 : band.least + random.nextInt(band.most - band.least + 1);
             for (int k = 0; k < many; k++) {
                 double a = random.nextDouble() * Math.PI * 2, r = k == 0 ? 0 : 1.3 + random.nextDouble() * band.spread;
                 double x = cx + 0.5 + Math.cos(a) * r, z = cz + 0.5 + Math.sin(a) * r;
@@ -65,10 +68,11 @@ final class Caught {
     /** The guests of the wedding, who had been let out of the west door last. */
     private static void road(Brush b, Settlement.Site s, int x0, int z0) {
         int tv = s.lie()[0] == Settlement.NONE ? 124 : s.lie()[1] - 24;
-        for (int v = 58; v < tv; v += 6) {
+        for (int v = 60; v < tv; v += 6) {
             RandomSource random = s.random(9100 + v);
-            if (random.nextInt(5) == 0 || Math.abs(v - 88) < 4) continue;
+            if (random.nextInt(5) == 0 || Math.abs(v - Abbey.GATE) < 5) continue;
             double u = Abbey.middle(s, v) + random.nextDouble() * 5 - 2.5;
+            if (Math.abs(v - Parish.COURT) < 11) u += (random.nextBoolean() ? 1 : -1) * Math.sqrt(125 - (v - Parish.COURT) * (v - Parish.COURT));             // round the fountain
             BlockPos q = s.at((int) Math.round(u), v + random.nextInt(3), 0);
             boolean child = random.nextInt(5) == 0;
             guest(b, s, x0, z0, q, random, child, any(random));
@@ -121,10 +125,11 @@ final class Caught {
         if ((bx & ~15) != x0 || (bz & ~15) != z0) return;
         int y = b.ground(bx, bz, Settlement.NONE);
         if (y == Settlement.NONE) return;
+        for (int k = 0; k < 40 && (!b.get(new BlockPos(bx, y + 1, bz)).getFluidState().isEmpty() || b.get(new BlockPos(bx, y + 1, bz)).is(BlockTags.ICE)); k++) y++;       // out on a frozen lake
         BlockPos on = new BlockPos(bx, y, bz);
         int tall = (int) Math.ceil(type.getHeight());
         for (int k = 1; k <= tall; k++) for (int dx = type.getWidth() > 1 ? -1 : 0; dx <= (type.getWidth() > 1 ? 1 : 0); dx++) if (!b.isOpen(on.offset(dx, k, 0)) && !b.get(on.offset(dx, k, 0)).is(KeeperBlocks.CREEPING_FROST.get())) return;
-        if (!b.get(on).canOcclude() || DeadZone.share(s, x, z) < 0.1) return;
+        if (!b.get(on).canOcclude() && !b.get(on).is(BlockTags.ICE) || DeadZone.share(s, x, z) < 0.03) return;
         double ax = x - s.heart().getX() - 0.5, az = z - s.heart().getZ() - 0.5;
         float yaw = (float) Math.toDegrees(Math.atan2(-ax, az)) + turn;
         IceBound.place(b.level(), type, new Vec3(x, y + 1, z), yaw, RandomSource.create(own), dress);

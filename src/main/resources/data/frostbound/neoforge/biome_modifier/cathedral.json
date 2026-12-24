@@ -5,6 +5,7 @@
     "frostbound:dom_walls",
     "frostbound:abbey_way",
     "frostbound:abbey_parts",
+    "frostbound:parish",
     "frostbound:dom_furnish"
   ],
   "step": "surface_structures"

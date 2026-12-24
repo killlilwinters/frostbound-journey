@@ -38,6 +38,7 @@ final class TerrainMap {
 
     static void draw(MinecraftServer server, String specs) {
         if (specs.startsWith("cathedrals")) dev.frostbound.tale.world.Minster.survey(server.overworld(), Integer.parseInt(specs.substring(10)));
+        else if (specs.equals("ruins")) dev.frostbound.tale.world.Sites.list(server.overworld()).forEach(line -> Frostbound.LOGGER.info("[Map] {}", line));
         else for (String spec : specs.split("/")) drawOne(server, spec);
     }
 

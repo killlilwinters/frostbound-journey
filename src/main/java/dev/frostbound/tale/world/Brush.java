@@ -1,6 +1,7 @@
 package dev.frostbound.tale.world;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.tale.CandleBlocks;
 import dev.frostbound.nether.EverfrostIcicleBlock;
 import dev.frostbound.nether.NetherModule;
 import dev.frostbound.worldgen.feature.CanyonWalls;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.block.state.properties.Half;
 
 /**
@@ -40,6 +42,7 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
         return new Brush(level, random, to, joints);
     }
 
+    private static final ResourceKey<LootTable> HOUSEHOLD = ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id("chests/household"));
     static final BlockState AIR = Blocks.AIR.defaultBlockState(), SNOW = Blocks.SNOW.defaultBlockState(), CHAIN = Blocks.IRON_CHAIN.defaultBlockState();
 
     // ---- chance
@@ -123,6 +126,8 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
 
     private boolean noted(BlockPos p, BlockState s) {
         if (joins(s)) joints.add(p.immutable());
+        // nobody opens a barrel for nothing: whatever is not filled by its builder holds the odds and ends of a household
+        if (s.is(Blocks.BARREL) || s.is(CandleBlocks.WAX_SEALED_CRATE.get())) FeatureUtil.stockContainer(level, p, HOUSEHOLD, p.asLong());
         return true;
     }
 
@@ -176,6 +181,7 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
 
     void icicle(BlockPos top, int length) {
         BlockState icicle = NetherModule.EVERFROST_ICICLE.get().defaultBlockState();
+        if (get(top.above()).isAir()) return;
         int room = 0;
         while (room < length && reach(top) && get(top.below(room)).isAir()) room++;
         for (int i = 0; i < room; i++) FeatureUtil.set(level, top.below(i), EverfrostIcicleBlock.segment(icicle, Direction.DOWN, i, room));

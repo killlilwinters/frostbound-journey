@@ -85,6 +85,10 @@ public final class FeatureUtil {
         }
     }
 
+    public static void stockContainer(WorldGenLevel level, BlockPos pos, ResourceKey<LootTable> table, long seed) {
+        if (level.getBlockEntity(pos) instanceof RandomizableContainer container) container.setLootTable(table, seed);
+    }
+
     /** A dangling icicle of the given length under {@code below}'s position (which must be air). */
     public static void hangIcicle(WorldGenLevel level, BlockPos top, int length) {
         BlockState icicle = NetherModule.EVERFROST_ICICLE.get().defaultBlockState();   // vanilla's would drop beside a lamp or a rune

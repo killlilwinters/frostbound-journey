@@ -32,6 +32,7 @@ public final class SweetModule {
         ENTITIES.register(modBus);
         SweetCauldronBlock.install(modBus);
         SweetEvents.install(NeoForge.EVENT_BUS);
+        SweetTests.init(modBus);
     }
 
     private SweetModule() {}

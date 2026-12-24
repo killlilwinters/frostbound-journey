@@ -36,6 +36,8 @@ public final class KeeperBlocks {
     /** A lantern whose flame has frozen. */
     public static final DeferredBlock<LanternBlock> FROZEN_LANTERN = register("frozen_lantern", LanternBlock::new, p -> p.mapColor(MapColor.METAL).forceSolidOn().strength(3.5f).sound(BlockSoundSets.LANTERN).noOcclusion()
             .pushReaction(PushReaction.POPPED));
+    public static final DeferredBlock<HeadstoneBlock> WEATHERED_HEADSTONE = register("weathered_headstone", HeadstoneBlock::new, p -> p.mapColor(MapColor.STONE).strength(1.5f, 6.0f).sound(BlockSoundSets.STONE).noOcclusion()
+            .requiresCorrectToolForDrops().pushReaction(PushReaction.POPPED));
     /** The dome over the altar. Nothing breaks it but the end of the two chains. */
     public static final DeferredBlock<TransparentBlock> SEAL_ICE = register("seal_ice", TransparentBlock::new, p -> p.mapColor(MapColor.DIAMOND).strength(-1.0f, 3600000.0f).noLootTable().sound(BlockSoundSets.GLASS)
             .noOcclusion().lightLevel(s -> 6).isRedstoneConductor((s, l, pos) -> false).isSuffocating((s, l, pos) -> false).pushReaction(PushReaction.IMMOVEABLE));

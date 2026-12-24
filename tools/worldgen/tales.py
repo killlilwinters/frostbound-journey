@@ -70,7 +70,7 @@ TOWNS = {"sleigh_bell_woods": ("post", 3), "bellflower_ice_meadow": ("feast", 4)
 
 
 # The one cathedral of a world may reach out of its glade, or stand in another land altogether. So its parts belong to every land; each looks first whether it is anywhere near.
-CATHEDRAL = {"surface_structures": ["dom_walls", "abbey_way", "abbey_parts", "dom_furnish"], "top_layer_modification": ["dead_zone"]}
+CATHEDRAL = {"surface_structures": ["dom_walls", "abbey_way", "abbey_parts", "parish", "dom_furnish"], "top_layer_modification": ["dead_zone"]}
 
 
 def everywhere(g) -> None:

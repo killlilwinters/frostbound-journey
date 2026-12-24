@@ -32,6 +32,7 @@ import dev.frostbound.core.ServerTasks;
 import dev.frostbound.survival.BlizzardManager;
 import dev.frostbound.survival.SnowSteps;
 import dev.frostbound.survival.SurvivalTests;
+import dev.frostbound.tale.world.ParishTests;
 import dev.frostbound.survival.WarmthManager;
 import dev.frostbound.sweet.SweetModule;
 import dev.frostbound.tale.CandleBlocks;
@@ -90,6 +91,7 @@ public final class Frostbound {
         PartyModule.init(modBus);
         SurvivalTests.init(modBus);
         MusicTests.init(modBus);
+        ParishTests.init(modBus);
         NorthStarTargets.setOverworldLocator(OutpostTracker::nearestUnconquered);
         FrostboundServerEvents.install(NeoForge.EVENT_BUS);
         ServerTasks.install(NeoForge.EVENT_BUS);

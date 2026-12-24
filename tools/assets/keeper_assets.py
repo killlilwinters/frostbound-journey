@@ -19,6 +19,7 @@ def blocks(B, family, LEAF) -> list:
         B("rimed_husk", "Rimed Husk", model="cross", tool=None, loot="shears"),
         B("rimed_glass_pane", "Rimed Glass Pane", model="pane", tool=None, loot="silk:", tex={"pane": "rimed_glass", "edge": "rimed_glass_edge"}),
         B("frozen_lantern", "Frozen Lantern", model="lantern"),
+        B("weathered_headstone", "Weathered Headstone", model="headstone"),
         B("bell_rope", "Bell Rope", model="rope", tool=None),
         B("seal_ice", "Ice of the Seal", model="seal", tool=None, loot="none", tags=WITHER),
         B("spire_anchor", "Heart of Ice", model="anchor", loot="none", tags=WITHER),
@@ -27,10 +28,25 @@ def blocks(B, family, LEAF) -> list:
 
 
 ITEMS = [("ice_blaze_powder", "Ice Blaze Powder"), ("eye_of_the_solstice", "Eye of the Solstice")]
-MODELS = ("creeping", "seal", "anchor", "spark_shrine", "rope")
-BARE = ["seal_ice", "ice_bound_leaves"]
+MODELS = ("headstone", "creeping", "seal", "anchor", "spark_shrine", "rope")
+BARE = ["weathered_headstone", "seal_ice", "ice_bound_leaves"]
+
+# What the stones of the churchyard say, one line each. HeadstoneBlock.EPITAPHS is their number.
+EPITAPHS = [
+    "Brother Anselm. He sang flat. We miss it.", "Sister Maud, who kept the bees and the peace.", "Osric Mason. The third arch is his. So is the crooked one.", "Little Wren. Loved the snow.",
+    "The Ferryman. Paid in full, both ways.", "Ida & Thom. Seventy winters, one quilt.", "A Goose. Faithful, loud.", "Hob the Carter. He drove our houses up the hill, one wall at a time.",
+    "Widow Ansel. They took her roof for the north tower. She never asked for it back.", "Wat Slater, fell from the south spire. The spire was finished on time.",
+    "Greta Bell, first ringer. She said the great one hummed when nobody touched it.", "Old Pell. Told everybody it would snow.", "Here lies the baker. The oven is still warm on quiet nights. (It is not.)",
+    "Nan Fuller. Counted the mourners. Counted again.", "Three masons, one stone. They argued about the lettering.", "Father Lorne, who kept the door open. Nobody asked him to stop until the new one came.",
+    "Tamsin Reed, aged nine. She has the best view of the bells.", "Edmund Glazier. There is no blue in the west window. He said so to the end.", "Unknown traveller. He had a present with him. We kept it for him.",
+    "Marta Oake. She left a candle in the window every night for forty years. It was seen.", "Jory. He was cold.", "Here lies nobody. The stone was paid for in advance.",
+    "Bess the Carthorse. Eleven hundred loads of stone.", "The last sexton but one. Dig deep, he used to say, the frost remembers.", "Alder and Ash, twins. One of them owes the other a shilling.",
+    "Prudence Weir. The fountain was her idea.", "Simon Weir. The bill for the fountain was his.", "A Bishop. He came for the wine and stayed for good.", "Lena, who danced. The floor in the old parish church still creaks in three.",
+    "Whoever reads this: go home before dusk."]
 
 LANG = {
+    **{f"epitaph.frostbound.{k + 1}": line for k, line in enumerate(EPITAPHS)},
+    "epitaph.frostbound.blank": "Nothing is carved on it yet",
     "item.frostbound.solstice_spark": "Solstice Spark",
     "item.frostbound.solstice_spark.desc": "Opens the way between the house above the clouds and the world. It is not used up, and it is not lost",
     "item.frostbound.arch_deacons_bell_staff": "Arch-Deacon's Bell Staff",
@@ -142,6 +158,18 @@ def model(b, g) -> str | None:
                     parts.append({"apply": [spun(f"{base}_{i}") for i in range(3)], "when": {"facing": on, d: "true"}})
         g.w(bs, {"multipart": parts})
         return g.generated_item(b.id, f"{NS}:item/{b.id}")
+    if b.model == "headstone":
+        # four ways to cut a gravestone; its face looks north
+        for k in range(4):
+            stone = lambda a, z, k=k: box("stone", a, z, north=f"face_{k}")  # noqa: E731
+            foot, tx = box("stone", (1, 0, 4), (15, 2, 12), cull=("down",)), {"stone": t("headstone"), f"face_{k}": t(f"headstone_face_{k}")}
+            put(f"{b.id}_{k}", shape(tx, (
+                [foot, stone((2, 2, 6), (14, 13, 10)), stone((3, 13, 6), (13, 14, 10)), stone((5, 14, 6), (11, 15, 10))],
+                [box("stone", (3, 0, 4), (13, 3, 12), cull=("down",)), stone((6, 3, 6.5), (10, 16, 9.5)), stone((2, 8.5, 6.5), (6, 12, 9.5)), stone((10, 8.5, 6.5), (14, 12, 9.5))],
+                [turned(stone(a, z), "x", 8, (8, 0, 8)) for a, z in (((2, -0.8, 6), (14, 10, 10)), ((3, 10, 6), (13, 11, 10)), ((5, 11, 6), (11, 12, 10)))],
+                [foot, stone((2, 2, 6), (14, 6, 10)), stone((2, 6, 6), (11, 9, 10)), stone((2, 9, 6), (7, 11, 10)), turned(box("stone", (5, 0, 0.2), (13, 2.5, 4)), "y", 14, (9, 0, 2.5))])[k]))
+        g.w(bs, {"variants": {f"cut={k},facing={d}": {"model": f"{me}_{k}"} | ({"y": y} if y else {}) for k in range(4) for d, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
+        return f"{me}_0"
     if b.model == "seal":
         names = [b.id + (f"_{k}" if k else "") for k in range(4)]
         for name in names:
@@ -190,6 +218,7 @@ def loot(b, g):
 def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     shapeless("eye_of_the_solstice", [n("raw_aurora_star"), n("ice_blaze_powder")], n("eye_of_the_solstice"), 2, "misc")
+    cut("weathered_headstone_from_mossy_stone_bricks_stonecutting", "minecraft:mossy_stone_bricks", n("weathered_headstone"), 1)
     shaped("bell_rope", ["S", "W", "S"], {"S": "minecraft:string", "W": "minecraft:red_wool"}, n("bell_rope"), 3)
     shaped("rimed_glass_pane", ["PPP", "PSP", "PPP"], {"P": "minecraft:glass_pane", "S": "minecraft:snowball"}, n("rimed_glass_pane"), 8)
 

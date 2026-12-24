@@ -121,6 +121,10 @@ LORE = {
         "I was outside the wall for firewood, or I would be standing there with the rest. The bell struck once. Something white came out of the west door as fast as a dog runs, and it did not stop at anybody.",
         "I have spoken to them all: the cows, the pedlar, the little ones on the road. They are not dead. They are only very cold, and they are waiting. My fire does not reach them. No fire will, as long as that thing over the altar is locked up.",
         "Two chains hold it, one from each tower, and each grows out of a heart of ice where a bell should hang. He kneels before it and does not know that he is cold. If you go in, mind the stone mourners. I dusted them for thirty years. There are more of them now."]),
+    "stone": ("Day Book of the Masons' Lodge", "Osric Mason", [
+        "Monday: the tannery, eleven cartloads. Tuesday: the school, nineteen, and the bell of it for nothing. He pays well and never bargains. He says the light deserves a taller house. We say yes, sir.",
+        "Took down Widow Ansel's today. Six loads. She stood by with her soup pot and gave us each a bowl. She asked where the hearthstone would go. North tower, I said, high up, with a fine view. She said that was nice for the stone.",
+        "There is nobody left to buy from. The towers are done, and one can see them from the sea. I walked home through the town tonight and did not meet a wall. I should like to put one back. Only one. I have kept a doorstep behind the shed."]),
     "emberly": ("Solstice, After Supper", "Sister Emberly", [
         "Half the wedding is still in church. The Arch-Deacon preaches longer every year, and the soup will not wait. From the refectory I can see the west door. It is lit up blue. We never had blue glass there.",
         "They are running down the road now. They run well, and then they do not. I have filled a bowl for whoever gets as far as the table. If you read this, it is still warm in the middle, I am nearly sure of it. Sit down. You must be"]),

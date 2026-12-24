@@ -78,7 +78,7 @@ final class DeadZone {
         return share >= 1 || field(seed, x / 19.0, z / 19.0, 68) < 0.02 + share * 1.15;
     }
 
-    private static double hash(long seed, int a, int b, int c) {
+    static double hash(long seed, int a, int b, int c) {
         long h = seed ^ a * 341873128712L ^ b * 42317861L ^ c * 132897987541L;
         h = (h ^ h >>> 30) * 0xBF58476D1CE4E5B9L;
         h = (h ^ h >>> 27) * 0x94D049BB133111EBL;
@@ -87,7 +87,7 @@ final class DeadZone {
     }
 
     /** Smooth, between 0 and 1. */
-    private static double field(long seed, double x, double z, int salt) {
+    static double field(long seed, double x, double z, int salt) {
         int x0 = Mth.floor(x), z0 = Mth.floor(z);
         double fx = x - x0, fz = z - z0;
         fx = fx * fx * (3 - 2 * fx);
@@ -210,7 +210,7 @@ final class DeadZone {
             double out = Dom.outside(x, z);
             if (out < 5) climb(wx, wz, x, z);
             if (church) return;
-            boolean dead = dead(s.seed(), wx, wz, share), glazed = glazed(s.seed(), wx, wz, share), warm = !dead || Abbey.sextons(s, s.u(wx, wz), s.v(wx, wz)), open = true;
+            boolean dead = dead(s.seed(), wx, wz, share), glazed = glazed(s.seed(), wx, wz, share), warm = !dead || Abbey.sextons(s, s.u(wx, wz), s.v(wx, wz)) || Abbey.tended(s, s.u(wx, wz), s.v(wx, wz)), open = true;
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(wx, 0, wz);
             int top = b.level().getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz), ground = Settlement.NONE, foot = top;
             for (Direction d : Direction.Plane.HORIZONTAL) foot = Math.min(foot, b.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx + d.getStepX(), wz + d.getStepZ()));
@@ -249,7 +249,7 @@ final class DeadZone {
             if (under.hasProperty(BlockStateProperties.SNOWY)) set(over.below(), under.setValue(BlockStateProperties.SNOWY, true));
         }
 
-        /** What lies on the ground: nothing but cracks near the church, snow in patches farther out, frozen stalks between them. */
+        /** What lies on the ground: cracks, the more the nearer the church, snow in drifts, the more the farther from it, and frozen stalks between them. */
         private void cover(int wx, int wz, int top, double share, double out) {
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(wx, 0, wz);
             for (int y = top; y > top - 60; y--) {
@@ -264,11 +264,11 @@ final class DeadZone {
                     cracks.add(over);
                     return;
                 }
-                boolean white = field(s.seed(), wx * 0.11, wz * 0.11, 61) + 0.35 * field(s.seed(), wx * 0.4, wz * 0.4, 62) < Math.min((out - 26) / 120, 0.66) - (share < 1 ? 0.2 : 0);
-                if (snow && !white) set(over, AIR);
-                if (husk || !on.is(KeeperBlocks.CURSED_PERMAFROST.get())) return;
-                if (!snow && white) set(over, Blocks.SNOW.defaultBlockState());
-                else if (!white && hash(s.seed(), wx, 63, wz) < (tuft(wx, wz) ? 0.11 : 0.006)) set(over, KeeperBlocks.RIMED_HUSK.get().defaultBlockState());
+                boolean trodden = !on.is(KeeperBlocks.CURSED_PERMAFROST.get());
+                double deep = Math.clamp(0.46 + (out - 24) / 260, 0.46, 0.68) - (share < 1 ? 0.2 : trodden ? 0.12 : 0) - field(s.seed(), wx * 0.13, wz * 0.13, 61) - 0.35 * field(s.seed(), wx * 0.45, wz * 0.45, 62);
+                if (deep > 0) set(over, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, trodden || deep < 0.16 ? 1 : deep < 0.3 ? 2 : 3));
+                else if (snow) set(over, AIR);
+                else if (!husk && !trodden && hash(s.seed(), wx, 63, wz) < (tuft(wx, wz) ? 0.2 : 0.035)) set(over, KeeperBlocks.RIMED_HUSK.get().defaultBlockState());
                 return;
             }
         }
@@ -317,7 +317,7 @@ final class DeadZone {
             if (wx != i * cell + (int) (hash(s.seed(), i, 40, j) * cell) || wz != j * cell + (int) (hash(s.seed(), i, 41, j) * cell) || hash(s.seed(), i, 42, j) > 0.55) return;
             int u = s.u(wx, wz), v = s.v(wx, wz);
             double out = Dom.outside(dom.x(wx, wz), dom.z(wx, wz));
-            if (out < 9 || share(s, wx, wz) < 0.5 || Abbey.occupied(s, u, v, 4)) return;
+            if (out < 9 || share(s, wx, wz) < 0.5 || Parish.wall(u, v) < 4 || Abbey.occupied(s, u, v, 4) || Parish.road(s, u, v) < 5 || Parish.covers(s, u, v, 3)) return;
             double far = Math.hypot(u, v), du = u / far, dv = v / far;
             for (int k = 0; k < 2 + (int) (hash(s.seed(), i, 43, j) * 4); k++) {
                 double turn = hash(s.seed(), i, 50 + k, j) * Mth.TWO_PI, off = k == 0 ? 0 : 1.6 + hash(s.seed(), i, 60 + k, j) * 1.8, lean = 0.32 + 0.2 * hash(s.seed(), i, 70 + k, j);
@@ -345,6 +345,7 @@ final class DeadZone {
             if (now.is(Blocks.WATER)) return open && now.getFluidState().isSource() && field(s.seed(), p.getX() / 31.0, p.getZ() / 31.0, 58) < share * 1.5 ? Blocks.ICE.defaultBlockState() : now;
             if (now.is(Blocks.LAVA)) return share < 1 ? now : Blocks.OBSIDIAN.defaultBlockState();
             if (!now.getFluidState().isEmpty()) return now;
+            if (block instanceof dev.frostbound.block.GiftBlock) return hash(s.seed(), p.getX(), 60, p.getZ()) > share * 0.95 ? now : AIR;                                    // hardly anybody has brought a present here
             if (block instanceof FlowerPotBlock && !now.is(Blocks.FLOWER_POT)) return share < 0.6 ? now : Blocks.POTTED_DEAD_BUSH.defaultBlockState();
             if (share > 0.6 && block instanceof IronBarsBlock && !now.is(Blocks.IRON_BARS) && !now.is(KeeperBlocks.RIMED_GLASS_PANE.get())) return KeeperBlocks.RIMED_GLASS_PANE.get().withPropertiesOf(now);
             if (!warm) {
@@ -393,7 +394,7 @@ final class DeadZone {
         return now.canBeReplaced() && now.getFluidState().isEmpty() || now.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock || now.is(BlockTags.FLOWERS) || now.is(BlockTags.CROPS);
     }
 
-    private static boolean soil(BlockState now) {
+    static boolean soil(BlockState now) {
         return now.is(BlockTags.DIRT) || now.is(BlockTags.BASE_STONE_OVERWORLD) || now.is(BlockTags.SAND) || now.is(Blocks.GRASS_BLOCK) || now.is(Blocks.PODZOL) || now.is(Blocks.MYCELIUM) || now.is(Blocks.COARSE_DIRT) || now.is(Blocks.ROOTED_DIRT)
             || now.is(Blocks.MUD) || now.is(Blocks.MOSS_BLOCK) || now.is(Blocks.CLAY) || now.is(Blocks.GRAVEL) || now.is(Blocks.SNOW_BLOCK) || now.is(Blocks.POWDER_SNOW) || now.is(Blocks.DIRT_PATH) || now.is(Blocks.FARMLAND)
             || now.is(BlockTags.TERRACOTTA) || now.is(Blocks.SANDSTONE) || now.is(Blocks.RED_SANDSTONE) || now.is(Blocks.CALCITE) || now.is(Blocks.PACKED_ICE) || now.is(KeeperBlocks.CURSED_PERMAFROST.get());

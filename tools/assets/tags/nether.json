@@ -1,5 +1,6 @@
 {
   "minecraft:mineable/pickaxe": ["frostbound:everfrost_icicle"],
+  "minecraft:speleothems": ["frostbound:everfrost_icicle"],
   "entity_type|frostbound:chilling_touch": ["frostbound:ice_piglin", "frostbound:ice_piglin_brute", "frostbound:zombified_ice_piglin", "frostbound:cryo_slime"],
   "entity_type|minecraft:immune_to_freezing": [
     "frostbound:ice_blaze",
