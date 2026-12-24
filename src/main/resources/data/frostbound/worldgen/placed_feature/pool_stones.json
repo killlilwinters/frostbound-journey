@@ -1,0 +1,8 @@
+{
+  "feature": "frostbound:pool_stones",
+  "placement": [
+    {
+      "type": "frostbound:clear_of_structures"
+    }
+  ]
+}

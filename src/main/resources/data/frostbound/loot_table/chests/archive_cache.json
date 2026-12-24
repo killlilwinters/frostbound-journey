@@ -731,6 +731,34 @@
               "type": "minecraft:set_components",
               "components": {
                 "minecraft:written_book_content": {
+                  "title": "The Roll of Camp Toastwood",
+                  "author": "Marlow Crumb",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.roll_call.1"
+                    },
+                    {
+                      "translate": "book.frostbound.roll_call.2"
+                    },
+                    {
+                      "translate": "book.frostbound.roll_call.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
                   "title": "Log of the Cormorant",
                   "author": "Her First Mate",
                   "generation": 1,

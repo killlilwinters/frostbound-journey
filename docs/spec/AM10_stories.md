@@ -31,3 +31,14 @@ The station of the pipe crews: a round control house on a glass trunk in the mid
 - **Old Ferrule.** Has a garden under glass, heated by pipe Two, and wants it thanked. Knows why the wheel must not be turned.
 - **Pip, the apprentice.** Licked a frozen leak once. Signs for nothing. Can tell Three from Six with a pillow over his ears.
 - **Pump House 13** does not exist, and they do not discuss it.
+
+## 3. Camp Toastwood (Marshmallow Basin)
+
+A winter camp for children: 31 of them in five patrols (Owls, Foxes, Hares, Badgers, Moles), four grown-ups and Captain Biscuit, a llama. **They are safe.** Nothing here may ever suggest otherwise.
+
+- **The night.** It was the evening of the marshmallow sculptures. At eight minutes to twelve the lanterns burned small, the pool stopped steaming for one breath, and somebody turned off the stars.
+  Finn (6) asked whether that was part of the programme. Marlow Crumb said yes: the night hike. Two by two, one knot of the rope for each child, singing a song with a hundred verses.
+- **The trail.** Posts with a rope from the gate over the basin; signs at knots 8, 15, 22 and 31. It leads to Halfway Station in the next land, where they were given cocoa and a train home.
+- **The contest nobody judged.** Seven works: rabbit, snail, whale, castle, Captain Biscuit, duck, and a dragon that breathed fire once. The ribbon lies in the chest on the jury's table, with a request.
+- **The Big Bounce** is a tower to jump from. Marshmallow takes 85 % of a fall, and one may trust it.
+- **Shelters** under the wafer cliffs, with a fire and a crate that is filled up by whoever leaves last.

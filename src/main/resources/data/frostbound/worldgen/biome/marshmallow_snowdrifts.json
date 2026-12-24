@@ -185,10 +185,19 @@
     ],
     [
       "minecraft:monster_room",
-      "minecraft:monster_room_deep"
+      "minecraft:monster_room_deep",
+      "frostbound:camp_lanes",
+      "frostbound:camp_town"
     ],
-    [],
-    [],
+    [
+      "frostbound:pool_stones",
+      "frostbound:smores_shelters",
+      "frostbound:puff_stacks"
+    ],
+    [
+      "frostbound:basin_wayside",
+      "frostbound:camp_wayside"
+    ],
     [
       "minecraft:ore_dirt",
       "minecraft:ore_gravel",
@@ -225,7 +234,11 @@
       "minecraft:spring_lava"
     ],
     [
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "frostbound:cocoa_pines",
+      "frostbound:puff_trees",
+      "frostbound:basin_growth",
+      "frostbound:basin_pebbles"
     ],
     [
       "minecraft:freeze_top_layer"

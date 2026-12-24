@@ -470,6 +470,13 @@ def chests(e, lore) -> dict[str, list]:
                                   e(n("campfire_smore"), 4, 1, 2), e("minecraft:emerald", 4, 1, 3), e("minecraft:lantern", 4, 1, 2)])],
         "valve_office": [(1, 1, [lore("valve_log")]), (3, 5, [e(n("confectioners_brass_wrench"), 5), e(n("caramel_bucket"), 4), e(n("syrup_bucket"), 4), e("minecraft:gold_ingot", 8, 2, 6), e("minecraft:emerald", 8, 2, 7), e("minecraft:diamond", 4, 1, 3), e("minecraft:spyglass", 4),
                                        e("minecraft:clock", 5), e(n("cocoa_ingot"), 6, 2, 5), e(n("music_disc_clockwork_toybox"), 2)])],
+        "smores_shelter": [(3, 5, [e(n("marshmallow"), 12, 3, 9), e(n("graham_wafer"), 11, 3, 8), e(n("marshmallow_skewer"), 9, 2, 5), e(n("toasted_marshmallow_skewer"), 5, 1, 3), e(n("campfire_smore"), 4, 1, 2), e(n("cocoa_ingot"), 5, 1, 3), e("minecraft:stick", 8, 3, 9),
+                                         e(n("hot_cocoa_mug"), 8, 1, 3), e("minecraft:charcoal", 7, 2, 6), e(n("festive_scarf"), 2), e("minecraft:emerald", 3, 1, 3)])],
+        "camp_tent": [(3, 5, [e(n("marshmallow"), 10, 2, 7), *lollies, e("minecraft:slime_ball", 5, 1, 4), e("minecraft:feather", 5, 1, 4), e("minecraft:book", 6, 1, 2), e("minecraft:firework_rocket", 6, 2, 5), e("minecraft:amethyst_shard", 5, 1, 3),
+                                    e(n("festive_scarf"), 5), e("minecraft:leather_boots", 3), e("minecraft:compass", 3), e("minecraft:gold_nugget", 7, 3, 9), e("minecraft:diamond", 1)])],
+        "camp_mess": [(4, 6, [e("minecraft:bread", 11, 2, 6), e(n("graham_wafer"), 10, 3, 9), e(n("marshmallow"), 10, 3, 9), e("minecraft:cocoa_beans", 9, 3, 10), e("minecraft:sugar", 8, 3, 9), e("minecraft:pumpkin_pie", 7, 1, 3), e("minecraft:baked_potato", 7, 2, 6),
+                                    e(n("hot_cocoa_mug"), 9, 1, 4), e(n("chocolate_bucket"), 2), e("minecraft:honey_bottle", 4, 1, 2), e("minecraft:emerald", 4, 1, 3)])],
+        "contest_prize": [(1, 1, [e(n("golden_ribbon_block"), 1)]), (1, 1, [e(n("golden_truffle"), 1, 2, 3)]), (2, 4, [e(n("campfire_smore"), 8, 1, 3), *lollies, e(n("gold_gift_block"), 3), e("minecraft:golden_apple", 2), e("minecraft:emerald", 6, 2, 6), lore("roll_call")])],
         "ferry_cargo": [(1, 1, [e(n("chocolate_bucket"), 1)]), (2, 4, [e(n("hot_cocoa_mug"), 8, 1, 4), e(n("red_gift_block"), 3), e(n("gold_gift_block"), 2), e("minecraft:honey_bottle", 6, 1, 3), e("minecraft:cake", 4),
                                                                         e("minecraft:golden_apple", 2), e("minecraft:emerald", 6, 2, 6), e(n("cocoa_ingot"), 6, 2, 5)])],
     }

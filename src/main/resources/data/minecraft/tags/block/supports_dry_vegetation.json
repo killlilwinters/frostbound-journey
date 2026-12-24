@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:snow_block",
+    "frostbound:marshmallow_block",
+    "frostbound:pink_marshmallow_block",
+    "frostbound:graham_wafer_stone"
+  ]
+}

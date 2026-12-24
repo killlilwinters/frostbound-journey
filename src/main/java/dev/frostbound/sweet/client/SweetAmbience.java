@@ -54,6 +54,8 @@ final class SweetAmbience {
     private static final List<Voice> VOICES = List.of(
         new Voice(FrostboundBiomes.CHOCOLATE_RIVER_VALLEY, s -> s.getFluidState().is(SweetFluids.CHOCOLATE.get()), ModSounds.PIPE_GURGLE, 44, 0.7F, 12, 0.55F, 0.62F, 0.8F),
         new Voice(FrostboundBiomes.CHOCOLATE_RIVER_VALLEY, s -> s.is(Blocks.LANTERN), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 150, 0.4F, 12, 0.3F, 0.5F, 0.7F),
+        new Voice(FrostboundBiomes.MARSHMALLOW_SNOWDRIFTS, s -> s.getFluidState().is(SweetFluids.CHOCOLATE.get()), ModSounds.PIPE_GURGLE, 60, 0.6F, 12, 0.45F, 0.5F, 0.68F),
+        new Voice(FrostboundBiomes.MARSHMALLOW_SNOWDRIFTS, s -> s.is(Blocks.LANTERN), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 160, 0.4F, 12, 0.28F, 0.55F, 0.75F),
         new Voice(FrostboundBiomes.GLASS_PIPE_CARAMEL_GORGE, s -> s.is(SweetBlocks.COPPER_PIPE_JOINT), ModSounds.PIPE_THRUM, 48, 0.9F, 22, 1.7F, 0.94F, 1.0F),
         new Voice(FrostboundBiomes.GLASS_PIPE_CARAMEL_GORGE, s -> s.is(SweetBlocks.GLASS_FLUID_PIPE) && s.getValue(GlassPipeBlock.CONTENTS) != PipeContents.EMPTY, ModSounds.PIPE_GURGLE, 76, 0.6F, 12, 0.8F, 0.85F, 1.15F),
         new Voice(FrostboundBiomes.GLASS_PIPE_CARAMEL_GORGE, s -> s.is(SweetBlocks.STEAM_EXHAUST_VENT), ModSounds.STEAM_HISS, 130, 0.5F, 22, 1.4F, 0.6F, 0.85F),

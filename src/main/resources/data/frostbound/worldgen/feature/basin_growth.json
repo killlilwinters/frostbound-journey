@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "minecraft:dead_bush"
+        },
+        "weight": 10
+      },
+      {
+        "data": {
+          "id": "frostbound:sugar_berry_tuft"
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:frosted_silver_grass"
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

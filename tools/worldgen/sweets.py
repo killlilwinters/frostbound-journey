@@ -31,6 +31,7 @@ BIOMES: dict[str, dict] = {
 STEP_OF = {
     "sweet_waters": 0, "landing_lanes": 3, "landing_town": 3, "landing_wayside": 5,
     "gorge_railway": 3, "valve_town": 3, "gorge_pipes": 4, "gorge_places": 4, "gorge_chimneys": 4, "gorge_ice": 5, "valve_wayside": 5,
+    "camp_lanes": 3, "camp_town": 3, "pool_stones": 4, "smores_shelters": 4, "puff_stacks": 4, "basin_wayside": 5, "camp_wayside": 5,
     "cocoa_footbridges": 4, "tasting_docks": 4, "cane_trees": 4, "lollipop_groves": 4, "marshmallow_stacks": 4, "cocoa_wayside": 5,
 }
 
@@ -78,6 +79,19 @@ def features(g, P: dict[str, list]) -> None:
         g.patch("gorge_growth", simple("gorge_growth", (fb("frosted_fern"), 5), (fb("frosted_silver_grass"), 5), (fb("sugar_berry_tuft"), 2)), 26, 6, patches=2),
     ]
 
+    # ---- 3. Marshmallow Snowdrifts & S'mores Basin
+    P["marshmallow_snowdrifts"] += [
+        g.placed("camp_lanes", plain("camp_lanes"), []), g.placed("camp_town", plain("camp_town"), []), g.placed("pool_stones", plain("pool_stones"), []),
+        surface("smores_shelters", plain("smores_shelter"), rarity(4)),
+        surface("puff_stacks", plain("puff_stack"), wcount((0, 1), (1, 3), (2, 2))),
+        surface("basin_wayside", plain("basin_wayside"), rarity(5)),
+        surface("camp_wayside", plain("camp_wayside"), rarity(4), on_ground),
+        surface("cocoa_pines", plain("cocoa_pine"), count(5), None, "OCEAN_FLOOR"),
+        surface("puff_trees", plain("puff_tree"), rarity(4)),
+        g.patch("basin_growth", simple("basin_growth", ("minecraft:dead_bush", 10), (fb("sugar_berry_tuft"), 1), (fb("frosted_silver_grass"), 1)), 26, 6, patches=3),
+        g.patch("basin_pebbles", simple("basin_pebbles", (fb("chocolate_pebbles"), 1)), 10, 5, patches=2),
+    ]
+
 
 # =========================================================================== ground
 def strata(g, seed: str, lo: int, hi: int) -> dict:
@@ -106,9 +120,10 @@ def deep_ground(g) -> list[dict]:
                    cond(noise("minecraft:gravel", -0.09, 0.09), block("minecraft:deepslate")), cond(noise("minecraft:calcite", -0.07, 0.07), block("minecraft:andesite")), block("minecraft:stone"))
 
     bands = strata(g, "praline", 60, 190)
-    wafer, puff = block(fb("graham_wafer_stone")), block(fb("marshmallow_block"))
+    wafer = block(fb("graham_wafer_stone"))
+    puff = seq(cond(noise("minecraft:surface_secondary", 0.12, 9.0), block(fb("pink_marshmallow_block"))), block(fb("marshmallow_block")))
     # one side of the basin is baked, the other one whipped
-    basin = seq(cond(g.y_above(82), puff), cond(noise(fb("gorge"), -9.0, 0.05), wafer), puff)
+    basin = seq(cond(g.y_above(85), puff), cond(noise(fb("gorge"), -9.0, 0.0), wafer), puff)
     return [
         # Glass-pipe gorge: grey cliffs, earth and snow on whatever is flat
         cond(g.biome_is("glass_pipe_caramel_gorge"), seq(
@@ -125,8 +140,8 @@ def deep_ground(g) -> list[dict]:
             cond(g.ON_FLOOR, seq(
                 cond(g.DRY_SURF, seq(
                     cond(g.STEEP, basin),
-                    cond(noise("minecraft:surface", 0.18, 9.0), puff),
-                    cond(noise("minecraft:surface", -0.58, -0.42), wafer),
+                    cond(noise(fb("gorge"), 0.0, 9.0), cond(noise("minecraft:surface", 0.1, 9.0), puff)),
+                    cond(noise(fb("gorge"), -9.0, 0.0), cond(noise("minecraft:surface", 0.3, 0.46), wafer)),
                     cond(noise("minecraft:surface", -0.1, 0.18), snow),
                     grass)),
                 wafer)),

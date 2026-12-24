@@ -282,6 +282,10 @@ final class CocoaValley {
     }
 
     static void pier(Plan p, int reach, boolean roofed) {
+        pier(p, reach, roofed, "cocoa.dock_" + p.b.in(1, 5), "tasting_dock");
+    }
+
+    static void pier(Plan p, int reach, boolean roofed, String sign, String stores) {
         Brush b = p.b;
         for (int v = -2; v <= reach; v++) for (int u = -2; u <= 2; u++) {
             if (Math.abs(u) == 2 && v < 1) continue;
@@ -308,15 +312,15 @@ final class CocoaValley {
         // the counter
         int row = b.chance(0.5) ? -1 : 1;
         p.put(row, 2, 1, Clutter.barrel(Direction.UP));
-        b.stock(p.at(row, 2, 1), "tasting_dock");
+        b.stock(p.at(row, 2, 1), stores);
         p.put(row, 3, 1, Clutter.barrel(Direction.UP));
-        b.stock(p.at(row, 3, 1), "tasting_dock");
+        b.stock(p.at(row, 3, 1), stores);
         p.open(row, 2, 2, mugs(b, true));
         p.open(row, 3, 2, mugs(b, b.chance(0.6)));
         if (b.chance(0.6)) p.put(row, 4, 1, BuiltInRegistries.BLOCK.getValue(Frostbound.id("chocolate_cauldron")));
         p.put(-row, reach, 1, Brush.stairs(() -> Blocks.DARK_OAK_STAIRS, p.ahead.getOpposite(), false));
         if (b.chance(0.5)) p.put(0, reach, 1, Brush.stairs(() -> Blocks.DARK_OAK_STAIRS, p.ahead.getOpposite(), false));
-        Clutter.sign(b, p.at(-row, 0, 1), p.ahead.getOpposite(), "cocoa.dock_" + b.in(1, 5));
+        Clutter.sign(b, p.at(-row, 0, 1), p.ahead.getOpposite(), sign);
         if (b.chance(0.45)) Clutter.rowboat(p, b.chance(0.5) ? -4 : 4, reach - 1, -1, false);
     }
 

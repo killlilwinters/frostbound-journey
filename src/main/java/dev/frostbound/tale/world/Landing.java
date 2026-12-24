@@ -115,7 +115,7 @@ final class Landing {
         return lots.toArray(Town.Lot[]::new);
     }
 
-    private static boolean free(List<Town.Lot> lots, int u, int v, int half) {
+    static boolean free(List<Town.Lot> lots, int u, int v, int half) {
         for (Town.Lot l : lots) if (Math.abs(l.u() - u) <= l.half() + half && Math.abs(l.v() - v) <= l.half() + half) return false;
         return true;
     }

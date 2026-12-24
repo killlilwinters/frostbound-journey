@@ -59,7 +59,8 @@ public final class LoreBooks {
             new Tale("tobin", "Letters to Marigold", "Tobin", 3),
             new Tale("stars", "Notes from the Upper Terrace", "The Night Astronomer", 3),
             new Tale("taster", "The Taster's Notebook", "Ottoline Fenn", 3),
-            new Tale("valve_log", "The Valve Log", "Gus Tappet", 3));
+            new Tale("valve_log", "The Valve Log", "Gus Tappet", 3),
+            new Tale("roll_call", "The Roll of Camp Toastwood", "Marlow Crumb", 3));
 
     public static ItemStack of(String id) {
         return ALL.stream().filter(tale -> tale.id().equals(id)).findFirst().orElseThrow().book();

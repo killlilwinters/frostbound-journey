@@ -44,15 +44,21 @@ final class SweetWaters {
         return mend(level, x0, z0) | any;
     }
 
+    /** What holds a pool together where a cave has eaten its side. */
+    private static BlockState wall(Holder<Biome> land) {
+        return land.is(FrostboundBiomes.MARSHMALLOW_SNOWDRIFTS) ? SweetBlocks.GRAHAM_WAFER_STONE.get().defaultBlockState()
+            : land.is(FrostboundBiomes.CHOCOLATE_RIVER_VALLEY) ? Blocks.PACKED_MUD.defaultBlockState() : Blocks.STONE.defaultBlockState();
+    }
+
     /** A cave that opens in the bed would swallow the river as soon as anybody stirs it. Its mouth is filled like the rest, on a floor of mud, and wherever the river meets a hole in its side there is mud too. */
     private static boolean mend(WorldGenLevel level, int x0, int z0) {
-        BlockState mud = Blocks.MUD.defaultBlockState();
         boolean any = false;
         for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) {
             int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, CocoaValley.LEVEL, z);
             BlockState fill = top > CocoaValley.LEVEL ? null : of(level.getBiome(p));
             if (fill == null || !level.getBlockState(p).isAir() && level.getBlockState(p) != fill) continue;
+            BlockState mud = wall(level.getBiome(p));
             for (int y = CocoaValley.LEVEL; y > CocoaValley.LEVEL - 8; y--) {
                 BlockState s = level.getBlockState(p.setY(y));
                 if (s.isAir()) level.setBlock(p, y > CocoaValley.LEVEL - 5 ? fill : mud, 2);

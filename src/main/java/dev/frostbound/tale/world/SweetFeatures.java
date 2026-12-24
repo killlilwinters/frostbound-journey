@@ -24,5 +24,13 @@ final class SweetFeatures {
         TaleFeatures.add("gorge_pine", PipeWorks::pine);
         TaleFeatures.add("gorge_ice", PipeWorks::ice);
         TaleFeatures.add("valve_wayside", ValveNine::signpost);
+
+        TaleFeatures.grow("cocoa_pine", Toastwood.TOWN, Basin::pine);
+        TaleFeatures.grow("puff_tree", Toastwood.TOWN, Basin::puffTree);
+        TaleFeatures.grow("puff_stack", Toastwood.TOWN, Basin::stack);
+        TaleFeatures.add("pool_stones", Basin::stones);
+        TaleFeatures.grow("smores_shelter", Toastwood.TOWN, Basin::shelter);
+        TaleFeatures.grow("basin_wayside", Toastwood.TOWN, Basin::wayside);
+        TaleFeatures.town("camp", Toastwood.TOWN, Toastwood::signpost);
     }
 }

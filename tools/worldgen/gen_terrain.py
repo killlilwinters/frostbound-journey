@@ -97,6 +97,7 @@ def main(jar: str) -> None:
     shift = {"shift_x": "minecraft:shift_x", "shift_z": "minecraft:shift_z", "xz_scale": 1.0, "y_scale": 0.0}
     write("frostbound", "noise/spill", {"base_octave": -10, "octave_count": 3, "amplitude_modifiers": [1.0, 0.7, 0.2], "base_amplitude": 1.0})
     write("frostbound", "noise/patches", {"base_octave": -4, "octave_count": 2, "amplitude_modifiers": [1.0, 0.8], "base_amplitude": 1.0})       # snow and turf by turns, three to eight blocks across
+    write("frostbound", "noise/pools", {"base_octave": -6, "octave_count": 3, "amplitude_modifiers": [1.0, 0.6, 0.35], "base_amplitude": 1.0})
     spill = func("spill", once(fn("noise", noise="frostbound:spill", **shift)))
     realm = func("realm", once(low(fn("noise", noise="frostbound:realm", **shift), sub(SPILL, spill))))        # never above zero where the sweet lands are
     write("minecraft", "density_function/overworld/temperature",
@@ -201,9 +202,14 @@ def main(jar: str) -> None:
                         (0.198, 76), (0.250, 77), (0.330, 90), (0.450, 97), (0.700, 112))
     # Glass-pipe gorge: a dark chasm with a caramel stream, one inspection ledge on each side, and the rim far above it
     chute = lay(0.12, g, (0.024, 57), (0.036, 61), (0.044, 66), (0.056, 90), (0.060, 91), (0.090, 91), (0.102, 121), (0.200, 124), (0.300, 130), (0.500, 136))
-    # Marshmallow basin: round billows, then wafer steps down to flats with pools in them
-    pools = mul(rise(G, 0.16, 0.22), fall(n, -0.18, -0.16))
-    basin = add(lay(0.12, n, (-0.150, 65), (-0.142, 69), (-0.108, 69), (-0.100, 73), (-0.062, 73), (-0.054, 77), (0.010, 78), (0.300, 84)), mul(rise(n, -0.02, 0.10), G, 26 / 128), mul(pools, -7 / 128))
+    # Marshmallow basin: a chain of warm pools with land bridges between them. Wafer cliffs stand on one side, whipped terraces climb on the other, and where the basin widens there is room for a camp
+    wide = mul(fall(n, -0.20, -0.04), 0.085)
+    off = sub(g, add(wide, 0.007))
+    baked = lay(0.10, off, (0.028, 65), (0.034, 73), (0.060, 74), (0.066, 82), (0.190, 84), (0.260, 90), (0.450, 97))
+    whipped = lay(0.10, off, (0.024, 65), (0.028, 67), (0.040, 67), (0.044, 69), (0.056, 69), (0.060, 71), (0.072, 72), (0.077, 75), (0.095, 75), (0.100, 78), (0.122, 78), (0.128, 82), (0.190, 83), (0.300, 92), (0.450, 98))
+    puddle = fn("noise", noise="frostbound:pools", xz_scale=1.0, y_scale=0.0)
+    pools = mul(fall(add(sub(g, mul(wide, 0.14)), mul(puddle, 0.012)), 0.009, 0.021), rise(puddle, -0.34, -0.20), fall(puddle, 0.26, 0.40))
+    basin = add(mix(rise(G, -0.006, 0.006), baked, whipped), mul(rise(g, 0.20, 0.34), n, 26 / 128), mul(pools, -7 / 128))
     # Toy-train pass: a deep V, with one shelf for the rails half way up each wall
     vale = add(lay(0.15, g, (0.026, 67), (0.040, 68), (0.098, 92), (0.106, 94), (0.136, 94), (0.150, 100), (0.260, 126), (0.420, 140), (0.700, 150)), mul(rise(g, 0.15, 0.25), n, 22 / 128))
     # Praline badlands: a caramel river on a flat floor, mesas in three storeys, slots cut right through them
