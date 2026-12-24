@@ -42,6 +42,8 @@ public final class MobClient {
         renderers.registerRenderer(ModEntities.SNOWBALL_GOBLIN, c -> new GeoRenderers.GoblinRenderer<>(c, ModEntities.SNOWBALL_GOBLIN.get()));
         renderers.registerRenderer(ModEntities.FROST_PILLAGER, c -> new Walker<>(c, ModEntities.FROST_PILLAGER.get(), Gait.BIPED, 0.5F, true, true));
         renderers.registerRenderer(ModEntities.FROST_BRUTE, c -> new Walker<>(c, ModEntities.FROST_BRUTE.get(), Gait.HEAVY, 0.9F, true, false));
+        renderers.registerRenderer(ModEntities.GOBLIN_FOREMAN, c -> new GeoRenderers.GoblinRenderer<>(c, ModEntities.GOBLIN_FOREMAN.get()));
+        renderers.registerRenderer(ModEntities.GLACIAL_FOREMAN, c -> new GeoRenderers.ForemanRenderer<>(c, ModEntities.GLACIAL_FOREMAN.get()));
         renderers.registerRenderer(ModEntities.UNDEAD_ICEMAN, c -> new Walker<>(c, ModEntities.UNDEAD_ICEMAN.get(), Gait.BIPED, 0.5F, true, true));
         renderers.registerRenderer(ModEntities.UNDEAD_ICE_ARCHER, c -> new Walker<>(c, ModEntities.UNDEAD_ICE_ARCHER.get(), Gait.BIPED, 0.5F, true, true));
         renderers.registerRenderer(ModEntities.LABYRINTH_WARDEN, c -> new Walker<>(c, ModEntities.LABYRINTH_WARDEN.get(), Gait.HEAVY, 0.7F, true, false));

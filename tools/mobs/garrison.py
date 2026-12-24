@@ -114,7 +114,16 @@ def frost_pillager():
 
 # ----------------------------------------------------------------------------------------------------- frost brute
 def frost_brute():
-    r = Rig('frost_brute', 128, seed=73, visible=(5, 5))
+    return brute(False)
+
+
+def glacial_foreman():
+    """The brute that holds the tempering wing: plates of ice all over him, which steam takes off, and an apron that was somebody else's."""
+    return brute(True)
+
+
+def brute(boss):
+    r = Rig('glacial_foreman' if boss else 'frost_brute', 256 if boss else 128, seed=73, visible=(5, 5))
     hide = ramp('#2b4a5d', '#4a7790', '#7fb0c4', n=5)
     rock = ramp('#1b2735', '#33465a', '#5c7890', n=5)
     glow = {'c': '#58e2ff', 'W': '#eaffff'}
@@ -215,6 +224,8 @@ def frost_brute():
     for x, y in ((-17.5, 6), (-11, 6), (-17.5, 12), (-11, 12)):
         hammer.cube((x, y, -30.5), (2, 2, 3), lambda f: f.material(ICE[2:], grain=.4, fall=1), share='hspike')
 
+    if boss:
+        glacial(r, hips, torso, head)
     a = r.anim('misc.idle', 3.6, True)
     a.wave('torso', (1.8, 0, 0), base=(4, 0, 0)).wave('head', (-1.5, 0, 0), base=(-4, 0, 0), phase=.1)
     a.wave('arm_l', (2, 0, 1), base=(-6, 0, -8)).wave('arm_r', (1.5, 0, 0), base=(10, 0, 6), phase=.2)
@@ -231,7 +242,55 @@ def frost_brute():
     a = r.anim('attack.throw', 1.0)
     a.rot('arm_l', (0, (-6, 0, -8)), (.4, (-196, 0, -14)), (.56, (-50, 14, 0)), (1, (-6, 0, -8)))
     a.rot('torso', (0, (4, 0, 0)), (.4, (-18, -26, 0)), (.56, (26, 24, 0)), (1, (4, 0, 0)))
+    if boss:
+        a = r.anim('attack.frost_slam', 2.2)                        # he draws himself up, holds it, and brings down the whole hammer
+        a.rot('torso', (0, (4, 0, 0)), (.7, (-32, 0, 0)), (1.2, (-36, 0, 0)), (1.35, (52, 0, 0)), (1.8, (52, 0, 0)), (2.2, (4, 0, 0)))
+        a.rot('arm_r', (0, (10, 0, 6)), (.7, (-176, 0, 10)), (1.2, (-184, 0, 10)), (1.35, (-74, 0, 0)), (1.8, (-74, 0, 0)), (2.2, (10, 0, 6)))
+        a.rot('arm_l', (0, (-6, 0, -8)), (.7, (-172, 0, -10)), (1.2, (-180, 0, -10)), (1.35, (-70, 26, 0)), (1.8, (-70, 26, 0)), (2.2, (-6, 0, -8)))
+        a.rot('hammer', (0, (14, 0, 0)), (.7, (-24, 0, 0)), (1.35, (22, 0, 0)), (1.8, (22, 0, 0)), (2.2, (14, 0, 0)))
+        a.pos('root', (0, (0, 0, 0)), (1.1, (0, 0, 0)), (1.24, (0, 5, 0)), (1.35, (0, 0, 0)), (2.2, (0, 0, 0)))
+        a = r.anim('misc.stagger', 1.6)                                        # the steam has him
+        a.rot('torso', (0, (4, 0, 0)), (.25, (-22, 18, 0)), (.6, (-14, -16, 0)), (1.0, (20, 8, 0)), (1.6, (4, 0, 0)))
+        a.rot('arm_l', (0, (-6, 0, -8)), (.25, (-120, 40, 0)), (1.0, (-120, 40, 0)), (1.6, (-6, 0, -8)))
+        a.rot('arm_r', (0, (10, 0, 6)), (.25, (-20, 0, 50)), (1.0, (0, 0, 24)), (1.6, (10, 0, 6)))
     return r
+
+
+def glacial(r, hips, torso, head):
+    """What only the foreman wears. The bones whose names begin with `ice_` come and go."""
+    clear = ramp('#5f9fc4', '#97cfe6', '#d7f1f9', n=6)
+
+    def plate(f):
+        f.material(clear, grain=.7, fall=1.1, streak=.3)
+        for s in f.all():
+            if s.shape[0] > 3 and s.shape[1] > 3:
+                s[0, :] = C(clear[5])
+                s[-1, :] = C(clear[0])
+
+    def apron(f):
+        f.material(ramp('#33211a', '#4b3024', '#664636', n=5), grain=.6, fall=.8, streak=.3)
+        f.speckle(['#7a4a2c', '#2a1712'], .05)
+        f.tatter(2)
+    hips.cube((-6.5, 3, -6.6), (13, 13, 1), apron)
+    torso.cube((-5.5, 18, -7.2), (11, 9, 1), lambda f: (f.material(ramp('#33211a', '#4b3024', '#664636', n=5), grain=.6, fall=.5, streak=.3), f.stamp('front', 0, 0, ['b.........b'], {'b': '#c79b4b'})))
+    a = torso.bone('ice_torso', (0, 26, 0))
+    a.cube((-10.6, 25.5, -7.8), (9, 7, 4), plate, rot=(0, 0, 4), pivot=(-6, 29, -6))
+    a.cube((1.6, 25.5, -7.8), (9, 7, 4), plate, rot=(0, 0, -4), pivot=(6, 29, -6))
+    a.cube((-8, 19, 6.2), (16, 11, 2), plate)
+    for x, y, h, rz in ((-8.5, 33, 9, 16), (6.5, 33, 10, -14), (-2.5, 35, 13, 5), (2, 35, 9, -6)):
+        a.cube((x, y, 2.5), (3, h, 3), lambda f: f.material(clear, grain=.6, fall=1.4), rot=(-22, 0, -rz), pivot=(x + 1.5, y, 4))
+    b = head.bone('ice_head', (0, 33, -9))
+    b.cube((-5.5, 34.6, -13.6), (11, 4, 9), plate, inflate=.2)
+    for x, h in ((-4.5, 4), (-1, 6), (2.5, 4)):
+        b.cube((x, 38.4, -11.5), (2, h, 2), lambda f: f.material(clear, grain=.5, fall=1.4), share=f'crest{h}')
+    for s, sx in (('r', -1), ('l', 1)):
+        m = sx > 0
+        c = r.by_name['arm_' + s].bone('ice_arm_' + s, (sx * 13, 31, 0))
+        c.cube((8.2 if m else -19.2, 31, -5.5), (11, 6, 11), plate, mirror=m, share='iceshoulder')
+        c.cube((15 if m else -18, 36.5, -4), (3, 7, 3), lambda f: f.material(clear, grain=.5, fall=1.4), mirror=m, share='icespike')
+        c.cube((11 if m else -14, 36.8, 1), (3, 5, 3), lambda f: f.material(clear, grain=.5, fall=1.4), mirror=m, share='icespike2')
+        d = r.by_name['leg_' + s].bone('ice_leg_' + s, (sx * 4, 8, 0))
+        d.cube((sx * 4 - 3, 1, -5), (6, 9, 2), plate, mirror=m, share='iceshin')
 
 
 # ------------------------------------------------------------------------------------------ crypt zombie / skeleton
@@ -537,4 +596,4 @@ def tallow_mimic():
     return r
 
 
-ALL = [frost_pillager, frost_brute, undead_iceman, undead_ice_archer, labyrinth_warden, gilded_warden, tallow_mimic]
+ALL = [frost_pillager, frost_brute, glacial_foreman, undead_iceman, undead_ice_archer, labyrinth_warden, gilded_warden, tallow_mimic]

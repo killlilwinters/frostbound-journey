@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/golden_vault",
+  "display": {
+    "icon": {
+      "id": "frostbound:festive_locomotive"
+    },
+    "title": {
+      "translate": "advancement.frostbound.sky_rail_express"
+    },
+    "description": {
+      "translate": "advancement.frostbound.sky_rail_express.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

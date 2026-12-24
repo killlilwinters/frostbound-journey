@@ -4,9 +4,11 @@ import dev.frostbound.Frostbound;
 import dev.frostbound.core.FrostboundServerEvents;
 import dev.frostbound.entity.mob.LegionMob;
 import dev.frostbound.registry.ModItems;
+import dev.frostbound.works.WorksKeeper;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -46,7 +48,7 @@ public class WorkshopElf extends WorkshopFolk {
     private static final List<Supplier<? extends Item>> TREATS = List.of(ModItems.GINGERBREAD_COOKIE, ModItems.PEPPERMINT_BARK, ModItems.HOT_COCOA_MUG);
 
     private long treatedOn;
-    private int lastLine = -1;
+    private int lastLine = -1, asked;
 
     public WorkshopElf(EntityType<? extends WorkshopElf> type, Level level) {
         super(type, level);
@@ -71,8 +73,18 @@ public class WorkshopElf extends WorkshopFolk {
         entityData.define(COAT, (byte) 0);
     }
 
-    /** Which of the three coats this one wears. */
-    public int coat() { return Math.floorMod(entityData.get(COAT), COATS); }
+    /** Which of the coats this one wears. */
+    public int coat() { return Math.floorMod(entityData.get(COAT), COATS + 1); }
+
+    /** The forewoman of the night shift has a coat of her own. */
+    private boolean nettie() { return coat() == COATS; }
+
+    /** Makes this one Nettie Nougat, who has kept the ovens of the Confectionery Works warm since everything stopped. */
+    public void beNettie() {
+        entityData.set(COAT, (byte) COATS);
+        setCustomName(Component.translatable("entity.frostbound.nettie_nougat"));
+        setPersistenceRequired();
+    }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData group) {
@@ -98,6 +110,10 @@ public class WorkshopElf extends WorkshopFolk {
             say(player, free ? "frostbound.elf.treat.free" : "frostbound.elf.treat", treat.getHoverName());
             player.getInventory().placeItemBackInInventory(treat, net.minecraft.util.Prediction.SERVER_ONLY);
             level.playSound(null, blockPosition(), SoundEvents.ITEM_PICKUP, getSoundSource(), 0.6F, 1.2F);
+            return InteractionResult.SUCCESS_SERVER;
+        }
+        if (nettie()) {
+            say(player, "frostbound.nettie." + WorksKeeper.nettie(level, player, asked++));
             return InteractionResult.SUCCESS_SERVER;
         }
         if (free) {

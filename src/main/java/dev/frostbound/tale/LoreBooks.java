@@ -66,7 +66,12 @@ public final class LoreBooks {
             new Tale("survey_log", "The Log of the Geyser Survey", "Ottoline Fizz", 6),
             new Tale("glade_book", "To Whoever Sits Down", "Anselm Still", 6),
             new Tale("reef_log", "The Log of Lookout No. 7", "Juniper Tock", 6),
-            new Tale("damp_count", "Further Observations", "Bartholomew Damp", 3));
+            new Tale("damp_count", "Further Observations", "Bartholomew Damp", 3),
+            new Tale("works_shift", "Rules of the Night Shift", "Nettie Nougat", 3),
+            new Tale("works_post", "Post, In and Out", "Quillon Stamp", 2),
+            new Tale("works_ledger", "The Ledger of Sweets", "Penny Ganache", 2),
+            new Tale("works_board", "The Board by the Ovens", "Nettie Nougat", 4),
+            new Tale("works_clock", "Care of the Great Clock", "Tobias Tick", 2));
 
     public static ItemStack of(String id) {
         return ALL.stream().filter(tale -> tale.id().equals(id)).findFirst().orElseThrow().book();

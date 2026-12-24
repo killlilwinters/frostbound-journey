@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,turns=0": {
+      "model": "frostbound:block/pressure_valve_0"
+    },
+    "facing=north,turns=1": {
+      "model": "frostbound:block/pressure_valve_1"
+    },
+    "facing=north,turns=2": {
+      "model": "frostbound:block/pressure_valve_2"
+    },
+    "facing=north,turns=3": {
+      "model": "frostbound:block/pressure_valve_3"
+    },
+    "facing=east,turns=0": {
+      "model": "frostbound:block/pressure_valve_0",
+      "y": 90
+    },
+    "facing=east,turns=1": {
+      "model": "frostbound:block/pressure_valve_1",
+      "y": 90
+    },
+    "facing=east,turns=2": {
+      "model": "frostbound:block/pressure_valve_2",
+      "y": 90
+    },
+    "facing=east,turns=3": {
+      "model": "frostbound:block/pressure_valve_3",
+      "y": 90
+    },
+    "facing=south,turns=0": {
+      "model": "frostbound:block/pressure_valve_0",
+      "y": 180
+    },
+    "facing=south,turns=1": {
+      "model": "frostbound:block/pressure_valve_1",
+      "y": 180
+    },
+    "facing=south,turns=2": {
+      "model": "frostbound:block/pressure_valve_2",
+      "y": 180
+    },
+    "facing=south,turns=3": {
+      "model": "frostbound:block/pressure_valve_3",
+      "y": 180
+    },
+    "facing=west,turns=0": {
+      "model": "frostbound:block/pressure_valve_0",
+      "y": 270
+    },
+    "facing=west,turns=1": {
+      "model": "frostbound:block/pressure_valve_1",
+      "y": 270
+    },
+    "facing=west,turns=2": {
+      "model": "frostbound:block/pressure_valve_2",
+      "y": 270
+    },
+    "facing=west,turns=3": {
+      "model": "frostbound:block/pressure_valve_3",
+      "y": 270
+    }
+  }
+}

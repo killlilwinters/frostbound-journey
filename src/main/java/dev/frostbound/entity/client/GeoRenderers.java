@@ -18,6 +18,7 @@ import com.geckolib.constant.dataticket.DataTicket;
 import dev.frostbound.entity.animal.FestiveLlama;
 import dev.frostbound.entity.animal.Reindeer;
 import dev.frostbound.entity.mob.FrostWraith;
+import dev.frostbound.entity.mob.GlacialForeman;
 import dev.frostbound.entity.mob.LegionMob;
 import dev.frostbound.entity.mob.SnowballGoblin;
 import net.minecraft.client.Minecraft;
@@ -44,6 +45,7 @@ final class GeoRenderers {
     private static final DataTicket<Boolean> SADDLED = DataTicket.create("frostbound_saddled", Boolean.class);
     private static final DataTicket<Boolean> CHESTED = DataTicket.create("frostbound_chested", Boolean.class);
     private static final DataTicket<Boolean> RED_NOSE = DataTicket.create("frostbound_red_nose", Boolean.class);
+    private static final DataTicket<Boolean> ARMOURED = DataTicket.create("frostbound_armoured", Boolean.class);
     private static final DataTicket<Boolean> LADEN = DataTicket.create("frostbound_laden", Boolean.class);
     private static final DataTicket<Boolean> PHASED = DataTicket.create("frostbound_phased", Boolean.class);
     private static final DataTicket<Boolean> OWN_MOUNT = DataTicket.create("frostbound_own_mount", Boolean.class);
@@ -188,6 +190,28 @@ final class GeoRenderers {
             boolean laden = Boolean.TRUE.equals(pass.renderState().getGeckolibData(LADEN));
             show(bones, "snowball", !laden);
             if (laden) bones.ifPresent("sack", b -> b.setScale(1.35F, 1.35F, 1.35F));
+        }
+    }
+
+    /** A brute whose ice comes off. */
+    static final class ForemanRenderer<R extends LivingEntityRenderState & GeoRenderState> extends Walker<GlacialForeman, R> {
+        private static final String[] PLATES = {"ice_torso", "ice_head", "ice_arm_r", "ice_arm_l", "ice_leg_r", "ice_leg_l"};
+
+        ForemanRenderer(EntityRendererProvider.Context context, EntityType<? extends GlacialForeman> type) {
+            super(context, type, Gait.HEAVY, 1.0F, true, false);
+        }
+
+        @Override
+        public void addRenderData(GlacialForeman foreman, @Nullable Void related, R state, float partialTick) {
+            super.addRenderData(foreman, related, state, partialTick);
+            state.addGeckolibData(ARMOURED, foreman.armoured());
+        }
+
+        @Override
+        public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
+            super.adjustModelBonesForRender(pass, bones);
+            boolean on = !Boolean.FALSE.equals(pass.renderState().getGeckolibData(ARMOURED));
+            for (String plate : PLATES) show(bones, plate, on);
         }
     }
 

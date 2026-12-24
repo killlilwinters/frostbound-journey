@@ -239,9 +239,21 @@ def frost_wraith():
     return r
 
 
+BRASS_TONE = ramp('#6d4b20', '#a97c37', '#dcb768', n=5)
+
+
 # ------------------------------------------------------------------------------------------------ snowball goblin
 def snowball_goblin():
-    r = Rig('snowball_goblin', 64, seed=67, visible=(2, 2))
+    return goblin(False)
+
+
+def goblin_foreman():
+    """The one who shouts. He has helped himself to a waistcoat, a hard hat, a whistle and the wrench of the works."""
+    return goblin(True)
+
+
+def goblin(boss):
+    r = Rig('goblin_foreman' if boss else 'snowball_goblin', 64, seed=67, visible=(2, 2))
     skin = ramp('#1f5a8f', '#3a86c2', '#74b9e6', n=5)
     cloth = ramp('#4a3320', '#73512f', '#94703f', n=4)
     red = ramp('#7c1015', '#c02322', '#ea4a3c', n=5)
@@ -256,6 +268,13 @@ def snowball_goblin():
         f.stamp('front', 2, 3, ['gg'], {'g': '#e8b93a'})
     body.cube((-3, 4, -2), (6, 5, 4), belly)
     body.cube((-3, 2.6, -2), (6, 2, 4), lambda f: f.material(cloth, grain=.6).tatter(1), inflate=.25)
+    if boss:
+        def waistcoat(f):
+            f.material(ramp('#3a1c1f', '#5a2b2c', '#78403a', n=5), grain=.6, fall=.6, streak=.2)
+            f.stamp('front', 2, 0, ['ss', 'ss', '.b', '..', '.b'], {'s': '#cfc4a8', 'b': BRASS_TONE[3]})
+        body.cube((-3, 5, -2), (6, 4, 4), waistcoat, inflate=.4)
+        whistle = body.bone('whistle', (0, 8.4, -2.4))
+        whistle.cube((-.5, 5.6, -3.2), (1, 1, 1), lambda f: f.plate(BRASS_TONE), inflate=.15)
     # A sack of stolen goods
     sack = body.bone('sack', (0, 8, 2))
     sack.cube((-2.5, 4.5, 2), (5, 5, 4), lambda f: f.material(ramp('#6d5230', '#a5834f', '#c9a970', n=5), grain=.8).stamp('back', 1, 2, ['rr.', '.rr'], {'r': '#7c5c35'}))
@@ -296,10 +315,24 @@ def snowball_goblin():
             f.rows(2, 4, cloth[1:])
         leg.cube((sx * 1.5 - 1, 0, -1), (2, 4, 2), leg_p, mirror=m, share='leg')
         leg.cube((sx * 1.5 - 1, 0, -3), (2, 1, 2), lambda f: f.material(cloth, grain=.4), mirror=m, share='foot')
+    if boss:
+        wrench = r.by_name['arm_l'].bone('wrench', (4, 2.6, 0), (-112, 0, 0))
+        wrench.cube((3.5, -5.4, -.5), (1, 9, 1), lambda f: f.plate(BRASS_TONE), inflate=.1)
+        wrench.cube((3, -7.4, -.5), (2, 2, 1), lambda f: f.plate(BRASS_TONE), inflate=.15)
+        for z in (2.4, 4.6):
+            wrench.cube((z, -9, -.5), (1, 2, 1), lambda f: f.plate(BRASS_TONE), inflate=.1, share='jaw')
     snow = r.by_name['arm_r'].bone('snowball', (-4, 2, 0))
     snow.cube((-5.6, .2, -1.6), (3, 3, 3), lambda f: f.material(ramp('#c3d6e6', '#ffffff', n=4), grain=.6))
 
     hat = head.bone('hat', (0, 15.5, 0))
+    if boss:
+        shell = ramp('#8a6a2b', '#b8913f', '#d2b063', n=5)
+        hat.cube((-4, 14.6, -3.5), (8, 1, 7), lambda f: f.material(shell, grain=.4), inflate=.9)
+        hat.cube((-4, 15.4, -3.5), (8, 3, 7), lambda f: f.material(shell, grain=.4, fall=.5), inflate=.35)
+        hat.cube((-3, 18.5, -2.5), (6, 1, 5), lambda f: f.material(shell[1:], grain=.4), inflate=.3)
+        hat.cube((-.5, 15.6, -4), (1, 4, 8), lambda f: f.material(shell[2:], grain=.3), inflate=.1)
+        hat.cube((-1, 16, -5), (2, 2, 1), lambda f: f.plate(BRASS_TONE))
+        return motions(r, boss)
     hat.cube((-4, 15, -3.5), (8, 2, 7), lambda f: f.material(white, grain=.8), inflate=.45)
     hat.cube((-3, 17.3, -2.5), (6, 3, 5), lambda f: f.material(red, grain=.5, fall=.8))
     h2 = hat.bone('hat_tip', (0, 20, 0), (0, 0, 26))
@@ -307,8 +340,14 @@ def snowball_goblin():
     h3 = h2.bone('hat_tail', (0, 22.4, 0), (0, 0, 38))
     h3.cube((-1, 22.2, -1), (2, 3, 2), lambda f: f.material(red, grain=.5, fall=.8))
     h3.cube((-1.5, 24.8, -1.5), (3, 3, 3), lambda f: f.material(white, grain=.8))
+    return motions(r, boss)
+
+
+def motions(r, boss):
     a = r.anim('misc.idle', 1.6, True)
-    a.wave('head', (0, 0, 5)).wave('ear_r', (0, 0, 9), cycles=2).wave('ear_l', (0, 0, -9), cycles=2).wave('hat_tail', (0, 0, 10), phase=.2)
+    a.wave('head', (0, 0, 5)).wave('ear_r', (0, 0, 9), cycles=2).wave('ear_l', (0, 0, -9), cycles=2)
+    if not boss:
+        a.wave('hat_tail', (0, 0, 10), phase=.2)
     a.wave('body', (0, .35, 0), channel='position', cycles=2)
     a = r.anim('attack.throw', .45)
     a.rot('arm_r', (0, (0, 0, 0)), (.15, (-190, 0, 20)), (.26, (-45, 0, -10)), (.45, (0, 0, 0)))
@@ -316,7 +355,15 @@ def snowball_goblin():
     a = r.anim('misc.cackle', 1.0)
     a.rot('head', (0, (0, 0, 0)), (.15, (-26, 0, 0)), (.3, (-12, 0, 0)), (.45, (-26, 0, 0)), (.6, (-12, 0, 0)), (.75, (-24, 0, 0)), (1, (0, 0, 0)))
     a.rot('arm_l', (0, (0, 0, 0)), (.2, (-60, 40, 0)), (.8, (-60, 40, 0)), (1, (0, 0, 0)))
+    if boss:
+        a = r.anim('attack.volley', 1.0)
+        a.rot('arm_r', (0, (0, 0, 0)), *[p for k in range(3) for p in ((.12 + k * .3, (-190, 0, 20)), (.24 + k * .3, (-45, 0, -10)))], (1, (0, 0, 0)))
+        a.rot('body', (0, (0, 0, 0)), (.12, (-12, 14, 0)), (.24, (16, -14, 0)), (.42, (-8, 14, 0)), (.54, (16, -14, 0)), (.72, (-8, 14, 0)), (.84, (18, -14, 0)), (1, (0, 0, 0)))
+        a = r.anim('misc.whistle', 1.4)
+        a.rot('arm_r', (0, (0, 0, 0)), (.2, (-118, -34, 0)), (1.2, (-118, -34, 0)), (1.4, (0, 0, 0)))
+        a.rot('head', (0, (0, 0, 0)), (.2, (-14, 0, 0)), (1.2, (-20, 0, 0)), (1.4, (0, 0, 0)))
+        a.rot('arm_l', (0, (0, 0, 0)), (.3, (-130, 0, -20)), (.6, (-100, 0, -20)), (.9, (-130, 0, -20)), (1.2, (-100, 0, -20)), (1.4, (0, 0, 0)))
     return r
 
 
-ALL = [ice_walker, ice_archer, frost_wraith, snowball_goblin]
+ALL = [ice_walker, ice_archer, frost_wraith, snowball_goblin, goblin_foreman]

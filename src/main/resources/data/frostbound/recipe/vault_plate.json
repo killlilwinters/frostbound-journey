@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "I#I",
+    "#I#",
+    "I#I"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "#": "minecraft:polished_deepslate"
+  },
+  "result": {
+    "id": "frostbound:vault_plate",
+    "count": 8
+  }
+}

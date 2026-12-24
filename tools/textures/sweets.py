@@ -680,7 +680,8 @@ BLOCKS: dict[str, Callable[[], Image.Image]] = {
 def draw(blocks: dict, save: Callable, out: str, jar: str) -> None:
     """Called by gen_textures.py."""
     import sweet_items
-    for name, how in BLOCKS.items():
+    import works
+    for name, how in (BLOCKS | works.BLOCKS).items():
         blocks[name] = how()
     for name, ramp_ in sweet_items.CLUSTERS.items():
         blocks[name] = sweet_items.cluster(ramp_)
@@ -691,6 +692,7 @@ def draw(blocks: dict, save: Callable, out: str, jar: str) -> None:
         with open(path + ".mcmeta", "w", encoding="utf-8", newline="\n") as f:
             json.dump({"animation": {"frametime": ticks}}, f, indent=2)
             f.write("\n")
+    moving("sweet_belt", works.belt(), 2)
     pace = {"liquid_chocolate": (4, 2), "liquid_caramel": (5, 3), "white_chocolate": (4, 2)}
     for name, how in SHEETS.items():
         for kind, img, ticks in zip(("still", "flow"), how(), pace.get(name, (3, 1))):

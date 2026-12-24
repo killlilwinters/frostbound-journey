@@ -115,8 +115,9 @@ def hasp(f):
     f.stamp("front", 1, 1, ["dddd", "dddd", "dddd", "dddd", "dddd"], dict(d=IRON[1]))
 
 
-def chest():
-    rig = Rig("glacial_war_chest", width=128, seed=8)
+def chest(name="glacial_war_chest", seed=8, more=None):
+    """`more` may put something into the open chest; tools/works/chest.py builds another one on this frame."""
+    rig = Rig(name, width=128, seed=seed)
     base = rig.bone("base")
     for z in (-10, 8):
         base.cube((-15, 0, z), (30, 15, 2), front)
@@ -160,12 +161,14 @@ def chest():
     latch.cube((-2, 15, -13), (4, 1, 1), iron)
     lid.cube((-3, 14, -12), (6, 7, 1), hasp)
     lid.cube((-1, 13, -13.5), (2, 4, 2), iron)
+    if more:
+        more(rig, base, lid)
     return rig.bake()
 
 
-def export(assets):
+def export(assets, rig=None):
     """Geometry for client/RigMesh.java, and the texture."""
-    rig = chest()
+    rig = rig or chest()
     _dump(f"{assets}/rigs/{rig.name}.json", rig.geometry())
     Image.fromarray(rig.texture).save(f"{assets}/textures/entity/{rig.name}.png")
 

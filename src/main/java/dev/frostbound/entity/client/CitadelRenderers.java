@@ -229,7 +229,7 @@ final class CitadelRenderers {
 
     // ----------------------------------------------------------------------------------------------------------- the elves
     private static final class ElfRenderer<R extends LivingEntityRenderState & GeoRenderState> extends Walker<WorkshopElf, R> {
-        private static final Identifier[] COATS = {elf(""), elf("_red"), elf("_blue")};
+        private static final Identifier[] COATS = {elf(""), elf("_red"), elf("_blue"), elf("_brown")};
 
         ElfRenderer(EntityRendererProvider.Context context, EntityType<? extends WorkshopElf> type) {
             super(context, type, Gait.BIPED, 0.3F, false, false);

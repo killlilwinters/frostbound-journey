@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/above_the_weather",
+  "display": {
+    "icon": {
+      "id": "frostbound:pressure_valve"
+    },
+    "title": {
+      "translate": "advancement.frostbound.full_steam"
+    },
+    "description": {
+      "translate": "advancement.frostbound.full_steam.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

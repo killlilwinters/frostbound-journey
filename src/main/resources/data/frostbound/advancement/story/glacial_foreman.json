@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/full_steam",
+  "display": {
+    "icon": {
+      "id": "frostbound:golden_confectioner_key"
+    },
+    "title": {
+      "translate": "advancement.frostbound.glacial_foreman"
+    },
+    "description": {
+      "translate": "advancement.frostbound.glacial_foreman.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

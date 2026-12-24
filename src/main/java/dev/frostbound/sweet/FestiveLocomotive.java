@@ -70,6 +70,8 @@ public class FestiveLocomotive extends AbstractMinecart implements GeoEntity {
     private int sense = 1;
     private int fuel, pause, lost, stuck;
     private boolean express;
+    /** The Sky-Rail's own engine: it needs no coal, runs to and fro and is never written down. */
+    private boolean sky;
 
     public FestiveLocomotive(EntityType<? extends FestiveLocomotive> type, Level level) {
         super(type, level);
@@ -96,6 +98,8 @@ public class FestiveLocomotive extends AbstractMinecart implements GeoEntity {
     }
 
     boolean express() { return express; }
+
+    boolean sky() { return sky; }
 
     void stoke(int ticks) { fuel += ticks; }
 
@@ -125,6 +129,36 @@ public class FestiveLocomotive extends AbstractMinecart implements GeoEntity {
         entityData.set(SPARKS, newYear);
         place();
     }
+
+    /** Puts the Sky-Rail's train on its line, nose to {@code heading}. Without fire it only stands there. False where there is no rail. */
+    boolean stand(ServerLevel level, BlockPos rail, Direction heading, List<AbstractMinecart> train, boolean fired) {
+        line = RailLine.at(level, rail, heading);
+        if (line == null) return false;
+        sky = true;
+        at = (line.first() + line.last()) / 2;
+        fire(fired);
+        pause = 60;
+        for (AbstractMinecart car : train) {
+            cars.add(car.getUUID());
+            found.add(car);
+            car.addTag(TIMETABLE);
+            car.setPermanentlyInvulnerable(true);
+            Trains.COUPLED.add(car);
+        }
+        addTag(TIMETABLE);
+        setPermanentlyInvulnerable(true);
+        place();
+        return true;
+    }
+
+    /** It is on its way already, nose first or backing up. */
+    void come(boolean backwards) {
+        sense = backwards ? -1 : 1;
+        pause = 0;
+        speed = CRUISE;
+    }
+
+    void fire(boolean on) { fuel = on ? Integer.MAX_VALUE : 0; }
 
     // ------------------------------------------------------------------------- running
     @Override
@@ -178,7 +212,7 @@ public class FestiveLocomotive extends AbstractMinecart implements GeoEntity {
     /** Cars are remembered by name. Any that has not been loaded yet is waited for; one that is gone for good takes those behind it off the train. */
     private void gather(ServerLevel level) {
         if (found.size() == cars.size() && found.stream().allMatch(c -> c.isAlive() && c.level() == level)) return;
-        if (express) {                                                                                 // the ones that have left through the tunnel are not missed
+        if (express || sky) {                                                                          // the ones that have left through the tunnel are not missed
             found.removeIf(c -> !c.isAlive());
             cars.removeIf(id -> found.stream().noneMatch(c -> c.getUUID().equals(id)));
             return;
@@ -215,7 +249,8 @@ public class FestiveLocomotive extends AbstractMinecart implements GeoEntity {
         }
         if (express && tickCount % 110 == 60) ring();
         speed = go ? Math.min(cruise, speed + 0.006) : Math.max(0, speed - 0.012);
-        if (go && fuel > 0) fuel--;
+        if (go && fuel > 0 && !sky) fuel--;
+        if (sky && steam && pause == 40) whistle(1);
         if (speed <= 0) return;
         // rails for the next few blocks, so that it can slow down before the last one
         double reach = 1.0 + speed * speed / 0.024;
@@ -231,10 +266,11 @@ public class FestiveLocomotive extends AbstractMinecart implements GeoEntity {
         speed = Math.min(speed, Math.max(0, room));
         at += speed * sense;
         line.keep(tail() - 4, at + 6);
-        if (speed == 0 && pause == 0 && room < 0.05) {
+        if (speed == 0 && pause == 0 && room < 0.05 && !line.unseen(level, sense > 0)) {
             if (!express) {                                                                            // the end of the line: it waits a moment and comes back
                 sense = -sense;
-                pause = 100;
+                pause = sky ? 400 : 100;
+                if (sky) ring();
             }
         }
         if (go && tickCount % Math.max(4, (int) Math.round(1.9 / Math.max(speed, 0.08))) == 0) playSound(ModSounds.TRAIN_CHUG.get(), 0.9F, 0.92F + random.nextFloat() * 0.12F + (float) speed * 0.4F);
@@ -257,7 +293,7 @@ public class FestiveLocomotive extends AbstractMinecart implements GeoEntity {
 
     /** The rail under the engine is gone. It comes to rest where it is, and the cars are carts like any others again. */
     private void derail(ServerLevel level) {
-        if (express) {
+        if (express || sky) {
             vanish(level);
             return;
         }
@@ -346,7 +382,7 @@ public class FestiveLocomotive extends AbstractMinecart implements GeoEntity {
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         ItemStack held = player.getItemInHand(hand);
         if (!(level() instanceof ServerLevel level)) return InteractionResult.SUCCESS;
-        if (!express) {
+        if (!express && !sky) {
             if (held.is(ItemTags.FURNACE_MINECART_FUEL) && fuel + FUEL <= MOST_FUEL) {
                 fuel += FUEL;
                 held.consume(1, player);
@@ -413,7 +449,7 @@ public class FestiveLocomotive extends AbstractMinecart implements GeoEntity {
     public void remove(RemovalReason reason) {
         if (!level().isClientSide()) {
             if (reason == RemovalReason.KILLED && !cars.isEmpty() && level() instanceof ServerLevel level) spawnAtLocation(level, new ItemStack(Items.IRON_CHAIN, cars.size()));
-            if (express) List.copyOf(found).forEach(Entity::discard);
+            if (express || sky) List.copyOf(found).forEach(Entity::discard);
             if (reason.shouldDestroy()) release();
             else found.forEach(Trains.COUPLED::remove);
         }
@@ -461,7 +497,7 @@ public class FestiveLocomotive extends AbstractMinecart implements GeoEntity {
 
     // ------------------------------------------------------------------------- memory
     @Override
-    public boolean shouldBeSaved() { return !express && super.shouldBeSaved(); }
+    public boolean shouldBeSaved() { return !express && !sky && super.shouldBeSaved(); }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput out) {

@@ -2,6 +2,7 @@ package dev.frostbound.core;
 
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.arguments.FloatArgument;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.context.CommandContext;
 import dev.frostbound.config.FrostboundConfig;
@@ -9,6 +10,9 @@ import dev.frostbound.network.FrostboundNetworking;
 import dev.frostbound.survival.BlizzardManager;
 import dev.frostbound.survival.Exposure;
 import dev.frostbound.survival.WarmthManager;
+import dev.frostbound.works.WorksData;
+import dev.frostbound.works.WorksKeeper;
+import java.util.Locale;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -27,12 +31,24 @@ public final class FrostboundCommands {
             .then(Commands.literal("state")
                 .then(Commands.literal("cursed").executes(c -> setState(c, WorldState.CURSED_WINTER)))
                 .then(Commands.literal("liberated").executes(c -> setState(c, WorldState.LIBERATED_NEW_YEAR))))
+            .then(works())
             .then(Commands.literal("blizzard")
                 .then(Commands.literal("start").executes(c -> setBlizzard(c, true)))
                 .then(Commands.literal("stop").executes(c -> setBlizzard(c, false))))
             .then(Commands.literal("warmth")
                 .executes(FrostboundCommands::showWarmth)
                 .then(Commands.argument("value", FloatArgument.floatArg(0.0F, 100.0F)).executes(FrostboundCommands::setWarmth))));
+    }
+
+    /** One word for every step of the Confectionery Works, and one to begin again. */
+    private static LiteralArgumentBuilder<CommandSourceStack> works() {
+        var works = Commands.literal("works").then(Commands.literal("forget").executes(c -> { WorksKeeper.skip(c.getSource().getServer(), null); return 1; }));
+        for (WorksData.Step step : WorksData.Step.values()) works.then(Commands.literal(step.name().toLowerCase(Locale.ROOT)).executes(c -> {
+            WorksKeeper.skip(c.getSource().getServer(), step);
+            c.getSource().sendSuccess(() -> Component.literal("Confectionery Works: " + step), true);
+            return 1;
+        }));
+        return works;
     }
 
     private static int info(CommandContext<CommandSourceStack> ctx) {

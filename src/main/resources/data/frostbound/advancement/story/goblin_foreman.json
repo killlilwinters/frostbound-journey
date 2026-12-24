@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/full_steam",
+  "display": {
+    "icon": {
+      "id": "frostbound:confectioners_brass_wrench"
+    },
+    "title": {
+      "translate": "advancement.frostbound.goblin_foreman"
+    },
+    "description": {
+      "translate": "advancement.frostbound.goblin_foreman.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

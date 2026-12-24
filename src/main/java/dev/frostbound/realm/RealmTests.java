@@ -140,7 +140,7 @@ final class RealmTests {
         for (long seed = 0; seed < 5; seed++) {
             for (int ix = 2; ix < 10; ix++) for (int iz = -6; iz < 4; iz++) {
                 var island = Archipelago.main(seed, ix, iz);
-                t.assertTrue(!Reefs.works(ix, iz) || island == null, "An island in the place of the Works");
+                t.assertTrue(!Reefs.works(ix, iz) || island == null || island == Archipelago.PORCH, "An island in the place of the Works");
                 if (island == null || !island.reef()) continue;
                 islands++;
                 kinds.add(island.kind());

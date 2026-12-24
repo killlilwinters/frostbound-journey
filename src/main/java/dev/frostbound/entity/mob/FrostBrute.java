@@ -45,10 +45,15 @@ public class FrostBrute extends LegionMob {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        goalSelector.addGoal(3, new HeavyAttackGoal<>(this, 1.1, List.of(
+        goalSelector.addGoal(3, new HeavyAttackGoal<>(this, 1.1, moves()));
+    }
+
+    /** What it can do with that hammer. Asked for once, while it is still being made. */
+    protected List<HeavyAttackGoal.Move> moves() {
+        return List.of(
             new HeavyAttackGoal.Move("swing", 10, 18, 0.0, 1.9, 0, 5, this::swing),
             new HeavyAttackGoal.Move("slam", 14, 26, 0.0, 2.8, 110, 6, this::slam),
-            new HeavyAttackGoal.Move("throw", 11, 20, 6.0, 20.0, 90, 4, this::hurlIce))));
+            new HeavyAttackGoal.Move("throw", 11, 20, 6.0, 20.0, 90, 4, this::hurlIce));
     }
 
     private void swing(ServerLevel level, LivingEntity target) {

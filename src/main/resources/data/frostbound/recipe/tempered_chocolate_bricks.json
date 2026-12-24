@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CBC",
+    "BIB",
+    "CBC"
+  ],
+  "key": {
+    "C": "frostbound:cocoa_ingot",
+    "B": "frostbound:chocolate_bricks",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "frostbound:tempered_chocolate_bricks",
+    "count": 8
+  }
+}

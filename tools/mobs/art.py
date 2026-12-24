@@ -466,6 +466,14 @@ EGGS = {
         '........RRRw....', '......RRRRww....', '....RRRRRR......', '...wwwwwwwwww...', '...wwwwwwwwww...', B, '.bb.YYk..kYY.bb.',
         '.bbbYYk..kYYbbb.', '..b..........b..', '.....kkkkkk.....', '.....kwkwkk.....'],
         dict(R='#cf3236', w='#ffffff', b='#7aa6e0', Y='#ffe45c', k='#14203a'))),
+    'goblin_foreman': ('#5f8fd0', [('#4a74b4', 6), ('#83aee4', 4)], ([
+        '......yyyy......', '....yyYYYYyy....', '...yyyYkkYyyy...', '..yyyyyyyyyyyy..', B, B, '.bb.YYk..kYY.bb.',
+        '.bbbYYk..kYYbbb.', '..b..........b..', '.....kkkkkk.....', '.....kwkwkk.....', '....mmm..mmm....', '....mmm..mmm....'],
+        dict(y='#a8833a', Y='#cda656', w='#ffffff', b='#7aa6e0', k='#14203a', m='#5a2b2c'))),
+    'glacial_foreman': ('#8fc8e2', [('#c4e8f4', 7), ('#5f9fc4', 5)], ([
+        '.w...w.ww.w...w.', '.lw..wlwwlw..wl.', '..ll.llllll.ll..', '...llllllllll...', '...DDDDDDDDDD...', '....EE....EE....', B, '.....wkkkkw.....',
+        '.....wkkkkw.....', B, '....aaaaaaaa....', '....aaaaaaaa....', '.....aaaaaa.....'],
+        dict(w='#f2fdff', l='#d2f0f9', D='#28557c', E='#eaffff', k='#132a42', a='#4b3024'))),
     'frost_pillager': ('#8d979c', [('#767f86', 6)], ([
         '.hh..........hh.', '.h.h........h.h.', '...IIIIIIIIII...', '...IIIIiiIIII...', '....bbbbbbbb....', '...kE.nnn.Ek....',
         '....bb.nn.bb....', '....bb.nn.bb....', '.......nn.......', B, '..ffffffffffff..', '..CCfCCffCCfCC..', '...CCCCCCCCCC...',

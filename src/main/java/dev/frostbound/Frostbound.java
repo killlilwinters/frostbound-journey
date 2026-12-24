@@ -41,6 +41,7 @@ import dev.frostbound.tale.TaleBlocks;
 import dev.frostbound.tale.TaleEvents;
 import dev.frostbound.tale.TaleItems;
 import dev.frostbound.village.WinterVillagers;
+import dev.frostbound.works.WorksModule;
 import dev.frostbound.worldgen.FrostboundWorldgen;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -88,6 +89,7 @@ public final class Frostbound {
         NetherModule.init(modBus);
         RealmModule.init(modBus);
         CitadelModule.init(modBus);
+        WorksModule.init(modBus);
         PartyModule.init(modBus);
         SurvivalTests.init(modBus);
         MusicTests.init(modBus);

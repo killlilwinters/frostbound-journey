@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/glacial_foreman",
+  "display": {
+    "icon": {
+      "id": "frostbound:golden_truffle"
+    },
+    "title": {
+      "translate": "advancement.frostbound.golden_vault"
+    },
+    "description": {
+      "translate": "advancement.frostbound.golden_vault.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

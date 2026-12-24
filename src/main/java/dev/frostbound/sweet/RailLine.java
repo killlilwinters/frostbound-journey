@@ -146,6 +146,12 @@ final class RailLine {
         return true;
     }
 
+    /** Whether the line only seems to end here, because what comes next has not been loaded. */
+    boolean unseen(Level level, boolean ahead) {
+        Piece p = ahead ? pieces.getLast() : pieces.getFirst();
+        return p.dark == 0 && !level.isLoaded((ahead ? p.front : p.back).beyond(p.rail));
+    }
+
     /** Forgets what lies further off than this. */
     void keep(double from, double to) {
         while (pieces.size() > 1 && first + pieces.getFirst().length() < from) first += pieces.removeFirst().length();

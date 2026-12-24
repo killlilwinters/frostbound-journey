@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#P#",
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:brass_block",
+    "P": "frostbound:vault_plate"
+  },
+  "result": {
+    "id": "frostbound:vault_rib",
+    "count": 8
+  }
+}

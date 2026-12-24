@@ -11,7 +11,7 @@ import java.util.List;
  * Paths come first, then everything else finds its own free place, biggest first.
  */
 public final class CloudIsland extends Canvas {
-    public enum Kind { ARRIVAL, APPROACH, COTTAGE, HAMLET, GROVE, CANDY, POND, TOWER, SKERRY }
+    public enum Kind { ARRIVAL, APPROACH, COTTAGE, HAMLET, GROVE, CANDY, POND, TOWER, SKERRY, PORCH }
 
     /** Where a bridge ties up: the side it leaves by (north, east, south, west) and how far from the middle of that side. */
     public record Quay(int side, int off) {}
@@ -55,6 +55,15 @@ public final class CloudIsland extends Canvas {
                 }
                 works.add(firs(5));
                 for (int s : new int[]{-1, 1}) for (int z : new int[]{0, 7, 14}) works.add(() -> lamp(s * 4, z));
+                for (int x = 3; x <= reach; x++) for (int z = 0; z <= 6; z++) if (inside(x, 0, z)) flat[column(x, z)] = taken[column(x, z)] = true;       // the halt of the Sky-Rail
+            }
+            case PORCH -> {
+                for (int z = 0; z <= radius; z++) claim(1, z, 3);                 // one sees the Works from everywhere on the way to the bridge
+                for (int s : new int[]{-1, 1}) works.add(() -> head(1 + 3 * s, shore(radius, 1) - 1));
+                works.add(() -> board(1, 7));
+                works.add(house(3, 7));
+                works.add(crane());
+                works.add(firs(5, 0));                                            // low ones: nothing here may stand before the Works
             }
             case COTTAGE -> {
                 works.add(house(between(4, 5), between(8, 10)));
@@ -186,7 +195,7 @@ public final class CloudIsland extends Canvas {
     }
 
     private void paths(Kind kind, List<Quay> quays) {
-        double plaza = switch (kind) { case ARRIVAL -> 4.6; case GROVE -> 6.5; case SKERRY -> 0; case APPROACH -> 3.5; default -> 2.6; };
+        double plaza = switch (kind) { case ARRIVAL, PORCH -> 4.6; case GROVE -> 6.5; case SKERRY -> 0; case APPROACH -> 3.5; default -> 2.6; };
         for (int x = -7; x <= 7; x++) for (int z = -7; z <= 7; z++) if (Math.hypot(x, z) < plaza) trodden(x, z);
         for (Quay q : quays) {
             int from = shore(radius, q.off);
@@ -466,10 +475,12 @@ public final class CloudIsland extends Canvas {
 
     // ---- trees and sweets ----
 
-    private Runnable firs(int count) {
+    private Runnable firs(int count) { return firs(count, count / 2 + 1); }
+
+    private Runnable firs(int count, int great) {
         var at = new ArrayList<int[]>();
         for (int i = 0; i < count; i++) {
-            int half = i < count / 2 + 1 && radius > 12 ? 3 : 2;
+            int half = i < great && radius > 12 ? 3 : 2;
             int[] p = spot(half, 0.2, 0.86);
             if (p != null) at.add(new int[]{p[0], p[1], half});
         }
@@ -517,6 +528,52 @@ public final class CloudIsland extends Canvas {
             claim(s < 0 ? -8 : 7, z, 1);
             cane(s < 0 ? -8 : 7, z, 14, 4, s < 0 ? 1 : 3).run();
         }
+    }
+
+    // ---- the yard before the Confectionery Works ----
+
+    /** One of the two posts a great bridge hangs on. */
+    private void head(int x, int z) {
+        for (int y = 0; y <= 2; y++) set(x, y, z, "dark_oak_log axis=y");
+        set(x, 3, z, LAMP);
+    }
+
+    /** The name of the firm over the way, on two posts. */
+    private void board(int x, int z) {
+        for (int s : new int[]{-3, 3}) {
+            for (int y = 0; y <= 6; y++) set(x + s, y, z, "dark_oak_log axis=y");
+            set(x + s, 7, z, LAMP);
+            set(x + s - Integer.signum(s), 4, z, "dark_oak_stairs half=top facing=" + (s < 0 ? W : E));
+        }
+        for (int dx = -2; dx <= 2; dx++) {
+            set(x + dx, 5, z, "frostbound:chocolate_bricks");
+            set(x + dx, 6, z, Math.abs(dx) == 2 ? "dark_oak_slab type=bottom" : "stripped_dark_oak_log axis=x");
+        }
+        for (int dx = -1; dx <= 1; dx++) note(x + dx, 5, z - 1, "works.porch_" + (2 - dx), N);
+        set(x, 4, z, HUNG);
+    }
+
+    /** Where the clouds deliver: a crane, and what it has put down since anybody last fetched something. */
+    private Runnable crane() {
+        int[] at = spot(4, 0.35, 0.8);
+        if (at == null) return () -> {};
+        level(at[0], at[1], 3, 0);
+        return () -> {
+            frame(at[0], 0, at[1], at[0] > 0 ? 0 : 2);
+            for (int x = -3; x <= 3; x++) for (int z = -2; z <= 2; z++) if (Math.abs(x) + Math.abs(z) < 5) set(x, 0, z, "spruce_planks");
+            for (int y = 1; y <= 7; y++) set(-2, y, 0, y == 1 ? "stone_bricks" : "dark_oak_log axis=y");
+            for (int x = -3; x <= 3; x++) set(x, 8, 0, "stripped_dark_oak_log axis=x");
+            set(-3, 7, 0, "waxed_copper_block");
+            for (int k = 0; k < 3; k++) set(k - 1, 5 + k, 0, "dark_oak_stairs half=top facing=west");
+            for (int y = 5; y <= 7; y++) set(3, y, 0, "iron_chain axis=y");
+            set(3, 4, 0, "barrel facing=up");
+            int n = 0;
+            for (int[] p : new int[][]{{0, 1, -2}, {1, 1, -2}, {0, 2, -2}, {2, 1, -1}, {-1, 1, 2}, {0, 1, 2}, {2, 1, 2}}) set(p[0], p[1], p[2], n++ % 3 == 1 ? "frostbound:wax_sealed_crate" : "barrel facing=" + pick("up", N, E));
+            set(1, 2, -2, "snow layers=3");
+            set(-1, 2, 2, "snow layers=2");
+            chest(3, 1, 1, "works_pantry", W);
+            post(1, 1, 2, "works.porch_4", 0);
+        };
     }
 
     private Runnable canes(int count) {

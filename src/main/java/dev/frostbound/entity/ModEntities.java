@@ -9,6 +9,8 @@ import dev.frostbound.entity.mob.FrostBrute;
 import dev.frostbound.entity.mob.FrostPillager;
 import dev.frostbound.entity.mob.FrostWraith;
 import dev.frostbound.entity.mob.GildedWarden;
+import dev.frostbound.entity.mob.GlacialForeman;
+import dev.frostbound.entity.mob.GoblinForeman;
 import dev.frostbound.entity.mob.IceArcher;
 import dev.frostbound.entity.mob.IceWalker;
 import dev.frostbound.entity.mob.LabyrinthWarden;
@@ -71,6 +73,12 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<LabyrinthWarden>> LABYRINTH_WARDEN = ENTITIES.registerEntityType(
         "labyrinth_warden", LabyrinthWarden::new, MobCategory.MONSTER, b -> b.sized(0.9F, 2.6F).eyeHeight(2.3F).notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(10));
 
+    /** The two who give the orders in the Confectionery Works: one on the belts, one in the frozen wing. */
+    public static final DeferredHolder<EntityType<?>, EntityType<GoblinForeman>> GOBLIN_FOREMAN = ENTITIES.registerEntityType(
+        "goblin_foreman", GoblinForeman::new, MobCategory.MONSTER, b -> b.sized(0.5F, 1.15F).eyeHeight(0.75F).notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(8));
+    public static final DeferredHolder<EntityType<?>, EntityType<GlacialForeman>> GLACIAL_FOREMAN = ENTITIES.registerEntityType(
+        "glacial_foreman", GlacialForeman::new, MobCategory.MONSTER, b -> b.sized(1.5F, 3.0F).eyeHeight(2.5F).notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(10));
+
     /** Keeps the crypt beneath the abbey. */
     public static final DeferredHolder<EntityType<?>, EntityType<GildedWarden>> GILDED_WARDEN = ENTITIES.registerEntityType(
         "gilded_warden", GildedWarden::new, MobCategory.MONSTER, b -> b.sized(0.9F, 2.6F).eyeHeight(2.3F).notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(10));
@@ -115,6 +123,8 @@ public final class ModEntities {
         event.put(SNOWBALL_GOBLIN.get(), SnowballGoblin.createAttributes().build());
         event.put(FROST_PILLAGER.get(), FrostPillager.createAttributes().build());
         event.put(FROST_BRUTE.get(), FrostBrute.createAttributes().build());
+        event.put(GOBLIN_FOREMAN.get(), GoblinForeman.createAttributes().build());
+        event.put(GLACIAL_FOREMAN.get(), GlacialForeman.createAttributes().build());
         event.put(UNDEAD_ICEMAN.get(), UndeadIceman.createAttributes().build());
         event.put(UNDEAD_ICE_ARCHER.get(), UndeadIceArcher.createAttributes().build());
         event.put(LABYRINTH_WARDEN.get(), LabyrinthWarden.createAttributes().build());

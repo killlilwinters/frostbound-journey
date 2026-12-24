@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NIN",
+    "ICI",
+    "NIN"
+  ],
+  "key": {
+    "N": "minecraft:copper_nugget",
+    "I": "minecraft:copper_ingot",
+    "C": "frostbound:copper_pipe_valve"
+  },
+  "result": {
+    "id": "frostbound:pressure_valve",
+    "count": 1
+  }
+}

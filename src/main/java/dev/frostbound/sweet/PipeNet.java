@@ -57,7 +57,7 @@ public final class PipeNet {
             BlockPos at = open.remove();
             for (Direction side : Direction.values()) {
                 BlockPos next = at.relative(side);
-                if (!steps.containsKey(next) && joins(level.getBlockState(next))) {
+                if (!steps.containsKey(next) && (!(level instanceof Level world) || world.isLoaded(next)) && joins(level.getBlockState(next))) {
                     steps.put(next, steps.get(at) + 1);
                     open.add(next);
                 }

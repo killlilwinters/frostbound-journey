@@ -99,5 +99,6 @@ public final class CloudRealmChunkGenerator extends ChunkGenerator {
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
             for (var bridge : Archipelago.links(seed, ix + dx, iz + dz)) Archipelago.draw(seed, bridge).place(level, clip, random);
         if (CitadelSite.near(clip)) for (var part : CitadelSite.parts()) part.place(level, clip, random);
+        for (var part : WorksSite.near(clip)) part.place(level, clip, random);
     }
 }

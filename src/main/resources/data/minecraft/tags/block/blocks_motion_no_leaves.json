@@ -237,6 +237,14 @@
     "frostbound:hanging_star_bell",
     "frostbound:mill_wheel",
     "frostbound:striped_rail_signal",
-    "frostbound:rail_portal"
+    "frostbound:rail_portal",
+    "frostbound:tempered_chocolate_bricks",
+    "frostbound:steam_shutter",
+    "frostbound:vault_plate",
+    "frostbound:vault_rib",
+    "frostbound:sweet_conveyor",
+    "frostbound:pressure_valve",
+    "frostbound:vault_lock",
+    "frostbound:confectioner_treasury_chest"
   ]
 }

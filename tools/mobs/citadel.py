@@ -432,13 +432,13 @@ def santa_claus():
 
 
 # ------------------------------------------------------------------------------------------------------------- elves
-COATS = (ramp('#22351f', '#35502f', '#48683d', n=5), RED, ramp('#25384d', '#365270', '#4c6c8a', n=5))
+COATS = (ramp('#22351f', '#35502f', '#48683d', n=5), RED, ramp('#25384d', '#365270', '#4c6c8a', n=5), ramp('#3a241b', '#57382a', '#714c39', n=5))
 
 
 def workshop_elf(coat=0):
-    """Knee-high to a villager, with a villager's nose. Three coats: spruce green, madder red, slate blue."""
+    """Knee-high to a villager, with a villager's nose. Three coats: spruce green, madder red, slate blue; a fourth, brown with an apron, belongs to Nettie Nougat."""
     r = Rig('workshop_elf', 64, seed=109, visible=(2, 2))
-    cloth, trim = COATS[coat], (BUCKLE, SHEEP, BUCKLE)[coat]
+    cloth, trim = COATS[coat], (BUCKLE, SHEEP, BUCKLE, SHEEP)[coat]
     hose = ramp('#8f8d84', '#bdbab0', n=4)
     apron = ramp('#4a3320', '#66492f', '#7d5c3e', n=4)
     root = r.bone('root')
@@ -458,6 +458,8 @@ def workshop_elf(coat=0):
     def tunic(f):
         f.material(cloth, grain=.7, fall=.7, streak=.3)
         f.rows(5, 6, apron[:2]).stamp('front', 3, 5, ['b'], {'b': BUCKLE[2]})
+        if coat == 3:
+            f.stamp('front', 1, 1, ['.aba.', 'aabaa', 'baaab', 'aabaa', '.....', 'aaaaa'], {'a': '#cdbfa2', 'b': '#bfb093'})
     body.cube((-3.5, 6, -2), (7, 7, 4), tunic)
     body.cube((-3.5, 4, -2), (7, 3, 4), lambda f: f.material(cloth, grain=.7, fall=.5, streak=.4).tatter(2, edge=trim[1:]), inflate=.35)
     body.cube((-4, 11.4, -2.5), (8, 2, 5), lambda f: f.material(cloth[1:], grain=.6).tatter(1, edge=trim[1:]), inflate=.2)
@@ -477,7 +479,7 @@ def workshop_elf(coat=0):
         arm = body.bone('arm_' + s, (sx * 4.5, 12, 0))
         arm.cube((3.5 if sx > 0 else -5.5, 6, -1), (2, 7, 2), lambda f: (f.material(cloth, grain=.7, fall=.6, streak=.3), f.rows(5, 7, SKIN[1:4])), mirror=sx > 0, share='arm', inflate=.2)
     hat = head.bone('hat', (0, 19, 0))
-    hat.cube((-3.5, 18.6, -3), (7, 2, 6), lambda f: f.material(trim if coat == 1 else cloth[2:], grain=.8), inflate=.45)
+    hat.cube((-3.5, 18.6, -3), (7, 2, 6), lambda f: f.material(trim if coat in (1, 3) else cloth[2:], grain=.8), inflate=.45)
     hat.cube((-2.5, 20.8, -2), (5, 3, 4), wool(cloth))
     tip = hat.bone('hat_tip', (0, 23.4, 0), (10, 0, -20))
     tip.cube((-1.5, 23.2, -1), (3, 3, 2), wool(cloth))

@@ -391,6 +391,150 @@
       }
     ]
   },
+  "entity.goblin_foreman.ambient": {
+    "subtitle": "subtitles.frostbound.entity.goblin_foreman.ambient",
+    "sounds": [
+      {
+        "name": "frostbound:entity/snowball_goblin/cackle1",
+        "volume": 1.0,
+        "pitch": 0.78
+      },
+      {
+        "name": "frostbound:entity/snowball_goblin/cackle2",
+        "volume": 1.0,
+        "pitch": 0.78
+      },
+      {
+        "name": "frostbound:entity/snowball_goblin/cackle3",
+        "volume": 1.0,
+        "pitch": 0.78
+      },
+      {
+        "name": "frostbound:entity/snowball_goblin/cackle4",
+        "volume": 1.0,
+        "pitch": 0.78
+      }
+    ]
+  },
+  "entity.goblin_foreman.hurt": {
+    "subtitle": "subtitles.frostbound.entity.goblin_foreman.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vex.hurt",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.goblin_foreman.death": {
+    "subtitle": "subtitles.frostbound.entity.goblin_foreman.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vex.death",
+        "type": "event",
+        "pitch": 0.65,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.goblin_foreman.whistle": {
+    "subtitle": "subtitles.frostbound.entity.goblin_foreman.whistle",
+    "sounds": [
+      {
+        "name": "frostbound:entity/goblin_foreman/whistle1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/goblin_foreman/whistle2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.glacial_foreman.ambient": {
+    "subtitle": "subtitles.frostbound.entity.glacial_foreman.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.ambient",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.glacial_foreman.hurt": {
+    "subtitle": "subtitles.frostbound.entity.glacial_foreman.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.hurt",
+        "type": "event",
+        "pitch": 0.62,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.glacial_foreman.death": {
+    "subtitle": "subtitles.frostbound.entity.glacial_foreman.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.death",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.glacial_foreman.armour": {
+    "subtitle": "subtitles.frostbound.entity.glacial_foreman.armour",
+    "sounds": [
+      {
+        "name": "minecraft:block.packed_ice.hit",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.glacial_foreman.bare": {
+    "subtitle": "subtitles.frostbound.entity.glacial_foreman.bare",
+    "sounds": [
+      {
+        "name": "frostbound:entity/permafrost_pylon/shatter1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/permafrost_pylon/shatter2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.glacial_foreman.freeze": {
+    "subtitle": "subtitles.frostbound.entity.glacial_foreman.freeze",
+    "sounds": [
+      {
+        "name": "minecraft:block.powder_snow.place",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.packed_ice.place",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ]
+  },
   "entity.undead_iceman.ambient": {
     "subtitle": "subtitles.frostbound.entity.undead_iceman.ambient",
     "sounds": [

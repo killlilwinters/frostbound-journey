@@ -364,9 +364,24 @@ def weep(seed):
     return reverb(np.concatenate(parts), 2.4, 0.6, seed, 2400)
 
 
+def pea_whistle(seed):
+    """A brass whistle with a pea in it: two short blasts and a long one, a little breathless."""
+    rng, parts = np.random.default_rng(seed), []
+    for length in ((0.13, 0.13, 0.5), (0.1, 0.55))[seed % 2]:
+        t = t_axis(length)
+        pea = 0.5 + 0.5 * np.sin(2 * np.pi * 34 * t + rng.uniform(0, 6))
+        f = 2050 + 130 * pea - 260 * np.exp(-t * 40)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        tone = np.sin(ph) + 0.45 * np.sin(ph * 1.18) + 0.12 * np.sin(2 * ph)
+        air = filtered(rng.standard_normal(len(t)), band(2600, 900))
+        env = np.clip(t / 0.012, 0, 1) * np.clip((t[-1] - t) / 0.04, 0, 1) * (0.55 + 0.45 * pea)
+        parts += [(norm(tone) * 0.8 + norm(air) * 0.18) * env, np.zeros(int(0.07 * SR))]
+    return reverb(np.concatenate(parts), 0.9, 0.25, seed, 4200)
+
+
 SYNTH = {'fallen_arch_deacon/chant': (chant, 3, 0.8), 'weeping_frost_statue/weep': (weep, 4, 0.6), 'reindeer/bells': (bells, 3, 0.7), 'frost_pillager/horn': (war_horn, 1, 0.95), 'frost_wraith/shriek': (shriek, 2, 0.8),
          'frost_wraith/whisper': (whisper, 3, 0.6), 'snowball_goblin/cackle': (cackle, 4, 0.7), 'frost_brute/slam': (slam, 2, 0.95),
-         'nutcracker_golem/clockwork': (clockwork, 2, 0.6), 'labyrinth_warden/roar': (roar, 2, 0.95), 'sled/glide': (glide, 2, 0.5),
+         'goblin_foreman/whistle': (pea_whistle, 2, 0.6), 'nutcracker_golem/clockwork': (clockwork, 2, 0.6), 'labyrinth_warden/roar': (roar, 2, 0.95), 'sled/glide': (glide, 2, 0.5),
          'frost_king/roar': (king_roar, 2, 0.95), 'frost_king/voice': (king_voice, 3, 0.85), 'frost_king/breath': (king_breath, 2, 0.6),
          'frost_king/strain': (strain, 3, 0.85), 'frost_king/blink': (blink, 2, 0.8), 'frost_king/nova': (nova, 2, 0.95),
          'permafrost_pylon/shatter': (glassfall, 2, 0.9), 'citadel/fanfare': (fanfare, 1, 0.8), 'citadel/chimes': (chimes, 1, 0.7),
@@ -395,6 +410,10 @@ EVENTS = {
     'frost_pillager.horn': ours('frost_pillager/horn'), 'frost_pillager.shoot': vanilla('item.crossbow.shoot', 0.8),
     'frost_brute.ambient': vanilla('entity.ravager.ambient', 0.75), 'frost_brute.hurt': vanilla('entity.ravager.hurt', 0.75), 'frost_brute.death': vanilla('entity.ravager.death', 0.7),
     'frost_brute.slam': ours('frost_brute/slam'), 'frost_brute.swing': vanilla('item.trident.throw', 0.55),
+    'goblin_foreman.ambient': [dict(s, pitch=0.78) for s in ours('snowball_goblin/cackle')], 'goblin_foreman.hurt': vanilla('entity.vex.hurt', 0.75), 'goblin_foreman.death': vanilla('entity.vex.death', 0.65),
+    'goblin_foreman.whistle': ours('goblin_foreman/whistle'),
+    'glacial_foreman.ambient': vanilla('entity.ravager.ambient', 0.6), 'glacial_foreman.hurt': vanilla('entity.ravager.hurt', 0.62), 'glacial_foreman.death': vanilla('entity.ravager.death', 0.55) + vanilla('block.glass.break', 0.5),
+    'glacial_foreman.armour': vanilla('block.packed_ice.hit', 0.55), 'glacial_foreman.bare': ours('permafrost_pylon/shatter'), 'glacial_foreman.freeze': vanilla('block.powder_snow.place', 0.5) + vanilla('block.packed_ice.place', 0.6),
     'undead_iceman.ambient': vanilla('entity.husk.ambient', 0.62, 0.7), 'undead_iceman.hurt': vanilla('entity.husk.hurt', 0.7), 'undead_iceman.death': vanilla('entity.husk.death', 0.66),
     'undead_ice_archer.ambient': vanilla('entity.bogged.ambient', 0.75), 'undead_ice_archer.hurt': vanilla('entity.bogged.hurt', 0.8), 'undead_ice_archer.death': vanilla('entity.bogged.death', 0.75),
     'labyrinth_warden.ambient': vanilla('entity.piglin_brute.ambient', 0.5), 'labyrinth_warden.hurt': vanilla('entity.iron_golem.damage', 0.7, 0.8), 'labyrinth_warden.death': ours('labyrinth_warden/roar', 1.0, 0.75),

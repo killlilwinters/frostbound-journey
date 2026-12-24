@@ -1,6 +1,8 @@
 package dev.frostbound.sweet;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.castle.BlockSpecs;
+import dev.frostbound.castle.SkyRail;
 import dev.frostbound.citadel.CitadelTests;
 import dev.frostbound.effect.ChilledEffect;
 import dev.frostbound.entity.ModEntities;
@@ -27,6 +29,7 @@ import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
@@ -51,6 +54,7 @@ final class SweetTests {
         tests.register("sweet_ambush", () -> SweetTests::ambush);
         tests.register("sweet_train", () -> SweetTests::train);
         tests.register("sweet_timetable", () -> SweetTests::timetable);
+        tests.register("sweet_skyrail", () -> SweetTests::skyrail);
         tests.register(bus);
     }
 
@@ -73,6 +77,48 @@ final class SweetTests {
         for (int cx = x - 24 >> 4; cx <= x + 24 >> 4; cx++) for (int cz = 4000 - 24 >> 4; cz <= 4000 + 24 >> 4; cz++) level.setChunkForced(cx, cz, awake);
         if (awake) for (BlockPos p : BlockPos.betweenClosed(x - 20, 100, 4000 - 20, x + 20, 100, 4000 + 20)) level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
         return new BlockPos(x, 101, 4000);
+    }
+
+    /** The line from the Works to the Citadel is one line, its pipeline is one pipe, and the Express finds its way home on it. */
+    private static void skyrail(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        BlockPos o = new BlockPos(16000, 0, 4096);
+        for (int x = o.getX() >> 4; x <= o.getX() + 250 >> 4; x++) for (int z = o.getZ() - 140 >> 4; z <= o.getZ() - 40 >> 4; z++) level.setChunkForced(x, z, true);
+        // first everything it stands on, then the rails: one without a footing would fall off at once
+        for (boolean rails : new boolean[]{false, true}) for (int[] q : SkyRail.SQUARES) {
+            SkyRail square = new SkyRail(q[0], q[1], SkyRail.REACH);
+            BlockState[] states = BlockSpecs.states(square);
+            for (int x = -square.reach; x <= square.reach; x++) for (int z = -square.reach; z <= square.reach; z++) for (int y = -square.down; y <= square.up; y++) {
+                BlockState s = states[square.cell(x, y, z)];
+                if (s != null && !s.isAir() && s.getBlock() instanceof BaseRailBlock == rails) level.setBlock(o.offset(q[0] + x, SkyRail.MIDDLE + y, q[1] + z), s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        BlockPos halt = o.offset(SkyRail.HALT[0], SkyRail.HALT[1], SkyRail.HALT[2]);
+        RailLine line = RailLine.at(level, halt, Direction.EAST);
+        t.assertTrue(line != null, "No rail at the halt");
+        int n = 1;
+        while (line.ahead(level, false)) n++;
+        BlockPos end = line.pieces().getLast().rail().subtract(o);
+        t.assertTrue(end.equals(new BlockPos(227, 113, -111)), "After " + n + " rails the line ends at " + end);
+        var first = SkyRail.pipes().getFirst();
+        var net = PipeNet.reach(level, o.offset(first[0], first[1], first[2]), 9999).keySet();
+        t.assertTrue(net.stream().anyMatch(p -> level.getBlockState(p).is(SweetBlocks.COPPER_PIPE_VALVE)), "Of " + net.size() + " pieces of pipe none is the tap at the halt");
+        t.assertTrue(SkyExpress.come(level, o.offset(SkyRail.HALT_ENTRY[0], SkyRail.HALT_ENTRY[1], SkyRail.HALT_ENTRY[2]), Direction.SOUTH, false), "No rail where the Express comes in");
+        t.startSequence()
+            .thenExecuteAfter(330, () -> {
+                FestiveLocomotive engine = SkyExpress.find(level);
+                t.assertTrue(engine != null, "The Express is lost");
+                t.assertTrue(engine.position().closerThan(Vec3.atBottomCenterOf(halt), 1.5) && !engine.moving(), "It stands at " + engine.position().subtract(o.getX(), 0, o.getZ()));
+                t.assertTrue(engine.cars().size() == 6 && engine.cars().stream().allMatch(car -> car.isAlive() && car.distanceTo(engine) < 14), engine.cars().size() + " cars have come along");
+            })
+            .thenExecuteAfter(480, () -> {                                                                // twenty seconds at the halt, and back the way it came
+                FestiveLocomotive engine = SkyExpress.find(level);
+                t.assertTrue(engine != null && engine.moving() && engine.getX() > halt.getX() + 4, "It does not go back");
+                engine.cars().forEach(Entity::discard);
+                engine.discard();
+                for (int x = o.getX() >> 4; x <= o.getX() + 250 >> 4; x++) for (int z = o.getZ() - 140 >> 4; z <= o.getZ() - 40 >> 4; z++) level.setChunkForced(x, z, false);
+            })
+            .thenSucceed();
     }
 
     /** Raiders come to lie in wait on a pipe overhead, and stand on it. Without a pipe nobody comes. */

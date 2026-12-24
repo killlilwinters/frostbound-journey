@@ -1,5 +1,6 @@
 package dev.frostbound.effect;
 
+import dev.frostbound.entity.mob.GlacialForeman;
 import dev.frostbound.registry.ModEffects;
 import dev.frostbound.survival.WarmthManager;
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +21,7 @@ public class ThawEffect extends InstantaneousMobEffect {
         mob.removeEffect(ModEffects.CHILLED);
         mob.setTicksFrozen(0);
         if (mob instanceof Player player) WarmthManager.add(player, 40.0F);
+        if (mob instanceof GlacialForeman foreman) foreman.steamed(level);
         return true;
     }
 }

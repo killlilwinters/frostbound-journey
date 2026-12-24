@@ -57,6 +57,11 @@ public class SnowballGoblin extends LegionMob implements RangedAttackMob {
     }
 
     // -------------------------------------------------------------------------------------------------------- thieving
+    /** Whether it runs off with what lies about. */
+    protected boolean thieves() {
+        return true;
+    }
+
     public boolean hasLoot() {
         return !getItemBySlot(EquipmentSlot.OFFHAND).isEmpty();
     }
@@ -80,11 +85,15 @@ public class SnowballGoblin extends LegionMob implements RangedAttackMob {
     public void performRangedAttack(LivingEntity target, float power) {
         if (!(level() instanceof ServerLevel level) || hasLoot()) return;
         triggerAnim("action", "throw");
+        pelt(level, target, 7.0F);
+    }
+
+    protected final void pelt(ServerLevel level, LivingEntity target, float spread) {
         PackedSnowball ball = new PackedSnowball(level, this, new ItemStack(Items.SNOWBALL)).strength(1.0F, 1.1F, 0);
         double dx = target.getX() - getX();
         double dz = target.getZ() - getZ();
         double arc = Math.sqrt(dx * dx + dz * dz) * 0.2;
-        Projectile.spawnProjectileUsingShoot(ball, level, ItemStack.EMPTY, dx, target.getEyeY() - 0.6 - ball.getY() + arc, dz, 1.5F, 7.0F);
+        Projectile.spawnProjectileUsingShoot(ball, level, ItemStack.EMPTY, dx, target.getEyeY() - 0.6 - ball.getY() + arc, dz, 1.5F, spread);
         playSound(SoundEvents.SNOW_GOLEM_SHOOT, 0.9F, 1.3F + getRandom().nextFloat() * 0.4F);
     }
 
@@ -110,7 +119,7 @@ public class SnowballGoblin extends LegionMob implements RangedAttackMob {
 
         @Override
         public boolean canUse() {
-            if (hasLoot() || getRandom().nextInt(reducedTickDelay(10)) != 0) return false;
+            if (!thieves() || hasLoot() || getRandom().nextInt(reducedTickDelay(10)) != 0) return false;
             prize = level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(12.0, 4.0, 12.0),
                     i -> i.isAlive() && !i.getItem().isEmpty() && !i.hasPickUpDelay() && getSensing().hasLineOfSight(i)).stream()
                 .min(Comparator.comparingDouble(SnowballGoblin.this::distanceToSqr)).orElse(null);

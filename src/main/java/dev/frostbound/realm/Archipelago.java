@@ -77,6 +77,9 @@ final class Archipelago {
     static final Island CITADEL = new Island(0, 0, CitadelSite.CENTRE.getY(), 74, 0, null),
             MILL = new Island(CitadelSite.ANNEX.getX(), CitadelSite.ANNEX.getZ(), CitadelSite.ANNEX.getY(), 18, 0, null);
 
+    /** Before the Confectionery Works: whoever comes on foot comes over this one. */
+    static final Island PORCH = new Island(287, -204, 88, 20, 0x5011D, Kind.PORCH);
+
     /** The island of a lattice cell, or null where the Citadel needs the sky. */
     static Island main(long seed, int ix, int iz) {
         long salt = hash(seed, ix, iz);
@@ -84,6 +87,7 @@ final class Archipelago {
         if (ix == 0 && iz == -3) return new Island(0, -3 * STEP, 90, 25, salt, Kind.ARRIVAL);
         if (ix == 0 && iz == -1) return new Island(0, -STEP, 90, 21, salt, Kind.APPROACH);
         if (Math.abs(ix) <= 1 && iz >= -1 && iz <= 2 || Math.abs(ix) == 2 && (iz == 0 || iz == 1)) return null;
+        if (ix == 4 && iz == -3) return PORCH;
         if (Reefs.works(ix, iz)) return null;
         if (ix == 0 && iz == -2) return new Island((int) (salt >>> 5 & 7) - 4, -2 * STEP, 85 + Math.floorMod(salt >>> 20, 5), 23, salt, Kind.HAMLET);
         Kind[] kinds = {Kind.COTTAGE, Kind.GROVE, Kind.HAMLET, Kind.CANDY, Kind.COTTAGE, Kind.POND, Kind.TOWER, Kind.COTTAGE};
@@ -92,11 +96,18 @@ final class Archipelago {
         // Broad waves of height, with a little of its own for every island.
         double wave = Math.sin(ix * .9 + iz * .55 + (seed & 63)) + Math.sin(iz * .8 - ix * .4 + (seed >> 6 & 63));
         int top = 94 + (int) Math.round(8 * wave) + Math.floorMod(salt >>> 30, 9) - 4;
+        // From the portal a straight way leads east to the Works, and no bridge of it may be too steep to hang.
+        boolean way = iz == -3 && ix >= 1 && ix <= 3;
+        if (way) top = Math.clamp(top, 87, 91);
         int x = ix * STEP + Math.floorMod(salt >>> 40, 15) - 7, z = iz * STEP + Math.floorMod(salt >>> 48, 15) - 7;
         // In the reefs one island in seven is still an ordinary one.
         boolean chair = ix == CHAIR_X && iz == CHAIR_Z;
-        if (!Reefs.here(x, z) || !chair && Math.floorMod(salt >>> 20, 7) == 0) return new Island(x, z, top, radius, salt, kind);
+        if (!Reefs.here(x, z) || !chair && !(ix == 2 && iz == -2) && Math.floorMod(salt >>> 20, 7) == 0) return new Island(x, z, top, radius, salt, kind);
         ReefIsland.Kind reef = chair ? ReefIsland.Kind.CHAIR : REEFS[Math.floorMod(salt >>> 12, REEFS.length)];
+        // Over these two runs the Sky-Rail.
+        boolean under = ix == 2 && iz == -2;
+        if (under || chair) top = Math.min(top, under ? 72 : 83);
+        if (under && (reef == ReefIsland.Kind.TOWER || reef == ReefIsland.Kind.GROVE)) reef = ReefIsland.Kind.SIDING;
         return new Island(x, z, top + Math.floorMod(salt >>> 34, 7) - 3, chair ? 14 : (reef == ReefIsland.Kind.TOWER ? 19 : 16) + Math.floorMod(salt, reef == ReefIsland.Kind.TOWER ? 6 : 9), salt, reef);
     }
 
@@ -148,10 +159,13 @@ final class Archipelago {
         int line = east ? Math.floorDiv(a.z + b.z, 2) : Math.floorDiv(a.x + b.x, 2);
         int from = (east ? a.x : a.z) + a.shore(line - (east ? a.z : a.x)) - 2;
         int to = (east ? b.x : b.z) - b.shore(line - (east ? b.z : b.x)) + 2;
-        if (to - from < 7) return null;
+        if (to - from < 7 || far(a, line - (east ? a.z : a.x)) || far(b, line - (east ? b.z : b.x))) return null;
         Tie tie = tie(seed, a, b, east, to - from + 1);
         return tie == null ? null : new Bridge(a, b, east, east ? from : line, east ? line : from, to - from + 1, tie);
     }
+
+    /** Whether a bridge would only graze this island. */
+    private static boolean far(Island island, int off) { return Math.abs(off) > 0.72 * island.radius; }
 
     /** Between two islands of the reefs run pipes and railways, wherever they can climb that far. Everything else hangs on ropes. */
     private static Tie tie(long seed, Island a, Island b, boolean east, int length) {
@@ -181,6 +195,7 @@ final class Archipelago {
         if (island.kind instanceof ReefIsland.Kind reef) return new ReefIsland(reef, island.radius, island.salt, ties);
         List<Quay> quays = new ArrayList<>(ties.stream().map(t -> new Quay(t.side(), t.off())).toList());
         if (island.kind == Kind.APPROACH) quays.add(new Quay(2, 0));     // the stone bridge to the gate
+        if (island.kind == Kind.PORCH) quays.add(new Quay(2, 1));        // the wooden one to the Works
         return new CloudIsland((Kind) island.kind, island.radius, island.salt, quays);
     }
 

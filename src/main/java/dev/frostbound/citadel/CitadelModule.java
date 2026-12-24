@@ -2,6 +2,7 @@ package dev.frostbound.citadel;
 
 import dev.frostbound.Frostbound;
 import dev.frostbound.registry.ModItems;
+import dev.frostbound.works.WorksModule;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -68,7 +69,7 @@ public final class CitadelModule {
     static final DeferredItem<Item> STAR = ITEMS.registerSimpleItem("solstice_star");
 
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachineEntity>> MACHINE = ENTITIES.register("citadel_machine",
-            () -> new BlockEntityType<>(MachineEntity::new, GEAR.get(), CONVEYOR.get()));
+            () -> new BlockEntityType<>(MachineEntity::new, GEAR.get(), CONVEYOR.get(), WorksModule.CONVEYOR.get()));
 
     public static void init(IEventBus modBus) {
         for (var block : java.util.List.of(GEAR, CONVEYOR, BRAZIER, BELL, CANDLELIT_GLASS, CHANDELIER)) ModItems.CREATIVE_ORDER.add(ITEMS.registerSimpleBlockItem(block));

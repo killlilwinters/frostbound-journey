@@ -3,6 +3,7 @@ package dev.frostbound.realm;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.frostbound.Frostbound;
+import dev.frostbound.citadel.WorkshopElf;
 import dev.frostbound.core.ServerTasks;
 import dev.frostbound.entity.FrostSpawns;
 import dev.frostbound.sweet.SweetModule;
@@ -67,6 +68,9 @@ final class RealmResidents {
             if (pending != null) {
                 for (Spawn spawn : pending) {
                     if (spawn.id.equals("gift_cart")) roll(level, spawn.pos);
+                    else if (spawn.id.equals("nettie_nougat")) {
+                        if (FrostSpawns.garrison(level, "workshop_elf", spawn.pos, 90) instanceof WorkshopElf elf) elf.beNettie();
+                    }
                     else FrostSpawns.garrison(level, spawn.id, spawn.pos, spawn.id.equals("workshop_elf") ? 90 : 180);
                 }
             }

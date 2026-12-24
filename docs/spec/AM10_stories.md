@@ -131,3 +131,25 @@ other stories of the lands can be seen at once, and the only place from which an
 - **Mr. Bartholomew Damp's chair** stands on a small pink island: "4,113. Soft. A little to the left." The cushion was a cloud. He counted for an hour out of habit, and at thirteen the great chimney did nothing at all. He knows
   nothing about furnaces, but he does know how to sit beside something very large and wait for it to breathe, and has gone over to keep it company.
 - **Where it ends:** in the safe room of the Works, on a board on which everybody who came up has left a note. No. 4 took them all home.
+
+## 9. The Solstice Confectionery Works (Santa's Cloud Realm)
+
+The place that all the other stories lead to. A brick factory on a cloud of its own, with a chocolate river through the hall, belts, ovens, a clock that is never wrong and a chimney as tall as a cathedral. It gives everything away:
+cocoa to the Citadel, light to Valve Nine, steam to the springs, caramel to the canyons. In the column for the price stands nothing, because nobody has ever asked.
+
+- **What everybody sees:** three cold chimneys, and one over the ovens that smokes. The board in the porter's lodge says 44 cards in and 0 out. It is 11:52.
+- **The night.** The Frost King wanted to cut off Santa's cocoa. His vanguard came through the pipes of the tempering wing. The spout froze while it poured, the furnace lost its breath, and the great chimney breathed in and did not
+  breathe out. That is the breath that was missing below, in the river, in the caramel falls, in the lanterns of the camp, in the signals of the pass and under the geysers.
+- **Nettie Nougat, forewoman of the night shift** (a cousin of Hal's; she does not deny it). Keeps the ovens warm with whoever is left. Nothing made of ice lasts long beside them. Knows which three wheels it takes, who has her good
+  wrench, and where the second key is. She talks to everybody, and what she says depends on how far they have come.
+- **Tobias Tick** took the great clock apart and put it together again. It is not broken. It is waiting.
+- **Quillon Stamp** in the post room had 3,118 wishes on the 24th and none on the 25th. Then an old gentleman with a sack came in.
+- **Penny Ganache** in the counting house has called the roll at 11:52, as the rules say when something goes wrong. **That is who called Big Dolores.** She was on the list, and she came: 41 pounds, at the back door, by herself, not one
+  minute late. She lies on a cushion in the vault and hums.
+- **Everybody who came up** stood before the same ovens in the end: Gus Tappet and his crew with forty-one sandwiches, Jory without boots, Ottoline Fenn (ten out of ten), Sheriff Brittle with the whole town, Mr. Damp, Hortensia Bell,
+  Anselm Still. Not one had known about the others. They could not mend it. Hortensia stopped No. 4 at the goods door and took them all home. Their notes are on the board, and her lantern is still on the platform.
+  Mr. Damp has left his cushion beside the furnace: "4,114th test: sit beside it till it breathes".
+- **What is left to do:** three wheels, and steam comes back, a lamp at a time. The shutter to the belts goes up. The goblins there have the wrench. In the tempering wing stands the foreman of the ice, who has the key. The vault. The
+  switch on the roof. Then the first of the thirteen-second breaths, which one can see from the Citadel, cocoa in the glass line, and No. 1, the Express, that runs to the Citadel gate and back, all day long, without tickets.
+- **The fore-cloud:** a yard with a crane, the name of the firm over the way, and a bell nobody has answered. Everybody who comes on foot comes over the long wooden bridge.
+- **Half way** along the Sky-Rail stands a water tower. The water is for the engine, the view is for whoever sits behind it.

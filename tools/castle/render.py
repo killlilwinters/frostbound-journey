@@ -24,6 +24,12 @@ VIEWS = {'far': (32, 165, 16, 44, 25), 'front': (5, 150, 8, 44, 25), 'high': (-3
          'side': (-62, 165, 16, 44, 25), 'road': (-20, 78, 1, 70, 20), 'gate': (-16, 100, 8, 40, 14), 'yard': (150, 60, 40, 60, 3),
          'isle': (26, 250, 34, 50, 32), 'isle_back': (205, 250, 50, 50, 32), 'isle_side': (-70, 250, 40, 50, 32), 'isle_road': (4, 120, 5, 80, 36),
          'isle_high': (-35, 190, 150, 50, 18), 'isle_yard': (22, 62, 34, 80, 26), 'cloud': (155, 62, 26, 58, 3), 'cloud_low': (-40, 70, 0, 54, 0), 'cloud_top': (200, 40, 60, 60, 0), 'near': (150, 34, 15, 62, 8), 'near_back': (330, 34, 15, 62, 8), 'near_side': (60, 34, 15, 62, 8), 'near_other': (240, 34, 15, 62, 8),
+         'works': (24, 125, 14, 62, 16), 'works_front': (0, 120, 10, 62, 16), 'works_right': (-38, 125, 20, 62, 14), 'works_side': (-90, 135, 26, 60, 14), 'works_back': (190, 135, 34, 60, 12), 'works_high': (-30, 120, 95, 58, 6), 'works_left': (75, 130, 26, 60, 14),
+         'w_hall': ((0, 3, -32), (-3, 5, 0), 85), 'w_hall2': ((14.5, 9.6, -24), (-11, 3, 2), 85), 'w_boil': ((20, 9.6, 11), (36, 1, -14), 88), 'w_boil2': ((31, 2, -17), (31, 4, 12), 88), 'w_belt': ((12.5, 4.5, 18.5), (32, 2, 34), 85), 'w_belt2': ((40.5, 5, 34), (18, 3, 20), 85),
+         'w_oven': ((5.5, 4, 25), (-8, 3, 17), 88), 'w_oven2': ((-8, 3, 23), (4, 3, 14), 90), 'w_cold': ((-26, 4, 25), (-33, 5, -7), 88), 'w_cold2': ((-19, 9.6, 14), (-40, 5, 9), 88), 'w_gold': ((-31, 3, -11), (-31, 3.4, -28), 85), 'w_gold2': ((-24, 5, -26), (-38, 1, -12), 85),
+         'w_deck': ((-23, 24, -12), (-50, 21, -17), 85), 'w_deck2': ((-58, 26, -19), (-30, 21, -13), 80), 'w_post': ((41, 3, -39), (31, 1.4, -27), 90), 'w_lodge': ((16.5, 3, -36), (8, 1.4, -39), 90), 'w_engine': ((-21, 16, -12), (-38, 13, -36), 85),
+         'rail_start': ((104, 14, -13), (50, 2, -24), 75), 'rail_far': ((30, 24, 62), (-14, -8, -8), 75), 'rail_half': ((-26, 3, 24), (-41, 0, 5), 85), 'rail_half2': ((-58, 0, -4), (-36, -1, 10), 80),
+         'rail_halt': ((-121, -6, 36), (-104, -12, 28), 88), 'rail_halt2': ((-97, -7, 37), (-113, -12, 26), 88), 'rail_ride': ((60, 11, -19), (20, 0, -19), 85), 'rail_box': ((74, 4, -22), (60, 3, -33), 80),
          'hall_gate': (180, 32, 7, 78, 17),
          # Inside the hall: from where, to where, field of view.
          'hall': ((0, 4, -4), (0, 9, 40), 82), 'hall_west': ((8, 4, 16), (-22, 4, 14), 95), 'hall_east': ((-8, 4, 18), (22, 4, 17), 95),
@@ -50,7 +56,8 @@ def jar():
     return zipfile.ZipFile(JAR)
 
 
-SPECIAL = {'untouched': (0, 0, 0), 'air': (0, 0, 0), 'ice': (145, 183, 253), 'snow': (244, 250, 252),
+SPECIAL = {'frostbound:liquid_chocolate': (92, 54, 34), 'frostbound:liquid_caramel': (226, 150, 52), 'frostbound:pressure_valve': (190, 120, 60), 'frostbound:steam_shutter': (150, 120, 70), 'frostbound:vault_plate': (98, 100, 106), 'frostbound:vault_rib': (186, 146, 72), 'frostbound:vault_lock': (220, 180, 90), 'frostbound:sweet_conveyor': (52, 50, 54), 'frostbound:tempered_chocolate_bricks': (78, 48, 36), 'frostbound:confectioner_treasury_chest': (222, 176, 76), 'frostbound:dispatch_lever': (190, 60, 50),
+           'frostbound:solstice_chandelier': (214, 168, 84), 'frostbound:garland_railing': (74, 96, 60), 'light_weighted_pressure_plate': (246, 208, 61), 'polished_blackstone_pressure_plate': (53, 48, 56), 'spruce_wall_sign': (150, 112, 66), 'spruce_sign': (150, 112, 66), 'green_bed': (84, 110, 40), 'brown_bed': (114, 72, 41), 'redstone_wire': (170, 20, 10), 'frostbound:frost_tuft': (170, 210, 220), 'frostbound:cocoa_mugs': (178, 60, 52), 'frostbound:chocolate_cauldron': (62, 50, 46), 'frostbound:copper_pipe_valve': (190, 112, 80), 'stone_button': (120, 120, 120), 'frostbound:striped_rail_signal': (190, 60, 56), 'untouched': (0, 0, 0), 'air': (0, 0, 0), 'ice': (145, 183, 253), 'snow': (244, 250, 252),
            'spruce_leaves': (52, 78, 52), 'red_bed': (160, 40, 36), 'frostbound:candlelit_glass': (226, 168, 84), 'frostbound:festive_snowman': (232, 238, 244),
            'frostbound:snowman_plushie': (232, 238, 244), 'frostbound:reindeer_plushie': (140, 100, 70), 'frostbound:hot_cocoa': (120, 70, 50), 'grass_block': (236, 240, 244)}
 ALIAS = {'soul_campfire': 'soul_campfire_fire', 'cyan_bed': 'cyan_wool', 'skeleton_skull': 'bone_block_side', 'iron_trapdoor': 'iron_trapdoor',
@@ -89,7 +96,7 @@ def boxes(spec):
     """The boxes a thin block is made of, or None for a full cube."""
     name, *props = spec.split()
     p = dict(q.split('=') for q in props)
-    if name in ('untouched', 'air', 'light', 'ladder', 'lever'):
+    if name in ('untouched', 'air', 'light', 'ladder', 'lever', 'stone_button', 'redstone_wire'):
         return []
     if name.endswith(('_fence', '_wall', '_bars')):
         w = .25 if name.endswith('_wall') else .375 if name.endswith('_fence') else .45
@@ -105,6 +112,8 @@ def boxes(spec):
     if name.endswith('string_lights'):
         edge = {'north': (0, .55, 0, 1, .85, .06), 'south': (0, .55, .94, 1, .85, 1), 'west': (0, .55, 0, .06, .85, 1), 'east': (.94, .55, 0, 1, .85, 1)}
         return [edge[d] for d in p]
+    if name.endswith('sweet_conveyor'):
+        return [(0, 0, 0, 1, .44, 1)]
     if name.endswith('_trapdoor'):
         if p.get('open') == 'true':
             x0, z0, x1, z1 = SIDE[ACROSS[p['facing']]]

@@ -978,6 +978,140 @@
               "type": "minecraft:set_components",
               "components": {
                 "minecraft:written_book_content": {
+                  "title": "Rules of the Night Shift",
+                  "author": "Nettie Nougat",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.works_shift.1"
+                    },
+                    {
+                      "translate": "book.frostbound.works_shift.2"
+                    },
+                    {
+                      "translate": "book.frostbound.works_shift.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Post, In and Out",
+                  "author": "Quillon Stamp",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.works_post.1"
+                    },
+                    {
+                      "translate": "book.frostbound.works_post.2"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Ledger of Sweets",
+                  "author": "Penny Ganache",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.works_ledger.1"
+                    },
+                    {
+                      "translate": "book.frostbound.works_ledger.2"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Board by the Ovens",
+                  "author": "Nettie Nougat",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.works_board.1"
+                    },
+                    {
+                      "translate": "book.frostbound.works_board.2"
+                    },
+                    {
+                      "translate": "book.frostbound.works_board.3"
+                    },
+                    {
+                      "translate": "book.frostbound.works_board.4"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Care of the Great Clock",
+                  "author": "Tobias Tick",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.works_clock.1"
+                    },
+                    {
+                      "translate": "book.frostbound.works_clock.2"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
                   "title": "Log of the Cormorant",
                   "author": "Her First Mate",
                   "generation": 1,

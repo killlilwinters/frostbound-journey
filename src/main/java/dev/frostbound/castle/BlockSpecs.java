@@ -1,6 +1,7 @@
 package dev.frostbound.castle;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.frostbound.Frostbound;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,7 +24,11 @@ public final class BlockSpecs {
                 unknown.add(canvas.palette.get(i) + ": " + e.getMessage());
             }
         }
-        if (!unknown.isEmpty()) throw new IllegalStateException("Castle uses unknown blocks: " + unknown);
+        if (!unknown.isEmpty()) {
+            // the game keeps what goes wrong while a chunk is made to itself until the next tick, which then never comes: so it is said here as well
+            Frostbound.LOGGER.error("{} uses unknown blocks: {}", canvas.getClass().getSimpleName(), unknown);
+            throw new IllegalStateException("Castle uses unknown blocks: " + unknown);
+        }
         return states;
     }
 

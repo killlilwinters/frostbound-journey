@@ -15,6 +15,7 @@ import dev.frostbound.tale.HallowedGround;
 import dev.frostbound.tale.WaxwoodShelter;
 import dev.frostbound.tale.WoolBlocks;
 import dev.frostbound.tale.world.Minster;
+import dev.frostbound.works.WorksKeeper;
 import dev.frostbound.worldgen.FrostboundBiomes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -170,7 +171,7 @@ public final class WarmthManager {
         if (pos.getY() > 140) cold += (pos.getY() - 140) / 100.0F * 0.2F;
         // Out of the wind the cold bites far less.
         cold *= 0.35F + 0.65F * exposure;
-        return cold + Hush.BITE * (float) Minster.chill(level, pos) * (0.6F + 0.4F * exposure);
+        return cold + Hush.BITE * (float) Minster.chill(level, pos) * (0.6F + 0.4F * exposure) + WorksKeeper.chill(level, pos);
     }
 
     /** The levels of Frost-Ward on everything the player wears. */
