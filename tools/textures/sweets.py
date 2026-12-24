@@ -173,31 +173,61 @@ def stratum(name: str, dark: str, light: str, turn: float = 0.03) -> Image.Image
     return spread(slopes(name, 0, 4.8, 3.4, 0.12, 0.6), ramp(hx(dark), hx(light), 6, turn))
 
 
-def almond() -> Image.Image:
-    img = spread(slopes("toasted_almond_rock", 15, 4.6, 1.6, 0.18, 0.8), ramp(hx("b08a5e"), hx("cfae82"), 6))
+def inlay(img: Image.Image, rows: str, colours: dict) -> Image.Image:
+    """Puts small things into a stone, written down pixel by pixel. A dot leaves the stone as it is, an s is the shade a thing throws on it."""
     px = img.load()
-    for x, y, right in ((2, 3, 1), (9, 1, 0), (13, 6, 1), (5, 8, 0), (10, 11, 1), (1, 12, 0), (14, 14, 1)):              # slivers with their skin on the lower edge
-        for i in range(3):
-            p = ((x + i) % N, (y + (i if right else 2 - i) // 2) % N)
-            px[p] = blend(px[p], hx("ecd6ae"), 0.75)
-            q = (p[0], (p[1] + 1) % N)
-            px[q] = blend(px[q], hx("6d4424"), 0.70 if i < 2 else 0.4)
+    for y, row in enumerate(rows.split()):
+        for x, ch in enumerate(row):
+            if ch == "s":
+                px[x, y] = tuple(round(c * 0.72) for c in px[x, y][:3]) + (255,)
+            elif ch != ".":
+                px[x, y] = blend(px[x, y], hx(colours[ch]), 0.88)
     return img
+
+
+def almond() -> Image.Image:
+    """Slivers of almond in biscuit-coloured rock, each with a bit of its brown skin left. No two lie alike."""
+    img = spread((noise("toasted_almond_rock", "d") + 1) / 2 * 0.6 + 0.2 + 0.2 * slopes("toasted_almond_rock", 8, 6.0, 1.2, 0.12, 0.8), ramp(hx("b99769"), hx("d3b78b"), 6))
+    return inlay(img, """
+        ................
+        ..aab...........
+        .baabc......bb..
+        ..bcc......baac.
+        ...........bacc.
+        ......ab....cc..
+        .....aac........
+        .....bc.........
+        b............aab
+        a..........bbaac
+        c...bb.....ccc..
+        ...baac.........
+        ...ccc..........
+        .........aab....
+        ........baabc...
+        .........ccc....
+    """, {"a": "ead6ae", "b": "c79a63", "c": "7e5230"})
 
 
 def truffle_ore() -> Image.Image:
-    """Nuggets in gold leaf, each with a lit side and a shadow in the fudge behind it."""
-    img = stratum("dark_fudge_terracotta", "4a2c20", "65402f")
-    px = img.load()
-    for x, y, shape in ((2, 2, ("ab.", "bcd", ".de")), (10, 4, ("abc", "cde", ".e.")), (5, 9, (".ab", "bcd", "de.")), (12, 11, ("ab", "de")), (0, 13, ("bc", "de"))):
-        for j, row in enumerate(shape):
-            for i, ch in enumerate(row):
-                if ch != ".":
-                    px[(x + i) % N, (y + j) % N] = hx({"a": "ffefab", "b": "f5cf5f", "c": "e2b045", "d": "bf8730", "e": "8f5f24"}[ch])
-                    under = ((x + i + 1) % N, (y + j + 1) % N)
-                    if px[under][0] < 0x70:
-                        px[under] = blend(px[under], hx("2b1710"), 0.5)
-    return img
+    """Clumps of gold leaf in the fudge, as large and as different from each other as the ones in the game's own ores."""
+    return inlay(stratum("dark_fudge_terracotta", "4a2c20", "65402f"), """
+        ..........23....
+        ..213....2124...
+        .31224...4345...
+        .42345....5s....
+        ..545s........23
+        ...s...32....214
+        ......3124...435
+        ......4235....s.
+        3......54s......
+        24......s.......
+        45..23.....23...
+        s..3124...2124..
+        ...4345...3245..
+        ....5s....45s...
+        ........34.s....
+        ........4s......
+    """, {"1": "fff0a0", "2": "f8d250", "3": "e8ae36", "4": "c0822b", "5": "8a5820"})
 
 
 # --------------------------------------------------------------------------- the springs
@@ -565,33 +595,6 @@ def pebble() -> Image.Image:
     return spread(slopes("chocolate_pebbles", 30, 5, 1.4, 0.12), pal("4b2c1c 5d3a26 704a33 835a40 9a7053"))
 
 
-DISCS = {"strawberry": ("cf82ab", "ead594"), "cherry": ("b2343c", "eab4b2"), "honey": ("d1883b", "f0dab0"), "mint": ("469c8d", "e3eedb"), "sunset": ("c2483b", "efb950"), "lemon": ("deb546", "f7ecc9"), "grape": ("8a62a8", "e2c9ea")}
-
-
-# name: (pixels across, blocks across, radius in steps of two pixels, steps from one turn of the spiral to the next); sweet_assets.py cuts the models to the same radii
-DISC_SIZES = {"small": (48, 3, 8.3, 4.2), "large": (48, 3, 11.4, 4.6), "giant": (80, 5, 18.4, 6.0)}
-
-
-def disc(taste: str, size: str) -> Image.Image:
-    """A lollipop seen from the front: a spiral in steps of two pixels, as the picture of the valley has it. Nothing where the air is."""
-    base, streak = (hx(c) for c in DISCS[taste])
-    across, blocks, r, turns = DISC_SIZES[size]
-    img = Image.new("RGBA", (across, across))
-    px, grain, mid = img.load(), np.tile(noise(f"disc_{taste}", "d"), (blocks, blocks)), across / 4 - 0.5
-    spin = {"strawberry": 0.3, "cherry": 1.9, "honey": 3.1, "mint": 4.4, "sunset": 5.2, "lemon": 0.9, "grape": 2.6}[taste]
-    for y in range(across):
-        for x in range(across):
-            u, v = x // 2 - mid, y // 2 - mid
-            far = (u * u + v * v) ** 0.5
-            if far > r:
-                continue
-            band = (far / turns + (np.arctan2(v, u) + spin) / (2 * np.pi)) % 1
-            c = base if band < 0.6 or far > r - 1.3 else streak
-            light = 1 + 0.045 * grain[y, x] + 0.05 * (-u - v) / r - (0.10 if far > r - 1.3 else 0)      # the rim a little darker, the light from above
-            px[x, y] = tuple(min(255, max(0, round(k * light))) for k in c[:3]) + (255,)
-    return img
-
-
 def mug_side() -> Image.Image:
     """Red glaze with a knitted band of cream, dark at the foot."""
     img = spread((noise("cocoa_mug", "d") + 1) / 2 * 0.6 + np.linspace(0.4, 0, N)[:, None], pal("8c2a30 9f3338 b03f45 bf5055"))
@@ -668,7 +671,6 @@ BLOCKS: dict[str, Callable[[], Image.Image]] = {
     "trestle_spruce_beam": beam, "trestle_spruce_beam_top": beam_end, "chocolate_pebbles": pebble, "golden_snow_crocus": crocus, "frost_crystal_tuft": crystal_tuft,
     **{f"aurora_tunnel_crystal_{hue}": (lambda hue=hue: tunnel_crystal(hue)) for hue in TUNNEL}, "golden_ribbon_block": ribbon, "ribbon_vine": ribbon_vine, "icing_vines_end": lambda: icing_vine(True), "icing_vines": lambda: icing_vine(False),
     "cotton_candy_cloud_pink": lambda: sugar_cloud("cotton_candy_pink", pal("e9b3c8 efc0d2 f4cddb f8dae5 fce8ef")), "cotton_candy_cloud_cyan": lambda: sugar_cloud("cotton_candy_cyan", pal("a4d9e2 b3e1e8 c3e9ee d3f0f4 e4f7f9")),
-    **{f"{taste}_lollipop_disc_{size}": (lambda taste=taste, size=size: disc(taste, size)) for taste in DISCS for size in DISC_SIZES},
     "hanging_star_bell": star_bell, "cocoa_mug": mug_side, "cocoa_mug_full": lambda: mug_top(True), "cocoa_mug_empty": lambda: mug_top(False),
 }
 

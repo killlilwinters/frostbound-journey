@@ -1,7 +1,0 @@
-{
-  "parent": "frostbound:block/lollipop_disc/giant_8",
-  "textures": {
-    "disc": "frostbound:block/sunset_lollipop_disc_giant",
-    "particle": "frostbound:block/lollipop_red_swirl"
-  }
-}

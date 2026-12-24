@@ -77,6 +77,16 @@ public record LollipopFeature(IntProvider stickHeight, IntProvider size, float g
         FeatureUtil.setIfOpen(level, p, state);
     }
 
+    /** A flat head with one clean spiral, standing upright: three, five or seven blocks across. {@code quarter} turns the spiral. */
+    public static void spiral(WorldGenLevel level, BlockPos centre, int r, boolean faceX, boolean mirrored, int quarter, BlockState a, BlockState b) {
+        for (int u = -r; u <= r; u++) for (int v = -r; v <= r; v++) {
+            double rad = Math.hypot(u, v);
+            if (rad > r + .45) continue;
+            boolean main = Math.floorMod((long) Math.floor(rad / 1.25 + Math.atan2(v, mirrored ? -u : u) / Math.PI + quarter * .5), 2L) == 0;
+            put(level, faceX ? centre.offset(0, v, u) : centre.offset(u, v, 0), main ? a : b);
+        }
+    }
+
     private static void disc(WorldGenLevel level, RandomSource random, BlockPos centre, int r, BlockState a, BlockState b) {
         boolean faceX = random.nextBoolean(), mirrored = random.nextBoolean();
         double width = 1.5 + random.nextDouble() * .7, spin = random.nextDouble() * Math.PI * 2;

@@ -1,10 +1,11 @@
 package dev.frostbound.tale.world;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.block.LollipopBlock;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.sweet.CocoaMugsBlock;
-import dev.frostbound.sweet.LollipopDiscBlock;
 import dev.frostbound.sweet.SweetBlocks;
+import dev.frostbound.worldgen.feature.LollipopFeature;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -134,33 +135,34 @@ final class CocoaValley {
         for (int k = 0; k < many * 4 && stand.size() < many; k++) {
             int x = heart.getX() + b.in(-7, 7), z = heart.getZ() + b.in(-7, 7), y = b.ground(x, z, -99);
             BlockPos foot = new BlockPos(x, y, z);
-            if (y == -99 || Math.abs(y - heart.getY()) > 6 || wet(b, foot) || stand.stream().anyMatch(o -> Math.max(Math.abs(o.getX() - x), Math.abs(o.getZ() - z)) < 4)) continue;
-            if (!lolly(b, foot, face, b.any(LollipopDiscBlock.Size.SMALL, LollipopDiscBlock.Size.LARGE, LollipopDiscBlock.Size.LARGE, LollipopDiscBlock.Size.GIANT))) continue;
+            if (y == -99 || Math.abs(y - heart.getY()) > 6 || wet(b, foot) || stand.stream().anyMatch(o -> Math.max(Math.abs(o.getX() - x), Math.abs(o.getZ() - z)) < 5)) continue;
+            if (!lolly(b, foot, face, b.any(1, 2, 2, 2, 3))) continue;
             stand.add(foot);
             any = true;
         }
         return any;
     }
 
-    /** A lollipop on its stalk, in any of its flavours. */
-    static boolean lolly(Brush b, BlockPos foot, Direction.Axis face, LollipopDiscBlock.Size size) {
-        int r = size.wide / 2, stalk = b.in(2, 3) + r;
-        BlockPos mid = foot.above(stalk + r + 1);
-        for (int y = 1; y <= stalk; y++) if (!b.isOpen(foot.above(y))) return false;
-        for (int u = -r; u <= r; u++) for (int v = -r; v <= r; v++) if (!b.isOpen(on(mid, face, u, v))) return false;
-        for (int y = 1; y <= stalk; y++) b.force(foot.above(y), STALK);
-        var kinds = SweetBlocks.LOLLIPOP_DISCS;
-        LollipopDiscBlock disc = kinds.get(b.in(0, kinds.size() - 1)).get();
-        boolean lit = b.chance(0.4);
-        for (int u = -r; u <= r; u++) for (int v = -r; v <= r; v++) {
-            b.force(on(mid, face, u, v), disc.piece(size, face == Direction.Axis.X ? face : Direction.Axis.Z, lit, u, v));
-        }
-        return true;
+    /** Which two flavours go together, by their place in name; none is plain white. No blue: beside red and white canes it would look like a flag. */
+    private static final String[][] TASTES = {{"pink", "yellow"}, {"red", "yellow"}, {"orange", ""}, {"green", ""}, {"pink", ""}, {"purple", "pink"}, {"red", ""}, {"yellow", "orange"}, {"purple", ""}};
+
+    private static BlockState taste(String name, boolean lit) {
+        if (name.isEmpty()) return ModBlocks.WHITE_CANDY_BLOCK.get().defaultBlockState();
+        for (var swirl : ModBlocks.LOLLIPOP_SWIRLS) if (swirl.getId().getPath().equals("lollipop_" + name + "_swirl")) return swirl.get().defaultBlockState().setValue(LollipopBlock.LIT, lit);
+        throw new IllegalArgumentException(name);
     }
 
-    /** A point of the disc, seen along {@code face}. */
-    private static BlockPos on(BlockPos mid, Direction.Axis face, int u, int v) {
-        return face == Direction.Axis.X ? mid.offset(0, v, u) : mid.offset(u, v, 0);
+    /** A lollipop of the same candy as those in the canyons, but on a slim stalk: {@code r} blocks from the middle to the rim. */
+    static boolean lolly(Brush b, BlockPos foot, Direction.Axis face, int r) {
+        int stalk = b.in(2, 3) + r;
+        BlockPos mid = foot.above(stalk + r + 1);
+        for (int y = 1; y <= stalk; y++) if (!b.isOpen(foot.above(y))) return false;
+        for (int u = -r; u <= r; u++) for (int v = -r; v <= r; v++) if (!b.isOpen(face == Direction.Axis.X ? mid.offset(0, v, u) : mid.offset(u, v, 0))) return false;
+        for (int y = 1; y <= stalk; y++) b.force(foot.above(y), STALK);
+        String[] tastes = b.any(TASTES);
+        boolean lit = b.chance(0.4);
+        LollipopFeature.spiral(b.level(), mid, r, face == Direction.Axis.X, b.chance(0.5), b.in(0, 3), taste(tastes[0], lit), taste(tastes[1], lit));
+        return true;
     }
 
     // ------------------------------------------------------------------------- marshmallows
@@ -421,7 +423,7 @@ final class CocoaValley {
             if (age == 0) p.open(u, v, 1, b.chance(0.7) ? SweetBlocks.MINT_TUFT.get() : ModBlocks.CANDY_CANE_SPROUT.get());
             else if (age == 1 && b.chance(0.8)) p.open(u, v, 1, STALK);
             else if (age == 2 && b.chance(0.85)) p.open(u, v, 1, ModBlocks.SMALL_LOLLIPOPS.get(b.in(0, ModBlocks.SMALL_LOLLIPOPS.size() - 1)));
-            else if (age == 3 && u == 2 && v == 2) lolly(b, p.at(u, v, 0), p.right.getAxis(), LollipopDiscBlock.Size.SMALL);
+            else if (age == 3 && u == 2 && v == 2) lolly(b, p.at(u, v, 0), p.right.getAxis(), 1);
         }
         Clutter.sign(b, p.at(1, 4, 1), p.ahead, "cocoa.nursery");
     }

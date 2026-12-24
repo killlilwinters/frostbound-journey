@@ -2,7 +2,6 @@ package dev.frostbound.tale.world;
 
 import dev.frostbound.Frostbound;
 import dev.frostbound.registry.ModBlocks;
-import dev.frostbound.sweet.LollipopDiscBlock;
 import dev.frostbound.sweet.SweetBlocks;
 import dev.frostbound.worldgen.FrostboundBiomes;
 import java.util.ArrayList;
@@ -209,7 +208,7 @@ final class Landing {
     private static void lolly(Brush b, Plan p, int u, int v) {
         BlockPos q = p.at(u, v, 0);
         int g = b.ground(q.getX(), q.getZ(), Settlement.NONE);
-        if (g != Settlement.NONE && Math.abs(g - p.o.getY()) < 5 && !CocoaValley.wet(b, q)) CocoaValley.lolly(b, q.atY(g), p.right.getAxis(), b.any(LollipopDiscBlock.Size.SMALL, LollipopDiscBlock.Size.LARGE, LollipopDiscBlock.Size.LARGE));
+        if (g != Settlement.NONE && Math.abs(g - p.o.getY()) < 5 && !CocoaValley.wet(b, q)) CocoaValley.lolly(b, q.atY(g), p.right.getAxis(), b.any(1, 2, 2));
     }
 
     // ------------------------------------------------------------------------- the ferry
@@ -491,7 +490,7 @@ final class Landing {
                         if (plant && b.chance(0.9)) bed.open(u, v, 1, ModBlocks.SMALL_LOLLIPOPS.get(b.in(0, ModBlocks.SMALL_LOLLIPOPS.size() - 1)));
                     }
                     default -> {
-                        if (Math.abs(u) == 4 && v == v0 + 1) CocoaValley.lolly(b, bed.at(u, v, 0), p.right.getAxis(), LollipopDiscBlock.Size.SMALL);
+                        if (Math.abs(u) == 4 && v == v0 + 1) CocoaValley.lolly(b, bed.at(u, v, 0), p.right.getAxis(), 1);
                     }
                 }
             }

@@ -41,9 +41,6 @@ public final class SweetBlocks {
             .sound(BlockSoundSets.PACKED_MUD).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
 
     public static final DeferredBlock<FenceBlock> CANDY_CANE_FENCE = register("candy_cane_fence", FenceBlock::new, p -> p.mapColor(MapColor.COLOR_RED).strength(1.5f, 3.0f).sound(BlockSoundSets.WOOD));
-    /** Lollipops as they grow along the river, in the colours of tools/textures/sweets.py. They have no item: what breaks off is a small one. */
-    public static final List<DeferredBlock<LollipopDiscBlock>> LOLLIPOP_DISCS = Stream.of("strawberry", "cherry", "honey", "mint", "sunset", "lemon", "grape").map(taste -> ModBlocks.BLOCKS.registerBlock(taste + "_lollipop_disc",
-            LollipopDiscBlock::new, p -> p.mapColor(MapColor.COLOR_PINK).strength(0.6f).sound(BlockSoundSets.GLASS).noOcclusion().lightLevel(s -> s.getValue(LollipopDiscBlock.LIT) ? 9 : 0))).toList();
     public static final DeferredBlock<CocoaMugsBlock> COCOA_MUGS = ModBlocks.BLOCKS.registerBlock("cocoa_mugs", CocoaMugsBlock::new, p -> p.mapColor(MapColor.COLOR_RED).noOcclusion().strength(0.2f).sound(BlockSoundSets.DECORATED_POT).pushReaction(PushReaction.POPPED));
     public static final DeferredBlock<MillWheelBlock> MILL_WHEEL = register("mill_wheel", MillWheelBlock::new, p -> p.mapColor(MapColor.TERRACOTTA_BROWN).noOcclusion().strength(2.5f, 4.0f).sound(BlockSoundSets.WOOD));
 
