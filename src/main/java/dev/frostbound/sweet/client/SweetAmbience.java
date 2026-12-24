@@ -77,7 +77,13 @@ final class SweetAmbience {
         new Voice(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE, s -> s.is(SweetBlocks.CELESTIAL_LIGHT_BEAM), () -> SoundEvents.BEACON_AMBIENT, 80, 1.0F, 24, 0.5F, 1.5F, 1.6F),
         new Voice(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE, s -> s.is(SweetBlocks.STAR_BLOSSOM_LEAVES), () -> SoundEvents.AMETHYST_BLOCK_CHIME, 70, 0.55F, 18, 0.6F, 1.3F, 2.0F),
         new Voice(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE, s -> s.is(SweetBlocks.GOLDEN_RIBBON_BLOCK), ModSounds.SLEIGH_BELL, 210, 0.4F, 20, 0.35F, 1.2F, 1.5F),
-        new Voice(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE, s -> s.is(Blocks.LANTERN), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 150, 0.4F, 12, 0.3F, 0.5F, 0.72F));
+        new Voice(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE, s -> s.is(Blocks.LANTERN), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 150, 0.4F, 12, 0.3F, 0.5F, 0.72F),
+        new Voice(FrostboundBiomes.SPUN_SUGAR_CLOUD_REEFS, s -> s.is(SweetBlocks.HANGING_STAR_BELL), () -> SoundEvents.AMETHYST_BLOCK_CHIME, 64, 0.6F, 28, 0.9F, 1.4F, 2.0F),
+        new Voice(FrostboundBiomes.SPUN_SUGAR_CLOUD_REEFS, s -> s.is(SweetBlocks.HANGING_STAR_BELL), ModSounds.NOTE_CHIME, 230, 0.4F, 28, 0.5F, 1.2F, 1.8F),
+        new Voice(FrostboundBiomes.SPUN_SUGAR_CLOUD_REEFS, s -> s.is(SweetBlocks.GLASS_FLUID_PIPE) && s.getValue(GlassPipeBlock.CONTENTS) != PipeContents.EMPTY, ModSounds.PIPE_GURGLE, 70, 0.6F, 16, 0.6F, 1.0F, 1.35F),
+        new Voice(FrostboundBiomes.SPUN_SUGAR_CLOUD_REEFS, s -> s.is(SweetBlocks.COPPER_PIPE_JOINT), ModSounds.PIPE_THRUM, 60, 0.7F, 20, 0.7F, 1.05F, 1.15F),
+        new Voice(FrostboundBiomes.SPUN_SUGAR_CLOUD_REEFS, s -> s.is(SweetBlocks.TRESTLE_SPRUCE_BEAM), ModSounds.TRESTLE_CREAK, 120, 0.45F, 18, 0.7F, 0.8F, 1.1F),
+        new Voice(FrostboundBiomes.SPUN_SUGAR_CLOUD_REEFS, BlockState::isAir, ModSounds.BLIZZARD_GUST, 210, 0.6F, 14, 0.10F, 1.3F, 1.6F));
 
     private SweetAmbience() {}
 

@@ -902,7 +902,7 @@ def main() -> None:
     for sub in ("biome", "feature", "placed_feature", "material_rule"):
         for name in os.listdir(os.path.join(WG, sub)) if os.path.isdir(os.path.join(WG, sub)) else ():
             # The Nether and the Cloud Realm have generators of their own.
-            if name not in ("frozen_nether_pass.json", "snow_lichen.json", "snow_lichen_patches.json", "santas_realm.json"):
+            if name not in ("frozen_nether_pass.json", "snow_lichen.json", "snow_lichen_patches.json", "santas_realm.json", "spun_sugar_cloud_reefs.json"):
                 os.remove(os.path.join(WG, sub, name))
     per_biome = build_features()
     per_biome = order_features({b: [f for f in fs if f] for b, fs in per_biome.items()})

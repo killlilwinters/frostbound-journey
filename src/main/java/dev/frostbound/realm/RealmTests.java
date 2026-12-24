@@ -32,6 +32,7 @@ final class RealmTests {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
         tests.register("north_star_portal", () -> RealmTests::portal);
         tests.register("cloud_routes", () -> RealmTests::routes);
+        tests.register("cloud_reefs", () -> RealmTests::reefs);
         tests.register("realm_islands", () -> RealmTests::islands);
         tests.register("citadel_ways", () -> RealmTests::citadel);
         tests.register("cloud_updraft", () -> RealmTests::updraft);
@@ -102,7 +103,7 @@ final class RealmTests {
     /** For many seeds: the way from the arrival portal to the Citadel's bridge, and to every door, chest and elf on the way and beyond. */
     private static void routes(GameTestHelper t) {
         var lost = new ArrayList<String>();
-        var kinds = EnumSet.noneOf(dev.frostbound.castle.CloudIsland.Kind.class);
+        var kinds = new HashSet<Enum<?>>();
         int bridges = 0;
         for (long seed = 0; seed < 12; seed++) {
             var near = new ArrayList<Drawing>();
@@ -112,7 +113,7 @@ final class RealmTests {
             var reached = walk(near, PortalTravel.ARRIVAL);
             if (!reached.contains(new BlockPos(0, 91, -47))) lost.add("gate, seed " + seed);
             missing(near, reached, "road, seed " + seed, lost);
-            for (int ix = 3; ix < 6; ix++) {
+            for (int ix = -12; ix < -8; ix++) {
                 var island = Archipelago.main(seed, ix, (int) seed - 6);
                 kinds.add(island.kind());
                 for (var bridge : Archipelago.links(seed, ix, (int) seed - 6)) {
@@ -127,6 +128,57 @@ final class RealmTests {
         if (!lost.isEmpty()) Frostbound.LOGGER.error("Cloud Realm: cannot reach {}", String.join("\n  ", lost));
         t.assertTrue(lost.isEmpty(), "Cannot reach " + lost.size() + " places, see the log");
         t.assertTrue(kinds.size() > 5 && bridges > 20, "Only " + bridges + " bridges and " + kinds);
+        t.succeed();
+    }
+
+    /** The same for the reefs round the Works, where one walks on pipes and beside rails; and every kind of island and of link must turn up there. */
+    private static void reefs(GameTestHelper t) {
+        var lost = new ArrayList<String>();
+        var kinds = new HashSet<Enum<?>>();
+        var ties = new EnumMap<dev.frostbound.castle.ReefIsland.Tie, Integer>(dev.frostbound.castle.ReefIsland.Tie.class);
+        int islands = 0, alone = 0, carts = 0, elves = 0, chairs = 0;
+        for (long seed = 0; seed < 5; seed++) {
+            for (int ix = 2; ix < 10; ix++) for (int iz = -6; iz < 4; iz++) {
+                var island = Archipelago.main(seed, ix, iz);
+                t.assertTrue(!Reefs.works(ix, iz) || island == null, "An island in the place of the Works");
+                if (island == null || !island.reef()) continue;
+                islands++;
+                kinds.add(island.kind());
+                if (island.kind() == dev.frostbound.castle.ReefIsland.Kind.CHAIR) chairs++;
+                var drawing = Archipelago.draw(seed, island);
+                for (var m : drawing.canvas().markers) if (m.name().equals("workshop_elf")) elves++;
+                var here = new ArrayList<Archipelago.Bridge>(Archipelago.links(seed, ix, iz));
+                for (var b : Archipelago.links(seed, ix - 1, iz)) if (b.to().equals(island)) here.add(b);
+                for (var b : Archipelago.links(seed, ix, iz - 1)) if (b.to().equals(island)) here.add(b);
+                if (here.isEmpty()) alone++;
+                var parts = new ArrayList<Drawing>();
+                for (var b : here) parts.add(Archipelago.draw(seed, b));
+                parts.add(drawing);
+                Set<BlockPos> there = null;
+                for (var b : here) {
+                    var end = b.from().equals(island) ? b.start().above() : b.end().above();
+                    if (there == null) there = walk(parts, end);
+                    if (!there.contains(end)) lost.add(b + " from " + here.getFirst() + ", seed " + seed);
+                    if (!there.contains((b.from().equals(island) ? b.end() : b.start()).above())) lost.add("the far end of " + b + ", seed " + seed);
+                    if (b.from().equals(island)) {
+                        ties.merge(b.tie(), 1, Integer::sum);
+                        carts += (int) Archipelago.draw(seed, b).canvas().markers.stream().filter(m -> m.name().equals("gift_cart")).count();
+                    }
+                }
+                if (there != null) missing(List.of(drawing), there, island.kind() + " " + island + ", seed " + seed, lost);
+            }
+        }
+        Frostbound.LOGGER.info("Cloud Reefs: {} islands, {} without a way, links {}, {} carts, {} elves, kinds {}", islands, alone, ties, carts, elves, kinds);
+        if (!lost.isEmpty()) Frostbound.LOGGER.error("Cloud Reefs: {} places cannot be reached: {}", lost.size(), String.join("\n  ", lost.subList(0, Math.min(40, lost.size()))));
+        t.assertTrue(lost.isEmpty(), "Cannot reach " + lost.size() + " places, see the log");
+        t.assertTrue(chairs == 5, "Mr. Damp has come down " + chairs + " times in five worlds");
+        t.assertTrue(kinds.size() == 7 && ties.size() == 3 && carts > 10 && elves > 10 && alone * 6 < islands, "Only " + kinds + " and " + ties);
+        int reef = 0, all = 0;
+        for (int x = -1600; x < 1600; x += 32) for (int z = -1600; z < 1600; z += 32) {
+            all++;
+            if (Reefs.here(x, z)) reef++;
+        }
+        t.assertTrue(reef * 100 > all * 32 && reef * 100 < all * 44, "The reefs take up " + reef * 100 / all + " % of the sky");
         t.succeed();
     }
 

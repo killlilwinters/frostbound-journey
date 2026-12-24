@@ -27,6 +27,8 @@ public final class CloudIsland extends Canvas {
     private final boolean[] taken = new boolean[size()], path = new boolean[size()];
     /** Height of the garden over the cloud, or -1 beyond the rim. */
     private final int[] lift = new int[size()];
+    /** Ground in front of a door under a lintel, where nobody could jump up a terrace. */
+    private final boolean[] flat = new boolean[size()];
     private final Brush stones = (x, y, z) -> STONES[rng.nextInt(STONES.length)];
 
     public CloudIsland(Kind kind, int radius, long seed, List<Quay> quays) {
@@ -210,7 +212,7 @@ public final class CloudIsland extends Canvas {
     private void garden() {
         for (int x = -reach; x <= reach; x++) for (int z = -reach; z <= reach; z++) {
             int i = column(x, z);
-            if (lift[i] < 0 || path[i]) continue;
+            if (lift[i] < 0 || path[i] || flat[i]) continue;
             double away = 9;
             for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++)
                 if (inside(x + dx, 0, z + dz) && path[column(x + dx, z + dz)]) away = Math.min(away, Math.hypot(dx, dz));
@@ -412,6 +414,7 @@ public final class CloudIsland extends Canvas {
         int[] at = spot(6, 0.1, 0.6);
         if (at == null) return () -> {};
         level(at[0], at[1], 5, 1);
+        for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) if (inside(at[0] + dx, 0, at[1] + dz)) flat[column(at[0] + dx, at[1] + dz)] = true;
         int top = between(14, 18);
         return () -> {
             frame(at[0], 1, at[1], at[1] > 0 ? 2 : 0);

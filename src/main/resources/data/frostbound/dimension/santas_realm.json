@@ -2,6 +2,7 @@
   "type": "frostbound:santas_realm",
   "generator": {
     "type": "frostbound:cloud_realm",
-    "biome": "frostbound:santas_realm"
+    "biome": "frostbound:santas_realm",
+    "reefs": "frostbound:spun_sugar_cloud_reefs"
   }
 }

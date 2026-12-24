@@ -28,6 +28,7 @@ public final class BlizzardParticles {
         PROVIDERS.registerSpriteRegistration(ModParticles.GEYSER_CLOUD, GeyserParticles::cloud);
         PROVIDERS.registerSpriteRegistration(ModParticles.AURORA_GLINT, sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new GlintParticle(level, x, y, z, xd, yd, zd, sprites));
         PROVIDERS.registerSpriteRegistration(ModParticles.HEAVEN_DUST, sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new HeavenDustParticle(level, x, y, z, xd, yd, zd, sprites));
+        PROVIDERS.registerSpriteRegistration(ModParticles.SUGAR_DUST, sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new HeavenDustParticle(level, x, y, z, xd, yd, zd, sprites));
         PROVIDERS.registerSpriteRegistration(ModParticles.POLLEN, sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new PollenParticle(level, x, y, z, xd, yd, zd, sprites));
         PROVIDERS.registerSpriteRegistration(ModParticles.ARCHIVE_PAGE, sprites -> (type, level, x, y, z, xd, yd, zd, random) -> new PageParticle(level, x, y, z, xd, yd, zd, sprites));
     }

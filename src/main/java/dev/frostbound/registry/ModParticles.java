@@ -24,6 +24,8 @@ public final class ModParticles {
     /** Pale puffs over the lava of the Frozen Nether. */
     /** What rises in the light of a solstice glade. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HEAVEN_DUST = PARTICLES.register("heaven_dust", () -> new SimpleParticleType(true));
+    /** Spun sugar in the air of the cloud reefs. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SUGAR_DUST = PARTICLES.register("sugar_dust", () -> new SimpleParticleType(false));
     /** The white core of an eruption; the x speed it is given is the height it goes up to. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GEYSER_JET = PARTICLES.register("geyser_jet", () -> new SimpleParticleType(true));
     /** A cloud that comes loose from it and drifts off. */

@@ -1,8 +1,10 @@
 package dev.frostbound.realm;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.frostbound.castle.SantaCitadel;
 import dev.frostbound.registry.ModBlocks;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
@@ -12,7 +14,6 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -25,13 +26,16 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
 public final class CloudRealmChunkGenerator extends ChunkGenerator {
-    public static final MapCodec<CloudRealmChunkGenerator> CODEC = Biome.CODEC.fieldOf("biome")
-            .xmap(CloudRealmChunkGenerator::new, g -> g.biome);
+    public static final MapCodec<CloudRealmChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(b -> b.group(
+            Biome.CODEC.fieldOf("biome").forGetter(g -> g.biome), Biome.CODEC.optionalFieldOf("reefs").forGetter(g -> g.reefs)
+    ).apply(b, CloudRealmChunkGenerator::new));
     private final Holder<Biome> biome;
+    private final Optional<Holder<Biome>> reefs;
 
-    public CloudRealmChunkGenerator(Holder<Biome> biome) {
-        super(new FixedBiomeSource(biome));
+    public CloudRealmChunkGenerator(Holder<Biome> biome, Optional<Holder<Biome>> reefs) {
+        super(new RealmBiomes(biome, reefs));
         this.biome = biome;
+        this.reefs = reefs;
     }
 
     @Override protected MapCodec<? extends ChunkGenerator> codec() { return CODEC; }

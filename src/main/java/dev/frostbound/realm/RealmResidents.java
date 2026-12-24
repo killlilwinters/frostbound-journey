@@ -5,11 +5,17 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.frostbound.Frostbound;
 import dev.frostbound.core.ServerTasks;
 import dev.frostbound.entity.FrostSpawns;
+import dev.frostbound.sweet.SweetModule;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.BaseRailBlock;
+import net.minecraft.world.level.block.state.properties.RailShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
@@ -59,9 +65,27 @@ final class RealmResidents {
             if (level.getChunkSource().getChunkNow(cp.x(), cp.z()) != chunk) return;
             var pending = chunk.removeData(SPAWNS);
             if (pending != null) {
-                for (Spawn spawn : pending) FrostSpawns.garrison(level, spawn.id, spawn.pos, spawn.id.equals("workshop_elf") ? 90 : 180);
+                for (Spawn spawn : pending) {
+                    if (spawn.id.equals("gift_cart")) roll(level, spawn.pos);
+                    else FrostSpawns.garrison(level, spawn.id, spawn.pos, spawn.id.equals("workshop_elf") ? 90 : 180);
+                }
             }
         });
+    }
+
+    /** A cart with presents that nobody has sent and nobody waits for: it starts off as soon as somebody is near enough to see it. */
+    private static void roll(ServerLevel level, BlockPos rail) {
+        var state = level.getBlockState(rail);
+        if (!(state.getBlock() instanceof BaseRailBlock track)) return;
+        var cart = SweetModule.GIFT_MINECART_TYPE.get().create(level, EntitySpawnReason.STRUCTURE);
+        if (cart == null) return;
+        boolean northSouth = state.getValue(track.getShapeProperty()) == RailShape.NORTH_SOUTH;
+        cart.setInitialPos(rail.getX() + 0.5, rail.getY() + 0.0625, rail.getZ() + 0.5);
+        cart.setYRot(northSouth ? 90 : 0);
+        cart.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id("chests/gift_cart")), level.getRandom().nextLong());
+        double push = (Math.floorDiv(northSouth ? rail.getX() : rail.getZ(), 3) & 1) == 0 ? 0.35 : -0.35;       // carts that stand together go the same way
+        cart.setDeltaMovement(northSouth ? 0 : push, 0, northSouth ? push : 0);
+        level.addFreshEntity(cart);
     }
 
     private RealmResidents() {}

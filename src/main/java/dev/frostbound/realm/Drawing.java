@@ -3,6 +3,8 @@ package dev.frostbound.realm;
 import dev.frostbound.Frostbound;
 import dev.frostbound.castle.BlockSpecs;
 import dev.frostbound.castle.Canvas;
+import dev.frostbound.tale.LoreBooks;
+import dev.frostbound.tale.LoreSigns;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -10,6 +12,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
@@ -38,6 +42,14 @@ record Drawing(Canvas canvas, BlockState[] states, BlockPos centre) {
         for (var m : canvas.markers) {
             at.setWithOffset(centre, m.x(), m.y(), m.z());
             if (clip.isInside(at)) RealmResidents.await(level, m.name(), at.immutable());
+        }
+        for (var s : canvas.signs) {
+            at.setWithOffset(centre, s.x(), s.y(), s.z());
+            if (clip.isInside(at) && level.getBlockEntity(at) instanceof SignBlockEntity sign) LoreSigns.write(sign, s.key());
+        }
+        for (var b : canvas.books) {
+            at.setWithOffset(centre, b.x(), b.y(), b.z());
+            if (clip.isInside(at) && level.getBlockEntity(at) instanceof LecternBlockEntity desk) desk.setBook(LoreBooks.of(b.key()));
         }
         for (var c : canvas.chests) {
             at.setWithOffset(centre, c.x(), c.y(), c.z());

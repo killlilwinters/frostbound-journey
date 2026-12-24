@@ -23,6 +23,8 @@ public class Canvas {
 
     public record Marker(int x, int y, int z, String name, String facing) {}
     public record Chest(int x, int y, int z, String table) {}
+    /** Words on a sign, or a book on a lectern. */
+    public record Text(int x, int y, int z, String key) {}
 
     /** Picks the block for a cell; null leaves the cell as it is. */
     public interface Brush { String at(int x, int y, int z); }
@@ -45,6 +47,7 @@ public class Canvas {
     public final List<String> palette = new ArrayList<>(List.of("untouched", AIR));
     public final List<Marker> markers = new ArrayList<>();
     public final List<Chest> chests = new ArrayList<>();
+    public final List<Text> signs = new ArrayList<>(), books = new ArrayList<>();
     /** How far this drawing reaches from its centre. Castles use {@link #R}, {@link #DOWN} and {@link #UP}. */
     public final int reach, down, up;
     private final int size, layers;
@@ -126,8 +129,23 @@ public class Canvas {
             if (parts[i].startsWith("facing=")) parts[i] = "facing=" + side(parts[i].substring(7), turn);
             else if ((turn & 1) == 1 && parts[i].equals("axis=x")) parts[i] = "axis=z";
             else if ((turn & 1) == 1 && parts[i].equals("axis=z")) parts[i] = "axis=x";
+            else if (parts[i].startsWith("shape=")) parts[i] = "shape=" + bent(parts[i].substring(6), turn);
+            else for (String arm : SIDES) if (parts[i].startsWith(arm + "=")) {
+                parts[i] = side(arm, turn) + parts[i].substring(arm.length());
+                break;
+            }
         }
         return String.join(" ", parts);
+    }
+
+    /** The shape of a rail after it has been turned. The shapes of stairs are the same from every side. */
+    private static String bent(String shape, int turn) {
+        if (shape.startsWith("ascending_")) return "ascending_" + side(shape.substring(10), turn);
+        if (shape.equals("north_south") || shape.equals("east_west")) return (turn & 1) == 0 ? shape : shape.equals("north_south") ? "east_west" : "north_south";
+        String[] ends = shape.split("_");
+        if (ends.length != 2 || !Arrays.asList(SIDES).contains(ends[0])) return shape;
+        String a = side(ends[0], turn), b = side(ends[1], turn);
+        return a.equals(N) || a.equals(S) ? a + "_" + b : b + "_" + a;
     }
 
     protected static String side(String side, int turns) {
@@ -178,9 +196,32 @@ public class Canvas {
         markers.add(new Marker(turnedX(x, z), y + oy, turnedZ(x, z), name, side(facing, turn)));
     }
 
+    /** Somebody or something that stands in a cell that is drawn already, like a cart on its rail. */
+    protected void stand(int x, int y, int z, String name, String facing) {
+        markers.add(new Marker(turnedX(x, z), y + oy, turnedZ(x, z), name, side(facing, turn)));
+    }
+
     protected void chest(int x, int y, int z, String table, String facing) {
         set(x, y, z, "barrel facing=" + facing);
         chests.add(new Chest(turnedX(x, z), y + oy, turnedZ(x, z), table));
+    }
+
+    /** A sign on a wall that looks this way. */
+    protected void note(int x, int y, int z, String key, String facing) {
+        set(x, y, z, "spruce_wall_sign facing=" + facing);
+        signs.add(new Text(turnedX(x, z), y + oy, turnedZ(x, z), key));
+    }
+
+    /** A sign on a post, turned this many quarters from south. */
+    protected void post(int x, int y, int z, String key, int quarters) {
+        set(x, y, z, "spruce_sign rotation=" + 4 * (quarters + turn & 3));
+        signs.add(new Text(turnedX(x, z), y + oy, turnedZ(x, z), key));
+    }
+
+    /** A lectern with one of the books of the lore on it. */
+    protected void book(int x, int y, int z, String id, String facing) {
+        set(x, y, z, "lectern has_book=true facing=" + facing);
+        books.add(new Text(turnedX(x, z), y + oy, turnedZ(x, z), id));
     }
 
     // ---- chance ----
@@ -392,9 +433,12 @@ public class Canvas {
 
     private static final String[] THIN = {"_fence", "_wall", "_bars", "_chain", "icicle", "_trapdoor", "_slab", "_stairs", "lantern",
             "campfire", "ladder", "lever", "_skull", "_bed", "snow", "_carpet", "cobweb", "_door", "torch", "_crystal", "pointed_dripstone",
-            "_fence_gate", "anvil", "_button", "_rod", "string_lights"};
+            "_fence_gate", "anvil", "_button", "_rod", "string_lights", "rail", "_railing", "_sign", "lectern", "_lollipop", "_tuft", "_sprout", "_cluster", "telescope", "_mugs", "_plate", "hot_cocoa", "_banner"};
+    private static final String PIPE = "frostbound:glass_fluid_pipe", FITTING = "frostbound:copper_p";
 
-    /** Works out what depends on neighbours: fence and wall arms, bars, and the taper of icicles. */
+    private boolean piped(int id) { return palette.get(id).startsWith(PIPE) || palette.get(id).startsWith(FITTING); }
+
+    /** Works out what depends on neighbours: fence and wall arms, bars, pipes, and the taper of icicles. */
     protected void finish() {
         frame(0, 0, 0, 0);
         for (int x = -reach; x <= reach; x++) for (int z = -reach; z <= reach; z++) for (int y = -down; y <= up; y++) {
@@ -409,14 +453,20 @@ public class Canvas {
                 while (palette.get(cell(x, y - step * (toRoot + 1), z)).startsWith(kind)) toRoot++;
                 String thickness = toTip == 0 ? "tip" : toTip == 1 ? "frustum" : toRoot == 0 ? "base" : "middle";
                 set(x, y, z, spec + " thickness=" + thickness + (toRoot == 0 && kind.equals("icicle") ? " attached=true" : ""));
-            } else if (spec.endsWith("_fence") || spec.endsWith("_bars") || spec.endsWith("_wall")) {
+            } else if (spec.startsWith(PIPE)) {
+                var arms = new StringBuilder(spec);
+                for (int d = 0; d < 4; d++) if (piped(cell(x + DX[d], y, z + DZ[d]))) arms.append(' ').append(SIDES[d]).append("=true");
+                if (piped(cell(x, y + 1, z))) arms.append(" up=true");
+                if (piped(cell(x, y - 1, z))) arms.append(" down=true");
+                set(x, y, z, arms.toString());
+            } else if (spec.endsWith("_fence") || spec.endsWith("_railing") || spec.endsWith("_bars") || spec.endsWith("_wall")) {
                 var arms = new StringBuilder(spec);
                 boolean wall = spec.endsWith("_wall");
                 int count = 0, mask = 0;
                 for (int d = 0; d < 4; d++) {
                     String next = palette.get(cell(x + DX[d], y, z + DZ[d]));
                     boolean joined = full(cell(x + DX[d], y, z + DZ[d])) || next.startsWith(spec)
-                            || !spec.endsWith("_fence") && (next.contains("_bars") || next.contains("_wall"));
+                            || !spec.endsWith("_fence") && !spec.endsWith("_railing") && (next.contains("_bars") || next.contains("_wall"));
                     if (!joined) continue;
                     arms.append(' ').append(SIDES[d]).append(wall ? "=low" : "=true");
                     mask |= 1 << d;

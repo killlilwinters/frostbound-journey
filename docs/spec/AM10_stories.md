@@ -111,3 +111,23 @@ A clearing that nobody has built. The sky is thin there, and its light comes dow
   Bell, of Halfway Station), and somebody else that he waved back (Mr. Damp did).
 - **The gate.** "Here it is thin. Two wide, three high, and a star in your hand." Two mossy stones stand exactly that far apart: an Aurora portal lit here is under the place it leads to.
 - **When the heavens are open again** the light blazes, and whoever stands anywhere in the hollow is healed, lucky and warm through and through.
+
+## 8. The Lookouts of the Reefs (Spun-Sugar Cloud Reefs, Santa's Cloud Realm)
+
+Islands of spun sugar round the Works, tied together by glass pipelines, by a railway on trestles and, where neither was worth the trouble, by rope. Elves live here who look down for a living. This is the place where all the
+other stories of the lands can be seen at once, and the only place from which anybody has noticed that they are one story.
+
+- **What everybody sees:** crooked towers with a telescope and a line of flags, carts with presents that come round by themselves, and a still that has run dry.
+- **Why the towers are crooked:** they are not. It is the cloud that leans.
+- **Juniper Tock and Bramble Tock**, brother and sister in two towers next to each other, have played draughts by signal flags for 211 years, one move a night. Juniper's book says that he never saw her last flag.
+  Bramble's sign says "I am thinking." Neither has crossed over to ask. It is a walk of two minutes.
+- **The night, from above.** 11:52: the great chimney breathed in, and did not breathe out. Then the lights below went, one land after the other, as if somebody walked through a house and turned them down. The train was the last.
+- **What the telescope has seen since:** a chair with a gentleman in it, who waved (Juniper waved back; this is the wave of the wish in the glade); thirty-one small lights in a row on the wafer hill (Camp Toastwood); a lantern on
+  the railway line (Hortensia Bell); people with ropes and a hamper on the red cliffs (Almond Gulch); an old man with a sack, taking his time (Anselm Still). None of them knows about the others. **They are all coming up here.**
+- **The shearers** shear the clouds. It grows back by Sunday. The grey one was a sheep.
+- **The nectar still** turns sunrise into rainbow. There has been no sunrise since the 24th, and it runs on leftovers.
+- **The goods siding:** the carts roll by themselves, nobody sends them any more. The Works take empty carts and have given back none lately.
+- **The lollipop nursery** plants them in rows, first year and second year, and turns them once a day, so that they grow round.
+- **Mr. Bartholomew Damp's chair** stands on a small pink island: "4,113. Soft. A little to the left." The cushion was a cloud. He counted for an hour out of habit, and at thirteen the great chimney did nothing at all. He knows
+  nothing about furnaces, but he does know how to sit beside something very large and wait for it to breathe, and has gone over to keep it company.
+- **Where it ends:** in the safe room of the Works, on a board on which everybody who came up has left a note. No. 4 took them all home.

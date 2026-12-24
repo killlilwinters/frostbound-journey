@@ -41,6 +41,8 @@ public final class FrostboundBiomes {
     public static final ResourceKey<Biome> PEPPERMINT_GEYSER_SPRINGS = key("peppermint_geyser_springs");
     /** No part of the map of climates either: tale/world/Glade lays it over a hollow in the forest, once in a very long way. */
     public static final ResourceKey<Biome> HEAVEN_TOUCHED_SOLSTICE_GLADE = key("heaven_touched_solstice_glade");
+    /** Not in the Overworld at all: realm/Reefs says where in Santa's realm it lies. */
+    public static final ResourceKey<Biome> SPUN_SUGAR_CLOUD_REEFS = key("spun_sugar_cloud_reefs");
     /** The ground round the cathedral, as long as its keeper lives. No part of the map of climates: tale/world/DeadZone lays it over whatever land the church stands in. */
     public static final ResourceKey<Biome> HUSHED_PARISH = key("hushed_parish");
 

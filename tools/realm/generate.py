@@ -37,7 +37,7 @@ def item_model(name, image):
 
 
 dimension = NS + "santas_realm"
-data("dimension/santas_realm", dict(type=dimension, generator=dict(type=NS+"cloud_realm", biome=dimension)))
+data("dimension/santas_realm", dict(type=dimension, generator=dict(type=NS+"cloud_realm", biome=dimension, reefs=NS+"spun_sugar_cloud_reefs")))
 attrs = {"minecraft:visual/"+k: v for k, v in dict(sky_color="#142449", fog_color="#1b2746",
          ambient_light_color="#252746", sky_light_color="#cedbff", sky_light_factor=.6, sun_angle=184,
          moon_angle=38, star_angle=25, star_brightness=.96).items()}
@@ -47,13 +47,21 @@ data("dimension_type/santas_realm", dict(has_fixed_time=True, ambient_light=.20,
      has_ender_dragon_fight=False, coordinate_scale=1, min_y=0, height=256, logical_height=256,
      infiniburn="#minecraft:infiniburn_overworld", monster_spawn_light_level=0, monster_spawn_block_light_limit=0,
      timelines=[], attributes=attrs))
-particles = [dict(particle=dict(type=name), probability=p) for name, p in [(NS+"drifting_snow", .008)]]
-data("worldgen/biome/santas_realm", dict(has_precipitation=False, temperature=.15, downfall=0, features=[], carvers=[],
-     effects=dict(water_color="#739ada"), attributes={"minecraft:visual/ambient_particles": dict(modifier="append", argument=particles),
-     "minecraft:gameplay/natural_mob_spawns": dict(modifier="overlay", argument=dict(spawn_costs={}, spawns_by_category={
-         k: [] for k in "ambient axolotls creature misc monster underground_water_creature water_ambient water_creature".split()}))}))
 
-for test in ("north_star_portal", "realm_islands", "citadel_ways", "cloud_routes", "cloud_updraft"):
+def biome(name, dust, **looks):
+    particles = [dict(particle=dict(type=NS+kind), probability=p) for kind, p in dust]
+    data("worldgen/biome/"+name, dict(has_precipitation=False, temperature=.15, downfall=0, features=[], carvers=[],
+         effects=dict(water_color="#739ada"), attributes={"minecraft:visual/ambient_particles": dict(modifier="append", argument=particles),
+         "minecraft:gameplay/natural_mob_spawns": dict(modifier="overlay", argument=dict(spawn_costs={}, spawns_by_category={
+             k: [] for k in "ambient axolotls creature misc monster underground_water_creature water_ambient water_creature".split()})),
+         **{"minecraft:visual/"+k: v for k, v in looks.items()}}))
+
+
+biome("santas_realm", [("drifting_snow", .008)])
+# Spun sugar hangs in the air here, and the sky has a little of its colour.
+biome("spun_sugar_cloud_reefs", [("sugar_dust", .0016), ("heaven_dust", .0008), ("drifting_snow", .003)], sky_color="#1d2250", fog_color="#2a2850")
+
+for test in ("north_star_portal", "realm_islands", "citadel_ways", "cloud_routes", "cloud_updraft", "cloud_reefs"):
     data("test_instance/"+test, dict(type="minecraft:function", function=NS+test, environment="minecraft:default",
          structure="minecraft:empty", max_ticks=80, setup_ticks=1, required=True))
 
@@ -71,7 +79,7 @@ data("advancement/recipes/north_star_compass", dict(parent="minecraft:recipes/ro
 
 materials = ["cloud_wool", "peppermint_crystals", "clockwork_brass", "aurora_dust"]
 blocks = ["aurora_portal", "festive_garland", "elf_gift_crate", "frost_tuft"]
-lang = {"biome.frostbound.santas_realm": "Santa's Cloud Realm", "dimension.frostbound.santas_realm": "Santa's Cloud Realm"}
+lang = {"biome.frostbound.santas_realm": "Santa's Cloud Realm", "biome.frostbound.spun_sugar_cloud_reefs": "Spun-Sugar Cloud Reefs", "dimension.frostbound.santas_realm": "Santa's Cloud Realm"}
 for name in materials + blocks + ["north_star_compass"]:
     lang[("block" if name in blocks else "item")+".frostbound."+name] = name.replace("_", " ").title()
 lang["block.frostbound.aurora_portal"] = "North Star Portal"

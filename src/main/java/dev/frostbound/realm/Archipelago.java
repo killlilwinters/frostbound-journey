@@ -1,9 +1,13 @@
 package dev.frostbound.realm;
 
+import dev.frostbound.castle.Canvas;
 import dev.frostbound.castle.CloudBridge;
 import dev.frostbound.castle.CloudIsland;
 import dev.frostbound.castle.CloudIsland.Kind;
 import dev.frostbound.castle.CloudIsland.Quay;
+import dev.frostbound.castle.ReefIsland;
+import dev.frostbound.castle.ReefIsland.Tie;
+import dev.frostbound.castle.ReefLink;
 import dev.frostbound.castle.SantaCitadel;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,13 +19,18 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
 /**
  * Where the islands of the Cloud Realm float and which of them are tied together. Everything follows from the seed,
- * so chunks can be made in any order. {@link CloudIsland} and {@link CloudBridge} draw what stands there.
+ * so chunks can be made in any order. {@link CloudIsland} and {@link CloudBridge} draw what stands there, and {@link ReefIsland} and {@link ReefLink} do in the reefs.
  */
 final class Archipelago {
     static final int STEP = 64;
 
-    /** {@code kind} is null for the Citadel and its mill, which are drawn by {@link SantaCitadel}. */
-    record Island(int x, int z, int top, int radius, long salt, Kind kind) {
+    /** {@code kind} is null for the Citadel and its mill, which are drawn by {@link SantaCitadel}; it is one of {@link Kind} or of {@link ReefIsland.Kind} for all others. */
+    record Island(int x, int z, int top, int radius, long salt, Enum<?> kind) {
+        boolean reef() { return kind instanceof ReefIsland.Kind; }
+        /** Too small to be tied to anything. */
+        boolean loose() { return kind == Kind.SKERRY || kind == ReefIsland.Kind.PUFF; }
+        int shore(int off) { return reef() ? ReefIsland.shore(radius, off) : CloudIsland.shore(radius, off); }
+
         boolean central() { return x == 0 && z == 0; }
         /** The little mill beside the Citadel. */
         boolean annex() { return kind == null && !central(); }
@@ -51,7 +60,7 @@ final class Archipelago {
     }
 
     /** A deck along X or Z. The first and the last plank lie flush in the cloud of their island. */
-    record Bridge(Island from, Island to, boolean east, int x, int z, int length) {
+    record Bridge(Island from, Island to, boolean east, int x, int z, int length, Tie tie) {
         int rise() { return to.top - from.top; }
         BlockPos middle() { return new BlockPos(east ? x + length / 2 : x, from.top, east ? z : z + length / 2); }
         BlockPos start() { return new BlockPos(x, from.top, z); }
@@ -75,6 +84,7 @@ final class Archipelago {
         if (ix == 0 && iz == -3) return new Island(0, -3 * STEP, 90, 25, salt, Kind.ARRIVAL);
         if (ix == 0 && iz == -1) return new Island(0, -STEP, 90, 21, salt, Kind.APPROACH);
         if (Math.abs(ix) <= 1 && iz >= -1 && iz <= 2 || Math.abs(ix) == 2 && (iz == 0 || iz == 1)) return null;
+        if (Reefs.works(ix, iz)) return null;
         if (ix == 0 && iz == -2) return new Island((int) (salt >>> 5 & 7) - 4, -2 * STEP, 85 + Math.floorMod(salt >>> 20, 5), 23, salt, Kind.HAMLET);
         Kind[] kinds = {Kind.COTTAGE, Kind.GROVE, Kind.HAMLET, Kind.CANDY, Kind.COTTAGE, Kind.POND, Kind.TOWER, Kind.COTTAGE};
         Kind kind = kinds[Math.floorMod(salt >>> 12, kinds.length)];
@@ -82,8 +92,18 @@ final class Archipelago {
         // Broad waves of height, with a little of its own for every island.
         double wave = Math.sin(ix * .9 + iz * .55 + (seed & 63)) + Math.sin(iz * .8 - ix * .4 + (seed >> 6 & 63));
         int top = 94 + (int) Math.round(8 * wave) + Math.floorMod(salt >>> 30, 9) - 4;
-        return new Island(ix * STEP + Math.floorMod(salt >>> 40, 15) - 7, iz * STEP + Math.floorMod(salt >>> 48, 15) - 7, top, radius, salt, kind);
+        int x = ix * STEP + Math.floorMod(salt >>> 40, 15) - 7, z = iz * STEP + Math.floorMod(salt >>> 48, 15) - 7;
+        // In the reefs one island in seven is still an ordinary one.
+        boolean chair = ix == CHAIR_X && iz == CHAIR_Z;
+        if (!Reefs.here(x, z) || !chair && Math.floorMod(salt >>> 20, 7) == 0) return new Island(x, z, top, radius, salt, kind);
+        ReefIsland.Kind reef = chair ? ReefIsland.Kind.CHAIR : REEFS[Math.floorMod(salt >>> 12, REEFS.length)];
+        return new Island(x, z, top + Math.floorMod(salt >>> 34, 7) - 3, chair ? 14 : (reef == ReefIsland.Kind.TOWER ? 19 : 16) + Math.floorMod(salt, reef == ReefIsland.Kind.TOWER ? 6 : 9), salt, reef);
     }
+
+    /** Where Bartholomew Damp has come down: one island, just west of the Works. */
+    private static final int CHAIR_X = 3, CHAIR_Z = -2;
+    private static final ReefIsland.Kind[] REEFS = {ReefIsland.Kind.TOWER, ReefIsland.Kind.GROVE, ReefIsland.Kind.SIDING, ReefIsland.Kind.GARDEN, ReefIsland.Kind.TOWER, ReefIsland.Kind.SHEARERS,
+            ReefIsland.Kind.GROVE, ReefIsland.Kind.STILL, ReefIsland.Kind.SIDING, ReefIsland.Kind.GROVE, ReefIsland.Kind.TOWER, ReefIsland.Kind.TOWER, ReefIsland.Kind.GARDEN};
 
     /** Every island that may reach into the chunk around this spot. */
     static List<Island> near(long seed, int x, int z) {
@@ -93,18 +113,23 @@ final class Archipelago {
         for (int ix = cx - 1; ix <= cx + 1; ix++) for (int iz = cz - 1; iz <= cz + 1; iz++) {
             Island island = main(seed, ix, iz);
             if (island != null) islands.add(island);
-            Island skerry = skerry(seed, ix, iz);
-            if (skerry != null) islands.add(skerry);
+            skerries(islands, seed, ix, iz);
         }
         return islands;
     }
 
     /** Small clouds that drift above and below the others. None may hide the Citadel from the road that leads to it. */
-    private static Island skerry(long seed, int ix, int iz) {
+    private static void skerries(List<Island> islands, long seed, int ix, int iz) {
         long salt = hash(~seed, ix, iz);
-        if ((salt & 3) != 0 || Math.abs(ix) <= 2 && iz >= -5 && iz <= 2 || Math.abs(ix) == 3 && Math.abs(iz) <= 1) return null;
-        int height = Math.floorMod(salt >>> 4, 40);
-        return new Island(ix * STEP + 32, iz * STEP + 32, height < 12 ? 66 + height : 104 + height, 7 + (int) (salt >>> 10 & 3), salt, Kind.SKERRY);
+        if (Math.abs(ix) <= 2 && iz >= -5 && iz <= 2 || Math.abs(ix) == 3 && Math.abs(iz) <= 1) return;
+        int x = ix * STEP + 32, z = iz * STEP + 32, height = Math.floorMod(salt >>> 4, 40);
+        if (Reefs.here(x, z)) {
+            // There the sky is full of them, high ones and low ones, some no bigger than a table.
+            if (Math.abs(x - Reefs.WORKS_X) < 80 && Math.abs(z - Reefs.WORKS_Z) < 144) return;
+            int sway = (int) (salt >>> 16 & 7) - 4, swing = (int) (salt >>> 20 & 7) - 4;
+            if ((salt & 7) < 6) islands.add(new Island(x + sway, z + swing, 66 + height * 5 / 8, 6 + (int) (salt >>> 10 & 3), salt, ReefIsland.Kind.PUFF));
+            if ((salt >>> 24 & 7) < 6) islands.add(new Island(x - swing, z + sway, 120 + Math.floorMod(salt >>> 28, 27), 4 + (int) (salt >>> 34 & 3), ~salt, ReefIsland.Kind.PUFF));
+        } else if ((salt & 3) == 0) islands.add(new Island(x, z, height < 12 ? 66 + height : 104 + height, 7 + (int) (salt >>> 10 & 3), salt, Kind.SKERRY));
     }
 
     /** The bridges that leave this lattice cell toward the east and the south. */
@@ -121,39 +146,58 @@ final class Archipelago {
         Island a = main(seed, ix, iz), b = main(seed, ix + (east ? 1 : 0), iz + (east ? 0 : 1));
         if (a == null || b == null || a.kind == null || b.kind == null) return null;
         int line = east ? Math.floorDiv(a.z + b.z, 2) : Math.floorDiv(a.x + b.x, 2);
-        int from = (east ? a.x : a.z) + CloudIsland.shore(a.radius, line - (east ? a.z : a.x)) - 2;
-        int to = (east ? b.x : b.z) - CloudIsland.shore(b.radius, line - (east ? b.z : b.x)) + 2;
-        if (to - from < 7 || !CloudBridge.spans(to - from + 1, b.top - a.top)) return null;
-        return new Bridge(a, b, east, east ? from : line, east ? line : from, to - from + 1);
+        int from = (east ? a.x : a.z) + a.shore(line - (east ? a.z : a.x)) - 2;
+        int to = (east ? b.x : b.z) - b.shore(line - (east ? b.z : b.x)) + 2;
+        if (to - from < 7) return null;
+        Tie tie = tie(seed, a, b, east, to - from + 1);
+        return tie == null ? null : new Bridge(a, b, east, east ? from : line, east ? line : from, to - from + 1, tie);
     }
 
-    private static List<Quay> quays(long seed, Island island) {
-        if (island.kind == Kind.SKERRY) return List.of();
+    /** Between two islands of the reefs run pipes and railways, wherever they can climb that far. Everything else hangs on ropes. */
+    private static Tie tie(long seed, Island a, Island b, boolean east, int length) {
+        int rise = b.top - a.top;
+        if (a.reef() && b.reef()) {
+            Tie first = (hash(seed ^ 0x5CA1E, a.x, east ? a.z : ~a.z) & 7) < 4 ? Tie.RAIL : Tie.PIPE;
+            for (Tie tie : new Tie[]{first, Tie.PIPE, Tie.RAIL}) if (ReefLink.spans(tie, length, rise)) return tie;
+        }
+        return CloudBridge.spans(length, rise) ? Tie.ROPE : null;
+    }
+
+    /** What ties up at this island: its side, how far from the middle of that side, and how. */
+    static List<ReefIsland.Quay> ties(long seed, Island island) {
+        if (island.loose()) return List.of();
         int ix = Math.floorDiv(island.x + 32, STEP), iz = Math.floorDiv(island.z + 32, STEP);
-        List<Quay> quays = new ArrayList<>();
+        List<ReefIsland.Quay> ties = new ArrayList<>();
         for (int side = 0; side < 4; side++) {
             boolean east = side == 1 || side == 3;
             Bridge bridge = bridge(seed, side == 3 ? ix - 1 : ix, side == 0 ? iz - 1 : iz, east);
-            if (bridge != null) quays.add(new Quay(side, east ? bridge.z - island.z : bridge.x - island.x));
+            if (bridge != null) ties.add(new ReefIsland.Quay(side, east ? bridge.z - island.z : bridge.x - island.x, bridge.tie));
         }
+        return ties;
+    }
+
+    static Canvas canvas(long seed, Island island) {
+        var ties = ties(seed, island);
+        if (island.kind instanceof ReefIsland.Kind reef) return new ReefIsland(reef, island.radius, island.salt, ties);
+        List<Quay> quays = new ArrayList<>(ties.stream().map(t -> new Quay(t.side(), t.off())).toList());
         if (island.kind == Kind.APPROACH) quays.add(new Quay(2, 0));     // the stone bridge to the gate
-        return quays;
+        return new CloudIsland((Kind) island.kind, island.radius, island.salt, quays);
     }
 
     // Neighbouring chunks ask for the same drawings one after another.
     private record Key(long seed, Record what) {}
     private static final Map<Key, Drawing> DRAWN = Collections.synchronizedMap(new LinkedHashMap<>(64, .75F, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<Key, Drawing> eldest) { return size() > 48; }
+        @Override protected boolean removeEldestEntry(Map.Entry<Key, Drawing> eldest) { return size() > 72; }
     });
 
     static Drawing draw(long seed, Island island) {
-        return DRAWN.computeIfAbsent(new Key(seed, island), k -> Drawing.of(
-                new CloudIsland(island.kind, island.radius, island.salt, quays(seed, island)), new BlockPos(island.x, island.top, island.z)));
+        return DRAWN.computeIfAbsent(new Key(seed, island), k -> Drawing.of(canvas(seed, island), new BlockPos(island.x, island.top, island.z)));
     }
 
     static Drawing draw(long seed, Bridge bridge) {
-        return DRAWN.computeIfAbsent(new Key(seed, bridge), k -> Drawing.of(
-                new CloudBridge(bridge.length, bridge.rise(), bridge.east, hash(seed, bridge.x, bridge.z)), bridge.middle()));
+        long salt = hash(seed, bridge.x, bridge.z);
+        return DRAWN.computeIfAbsent(new Key(seed, bridge), k -> Drawing.of(bridge.tie == Tie.ROPE ? new CloudBridge(bridge.length, bridge.rise(), bridge.east, salt)
+                : new ReefLink(bridge.tie, bridge.length, bridge.rise(), bridge.east, salt), bridge.middle()));
     }
 
     private Archipelago() {}

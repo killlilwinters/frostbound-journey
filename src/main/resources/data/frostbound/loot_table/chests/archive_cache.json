@@ -913,6 +913,71 @@
               "type": "minecraft:set_components",
               "components": {
                 "minecraft:written_book_content": {
+                  "title": "The Log of Lookout No. 7",
+                  "author": "Juniper Tock",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.reef_log.1"
+                    },
+                    {
+                      "translate": "book.frostbound.reef_log.2"
+                    },
+                    {
+                      "translate": "book.frostbound.reef_log.3"
+                    },
+                    {
+                      "translate": "book.frostbound.reef_log.4"
+                    },
+                    {
+                      "translate": "book.frostbound.reef_log.5"
+                    },
+                    {
+                      "translate": "book.frostbound.reef_log.6"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Further Observations",
+                  "author": "Bartholomew Damp",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.damp_count.1"
+                    },
+                    {
+                      "translate": "book.frostbound.damp_count.2"
+                    },
+                    {
+                      "translate": "book.frostbound.damp_count.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
                   "title": "Log of the Cormorant",
                   "author": "Her First Mate",
                   "generation": 1,

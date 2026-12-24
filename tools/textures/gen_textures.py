@@ -1548,6 +1548,9 @@ def main() -> None:
                               ["...t...", "...g...", "..ogo..", "tggWggt", "..ogo..", "...g...", "...t..."],
                               [".......", ".......", "...o...", "..oWo..", "...o...", ".......", "......."])):
         save(from_mask(rows, {"t": hx("c98a2c"), "g": hx("f2b944"), "o": hx("dd9c36"), "W": hx("ffe9a8")}).crop((0, 0, 7, 7)), "particle", f"heaven_dust_{i}")
+    # and the spun sugar that drifts between the cloud reefs
+    for i, rows in enumerate(([".......", "...a...", "..amb..", ".amWm..", "..bma..", "...a...", "......."], [".......", ".......", "..am...", "..mWa..", "...a...", ".......", "......."])):
+        save(from_mask(rows, {"a": hx("e39ac0"), "m": hx("f2bcd6"), "b": hx("d487b0"), "W": hx("fff0f6")}).crop((0, 0, 7, 7)), "particle", f"sugar_dust_{i}")
     blocks["aurora_star_ore_specks"] = ore_specks()
     blocks["aurora_star_ore_shadow"] = ore_shadow("626264")
     blocks["deepslate_aurora_star_ore_shadow"] = ore_shadow("333338")

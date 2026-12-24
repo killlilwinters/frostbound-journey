@@ -4,15 +4,10 @@ import dev.frostbound.tale.CandleBlocks;
 import dev.frostbound.tale.HangingNetBlock;
 import dev.frostbound.tale.HarborBlocks;
 import dev.frostbound.tale.LoreBooks;
-import java.util.ArrayList;
-import java.util.List;
+import dev.frostbound.tale.LoreSigns;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
@@ -28,7 +23,6 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -41,11 +35,7 @@ final class Clutter {
     // ------------------------------------------------------------------------- words
     /** The lines of a sign are in the language file under {@code sign.frostbound.<key>.1} and so on. */
     static void write(Brush b, BlockPos at, String key) {
-        if (!(b.level().getBlockEntity(at) instanceof SignBlockEntity sign)) return;
-        List<Component> lines = new ArrayList<>();
-        for (int k = 1; k <= SignText.LINES; k++) lines.add(Component.translatable("sign.frostbound." + key + "." + k));
-        SignText text = new SignText(lines, lines, DyeColor.BLACK, false);
-        sign.applyComponents(DataComponentMap.EMPTY, DataComponentPatch.builder().set(DataComponents.SIGN_TEXT_FRONT, text).set(DataComponents.SIGN_TEXT_BACK, text).build());
+        if (b.level().getBlockEntity(at) instanceof SignBlockEntity sign) LoreSigns.write(sign, key);
     }
 
     /** Against a wall, looking {@code out}. */
