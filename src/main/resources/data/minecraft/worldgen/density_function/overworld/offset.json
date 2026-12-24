@@ -1934,93 +1934,140 @@
              "left": {
               "type": "minecraft:add",
               "left": {
-               "type": "minecraft:mul",
-               "left": 0.15,
-               "right": "frostbound:vanilla/land"
+               "type": "minecraft:add",
+               "left": {
+                "type": "minecraft:mul",
+                "left": 0.03,
+                "right": "frostbound:vanilla/land"
+               },
+               "right": -0.98734375
               },
-              "right": -0.93671875
-             },
-             "right": {
-              "type": "minecraft:spline",
-              "spline": {
-               "coordinate": "frostbound:gorge",
-               "points": [
-                {
-                 "location": 0.026,
-                 "derivative": 0.0,
-                 "value": -0.46484375
-                },
-                {
-                 "location": 0.04,
-                 "derivative": 0.0,
-                 "value": -0.45703125
-                },
-                {
-                 "location": 0.098,
-                 "derivative": 0.0,
-                 "value": -0.26953125
-                },
-                {
-                 "location": 0.106,
-                 "derivative": 0.0,
-                 "value": -0.25390625
-                },
-                {
-                 "location": 0.136,
-                 "derivative": 0.0,
-                 "value": -0.25390625
-                },
-                {
-                 "location": 0.15,
-                 "derivative": 0.0,
-                 "value": -0.20703125
-                },
-                {
-                 "location": 0.26,
-                 "derivative": 0.0,
-                 "value": -0.00390625
-                },
-                {
-                 "location": 0.42,
-                 "derivative": 0.0,
-                 "value": 0.10546875
-                },
-                {
-                 "location": 0.7,
-                 "derivative": 0.0,
-                 "value": 0.18359375
-                }
-               ]
+              "right": {
+               "type": "minecraft:spline",
+               "spline": {
+                "coordinate": "frostbound:gorge",
+                "points": [
+                 {
+                  "location": 0.02,
+                  "derivative": 0.0,
+                  "value": -0.47265625
+                 },
+                 {
+                  "location": 0.036,
+                  "derivative": 0.0,
+                  "value": -0.45703125
+                 },
+                 {
+                  "location": 0.062,
+                  "derivative": 0.0,
+                  "value": -0.38671875
+                 },
+                 {
+                  "location": 0.095,
+                  "derivative": 0.0,
+                  "value": -0.26953125
+                 },
+                 {
+                  "location": 0.101,
+                  "derivative": 0.0,
+                  "value": -0.25078124999999996
+                 },
+                 {
+                  "location": 0.149,
+                  "derivative": 0.0,
+                  "value": -0.25078124999999996
+                 },
+                 {
+                  "location": 0.157,
+                  "derivative": 0.0,
+                  "value": -0.15234375
+                 },
+                 {
+                  "location": 0.21,
+                  "derivative": 0.0,
+                  "value": -0.06640625
+                 },
+                 {
+                  "location": 0.27,
+                  "derivative": 0.0,
+                  "value": 0.01953125
+                 },
+                 {
+                  "location": 0.42,
+                  "derivative": 0.0,
+                  "value": 0.13671875
+                 },
+                 {
+                  "location": 0.7,
+                  "derivative": 0.0,
+                  "value": 0.19921875
+                 }
+                ]
+               }
               }
-             }
+             },
+             "right": 1.0
             },
-            "right": 1.0
+            "right": {
+             "type": "minecraft:mul",
+             "left": {
+              "type": "minecraft:mul",
+              "left": {
+               "type": "minecraft:spline",
+               "spline": {
+                "coordinate": "frostbound:gorge",
+                "points": [
+                 {
+                  "location": 0.15,
+                  "derivative": 0.0,
+                  "value": 0.0
+                 },
+                 {
+                  "location": 0.25,
+                  "derivative": 0.0,
+                  "value": 1.0
+                 }
+                ]
+               }
+              },
+              "right": "frostbound:terraces"
+             },
+             "right": 0.171875
+            }
            },
            "right": {
             "type": "minecraft:mul",
             "left": {
-             "type": "minecraft:mul",
-             "left": {
-              "type": "minecraft:spline",
-              "spline": {
-               "coordinate": "frostbound:gorge",
-               "points": [
-                {
-                 "location": 0.15,
-                 "derivative": 0.0,
-                 "value": 0.0
-                },
-                {
-                 "location": 0.25,
-                 "derivative": 0.0,
-                 "value": 1.0
-                }
-               ]
-              }
-             },
-             "right": "frostbound:terraces"
+             "type": "minecraft:spline",
+             "spline": {
+              "coordinate": "frostbound:gorge",
+              "points": [
+               {
+                "location": 0.155,
+                "derivative": 0.0,
+                "value": 0.0
+               },
+               {
+                "location": 0.24,
+                "derivative": 0.0,
+                "value": 1.0
+               }
+              ]
+             }
             },
-            "right": 0.171875
+            "right": {
+             "type": "minecraft:add",
+             "left": {
+              "type": "minecraft:add",
+              "left": {
+               "type": "minecraft:mul",
+               "left": 0.14,
+               "right": "frostbound:vanilla/land"
+              },
+              "right": -0.9409375
+             },
+             "right": 1.0
+            }
            }
           }
          },

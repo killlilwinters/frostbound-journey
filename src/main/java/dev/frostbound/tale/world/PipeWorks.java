@@ -1,6 +1,6 @@
 package dev.frostbound.tale.world;
 
-import dev.frostbound.sweet.ParcelPileBlock;
+import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.sweet.PipeContents;
 import dev.frostbound.sweet.SweetBlocks;
 import dev.frostbound.worldgen.feature.FeatureUtil;
@@ -114,8 +114,9 @@ final class PipeWorks {
         return Blocks.COPPER_BULB.waxed().unaffected().defaultBlockState().setValue(CopperBulbBlock.LIT, true);
     }
 
-    static BlockState parcels(RandomSource dice, Direction facing) {
-        return SweetBlocks.PARCEL_PILE.get().defaultBlockState().setValue(ParcelPileBlock.PILE, dice.nextInt(ParcelPileBlock.LOADS)).setValue(HorizontalDirectionalBlock.FACING, facing);
+    /** One big present, in one of the four papers. */
+    static BlockState gift(RandomSource dice) {
+        return List.of(ModBlocks.RED_GIFT_BLOCK, ModBlocks.GREEN_GIFT_BLOCK, ModBlocks.BLUE_GIFT_BLOCK, ModBlocks.GOLD_GIFT_BLOCK).get(dice.nextInt(4)).get().defaultBlockState();
     }
 
     static PipeContents some(RandomSource dice) {
@@ -264,7 +265,7 @@ final class PipeWorks {
             p.put(u, v, 1, v == 0 ? Brush.pillar(SweetBlocks.TRESTLE_SPRUCE_BEAM, p.right.getAxis()) : PLANKS.get().defaultBlockState());
             if (v == 0 || !b.isOpen(p.at(u, v, 2))) continue;
             double what = dice.nextDouble();
-            if (what < 0.38) p.put(u, v, 2, parcels(dice, dice.nextBoolean() ? p.ahead : p.right));
+            if (what < 0.16) p.put(u, v, 2, gift(dice));
             else if (what < 0.62) p.put(u, v, 2, dice.nextBoolean() ? Clutter.crate() : Clutter.barrel(Direction.UP));
         }
         for (int u = -5; u <= 5; u += 10) {

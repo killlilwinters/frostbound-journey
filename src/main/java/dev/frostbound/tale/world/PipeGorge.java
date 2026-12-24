@@ -14,6 +14,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
@@ -113,7 +115,7 @@ final class PipeGorge {
     private static void train(Chasm c, int x, int z, int mile) {
         RandomSource dice = Chasm.dice(c.b.level().getSeed(), Math.floorDiv(mile, ROWS), (x >> 6) * 31 + (z >> 6), 4401);
         if (dice.nextDouble() > 0.72) return;
-        int carts = 2 + dice.nextInt(4);
+        int carts = 2 + dice.nextInt(4), powder = dice.nextInt(6) == 0 ? 2 : 0;                             // seldom the last but one is not a present
         BlockPos here = new BlockPos(x, BED + 1, z);
         Vec3 from = null;
         double left = 0;
@@ -130,10 +132,10 @@ final class PipeGorge {
                 double far = to.subtract(from).horizontalDistance();
                 while (left <= far && carts > 0) {
                     Vec3 at = from.lerp(to, far == 0 ? 0 : left / far);
-                    GiftMinecart cart = SweetModule.GIFT_MINECART_TYPE.get().create(c.b.level().getLevel(), EntitySpawnReason.STRUCTURE);
+                    AbstractMinecart cart = (carts == powder ? EntityTypes.TNT_MINECART : SweetModule.GIFT_MINECART_TYPE.get()).create(c.b.level().getLevel(), EntitySpawnReason.STRUCTURE);
                     if (cart != null && c.b.reach(BlockPos.containing(at))) {
                         cart.setInitialPos(at.x, at.y, at.z);
-                        cart.setLootTable(CARGO, dice.nextLong());
+                        if (cart instanceof GiftMinecart gifts) gifts.carry(carts).setLootTable(CARGO, dice.nextLong());
                         c.b.level().addFreshEntityWithPassengers(cart);
                     }
                     carts--;

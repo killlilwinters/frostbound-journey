@@ -79,8 +79,6 @@ public final class SweetBlocks {
 
     public static final DeferredBlock<SteamVentBlock> STEAM_EXHAUST_VENT = register("steam_exhaust_vent", SteamVentBlock::new, COPPER);
 
-    public static final DeferredBlock<ParcelPileBlock> PARCEL_PILE = ModBlocks.BLOCKS.registerBlock("parcel_pile", ParcelPileBlock::new, p -> p.mapColor(MapColor.COLOR_RED).noOcclusion().strength(0.4f).sound(BlockSoundSets.WOOL)
-            .pushReaction(PushReaction.POPPED));
 
     // ---- Toy-Train Alpine Pass -----------------------------------------------------------------
     public static final DeferredBlock<RotatedPillarBlock> TRESTLE_SPRUCE_BEAM = register("trestle_spruce_beam", RotatedPillarBlock::new, p -> p.mapColor(MapColor.PODZOL).strength(2.0f, 4.0f).sound(BlockSoundSets.WOOD).ignitedByLava());
@@ -89,6 +87,12 @@ public final class SweetBlocks {
     /** Lines the tunnels of the pass in the colours of the aurora. Which of the three it takes is chance. */
     public static final DeferredBlock<TunnelCrystalBlock> AURORA_TUNNEL_CRYSTAL = register("aurora_tunnel_crystal", TunnelCrystalBlock::new, p -> p.mapColor(MapColor.DIAMOND).forceSolidOn().noOcclusion()
             .sound(BlockSoundSets.AMETHYST_CLUSTER).strength(1.0f).lightLevel(s -> 10).pushReaction(PushReaction.POPPED));
+
+    public static final DeferredBlock<RailSignalBlock> STRIPED_RAIL_SIGNAL = register("striped_rail_signal", RailSignalBlock::new, p -> p.mapColor(MapColor.COLOR_RED).strength(1.5f, 4.0f).sound(BlockSoundSets.LANTERN).noOcclusion()
+            .lightLevel(s -> s.getValue(RailSignalBlock.LAMP) ? 11 : 0));
+    /** Where the trains of the pass come from. Nobody can take it along. */
+    public static final DeferredBlock<RailPortalBlock> RAIL_PORTAL = ModBlocks.BLOCKS.registerBlock("rail_portal", RailPortalBlock::new, p -> p.mapColor(MapColor.COLOR_BLACK).strength(-1, 3600000).noLootTable()
+            .sound(BlockSoundSets.STONE).pushReaction(PushReaction.IMMOVEABLE));
 
     // ---- Praline & Golden Caramel Badlands -----------------------------------------------------
     private static final Map<String, MapColor> BEDS = new LinkedHashMap<>();

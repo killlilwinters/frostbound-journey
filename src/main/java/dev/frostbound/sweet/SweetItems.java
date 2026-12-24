@@ -58,6 +58,7 @@ public final class SweetItems {
     public static final DeferredItem<Item> CANDY_CANE_BATTLEAXE = add(ModItems.ITEMS.registerItem("candy_cane_battleaxe", Item::new, p -> p.axe(ToolMaterial.DIAMOND, 6.0F, -3.0F).durability(1900).rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> CANDY_CANE_PICKAXE = add(ModItems.ITEMS.registerItem("candy_cane_pickaxe", Item::new, p -> p.pickaxe(ToolMaterial.DIAMOND, 1.0F, -2.8F).durability(1900).rarity(Rarity.EPIC)));
 
+    public static final DeferredItem<MinecartItem> FESTIVE_LOCOMOTIVE = add(ModItems.ITEMS.registerItem("festive_locomotive", MinecartItem::new, p -> p.stacksTo(1).rarity(Rarity.UNCOMMON).spawns(SweetModule.FESTIVE_LOCOMOTIVE_TYPE.get()).dispensed(DispenseBehaviorIds.MINECART)));
     public static final DeferredItem<MinecartItem> GIFT_MINECART = add(ModItems.ITEMS.registerItem("gift_minecart", MinecartItem::new, p -> p.stacksTo(1).spawns(SweetModule.GIFT_MINECART_TYPE.get()).dispensed(DispenseBehaviorIds.MINECART)));
 
     private static DeferredItem<BucketItem> bucket(String name, java.util.function.Supplier<? extends Fluid> fluid) {

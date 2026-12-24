@@ -43,6 +43,7 @@ final class ValveNine {
             pz += gz * step;
         }
         int hx = (int) Math.round(px), hz = (int) Math.round(pz);
+        if (Math.floorDiv(hx, CELL) != Math.floorDiv(x, CELL) || Math.floorDiv(hz, CELL) != Math.floorDiv(z, CELL)) return null;         // that belongs to the neighbour
         if (Math.abs(Math.floorMod(hx, CELL) - CELL / 2) > 150 || Math.abs(Math.floorMod(hz, CELL) - CELL / 2) > 150 || Math.abs(line.get(hx, 0, hz)) > 0.006) return null;
         if (!land.is(hx, hz, FrostboundBiomes.GLASS_PIPE_CARAMEL_GORGE)) return null;
         double steep = Math.hypot(gx, gz), most = Math.max(Math.abs(gx), Math.abs(gz));
@@ -424,7 +425,7 @@ final class ValveNine {
             for (int y = 2; y <= (v < -2 ? 3 : 2); y++) {
                 double what = dice.nextDouble();
                 if (what > 0.68 || y == 3 && !b.get(p.at(u, v, 2)).canOcclude()) break;
-                p.put(u, v, y, what < 0.3 ? PipeWorks.parcels(dice, dice.nextBoolean() ? p.ahead : p.right) : what < 0.5 ? Clutter.crate() : Clutter.barrel(Direction.UP));
+                p.put(u, v, y, what < 0.14 ? PipeWorks.gift(dice) : what < 0.5 ? Clutter.crate() : Clutter.barrel(Direction.UP));
             }
         }
         for (int u = -6; u <= -4; u += 2) {

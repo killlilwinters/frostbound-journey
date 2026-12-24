@@ -24,6 +24,12 @@ public final class SweetModule {
     public static final DeferredHolder<EntityType<?>, EntityType<GiftMinecart>> GIFT_MINECART_TYPE = ModEntities.ENTITIES.registerEntityType("gift_minecart", GiftMinecart::new, MobCategory.MISC,
             b -> b.noLootTable().sized(0.98F, 0.7F).passengerAttachments(0.1875F).clientTrackingRange(8));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<FestiveLocomotive>> FESTIVE_LOCOMOTIVE_TYPE = ModEntities.ENTITIES.registerEntityType("festive_locomotive", FestiveLocomotive::new, MobCategory.MISC,
+            b -> b.noLootTable().sized(1.2F, 1.5F).clientTrackingRange(10));
+
+    static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PortalEntity>> PORTAL = ENTITIES.register("rail_portal", () -> new BlockEntityType<>(PortalEntity::new, SweetBlocks.RAIL_PORTAL.get()));
+    static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SignalEntity>> SIGNAL = ENTITIES.register("striped_rail_signal", () -> new BlockEntityType<>(SignalEntity::new, SweetBlocks.STRIPED_RAIL_SIGNAL.get()));
+
     /** Holds nothing. It is only there to be drawn. */
     public static final class WheelEntity extends BlockEntity {
         WheelEntity(BlockPos pos, BlockState state) { super(WHEEL_TYPE.get(), pos, state); }
@@ -32,6 +38,16 @@ public final class SweetModule {
     /** Holds nothing. It is only there to be ticked. */
     static final class VentEntity extends BlockEntity {
         VentEntity(BlockPos pos, BlockState state) { super(VENT.get(), pos, state); }
+    }
+
+    /** Holds nothing: the clock keeps the timetable. */
+    static final class PortalEntity extends BlockEntity {
+        PortalEntity(BlockPos pos, BlockState state) { super(PORTAL.get(), pos, state); }
+    }
+
+    /** Holds nothing: whether a train is coming is looked up afresh each time. */
+    static final class SignalEntity extends BlockEntity {
+        SignalEntity(BlockPos pos, BlockState state) { super(SIGNAL.get(), pos, state); }
     }
 
     /** Fluids and blocks come before the first item of the mod: that is when the list of blocks with items is read. */

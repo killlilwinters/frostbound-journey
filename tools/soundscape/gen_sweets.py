@@ -2,7 +2,7 @@
 
     python -E tools/soundscape/gen_sweets.py      (needs numpy + soundfile)
 
-Synthesised like the rest of the soundscape. Writes OGG files to assets/frostbound/sounds/block/ and tools/assets/sounds/sweets.json. Run gen_assets.py afterwards.
+Synthesised like the rest of the soundscape. Writes OGG files to assets/frostbound/sounds/block/ and /entity/train/ and tools/assets/sounds/sweets.json. Run gen_assets.py afterwards.
 """
 import json
 import os
@@ -43,8 +43,78 @@ def gurgle(seed):
     return reverb(norm(filtered(out, lambda f: 1 / (1 + (f / 1100) ** 3))), 0.4, 0.15, seed)
 
 
-FILES = {'block/pipe/thrum': (thrum, 3, 0.6), 'block/pipe/gurgle': (gurgle, 4, 0.4)}
-EVENTS = {'block.pipe.thrum': 'block/pipe/thrum', 'block.pipe.gurgle': 'block/pipe/gurgle'}
+def chug(seed):
+    """One stroke of a small steam engine: a soft puff up the funnel, a knock of the rods, a tick of the rail joint."""
+    rng, t = np.random.default_rng(seed), t_axis(0.42)
+    puff = filtered(rng.standard_normal(len(t)), band(rng.uniform(420, 560), 340)) * np.clip(t / 0.012, 0, 1) * np.exp(-t * 15)
+    low = np.sin(2 * np.pi * np.cumsum(78 * (1 + 0.5 * np.exp(-t * 40))) / SR) * np.exp(-t * 19)
+    out = norm(puff) + 0.7 * low
+    for at, f, g in ((0.0, 1150, 0.10), (0.11, 860, 0.08)):
+        n = t_axis(0.42 - at)
+        base.add(out, at, sum(np.sin(2 * np.pi * f * h * n + rng.uniform(0, 6)) * np.exp(-n * d) for h, d in ((1, 55), (2.76, 90))), g)
+    out *= np.clip((0.42 - t) / 0.08, 0, 1)
+    return reverb(norm(out), 0.5, 0.12, seed)
+
+
+def whistle(seed):
+    """A brass chime whistle of three notes, breathy, that rises into its pitch and sinks as the steam goes, with the mountains answering."""
+    rng, long = np.random.default_rng(seed), 1.9
+    t = t_axis(long + 0.4)
+    open_ = np.clip(t / 0.07, 0, 1) * np.clip((long - t) / 0.28, 0, 1)
+    bend = 1 - 0.09 * np.exp(-t * 26) - 0.10 * np.clip((t - long + 0.3) / 0.3, 0, 1) ** 1.6 + 0.0025 * np.sin(2 * np.pi * 5.3 * t)
+    out = np.zeros(len(t))
+    for f, g in ((466.2, 1.0), (554.4, 0.8), (698.5, 0.62)):
+        phase = 2 * np.pi * np.cumsum(f * bend * (1 + rng.uniform(-.003, .003))) / SR
+        out += g * (np.sin(phase) + 0.30 * np.sin(2 * phase + 0.7) + 0.16 * np.sin(3 * phase + 1.1) + 0.05 * np.sin(4 * phase))
+    air = filtered(rng.standard_normal(len(t)), band(1500, 1100))
+    out = (norm(out) + 0.13 * norm(air) * (1 + 0.6 * np.exp(-t * 9))) * open_
+    return reverb(norm(out), 2.6, 0.34, seed)
+
+
+def bell(seed):
+    """The small brass bell on the boiler, swung three times."""
+    rng, t = np.random.default_rng(seed), t_axis(2.4)
+    out = np.zeros(len(t))
+    for at, g in ((0.0, 1.0), (0.42, 0.8), (0.85, 0.62)):
+        n = t_axis(2.4 - at)
+        ring = sum(w * np.sin(2 * np.pi * 1046 * h * n + rng.uniform(0, 6)) * np.exp(-n * d) for h, w, d in ((0.5, .22, 2.4), (1, 1, 3.0), (1.19, .45, 3.6), (1.5, .28, 4.4), (2.0, .4, 5.0), (2.74, .16, 8), (3.9, .08, 13)))
+        base.add(out, at, ring * np.clip(n / 0.002, 0, 1), g)
+    out *= np.clip((2.4 - t) / 0.5, 0, 1)
+    return reverb(norm(out), 1.2, 0.2, seed)
+
+
+def creak(seed):
+    """Heavy timber takes a load: the grain sticks and slips, faster as the beam bends, slower as it settles, and the hollow of the bridge answers."""
+    rng, long = np.random.default_rng(seed), rng_long(seed)
+    t = t_axis(long + 0.5)
+    push = np.sin(np.pi * np.clip(t / long, 0, 1)) ** 0.8
+    rate = rng.uniform(16, 24) + rng.uniform(26, 44) * push * (1 + 0.25 * np.sin(2 * np.pi * rng.uniform(1.1, 2.0) * t))
+    turns = np.floor(np.cumsum(rate) / SR)
+    out = np.zeros(len(t))
+    woods = [(rng.uniform(205, 260), 1.0, 60), (rng.uniform(380, 470), 0.55, 85), (rng.uniform(640, 800), 0.28, 120)]
+    for at in np.flatnonzero(np.diff(turns)) / SR:
+        if at > long:
+            break
+        n = t_axis(0.09)
+        slip = sum(g * np.sin(2 * np.pi * f * (1 + rng.uniform(-.02, .02)) * n) * np.exp(-n * d) for f, g, d in woods)
+        base.add(out, at + rng.uniform(0, 0.004), slip, (0.35 + 0.65 * np.sin(np.pi * at / long)) * rng.uniform(0.6, 1.0))
+    knock = t_axis(0.3)
+    base.add(out, long * rng.uniform(0.8, 0.95), np.sin(2 * np.pi * 92 * knock) * np.exp(-knock * 22), 0.8)
+    out = filtered(out, lambda f: 1 / (1 + (f / 1300) ** 3))
+    out *= np.clip((long + 0.5 - t) / 0.3, 0, 1)
+    return reverb(norm(out), 1.1, 0.22, seed)
+
+
+def rng_long(seed):
+    return 0.9 + 0.25 * (seed % 4)
+
+
+FILES = {'block/pipe/thrum': (thrum, 3, 0.6), 'block/pipe/gurgle': (gurgle, 4, 0.4),
+         'entity/train/chug': (chug, 4, 0.5), 'entity/train/whistle': (whistle, 2, 0.6), 'entity/train/bell': (bell, 2, 0.45),
+         'block/trestle/creak': (creak, 4, 0.45)}
+EVENTS = {'block.pipe.thrum': 'block/pipe/thrum', 'block.pipe.gurgle': 'block/pipe/gurgle',
+          'entity.train.chug': 'entity/train/chug', 'entity.train.whistle': 'entity/train/whistle', 'entity.train.bell': 'entity/train/bell',
+          'block.trestle.creak': 'block/trestle/creak'}
 
 if __name__ == '__main__':
     for n, (name, (make, count, peak)) in enumerate(FILES.items()):

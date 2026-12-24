@@ -210,8 +210,8 @@ def main(jar: str) -> None:
     puddle = fn("noise", noise="frostbound:pools", xz_scale=1.0, y_scale=0.0)
     pools = mul(fall(add(sub(g, mul(wide, 0.14)), mul(puddle, 0.012)), 0.009, 0.021), rise(puddle, -0.34, -0.20), fall(puddle, 0.26, 0.40))
     basin = add(mix(rise(G, -0.006, 0.006), baked, whipped), mul(rise(g, 0.20, 0.34), n, 26 / 128), mul(pools, -7 / 128))
-    # Toy-train pass: a deep V, with one shelf for the rails half way up each wall
-    vale = add(lay(0.15, g, (0.026, 67), (0.040, 68), (0.098, 92), (0.106, 94), (0.136, 94), (0.150, 100), (0.260, 126), (0.420, 140), (0.700, 150)), mul(rise(g, 0.15, 0.25), n, 22 / 128))
+    # Toy-train pass: a deep V, with one shelf for the station half way up each wall and a cliff behind it for the tunnels
+    vale = add(lay(0.03, g, (0.020, 66), (0.036, 68), (0.062, 77), (0.095, 92), (0.101, 94.4), (0.149, 94.4), (0.157, 107), (0.210, 118), (0.270, 129), (0.420, 144), (0.700, 152)), mul(rise(g, 0.15, 0.25), n, 22 / 128), mul(rise(g, 0.155, 0.24), add(flat(0.14, 0), -height(0))))
     # Praline badlands: a caramel river on a flat floor, mesas in three storeys, slots cut right through them
     tables = lay(0.08, g, (0.020, 57), (0.030, 60), (0.038, 65), (0.094, 66), (0.103, 86), (0.124, 87), (0.132, 104), (0.280, 105), (0.290, 114), (0.700, 116))
     slot = mul(fall(fn("abs", input=sub(n, 0.05)), 0.010, 0.020), rise(g, 0.10, 0.13))
@@ -243,8 +243,9 @@ def main(jar: str) -> None:
 
     # A high factor makes the land follow the profile closely (flat ledges, sheer walls); a low one lets it wander.
     firm = curve(g, (0.020, 40.0), (0.034, 14.0), (0.200, 12.0), (0.300, 7.0))
+    shelf = add(18.0, mul(railway, rise(g, 0.080, 0.100), fall(g, 0.150, 0.166), 42.0))                 # the shelves of the train pass are built upon, so they lie nearly level
     write("minecraft", "density_function/overworld/factor", once(mix(low(add(cocoa, pipes, drifts, railway, mesas, geysers), 1.0), mix(
-        low(add(terraces, fjord, archives), 1.0), mix(low(add(warm, gorge, crags), 1.0), mix(low(add(plains, meadow, birches, cathedral, organ, downs, bog, wax), 1.0), factor, 9.0), firm), 18.0), 18.0)))
+        low(add(terraces, fjord, archives), 1.0), mix(low(add(warm, gorge, crags), 1.0), mix(low(add(plains, meadow, birches, cathedral, organ, downs, bog, wax), 1.0), factor, 9.0), firm), 18.0), shelf)))
     write("minecraft", "density_function/overworld/jaggedness", once(mul(jagged, sub(1.0, low(add(warm, gorge, crags, plains, tales, sweets), 1.0)))))
 
     # The Overworld itself: vanilla's dimension with our night sky (realm/client/AuroraSky.java)

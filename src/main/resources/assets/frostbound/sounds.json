@@ -2183,6 +2183,38 @@
       "frostbound:block/pipe/gurgle4"
     ]
   },
+  "entity.train.chug": {
+    "subtitle": "subtitles.frostbound.entity.train.chug",
+    "sounds": [
+      "frostbound:entity/train/chug1",
+      "frostbound:entity/train/chug2",
+      "frostbound:entity/train/chug3",
+      "frostbound:entity/train/chug4"
+    ]
+  },
+  "entity.train.whistle": {
+    "subtitle": "subtitles.frostbound.entity.train.whistle",
+    "sounds": [
+      "frostbound:entity/train/whistle1",
+      "frostbound:entity/train/whistle2"
+    ]
+  },
+  "entity.train.bell": {
+    "subtitle": "subtitles.frostbound.entity.train.bell",
+    "sounds": [
+      "frostbound:entity/train/bell1",
+      "frostbound:entity/train/bell2"
+    ]
+  },
+  "block.trestle.creak": {
+    "subtitle": "subtitles.frostbound.block.trestle.creak",
+    "sounds": [
+      "frostbound:block/trestle/creak1",
+      "frostbound:block/trestle/creak2",
+      "frostbound:block/trestle/creak3",
+      "frostbound:block/trestle/creak4"
+    ]
+  },
   "block.sleigh_bell.chime": {
     "subtitle": "subtitles.frostbound.block.sleigh_bell.chime",
     "sounds": [

@@ -270,26 +270,57 @@ def mill_wheel() -> Image.Image:
     return img
 
 
-GREEN = pal("173d1f 1f5228 2b6a35 357d40 44914e 63ab69")
-
-
 def gift_minecart(jar: zipfile.ZipFile) -> Image.Image:
-    """The game's own minecart with three parcels in it, the front rim of the cart before them."""
+    """The game's own minecart with a present in it, laid out like the block in the chest and furnace minecarts: seen from a corner, a bright lid, one side in the light and one in the shade."""
     img = Image.open(io.BytesIO(jar.read("assets/minecraft/textures/item/minecart.png"))).convert("RGBA")
-    inside = {(0x2e, 0x36, 0x3d), (0x25, 0x2b, 0x30), (0x42, 0x4f, 0x55)}
-    rim = {x: max((y for y in range(N) if img.getpixel((x, y))[:3] in inside), default=-1) for x in range(N)}
-    for ramp, band, x0, y0, wide, high in ((RED, GOLD, 2, 3, 5, 6), (GREEN, GOLD, 7, 2, 7, 7)):
-        middle = x0 + wide // 2
-        for y in range(y0, y0 + high):
-            for x in range(x0, x0 + wide):
-                if y > rim[x]:
-                    continue
-                edge, lid = x in (x0, x0 + wide - 1), y < y0 + 2
-                tone = (1 if edge else 5 if y == y0 else 4) if lid else 0 if edge else 1 if y == y0 + 2 else 3
-                img.putpixel((x, y), band[3 + (y == y0) - (y == y0 + 2)] if x == middle else ramp[tone])
-        for dx, up, tone in ((-1, 1, 3), (1, 1, 3), (-2, 2, 4), (2, 2, 2), (-1, 2, 5), (1, 2, 4)):                # the loops of the bow
-            if y0 >= up:
-                img.putpixel((middle + dx, y0 - up), band[tone])
+    tones = dict(zip("oedcbaigGw", pal("33100f 5e171a 7c1f24 a3292e b5363a cb5150 8a6420 b98a2c d9ae45 f3d682")))
+    for y, row in enumerate(GIFT_IN_CART):
+        for x, tone in enumerate(row):
+            if tone in tones:
+                img.putpixel((x, y), tones[tone])
+    return img
+
+
+# o outline, a b lid, c the side in the light, d e the side in the shade, i g G w ribbon from dark to bright
+GIFT_IN_CART = (
+    ".......ooo......",
+    ".....ooabGo.....",
+    "...ooGabbgbo....",
+    "..obawGiGwabo...",
+    "..ocbbgwibbbdo..",
+    "..oigGbagGbdee..",
+    "...cgcbabbgde...",
+    "....icdbdig.....",
+    ".....cdde.......",
+    "......e.........",
+)
+
+
+def locomotive() -> Image.Image:
+    """The engine from the side: funnel, dome, boiler with its brass bands, the red cab, and the wheels under it."""
+    img = Image.new("RGBA", (N, N))
+    black, cab, tin = pal("17171a 212226 2c2e33 393c42 4a4e55 666b73"), pal("4a1a16 64241d 7f3126 984032 ab5140 c4705a"), pal("26282c 34373c 454950 5b6068 747a82 989ea6")
+    relief(img, shape("#####", "#####", "#####", "#####", "#####", "#####", "#####", "#####", at=(10, 3)), cab, 3)
+    relief(img, shape("########", "########", "########", "########", "########", at=(2, 6)), black, 5)
+    px = img.load()
+    for y, row in enumerate(((0, 0, 0, 0), (2, 4, 3, 1), (None, 4, 2, None), (None, 3, 1, None), (None, 3, 1, None))):      # the funnel, wider at the top
+        for x, tone in enumerate(row):
+            if tone is not None:
+                px[2 + x, 1 + y] = black[tone]
+    for x in range(9, 16):                                                         # the roof stands out on both sides
+        px[x, 2] = tin[(2, 4, 4, 4, 3, 3, 1)[x - 9]]
+    for x, y, c in ((7, 5, GOLD[4]), (8, 5, GOLD[2]), (1, 7, GOLD[5]), (1, 8, GOLD[3]), (11, 5, CARAMEL[4]), (12, 5, CARAMEL[5]), (13, 5, CARAMEL[3]), (11, 6, CARAMEL[3]), (12, 6, CARAMEL[4]), (13, 6, CARAMEL[2])):
+        px[x, y] = c
+    for y in range(6, 11):                                                         # brass bands round the boiler
+        for x in (4, 7):
+            px[x, y] = BRASS[(4, 4, 3, 2, 1)[y - 6]]
+    for x in range(1, 15):
+        px[x, 11] = tin[2 if x < 9 else 1]
+    for cx in (3, 7, 12):                                                          # wheels with a brass hub
+        for x, y, c in ((0, 0, 3), (1, 0, 4), (2, 0, 2), (0, 1, 4), (1, 1, None), (2, 1, 1), (0, 2, 2), (1, 2, 1), (2, 2, 0)):
+            px[cx + x - 1, 12 + y] = BRASS[3] if c is None else tin[c]
+    for x, y, c in ((0, 12, 4), (1, 12, 2), (0, 13, 3), (1, 13, 2), (0, 14, 1)):      # the cowcatcher
+        px[x, y] = tin[c]
     return img
 
 
@@ -300,7 +331,7 @@ def items(jar: zipfile.ZipFile) -> dict[str, Image.Image]:
         "cocoa_ingot": bar(), "crystallized_sugar_shard": shard(SUGAR), "truffle_shard": shard(CHOCO, True), "peppermint_essence": vial(lambda x, y: RED if (x + y) // 2 % 2 else WHITE),
         "marshmallow": marshmallow(), "graham_wafer": wafer(), "marshmallow_skewer": skewer(False), "toasted_marshmallow_skewer": skewer(True), "campfire_smore": smore(), "caramel_apple": apple(),
         "golden_truffle": truffle(), "mill_wheel": mill_wheel(), "rainbow_nectar": vial(rainbow), "sugar_rush_elixir": vial(syrup), "mint_rush_tonic": vial(mint),
-        "gift_minecart": gift_minecart(jar), "confectioners_brass_wrench": wrench(), "golden_confectioner_key": key(), "candy_cane_battleaxe": battleaxe(), "candy_cane_pickaxe": pickaxe(),
+        "festive_locomotive": locomotive(), "gift_minecart": gift_minecart(jar), "confectioners_brass_wrench": wrench(), "golden_confectioner_key": key(), "candy_cane_battleaxe": battleaxe(), "candy_cane_pickaxe": pickaxe(),
     }
 
 

@@ -24,6 +24,7 @@ final class SweetEvents {
 
     static void install(IEventBus bus) {
         bus.addListener(PipeAmbush::tick);
+        Trains.install(bus);
         bus.addListener((LivingIncomingDamageEvent event) -> {
             var source = event.getSource();
             if (event.getEntity().is(MobTags.FROST_LEGION) && source.getDirectEntity() instanceof LivingEntity && source.getWeaponItem() != null && source.getWeaponItem().is(SweetItems.CANDY_CANE_BATTLEAXE)) {

@@ -92,6 +92,17 @@ def features(g, P: dict[str, list]) -> None:
         g.patch("basin_pebbles", simple("basin_pebbles", (fb("chocolate_pebbles"), 1)), 10, 5, patches=2),
     ]
 
+    # ---- 4. Toy-Train Alpine Pass
+    P["toy_train_alpine_pass"] += [
+        *(g.placed(name, plain(name), []) for name in ("pass_brook", "pass_line", "pass_path", "pass_places")),
+        surface("pass_talus", plain("pass_talus"), count(1)),
+        surface("derailed_carts", plain("derailed_cart"), rarity(5), on_ground),
+        surface("pass_wayside", plain("pass_wayside"), rarity(7), on_ground),
+        surface("pass_pines", plain("pass_pine"), count(8), on_ground, "OCEAN_FLOOR"),
+        g.placed("pass_ice", plain("pass_ice"), []),
+        g.patch("pass_growth", simple("pass_growth", (fb("frosted_fern"), 6), (fb("frosted_silver_grass"), 5), (fb("holly_bush"), 1)), 24, 6, patches=2),
+    ]
+
 
 # =========================================================================== ground
 def strata(g, seed: str, lo: int, hi: int) -> dict:
@@ -130,10 +141,10 @@ def deep_ground(g) -> list[dict]:
             cond(g.ON_FLOOR, cond(g.DRY_SURF, cond(flat, seq(cond(noise("minecraft:surface", 0.3, 9.0), snow), grass)))),
             cond(g.UNDER_FLOOR, cond(flat, earth)),
             crag(0.05))),
-        # Toy-train pass: the same rock with less earth in it, and more snow
+        # Toy-train pass: the same rock with less earth in it, and more snow. Where the snow lies, the rock begins right under it
         cond(g.biome_is("toy_train_alpine_pass"), seq(
-            cond(g.ON_FLOOR, cond(g.DRY_SURF, cond(flat, seq(cond(noise("minecraft:surface", 0.2, 9.0), snow), grass)))),
-            cond(g.UNDER_FLOOR, cond(flat, earth)),
+            cond(g.ON_FLOOR, cond(g.DRY_SURF, cond(flat, seq(cond(noise("minecraft:surface", -0.22, 9.0), snow), grass)))),
+            cond(g.UNDER_FLOOR, cond(flat, cond(noise("minecraft:surface", -9.0, -0.22), earth))),
             crag(0.22))),
         # Marshmallow basin: wafer cliffs, marshmallow billows, snow between them
         cond(g.biome_is("marshmallow_snowdrifts"), seq(

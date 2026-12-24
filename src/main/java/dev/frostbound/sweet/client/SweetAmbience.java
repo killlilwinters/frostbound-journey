@@ -59,7 +59,10 @@ final class SweetAmbience {
         new Voice(FrostboundBiomes.GLASS_PIPE_CARAMEL_GORGE, s -> s.is(SweetBlocks.COPPER_PIPE_JOINT), ModSounds.PIPE_THRUM, 48, 0.9F, 22, 1.7F, 0.94F, 1.0F),
         new Voice(FrostboundBiomes.GLASS_PIPE_CARAMEL_GORGE, s -> s.is(SweetBlocks.GLASS_FLUID_PIPE) && s.getValue(GlassPipeBlock.CONTENTS) != PipeContents.EMPTY, ModSounds.PIPE_GURGLE, 76, 0.6F, 12, 0.8F, 0.85F, 1.15F),
         new Voice(FrostboundBiomes.GLASS_PIPE_CARAMEL_GORGE, s -> s.is(SweetBlocks.STEAM_EXHAUST_VENT), ModSounds.STEAM_HISS, 130, 0.5F, 22, 1.4F, 0.6F, 0.85F),
-        new Voice(FrostboundBiomes.GLASS_PIPE_CARAMEL_GORGE, s -> s.is(Blocks.RAIL), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 170, 0.35F, 14, 0.5F, 0.9F, 1.3F));
+        new Voice(FrostboundBiomes.GLASS_PIPE_CARAMEL_GORGE, s -> s.is(Blocks.RAIL), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 170, 0.35F, 14, 0.5F, 0.9F, 1.3F),
+        new Voice(FrostboundBiomes.TOY_TRAIN_ALPINE_PASS, s -> s.is(SweetBlocks.TRESTLE_SPRUCE_BEAM), ModSounds.TRESTLE_CREAK, 110, 0.45F, 18, 0.9F, 0.75F, 1.05F),
+        new Voice(FrostboundBiomes.TOY_TRAIN_ALPINE_PASS, s -> s.is(Blocks.LANTERN), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 140, 0.4F, 12, 0.3F, 0.5F, 0.72F),
+        new Voice(FrostboundBiomes.TOY_TRAIN_ALPINE_PASS, s -> s.is(Blocks.RAIL) || s.is(Blocks.POWERED_RAIL), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 190, 0.3F, 14, 0.4F, 1.1F, 1.5F));
 
     private SweetAmbience() {}
 

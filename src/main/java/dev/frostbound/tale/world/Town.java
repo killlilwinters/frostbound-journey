@@ -86,6 +86,15 @@ final class Town {
         return false;
     }
 
+    /** Whether one of its buildings stands here, for a place that has no lanes. */
+    boolean built(Brush b, int margin) {
+        Settlement.Site s = near(b);
+        if (s == null) return false;
+        int u = s.u(b.at().getX(), b.at().getZ()), v = s.v(b.at().getX(), b.at().getZ());
+        for (Lot l : plan.apply(s)) if (Math.abs(u - l.u) <= l.half + margin && Math.abs(v - l.v) <= l.half + margin) return true;
+        return false;
+    }
+
     /** How far (u, v) lies from the lane that leads to this lot. */
     private static double along(Lot l, int u, int v) {
         double long_ = Math.hypot(l.u, l.v), t = long_ < 1 ? 0 : Math.clamp((u * l.u + v * l.v) / (long_ * long_), 0, 1);

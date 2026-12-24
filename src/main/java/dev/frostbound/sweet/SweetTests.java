@@ -5,6 +5,7 @@ import dev.frostbound.citadel.CitadelTests;
 import dev.frostbound.effect.ChilledEffect;
 import dev.frostbound.entity.ModEntities;
 import dev.frostbound.entity.mob.LegionMob;
+import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.registry.ModEffects;
 import dev.frostbound.registry.ModItems;
 import java.util.function.Consumer;
@@ -15,18 +16,23 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
+import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -43,6 +49,8 @@ final class SweetTests {
         tests.register("sweet_geyser", () -> SweetTests::geyser);
         tests.register("sweet_arms", () -> SweetTests::arms);
         tests.register("sweet_ambush", () -> SweetTests::ambush);
+        tests.register("sweet_train", () -> SweetTests::train);
+        tests.register("sweet_timetable", () -> SweetTests::timetable);
         tests.register(bus);
     }
 
@@ -72,18 +80,130 @@ final class SweetTests {
         ServerLevel level = t.getLevel();
         BlockPos from = stage(level, 12600, true);
         ServerPlayer walker = CitadelTests.fighter(t, Vec3.atBottomCenterOf(from));
-        t.assertTrue(PipeAmbush.lay(level, walker, 5, 14) == 0, "They stand on nothing");
+        t.assertTrue(PipeAmbush.lay(level, walker, 5, 14, false) + PipeAmbush.lay(level, walker, 5, 14, true) == 0, "They stand on nothing");
         for (int x = -14; x <= 14; x++) for (int z = 6; z <= 9; z++) level.setBlock(from.offset(x, 8, z), SweetBlocks.COPPER_PIPE_JOINT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         int[] came = {0};
         t.startSequence()
-            .thenExecuteAfter(12, () -> came[0] = PipeAmbush.lay(level, walker, 6, 12))
+            .thenExecuteAfter(12, () -> came[0] = PipeAmbush.lay(level, walker, 6, 12, false))
             .thenExecuteAfter(2, () -> {
                 var raiders = level.getEntitiesOfClass(LegionMob.class, new AABB(from).inflate(20));
                 t.assertTrue(came[0] >= 2 && raiders.size() == came[0], came[0] + " came, " + raiders.size() + " are there");
                 for (LegionMob raider : raiders) t.assertTrue(level.getBlockState(raider.getOnPos()).is(SweetBlocks.COPPER_PIPE_JOINT), "One stands on " + level.getBlockState(raider.getOnPos()));
                 raiders.forEach(LegionMob::discard);
+                for (BlockPos p : BlockPos.betweenClosed(from.offset(-14, 8, 6), from.offset(14, 8, 9))) level.setBlock(p, Blocks.SNOW_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                came[0] = PipeAmbush.lay(level, walker, 6, 12, false);
+                t.assertTrue(came[0] == 0, "They take snow for a pipe");
+                came[0] = PipeAmbush.lay(level, walker, 6, 12, true);
+            })
+            .thenExecuteAfter(2, () -> {                                                                  // in the pass a ledge will do
+                var raiders = level.getEntitiesOfClass(LegionMob.class, new AABB(from).inflate(20));
+                t.assertTrue(came[0] >= 2 && raiders.size() == came[0], came[0] + " came to the ledge, " + raiders.size() + " are there");
+                for (LegionMob raider : raiders) t.assertTrue(level.getBlockState(raider.getOnPos()).is(Blocks.SNOW_BLOCK), "One stands on " + level.getBlockState(raider.getOnPos()));
+                raiders.forEach(LegionMob::discard);
                 CitadelTests.leave(walker);
                 stage(level, 12600, false);
+            })
+            .thenSucceed();
+    }
+
+    private static void rail(ServerLevel level, BlockPos at, RailShape shape) {
+        level.setBlock(at.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(at, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
+    private static <T extends Entity> T put(ServerLevel level, EntityType<T> type, Vec3 at, float yaw) {
+        T thing = type.create(level, EntitySpawnReason.EVENT);
+        thing.snapTo(at.x, at.y, at.z, yaw, 0);
+        level.addFreshEntity(thing);
+        return thing;
+    }
+
+    /** An engine with two carts, one of them with a passenger, takes a bend and a climb to the end of its line, waits, and backs up to where the line begins. */
+    private static void train(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        BlockPos from = stage(level, 12800, true);
+        for (int x = -12; x < 0; x++) rail(level, from.offset(x, 0, 0), RailShape.EAST_WEST);
+        rail(level, from, RailShape.SOUTH_WEST);
+        for (int z = 1; z < 5; z++) rail(level, from.offset(0, 0, z), RailShape.NORTH_SOUTH);
+        rail(level, from.offset(0, 0, 5), RailShape.ASCENDING_SOUTH);
+        for (int z = 6; z <= 12; z++) rail(level, from.offset(0, 1, z), RailShape.NORTH_SOUTH);
+        Vec3 start = Vec3.atBottomCenterOf(from);
+        FestiveLocomotive[] engine = new FestiveLocomotive[1];
+        AbstractMinecart[] carts = new AbstractMinecart[2];
+        Cow[] passenger = new Cow[1];
+        t.startSequence()
+            .thenExecuteAfter(8, () -> {
+                engine[0] = put(level, SweetModule.FESTIVE_LOCOMOTIVE_TYPE.get(), start.add(-6, 0.0625, 0), -90);
+                carts[0] = put(level, SweetModule.GIFT_MINECART_TYPE.get(), start.add(-8.3, 0.0625, 0), 0);
+                carts[1] = put(level, EntityTypes.MINECART, start.add(-9.7, 0.0625, 0), 0);
+                passenger[0] = put(level, EntityTypes.COW, start.add(-9.7, 0.0625, 0), 0);
+            })
+            .thenExecuteAfter(4, () -> {
+                passenger[0].startRiding(carts[1]);
+                t.assertTrue(engine[0].couple(level) && engine[0].couple(level), "Both carts can be chained on, but " + engine[0].cars());
+                t.assertTrue(!engine[0].couple(level), "There is no third");
+                engine[0].stoke(800);
+            })
+            .thenExecuteAfter(130, () -> {
+                Vec3 p = engine[0].position();
+                t.assertTrue(p.distanceTo(start.add(0, 1.0625, 11.05)) < 0.3, "At the end of the line the engine stands at " + p.subtract(start));
+                double one = p.distanceTo(carts[0].position()), two = carts[0].position().distanceTo(carts[1].position());
+                t.assertTrue(Math.abs(one - 2.12) < 0.05 && Math.abs(two - 1.32) < 0.05, "Between the cars there are " + one + " and " + two);
+                t.assertTrue(passenger[0].getVehicle() == carts[1], "The passenger is still on board");
+            })
+            .thenExecuteAfter(200, () -> {
+                Vec3 p = engine[0].position().subtract(start), last = carts[1].position().subtract(start);
+                t.assertTrue(p.x < -7.5 && Math.abs(p.z) < 0.01 && p.y < 0.1 && last.x < -11.2, "Back at the beginning it stands at " + p + ", the last car at " + last);
+                passenger[0].discard();
+                for (AbstractMinecart cart : carts) cart.discard();
+                engine[0].discard();
+                stage(level, 12800, false);
+            })
+            .thenSucceed();
+    }
+
+    /** Between two tunnels: a signal that turns green, a train that crosses, no second one against it, a cow that is put off the rails and a passenger that is put down before the dark. */
+    private static void timetable(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        BlockPos from = stage(level, 13000, true), west = from.offset(-16, 0, 0), east = from.offset(16, 0, 0), post = from.offset(10, 0, 3);
+        for (int x = -15; x <= 15; x++) rail(level, from.offset(x, 0, 0), RailShape.EAST_WEST);
+        for (BlockPos p : new BlockPos[] {west, east}) level.setBlockAndUpdate(p, SweetBlocks.RAIL_PORTAL.get().defaultBlockState());
+        for (int y = 0; y < 3; y++) level.setBlockAndUpdate(post.above(y), SweetBlocks.STRIPED_RAIL_SIGNAL.get().defaultBlockState());
+        FestiveLocomotive[] engine = new FestiveLocomotive[1];
+        Cow[] cows = new Cow[2];
+        t.startSequence()
+            .thenExecuteAfter(12, () -> {
+                BlockState top = level.getBlockState(post.above(2)), mast = level.getBlockState(post.above());
+                t.assertTrue(top.getValue(RailSignalBlock.LAMP) && !top.getValue(RailSignalBlock.GREEN) && !mast.getValue(RailSignalBlock.LAMP), "Only the top has a lamp, and it is amber: " + top + ", " + mast);
+                RailPortalBlock.announce(level, west);
+            })
+            .thenExecuteAfter(12, () -> {
+                t.assertTrue(level.getBlockState(post.above(2)).getValue(RailSignalBlock.GREEN), "A train is due, so the signal is green");
+                engine[0] = RailPortalBlock.send(level, west, Direction.EAST, 3);
+                t.assertTrue(engine[0] != null && engine[0].cars().size() >= 4, "The train sets out");
+                t.assertTrue(RailPortalBlock.send(level, east, Direction.WEST) == null, "None the other way while it is on the line");
+                cows[0] = put(level, EntityTypes.COW, Vec3.atBottomCenterOf(from.offset(6, 0, 0)), 0);
+                cows[0].setNoAi(false);
+            })
+            .thenExecuteAfter(70, () -> {
+                double x = engine[0].getX() - from.getX() - 0.5;
+                t.assertTrue(x > -4 && x < 4, "After seventy ticks the engine is at " + x);
+                AbstractMinecart open = engine[0].cars().get(engine[0].cars().size() - 2);
+                t.assertTrue(open.getType() == EntityTypes.MINECART, "The last car but one is open");
+                BlockState first = engine[0].cars().getFirst().getDisplayBlockState(), second = engine[0].cars().get(1).getDisplayBlockState();
+                t.assertTrue(first.is(ModBlocks.RED_GIFT_BLOCK) && second.is(ModBlocks.GREEN_GIFT_BLOCK), "The boxes follow each other by colour: " + first + ", " + second);
+                AbstractMinecart powder = engine[0].cars().getLast();
+                t.assertTrue(powder instanceof MinecartTNT cart && !cart.isPrimed() && powder.isAlive(), "The last car is " + powder + ", and it keeps quiet");
+                cows[1] = put(level, EntityTypes.COW, open.position(), 0);
+                t.assertTrue(cows[1].startRiding(open), "A cow gets on");
+            })
+            .thenExecuteAfter(150, () -> {
+                t.assertTrue(engine[0].isRemoved() && level.getEntitiesOfClass(AbstractMinecart.class, new AABB(from).inflate(40)).isEmpty(), "The train is gone, all of it");
+                double side = Math.abs(cows[0].getZ() - from.getZ() - 0.5);
+                t.assertTrue(cows[0].isAlive() && side > 0.6, "The cow on the rails was put " + side + " to the side");
+                t.assertTrue(cows[1].isAlive() && !cows[1].isPassenger() && cows[1].getX() < east.getX(), "The passenger was put down at " + cows[1].position().subtract(Vec3.atBottomCenterOf(from)));
+                for (Cow cow : cows) cow.discard();
+                stage(level, 13000, false);
             })
             .thenSucceed();
     }

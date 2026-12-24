@@ -27,6 +27,10 @@ public final class ModSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> PIPE_THRUM = sound("block.pipe.thrum");
     public static final DeferredHolder<SoundEvent, SoundEvent> PIPE_GURGLE = sound("block.pipe.gurgle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRESTLE_CREAK = sound("block.trestle.creak");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRAIN_CHUG = sound("entity.train.chug");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRAIN_WHISTLE = sound("entity.train.whistle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRAIN_BELL = sound("entity.train.bell");
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String path) {
         return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(Frostbound.id(path)));

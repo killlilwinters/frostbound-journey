@@ -45,6 +45,7 @@ public final class SweetClient {
         renderers.register(modBus);
         var entities = DependentDeferredRegister.createEntityRenderers(Frostbound.MODID);
         entities.registerRenderer(SweetModule.GIFT_MINECART_TYPE, context -> new MinecartRenderer(context, ModelLayers.CHEST_MINECART));
+        entities.registerRenderer(SweetModule.FESTIVE_LOCOMOTIVE_TYPE, LocomotiveRenderer::new);
         entities.register(modBus);
         modBus.addListener(SweetClient::fluids);
         modBus.addListener(SweetClient::fogs);

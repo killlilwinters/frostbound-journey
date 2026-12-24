@@ -32,5 +32,15 @@ final class SweetFeatures {
         TaleFeatures.grow("smores_shelter", Toastwood.TOWN, Basin::shelter);
         TaleFeatures.grow("basin_wayside", Toastwood.TOWN, Basin::wayside);
         TaleFeatures.town("camp", Toastwood.TOWN, Toastwood::signpost);
+
+        TaleFeatures.add("pass_line", Trestle.TOWN::parts);
+        TaleFeatures.add("pass_brook", Pass::brook);
+        TaleFeatures.add("pass_path", Pass::path);
+        TaleFeatures.add("pass_places", Pass::places);
+        TaleFeatures.add("pass_talus", Pass::talus);
+        TaleFeatures.add("derailed_cart", Pass::derailed);
+        TaleFeatures.add("pass_pine", Pass::pine);
+        TaleFeatures.add("pass_ice", Pass::ice);
+        TaleFeatures.add("pass_wayside", Pass::signpost);
     }
 }

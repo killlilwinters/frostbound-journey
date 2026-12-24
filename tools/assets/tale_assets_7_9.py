@@ -98,6 +98,27 @@ LORE = {
 # These lie open in one place only. Whoever wants to read them has to go there. LoreBooks.any() leaves them out as well.
 AT_THE_ABBEY = {"corvin_1", "corvin_2", "corvin_3", "sexton", "stone", "emberly"}
 
+NARROW = {**dict.fromkeys("!',.:;i|", 2), **dict.fromkeys("`l", 3), **dict.fromkeys(' "()*I[]t{}', 4), **dict.fromkeys("<>fk", 5), **dict.fromkeys("@~", 7)}
+
+
+def lines(page: str) -> int:
+    """How many lines a page takes up in the game's own letters. A book shows 14 of 114 pixels each and leaves out the rest."""
+    count = 0
+    for part in page.split("\n"):
+        count, x = count + 1, 0
+        for word in part.split(" "):
+            wide = sum(NARROW.get(c, 6) for c in word)
+            if x and x + 4 + wide > 114:
+                count, x = count + 1, wide
+            else:
+                x += (4 if x else 0) + wide
+    return count
+
+
+for _name, (_, _, _pages) in LORE.items():
+    for _k, _page in enumerate(_pages):
+        assert lines(_page) <= 14, f"{_name}, page {_k + 1}: {lines(_page)} lines, a book shows 14"
+
 LANG = {
     **{f"book.frostbound.{name}.{k + 1}": page for name, (_, _, pages) in LORE.items() for k, page in enumerate(pages)},
     "fluid_type.frostbound.cauldron_spring_water": "Cauldron Spring Water",

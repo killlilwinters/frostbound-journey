@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "green=true,lamp=true": {
+      "model": "frostbound:block/striped_rail_signal_green"
+    },
+    "green=true,lamp=false": {
+      "model": "frostbound:block/striped_rail_signal_pole"
+    },
+    "green=false,lamp=true": {
+      "model": "frostbound:block/striped_rail_signal_amber"
+    },
+    "green=false,lamp=false": {
+      "model": "frostbound:block/striped_rail_signal_pole"
+    }
+  }
+}

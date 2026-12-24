@@ -715,6 +715,12 @@
                     },
                     {
                       "translate": "book.frostbound.valve_log.3"
+                    },
+                    {
+                      "translate": "book.frostbound.valve_log.4"
+                    },
+                    {
+                      "translate": "book.frostbound.valve_log.5"
                     }
                   ]
                 }
@@ -743,6 +749,43 @@
                     },
                     {
                       "translate": "book.frostbound.roll_call.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Station Book of Halfway",
+                  "author": "Hortensia Bell",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.halfway_log.1"
+                    },
+                    {
+                      "translate": "book.frostbound.halfway_log.2"
+                    },
+                    {
+                      "translate": "book.frostbound.halfway_log.3"
+                    },
+                    {
+                      "translate": "book.frostbound.halfway_log.4"
+                    },
+                    {
+                      "translate": "book.frostbound.halfway_log.5"
+                    },
+                    {
+                      "translate": "book.frostbound.halfway_log.6"
                     }
                   ]
                 }

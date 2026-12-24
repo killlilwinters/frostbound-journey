@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BGI",
+    "FKR",
+    "IMI"
+  ],
+  "key": {
+    "B": "minecraft:bell",
+    "G": "minecraft:gold_ingot",
+    "I": "minecraft:iron_ingot",
+    "F": "minecraft:furnace",
+    "K": "minecraft:cauldron",
+    "R": "minecraft:redstone_block",
+    "M": "minecraft:minecart"
+  },
+  "result": {
+    "id": "frostbound:festive_locomotive",
+    "count": 1
+  }
+}

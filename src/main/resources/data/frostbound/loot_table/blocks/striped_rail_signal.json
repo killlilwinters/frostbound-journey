@@ -8,11 +8,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "frostbound:green_gift_block"
+          "name": "frostbound:striped_rail_signal"
         }
       ],
       "rolls": 1
     }
   ],
-  "random_sequence": "frostbound:blocks/parcel_pile"
+  "random_sequence": "frostbound:blocks/striped_rail_signal"
 }

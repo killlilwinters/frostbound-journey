@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ILI",
+    " W ",
+    " R "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:redstone_lamp",
+    "W": "frostbound:candy_cane_block",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "frostbound:striped_rail_signal",
+    "count": 3
+  }
+}

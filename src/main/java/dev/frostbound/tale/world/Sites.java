@@ -59,6 +59,7 @@ public final class Sites {
             case "landing" -> Landing.TOWN.kind;
             case "valve" -> ValveNine.TOWN.kind;
             case "camp" -> Toastwood.TOWN.kind;
+            case "halt" -> Trestle.TOWN.kind;
             default -> null;
         };
     }

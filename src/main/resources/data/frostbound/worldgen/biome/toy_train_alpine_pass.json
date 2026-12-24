@@ -213,7 +213,17 @@
       "minecraft:spring_lava"
     ],
     [
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "frostbound:pass_brook",
+      "frostbound:pass_line",
+      "frostbound:pass_path",
+      "frostbound:pass_places",
+      "frostbound:pass_talus",
+      "frostbound:derailed_carts",
+      "frostbound:pass_wayside",
+      "frostbound:pass_pines",
+      "frostbound:pass_ice",
+      "frostbound:pass_growth"
     ],
     [
       "minecraft:freeze_top_layer"

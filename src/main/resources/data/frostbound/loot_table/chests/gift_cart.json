@@ -258,6 +258,12 @@
                     },
                     {
                       "translate": "book.frostbound.valve_log.3"
+                    },
+                    {
+                      "translate": "book.frostbound.valve_log.4"
+                    },
+                    {
+                      "translate": "book.frostbound.valve_log.5"
                     }
                   ]
                 }

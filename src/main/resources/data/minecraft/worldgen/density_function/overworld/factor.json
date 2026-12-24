@@ -126,6 +126,56 @@
    },
    "second": 18.0
   },
-  "second": 18.0
+  "second": {
+   "type": "minecraft:add",
+   "left": 18.0,
+   "right": {
+    "type": "minecraft:mul",
+    "left": {
+     "type": "minecraft:mul",
+     "left": {
+      "type": "minecraft:mul",
+      "left": "frostbound:shape/toy_train_pass",
+      "right": {
+       "type": "minecraft:spline",
+       "spline": {
+        "coordinate": "frostbound:gorge",
+        "points": [
+         {
+          "location": 0.08,
+          "derivative": 0.0,
+          "value": 0.0
+         },
+         {
+          "location": 0.1,
+          "derivative": 0.0,
+          "value": 1.0
+         }
+        ]
+       }
+      }
+     },
+     "right": {
+      "type": "minecraft:spline",
+      "spline": {
+       "coordinate": "frostbound:gorge",
+       "points": [
+        {
+         "location": 0.15,
+         "derivative": 0.0,
+         "value": 1.0
+        },
+        {
+         "location": 0.166,
+         "derivative": 0.0,
+         "value": 0.0
+        }
+       ]
+      }
+     }
+    },
+    "right": 42.0
+   }
+  }
  }
 }

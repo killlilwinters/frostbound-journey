@@ -1,6 +1,6 @@
 """Pictures of a saved world without the game and without a graphics card: every ray is followed through the blocks on the processor.
 
-photo.py <dimension folder> <list of shots> <out folder> [--size 960x540] [--far 170] [--night] [--fov 70]
+photo.py <dimension folder> <list of shots> <out folder> [--size 960x540] [--far 170] [--night] [--fov 70] [--cut 100]
   a shot is one line:  name  x,y,z  x,y,z        where the camera stands and what it looks at; a y written as ~3 is counted from the ground there
 
 Models and textures come from the client jar and from src/main/resources. What the game draws by hand (chests, signs, creatures) is drawn as plain boxes. It is for checking what
@@ -25,7 +25,7 @@ RESOURCES = os.path.join(ROOT, "src/main/resources/assets")
 FACES = {"west": (0, 0), "east": (0, 1), "down": (1, 0), "up": (1, 1), "north": (2, 0), "south": (2, 1)}       # axis, side
 SHADE = np.array([[0.62, 0.62], [0.5, 1.0], [0.8, 0.8]])
 AIR = {"air", "cave_air", "void_air", "light", "structure_void", "barrier"}
-TINTS = {"spruce_leaves": 0x619961, "birch_leaves": 0x80A755, "water": 0x4A78B4}
+TINTS = {"spruce_leaves": 0x619961, "birch_leaves": 0x80A755, "water": 0x4A78B4, "redstone_wire": 0x4B0000}
 FLUIDS = {"water": "minecraft:block/water_still", "lava": "minecraft:block/lava_still"}
 # what has no model of its own: boxes in sixteenths and a colour
 PLAIN = {
@@ -94,6 +94,11 @@ class Assets:
                 pic = np.asarray(im)
             self.images[name] = pic.astype(np.float32) / 255
         return self.images[name]
+
+    def sheet(self, name):
+        """A texture as it is, not cut to its first square."""
+        data = self.read("textures", name, ".png")
+        return None if data is None else np.asarray(Image.open(io.BytesIO(data)).convert("RGBA")).astype(np.float32) / 255
 
 
 def meets(when, short, props):
@@ -246,17 +251,18 @@ def sample(pic, p, axis, far, box):
         a, b = q[:, 0] if far else 1 - q[:, 0], 1 - q[:, 1]
     else:
         a, b = 1 - q[:, 2] if far else q[:, 2], 1 - q[:, 1]
-    return pic[np.clip((b * 16).astype(int), 0, 15), np.clip((a * 16).astype(int), 0, 15)]
+    return pic[np.clip((b * pic.shape[0]).astype(int), 0, pic.shape[0] - 1), np.clip((a * pic.shape[1]).astype(int), 0, pic.shape[1] - 1)]
 
 
 class Scene:
     """All blocks round some cameras, as numbers of states in one big box."""
 
-    def __init__(self, folder, low, high, assets):
+    def __init__(self, folder, low, high, assets, cut=None):
         self.low = np.array([low[0] >> 4 << 4, max(-64, low[1]) >> 4 << 4, low[2] >> 4 << 4])
         self.high = np.array([(high[0] | 15) + 1, (min(319, high[1]) | 15) + 1, (high[2] | 15) + 1])
         size = self.high - self.low
         self.ids, self.sky, self.lamp = np.zeros(size, np.uint16), np.full(size, 15, np.uint8), np.zeros(size, np.uint8)
+        self.assets, self.figures = assets, {}
         self.states, known, self.creatures, missing, unknown = [State(assets, "minecraft:air", {})], {}, [], 0, set()
         for cx in range(self.low[0] >> 4, self.high[0] >> 4):
             for cz in range(self.low[2] >> 4, self.high[2] >> 4):
@@ -311,6 +317,9 @@ class Scene:
                     self.creatures.append((one["id"].split(":")[1], one["Pos"], one))
         if unknown:
             print("not drawn:", *sorted(unknown))
+        if cut is not None:                                    # take the roofs off, to look into the rooms from above
+            self.ids[:, cut - self.low[1]:] = 0
+            self.sky[:] = 15
         cubes = [i for i, s in enumerate(self.states) if s.cube is not None]
         self.which = np.zeros(len(self.states), int)
         self.which[cubes] = np.arange(len(cubes))
@@ -492,34 +501,107 @@ class Scene:
 
     def meet_creatures(self, eye, d, far):
         first, colours = np.full(len(d), np.inf), np.zeros((len(d), 3))
-        for name, at, _ in self.creatures:
-            if name in ("item", "marker", "area_effect_cloud") or np.linalg.norm(np.array(at) - eye) > far:
+        for name, at, one in self.creatures:
+            away = np.array(at, float) + (0, 0.7, 0) - eye
+            if name in ("item", "marker", "area_effect_cloud") or np.linalg.norm(away) > far:
                 continue
-            wide, high = CREATURES.get(name, (0.7, 1.6))
-            parts = [(-wide / 2, 0, -wide / 2, wide / 2, high, wide / 2, (0.55, 0.74, 0.92))]
-            if name == "gift_minecart":
-                parts = [(-0.5, 0.1, -0.5, 0.5, 0.62, 0.5, (0.55, 0.57, 0.6)), (-0.4, 0.6, -0.4, 0.05, 1.1, 0.0, (0.72, 0.2, 0.2)), (0.05, 0.6, -0.4, 0.4, 1.2, 0.1, (0.25, 0.52, 0.28)), (-0.4, 0.6, 0.0, 0.1, 1.25, 0.4, (0.25, 0.5, 0.27)), (0.1, 0.6, 0.1, 0.4, 1.0, 0.4, (0.86, 0.66, 0.24))]
-            for x0, y0, z0, x1, y1, z1, tone in parts:
-                low, top = np.array(at) + (x0, y0, z0), np.array(at) + (x1, y1, z1)
-                a, b = (low - eye) / d, (top - eye) / d
+            along = d @ away
+            near = np.nonzero((along > -2) & (np.linalg.norm(d * along[:, None] - away, axis=1) < 2.2))[0]         # only the rays that come close
+            if not len(near):
+                continue
+            yaw = math.radians(float((one.get("Rotation") or [0])[0]))
+            if name.endswith("minecart"):
+                yaw += math.pi / 2
+            ahead = np.array([-math.sin(yaw), 0, math.cos(yaw)])
+            lean, flat = math.radians(float((one.get("Rotation") or [0, 0])[1])) if name == "festive_locomotive" else 0, ahead
+            ahead, up = flat * math.cos(lean) - np.array([0, math.sin(lean), 0]), np.array([0, math.cos(lean), 0]) + flat * math.sin(lean)
+            m = np.array([np.cross(ahead, up), up, -ahead])                                       # into the space of the figure, which looks north
+            for box in self.figure(name, self.load(one, at) if name == "gift_minecart" else int(name == "festive_locomotive" and not one.get("Fuel", 1))):
+                bm, bt = box.m @ m, box.t
+                p, w = bm @ (eye - np.array(at, float)) + bt, d[near] @ bm.T
+                w = np.where(np.abs(w) < 1e-9, 1e-9, w)
+                a, b = (box.low - p) / w, (box.high - p) / w
                 into, out = np.minimum(a, b), np.maximum(a, b)
-                enter = into.max(1)
-                hit = (enter < out.min(1)) & (enter > 0) & (enter < first)
-                first[hit] = enter[hit]
-                colours[hit] = np.array(tone) * SHADE[np.argmax(into[hit], 1), 0][:, None]
+                ax, enter = np.argmax(into, 1), into.max(1)
+                ok = (enter <= out.min(1) + 1e-6) & (enter > 0) & (enter < first[near])
+                for axis in range(3):
+                    for side in range(2):
+                        pick, pic = np.nonzero(ok & (ax == axis) & ((w[:, axis] < 0) == bool(side)))[0], box.pictures[axis][side]
+                        if pic is None or not len(pick):
+                            continue
+                        seen = sample(pic, p + w[pick] * enter[pick][:, None], axis, side, box)
+                        show = seen[:, 3] > 0.1
+                        pick, seen, normal = pick[show], seen[show], np.linalg.inv(bm)[:, axis] * (1 if side else -1)
+                        normal = normal / np.linalg.norm(normal)
+                        light = sum(SHADE[k, int(normal[k] > 0)] * normal[k] ** 2 for k in range(3))
+                        first[near[pick]] = enter[pick]
+                        colours[near[pick]] = seen[:, :3] * np.maximum(light, seen[:, 3:] - 1)                # what glows has an alpha of two
         return (first, colours) if np.isfinite(first).any() else None
 
+    @staticmethod
+    def load(one, at):
+        """The colour of the box in a gift cart: what is written down, or any."""
+        shown = str((one.get("DisplayState") or {}).get("Name", ""))
+        return next((k for k, c in enumerate(("red", "green", "blue", "gold")) if c in shown), int(abs(at[0] * 7 + at[2] * 13)) % 4)
+
+    def figure(self, name, load=0):
+        """The boxes of a creature, in blocks, looking north. Models of our own are read, a gift cart is put together, anything else is a plain box."""
+        if (name, load) in self.figures:
+            return self.figures[name, load]
+        own, boxes = os.path.join(RESOURCES, "frostbound", "geckolib", "models", "entity", name + ".geo.json"), []
+
+        def cut(sheet, u, v, w, h, flip=False):
+            n = sheet.shape[1] / wide
+            part = sheet[int(v * n):max(int(v * n) + 1, int((v + h) * n)), int(u * n):max(int(u * n) + 1, int((u + w) * n))]
+            return part[:, ::-1] if flip else part
+
+        if name.endswith("minecart"):
+            wide, sheet = 64, self.assets.sheet("entity/minecart/minecart")
+            side, floor = cut(sheet, 2, 2, 16, 8), cut(sheet, 2, 12, 20, 16)
+            for low, high in (((-8, 3, -10), (8, 11, -8)), ((-8, 3, 8), (8, 11, 10)), ((-8, 3, -8), (-6, 11, 8)), ((6, 3, -8), (8, 11, 8))):
+                boxes.append(Box(np.array(low) / 16, np.array(high) / 16, [[side, side], [side[-2:], side[:2]], [side, side]]))
+            boxes.append(Box((-0.5, 1 / 16, -0.625), (0.5, 3 / 16, 0.625), [[floor[:2], floor[:2]], [floor.transpose(1, 0, 2)] * 2, [floor[:2], floor[:2]]]))
+            what, deep = {"minecart": ("minecraft:air", 6), "chest_minecart": ("minecraft:chest", 8), "furnace_minecart": ("minecraft:furnace", 6), "tnt_minecart": ("minecraft:tnt", 6),
+                          "gift_minecart": (f"frostbound:{('red', 'green', 'blue', 'gold')[load]}_gift_block", 6)}.get(name, ("minecraft:air", 6))
+            for b in State(self.assets, what, {}).boxes:
+                m = b.m / 0.75                                                                                  # as the game shows a block in a cart: three quarters as big
+                boxes.append(Box(b.low, b.high, b.pictures, (m, b.t + m @ np.array([0.375, -0.375 + 0.75 * (8 - deep) / 16, 0.375]))))
+        elif os.path.exists(own):
+            with open(own, encoding="utf8") as f:
+                geo = json.load(f)["minecraft:geometry"][0]
+            wide, sheet, glow = geo["description"]["texture_width"], self.assets.sheet("frostbound:entity/" + name), self.assets.sheet("frostbound:entity/" + name + "_glowmask")
+            sheet = sheet.copy()
+            if load:                                                                                            # its fire is out
+                sheet = self.assets.sheet("frostbound:entity/" + name + "_cold").copy()
+            elif glow is not None:
+                sheet[glow[..., 3] > 0.1, 3] = 2
+            for bone in geo["bones"]:
+                for c in bone.get("cubes", []):
+                    (x, y, z), (w, h, l), (u, v), g = c["origin"], c["size"], c["uv"], c.get("inflate", 0)
+                    r, f, e, b = cut(sheet, u, v + l, l, h), cut(sheet, u + l, v + l, w, h), cut(sheet, u + l + w, v + l, l, h), cut(sheet, u + 2 * l + w, v + l, w, h)       # right, front, left, back
+                    # the file counts x to the left of the creature, the figure to the right
+                    boxes.append(Box((np.array([-x - w, y, z]) - g) / 16, (np.array([-x, y + h, z + l]) + g) / 16, [[e, r], [cut(sheet, u + l + w, v, w, l, True), cut(sheet, u + l, v, w, l)[:, ::-1]], [f, b]]))
+        else:
+            across, high = CREATURES.get(name, (0.7, 1.6))
+            flat = np.ones((1, 1, 4), np.float32)
+            flat[..., :3] = (0.55, 0.74, 0.92)
+            boxes = [Box((-across / 2, 0, -across / 2), (across / 2, high, across / 2), [[flat, flat]] * 3)]
+        self.figures[name, load] = boxes
+        return boxes
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("folder"), ap.add_argument("shots"), ap.add_argument("out")
-    ap.add_argument("--size", default="960x540"), ap.add_argument("--far", type=int, default=170), ap.add_argument("--fov", type=float, default=70), ap.add_argument("--night", action="store_true")
+    ap.add_argument("--size", default="960x540"), ap.add_argument("--far", type=int, default=170), ap.add_argument("--fov", type=float, default=70), ap.add_argument("--night", action="store_true"), ap.add_argument("--cut", type=int, help="leave out everything from this height up")
     a = ap.parse_args()
     width, height = map(int, a.size.split("x"))
-    shots = []
+    shots, extra = [], []
     with open(a.shots) as f:
         for line in f:
-            if line.strip() and not line.startswith("#"):
+            if line.startswith("+"):                                      # "+ name x,y,z yaw [colour]": something to put into the picture that is not in the world
+                _, name, at, yaw, *load = line.split()
+                extra.append((name, [float(v) for v in at.split(",")], {"Rotation": [float(yaw), 0], "DisplayState": {"Name": "".join(load)}}))
+            elif line.strip() and not line.startswith("#"):
                 name, eye, look = line.split()
                 shots.append((name, eye.split(","), look.split(",")))
     os.makedirs(a.out, exist_ok=True)
@@ -530,7 +612,9 @@ def main():
         group = [s for s in shots if abs(float(s[1][0]) - x) < 96 and abs(float(s[1][2]) - z) < 96]
         shots = [s for s in shots if s not in group]
         xs, zs = [float(s[1][0]) for s in group], [float(s[1][2]) for s in group]
-        scene = Scene(a.folder, (int(min(xs)) - a.far, 40, int(min(zs)) - a.far), (int(max(xs)) + a.far, 260, int(max(zs)) + a.far), assets)
+        scene = Scene(a.folder, (int(min(xs)) - a.far, 40, int(min(zs)) - a.far), (int(max(xs)) + a.far, 260, int(max(zs)) + a.far), assets, a.cut)
+        scene.creatures += extra
+
         def take(shot):
             name, eye, look = shot
             points = []

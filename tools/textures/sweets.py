@@ -351,6 +351,47 @@ def beam() -> Image.Image:
     return img
 
 
+def signal_mast() -> Image.Image:
+    """Red and white bands painted on a round post, worn a little. Only the middle four columns are ever seen from the side."""
+    red, white = pal("7c2325 96302e a93a37 b94a43"), pal("b3aaa0 cdc4b9 ddd5cb e9e3da")
+    v = (noise("striped_rail_signal", "n") + 1) / 2
+    img = clear()
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            across = (x - 6) % 4
+            tone = {0: 2, 1: 3, 2: 2, 3: 0}[across] - (v[y, x] < 0.25)
+            px[x, y] = (red if y // 4 % 2 == 0 else white)[max(0, min(3, tone))]
+    return img
+
+
+def signal_lamp(colours: str) -> Image.Image:
+    """Lit glass behind an iron frame with a bar across, brightest a little above the middle."""
+    glow, iron = pal(colours), pal("2b2926 3a3733 4a4640")
+    v = noise("signal_lamp", "d") * 0.10
+    img = clear()
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            if x in (3, 12) or y in (4, 11) or x < 3 or x > 12:
+                px[x, y] = iron[2 if x == 3 or y == 4 else 0 if x == 12 or y == 11 else 1]
+            else:
+                far = np.hypot((x - 7.5) / 5.2, (y - 7.2) / 4.4)
+                px[x, y] = glow[int(np.clip((1.05 - far + v[y % N, x % N]) * len(glow), 0, len(glow) - 1))]
+    for y in range(5, 11):
+        px[7, y], px[8, y] = blend(px[7, y], hx("3a3733"), 0.72), blend(px[8, y], hx("3a3733"), 0.72)
+    return img
+
+
+def signal_cap() -> Image.Image:
+    return spread((noise("signal_cap", "n") + 1) / 2, pal("2b2926 35322e 3f3b36 4a4640"), [0.2, 0.35, 0.3, 0.15])
+
+
+def tunnel_dark() -> Image.Image:
+    """Almost nothing: a dark that is a little bluer in some places than in others."""
+    return spread((noise("rail_portal", "d") + 1) / 2, pal("050609 07090d 0a0c12 0d1018"), [0.3, 0.34, 0.24, 0.12])
+
+
 def ribbon() -> Image.Image:
     """Brocade: gold on gold. A lattice woven a shade lighter, with a small star in every mesh."""
     gold = pal("b98a2c c99a38 d8ab46 e4bb58 efcc70 f8de92")
@@ -622,6 +663,8 @@ BLOCKS: dict[str, Callable[[], Image.Image]] = {
     **{f"{t}_rock_candy": (lambda t=t: rock_candy(t)) for t in ROCK_CANDY},
     "peppermint_stone": peppermint, "geyser_vent_block_top": vent_top,
     "copper_pipe_joint": joint, "copper_pump_joint": pump, "steam_exhaust_vent": exhaust, "steam_exhaust_vent_top": exhaust_top, "pipe_rime": rime, "copper_band": band, "glass_fluid_pipe": lambda: pipe_glass(False),
+    "striped_rail_signal_mast": signal_mast, "striped_rail_signal_amber": lambda: signal_lamp("8f4a12 b8691c dc9130 f3b850 fbd98a fff1c4"), "striped_rail_signal_green": lambda: signal_lamp("1b5a35 27814a 3daa63 66cb84 9fe4ad d8f7d8"),
+    "striped_rail_signal_cap": signal_cap, "rail_portal": tunnel_dark,
     "trestle_spruce_beam": beam, "trestle_spruce_beam_top": beam_end, "chocolate_pebbles": pebble, "golden_snow_crocus": crocus, "frost_crystal_tuft": crystal_tuft,
     **{f"aurora_tunnel_crystal_{hue}": (lambda hue=hue: tunnel_crystal(hue)) for hue in TUNNEL}, "golden_ribbon_block": ribbon, "ribbon_vine": ribbon_vine, "icing_vines_end": lambda: icing_vine(True), "icing_vines": lambda: icing_vine(False),
     "cotton_candy_cloud_pink": lambda: sugar_cloud("cotton_candy_pink", pal("e9b3c8 efc0d2 f4cddb f8dae5 fce8ef")), "cotton_candy_cloud_cyan": lambda: sugar_cloud("cotton_candy_cyan", pal("a4d9e2 b3e1e8 c3e9ee d3f0f4 e4f7f9")),

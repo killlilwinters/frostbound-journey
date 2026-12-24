@@ -42,3 +42,22 @@ A winter camp for children: 31 of them in five patrols (Owls, Foxes, Hares, Badg
 - **The contest nobody judged.** Seven works: rabbit, snail, whale, castle, Captain Biscuit, duck, and a dragon that breathed fire once. The ribbon lies in the chest on the jury's table, with a request.
 - **The Big Bounce** is a tower to jump from. Marshmallow takes 85 % of a fall, and one may trust it.
 - **Shelters** under the wafer cliffs, with a fire and a crate that is filled up by whoever leaves last.
+
+## 4. Halfway Station (Toy-Train Alpine Pass)
+
+The station in the middle of the line that runs from the lands to the Works above the clouds: a station house with a waiting room, a goods shed, a signal box on legs, quarters, an engine shed, and a
+trestle bridge over the valley between two tunnels. Smaller crossings along the pass have a line keeper's hut and a request stop.
+
+- **Hortensia Bell, stationmaster.** Never late; on two occasions the clock was early. Keeps the Station Book.
+- **Vera Points, signals.** Does not like to be talked to while the bell rings. At 11:52 all her signals went to amber by themselves.
+- **Casimir Puff and Little Ida (1.93 m), driver and stoker of No. 7.** Were on their way to the wedding in the meadow with the presents, the sugar flowers and the cake. They stopped on the bridge, as one
+  should at amber, and got down to look at the sky. The fire went out, the brake lost its steam, and No. 7 rolled back, went through the railing and lay down in the deep snow, quite slowly. **Nobody was
+  aboard.** The cake is unharmed and stands on a stump with a note. The engine shed is empty because its engine lies under the bridge: whoever wakes her, keeps her.
+- **Mr. Lund, porter.** Lost property: a tuba whose owner does not want it back.
+- **The children of Camp Toastwood** came at half past one, singing verse 88. Cocoa, counted, cocoa, counted again. No. 4 took them home, and they sang verse 100 out of the window. So that story ends well.
+- **The trains without a driver.** They still run, to the minute. Hortensia took one to the end of the line to ask who they are working for. She has not found out how to get back: the line ends in the
+  Works (Sky-Rail Express), where her lantern stands on the platform.
+
+**The car nobody has ordered.** Among the presents there is now and then a car of TNT (one train in six, one standing cart in seven or so). The slip says "for the bridge", and Hortensia has written NOT in front of that.
+Under every second bridge without a station lies the reason: powder at the foot of a leg, a lever at what somebody takes for a safe distance, and between the two not quite enough redstone. The goblin has gone for more.
+Whoever closes the gap should stand well back.
