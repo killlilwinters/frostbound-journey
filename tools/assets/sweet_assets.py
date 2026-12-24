@@ -352,6 +352,10 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     sugar, essence, cocoa = n("crystallized_sugar_shard"), n("peppermint_essence"), n("cocoa_ingot")
     # sweets
+    # for the wall and the mantelpiece
+    shaped("evergreen_wreath", ["LBL", "L L", "LWL"], {"L": "minecraft:spruce_leaves", "B": "minecraft:sweet_berries", "W": "minecraft:red_wool"}, n("evergreen_wreath"), 2)
+    for c in ("red", "green"):
+        shaped(f"{c}_stocking", ["SW ", " W ", " WW"], {"S": "minecraft:string", "W": f"minecraft:{c}_wool"}, n(f"{c}_stocking"), 2)
     shaped("marshmallow_block", ["##", "##"], {"#": n("marshmallow")}, n("marshmallow_block"))
     shapeless("marshmallow_from_block", [n("marshmallow_block")], n("marshmallow"), 4)
     shapeless("marshmallow", ["minecraft:sugar", "minecraft:sugar", "minecraft:egg"], n("marshmallow"), 3)

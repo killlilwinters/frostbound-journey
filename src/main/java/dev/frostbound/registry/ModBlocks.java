@@ -270,6 +270,14 @@ public final class ModBlocks {
     public static final DeferredBlock<dev.frostbound.block.PorcelainAngelBlock> PORCELAIN_ANGEL = register("porcelain_angel", dev.frostbound.block.PorcelainAngelBlock::new,
         p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(0.3f).sound(BlockSoundSets.DECORATED_POT).noOcclusion().pushReaction(PushReaction.POPPED));
 
+    public static final DeferredBlock<dev.frostbound.block.WallDecorBlock> EVERGREEN_WREATH = hung("evergreen_wreath", MapColor.PLANT, BlockSoundSets.CHERRY_LEAVES, 1, 0, 15, 15, 3);
+    public static final DeferredBlock<dev.frostbound.block.WallDecorBlock> RED_STOCKING = hung("red_stocking", MapColor.COLOR_RED, BlockSoundSets.WOOL, 4, 1, 14, 16, 3);
+    public static final DeferredBlock<dev.frostbound.block.WallDecorBlock> GREEN_STOCKING = hung("green_stocking", MapColor.COLOR_GREEN, BlockSoundSets.WOOL, 4, 1, 14, 16, 3);
+
+    private static DeferredBlock<dev.frostbound.block.WallDecorBlock> hung(String name, MapColor color, net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.sounds.BlockSoundSet> sound, int x0, int y0, int x1, int y1, int out) {
+        return register(name, p -> new dev.frostbound.block.WallDecorBlock(p, x0, y0, x1, y1, out), p -> p.mapColor(color).noCollision().noOcclusion().instabreak().ignitedByLava().sound(sound).pushReaction(PushReaction.POPPED));
+    }
+
     public static DeferredBlock<LanternBlock> lantern(String name, MapColor color) {
         return register(name, LanternBlock::new, p -> p.mapColor(color).forceSolidOn().strength(3.5f)
                 .sound(BlockSoundSets.LANTERN).lightLevel(s -> 15).noOcclusion().pushReaction(PushReaction.POPPED));

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LBL",
+    "L L",
+    "LWL"
+  ],
+  "key": {
+    "L": "minecraft:spruce_leaves",
+    "B": "minecraft:sweet_berries",
+    "W": "minecraft:red_wool"
+  },
+  "result": {
+    "id": "frostbound:evergreen_wreath",
+    "count": 2
+  }
+}

@@ -7,11 +7,12 @@ import os
 from boxmodel import SIDES
 
 NS = "frostbound"
-MODELS = ("angel",)
+MODELS = ("angel", "hung")
+HUNG = (("evergreen_wreath", "Evergreen Wreath"), ("red_stocking", "Red Stocking"), ("green_stocking", "Green Stocking"))
 
 
 def blocks(B) -> list:
-    return [B("porcelain_angel", "Porcelain Angel", model="angel", tool=None)]
+    return [B("porcelain_angel", "Porcelain Angel", model="angel", tool=None), *(B(i, name, model="hung", tool=None) for i, name in HUNG)]
 
 
 def part(frm, to, uv) -> dict:
@@ -63,7 +64,48 @@ def angel(whole: float) -> list:
     return out
 
 
+def proud(name: str, x: int, y: int, c) -> float:
+    """How far a pixel of the picture stands out from the wall: the bow lies on the wreath, and the cuff, the heel and the toe are thicker than the rest of the stocking."""
+    if name == "evergreen_wreath":
+        return 3 if y >= 9 and c[0] > c[1] else 2
+    return 0.5 if y < 2 else 3 if y < 5 else 2
+
+
+def cut_out(name: str, picture) -> list:
+    """The picture cut out and given a thickness, a box for every run of pixels in a row, looking north. Rows that are alike become one box."""
+    alpha, runs = picture.load(), []
+    for y in range(16):
+        x = 0
+        while x < 16:
+            if not alpha[x, y][3]:
+                x += 1
+                continue
+            a, deep = x, proud(name, x, y, alpha[x, y])
+            while x < 16 and alpha[x, y][3] and proud(name, x, y, alpha[x, y]) == deep:
+                x += 1
+            same = next((r for r in runs if r[:3] == [a, x, deep] and r[4] == y), None)
+            if same:
+                same[4] = y + 1
+            else:
+                runs.append([a, x, deep, y, y + 1])
+    out = []
+    for a, b, deep, y0, y1 in runs:
+        face = lambda *uv: {"uv": list(uv), "texture": "#sheet"}  # noqa: E731
+        out.append({"from": [16 - b, 16 - y1, 16 - deep], "to": [16 - a, 16 - y0, 16], "faces": {"north": face(a, y0, b, y1), "east": face(a, y0, a + 1, y1), "west": face(b - 1, y0, b, y1),
+                                                                                                  "up": face(a, y0, b, y0 + 1), "down": face(a, y1 - 1, b, y1)}})
+    return out
+
+
 def model(b, g) -> str | None:
+    if b.model == "hung":
+        from PIL import Image
+
+        me = f"{NS}:block/{b.id}"
+        with Image.open(os.path.join(g.ASSETS, "textures", "block", b.id + ".png")) as pic:
+            boxes = cut_out(b.id, pic.convert("RGBA"))
+        g.w(os.path.join(g.ASSETS, "models", "block", b.id + ".json"), {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {"particle": me, "sheet": me}, "elements": boxes})
+        g.w(os.path.join(g.ASSETS, "blockstates", b.id + ".json"), {"variants": {f"facing={d}": {"model": me} | ({"y": 90 * i} if i else {}) for i, d in enumerate(("north", "east", "south", "west"))}})
+        return g.generated_item(b.id, me)
     if b.model != "angel":
         return None
     me, bs = f"{NS}:block/{b.id}", os.path.join(g.ASSETS, "blockstates", b.id + ".json")

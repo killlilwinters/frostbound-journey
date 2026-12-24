@@ -21,8 +21,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Almond Gulch, a town of diggers between the cliff and the caramel river. There is a hole in the wall of its bank, and all the bricks lie outside. docs/spec/AM10_stories.md has the story. */
 final class AlmondGulch {
-    static final int LEVEL = CocoaValley.LEVEL, SPOTS = 13, MIDDLE = SPOTS / 2;
+    static final int LEVEL = CocoaValley.LEVEL, SPOTS = 23, MIDDLE = SPOTS / 2, REACH = 112;
     private static final int CELL = 400, BANK = 0, CLIFF = SPOTS;
+    /** Where in the notes on the lie of the land the middle of the ranch and the firing line of the range are written down, u and then v. */
+    static final int RANCH = 2 * SPOTS, RANGE = RANCH + 2, NOTES = RANGE + 2;
 
     private AlmondGulch() {}
 
@@ -45,7 +47,7 @@ final class AlmondGulch {
             if (bank == 0 || cliff - bank < (land.last() ? 26 : 32)) continue;
             int far = Math.min(bank + 17, (bank + cliff) / 2 + 2);
             BlockPos heart = mid.relative(away, far);
-            Settlement.Site s = new Settlement.Site(heart, away.getOpposite(), new int[2 * SPOTS], seed);
+            Settlement.Site s = new Settlement.Site(heart, away.getOpposite(), new int[NOTES], seed);
             int good = 0;
             for (int k = 0; k < SPOTS; k++) {
                 int u = (k - MIDDLE) * 8, b = 0, c = 0;
@@ -53,14 +55,62 @@ final class AlmondGulch {
                 for (; c < 34 && !land.roughly(s.at(u, -c, 0).getX(), 78, s.at(u, -c, 0).getZ()); c++);
                 s.lie()[BANK + k] = b;
                 s.lie()[CLIFF + k] = -c;
-                if (b >= 8 && c >= 9 && land.is(s.at(u, 0, 0).getX(), s.at(u, 0, 0).getZ(), FrostboundBiomes.PRALINE_CARAMEL_BADLANDS)) good += Math.abs(u) <= 24 ? 100 : 1;
+                if (b >= 8 && c >= 9 && land.is(s.at(u, 0, 0).getX(), s.at(u, 0, 0).getZ(), FrostboundBiomes.PRALINE_CARAMEL_BADLANDS)) good += Math.abs(u) <= 24 ? 100 : Math.abs(u) <= 48 ? 1 : 0;
             }
             if (good < (land.last() ? 601 : 702)) continue;
             int y = land.height(heart.getX(), heart.getZ());
             if (y <= LEVEL || y > LEVEL + 7) continue;
-            return new Settlement.Site(heart.atY(Math.max(y, LEVEL + 2)), s.front(), s.lie(), seed);
+            s = new Settlement.Site(heart.atY(Math.max(y, LEVEL + 2)), s.front(), s.lie(), seed);
+            outskirts(land, s);
+            return s;
         }
         return null;
+    }
+
+    private static final int NEAR = 58, FAR = 106, UP = 34, DOWN = 30;
+
+    /** Looks at the ground outside both gates for a place level enough for the ranch, and for another one that is long enough for the range. */
+    private static void outskirts(Settlement.Land land, Settlement.Site s) {
+        int y0 = s.heart().getY();
+        int[][][] high = new int[2][FAR - NEAR + 1][UP + DOWN + 1];                                         // how much higher than the street, 99 for the cliff and -99 for the river
+        for (int side = 0; side < 2; side++) {
+            int sign = side == 0 ? -1 : 1;
+            Settlement.Ground ground = land.ground(s.at(sign * NEAR, -UP, LEVEL - 1), s.at(sign * FAR, DOWN, y0 + 14));
+            for (int u = 0; u <= FAR - NEAR; u++) for (int v = 0; v <= UP + DOWN; v++) {
+                int y = y0 + 14;
+                while (y >= LEVEL && !ground.solid(s.at(sign * (NEAR + u), v - UP, y))) y--;
+                high[side][u][v] = y == y0 + 14 ? 99 : y < LEVEL + 1 ? -99 : y - y0;
+            }
+        }
+        double best = Double.MAX_VALUE;
+        int[] lie = s.lie();
+        for (int ranch = 0; ranch < 2; ranch++) {
+            int[] a = level(high[ranch], 11, 11, 5), b = level(high[1 - ranch], 6, 5, 4);
+            double cost = (a == null ? 400 : a[2]) + (b == null ? 400 : b[2]);
+            if (cost >= best) continue;
+            best = cost;
+            lie[RANCH] = a == null ? 0 : (ranch == 0 ? -1 : 1) * (NEAR + a[0]);
+            lie[RANCH + 1] = a == null ? 0 : a[1] - UP;
+            lie[RANGE] = b == null ? 0 : (ranch == 0 ? 1 : -1) * (NEAR + b[0]);
+            lie[RANGE + 1] = b == null ? 0 : b[1] - UP;
+        }
+    }
+
+    /** The most level place for something that reaches this far from its middle, close to the gate and to the line of the street, and what is against it. */
+    private static int[] level(int[][] high, int hu, int hv, int most) {
+        int[] best = null;
+        for (int u = hu; u + hu < high.length; u += 2) for (int v = hv; v + hv < high[0].length; v += 2) {
+            int against = u + Math.abs(v - UP) / 2, bad = 0;
+            for (int x = -hu; x <= hu; x += 2) for (int z = -hv; z <= hv; z += 2) {
+                int h = Math.abs(high[u + x][v + z]);
+                if (h > most) bad++;
+                else against += h;
+            }
+            if (bad > (hu + 1) * (hv + 1) / 16) continue;
+            against += bad * 8;
+            if (best == null || against < best[2]) best = new int[] {u, v, against};
+        }
+        return best;
     }
 
     /** How far off the river is, {@code u} blocks along the street, and how far the cliff (a negative number). */
@@ -129,7 +179,7 @@ final class AlmondGulch {
 
     /** Whether this is the ground of the town. */
     static boolean near(Brush b, int margin) {
-        Settlement.Site s = Settlement.near(b.level(), TOWN.kind, b.at().getX(), b.at().getZ());
+        Settlement.Site s = Settlement.near(b.level(), TOWN.kind, b.at().getX(), b.at().getZ(), REACH);
         if (s == null) return false;
         int u = s.u(b.at().getX(), b.at().getZ()), v = s.v(b.at().getX(), b.at().getZ());
         if (Math.abs(u) < 58 + margin && Math.abs(v) < 8 + margin) return true;
@@ -137,7 +187,7 @@ final class AlmondGulch {
     }
 
     static final Town TOWN = new Town(new Settlement.Kind(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS, CELL, 64, 150, 1.0, 9105, AlmondGulch::fit), 12,
-        b -> Blocks.DIRT_PATH.defaultBlockState(), () -> Blocks.DARK_OAK_FENCE, () -> Blocks.LANTERN, AlmondGulch::plan);
+        b -> Blocks.DIRT_PATH.defaultBlockState(), () -> Blocks.DARK_OAK_FENCE, () -> Blocks.LANTERN, AlmondGulch::plan).reaching(REACH);
 
     // ------------------------------------------------------------------------- how they build
     private static final Supplier<Block> LOG = () -> Blocks.STRIPPED_DARK_OAK_LOG, BEAM = () -> Blocks.DARK_OAK_LOG, PLANKS = () -> Blocks.DARK_OAK_PLANKS, SLAB = () -> Blocks.DARK_OAK_SLAB, SEAT = () -> Blocks.DARK_OAK_STAIRS,
