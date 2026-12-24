@@ -1,0 +1,108 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stalk": "minecraft:block/dark_oak_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        5
+      ],
+      "to": [
+        4,
+        16,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.8,
+            12.8,
+            13.6,
+            13.2
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            13.6,
+            12.8,
+            12.8,
+            13.2
+          ],
+          "texture": "#disc"
+        },
+        "down": {
+          "uv": [
+            12.8,
+            12.8,
+            13.6,
+            13.2
+          ],
+          "texture": "#disc"
+        },
+        "east": {
+          "uv": [
+            13.2,
+            12.8,
+            13.6,
+            13.2
+          ],
+          "texture": "#disc"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12,
+        5
+      ],
+      "to": [
+        2,
+        14,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.8,
+            13.2,
+            13.2,
+            13.6
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            13.2,
+            13.2,
+            12.8,
+            13.6
+          ],
+          "texture": "#disc"
+        },
+        "down": {
+          "uv": [
+            12.8,
+            13.2,
+            13.2,
+            13.6
+          ],
+          "texture": "#disc"
+        },
+        "east": {
+          "uv": [
+            12.8,
+            13.2,
+            13.2,
+            13.6
+          ],
+          "texture": "#disc"
+        }
+      }
+    }
+  ]
+}

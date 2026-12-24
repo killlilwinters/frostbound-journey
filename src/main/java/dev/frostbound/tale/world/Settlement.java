@@ -114,10 +114,15 @@ final class Settlement {
 
     /** The nearest place of this kind whose reach covers (x, z), or null. */
     static Site near(WorldGenLevel level, Kind kind, int x, int z) {
+        return near(level, kind, x, z, kind.radius);
+    }
+
+    /** The nearest place of this kind no further off than this, or null. For signposts and the like, which stand far outside it. */
+    static Site near(WorldGenLevel level, Kind kind, int x, int z, int reach) {
         Site best = null;
-        int least = kind.radius + 1;
-        for (int cx = Math.floorDiv(x - kind.radius, kind.cell); cx <= Math.floorDiv(x + kind.radius, kind.cell); cx++) {
-            for (int cz = Math.floorDiv(z - kind.radius, kind.cell); cz <= Math.floorDiv(z + kind.radius, kind.cell); cz++) {
+        int least = reach + 1;
+        for (int cx = Math.floorDiv(x - reach, kind.cell); cx <= Math.floorDiv(x + reach, kind.cell); cx++) {
+            for (int cz = Math.floorDiv(z - reach, kind.cell); cz <= Math.floorDiv(z + reach, kind.cell); cz++) {
                 Site s = cell(level, kind, cx, cz);
                 if (s == null) continue;
                 int far = Math.max(Math.abs(s.heart.getX() - x), Math.abs(s.heart.getZ() - z));

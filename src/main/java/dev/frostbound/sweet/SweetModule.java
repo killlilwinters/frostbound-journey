@@ -16,6 +16,13 @@ public final class SweetModule {
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Frostbound.MODID);
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VentEntity>> VENT = ENTITIES.register("geyser_vent", () -> new BlockEntityType<>(VentEntity::new, SweetBlocks.GEYSER_VENT_BLOCK.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WheelEntity>> WHEEL_TYPE = ENTITIES.register("mill_wheel", () -> new BlockEntityType<>(WheelEntity::new, SweetBlocks.MILL_WHEEL.get()));
+
+    /** Holds nothing. It is only there to be drawn. */
+    public static final class WheelEntity extends BlockEntity {
+        WheelEntity(BlockPos pos, BlockState state) { super(WHEEL_TYPE.get(), pos, state); }
+    }
+
     /** Holds nothing. It is only there to be ticked. */
     static final class VentEntity extends BlockEntity {
         VentEntity(BlockPos pos, BlockState state) { super(VENT.get(), pos, state); }

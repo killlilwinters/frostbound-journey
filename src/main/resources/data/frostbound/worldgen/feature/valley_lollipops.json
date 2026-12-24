@@ -1,0 +1,98 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:small_red_lollipop",
+          "properties": {
+            "lit": "false"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "frostbound:small_red_lollipop",
+          "properties": {
+            "lit": "true"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:small_orange_lollipop",
+          "properties": {
+            "lit": "false"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "frostbound:small_orange_lollipop",
+          "properties": {
+            "lit": "true"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:small_yellow_lollipop",
+          "properties": {
+            "lit": "false"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "frostbound:small_yellow_lollipop",
+          "properties": {
+            "lit": "true"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:small_pink_lollipop",
+          "properties": {
+            "lit": "false"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "frostbound:small_pink_lollipop",
+          "properties": {
+            "lit": "true"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "frostbound:small_purple_lollipop",
+          "properties": {
+            "lit": "false"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "frostbound:small_purple_lollipop",
+          "properties": {
+            "lit": "true"
+          }
+        },
+        "weight": 1
+      }
+    ]
+  }
+}

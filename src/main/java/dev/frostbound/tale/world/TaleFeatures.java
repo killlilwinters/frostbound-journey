@@ -5,6 +5,7 @@ import dev.frostbound.registry.ModFeatures;
 /** The landmarks of the fairy-tale biomes. tools/worldgen/tales.py says where each of them grows. */
 public final class TaleFeatures {
     public static void register() {
+        SweetFeatures.register();
         grow("great_silver_birch", Hamlets.POST, BirchWoods::great);
         grow("slender_silver_birch", Hamlets.POST, BirchWoods::slender);
         add("mossy_boulder", BirchWoods::boulder);
@@ -101,18 +102,18 @@ public final class TaleFeatures {
     }
 
     /** Three features: the lanes, the buildings, and what lies about in the country round them. */
-    private static void town(String name, Town town, PlainFeature.Builder wayside) {
+    static void town(String name, Town town, PlainFeature.Builder wayside) {
         add(name + "_lanes", town::lanes);
         add(name + "_town", town::parts);
         add(name + "_wayside", wayside);
     }
 
     /** Something large that grows, but not in anybody's yard. */
-    private static void grow(String name, Town town, PlainFeature.Builder builder) {
+    static void grow(String name, Town town, PlainFeature.Builder builder) {
         add(name, b -> !town.covers(b, 3) && builder.build(b));
     }
 
-    private static void add(String name, PlainFeature.Builder builder) {
+    static void add(String name, PlainFeature.Builder builder) {
         PlainFeature feature = new PlainFeature(builder);
         ModFeatures.FEATURE_TYPES.register(name, feature::codec);
     }

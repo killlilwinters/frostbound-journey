@@ -1,0 +1,265 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stalk": "minecraft:block/dark_oak_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.4,
+            12.8,
+            9.6,
+            13.2
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            9.6,
+            12.8,
+            6.4,
+            13.2
+          ],
+          "texture": "#disc"
+        }
+      },
+      "light_emission": 10
+    },
+    {
+      "from": [
+        0,
+        12,
+        5
+      ],
+      "to": [
+        16,
+        14,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.4,
+            13.2,
+            9.6,
+            13.6
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            9.6,
+            13.2,
+            6.4,
+            13.6
+          ],
+          "texture": "#disc"
+        }
+      },
+      "light_emission": 10
+    },
+    {
+      "from": [
+        0,
+        10,
+        5
+      ],
+      "to": [
+        16,
+        12,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.4,
+            13.6,
+            9.6,
+            14.0
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            9.6,
+            13.6,
+            6.4,
+            14.0
+          ],
+          "texture": "#disc"
+        }
+      },
+      "light_emission": 10
+    },
+    {
+      "from": [
+        0,
+        8,
+        5
+      ],
+      "to": [
+        16,
+        10,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.4,
+            14.0,
+            9.6,
+            14.4
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            9.6,
+            14.0,
+            6.4,
+            14.4
+          ],
+          "texture": "#disc"
+        }
+      },
+      "light_emission": 10
+    },
+    {
+      "from": [
+        0,
+        6,
+        5
+      ],
+      "to": [
+        16,
+        8,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.4,
+            14.4,
+            9.6,
+            14.8
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            9.6,
+            14.4,
+            6.4,
+            14.8
+          ],
+          "texture": "#disc"
+        }
+      },
+      "light_emission": 10
+    },
+    {
+      "from": [
+        0,
+        4,
+        5
+      ],
+      "to": [
+        16,
+        6,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.4,
+            14.8,
+            9.6,
+            15.2
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            9.6,
+            14.8,
+            6.4,
+            15.2
+          ],
+          "texture": "#disc"
+        },
+        "down": {
+          "uv": [
+            6.4,
+            14.8,
+            9.6,
+            15.2
+          ],
+          "texture": "#disc"
+        }
+      },
+      "light_emission": 10
+    },
+    {
+      "from": [
+        6,
+        0,
+        6
+      ],
+      "to": [
+        10,
+        4,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            12,
+            10,
+            16
+          ],
+          "texture": "#stalk"
+        },
+        "south": {
+          "uv": [
+            6,
+            12,
+            10,
+            16
+          ],
+          "texture": "#stalk"
+        },
+        "west": {
+          "uv": [
+            6,
+            12,
+            10,
+            16
+          ],
+          "texture": "#stalk"
+        },
+        "east": {
+          "uv": [
+            6,
+            12,
+            10,
+            16
+          ],
+          "texture": "#stalk"
+        }
+      }
+    }
+  ]
+}

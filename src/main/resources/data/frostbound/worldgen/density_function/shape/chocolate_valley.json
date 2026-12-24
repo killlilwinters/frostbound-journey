@@ -1,0 +1,88 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:mul",
+    "left": {
+      "type": "minecraft:mul",
+      "left": {
+        "type": "minecraft:mul",
+        "left": {
+          "type": "minecraft:mul",
+          "left": "frostbound:sweets",
+          "right": {
+            "type": "minecraft:spline",
+            "spline": {
+              "coordinate": "frostbound:warmth",
+              "points": [
+                {
+                  "location": -0.16,
+                  "derivative": 0.0,
+                  "value": 0.0
+                },
+                {
+                  "location": -0.1,
+                  "derivative": 0.0,
+                  "value": 1.0
+                }
+              ]
+            }
+          }
+        },
+        "right": {
+          "type": "minecraft:spline",
+          "spline": {
+            "coordinate": "frostbound:warmth",
+            "points": [
+              {
+                "location": 0.18,
+                "derivative": 0.0,
+                "value": 1.0
+              },
+              {
+                "location": 0.24,
+                "derivative": 0.0,
+                "value": 0.0
+              }
+            ]
+          }
+        }
+      },
+      "right": {
+        "type": "minecraft:spline",
+        "spline": {
+          "coordinate": "minecraft:overworld/vegetation",
+          "points": [
+            {
+              "location": -0.03,
+              "derivative": 0.0,
+              "value": 0.0
+            },
+            {
+              "location": 0.03,
+              "derivative": 0.0,
+              "value": 1.0
+            }
+          ]
+        }
+      }
+    },
+    "right": {
+      "type": "minecraft:spline",
+      "spline": {
+        "coordinate": "minecraft:overworld/continents",
+        "points": [
+          {
+            "location": -0.21,
+            "derivative": 0.0,
+            "value": 0.0
+          },
+          {
+            "location": -0.13,
+            "derivative": 0.0,
+            "value": 1.0
+          }
+        ]
+      }
+    }
+  }
+}

@@ -27,7 +27,7 @@ def clear() -> Image.Image:
 
 
 # --------------------------------------------------------------------------- ground
-MINT = pal("7cbfa2 8acbae 97d5b9 a5dec4 b6e8d1 cdf2e1")
+MINT = pal("688875 759881 83a890 93b79f a7c8b1 c3ddcc")
 
 
 def mint_top() -> Image.Image:
@@ -434,11 +434,13 @@ def liquid(name: str, colours: list, alpha: int = 255, streak: float = 0.0, fram
 
     def field(size: int, down: int):
         waves = []
-        for _ in range(16):
-            kx, ky = int(rng.integers(-3, 4)), int(rng.integers(-2, 3))
-            if kx == ky == 0 or kx * kx + ky * ky < 2:
+        # on the spot no direction may win, and nothing be as long as the tile: a pool would show it as rows
+        still = [(1, 2), (2, 1), (-1, 2), (-2, 1), (2, 2), (-2, 2), (3, 0), (0, 3), (3, 1), (-1, 3), (1, 3), (-3, 1), (3, 2), (-2, 3), (2, 3), (-3, 2)]
+        for k in range(16):
+            kx, ky = (int(rng.integers(-3, 4)), int(rng.integers(-2, 3))) if down else still[k]
+            if kx == ky == 0 or down and kx * kx + ky * ky < 2:
                 kx, ky = 2, 1
-            waves.append((kx * size // 16, ky * size // 16 if not down else max(-1, min(1, ky)) * size // 16, int(rng.integers(-2, 3)), rng.uniform(0, 2 * np.pi), rng.uniform(0.5, 1) / np.hypot(kx, ky)))
+            waves.append((kx * size // 16, ky * size // 16 if not down else max(-1, min(1, ky)) * size // 16, int(rng.integers(-2, 3)), rng.uniform(0, 2 * np.pi), rng.uniform(0.5, 1) / np.hypot(kx, ky) if down else rng.uniform(0.8, 1)))
         y, x = np.mgrid[0:size, 0:size]
 
         def at(t: float) -> np.ndarray:
@@ -494,11 +496,11 @@ def lift(a: np.ndarray, by: float) -> np.ndarray:
 
 
 SHEETS: dict[str, Callable] = {
-    "liquid_chocolate": lambda: liquid("liquid_chocolate", pal("4a2818 54301d 5f3823 6a402a 764a32 b98a66"), 255, 0.22),
-    "liquid_caramel": lambda: liquid("liquid_caramel", pal("c06a18 d07c22 de8f2e ea a23e f3b552 ffd98a".replace("ea a23e", "eaa23e")), 255, 0.25),
+    "liquid_chocolate": lambda: liquid("liquid_chocolate", pal("5a3422 603926 663e2a 6c432e 734a33 a27a5c"), 255, 0.16),
+    "liquid_caramel": lambda: liquid("liquid_caramel", pal("d08128 d5882c dc9134 e39b3d e9a64a f6c878"), 255, 0.16),
     "berry_syrup": lambda: liquid("berry_syrup", pal("c93e78 d64f86 e26496 ec7ba7 f596ba fcc4d8"), 205, 0.2),
     "rainbow_nectar": lambda: rainbow(),
-    "peppermint_spring_water": lambda: liquid("peppermint_spring_water", pal("3fb8a2 4dc4ae 5ecfba 74dac7 8fe5d5 d2f7ee"), 175, 0.18),
+    "peppermint_spring_water": lambda: liquid("peppermint_spring_water", pal("56bfab 5fc7b3 6bcfbc 79d6c5 88decf bdeee3"), 175, 0.14),
     "white_chocolate": lambda: liquid("white_chocolate", pal("dccbaa e4d5b7 ebdec4 f1e7d1 f6eede fffaf0"), 255, 0.15),
 }
 
@@ -520,6 +522,53 @@ def rainbow() -> tuple[Image.Image, Image.Image]:
 # --------------------------------------------------------------------------- small things on the ground
 def pebble() -> Image.Image:
     return spread(slopes("chocolate_pebbles", 30, 5, 1.4, 0.12), pal("4b2c1c 5d3a26 704a33 835a40 9a7053"))
+
+
+DISCS = {"strawberry": ("cf82ab", "ead594"), "cherry": ("b2343c", "eab4b2"), "honey": ("d1883b", "f0dab0"), "mint": ("469c8d", "e3eedb"), "sunset": ("c2483b", "efb950"), "lemon": ("deb546", "f7ecc9"), "grape": ("8a62a8", "e2c9ea")}
+
+
+# name: (pixels across, blocks across, radius in steps of two pixels, steps from one turn of the spiral to the next); sweet_assets.py cuts the models to the same radii
+DISC_SIZES = {"small": (48, 3, 8.3, 4.2), "large": (48, 3, 11.4, 4.6), "giant": (80, 5, 18.4, 6.0)}
+
+
+def disc(taste: str, size: str) -> Image.Image:
+    """A lollipop seen from the front: a spiral in steps of two pixels, as the picture of the valley has it. Nothing where the air is."""
+    base, streak = (hx(c) for c in DISCS[taste])
+    across, blocks, r, turns = DISC_SIZES[size]
+    img = Image.new("RGBA", (across, across))
+    px, grain, mid = img.load(), np.tile(noise(f"disc_{taste}", "d"), (blocks, blocks)), across / 4 - 0.5
+    spin = {"strawberry": 0.3, "cherry": 1.9, "honey": 3.1, "mint": 4.4, "sunset": 5.2, "lemon": 0.9, "grape": 2.6}[taste]
+    for y in range(across):
+        for x in range(across):
+            u, v = x // 2 - mid, y // 2 - mid
+            far = (u * u + v * v) ** 0.5
+            if far > r:
+                continue
+            band = (far / turns + (np.arctan2(v, u) + spin) / (2 * np.pi)) % 1
+            c = base if band < 0.6 or far > r - 1.3 else streak
+            light = 1 + 0.045 * grain[y, x] + 0.05 * (-u - v) / r - (0.10 if far > r - 1.3 else 0)      # the rim a little darker, the light from above
+            px[x, y] = tuple(min(255, max(0, round(k * light))) for k in c[:3]) + (255,)
+    return img
+
+
+def mug_side() -> Image.Image:
+    """Red glaze with a knitted band of cream, dark at the foot."""
+    img = spread((noise("cocoa_mug", "d") + 1) / 2 * 0.6 + np.linspace(0.4, 0, N)[:, None], pal("8c2a30 9f3338 b03f45 bf5055"))
+    px = img.load()
+    for x in range(N):
+        px[x, 12 + x % 2] = hx("e8dccd")
+        px[x, 13 - x % 2] = blend(px[x, 13 - x % 2], hx("d9b8ac"), 0.5)
+    return img
+
+
+def mug_top(full: bool) -> Image.Image:
+    v = (noise("cocoa_mug_top", "d") + 1) / 2
+    img = spread(v, pal("5a3320 6b3f28 7c4d33") if full else pal("5f1c21 6d2328 7a2b30"))
+    if full:
+        px = img.load()
+        for x, y in ((6, 7), (7, 7), (6, 8), (7, 8), (9, 9), (9, 6)):
+            px[x, y] = hx("f3ebe4") if x < 9 else hx("e6d8cd")
+    return img
 
 
 def crocus() -> Image.Image:
@@ -561,7 +610,7 @@ def tunnel_crystal(hue: str) -> Image.Image:
 
 BLOCKS: dict[str, Callable[[], Image.Image]] = {
     "mint_sugar_grass": mint_top, "mint_sugar_grass_side": mint_overhang,
-    "mint_tuft": lambda: tuft("mint_tuft", pal("5fa88c 78bd9f 95d1b5 b7e5cf"), 7), "sugar_berry_tuft": lambda: tuft("sugar_berry_tuft", pal("6fa98e 8cc0a5 b3d9c4 dff0e6"), 6, "d8506a", 11),
+    "mint_tuft": lambda: tuft("mint_tuft", pal("587f6c 6e9480 88ac97 adc9b9"), 7), "sugar_berry_tuft": lambda: tuft("sugar_berry_tuft", pal("6fa98e 8cc0a5 b3d9c4 dff0e6"), 6, "d8506a", 11),
     "marshmallow_block": lambda: pillow("marshmallow", pal("e6dfe0 eee8e8 f4f0ef f9f6f5 fefdfc")), "pink_marshmallow_block": lambda: pillow("pink_marshmallow", pal("e3bdc7 eac9d1 f0d5db f5e0e4 faeaed")),
     "toasted_marshmallow_block": lambda: pillow("toasted_marshmallow", *TOAST), "toasted_marshmallow_block_top": lambda: pillow("toasted_marshmallow_top", *TOAST, True),
     "graham_wafer_stone": graham, "dark_chocolate_log": dark_bark, "dark_chocolate_log_top": lambda: rings("dark_chocolate_log_top", "3a2419", "5b3a2a", "8a614a"),
@@ -576,7 +625,8 @@ BLOCKS: dict[str, Callable[[], Image.Image]] = {
     "trestle_spruce_beam": beam, "trestle_spruce_beam_top": beam_end, "chocolate_pebbles": pebble, "golden_snow_crocus": crocus, "frost_crystal_tuft": crystal_tuft,
     **{f"aurora_tunnel_crystal_{hue}": (lambda hue=hue: tunnel_crystal(hue)) for hue in TUNNEL}, "golden_ribbon_block": ribbon, "ribbon_vine": ribbon_vine, "icing_vines_end": lambda: icing_vine(True), "icing_vines": lambda: icing_vine(False),
     "cotton_candy_cloud_pink": lambda: sugar_cloud("cotton_candy_pink", pal("e9b3c8 efc0d2 f4cddb f8dae5 fce8ef")), "cotton_candy_cloud_cyan": lambda: sugar_cloud("cotton_candy_cyan", pal("a4d9e2 b3e1e8 c3e9ee d3f0f4 e4f7f9")),
-    "hanging_star_bell": star_bell,
+    **{f"{taste}_lollipop_disc_{size}": (lambda taste=taste, size=size: disc(taste, size)) for taste in DISCS for size in DISC_SIZES},
+    "hanging_star_bell": star_bell, "cocoa_mug": mug_side, "cocoa_mug_full": lambda: mug_top(True), "cocoa_mug_empty": lambda: mug_top(False),
 }
 
 

@@ -234,6 +234,14 @@
     "frostbound:golden_ribbon_block",
     "frostbound:cotton_candy_cloud_pink",
     "frostbound:cotton_candy_cloud_cyan",
-    "frostbound:hanging_star_bell"
+    "frostbound:hanging_star_bell",
+    "frostbound:strawberry_lollipop_disc",
+    "frostbound:cherry_lollipop_disc",
+    "frostbound:honey_lollipop_disc",
+    "frostbound:mint_lollipop_disc",
+    "frostbound:sunset_lollipop_disc",
+    "frostbound:lemon_lollipop_disc",
+    "frostbound:grape_lollipop_disc",
+    "frostbound:mill_wheel"
   ]
 }

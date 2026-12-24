@@ -32,14 +32,19 @@ final class TerrainMap {
         Map.entry("sleigh_bell_woods", 0xc9a24a), Map.entry("bellflower_ice_meadow", 0x4fd0d8), Map.entry("snowglobe_terraces", 0x9fe0d0),
         Map.entry("candlelit_waxwood", 0xf0d890), Map.entry("music_box_glade", 0xb08a30), Map.entry("patchwork_downs", 0xd05048),
         Map.entry("sunken_frost_archives", 0x6a5a8a), Map.entry("apothecary_greenhouse_bog", 0x4a8a5a), Map.entry("frozen_lantern_fjord", 0x34506a),
-        Map.entry("frost_coral_caverns", 0xf070c0), Map.entry("stained_glass_cathedral_glade", 0x9a3a8a), Map.entry("astral_observatory_peaks", 0xf0f0a0));
+        Map.entry("frost_coral_caverns", 0xf070c0), Map.entry("stained_glass_cathedral_glade", 0x9a3a8a), Map.entry("astral_observatory_peaks", 0xf0f0a0),
+        Map.entry("chocolate_river_valley", 0x7a4426), Map.entry("glass_pipe_caramel_gorge", 0xd98a30), Map.entry("marshmallow_snowdrifts", 0xf4dfe4), Map.entry("toy_train_alpine_pass", 0x3a7a50),
+        Map.entry("praline_caramel_badlands", 0xc06a3a), Map.entry("peppermint_geyser_springs", 0x90f0c0));
 
     private TerrainMap() {}
 
     static void draw(MinecraftServer server, String specs) {
         if (specs.startsWith("cathedrals")) dev.frostbound.tale.world.Minster.survey(server.overworld(), Integer.parseInt(specs.substring(10)));
         else if (specs.equals("ruins")) dev.frostbound.tale.world.Sites.list(server.overworld()).forEach(line -> Frostbound.LOGGER.info("[Map] {}", line));
-        else for (String spec : specs.split("/")) drawOne(server, spec);
+        else for (String spec : specs.split("/")) if (spec.startsWith("town_")) {         // town_landing_608_248_2: the places of this kind in the cells round there
+            String[] a = spec.split("_");
+            dev.frostbound.tale.world.Sites.towns(server.overworld(), a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4])).forEach(line -> Frostbound.LOGGER.info("[Map] {}", line));
+        } else drawOne(server, spec);
     }
 
     private static void drawOne(MinecraftServer server, String spec) {
@@ -102,7 +107,7 @@ final class TerrainMap {
                 long score = (long) (same * 60 - Math.min(off, .3) * 20000 - Math.hypot(x - cx, z - cz) * .25);
                 if (!best.containsKey(biome[i][j]) || best.get(biome[i][j])[0] < score) best.put(biome[i][j], new long[] {score, x, h[i][j], z, same, (long) (off * 1000)});
             }
-            for (String name : new String[] {"minecraft:temperature", "minecraft:vegetation", "frostbound:realm", "frostbound:gorge", "frostbound:fjord", "frostbound:terraces"}) {
+            for (String name : new String[] {"minecraft:temperature", "minecraft:vegetation", "frostbound:realm", "frostbound:spill", "frostbound:gorge", "frostbound:fjord", "frostbound:terraces"}) {
                 Noise noise = random.getOrCreateNoise(ResourceKey.create(Registries.NOISE, net.minecraft.resources.Identifier.parse(name)));
                 double scale = name.startsWith("minecraft") ? .25 : 1;
                 double[] v = IntStream.range(0, 90000).mapToDouble(k -> noise.get((k % 300 - 150) * 97 * scale, 0, (k / 300 - 150) * 97 * scale)).sorted().toArray();

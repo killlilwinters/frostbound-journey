@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "frostbound:block/mill_wheel"
+    },
+    "axis=z": {
+      "model": "frostbound:block/mill_wheel",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "frostbound:block/mill_wheel",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

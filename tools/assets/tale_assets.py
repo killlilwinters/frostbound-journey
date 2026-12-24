@@ -294,5 +294,5 @@ def chests(e, chest, ench) -> dict[str, dict]:
         "hermit_grotto": [(3, 5, [e(n("bottled_spring_steam"), 12, 1, 3), e("minecraft:raw_gold", 8, 2, 5), e("minecraft:raw_iron", 10, 3, 8), e("minecraft:diamond", 3, 1, 2),
                                   e("minecraft:fishing_rod", 5, extra=ench), e("minecraft:iron_pickaxe", 5, extra=ench), e("minecraft:lantern", 6, 1, 2), e("minecraft:cooked_salmon", 8, 2, 5)]),
                           (0, 1, [e(n("raw_aurora_star"), 3), e("minecraft:golden_apple", 2), e("minecraft:writable_book", 4), e(n("music_disc_midnight_aurora"), 1)])],
-    } | second.chests(e, chest, ench) | third.chests(e, chest, ench) | fourth.chests(e, chest, ench, lambda name: third.volume(e, name))
+    } | second.chests(e, chest, ench) | third.chests(e, chest, ench) | fourth.chests(e, chest, ench, lambda name: third.volume(e, name)) | sixth.chests(e, lambda name: third.volume(e, name))
     return {name: chest(f"{NS}:chests/{name}", pools) for name, pools in out.items()}

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 
+import sweet_words
 from boxmodel import box
 
 NS = "frostbound"
@@ -13,6 +14,9 @@ SIDES = ("north", "east", "south", "west")
 STRATA = (("dark_fudge_terracotta", "Dark Fudge Terracotta"), ("milk_chocolate_stone", "Milk Chocolate Stone"), ("butterscotch_band_block", "Butterscotch Band Block"),
           ("white_chocolate_strata", "White Chocolate Strata"), ("toasted_almond_rock", "Toasted Almond Rock"))
 CONTENTS = ("empty", "chocolate", "caramel", "berry_syrup", "rainbow_nectar", "steam")
+DISCS = {"strawberry": "pink", "cherry": "red", "honey": "orange", "mint": "green", "sunset": "red", "lemon": "yellow", "grape": "purple"}
+# blocks across, and the radius in steps of two pixels; the same as in tools/textures/sweets.py
+DISC_SIZES = {"small": (3, 8.3), "large": (3, 11.4), "giant": (5, 18.4)}
 SMALL_LOLLIPOPS = [f"{NS}:small_{c}_lollipop" for c in ("red", "orange", "yellow", "green", "blue", "purple", "pink")]
 FLUIDS = (("liquid_chocolate", "Liquid Chocolate"), ("liquid_caramel", "Liquid Golden Caramel"), ("berry_syrup", "Luminous Berry Syrup"), ("peppermint_spring_water", "Peppermint Spring Water"))
 
@@ -26,6 +30,10 @@ def blocks(B, family) -> list:
         B("chocolate_pebbles", "Chocolate Pebbles", model="pebbles", tool=None),
         *(B(i, name, model="fluid", tool=None, loot="none", item=False, tags=[f"{NS}:warmth_sources"]) for i, name in FLUIDS),
         *(B(f"{i.removeprefix('liquid_')}_cauldron", f"{name.removeprefix('Liquid ')} Cauldron", model="full_cauldron", loot="cauldron", item=False, tex={"particle": i}, tags=["minecraft:cauldrons"]) for i, name in FLUIDS),
+        *family(B, "candy_cane", "Candy Cane", "candy_cane_block", "f", "axe"),
+        *(B(f"{taste}_lollipop_disc", f"{taste.title()} Lollipop", model="disc", tool=None, loot=f"piece:small_{small}_lollipop", item=False) for taste, small in DISCS.items()),
+        B("cocoa_mugs", "Mugs of Cocoa", model="mugs", tool=None, loot="none", item=False),
+        B("mill_wheel", "Mill Wheel", model="axle", tool="axe"),
         # ---- Marshmallow Snowdrifts & S'mores Basin
         B("marshmallow_block", "Marshmallow Block", tool="shovel", tags=GROUND),
         B("pink_marshmallow_block", "Pink Marshmallow Block", tool="shovel", tags=GROUND),
@@ -82,20 +90,21 @@ BUCKETS = [("chocolate_bucket", "Bucket of Chocolate"), ("caramel_bucket", "Buck
 TOOLS = [("candy_cane_battleaxe", "Candy Cane Battleaxe"), ("candy_cane_pickaxe", "Candy Cane Pickaxe")]
 
 LANG = {f"item.{NS}.{i}": name for i, name in BUCKETS + TOOLS} | {
+    **sweet_words.lang(),
     "biome.frostbound.chocolate_river_valley": "Chocolate River Valley",
-    "biome.frostbound.glass_pipe_gorge": "Glass-Pipe Gorge",
-    "biome.frostbound.marshmallow_basin": "Marshmallow Basin",
-    "biome.frostbound.toy_train_pass": "Toy-Train Pass",
-    "biome.frostbound.praline_badlands": "Praline Badlands",
-    "biome.frostbound.peppermint_springs": "Peppermint Springs",
-    "biome.frostbound.solstice_glade": "Heaven-Touched Solstice Glade",
-    "biome.frostbound.cloud_reefs": "Spun-Sugar Cloud Reefs",
+    "biome.frostbound.glass_pipe_caramel_gorge": "Glass-Pipe Gorge",
+    "biome.frostbound.marshmallow_snowdrifts": "Marshmallow Basin",
+    "biome.frostbound.toy_train_alpine_pass": "Toy-Train Pass",
+    "biome.frostbound.praline_caramel_badlands": "Praline Badlands",
+    "biome.frostbound.peppermint_geyser_springs": "Peppermint Springs",
+    "biome.frostbound.heaven_touched_solstice_glade": "Heaven-Touched Solstice Glade",
+    "biome.frostbound.spun_sugar_cloud_reefs": "Spun-Sugar Cloud Reefs",
 }
 
-MODELS = ("pebbles", "full_cauldron", "tunnel_crystal", "bright_cross", "turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom")
+MODELS = ("disc", "mugs", "axle", "pebbles", "full_cauldron", "tunnel_crystal", "bright_cross", "turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom")
 
 # What stays bare when it snows
-BARE = ["glass_fluid_pipe", "copper_pipe_valve", "mint_rock_candy", "white_rock_candy", "pink_rock_candy", "golden_ribbon_block", "hanging_star_bell",
+BARE = ["mint_sugar_grass", "glass_fluid_pipe", "copper_pipe_valve", "mint_rock_candy", "white_rock_candy", "pink_rock_candy", "golden_ribbon_block", "hanging_star_bell",
         "cotton_candy_cloud_pink", "cotton_candy_cloud_cyan", "marshmallow_block", "pink_marshmallow_block", "toasted_marshmallow_block", "geyser_vent_block"]
 
 
@@ -172,6 +181,39 @@ def model(b, g) -> str | None:
             "bottom": "minecraft:block/cauldron_bottom", "content": t(water + "_still"), "inside": "minecraft:block/cauldron_inner",
             "particle": "minecraft:block/cauldron_side", "side": "minecraft:block/cauldron_side", "top": "minecraft:block/cauldron_top"}})
         g.w(bs, g.single(b))
+    elif b.model == "disc":
+        disc_templates(put)
+        lit_too = lambda lit: "_lit" if lit else ""  # noqa: E731
+        for size, (blocks, _) in DISC_SIZES.items():
+            for lit in (False, True):
+                for part in range(blocks * blocks):
+                    put(f"{b.id}/{size}_{part}{lit_too(lit)}", {
+                        "parent": f"{NS}:block/lollipop_disc/{size}_{part}{lit_too(lit)}",
+                        "textures": {"disc": t(f"{b.id}_{size}"), "particle": t(f"lollipop_{DISCS[b.id.split('_')[0]]}_swirl")}})
+        # parts from 9 on exist in the giant one only; the others never get there and show their middle
+        g.w(bs, {"variants": {f"axis={axis},lit={str(lit).lower()},part={part},size={size}":
+                              {"model": f"{me}/{size}_{part if part < blocks * blocks else 4}{lit_too(lit)}"} | ({"y": 270} if axis == "x" else {})
+                              for axis in "xz" for lit in (True, False) for part in range(25) for size, (blocks, _) in DISC_SIZES.items()}})
+        return None
+    elif b.model == "mugs":
+        at = {1: [(6, 6, "e")], 2: [(2, 5, "s"), (10, 8, "n")], 3: [(2, 2, "s"), (10, 4, "s"), (5, 10, "e")], 4: [(2, 2, "s"), (10, 2, "s"), (2, 10, "n"), (10, 9, "e")]}
+        for full in ("full", "empty"):
+            for n, places in at.items():
+                parts = []
+                for x, z, ear in places:
+                    parts.append(box("glaze", (x, 0, z), (x + 4, 5, z + 4), faces=("down", "north", "south", "west", "east")))
+                    parts.append({"from": [x, 0, z], "to": [x + 4, 4.6 if full == "full" else 5, z + 4], "faces": {"up": {"uv": [6, 6, 10, 10], "texture": "#in"}}})
+                    dx, dz = {"e": (4, 1.5), "s": (1.5, 4), "n": (1.5, -1)}[ear]
+                    parts.append({"from": [x + dx, 1, z + dz], "to": [x + dx + 1, 4, z + dz + 1], "faces": {d: {"uv": [1, 4, 2, 7], "texture": "#glaze"} for d in SIDES + ("up", "down")}})
+                put(f"{b.id}_{n}_{full}", {"parent": "minecraft:block/block", "textures": {"particle": t("cocoa_mug"), "glaze": t("cocoa_mug"), "in": t(f"cocoa_mug_{full}")}, "elements": parts})
+        g.w(bs, {"variants": {f"full={'true' if full == 'full' else 'false'},mugs={n}": [{"model": f"{me}_{n}_{full}"} | ({"y": y} if y else {}) for y in (0, 90, 180, 270)] for n in at for full in ("full", "empty")}})
+        return None
+    elif b.model == "axle":
+        wood, end = t("dark_chocolate_log"), t("dark_chocolate_log_top")
+        put(b.id, {"parent": "minecraft:block/block", "textures": {"particle": wood, "wood": wood, "end": end}, "elements": [box("wood", (4, 0, 4), (12, 16, 12), up="end", down="end")]})
+        g.w(bs, {"variants": {"axis=y": {"model": me}, "axis=z": {"model": me, "x": 90}, "axis=x": {"model": me, "x": 90, "y": 90}}})
+        g.w(os.path.join(g.ASSETS, "models", "item", b.id + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{b.id}"}})
+        return f"{NS}:item/{b.id}"
     elif b.model == "pebbles":
         # three crumbs that rolled apart; turned four ways, so no two places look alike
         put(b.id, {"parent": "minecraft:block/block", "textures": {"particle": t(b.id), "rock": t(b.id)}, "elements": [
@@ -188,6 +230,47 @@ def model(b, g) -> str | None:
             cube("#leaf"), cube("#stars", light_emission=14, shade_direction_override="up")]})
         g.w(bs, g.single(b))
     return me
+
+
+def disc_templates(put) -> None:
+    """The pieces of a lollipop, cut out in steps of two pixels, with the side of each step in the colour next to it. Six pixels thick, and a stub of the stalk under the middle."""
+    for name, (blocks, r) in DISC_SIZES.items():
+        cells = blocks * 8
+        inside = lambda u, v: (u - cells / 2 + 0.5) ** 2 + (v - cells / 2 + 0.5) ** 2 <= r * r  # noqa: B023, E731    cells of two pixels, v counted from above
+        runs = []                                                     # rows from the top: (first cell, last cell + 1, top row, bottom row + 1)
+        for v in range(cells):
+            row = [u for u in range(cells) if inside(u, v)]
+            if not row:
+                continue
+            if runs and runs[-1][:2] == (row[0], row[-1] + 1) and v % 8:
+                runs[-1] = (*runs[-1][:3], v + 1)
+            else:
+                runs.append((row[0], row[-1] + 1, v, v + 1))
+        for part in range(blocks * blocks):
+            col, line, elements = part % blocks, blocks - 1 - part // blocks, []
+            for a, b, v0, v1 in runs:
+                lo, hi = max(a, col * 8), min(b, col * 8 + 8)
+                if v0 // 8 != line or lo >= hi:
+                    continue
+                x0, x1, y0, y1 = (lo - col * 8) * 2, (hi - col * 8) * 2, 16 - (v1 - line * 8) * 2, 16 - (v0 - line * 8) * 2
+                s = lambda cell: round(cell * 16 / cells, 4)  # noqa: E731, B023
+                faces = {"south": {"uv": [s(lo), s(v0), s(hi), s(v1)], "texture": "#disc"}, "north": {"uv": [s(hi), s(v0), s(lo), s(v1)], "texture": "#disc"}}
+                if not all(inside(u, v0 - 1) for u in range(lo, hi)):
+                    faces["up"] = {"uv": [s(lo), s(v0), s(hi), s(v0 + 1)], "texture": "#disc"}
+                if not all(inside(u, v1) for u in range(lo, hi)):
+                    faces["down"] = {"uv": [s(lo), s(v1 - 1), s(hi), s(v1)], "texture": "#disc"}
+                if lo == a:
+                    faces["west"] = {"uv": [s(lo), s(v0), s(lo + 1), s(v1)], "texture": "#disc"}
+                if hi == b:
+                    faces["east"] = {"uv": [s(hi - 1), s(v0), s(hi), s(v1)], "texture": "#disc"}
+                elements.append({"from": [x0, y0, 5], "to": [x1, y1, 11], "faces": faces})
+            if part == blocks // 2:
+                foot = min(e["from"][1] for e in elements)
+                if foot:
+                    elements.append(box("stalk", (6, 0, 6), (10, foot, 10), faces=("north", "south", "west", "east")))
+            for lit in (False, True):
+                put(f"lollipop_disc/{name}_{part}{'_lit' if lit else ''}", {"parent": "minecraft:block/block", "textures": {"stalk": "minecraft:block/dark_oak_planks"},
+                    "elements": [e | {"light_emission": 10} if lit and "#disc" in str(e) else e for e in elements]})
 
 
 def glass_pipe(b, g, put, bs) -> str:
@@ -259,6 +342,8 @@ def loot(b, g):
                 {"type": "minecraft:item", "condition": {"type": "minecraft:survives_explosion"}, "name": "minecraft:dirt"}]}], "rolls": 1}]
     if b.loot == "cauldron":
         return [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": "minecraft:cauldron"}], "rolls": 1}]
+    if b.loot.startswith("piece:"):
+        return [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": f"{NS}:{b.loot[6:]}"}], "rolls": 1}]
     if b.loot == "sugar_berries":
         return [{"condition": g.SHEARS_OR_SILK, "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1},
                 {"condition": {"type": "minecraft:inverted", "term": g.SHEARS_OR_SILK}, "entries": [{"type": "minecraft:item", "name": "minecraft:sweet_berries", "modifier": [some(1, 2), fortune, boom]}], "rolls": 1}]
@@ -297,9 +382,13 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     # what the lollipops and the peppermint trees give the smith
     cook("crystallized_sugar_shard", "smelting", SMALL_LOLLIPOPS, sugar, 0.2, 200)
     shapeless("peppermint_essence", [n("stripped_peppermint_log"), "minecraft:glass_bottle"], essence, 2)
+    shapeless("peppermint_essence_from_candy", [n("red_candy_block"), "minecraft:glass_bottle"], essence)
+    cook("crystallized_sugar_shard_from_candy", "smelting", n("white_candy_block"), sugar, 0.2, 200)
+    shaped("mill_wheel", ["SPS", "PLP", "SPS"], {"S": n("dark_chocolate_slab"), "P": n("dark_chocolate_planks"), "L": n("dark_chocolate_log")}, n("mill_wheel"))
     # wood and stone
     shapeless("dark_chocolate_planks", [n("dark_chocolate_log")], n("dark_chocolate_planks"), 4, "building", "planks")
     shapes("dark_chocolate", "dark_chocolate_planks", "slf")
+    shapes("candy_cane", "candy_cane_block", "f")
     shapes("peppermint_stone", "peppermint_stone", "sl")
     for name in ("peppermint_stone", "graham_wafer"):
         of = "graham_wafer_stone" if name == "graham_wafer" else name
@@ -322,3 +411,18 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     # the arsenal
     for name, base in (("candy_cane_battleaxe", "minecraft:diamond_axe"), ("candy_cane_pickaxe", "minecraft:diamond_pickaxe")):
         shaped(name, ["SAS", "CTC", "SPS"], {"S": sugar, "A": n("aurora_star_ingot"), "C": cocoa, "T": base, "P": essence}, n(name), 1, "equipment")
+
+
+def chests(e, lore) -> dict[str, list]:
+    """What the sweet lands keep in their barrels; the form is that of tale_assets_10_12.chests."""
+    n = lambda s: f"{NS}:{s}"  # noqa: E731
+    lollies = [e(n(f"small_{c}_lollipop"), 3, 1, 4) for c in ("red", "pink", "yellow", "orange")]
+    return {
+        "tasting_dock": [(2, 4, [e(n("hot_cocoa_mug"), 12, 1, 3), e("minecraft:cocoa_beans", 11, 3, 10), e("minecraft:sugar", 10, 2, 8), e(n("marshmallow"), 9, 2, 6), e(n("chocolate_bucket"), 2), e("minecraft:bucket", 3),
+                                 e("minecraft:gold_nugget", 5, 1, 5), e(n("peppermint_bark"), 5, 1, 3)])],
+        "sweetwater_store": [(3, 5, [e("minecraft:cocoa_beans", 12, 6, 20), e("minecraft:sugar", 10, 4, 14), e(n("cocoa_ingot"), 6, 1, 4), e(n("crystallized_sugar_shard"), 7, 1, 5), e(n("peppermint_essence"), 5, 1, 3), e(n("marshmallow"), 8, 2, 8),
+                                     e("minecraft:emerald", 6, 1, 4), e("minecraft:gold_ingot", 4, 1, 3), e("minecraft:lantern", 5, 1, 3), e(n("festive_scarf"), 3), e(n("gingerbread_cookie"), 7, 2, 7), *lollies]),
+                             (0, 1, [e(n("chocolate_bucket"), 4), e("minecraft:diamond", 1), lore("taster")])],
+        "ferry_cargo": [(1, 1, [e(n("chocolate_bucket"), 1)]), (2, 4, [e(n("hot_cocoa_mug"), 8, 1, 4), e(n("red_gift_block"), 3), e(n("gold_gift_block"), 2), e("minecraft:honey_bottle", 6, 1, 3), e("minecraft:cake", 4),
+                                                                        e("minecraft:golden_apple", 2), e("minecraft:emerald", 6, 2, 6), e(n("cocoa_ingot"), 6, 2, 5)])],
+    }

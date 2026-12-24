@@ -16,14 +16,18 @@
        "type": "minecraft:add",
        "left": {
         "type": "minecraft:add",
-        "left": "frostbound:shape/candy_canyons",
-        "right": "frostbound:shape/clockwork_gorge"
+        "left": {
+         "type": "minecraft:add",
+         "left": "frostbound:shape/candy_canyons",
+         "right": "frostbound:shape/clockwork_gorge"
+        },
+        "right": "frostbound:shape/toybox_crags"
        },
-       "right": "frostbound:shape/toybox_crags"
+       "right": "frostbound:shape/tundra_plains"
       },
-      "right": "frostbound:shape/tundra_plains"
+      "right": "frostbound:tales"
      },
-     "right": "frostbound:tales"
+     "right": "frostbound:sweets"
     },
     "right": 1.0
    }

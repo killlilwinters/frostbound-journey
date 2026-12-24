@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import dev.frostbound.Frostbound;
 import dev.frostbound.client.ClientFrostState;
 import dev.frostbound.sweet.SweetFluids;
+import dev.frostbound.sweet.SweetModule;
 import java.util.function.Supplier;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -20,6 +21,7 @@ import net.neoforged.neoforge.client.extensions.common.IClientFluidExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.fluid.FluidTintSource;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.joml.Vector4f;
@@ -36,6 +38,9 @@ public final class SweetClient {
     public static void init(IEventBus modBus, IEventBus gameBus) {
         MODELS.register("by_year", () -> ByYearModel.Unbaked.CODEC);
         MODELS.register(modBus);
+        var renderers = DependentDeferredRegister.createBlockEntityRenderers(Frostbound.MODID);
+        renderers.registerRenderer(SweetModule.WHEEL_TYPE, MillWheelRenderer::new);
+        renderers.register(modBus);
         modBus.addListener(SweetClient::fluids);
         modBus.addListener(SweetClient::fogs);
         gameBus.addListener(SweetClient::tick);

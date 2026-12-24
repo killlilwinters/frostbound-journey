@@ -16,7 +16,7 @@ import terrablender.api.RegionType;
 
 /**
  * The 100% winter Overworld: every vanilla land biome is remapped onto one of ten surface biomes, oceans freeze over,
- * and the lush/dripstone caves become Solstice Crystal Caverns. The vanilla region is removed at setup. Half of the world belongs to {@link TaleLands}.
+ * and the lush/dripstone caves become Solstice Crystal Caverns. The vanilla region is removed at setup. Half of the world belongs to {@link TaleLands}, and {@link SweetLands} are cut out of both halves.
  * The canyon biomes bring terrain of their own (tools/worldgen/gen_terrain.py); {@link #refine} gives them the same climate boxes.
  */
 public final class FrostboundRegion extends Region {
@@ -93,6 +93,7 @@ public final class FrostboundRegion extends Region {
             refine(pair.getFirst(), pair.getSecond(), mapper);
         }, builder -> REMAP.forEach(builder::replaceBiome));
         tales.addTo(mapper);
+        SweetLands.addTo(tales, mapper);
         // Vanilla keeps its cave biomes to the most humid and the most inland land. The crystals glow under a good quarter of the world.
         Climate.Parameter any = Climate.Parameter.span(-1, 1), under = Climate.Parameter.span(0.2F, 0.9F);
         mapper.accept(Pair.of(Climate.parameters(any, Climate.Parameter.span(0.25F, 1), any, any, under, any, 0), SOLSTICE_CRYSTAL_CAVERNS));

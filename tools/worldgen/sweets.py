@@ -1,0 +1,155 @@
+"""The sweet lands, where the heavens spill over: their biomes, features and ground. Loaded by gen_worldgen.py, whose small builders it uses."""
+from __future__ import annotations
+
+import random
+
+RABBITS = ("minecraft:rabbit", 10, 2, 3)
+FOXES = ("minecraft:fox", 8, 2, 4)
+WOLVES = ("minecraft:wolf", 8, 4)
+GOATS = ("minecraft:goat", 5, 1, 3)
+LLAMAS = ("frostbound:festive_llama", 8, 2, 3)
+REINDEER = ("frostbound:reindeer", 14, 2, 4)
+GOBLINS = ("frostbound:snowball_goblin", 45, 2, 3)
+SNOW, SMOKE = "frostbound:drifting_snow", "minecraft:white_smoke"
+
+BIOMES: dict[str, dict] = {
+    "chocolate_river_valley": dict(temp=-0.1, down=0.6, sky="#a2bcf0", fog="#ecdfdc", water="#6a4a38", water_fog="#1e1008", grass="#8fbfa0", foliage="#6d9c7c",
+                                   herds=0.22, parts=[(SNOW, 0.0014)], creatures=[REINDEER, LLAMAS, RABBITS], monsters=[GOBLINS]),
+    "glass_pipe_caramel_gorge": dict(temp=-0.3, down=0.5, sky="#8fb0ea", fog="#e4d6c8", water="#4a6a90", water_fog="#101c2c", grass="#88a888", foliage="#64885f",
+                                     parts=[(SNOW, 0.0010), (SMOKE, 0.0005)], creatures=[GOATS, FOXES]),
+    "marshmallow_snowdrifts": dict(temp=0.0, down=0.4, sky="#a8bcf0", fog="#f2e4da", water="#6a4a38", water_fog="#1e1008", grass="#a8b890", foliage="#7a6048",
+                                   herds=0.12, parts=[(SNOW, 0.0010), ("minecraft:white_ash", 0.0020)], creatures=[RABBITS, LLAMAS], monsters=[GOBLINS]),
+    "toy_train_alpine_pass": dict(temp=-0.6, down=0.8, sky="#7f98d0", fog="#c8d2e4", water="#3f6fb8", water_fog="#0a1c3c", grass="#7ca083", foliage="#588662",
+                                  parts=[(SNOW, 0.0034)], creatures=[GOATS, WOLVES, FOXES]),
+    "praline_caramel_badlands": dict(temp=-0.1, down=0.2, sky="#9cb8f0", fog="#f0dcc0", water="#8a5a30", water_fog="#2a1608", grass="#b4b088", foliage="#94905c",
+                                     parts=[("minecraft:white_ash", 0.0030), (SNOW, 0.0006)], creatures=[RABBITS, GOATS]),
+    "peppermint_geyser_springs": dict(temp=-0.4, down=0.6, sky="#7f9ce0", fog="#cfe6e4", water="#3fc8b8", water_fog="#0c4a48", grass="#9ccbb0", foliage="#7aa890",
+                                      glow="#0e1c1c", parts=[(SNOW, 0.0014), (SMOKE, 0.0005)], creatures=[RABBITS, FOXES]),
+}
+
+# Landmarks by the step they are built in; everything else is planted in step 9.
+STEP_OF = {
+    "sweet_waters": 0, "landing_lanes": 3, "landing_town": 3, "landing_wayside": 5,
+    "cocoa_footbridges": 4, "tasting_docks": 4, "cane_trees": 4, "lollipop_groves": 4, "marshmallow_stacks": 4, "cocoa_wayside": 5,
+}
+
+# What the ground sinks below the sea for is sweet here, except up in the pass, where it is an ordinary brook
+SWEET_WATERS = [b for b in BIOMES if b != "toy_train_alpine_pass"]
+# No water of the ordinary kind springs from these cliffs, and nothing hotter than caramel lies in the open
+NOT_HERE = {"minecraft:spring_water", "minecraft:lake_lava_surface"}
+
+
+def features(g, P: dict[str, list]) -> None:
+    """g is gen_worldgen.py itself: its builders and the shared features."""
+    fb, st, weighted, surface, rarity, count, wcount = g.fb, g.st, g.weighted, g.surface, g.rarity, g.count, g.wcount
+    plain = lambda name: g.feature(name, {"type": fb(name)})  # noqa: E731
+    simple = lambda name, *of: g.feature(name, {"type": "minecraft:simple_block", "to_place": weighted(*of)})  # noqa: E731
+    on_ground = [g.filt(g.ON_FROST_GROUND)]
+    waters = g.placed("sweet_waters", plain("sweet_waters"), [])
+    for land in SWEET_WATERS:
+        P[land].append(waters)
+
+    # ---- 1. Chocolate River & Lollipop Valley
+    sprouts = simple("valley_growth", (fb("mint_tuft"), 10), (fb("candy_cane_sprout"), 4), (fb("sugar_berry_tuft"), 4), (fb("frosted_fern"), 3), (fb("frosted_silver_grass"), 2))
+    lollies = simple("valley_lollipops", *((st(fb(f"small_{c}_lollipop"), lit=lit), w) for c in ("red", "orange", "yellow", "pink", "purple") for lit, w in (("false", 3), ("true", 1))))
+    P["chocolate_river_valley"] += [
+        g.placed("landing_lanes", plain("landing_lanes"), []), g.placed("landing_town", plain("landing_town"), []),
+        surface("landing_wayside", plain("landing_wayside"), rarity(5), on_ground),
+        g.placed("cocoa_footbridges", plain("cocoa_footbridge"), [rarity(5)]),
+        surface("tasting_docks", plain("tasting_dock"), count(1)),
+        surface("cane_trees", plain("cane_tree"), count(3), on_ground),
+        surface("lollipop_groves", plain("lollipop_grove"), rarity(2), on_ground),
+        surface("marshmallow_stacks", plain("marshmallow_stack"), wcount((0, 2), (1, 3), (2, 1))),
+        surface("cocoa_wayside", plain("cocoa_wayside"), rarity(8), on_ground),
+        surface("valley_pines", plain("valley_pine"), count(7), on_ground, "OCEAN_FLOOR"),
+        g.patch("valley_growth", sprouts, 46, 6, patches=5),
+        g.patch("valley_sprouts", simple("candy_cane_sprouts", (fb("candy_cane_sprout"), 1)), 12, 3, patches=1),
+        g.patch("valley_lollipops", lollies, 10, 4, patches=1),
+        g.patch("chocolate_pebbles", simple("chocolate_pebbles", (fb("chocolate_pebbles"), 1)), 8, 4, patches=1),
+    ]
+
+
+# =========================================================================== ground
+def strata(g, seed: str, lo: int, hi: int) -> dict:
+    """The banded walls of the badlands: every band one, two, three or more blocks thick, never the same kind twice running."""
+    rng = random.Random(seed)
+    kinds = [(g.fb("dark_fudge_terracotta"), 5, (2, 5)), (g.fb("white_chocolate_strata"), 4, (1, 3)), (g.fb("milk_chocolate_stone"), 5, (2, 5)),
+             (g.fb("butterscotch_band_block"), 3, (1, 2)), (g.fb("toasted_almond_rock"), 4, (2, 4))]
+    y, last, found = lo, None, []
+    while y < hi:
+        kind = rng.choices([k for k in kinds if k[0] != last], [k[1] for k in kinds if k[0] != last])[0]
+        found.append((y, kind[0]))
+        last = kind[0]
+        y += rng.randint(*kind[2])
+    return g.seq(*(g.cond(g.y_above(y0), g.block(blk)) for y0, blk in reversed(found)))
+
+
+def deep_ground(g) -> list[dict]:
+    """Rock that goes on inside the cliffs, above y 60."""
+    cond, seq, block, noise, fb = g.cond, g.seq, g.block, g.noise, g.fb
+    snow, earth, coarse, grass = (block(b) for b in ("minecraft:snow_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:grass_block"))
+    flat = {"type": "minecraft:not", "invert": g.STEEP}
+
+    def crag(soil: float) -> dict:
+        """Grey rock in tall seams, with brown earth caught in it."""
+        return seq(cond(noise("minecraft:surface_secondary", soil, 9.0), cond(noise("minecraft:gravel", -0.35, 0.35), coarse)),
+                   cond(noise("minecraft:gravel", -0.09, 0.09), block("minecraft:deepslate")), cond(noise("minecraft:calcite", -0.07, 0.07), block("minecraft:andesite")), block("minecraft:stone"))
+
+    bands = strata(g, "praline", 60, 190)
+    wafer, puff = block(fb("graham_wafer_stone")), block(fb("marshmallow_block"))
+    # one side of the basin is baked, the other one whipped
+    basin = seq(cond(g.y_above(82), puff), cond(noise(fb("gorge"), -9.0, 0.05), wafer), puff)
+    return [
+        # Glass-pipe gorge: grey cliffs, earth and snow on whatever is flat
+        cond(g.biome_is("glass_pipe_caramel_gorge"), seq(
+            cond(g.ON_FLOOR, cond(g.DRY_SURF, cond(flat, seq(cond(noise("minecraft:surface", 0.3, 9.0), snow), grass)))),
+            cond(g.UNDER_FLOOR, cond(flat, earth)),
+            crag(0.05))),
+        # Toy-train pass: the same rock with less earth in it, and more snow
+        cond(g.biome_is("toy_train_alpine_pass"), seq(
+            cond(g.ON_FLOOR, cond(g.DRY_SURF, cond(flat, seq(cond(noise("minecraft:surface", 0.2, 9.0), snow), grass)))),
+            cond(g.UNDER_FLOOR, cond(flat, earth)),
+            crag(0.22))),
+        # Marshmallow basin: wafer cliffs, marshmallow billows, snow between them
+        cond(g.biome_is("marshmallow_snowdrifts"), seq(
+            cond(g.ON_FLOOR, seq(
+                cond(g.DRY_SURF, seq(
+                    cond(g.STEEP, basin),
+                    cond(noise("minecraft:surface", 0.18, 9.0), puff),
+                    cond(noise("minecraft:surface", -0.58, -0.42), wafer),
+                    cond(noise("minecraft:surface", -0.1, 0.18), snow),
+                    grass)),
+                wafer)),
+            basin)),
+        # Praline badlands: chocolate and almond in bands all the way through, snow on every shelf
+        cond(g.biome_is("praline_caramel_badlands"), seq(
+            cond(g.ON_FLOOR, cond(g.DRY_SURF, cond(flat, cond(noise("minecraft:surface", 0.35, 9.0), snow)))),
+            bands)),
+    ]
+
+
+def ground(g) -> list[dict]:
+    cond, seq, block, noise, fb = g.cond, g.seq, g.block, g.noise, g.fb
+    grass, earth, coarse, mint = (block(b) for b in ("minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", fb("mint_sugar_grass")))
+    stripes = block(fb("peppermint_stone"))
+    return [
+        # Chocolate valley: mint turf and snow by turns, brown earth on every step, cocoa mud under the river
+        cond(g.biome_is("chocolate_river_valley"), seq(
+            cond(g.ON_FLOOR, seq(
+                cond(g.DRY_SURF, seq(
+                    cond(noise(fb("patches"), 0.16, 9.0), mint),
+                    grass)),
+                cond(noise("minecraft:gravel", -0.2, 0.2), coarse),
+                block("minecraft:mud"))),
+            cond(g.UNDER_FLOOR, earth))),
+        # Peppermint springs: striped stone where it is hot, mint turf round it, snow further off
+        cond(g.biome_is("peppermint_geyser_springs"), seq(
+            cond(g.ON_FLOOR, seq(
+                cond(g.DRY_SURF, seq(
+                    cond(noise("minecraft:surface", 0.30, 9.0), stripes),
+                    cond(noise("minecraft:surface", 0.12, 0.30), mint),
+                    cond(noise("minecraft:surface", -0.62, -0.42), mint),
+                    grass)),
+                stripes)),
+            cond(g.UNDER_FLOOR, seq(cond(noise("minecraft:surface", 0.30, 9.0), stripes), earth)))),
+    ]

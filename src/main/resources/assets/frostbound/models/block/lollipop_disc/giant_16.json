@@ -1,0 +1,168 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stalk": "minecraft:block/dark_oak_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.2,
+            3.2,
+            6.4,
+            3.6
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            6.4,
+            3.2,
+            3.2,
+            3.6
+          ],
+          "texture": "#disc"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12,
+        5
+      ],
+      "to": [
+        16,
+        14,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.2,
+            3.6,
+            6.4,
+            4.0
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            6.4,
+            3.6,
+            3.2,
+            4.0
+          ],
+          "texture": "#disc"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        8,
+        5
+      ],
+      "to": [
+        16,
+        12,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.2,
+            4.0,
+            6.4,
+            4.8
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            6.4,
+            4.0,
+            3.2,
+            4.8
+          ],
+          "texture": "#disc"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        4,
+        5
+      ],
+      "to": [
+        16,
+        8,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.2,
+            4.8,
+            6.4,
+            5.6
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            6.4,
+            4.8,
+            3.2,
+            5.6
+          ],
+          "texture": "#disc"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        4,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.2,
+            5.6,
+            6.4,
+            6.4
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            6.4,
+            5.6,
+            3.2,
+            6.4
+          ],
+          "texture": "#disc"
+        }
+      }
+    }
+  ]
+}

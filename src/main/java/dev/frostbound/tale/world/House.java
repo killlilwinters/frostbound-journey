@@ -62,12 +62,19 @@ final class House {
     private final Style style;
     private final List<Wing> wings = new ArrayList<>();
     private final Set<BlockPos> taken = new HashSet<>();
+    private boolean iced;
     private int minU = 99, maxU = -99, minV = 99, maxV = -99;
 
     House(Plan p, Style style) {
         this.p = p;
         this.b = p.b;
         this.style = style;
+    }
+
+    /** Snow on the ridge and along the edges of the roof, like the icing of a gingerbread house, and white drips under the eaves. For the lands where everything is sweet: blue ice would not go with their red. */
+    House iced() {
+        iced = true;
+        return this;
     }
 
     /** From wall to wall, both included. The ridge runs along the longer side. */
@@ -188,9 +195,10 @@ final class House {
             boolean gable = best.alongU ? u < best.u0 || u > best.u1 : v < best.v0 || v > best.v1;
             if (Math.abs(off) < 0.3) {
                 p.put(u, v, y - 1, gable ? Brush.pillar(style.log, best.alongU ? p.right.getAxis() : p.ahead.getAxis()) : style.roof.get().defaultBlockState());
-                p.put(u, v, y, style.roofSlab);
+                p.put(u, v, y, iced ? () -> Blocks.SMOOTH_QUARTZ_SLAB : style.roofSlab);
             } else {
-                p.put(u, v, y, Brush.stairs(style.roofStairs, rise, false));
+                boolean rim = iced && (gable || (best.alongU ? v < best.v0 || v > best.v1 : u < best.u0 || u > best.u1));
+                p.put(u, v, y, Brush.stairs(rim ? () -> Blocks.SMOOTH_QUARTZ_STAIRS : style.roofStairs, rise, false));
                 if (gable && y - 1 > best.storeys * STOREY - 1) p.put(u, v, y - 1, Brush.stairs(style.roofStairs, rise.getOpposite(), true));
             }
             if (walls > 0 && wall(u, v, walls - 1)) for (int k = walls * STOREY + 1; k < y; k++) p.put(u, v, k, style.wall.apply(b));   // the gable
@@ -284,9 +292,11 @@ final class House {
         for (int u = minU - 1; u <= maxU + 1; u++) for (int v = minV - 1; v <= maxV + 1; v++) {
             if (covered(u, v) || top(u, v) < 0 || !b.chance(0.16)) continue;
             BlockPos under = p.at(u, v, top(u, v) - 1);
-            if (b.get(under).isAir() && b.get(under.above()).canOcclude()) b.icicle(under, b.in(1, 2));
+            if (!b.get(under).isAir() || !b.get(under.above()).canOcclude()) continue;
+            if (iced) b.open(under, dev.frostbound.registry.ModBlocks.ICING_DRIP);
+            else b.icicle(under, b.in(1, 2));
         }
-        for (int k = 0; k < 5; k++) {
+        for (int k = 0; k < (iced ? 0 : 5); k++) {                                                          // the sweet lands have been empty for a few days only
             int u = b.in(minU, maxU), v = b.in(minV, maxV);
             if (in(u, v, 0) && !wall(u, v, 0) && Direction.stream().anyMatch(d -> b.get(p.at(u, v, 3).relative(d)).canOcclude())) p.open(u, v, 3, Blocks.COBWEB);
         }

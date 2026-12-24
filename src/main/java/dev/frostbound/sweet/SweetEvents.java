@@ -6,6 +6,7 @@ import dev.frostbound.registry.ModItems;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -27,6 +28,12 @@ final class SweetEvents {
             if (event.getEntity().is(MobTags.FROST_LEGION) && source.getDirectEntity() instanceof LivingEntity && source.getWeaponItem() != null && source.getWeaponItem().is(SweetItems.CANDY_CANE_BATTLEAXE)) {
                 event.setAmount(event.getAmount() * (1 + SHATTER));
             }
+        });
+        // Whoever sneaks puts the mug down instead of using it.
+        bus.addListener((PlayerInteractEvent.RightClickBlock event) -> {
+            if (!event.getEntity().isSecondaryUseActive() || event.getFace() == null || !CocoaMugsBlock.putDown(event.getLevel(), event.getPos(), event.getFace(), event.getEntity(), event.getHand())) return;
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
         });
         // A river, a spring or a basin fills a mug as well as a cauldron does.
         bus.addListener((PlayerInteractEvent.RightClickItem event) -> {

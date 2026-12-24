@@ -1,0 +1,1054 @@
+{
+  "variants": {
+    "axis=x,lit=true,part=0,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_0_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=0,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_0_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=0,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_0_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=1,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_1_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=1,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_1_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=1,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_1_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=2,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_2_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=2,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_2_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=2,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_2_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=3,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_3_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=3,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_3_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=3,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_3_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=4,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=4,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=4,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=5,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_5_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=5,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_5_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=5,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_5_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=6,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_6_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=6,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_6_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=6,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_6_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=7,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_7_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=7,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_7_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=7,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_7_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=8,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_8_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=8,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_8_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=8,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_8_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=9,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=9,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=9,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_9_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=10,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=10,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=10,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_10_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=11,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=11,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=11,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_11_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=12,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=12,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=12,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_12_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=13,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=13,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=13,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_13_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=14,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=14,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=14,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_14_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=15,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=15,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=15,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_15_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=16,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=16,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=16,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_16_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=17,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=17,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=17,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_17_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=18,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=18,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=18,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_18_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=19,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=19,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=19,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_19_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=20,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=20,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=20,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_20_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=21,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=21,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=21,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_21_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=22,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=22,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=22,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_22_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=23,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=23,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=23,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_23_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=24,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=24,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit",
+      "y": 270
+    },
+    "axis=x,lit=true,part=24,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_24_lit",
+      "y": 270
+    },
+    "axis=x,lit=false,part=0,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_0",
+      "y": 270
+    },
+    "axis=x,lit=false,part=0,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_0",
+      "y": 270
+    },
+    "axis=x,lit=false,part=0,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_0",
+      "y": 270
+    },
+    "axis=x,lit=false,part=1,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_1",
+      "y": 270
+    },
+    "axis=x,lit=false,part=1,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_1",
+      "y": 270
+    },
+    "axis=x,lit=false,part=1,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_1",
+      "y": 270
+    },
+    "axis=x,lit=false,part=2,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_2",
+      "y": 270
+    },
+    "axis=x,lit=false,part=2,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_2",
+      "y": 270
+    },
+    "axis=x,lit=false,part=2,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_2",
+      "y": 270
+    },
+    "axis=x,lit=false,part=3,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_3",
+      "y": 270
+    },
+    "axis=x,lit=false,part=3,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_3",
+      "y": 270
+    },
+    "axis=x,lit=false,part=3,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_3",
+      "y": 270
+    },
+    "axis=x,lit=false,part=4,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=4,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=4,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=5,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_5",
+      "y": 270
+    },
+    "axis=x,lit=false,part=5,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_5",
+      "y": 270
+    },
+    "axis=x,lit=false,part=5,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_5",
+      "y": 270
+    },
+    "axis=x,lit=false,part=6,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_6",
+      "y": 270
+    },
+    "axis=x,lit=false,part=6,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_6",
+      "y": 270
+    },
+    "axis=x,lit=false,part=6,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_6",
+      "y": 270
+    },
+    "axis=x,lit=false,part=7,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_7",
+      "y": 270
+    },
+    "axis=x,lit=false,part=7,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_7",
+      "y": 270
+    },
+    "axis=x,lit=false,part=7,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_7",
+      "y": 270
+    },
+    "axis=x,lit=false,part=8,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_8",
+      "y": 270
+    },
+    "axis=x,lit=false,part=8,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_8",
+      "y": 270
+    },
+    "axis=x,lit=false,part=8,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_8",
+      "y": 270
+    },
+    "axis=x,lit=false,part=9,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=9,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=9,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_9",
+      "y": 270
+    },
+    "axis=x,lit=false,part=10,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=10,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=10,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_10",
+      "y": 270
+    },
+    "axis=x,lit=false,part=11,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=11,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=11,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_11",
+      "y": 270
+    },
+    "axis=x,lit=false,part=12,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=12,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=12,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_12",
+      "y": 270
+    },
+    "axis=x,lit=false,part=13,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=13,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=13,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_13",
+      "y": 270
+    },
+    "axis=x,lit=false,part=14,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=14,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=14,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_14",
+      "y": 270
+    },
+    "axis=x,lit=false,part=15,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=15,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=15,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_15",
+      "y": 270
+    },
+    "axis=x,lit=false,part=16,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=16,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=16,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_16",
+      "y": 270
+    },
+    "axis=x,lit=false,part=17,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=17,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=17,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_17",
+      "y": 270
+    },
+    "axis=x,lit=false,part=18,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=18,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=18,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_18",
+      "y": 270
+    },
+    "axis=x,lit=false,part=19,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=19,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=19,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_19",
+      "y": 270
+    },
+    "axis=x,lit=false,part=20,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=20,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=20,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_20",
+      "y": 270
+    },
+    "axis=x,lit=false,part=21,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=21,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=21,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_21",
+      "y": 270
+    },
+    "axis=x,lit=false,part=22,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=22,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=22,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_22",
+      "y": 270
+    },
+    "axis=x,lit=false,part=23,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=23,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=23,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_23",
+      "y": 270
+    },
+    "axis=x,lit=false,part=24,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=24,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4",
+      "y": 270
+    },
+    "axis=x,lit=false,part=24,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_24",
+      "y": 270
+    },
+    "axis=z,lit=true,part=0,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_0_lit"
+    },
+    "axis=z,lit=true,part=0,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_0_lit"
+    },
+    "axis=z,lit=true,part=0,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_0_lit"
+    },
+    "axis=z,lit=true,part=1,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_1_lit"
+    },
+    "axis=z,lit=true,part=1,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_1_lit"
+    },
+    "axis=z,lit=true,part=1,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_1_lit"
+    },
+    "axis=z,lit=true,part=2,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_2_lit"
+    },
+    "axis=z,lit=true,part=2,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_2_lit"
+    },
+    "axis=z,lit=true,part=2,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_2_lit"
+    },
+    "axis=z,lit=true,part=3,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_3_lit"
+    },
+    "axis=z,lit=true,part=3,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_3_lit"
+    },
+    "axis=z,lit=true,part=3,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_3_lit"
+    },
+    "axis=z,lit=true,part=4,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=4,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=4,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_4_lit"
+    },
+    "axis=z,lit=true,part=5,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_5_lit"
+    },
+    "axis=z,lit=true,part=5,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_5_lit"
+    },
+    "axis=z,lit=true,part=5,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_5_lit"
+    },
+    "axis=z,lit=true,part=6,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_6_lit"
+    },
+    "axis=z,lit=true,part=6,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_6_lit"
+    },
+    "axis=z,lit=true,part=6,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_6_lit"
+    },
+    "axis=z,lit=true,part=7,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_7_lit"
+    },
+    "axis=z,lit=true,part=7,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_7_lit"
+    },
+    "axis=z,lit=true,part=7,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_7_lit"
+    },
+    "axis=z,lit=true,part=8,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_8_lit"
+    },
+    "axis=z,lit=true,part=8,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_8_lit"
+    },
+    "axis=z,lit=true,part=8,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_8_lit"
+    },
+    "axis=z,lit=true,part=9,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=9,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=9,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_9_lit"
+    },
+    "axis=z,lit=true,part=10,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=10,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=10,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_10_lit"
+    },
+    "axis=z,lit=true,part=11,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=11,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=11,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_11_lit"
+    },
+    "axis=z,lit=true,part=12,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=12,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=12,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_12_lit"
+    },
+    "axis=z,lit=true,part=13,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=13,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=13,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_13_lit"
+    },
+    "axis=z,lit=true,part=14,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=14,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=14,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_14_lit"
+    },
+    "axis=z,lit=true,part=15,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=15,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=15,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_15_lit"
+    },
+    "axis=z,lit=true,part=16,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=16,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=16,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_16_lit"
+    },
+    "axis=z,lit=true,part=17,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=17,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=17,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_17_lit"
+    },
+    "axis=z,lit=true,part=18,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=18,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=18,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_18_lit"
+    },
+    "axis=z,lit=true,part=19,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=19,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=19,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_19_lit"
+    },
+    "axis=z,lit=true,part=20,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=20,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=20,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_20_lit"
+    },
+    "axis=z,lit=true,part=21,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=21,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=21,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_21_lit"
+    },
+    "axis=z,lit=true,part=22,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=22,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=22,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_22_lit"
+    },
+    "axis=z,lit=true,part=23,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=23,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=23,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_23_lit"
+    },
+    "axis=z,lit=true,part=24,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4_lit"
+    },
+    "axis=z,lit=true,part=24,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4_lit"
+    },
+    "axis=z,lit=true,part=24,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_24_lit"
+    },
+    "axis=z,lit=false,part=0,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_0"
+    },
+    "axis=z,lit=false,part=0,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_0"
+    },
+    "axis=z,lit=false,part=0,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_0"
+    },
+    "axis=z,lit=false,part=1,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_1"
+    },
+    "axis=z,lit=false,part=1,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_1"
+    },
+    "axis=z,lit=false,part=1,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_1"
+    },
+    "axis=z,lit=false,part=2,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_2"
+    },
+    "axis=z,lit=false,part=2,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_2"
+    },
+    "axis=z,lit=false,part=2,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_2"
+    },
+    "axis=z,lit=false,part=3,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_3"
+    },
+    "axis=z,lit=false,part=3,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_3"
+    },
+    "axis=z,lit=false,part=3,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_3"
+    },
+    "axis=z,lit=false,part=4,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=4,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=4,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_4"
+    },
+    "axis=z,lit=false,part=5,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_5"
+    },
+    "axis=z,lit=false,part=5,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_5"
+    },
+    "axis=z,lit=false,part=5,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_5"
+    },
+    "axis=z,lit=false,part=6,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_6"
+    },
+    "axis=z,lit=false,part=6,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_6"
+    },
+    "axis=z,lit=false,part=6,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_6"
+    },
+    "axis=z,lit=false,part=7,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_7"
+    },
+    "axis=z,lit=false,part=7,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_7"
+    },
+    "axis=z,lit=false,part=7,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_7"
+    },
+    "axis=z,lit=false,part=8,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_8"
+    },
+    "axis=z,lit=false,part=8,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_8"
+    },
+    "axis=z,lit=false,part=8,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_8"
+    },
+    "axis=z,lit=false,part=9,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=9,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=9,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_9"
+    },
+    "axis=z,lit=false,part=10,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=10,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=10,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_10"
+    },
+    "axis=z,lit=false,part=11,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=11,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=11,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_11"
+    },
+    "axis=z,lit=false,part=12,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=12,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=12,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_12"
+    },
+    "axis=z,lit=false,part=13,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=13,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=13,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_13"
+    },
+    "axis=z,lit=false,part=14,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=14,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=14,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_14"
+    },
+    "axis=z,lit=false,part=15,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=15,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=15,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_15"
+    },
+    "axis=z,lit=false,part=16,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=16,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=16,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_16"
+    },
+    "axis=z,lit=false,part=17,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=17,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=17,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_17"
+    },
+    "axis=z,lit=false,part=18,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=18,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=18,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_18"
+    },
+    "axis=z,lit=false,part=19,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=19,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=19,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_19"
+    },
+    "axis=z,lit=false,part=20,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=20,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=20,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_20"
+    },
+    "axis=z,lit=false,part=21,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=21,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=21,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_21"
+    },
+    "axis=z,lit=false,part=22,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=22,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=22,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_22"
+    },
+    "axis=z,lit=false,part=23,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=23,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=23,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_23"
+    },
+    "axis=z,lit=false,part=24,size=small": {
+      "model": "frostbound:block/grape_lollipop_disc/small_4"
+    },
+    "axis=z,lit=false,part=24,size=large": {
+      "model": "frostbound:block/grape_lollipop_disc/large_4"
+    },
+    "axis=z,lit=false,part=24,size=giant": {
+      "model": "frostbound:block/grape_lollipop_disc/giant_24"
+    }
+  }
+}

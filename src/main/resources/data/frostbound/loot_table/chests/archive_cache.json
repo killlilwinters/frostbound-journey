@@ -675,6 +675,34 @@
               "type": "minecraft:set_components",
               "components": {
                 "minecraft:written_book_content": {
+                  "title": "The Taster's Notebook",
+                  "author": "Ottoline Fenn",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.taster.1"
+                    },
+                    {
+                      "translate": "book.frostbound.taster.2"
+                    },
+                    {
+                      "translate": "book.frostbound.taster.3"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
                   "title": "Log of the Cormorant",
                   "author": "Her First Mate",
                   "generation": 1,

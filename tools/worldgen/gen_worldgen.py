@@ -19,6 +19,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sweets  # noqa: E402
 import tales  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -523,6 +524,7 @@ def build_features() -> dict[str, list[str | None]]:
                [count(100), SQUARE, CAVERN_Y, scan("up"), yoff(-1), BIOME, filt(AIR)]),
     ]
     tales.features(sys.modules[__name__], P)
+    sweets.features(sys.modules[__name__], P)
     keep_clear()
     return P
 
@@ -560,6 +562,7 @@ STEP_OF = {
     "clockwork_steam_pipes": 4, "clockwork_pendulums": 4, "candy_cane_spans": 4, "gorge_ice_spans": 4, "glacier_ice_spans": 4, "wall_gumdrops": 4,
     "canyon_icing_trim": 4, "gingerbread_icing_trim": 4, "gorge_snow_trim": 4, "glacier_snow_trim": 4, "giant_gumdrops": 4,
     **tales.STEP_OF,
+    **sweets.STEP_OF,
 }
 
 
@@ -638,6 +641,7 @@ BIOME_DEFS: dict[str, dict] = {
     "solstice_crystal_caverns": dict(temp=-0.4, down=0.4, sky="#1c2740", fog="#141a2c", water="#2fa8c8", water_fog="#0a3044",
                                      grass="#6fa89a", foliage="#4f8a7a", glow="#2c3654", parts=[("minecraft:glow", 0.003)], creatures=[], cave=True),
     **tales.BIOMES,
+    **sweets.BIOMES,
 }
 
 
@@ -647,6 +651,8 @@ def biome_json(bid: str, d: dict, feats: list[str]) -> dict:
         steps[i] = [f for f in lst if bid not in ("solstice_crystal_caverns", "frost_coral_caverns") or not f.startswith(PALE_BLOBS)]
         if bid == "frost_coral_caverns":                                                     # sealed off: no springs, no lakes, no rooms but its own
             steps[i] = [f for f in steps[i] if i not in (1, 2, 3, 8)]
+        if bid in sweets.BIOMES:
+            steps[i] = [f for f in steps[i] if f not in sweets.NOT_HERE]
     for f in feats:
         steps[step_of(f)].append(f)
     if d.get("freeze", True):
@@ -655,7 +661,7 @@ def biome_json(bid: str, d: dict, feats: list[str]) -> dict:
         "attributes": {
             "minecraft:audio/background_music": music(f"frostbound:music.{d.get('music', bid)}"),
             "minecraft:gameplay/creature_world_gen_spawn_probability": d.get("herds", 0.07),
-            "minecraft:gameplay/natural_mob_spawns": spawns(d["creatures"], underground=d.get("cave", False)),
+            "minecraft:gameplay/natural_mob_spawns": spawns(d["creatures"], d.get("monsters"), underground=d.get("cave", False)),
             "minecraft:visual/ambient_particles": particles(*d["parts"]),
             **({"minecraft:visual/ambient_light_color": d["glow"]} if "glow" in d else {}),      # a little colour in the dark
             "minecraft:visual/fog_color": d["fog"],
@@ -775,6 +781,7 @@ def canyon_rule() -> dict:
                 cond(DRY_SURF, block("minecraft:snow_block")))),
             ice_cake)),
         *tales.deep_ground(sys.modules[__name__]),
+        *sweets.deep_ground(sys.modules[__name__]),
     )), cellar)
 
 
@@ -810,6 +817,7 @@ def material_rule() -> dict:
             cond(noise("minecraft:surface", 0.1, 0.6), block("minecraft:podzol")),
             cond(noise("minecraft:surface", -0.9, -0.55), block("minecraft:moss_block")))))),
         *tales.ground(sys.modules[__name__]),
+        *sweets.ground(sys.modules[__name__]),
     )
     below_30 = {"type": "minecraft:not", "invert": y_above(30)}
     cavern = cond(biome_is("solstice_crystal_caverns"), cond(y_above(-54), cond(below_30, seq(
@@ -883,9 +891,9 @@ def tags() -> None:
     tag("minecraft", "spawns_cold_variants_underground", caves)
     tag("minecraft", "is_cave", caves)
     tag("minecraft", "is_taiga", ["frosted_pine_valley", "starlight_tinsel_canopy", "clockwork_frostwood_gorge"])
-    tag("minecraft", "is_forest", ["frozen_toybox_valley", "sleigh_bell_woods", "candlelit_waxwood", "music_box_glade", "stained_glass_cathedral_glade"])
-    tag("minecraft", "is_mountain", ["shattered_ornament_peaks", "aurora_glacier", "snowglobe_terraces", "astral_observatory_peaks"])
-    tag("minecraft", "is_badlands", ["candy_cane_canyon"])
+    tag("minecraft", "is_forest", ["frozen_toybox_valley", "sleigh_bell_woods", "candlelit_waxwood", "music_box_glade", "stained_glass_cathedral_glade", "chocolate_river_valley"])
+    tag("minecraft", "is_mountain", ["shattered_ornament_peaks", "aurora_glacier", "snowglobe_terraces", "astral_observatory_peaks", "toy_train_alpine_pass", "glass_pipe_caramel_gorge"])
+    tag("minecraft", "is_badlands", ["candy_cane_canyon", "praline_caramel_badlands"])
     tag("minecraft", "is_savanna", [])
 
 

@@ -1,0 +1,38 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "frostbound:mint_tuft"
+        },
+        "weight": 10
+      },
+      {
+        "data": {
+          "id": "frostbound:candy_cane_sprout"
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "frostbound:sugar_berry_tuft"
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "frostbound:frosted_fern"
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "frostbound:frosted_silver_grass"
+        },
+        "weight": 2
+      }
+    ]
+  }
+}

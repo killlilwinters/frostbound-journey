@@ -91,7 +91,7 @@ class Assets:
             else:
                 im = Image.open(io.BytesIO(data)).convert("RGBA")
                 im = im.crop((0, 0, im.width, im.width))
-                pic = np.asarray(im if im.width == 16 else im.resize((16, 16), Image.BOX))
+                pic = np.asarray(im)
             self.images[name] = pic.astype(np.float32) / 255
         return self.images[name]
 
@@ -124,7 +124,8 @@ def picture(image, uv, turns, tint):
     a, b = np.meshgrid(k, k)                       # a to the right, b down
     for _ in range(turns // 90 % 4):
         a, b = b, 1 - a
-    x, y = np.clip((u0 + (u1 - u0) * a).astype(int), 0, 15), np.clip((v0 + (v1 - v0) * b).astype(int), 0, 15)
+    n = image.shape[0]
+    x, y = np.clip(((u0 + (u1 - u0) * a) * n / 16).astype(int), 0, n - 1), np.clip(((v0 + (v1 - v0) * b) * n / 16).astype(int), 0, n - 1)
     out = image[y, x].copy()
     if tint is not None:
         out[..., :3] *= np.array([tint >> 16 & 255, tint >> 8 & 255, tint & 255]) / 255
@@ -152,7 +153,7 @@ class State:
             level = int(props.get("level", 0))
             if short == "water":
                 pic[..., 3] = 0.72
-            self.boxes = [Box((0, 0, 0), (1, 1 if level >= 8 else (8 - level) / 9, 1), [[pic, pic]] * 3)]
+            self.boxes = [Box((0, 0, 0), (1, 1 if level >= 8 or level == 0 else (8 - level) / 9, 1), [[pic, pic]] * 3)]
             self.clear = True
             return
         for part in self.parts(assets, name, props):
@@ -205,6 +206,14 @@ class State:
                 tint = TINTS.get(short, 0x8FB39A if "grass" in short or "fern" in short else 0x71A06C) if face.get("tintindex", -1) >= 0 else None
                 axis, far = FACES[side]
                 pictures[axis][far] = picture(assets.image(image), uv, face.get("rotation", 0), tint)
+            last = self.boxes[-1] if self.boxes else None
+            if last and np.allclose(last.low, low) and np.allclose(last.high, high) and np.allclose(last.m, m) and np.allclose(last.t, t):
+                for axis in range(3):                              # a second coat on the same box, such as the green edge of a grass block
+                    for far in range(2):
+                        over, under = pictures[axis][far], last.pictures[axis][far]
+                        if over is not None:
+                            last.pictures[axis][far] = over if under is None else np.where(over[..., 3:] > 0.1, over, under)
+                continue
             self.boxes.append(Box(low, high, pictures, (m, t), e.get("shade", True) and e.get("shade_direction_override") != "up"))
 
     def bake(self):

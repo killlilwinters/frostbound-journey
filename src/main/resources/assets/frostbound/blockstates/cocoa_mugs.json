@@ -1,0 +1,140 @@
+{
+  "variants": {
+    "full=true,mugs=1": [
+      {
+        "model": "frostbound:block/cocoa_mugs_1_full"
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_1_full",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_1_full",
+        "y": 180
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_1_full",
+        "y": 270
+      }
+    ],
+    "full=false,mugs=1": [
+      {
+        "model": "frostbound:block/cocoa_mugs_1_empty"
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_1_empty",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_1_empty",
+        "y": 180
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_1_empty",
+        "y": 270
+      }
+    ],
+    "full=true,mugs=2": [
+      {
+        "model": "frostbound:block/cocoa_mugs_2_full"
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_2_full",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_2_full",
+        "y": 180
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_2_full",
+        "y": 270
+      }
+    ],
+    "full=false,mugs=2": [
+      {
+        "model": "frostbound:block/cocoa_mugs_2_empty"
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_2_empty",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_2_empty",
+        "y": 180
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_2_empty",
+        "y": 270
+      }
+    ],
+    "full=true,mugs=3": [
+      {
+        "model": "frostbound:block/cocoa_mugs_3_full"
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_3_full",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_3_full",
+        "y": 180
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_3_full",
+        "y": 270
+      }
+    ],
+    "full=false,mugs=3": [
+      {
+        "model": "frostbound:block/cocoa_mugs_3_empty"
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_3_empty",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_3_empty",
+        "y": 180
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_3_empty",
+        "y": 270
+      }
+    ],
+    "full=true,mugs=4": [
+      {
+        "model": "frostbound:block/cocoa_mugs_4_full"
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_4_full",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_4_full",
+        "y": 180
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_4_full",
+        "y": 270
+      }
+    ],
+    "full=false,mugs=4": [
+      {
+        "model": "frostbound:block/cocoa_mugs_4_empty"
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_4_empty",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_4_empty",
+        "y": 180
+      },
+      {
+        "model": "frostbound:block/cocoa_mugs_4_empty",
+        "y": 270
+      }
+    ]
+  }
+}

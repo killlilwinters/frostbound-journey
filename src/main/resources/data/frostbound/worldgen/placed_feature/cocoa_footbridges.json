@@ -1,0 +1,12 @@
+{
+  "feature": "frostbound:cocoa_footbridge",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 5
+    },
+    {
+      "type": "frostbound:clear_of_structures"
+    }
+  ]
+}

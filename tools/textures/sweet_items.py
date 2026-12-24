@@ -250,13 +250,33 @@ def cluster(ramp: list) -> Image.Image:
     return img
 
 
+def mill_wheel() -> Image.Image:
+    """The wheel as the smith would sketch it: a rim with eight paddles, four spokes, an axle."""
+    img = Image.new("RGBA", (16, 16))
+    px, tones = img.load(), pal("2c1a12 4d3022 6e4a37 8a614a")
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            far = (dx * dx + dy * dy) ** 0.5
+            light = 1 if dx + dy > 3 else 2 if dx + dy > -5 else 3
+            if 4.9 <= far < 6.4:
+                px[x, y] = tones[light]
+            elif far < 1.6:
+                px[x, y] = tones[3 if dx + dy < 0 else 1]
+            elif far < 5 and (abs(dx) < 1 or abs(dy) < 1):
+                px[x, y] = tones[light - 1]
+    for x, y in ((7, 0), (8, 0), (7, 15), (8, 15), (0, 7), (0, 8), (15, 7), (15, 8), (2, 2), (13, 2), (2, 13), (13, 13), (3, 2), (12, 13)):
+        px[x, y] = tones[2 if x + y < 16 else 1]
+    return img
+
+
 def items(jar: zipfile.ZipFile) -> dict[str, Image.Image]:
     syrup, mint = pal("7a2148 9c2f60 c8477d de6596 ea84ac fbc3d7"), pal("1f7a68 2f9480 4bb8a2 6bcdb8 8adccb d2f7ee")
     return {
         "chocolate_bucket_liquid": bucket(jar, CHOCO), "caramel_bucket_liquid": bucket(jar, CARAMEL), "syrup_bucket_liquid": bucket(jar, syrup), "peppermint_spring_bucket_liquid": bucket(jar, mint),
         "cocoa_ingot": bar(), "crystallized_sugar_shard": shard(SUGAR), "truffle_shard": shard(CHOCO, True), "peppermint_essence": vial(lambda x, y: RED if (x + y) // 2 % 2 else WHITE),
         "marshmallow": marshmallow(), "graham_wafer": wafer(), "marshmallow_skewer": skewer(False), "toasted_marshmallow_skewer": skewer(True), "campfire_smore": smore(), "caramel_apple": apple(),
-        "golden_truffle": truffle(), "rainbow_nectar": vial(rainbow), "sugar_rush_elixir": vial(syrup), "mint_rush_tonic": vial(mint),
+        "golden_truffle": truffle(), "mill_wheel": mill_wheel(), "rainbow_nectar": vial(rainbow), "sugar_rush_elixir": vial(syrup), "mint_rush_tonic": vial(mint),
         "confectioners_brass_wrench": wrench(), "golden_confectioner_key": key(), "candy_cane_battleaxe": battleaxe(), "candy_cane_pickaxe": pickaxe(),
     }
 

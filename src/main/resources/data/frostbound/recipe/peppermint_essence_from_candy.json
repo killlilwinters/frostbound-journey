@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:red_candy_block",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "frostbound:peppermint_essence",
+    "count": 1
+  }
+}

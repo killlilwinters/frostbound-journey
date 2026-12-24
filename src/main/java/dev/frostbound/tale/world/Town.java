@@ -27,16 +27,21 @@ final class Town {
     private final Function<Brush, BlockState> lane;
     private final Supplier<? extends Block> post, lamp;
     private final int steep;
-    private final Lot[] lots;
+    private final Function<Settlement.Site, Lot[]> plan;
 
     /** @param steep how much higher or lower than the heart a lot may lie */
     Town(Settlement.Kind kind, int steep, Function<Brush, BlockState> lane, Supplier<? extends Block> post, Supplier<? extends Block> lamp, Lot... lots) {
+        this(kind, steep, lane, post, lamp, s -> lots);
+    }
+
+    /** For towns whose shape depends on where they stand, such as along a river. The same site must always give the same plan. */
+    Town(Settlement.Kind kind, int steep, Function<Brush, BlockState> lane, Supplier<? extends Block> post, Supplier<? extends Block> lamp, Function<Settlement.Site, Lot[]> plan) {
         this.kind = kind;
         this.steep = steep;
         this.lane = lane;
         this.post = post;
         this.lamp = lamp;
-        this.lots = lots;
+        this.plan = plan;
     }
 
     /** Ground that does not differ by more than {@code even} within {@code reach} blocks. */
@@ -72,7 +77,7 @@ final class Town {
         Settlement.Site s = near(b);
         if (s == null) return false;
         int u = s.u(b.at().getX(), b.at().getZ()), v = s.v(b.at().getX(), b.at().getZ());
-        for (Lot l : lots) if (Math.abs(u - l.u) <= l.half + margin && Math.abs(v - l.v) <= l.half + margin || along(l, u, v) < 2.6) return true;
+        for (Lot l : plan.apply(s)) if (Math.abs(u - l.u) <= l.half + margin && Math.abs(v - l.v) <= l.half + margin || along(l, u, v) < 2.6) return true;
         return false;
     }
 
@@ -87,6 +92,7 @@ final class Town {
         int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
         Settlement.Site s = Settlement.near(b.level(), kind, x0 + 8, z0 + 8);
         if (s == null) return false;
+        Lot[] lots = plan.apply(s);
         for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) {
             int u = s.u(x, z), v = s.v(x, z);
             double d = 99;
@@ -111,7 +117,7 @@ final class Town {
         int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
         Settlement.Site s = Settlement.near(b.level(), kind, x0 + 8, z0 + 8);
         if (s == null) return false;
-        for (Lot l : lots) {
+        for (Lot l : plan.apply(s)) {
             BlockPos q = s.at(l.u, l.v, 0);
             if ((q.getX() & ~15) != x0 || (q.getZ() & ~15) != z0) continue;
             int y = b.ground(q.getX(), q.getZ(), Settlement.NONE);

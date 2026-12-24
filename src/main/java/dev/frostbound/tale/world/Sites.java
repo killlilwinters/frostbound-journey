@@ -22,7 +22,29 @@ public final class Sites {
             Settlement.Site only = Minster.site(level);
             return only == null ? null : new Place(only.heart(), only.front());
         }
-        Settlement.Kind kind = switch (name) {
+        Settlement.Kind kind = kind(name);
+        if (kind == null) return null;
+        Settlement.Site best = null;
+        for (int cx = -cells; cx <= cells; cx++) for (int cz = -cells; cz <= cells; cz++) {
+            Settlement.Site s = Settlement.near(level, kind, x + cx * kind.cell(), z + cz * kind.cell());
+            if (s != null && (best == null || s.heart().distSqr(new BlockPos(x, s.heart().getY(), z)) < best.heart().distSqr(new BlockPos(x, best.heart().getY(), z)))) best = s;
+        }
+        return best == null ? null : new Place(best.heart(), best.front());
+    }
+
+    /** Every place of this kind in the cells round (x, z), for the map. */
+    public static List<String> towns(WorldGenLevel level, String name, int x, int z, int cells) {
+        Settlement.Kind kind = kind(name);
+        java.util.Set<String> found = new java.util.LinkedHashSet<>();
+        for (int cx = -cells; cx <= cells; cx++) for (int cz = -cells; cz <= cells; cz++) {
+            Settlement.Site s = Settlement.near(level, kind, x + cx * kind.cell(), z + cz * kind.cell(), kind.cell());
+            if (s != null) found.add(name + " " + s.heart().toShortString() + " facing " + s.front().getName() + " " + java.util.Arrays.toString(s.lie()));
+        }
+        return List.copyOf(found);
+    }
+
+    private static Settlement.Kind kind(String name) {
+        return switch (name) {
             case "harbor" -> Harbor.HARBOR;
             case "cove" -> Harbor.COVE;
             case "post" -> Hamlets.POST.kind;
@@ -34,15 +56,9 @@ public final class Sites {
             case "scribes" -> Outposts.SCRIBES.kind;
             case "cure" -> Outposts.CURE.kind;
             case "watch" -> Outposts.WATCH.kind;
+            case "landing" -> Landing.TOWN.kind;
             default -> null;
         };
-        if (kind == null) return null;
-        Settlement.Site best = null;
-        for (int cx = -cells; cx <= cells; cx++) for (int cz = -cells; cz <= cells; cz++) {
-            Settlement.Site s = Settlement.near(level, kind, x + cx * kind.cell(), z + cz * kind.cell());
-            if (s != null && (best == null || s.heart().distSqr(new BlockPos(x, s.heart().getY(), z)) < best.heart().distSqr(new BlockPos(x, best.heart().getY(), z)))) best = s;
-        }
-        return best == null ? null : new Place(best.heart(), best.front());
     }
 
     /** The {@code n}th ruin of this kind round the cathedral, counted outward, on the level of the church. */

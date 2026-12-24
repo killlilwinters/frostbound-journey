@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 
+import sweet_words
 import tale_words
 from boxmodel import box
 from tale_assets_4_6 import BRIGHT, GROUND, SIDES, plane
@@ -67,6 +68,7 @@ BARE = [*(f"frost_coral_{h}" for h in HUES), "luminous_kelp_pillar", "star_chart
 # More books for LORE in tale_assets_7_9.py, in the same form
 LORE = {
     **tale_words.LORE,
+    **sweet_words.LORE,
     "reef": ("Log of the Cormorant", "Her First Mate", [
         "The solstice bell had not finished ringing when the harbour froze, all of it, between one stroke and the next. Nine ships. We heard the ice take hold of the keels like a hand.",
         "Then it pulled. The Marigold was near the cliff and stayed. We went down through the dark, upright, sails and all, and nobody was so much as wet. It set us on the floor of a place with no sky.",

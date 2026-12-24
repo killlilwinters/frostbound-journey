@@ -8,8 +8,9 @@ is the middle line of every canyon. The surface rules (gen_worldgen.py) read the
 
 The world has two halves. Where the noise frostbound:realm is above zero lie the fairy-tale lands, with a climate table and shapes of their own:
 there the temperature that the biomes are chosen by is four higher than the real one (frostbound:warmth), so the two tables never meet.
+Out of both of them the noise frostbound:spill cuts a third part, the sweet lands, where it is eight higher.
 
-The climate boxes here have to agree with FrostboundRegion.refine() and TaleLands. Look at the result with tools/worldgen/terrain_map.sh.
+The climate boxes here have to agree with FrostboundRegion.refine(), TaleLands and SweetLands. Look at the result with tools/worldgen/terrain_map.sh.
 """
 import json
 import os
@@ -22,6 +23,8 @@ MC = "minecraft:overworld/"
 T = "frostbound:warmth"            # vanilla's temperature, without the step between the two halves of the world
 H, C, E, R = (MC + n for n in ("vegetation", "continents", "erosion", "ridges"))
 HEAT = (-0.29, -0.06, 0.15, 0.38)  # TaleLands.HEAT: between the five bands of the fairy-tale lands; dry and wet part at 0
+SPILL = 0.20        # where frostbound:spill is higher than this lie the sweet lands: about a quarter of the world
+SWEET_HEAT = (-0.13, 0.21)         # SweetLands.HEAT: between their three bands; dry and wet part at 0
 FLOOR = 67          # the canyon floors: the finished ground lies a block or two lower, still above the sea
 
 
@@ -92,11 +95,16 @@ def main(jar: str) -> None:
     write("frostbound", "noise/fjord", {"base_octave": -9, "octave_count": 3, "amplitude_modifiers": [1.0, 0.5, 0.15], "base_amplitude": 1.0})
     write("frostbound", "noise/terraces", {"base_octave": -8, "octave_count": 3, "amplitude_modifiers": [1.0, 0.4, 0.1], "base_amplitude": 1.0})
     shift = {"shift_x": "minecraft:shift_x", "shift_z": "minecraft:shift_z", "xz_scale": 1.0, "y_scale": 0.0}
-    realm = func("realm", once(fn("noise", noise="frostbound:realm", **shift)))
+    write("frostbound", "noise/spill", {"base_octave": -10, "octave_count": 3, "amplitude_modifiers": [1.0, 0.7, 0.2], "base_amplitude": 1.0})
+    write("frostbound", "noise/patches", {"base_octave": -4, "octave_count": 2, "amplitude_modifiers": [1.0, 0.8], "base_amplitude": 1.0})       # snow and turf by turns, three to eight blocks across
+    spill = func("spill", once(fn("noise", noise="frostbound:spill", **shift)))
+    realm = func("realm", once(low(fn("noise", noise="frostbound:realm", **shift), sub(SPILL, spill))))        # never above zero where the sweet lands are
     write("minecraft", "density_function/overworld/temperature",
-          add(T, fn("range_choice", input=realm, min_inclusive=0.0, max_exclusive=1000.0, when_in_range=4.0, when_out_of_range=0.0)))
+          add(T, fn("range_choice", input=spill, min_inclusive=SPILL, max_exclusive=1000.0, when_in_range=8.0,
+                    when_out_of_range=fn("range_choice", input=realm, min_inclusive=0.0, max_exclusive=1000.0, when_in_range=4.0, when_out_of_range=0.0))))
     tales = func("tales", once(rise(realm, -0.03, 0.03)))
-    here = sub(1.0, tales)
+    sweets = func("sweets", once(rise(spill, SPILL - 0.03, SPILL + 0.03)))
+    here = sub(1.0, add(tales, sweets))
     n = func("terraces", once(fn("noise", noise="frostbound:terraces", xz_scale=1.0, y_scale=0.0)))
     f = func("fjord", once(fn("abs", input=fn("noise", noise="frostbound:fjord", xz_scale=1.0, y_scale=0.0))))
     g = func("gorge", once(fn("abs", input=fn("noise", noise="frostbound:gorge", xz_scale=1.0, y_scale=0.0))))
@@ -127,6 +135,14 @@ def main(jar: str) -> None:
     bog = tale("greenhouse_bog", 3, True, inland)
     terraces = tale("snowglobe_terraces", 4, False, inland)
     wax = tale("candlelit_waxwood", 4, True, inland)
+
+    # The sweet lands, in the order of SweetLands.LANDS. Rivers, beaches and peaks inside of them are theirs as well
+    def candy(name: str, heat: int, wet: bool) -> str:
+        bands = ([rise(T, SWEET_HEAT[heat - 1] - 0.03, SWEET_HEAT[heat - 1] + 0.03)] if heat else []) + ([fall(T, SWEET_HEAT[heat] - 0.03, SWEET_HEAT[heat] + 0.03)] if heat < 2 else [])
+        return func("shape/" + name, once(mul(sweets, *bands, rise(H, -0.03, 0.03) if wet else fall(H, -0.03, 0.03), rise(C, -0.21, -0.13))))
+    railway, pipes = candy("toy_train_pass", 0, False), candy("glass_pipe_gorge", 0, True)
+    drifts, cocoa = candy("marshmallow_basin", 1, False), candy("chocolate_valley", 1, True)
+    mesas, geysers = candy("praline_badlands", 2, False), candy("peppermint_springs", 2, True)
 
     # ---------------------------------------------------------------- the profiles, from the middle line outwards
     floor = height(FLOOR)
@@ -174,6 +190,30 @@ def main(jar: str) -> None:
     # and their valleys are high valleys: only the rivers, the coast and the last step of the range lie low
     crest = func("shape/observatory_heights", once(mul(tales, fall(E, -0.415, -0.365), rise(C, -0.12, -0.02), rise(fn("abs", input=R), 0.05, 0.16))))
     own = mix(crest, own, top(own, add(mul(0.35, own), 0.65 * height(114))))
+    # ---- the sweet lands. A river lies wherever the ground sinks below the sea: vanilla fills it with water, and SweetWaters makes chocolate of that
+    G = fn("noise", noise="frostbound:gorge", xz_scale=1.0, y_scale=0.0)
+
+    def lay(keep: float, x, *points) -> dict:
+        """The land follows the points (x, block height), with a part of its own hills on top."""
+        return add(flat(keep, 0), curve(x, *((a, height(y + 1.5)) for a, y in points)), -height(0))
+    # Chocolate valley: the river, then mint terraces of two and three blocks, then the hills with the pines
+    banks_of_mint = lay(0.10, g, (0.010, 56), (0.020, 59), (0.028, 62.6), (0.040, 63), (0.046, 65), (0.076, 65), (0.084, 67), (0.106, 67), (0.112, 70), (0.142, 70), (0.149, 73), (0.190, 73),
+                        (0.198, 76), (0.250, 77), (0.330, 90), (0.450, 97), (0.700, 112))
+    # Glass-pipe gorge: a dark chasm with a caramel stream, one inspection ledge on each side, and the rim far above it
+    chute = lay(0.12, g, (0.024, 57), (0.036, 61), (0.044, 66), (0.056, 90), (0.060, 91), (0.090, 91), (0.102, 121), (0.200, 124), (0.300, 130), (0.500, 136))
+    # Marshmallow basin: round billows, then wafer steps down to flats with pools in them
+    pools = mul(rise(G, 0.16, 0.22), fall(n, -0.18, -0.16))
+    basin = add(lay(0.12, n, (-0.150, 65), (-0.142, 69), (-0.108, 69), (-0.100, 73), (-0.062, 73), (-0.054, 77), (0.010, 78), (0.300, 84)), mul(rise(n, -0.02, 0.10), G, 26 / 128), mul(pools, -7 / 128))
+    # Toy-train pass: a deep V, with one shelf for the rails half way up each wall
+    vale = add(lay(0.15, g, (0.026, 67), (0.040, 68), (0.098, 92), (0.106, 94), (0.136, 94), (0.150, 100), (0.260, 126), (0.420, 140), (0.700, 150)), mul(rise(g, 0.15, 0.25), n, 22 / 128))
+    # Praline badlands: a caramel river on a flat floor, mesas in three storeys, slots cut right through them
+    tables = lay(0.08, g, (0.020, 57), (0.030, 60), (0.038, 65), (0.094, 66), (0.103, 86), (0.124, 87), (0.132, 104), (0.280, 105), (0.290, 114), (0.700, 116))
+    slot = mul(fall(fn("abs", input=sub(n, 0.05)), 0.010, 0.020), rise(g, 0.10, 0.13))
+    tables = mix(slot, tables, height(70))
+    # Peppermint springs: a caldera of low steps, with a ring of slopes about it
+    caldera = add(lay(0.10, n, *((-0.270 + k * 0.075 + d, 65 + 3 * (k + (d > 0))) for k in range(7) for d in (0.0, 0.014))), mul(rise(g, 0.24, 0.46), 26 / 128))
+    for where, form in ((cocoa, banks_of_mint), (pipes, chute), (drifts, basin), (railway, vale), (mesas, tables), (geysers, caldera)):
+        own = mix(where, own, form)
     shaped = mix(ice, mix(crags, mix(gorge, mix(warm, mix(plains, own, open_snow), canyon), ravine), valley), chasm)
     offset = vanilla["offset"]
     offset["input"]["second"] = shaped
@@ -197,9 +237,9 @@ def main(jar: str) -> None:
 
     # A high factor makes the land follow the profile closely (flat ledges, sheer walls); a low one lets it wander.
     firm = curve(g, (0.020, 40.0), (0.034, 14.0), (0.200, 12.0), (0.300, 7.0))
-    write("minecraft", "density_function/overworld/factor", once(mix(
-        low(add(terraces, fjord, archives), 1.0), mix(low(add(warm, gorge, crags), 1.0), mix(low(add(plains, meadow, birches, cathedral, organ, downs, bog, wax), 1.0), factor, 9.0), firm), 18.0)))
-    write("minecraft", "density_function/overworld/jaggedness", once(mul(jagged, sub(1.0, low(add(warm, gorge, crags, plains, tales), 1.0)))))
+    write("minecraft", "density_function/overworld/factor", once(mix(low(add(cocoa, pipes, drifts, railway, mesas, geysers), 1.0), mix(
+        low(add(terraces, fjord, archives), 1.0), mix(low(add(warm, gorge, crags), 1.0), mix(low(add(plains, meadow, birches, cathedral, organ, downs, bog, wax), 1.0), factor, 9.0), firm), 18.0), 18.0)))
+    write("minecraft", "density_function/overworld/jaggedness", once(mul(jagged, sub(1.0, low(add(warm, gorge, crags, plains, tales, sweets), 1.0)))))
 
     # The Overworld itself: vanilla's dimension with our night sky (realm/client/AuroraSky.java)
     dimension = json.loads(z.read("data/minecraft/dimension_type/overworld.json"))

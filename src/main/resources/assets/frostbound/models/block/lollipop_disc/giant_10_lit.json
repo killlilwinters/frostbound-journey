@@ -1,0 +1,50 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stalk": "minecraft:block/dark_oak_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.8,
+            6.4,
+            3.2,
+            9.6
+          ],
+          "texture": "#disc"
+        },
+        "north": {
+          "uv": [
+            3.2,
+            6.4,
+            0.8,
+            9.6
+          ],
+          "texture": "#disc"
+        },
+        "west": {
+          "uv": [
+            0.8,
+            6.4,
+            1.2,
+            9.6
+          ],
+          "texture": "#disc"
+        }
+      },
+      "light_emission": 10
+    }
+  ]
+}

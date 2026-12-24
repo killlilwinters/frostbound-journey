@@ -1,11 +1,19 @@
 {
   "type": "minecraft:cache",
   "input": {
-    "type": "minecraft:noise",
-    "noise": "frostbound:realm",
-    "shift_x": "minecraft:shift_x",
-    "shift_z": "minecraft:shift_z",
-    "xz_scale": 1.0,
-    "y_scale": 0.0
+    "type": "minecraft:min",
+    "left": {
+      "type": "minecraft:noise",
+      "noise": "frostbound:realm",
+      "shift_x": "minecraft:shift_x",
+      "shift_z": "minecraft:shift_z",
+      "xz_scale": 1.0,
+      "y_scale": 0.0
+    },
+    "right": {
+      "type": "minecraft:sub",
+      "left": 0.2,
+      "right": "frostbound:spill"
+    }
   }
 }
