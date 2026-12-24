@@ -440,6 +440,7 @@ public final class ConfectioneryWorks extends WorksShell {
         set(41, 12, -41, "bookshelf");
         set(42, 12, -41, "bookshelf");
         set(42, 13, -41, "frostbound:snowman_plushie facing=west");
+        set(41, 13, -41, "frostbound:porcelain_angel rotation=1");
         set(42, 12, -36, "spruce_slab type=top");
         set(42, 12, -35, "spruce_slab type=top");
         set(42, 13, -36, "frostbound:cocoa_mugs");

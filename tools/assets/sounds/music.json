@@ -806,5 +806,277 @@
         "stream": true
       }
     ]
+  },
+  "music.chocolate_river_valley": {
+    "sounds": [
+      {
+        "name": "frostbound:music/chocolate_river_valley",
+        "stream": true
+      }
+    ]
+  },
+  "music.chocolate_river_valley_morning": {
+    "sounds": [
+      {
+        "name": "frostbound:music/chocolate_river_valley_morning",
+        "stream": true
+      }
+    ]
+  },
+  "music.chocolate_river_valley_evening": {
+    "sounds": [
+      {
+        "name": "frostbound:music/chocolate_river_valley_evening",
+        "stream": true
+      }
+    ]
+  },
+  "music.chocolate_river_valley_night": {
+    "sounds": [
+      {
+        "name": "frostbound:music/chocolate_river_valley_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.glass_pipe_caramel_gorge": {
+    "sounds": [
+      {
+        "name": "frostbound:music/glass_pipe_caramel_gorge",
+        "stream": true
+      }
+    ]
+  },
+  "music.glass_pipe_caramel_gorge_morning": {
+    "sounds": [
+      {
+        "name": "frostbound:music/glass_pipe_caramel_gorge_morning",
+        "stream": true
+      }
+    ]
+  },
+  "music.glass_pipe_caramel_gorge_evening": {
+    "sounds": [
+      {
+        "name": "frostbound:music/glass_pipe_caramel_gorge_evening",
+        "stream": true
+      }
+    ]
+  },
+  "music.glass_pipe_caramel_gorge_night": {
+    "sounds": [
+      {
+        "name": "frostbound:music/glass_pipe_caramel_gorge_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.marshmallow_snowdrifts": {
+    "sounds": [
+      {
+        "name": "frostbound:music/marshmallow_snowdrifts",
+        "stream": true
+      }
+    ]
+  },
+  "music.marshmallow_snowdrifts_morning": {
+    "sounds": [
+      {
+        "name": "frostbound:music/marshmallow_snowdrifts_morning",
+        "stream": true
+      }
+    ]
+  },
+  "music.marshmallow_snowdrifts_evening": {
+    "sounds": [
+      {
+        "name": "frostbound:music/marshmallow_snowdrifts_evening",
+        "stream": true
+      }
+    ]
+  },
+  "music.marshmallow_snowdrifts_night": {
+    "sounds": [
+      {
+        "name": "frostbound:music/marshmallow_snowdrifts_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.toy_train_alpine_pass": {
+    "sounds": [
+      {
+        "name": "frostbound:music/toy_train_alpine_pass",
+        "stream": true
+      }
+    ]
+  },
+  "music.toy_train_alpine_pass_morning": {
+    "sounds": [
+      {
+        "name": "frostbound:music/toy_train_alpine_pass_morning",
+        "stream": true
+      }
+    ]
+  },
+  "music.toy_train_alpine_pass_day": {
+    "sounds": [
+      {
+        "name": "frostbound:music/toy_train_alpine_pass_day",
+        "stream": true
+      }
+    ]
+  },
+  "music.toy_train_alpine_pass_evening": {
+    "sounds": [
+      {
+        "name": "frostbound:music/toy_train_alpine_pass_evening",
+        "stream": true
+      }
+    ]
+  },
+  "music.praline_caramel_badlands": {
+    "sounds": [
+      {
+        "name": "frostbound:music/praline_caramel_badlands",
+        "stream": true
+      }
+    ]
+  },
+  "music.praline_caramel_badlands_morning": {
+    "sounds": [
+      {
+        "name": "frostbound:music/praline_caramel_badlands_morning",
+        "stream": true
+      }
+    ]
+  },
+  "music.praline_caramel_badlands_evening": {
+    "sounds": [
+      {
+        "name": "frostbound:music/praline_caramel_badlands_evening",
+        "stream": true
+      }
+    ]
+  },
+  "music.praline_caramel_badlands_night": {
+    "sounds": [
+      {
+        "name": "frostbound:music/praline_caramel_badlands_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.peppermint_geyser_springs": {
+    "sounds": [
+      {
+        "name": "frostbound:music/peppermint_geyser_springs",
+        "stream": true
+      }
+    ]
+  },
+  "music.peppermint_geyser_springs_morning": {
+    "sounds": [
+      {
+        "name": "frostbound:music/peppermint_geyser_springs_morning",
+        "stream": true
+      }
+    ]
+  },
+  "music.peppermint_geyser_springs_evening": {
+    "sounds": [
+      {
+        "name": "frostbound:music/peppermint_geyser_springs_evening",
+        "stream": true
+      }
+    ]
+  },
+  "music.peppermint_geyser_springs_night": {
+    "sounds": [
+      {
+        "name": "frostbound:music/peppermint_geyser_springs_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.heaven_touched_solstice_glade": {
+    "sounds": [
+      {
+        "name": "frostbound:music/heaven_touched_solstice_glade",
+        "stream": true
+      }
+    ]
+  },
+  "music.heaven_touched_solstice_glade_morning": {
+    "sounds": [
+      {
+        "name": "frostbound:music/heaven_touched_solstice_glade_morning",
+        "stream": true
+      }
+    ]
+  },
+  "music.heaven_touched_solstice_glade_evening": {
+    "sounds": [
+      {
+        "name": "frostbound:music/heaven_touched_solstice_glade_evening",
+        "stream": true
+      }
+    ]
+  },
+  "music.heaven_touched_solstice_glade_night": {
+    "sounds": [
+      {
+        "name": "frostbound:music/heaven_touched_solstice_glade_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.spun_sugar_cloud_reefs": {
+    "sounds": [
+      {
+        "name": "frostbound:music/spun_sugar_cloud_reefs",
+        "stream": true
+      }
+    ]
+  },
+  "music.spun_sugar_cloud_reefs_morning": {
+    "sounds": [
+      {
+        "name": "frostbound:music/spun_sugar_cloud_reefs_morning",
+        "stream": true
+      }
+    ]
+  },
+  "music.spun_sugar_cloud_reefs_evening": {
+    "sounds": [
+      {
+        "name": "frostbound:music/spun_sugar_cloud_reefs_evening",
+        "stream": true
+      }
+    ]
+  },
+  "music.spun_sugar_cloud_reefs_night": {
+    "sounds": [
+      {
+        "name": "frostbound:music/spun_sugar_cloud_reefs_night",
+        "stream": true
+      }
+    ]
+  },
+  "music.confectionery_works": {
+    "sounds": [
+      {
+        "name": "frostbound:music/confectionery_works",
+        "stream": true
+      }
+    ]
+  },
+  "music.confectionery_works_frozen": {
+    "sounds": [
+      {
+        "name": "frostbound:music/confectionery_works_frozen",
+        "stream": true
+      }
+    ]
   }
 }

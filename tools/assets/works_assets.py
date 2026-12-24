@@ -76,7 +76,7 @@ def chests(e, lore) -> dict[str, list]:
                                                                                 e(mc("charcoal"), 6, 3, 9), e(n("golden_truffle"), 4, 1, 2), e(mc("golden_apple"), 2)])],
         "works_tools": [(4, 7, [e(mc("iron_ingot"), 11, 3, 10), e(mc("copper_ingot"), 11, 4, 14), e(n("glass_fluid_pipe"), 9, 4, 12), e(n("copper_pipe_joint"), 8, 2, 6), e(n("copper_pipe_valve"), 5, 1, 3), e(mc("redstone"), 8, 4, 12),
                                 e(n("sweet_conveyor"), 7, 3, 9), e(mc("iron_chain"), 7, 2, 6), e(mc("powered_rail"), 5, 2, 8), e(mc("iron_pickaxe"), 3)]), (0, 1, [e(mc("diamond"), 3, 1, 3), e(n("brass_block"), 4, 1, 3)])],
-        "works_treasury": [(1, 1, [e(n("candy_cane_battleaxe"), 1)]), (1, 1, [e(n("candy_cane_pickaxe"), 1)]), (1, 1, [e(n("golden_truffle"), 1, 6, 10)]), (1, 1, [e(n("glass_fluid_pipe"), 1, 24, 48)]),
+        "works_treasury": [(1, 1, [e(n("candy_cane_battleaxe"), 1)]), (1, 1, [e(n("candy_cane_pickaxe"), 1)]), (1, 1, [e(n("music_disc_symphony_of_cocoa_and_brass"), 1)]), (1, 1, [e(n("golden_truffle"), 1, 6, 10)]), (1, 1, [e(n("glass_fluid_pipe"), 1, 24, 48)]),
                            (1, 1, [e(n("chocolate_bucket"), 1)]), (1, 1, [e(n("caramel_bucket"), 1)]), (1, 1, [e(n("gold_gift_block"), 1, 2, 4)]),
                            (3, 5, [e(n("cocoa_ingot"), 10, 6, 16), e(mc("gold_block"), 6, 1, 3), e(n("copper_pipe_valve"), 5, 2, 5), e(n("truffle_shard"), 7, 4, 10), e(n("brass_block"), 5, 3, 8), e(mc("golden_apple"), 4, 1, 2)])],
         "works_treasury_share": [(1, 1, [e(n("golden_truffle"), 1, 4, 6)]), (1, 1, [e(n("cocoa_ingot"), 1, 4, 9)]), (1, 1, [e(n("gold_gift_block"), 1, 1, 2)]),

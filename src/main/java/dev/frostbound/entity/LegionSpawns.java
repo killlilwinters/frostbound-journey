@@ -7,6 +7,7 @@ import dev.frostbound.entity.mob.LegionMob;
 import dev.frostbound.registry.ModTags;
 import dev.frostbound.survival.BlizzardManager;
 import dev.frostbound.survival.Exposure;
+import dev.frostbound.worldgen.FrostboundBiomes;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -118,7 +119,8 @@ public final class LegionSpawns {
         if (level.getBiome(player.blockPosition()).value().getBaseTemperature() >= 0.5F) return 0; // winter country only
         if (level.getEntitiesOfClass(LegionMob.class, player.getBoundingBox().inflate(64.0)).size() >= 6) return 0;
         RandomSource random = level.getRandom();
-        BlockPos rally = surfaceNear(level, player.blockPosition(), 26, 38, 16);
+        boolean valley = level.getBiome(player.blockPosition()).is(FrostboundBiomes.CHOCOLATE_RIVER_VALLEY);
+        BlockPos rally = valley ? ridgeNear(level, player.blockPosition()) : surfaceNear(level, player.blockPosition(), 26, 38, 16);
         if (rally == null || dev.frostbound.tale.WaxwoodShelter.at(level, rally) || dev.frostbound.tale.HallowedGround.at(level, rally)) return 0;
         int size = 2 + random.nextInt(3);
         int spawned = 0;
@@ -158,6 +160,16 @@ public final class LegionSpawns {
     }
 
     // ------------------------------------------------------------------------------------------------------- positions
+    /** The highest of a few places at the edge of sight: in the chocolate valley the Legion keeps to the snowy ridges and looks down on the river. */
+    private static @Nullable BlockPos ridgeNear(ServerLevel level, BlockPos centre) {
+        BlockPos best = null;
+        for (int i = 0; i < 6; i++) {
+            BlockPos pos = surfaceNear(level, centre, 28, 46, 40);
+            if (pos != null && (best == null || pos.getY() > best.getY())) best = pos;
+        }
+        return best;
+    }
+
     private static @Nullable BlockPos surfaceNear(ServerLevel level, BlockPos centre, int min, int max, int maxClimb) {
         RandomSource random = level.getRandom();
         for (int attempt = 0; attempt < 12; attempt++) {

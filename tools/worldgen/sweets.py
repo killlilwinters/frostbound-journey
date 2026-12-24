@@ -79,6 +79,7 @@ def features(g, P: dict[str, list]) -> None:
         g.patch("valley_sprouts", simple("candy_cane_sprouts", (fb("candy_cane_sprout"), 1)), 12, 3, patches=1),
         g.patch("valley_lollipops", lollies, 10, 4, patches=1),
         g.patch("chocolate_pebbles", simple("chocolate_pebbles", (fb("chocolate_pebbles"), 1)), 8, 4, patches=1),
+        g.placed("river_frost", plain("river_frost"), []),
     ]
 
     # ---- 2. Glass-Pipe Caramel Gorge

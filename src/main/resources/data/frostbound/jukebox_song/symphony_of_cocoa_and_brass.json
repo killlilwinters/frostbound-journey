@@ -1,0 +1,8 @@
+{
+  "sound_event": "frostbound:music_disc.symphony_of_cocoa_and_brass",
+  "description": {
+    "translate": "jukebox_song.frostbound.symphony_of_cocoa_and_brass"
+  },
+  "length_in_seconds": 133,
+  "comparator_output": 9
+}

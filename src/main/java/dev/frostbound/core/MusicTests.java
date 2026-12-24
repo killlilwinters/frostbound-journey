@@ -41,6 +41,7 @@ public final class MusicTests {
             journey(t);
             doorstep(t);
             event(t);
+            relief(t);
             repertoire(t);
             t.succeed();
         });
@@ -125,7 +126,22 @@ public final class MusicTests {
         t.assertTrue(!after.isEmpty() && after.getFirst().time >= 11_300, "the land has no patience");
     }
 
-    /** Everything on the list is there to be played, and a land that knows one hour knows all four. */
+    /** Out of the frozen wing: the Works begin again at once, but not every time somebody goes through that door. */
+    private static void relief(GameTestHelper t) {
+        MusicTimetable table = timetable(4);
+        for (int time = 0; time < 300; time++) {
+            table.interrupt(time);
+            t.assertTrue(table.now() == null, "the Works play in the frozen wing");
+        }
+        table.relieve(300);
+        List<Heard> warm = listen(table, 300, 600, "cave", 2_000, false, Pace.DEFAULT);
+        t.assertTrue(warm.size() == 1 && warm.getFirst().time <= 360, "no relief");
+        for (int time = 600; time < 700; time++) table.interrupt(time);
+        table.relieve(700);
+        t.assertTrue(listen(table, 700, 2_900, "cave", 2_000, false, Pace.DEFAULT).isEmpty(), "music at every turn of the door");
+    }
+
+    /** Everything on the list is there to be played, every land has something to play, and a land that knows one hour knows all four. */
     private static void repertoire(GameTestHelper t) {
         JsonObject list = json("/assets/frostbound/music.json"), sounds = json("/assets/frostbound/sounds.json"), words = json("/assets/frostbound/lang/en_us.json");
         JsonObject lengths = list.getAsJsonObject("lengths"), hours = list.getAsJsonObject("hours");
@@ -134,6 +150,9 @@ public final class MusicTests {
             t.assertTrue(MusicTests.class.getResource("/assets/frostbound/sounds/music/" + piece + ".ogg") != null, piece + " has no file");
             t.assertTrue(sounds.has("music." + piece) && words.has("music.frostbound." + piece), piece + " has no sound event or no name");
         }
+        t.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).keySet().stream().filter(id -> id.getNamespace().equals(Frostbound.MODID)).map(id -> id.getPath())
+            .filter(land -> !land.equals("hushed_parish")).forEach(land -> t.assertTrue(lengths.has(land), "no music in " + land));
+        for (String piece : List.of("confectionery_works", "confectionery_works_frozen")) t.assertTrue(lengths.has(piece), "no " + piece);
         hours.entrySet().forEach(land -> {
             JsonObject by = land.getValue().getAsJsonObject();
             t.assertTrue(by.size() == 3 && lengths.has(land.getKey()), land.getKey() + " does not know every hour");

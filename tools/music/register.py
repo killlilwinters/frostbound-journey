@@ -11,12 +11,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import events  # noqa: E402
 import lands_new  # noqa: E402
 import lands_old  # noqa: E402
+import lands_sweet  # noqa: E402
 import remixes  # noqa: E402
 from hours import HOURS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 MUSIC = ROOT / "src/main/resources/assets/frostbound/sounds/music"
-PIECES = lands_new.PIECES | lands_old.PIECES | events.PIECES | remixes.PIECES
+PIECES = lands_new.PIECES | lands_old.PIECES | events.PIECES | remixes.PIECES | lands_sweet.PIECES
 RECORDS_ONLY = {"clockwork_pines"}
 
 
@@ -37,7 +38,7 @@ def main() -> None:
     write(ROOT / "tools/assets/sounds/music.json", {f"music.{p}": {"sounds": [{"name": f"frostbound:music/{p}", "stream": True}]} for p, f in there.items() if f.exists()})
     write(ROOT / "tools/assets/lang/music.json", {f"music.frostbound.{p}": PIECES[p][0] for p in there})
     hours = {}
-    for name in remixes.PIECES:
+    for name in (*remixes.PIECES, *lands_sweet.HOURLY):
         land, hour = name.rsplit("_", 1)
         if there[name].exists():
             hours.setdefault(land, {})[hour] = name                             # an hour nobody has written for keeps the land's own piece

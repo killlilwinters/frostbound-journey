@@ -388,7 +388,7 @@ final class House {
                     case 2 -> bench(q, face);
                     case 3 -> {
                         p.set(q, style.plank.get().defaultBlockState());
-                        b.open(q.above(), b.chance(0.5) ? Blocks.FLOWER_POT.defaultBlockState() : Plan.candles(b.in(1, 3)));
+                        b.open(q.above(), Clutter.keepsake(q, face, b.chance(0.5) ? Blocks.FLOWER_POT.defaultBlockState() : Plan.candles(b.in(1, 3))));
                     }
                     default -> p.set(q, b.chance(0.5) ? Blocks.CAULDRON.defaultBlockState() : barrel(Direction.UP));
                 }
@@ -461,7 +461,7 @@ final class House {
                     }
                     case 2 -> {
                         p.set(q, style.plank.get().defaultBlockState());
-                        b.open(q.above(), Blocks.FLOWER_POT.defaultBlockState());
+                        b.open(q.above(), Clutter.keepsake(q, face, Blocks.FLOWER_POT.defaultBlockState()));
                     }
                     case 3 -> p.set(q, Blocks.LOOM.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, face));
                     default -> p.set(q, barrel(Direction.UP));

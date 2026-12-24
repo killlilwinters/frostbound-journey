@@ -479,7 +479,7 @@ final class Abbey {
             if (u == 0) continue;
             h.keep(u, v, 1, Math.abs(u) % 6 == 1 ? Blocks.DARK_OAK_FENCE.defaultBlockState() : Brush.AIR);
             p.put(u, v, 2, Plan.slab(Blocks.DARK_OAK_SLAB, false));
-            if (b.chance(0.4)) p.put(u, v, 3, b.chance(0.5) ? Plan.candles(b.in(1, 3)) : Blocks.FLOWER_POT.defaultBlockState());
+            if (b.chance(0.4)) p.put(u, v, 3, Clutter.keepsake(p.at(u, v, 3), row == 0 ? p.ahead.getOpposite() : p.ahead, b.chance(0.5) ? Plan.candles(b.in(1, 3)) : Blocks.FLOWER_POT.defaultBlockState()));
             for (int side = -1; side <= 1; side += 2) if (b.chance(0.75)) h.keep(u, v + side, 1, Brush.stairs(() -> Blocks.DARK_OAK_STAIRS, side > 0 ? p.ahead : p.ahead.getOpposite(), false));
         }
         h.furnish(House.Room.KITCHEN, 0, -9, -7, -5, -4, "abbey_store").furnish(House.Room.STORE, 0, 6, -4, 9, 3, null);

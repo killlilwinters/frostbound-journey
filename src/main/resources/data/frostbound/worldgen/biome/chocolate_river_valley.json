@@ -244,7 +244,8 @@
       "frostbound:valley_growth",
       "frostbound:valley_sprouts",
       "frostbound:valley_lollipops",
-      "frostbound:chocolate_pebbles"
+      "frostbound:chocolate_pebbles",
+      "frostbound:river_frost"
     ],
     [
       "minecraft:freeze_top_layer"

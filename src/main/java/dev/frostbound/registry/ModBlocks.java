@@ -267,6 +267,9 @@ public final class ModBlocks {
                 .lightLevel(s -> 9).pushReaction(PushReaction.POPPED));
     }
 
+    public static final DeferredBlock<dev.frostbound.block.PorcelainAngelBlock> PORCELAIN_ANGEL = register("porcelain_angel", dev.frostbound.block.PorcelainAngelBlock::new,
+        p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(0.3f).sound(BlockSoundSets.DECORATED_POT).noOcclusion().pushReaction(PushReaction.POPPED));
+
     public static DeferredBlock<LanternBlock> lantern(String name, MapColor color) {
         return register(name, LanternBlock::new, p -> p.mapColor(color).forceSolidOn().strength(3.5f)
                 .sound(BlockSoundSets.LANTERN).lightLevel(s -> 15).noOcclusion().pushReaction(PushReaction.POPPED));

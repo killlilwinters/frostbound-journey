@@ -496,6 +496,7 @@ def home(name):
         b.put(9, 3, 6, "green_candle candles=2 lit=true")
         b.put(9, 3, 8, "cake")
         b.box(12, 2, 6, 12, 3, 9, "bookshelf")
+        b.put(12, 4, 8, "porcelain_angel rotation=4")
         b.put(12, 2, 10, "barrel facing=west")
         b.pendant(9, 5, 7)
     return b
@@ -792,7 +793,7 @@ PAINT = {
     "brass_block":"df9a41", "candy_cane_block":"ee3751", "campfire":"f27531",
     "packed_ice":"7dbde4", "blue_ice":"4596d4", "chocolate_bricks":"683b36",
     "gingerbread_bricks":"bd6d38", "water_cauldron":"474456", "furnace":"606071",
-    "anvil":"525266", "brewing_stand":"a07952", "potted_red_mushroom":"b73428",
+    "anvil":"525266", "brewing_stand":"a07952", "porcelain_angel":"ecebe7", "potted_red_mushroom":"b73428",
     "bookshelf":"a46a42", "crafting_table":"b17d50", "cake":"fff0cc",
     "lectern":"99633b", "loom":"d2a376", "fletching_table":"cea579",
     "cartography_table":"966243", "smithing_table":"4b3f48", "smoker":"755048",

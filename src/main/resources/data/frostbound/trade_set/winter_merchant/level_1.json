@@ -1,11 +1,12 @@
 {
-  "amount": 3,
+  "amount": 4,
   "trades": [
     "frostbound:winter_merchant/1/snowball_emerald",
     "frostbound:winter_merchant/1/emerald_gingerbread_cookie",
     "frostbound:winter_merchant/1/emerald_sweet_berries",
     "frostbound:winter_merchant/1/emerald_hot_cocoa_mug",
-    "frostbound:winter_merchant/1/emerald_red_pom_pom_beanie"
+    "frostbound:winter_merchant/1/emerald_red_pom_pom_beanie",
+    "frostbound:winter_merchant/1/emerald_porcelain_angel"
   ],
   "random_sequence": "frostbound:trade_set/winter_merchant/level_1"
 }

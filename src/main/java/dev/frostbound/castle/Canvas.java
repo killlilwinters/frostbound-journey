@@ -129,6 +129,7 @@ public class Canvas {
             if (parts[i].startsWith("facing=")) parts[i] = "facing=" + side(parts[i].substring(7), turn);
             else if ((turn & 1) == 1 && parts[i].equals("axis=x")) parts[i] = "axis=z";
             else if ((turn & 1) == 1 && parts[i].equals("axis=z")) parts[i] = "axis=x";
+            else if (parts[i].startsWith("rotation=")) parts[i] = "rotation=" + (Integer.parseInt(parts[i].substring(9)) + 4 * turn & 15);
             else if (parts[i].startsWith("shape=")) parts[i] = "shape=" + bent(parts[i].substring(6), turn);
             else for (String arm : SIDES) if (parts[i].startsWith(arm + "=")) {
                 parts[i] = side(arm, turn) + parts[i].substring(arm.length());
@@ -214,7 +215,7 @@ public class Canvas {
 
     /** A sign on a post, turned this many quarters from south. */
     protected void post(int x, int y, int z, String key, int quarters) {
-        set(x, y, z, "spruce_sign rotation=" + 4 * (quarters + turn & 3));
+        set(x, y, z, "spruce_sign rotation=" + 4 * (quarters & 3));
         signs.add(new Text(turnedX(x, z), y + oy, turnedZ(x, z), key));
     }
 

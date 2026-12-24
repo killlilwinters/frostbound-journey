@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 
+import ornament_assets
 import sweet_words
 import works_assets
 from boxmodel import box
@@ -26,6 +27,7 @@ def blocks(B, family) -> list:
         B("mint_tuft", "Mint Tuft", model="cross", tool=None, loot="shears"),
         B("sugar_berry_tuft", "Sugar Berry Tuft", model="cross", tool=None, loot="sugar_berries"),
         B("chocolate_pebbles", "Chocolate Pebbles", model="pebbles", tool=None),
+        B("river_frost", "River Frost", model="river_frost", tool=None, loot="none", item=False),
         *(B(i, name, model="fluid", tool=None, loot="none", item=False, tags=[f"{NS}:warmth_sources"]) for i, name in FLUIDS),
         *(B(f"{i.removeprefix('liquid_')}_cauldron", f"{name.removeprefix('Liquid ')} Cauldron", model="full_cauldron", loot="cauldron", item=False, tex={"particle": i}, tags=["minecraft:cauldrons"]) for i, name in FLUIDS),
         *family(B, "candy_cane", "Candy Cane", "candy_cane_block", "f", "axe"),
@@ -78,6 +80,7 @@ def blocks(B, family) -> list:
         B("hanging_star_bell", "Hanging Star Bell", model="gold_glow"),
         # ---- The Solstice Confectionery Works
         *works_assets.blocks(B),
+        *ornament_assets.blocks(B),
     ]
 
 
@@ -115,7 +118,7 @@ LANG = {f"item.{NS}.{i}": name for i, name in BUCKETS + TOOLS} | works_assets.LA
     "biome.frostbound.spun_sugar_cloud_reefs": "Spun-Sugar Cloud Reefs",
 }
 
-MODELS = (*works_assets.MODELS, "signal", "mugs", "axle", "pebbles", "full_cauldron", "tunnel_crystal", "bright_cross", "turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom", "unseen")
+MODELS = (*works_assets.MODELS, *ornament_assets.MODELS, "signal", "mugs", "axle", "pebbles", "river_frost", "full_cauldron", "tunnel_crystal", "bright_cross", "turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom", "unseen")
 
 # What stays bare when it snows
 BARE = ["pressure_valve", "sweet_conveyor", "steam_shutter", "vault_lock", "dispatch_lever", "mint_sugar_grass", "glass_fluid_pipe", "copper_pipe_valve", "mint_rock_candy", "white_rock_candy", "pink_rock_candy", "golden_ribbon_block", "hanging_star_bell",
@@ -141,6 +144,8 @@ def model(b, g) -> str | None:
     me, t = g.ref(b.id), g.tex
     if b.model not in MODELS:
         return None
+    if b.model in ornament_assets.MODELS:
+        return ornament_assets.model(b, g)
     if b.model in works_assets.MODELS:
         return works_assets.model(b, g, put, bs, me, t, turned)
     if b.model == "turf":
@@ -235,6 +240,18 @@ def model(b, g) -> str | None:
         put(b.id, {"parent": "minecraft:block/block", "textures": {"particle": t(b.id), "rock": t(b.id)}, "elements": [
             box("rock", (2, 0, 8), (7, 3, 13)), box("rock", (3, 3, 9), (6, 4, 12), faces=("up", "north", "south", "west", "east")), box("rock", (9, 0, 3), (13, 2, 7)), box("rock", (11, 0, 11), (13, 1, 13))]})
         g.w(bs, {"variants": {"": [{"model": me} | ({"y": y} if y else {}) for y in (0, 90, 180, 270)]}})
+    elif b.model == "river_frost":
+        # one picture for every way of lying at the bank, drawn with the river to the north, and turned
+        variants = {}
+        for k, name in enumerate(("0000", "1000", "1100", "1010", "1110", "1111")):                    # which sides are open: north, east, south, west
+            put(f"{b.id}_{k}", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {"particle": t(f"{b.id}_{k}"), "frost": t(f"{b.id}_{k}")},
+                                "elements": [{"from": [0, 0.25, 0], "to": [16, 0.25, 16], "faces": {f: {"uv": uv, "texture": "#frost"} for f, uv in (("down", [0, 16, 16, 0]), ("up", [0, 0, 16, 16]))}}]})
+            for turn in range(4 if k else 1):
+                lies = name[4 - turn:] + name[:4 - turn]
+                variants.setdefault(",".join(f"{side}={'false' if lies[i] == '1' else 'true'}" for i, side in enumerate(SIDES)), {"model": f"{me}_{k}"} | ({"y": turn * 90} if turn else {}))
+        assert len(variants) == 16, len(variants)
+        g.w(bs, {"variants": variants})
+        return None
     elif b.model == "sugar_rock":
         put(b.id, g.glowing_cube(t(b.id), 8))
         g.w(bs, g.single(b))

@@ -78,6 +78,8 @@ public final class MusicTimetable {
     /** Back over the border within this time, and it is as if they had never left. */
     private static final int STEPPED_OUT = 1_200;
     private static final int QUIET_BEFORE_TURN = 3_600, TURN_LASTS = 500;
+    /** Relief comes this soon, and not again within this time. */
+    private static final int RELIEF = 40, RELIEVED = 6_000;
 
     private final Book book;
     private final IntBinaryOperator dice;
@@ -85,7 +87,7 @@ public final class MusicTimetable {
     private @Nullable Hour hour;
     private @Nullable Performance now;
     /** When they will have been here for long enough, the same for the land they have come from, and until when there is silence in any case. */
-    private int feltAt, feltBefore, left = -STEPPED_OUT, restUntil, quietSince = -QUIET_BEFORE_TURN, turned = -1;
+    private int feltAt, feltBefore, left = -STEPPED_OUT, restUntil, quietSince = -QUIET_BEFORE_TURN, turned = -1, began = -RELIEVED, relief = -1;
 
     /** @param dice a number from the first (included) to the second (excluded) */
     public MusicTimetable(Book book, IntBinaryOperator dice) {
@@ -133,6 +135,11 @@ public final class MusicTimetable {
         restUntil = Math.max(restUntil, time + dice.applyAsInt(AFTER_EVENT[0], AFTER_EVENT[1]));
     }
 
+    /** Out of the cold and into the warm: the land need not wait, unless they have heard it only just now. */
+    public void relieve(int time) {
+        if (now == null && time - began >= RELIEVED) feltAt = restUntil = relief = time + RELIEF;
+    }
+
     public @Nullable Performance now() { return now; }
 
     /** For the debug line: ticks until the land plays, if nothing comes between. */
@@ -144,7 +151,7 @@ public final class MusicTimetable {
         if (land != null) leave(time);
         land = where;
         int[] feel = grand || pace == Pace.CONSTANT ? FEEL_GRAND : FEEL;
-        feltAt = back ? felt : time + dice.applyAsInt(feel[0], feel[1]);
+        feltAt = time <= relief ? relief : back ? felt : time + dice.applyAsInt(feel[0], feel[1]);
     }
 
     private void leave(int time) {
@@ -156,6 +163,7 @@ public final class MusicTimetable {
 
     private Performance begin(Occasion occasion, String where, int time) {
         String piece = book.piece(where, hour);
+        began = time;
         now = new Performance(piece, occasion, time + book.length(piece) - FALL);
         return now;
     }

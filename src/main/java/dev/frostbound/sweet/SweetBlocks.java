@@ -40,6 +40,10 @@ public final class SweetBlocks {
     public static final DeferredBlock<PebblesBlock> CHOCOLATE_PEBBLES = register("chocolate_pebbles", PebblesBlock::new, p -> p.mapColor(MapColor.COLOR_BROWN).noCollision().instabreak()
             .sound(BlockSoundSets.PACKED_MUD).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
 
+    /** Lies on the river and is not for anybody's pocket, so it has no item. */
+    public static final DeferredBlock<RiverFrostBlock> RIVER_FROST = ModBlocks.BLOCKS.registerBlock("river_frost", RiverFrostBlock::new, p -> p.mapColor(MapColor.ICE).noCollision().noOcclusion().replaceable().instabreak()
+            .randomTicks().noLootTable().sound(BlockSoundSets.GLASS).pushReaction(PushReaction.POPPED));
+
     public static final DeferredBlock<FenceBlock> CANDY_CANE_FENCE = register("candy_cane_fence", FenceBlock::new, p -> p.mapColor(MapColor.COLOR_RED).strength(1.5f, 3.0f).sound(BlockSoundSets.WOOD));
     public static final DeferredBlock<CocoaMugsBlock> COCOA_MUGS = ModBlocks.BLOCKS.registerBlock("cocoa_mugs", CocoaMugsBlock::new, p -> p.mapColor(MapColor.COLOR_RED).noOcclusion().strength(0.2f).sound(BlockSoundSets.DECORATED_POT).pushReaction(PushReaction.POPPED));
     public static final DeferredBlock<MillWheelBlock> MILL_WHEEL = register("mill_wheel", MillWheelBlock::new, p -> p.mapColor(MapColor.TERRACOTTA_BROWN).noOcclusion().strength(2.5f, 4.0f).sound(BlockSoundSets.WOOD));

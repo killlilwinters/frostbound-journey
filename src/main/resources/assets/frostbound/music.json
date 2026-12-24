@@ -100,7 +100,41 @@
     "frozen_sea_evening": 62,
     "bazaar_morning": 58,
     "bazaar_evening": 60,
-    "bazaar_night": 110
+    "bazaar_night": 110,
+    "chocolate_river_valley": 106,
+    "chocolate_river_valley_morning": 55,
+    "chocolate_river_valley_evening": 66,
+    "chocolate_river_valley_night": 120,
+    "glass_pipe_caramel_gorge": 124,
+    "glass_pipe_caramel_gorge_morning": 62,
+    "glass_pipe_caramel_gorge_evening": 70,
+    "glass_pipe_caramel_gorge_night": 126,
+    "marshmallow_snowdrifts": 109,
+    "marshmallow_snowdrifts_morning": 62,
+    "marshmallow_snowdrifts_evening": 71,
+    "marshmallow_snowdrifts_night": 130,
+    "toy_train_alpine_pass": 114,
+    "toy_train_alpine_pass_morning": 60,
+    "toy_train_alpine_pass_day": 104,
+    "toy_train_alpine_pass_evening": 73,
+    "praline_caramel_badlands": 125,
+    "praline_caramel_badlands_morning": 71,
+    "praline_caramel_badlands_evening": 82,
+    "praline_caramel_badlands_night": 145,
+    "peppermint_geyser_springs": 120,
+    "peppermint_geyser_springs_morning": 64,
+    "peppermint_geyser_springs_evening": 67,
+    "peppermint_geyser_springs_night": 126,
+    "heaven_touched_solstice_glade": 152,
+    "heaven_touched_solstice_glade_morning": 65,
+    "heaven_touched_solstice_glade_evening": 70,
+    "heaven_touched_solstice_glade_night": 137,
+    "spun_sugar_cloud_reefs": 109,
+    "spun_sugar_cloud_reefs_morning": 58,
+    "spun_sugar_cloud_reefs_evening": 67,
+    "spun_sugar_cloud_reefs_night": 125,
+    "confectionery_works": 133,
+    "confectionery_works_frozen": 147
   },
   "hours": {
     "sleigh_bell_woods": {
@@ -217,6 +251,46 @@
       "morning": "bazaar_morning",
       "evening": "bazaar_evening",
       "night": "bazaar_night"
+    },
+    "chocolate_river_valley": {
+      "morning": "chocolate_river_valley_morning",
+      "evening": "chocolate_river_valley_evening",
+      "night": "chocolate_river_valley_night"
+    },
+    "glass_pipe_caramel_gorge": {
+      "morning": "glass_pipe_caramel_gorge_morning",
+      "evening": "glass_pipe_caramel_gorge_evening",
+      "night": "glass_pipe_caramel_gorge_night"
+    },
+    "marshmallow_snowdrifts": {
+      "morning": "marshmallow_snowdrifts_morning",
+      "evening": "marshmallow_snowdrifts_evening",
+      "night": "marshmallow_snowdrifts_night"
+    },
+    "toy_train_alpine_pass": {
+      "morning": "toy_train_alpine_pass_morning",
+      "day": "toy_train_alpine_pass_day",
+      "evening": "toy_train_alpine_pass_evening"
+    },
+    "praline_caramel_badlands": {
+      "morning": "praline_caramel_badlands_morning",
+      "evening": "praline_caramel_badlands_evening",
+      "night": "praline_caramel_badlands_night"
+    },
+    "peppermint_geyser_springs": {
+      "morning": "peppermint_geyser_springs_morning",
+      "evening": "peppermint_geyser_springs_evening",
+      "night": "peppermint_geyser_springs_night"
+    },
+    "heaven_touched_solstice_glade": {
+      "morning": "heaven_touched_solstice_glade_morning",
+      "evening": "heaven_touched_solstice_glade_evening",
+      "night": "heaven_touched_solstice_glade_night"
+    },
+    "spun_sugar_cloud_reefs": {
+      "morning": "spun_sugar_cloud_reefs_morning",
+      "evening": "spun_sugar_cloud_reefs_evening",
+      "night": "spun_sugar_cloud_reefs_night"
     }
   }
 }

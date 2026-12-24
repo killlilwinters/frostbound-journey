@@ -24,6 +24,7 @@ final class SweetEvents {
 
     static void install(IEventBus bus) {
         bus.addListener(PipeAmbush::tick);
+        bus.addListener(GoblinHide::tick);
         Trains.install(bus);
         bus.addListener((LivingIncomingDamageEvent event) -> {
             var source = event.getSource();

@@ -23,13 +23,14 @@ import numpy as np  # noqa: E402
 import events  # noqa: E402
 import lands_new  # noqa: E402
 import lands_old  # noqa: E402
+import lands_sweet  # noqa: E402
 import remixes  # noqa: E402
 from export import ffmpeg  # noqa: E402
 from synth import SR, lufs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "src/main/resources/assets/frostbound/sounds/music"
-PIECES = lands_new.PIECES | lands_old.PIECES | events.PIECES | remixes.PIECES
+PIECES = lands_new.PIECES | lands_old.PIECES | events.PIECES | remixes.PIECES | lands_sweet.PIECES
 
 
 def measure(x: np.ndarray) -> str:

@@ -1,7 +1,10 @@
 package dev.frostbound.tale.world;
 
+import dev.frostbound.sweet.RiverFrostBlock;
 import dev.frostbound.sweet.SweetBlocks;
 import dev.frostbound.worldgen.FrostboundBiomes;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -12,9 +15,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
 /** The rivers of the sweet lands. The land is dug as any other, and vanilla fills it with water; before anything else is built, this pours out the water and fills in what belongs there. */
 final class SweetWaters {
+    /** Where along the banks the cold gets a hold. */
+    private static final SimplexNoise COLD = new SimplexNoise(new LegacyRandomSource(5170L));
+
     private SweetWaters() {}
 
     /** What the rivers and pools of a land are filled with, or null where water is water. */
@@ -23,6 +31,33 @@ final class SweetWaters {
             : land.is(FrostboundBiomes.GLASS_PIPE_CARAMEL_GORGE) || land.is(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS) ? SweetBlocks.LIQUID_CARAMEL.get()
             : land.is(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS) ? SweetBlocks.PEPPERMINT_SPRING_WATER.get() : null;
         return fluid == null ? null : fluid.defaultBlockState();
+    }
+
+    /** The skin of frost along the banks of the chocolate river: in long pieces with gaps between them, a step or two wide, and never in the middle. Comes last, so that docks and bridges stand in it. */
+    static boolean frost(Brush b) {
+        WorldGenLevel level = b.level();
+        int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
+        List<BlockPos> laid = new ArrayList<>();
+        for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) {
+            BlockPos p = new BlockPos(x, CocoaValley.LEVEL + 1, z);
+            if (!open(level, p) || !level.getBiome(p).is(FrostboundBiomes.CHOCOLATE_RIVER_VALLEY)) continue;
+            double cold = COLD.get(x * 0.075, z * 0.075) + 0.35 * COLD.get(x * 0.31 + 90, z * 0.31);
+            if (cold < -0.12) continue;
+            int bank = 3;
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (level.getFluidState(p.offset(dx, -1, dz)).isEmpty()) bank = Math.min(bank, Math.abs(dx) + Math.abs(dz));
+            if (bank == 1 || bank == 2 && cold > 0.22) laid.add(p);
+        }
+        RiverFrostBlock skin = SweetBlocks.RIVER_FROST.get();
+        for (BlockPos p : laid) level.setBlock(p, skin.defaultBlockState(), 2);
+        for (BlockPos p : laid) level.setBlock(p, skin.at(level, p), 2);
+        // the frost of the chunks next door, which could not know of this one
+        for (int k = 0; k < 16; k++) for (BlockPos p : new BlockPos[] {new BlockPos(x0 - 1, CocoaValley.LEVEL + 1, z0 + k), new BlockPos(x0 + 16, CocoaValley.LEVEL + 1, z0 + k),
+            new BlockPos(x0 + k, CocoaValley.LEVEL + 1, z0 - 1), new BlockPos(x0 + k, CocoaValley.LEVEL + 1, z0 + 16)}) if (level.getBlockState(p).is(skin)) level.setBlock(p, skin.at(level, p), 2);
+        return !laid.isEmpty();
+    }
+
+    private static boolean open(WorldGenLevel level, BlockPos p) {
+        return level.getBlockState(p).isAir() && level.getBlockState(p.below()).is(SweetBlocks.LIQUID_CHOCOLATE) && level.getFluidState(p.below()).isSource();
     }
 
     static boolean pour(Brush b) {

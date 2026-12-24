@@ -1,7 +1,7 @@
 """Turns finished renders into the records of the game.
 
     python -E tools/music/export.py <folder with the renders>      expects <song>_final/master.wav in it; needs ffmpeg
-    python -E tools/music/export.py --lands                        presses the pieces of three lands, once through and faded out at the end
+    python -E tools/music/export.py --lands [song ...]             presses the pieces of lands (all of them, or those named), once through and faded out at the end
 
 Writes assets/frostbound/sounds/records/<song>.ogg (mono, so that a jukebox has a place in the world, and streamed) and tools/party/songs.json with
 the lengths, which tools/party/gen_party.py puts into the jukebox songs. Run gen_party.py and gen_assets.py afterwards.
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RECORDS = ROOT / "src/main/resources/assets/frostbound/sounds/records"
 SONGS = ("midnight_aurora", "peppermint_waltz", "clockwork_toybox")
 LANDS = {"dies_irae_in_frost": "stained_glass_cathedral_glade", "the_infinite_cold": "astral_observatory_peaks", "waltz_of_the_clockwork_pines": "clockwork_pines",
-         "the_keeper_of_the_seal": "boss_arch_deacon"}
+         "the_keeper_of_the_seal": "boss_arch_deacon", "symphony_of_cocoa_and_brass": "confectionery_works"}
 PARTING = 7                                                              # seconds a loop takes to end on a record
 
 
@@ -41,7 +41,7 @@ def main():
     lengths = json.loads(book.read_text(encoding="utf-8")) if book.exists() else {}
     RECORDS.mkdir(parents=True, exist_ok=True)
     if sys.argv[1] == "--lands":
-        takes = {song: RECORDS.parent / "music" / f"{land}.ogg" for song, land in LANDS.items()}
+        takes = {song: RECORDS.parent / "music" / f"{land}.ogg" for song, land in LANDS.items() if song in (sys.argv[2:] or LANDS)}
     else:
         takes = {song: Path(sys.argv[1]) / f"{song}_final" / "master.wav" for song in SONGS}
     for song, take in takes.items():

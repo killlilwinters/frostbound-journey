@@ -365,7 +365,7 @@ public final class CloudIsland extends Canvas {
         set(side * half, 1, -deep + 2, "red_bed facing=north part=foot");
         set(side * half, 1, -deep + 1, "red_bed facing=north part=head");
         set(side * (half - 1), 1, -deep + 1, "bookshelf");
-        set(side * (half - 1), 2, -deep + 1, pick("frostbound:reindeer_plushie facing=south", "frostbound:snowman_plushie facing=south", "lantern"));
+        set(side * (half - 1), 2, -deep + 1, pick("frostbound:reindeer_plushie facing=south", "frostbound:snowman_plushie facing=south", "lantern", "frostbound:porcelain_angel rotation=0"));
         chest(-side * half, 1, -deep + 1, "elf_cottage", "south");
         set(-side * half, 1, -1, "crafting_table");
         set(side * half, 1, -1, pick("bookshelf", "frostbound:toy_block_a", "loom facing=south", "barrel facing=up"));

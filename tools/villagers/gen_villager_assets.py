@@ -132,7 +132,8 @@ def rockets(price, count, flight, currency=EMERALD):
 def trades():
     merchant = [
         [buy("minecraft:snowball", 16), sell("frostbound:gingerbread_cookie", 1, 6), sell("minecraft:sweet_berries", 1, 8),
-         sell("frostbound:hot_cocoa_mug", 1, 2), sell("frostbound:red_pom_pom_beanie", 3, uses=6)],
+         sell("frostbound:hot_cocoa_mug", 1, 2), sell("frostbound:red_pom_pom_beanie", 3, uses=6),
+         sell("frostbound:porcelain_angel", 3, uses=6)],
         [sell("frostbound:roast_goose", 2, 2), sell("frostbound:peppermint_bark", 1, 4),
          sell("minecraft:rabbit_hide", 1, 4), buy("frostbound:ice_solstice_shard", 3, 2),
          sell("frostbound:festive_scarf", 2, uses=6), sell("frostbound:santa_hat", 4, uses=6), sell("frostbound:elf_cap", 4, uses=6),
@@ -188,7 +189,7 @@ def trades():
                 keys.append("frostbound:" + key)
             assert len(keys) == len(set(keys))
             write(DATA / f"trade_set/{job}/level_{level}.json", {
-                "amount": min(3, len(keys)), "trades": keys, "random_sequence": f"frostbound:trade_set/{job}/level_{level}",
+                "amount": min(4 if (job, level) == ("winter_merchant", 1) else 3, len(keys)), "trades": keys, "random_sequence": f"frostbound:trade_set/{job}/level_{level}",
             })
 
 

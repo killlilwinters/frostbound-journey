@@ -82,5 +82,13 @@
         "stream": true
       }
     ]
+  },
+  "music_disc.symphony_of_cocoa_and_brass": {
+    "sounds": [
+      {
+        "name": "frostbound:records/symphony_of_cocoa_and_brass",
+        "stream": true
+      }
+    ]
   }
 }

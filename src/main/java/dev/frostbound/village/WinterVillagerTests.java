@@ -1,17 +1,26 @@
 package dev.frostbound.village;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.block.PorcelainAngelBlock;
+import dev.frostbound.registry.ModBlocks;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -28,7 +37,31 @@ final class WinterVillagerTests {
         checkJob(test, "winter_market_stall", "winter_merchant");
         checkJob(test, "firework_workbench", "pyrotechnician");
         checkJob(test, "croupier_podium", "fair_croupier");
+        angel(test);
         test.succeed();
+    }
+
+    /** Whoever sets the porcelain angel down is looked at, from wherever they stand, and most winter merchants have one to sell. */
+    private static void angel(GameTestHelper test) {
+        var angel = ModBlocks.PORCELAIN_ANGEL.get();
+        BlockPos floor = test.absolutePos(new BlockPos(1, 1, 1));
+        test.getLevel().setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+        var player = test.makeMockPlayer(GameType.SURVIVAL);
+        for (int turn = 0; turn < 16; turn++) {
+            player.setYRot(turn * 22.5F - 180);                                                       // 0: they look north, so it looks south
+            var hit = new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false);
+            var state = angel.getStateForPlacement(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, new ItemStack(angel), hit));
+            test.assertTrue(state != null && state.getValue(PorcelainAngelBlock.ROTATION) == turn, "Seen from " + turn + " it looks to " + state);
+        }
+        test.assertTrue(angel.looking(Direction.WEST).getValue(PorcelainAngelBlock.ROTATION) == 4 && angel.looking(Direction.SOUTH).rotate(Rotation.CLOCKWISE_90) == angel.looking(Direction.WEST), "It turns the wrong way");
+        var profession = BuiltInRegistries.VILLAGER_PROFESSION.get(Frostbound.id("winter_merchant")).orElseThrow();
+        int sold = 0;
+        for (int k = 0; k < 24; k++) {
+            var villager = new Villager(EntityTypes.VILLAGER, test.getLevel());
+            villager.setVillagerData(villager.getVillagerData().withProfession(profession).withLevel(1));
+            if (villager.getOffers().stream().anyMatch(offer -> offer.getResult().is(angel.asItem()))) sold++;
+        }
+        test.assertTrue(sold >= 8, "Only " + sold + " of 24 merchants sell the angel");
     }
 
     private static void checkJob(GameTestHelper test, String block, String job) {

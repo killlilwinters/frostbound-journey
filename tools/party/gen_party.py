@@ -32,6 +32,7 @@ RECORDS = {
     "the_infinite_cold": ("The Infinite Cold", 13, ("#27345e", "#4a68a0", "#a9c3dc")),
     "waltz_of_the_clockwork_pines": ("Waltz of the Clockwork Pines", 11, ("#39543f", "#6b7f4e", "#b79a5c")),
     "the_keeper_of_the_seal": ("The Keeper of the Seal", 15, ("#1f2a3a", "#3f7f98", "#b9dbe6")),
+    "symphony_of_cocoa_and_brass": ("Symphony of Cocoa & Brass", 9, ("#5a3822", "#a5834b", "#d9b98a")),
 }
 
 

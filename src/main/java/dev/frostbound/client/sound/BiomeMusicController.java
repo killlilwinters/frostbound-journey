@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Every land has its own piece in an arrangement for every hour of the day. It plays it softly, now and then, to those who stay ({@link MusicTimetable}). What happens there may take
- * over: a boss, a raid or the labyrinth, and those go on for as long as they last; a blizzard lies over whatever the land plays. Vanilla's music is silent in the
+ * over: a boss, a raid, the labyrinth or the frozen wing of the Works, and those go on for as long as they last; a blizzard lies over whatever the land plays. Vanilla's music is silent in the
  * Overworld and in Santa's realm and untouched everywhere else.
  */
 public final class BiomeMusicController {
@@ -56,7 +56,9 @@ public final class BiomeMusicController {
     private static final double UNDER_WATER = 850.0, UNDER_GROUND = 550.0, FAR_ABOVE = 260.0;
     private static final Set<String> SANCTUARIES = Set.of("candlelit_waxwood", "stained_glass_cathedral_glade", "abbey");
     private static final Set<String> CAVES = Set.of("solstice_crystal_caverns", "frost_coral_caverns");
-    private static final String FIRST = "frosted_pine_valley", STORM = "whiteout", VILLAGE = "bazaar", CASTLE = "santas_realm", SILENCE = "", ABBEY = "abbey", ABBEY_PIECE = "stained_glass_cathedral_glade";
+    private static final String FIRST = "frosted_pine_valley", STORM = "whiteout", VILLAGE = "bazaar", CASTLE = "santas_realm", WORKS = "confectionery_works", SILENCE = "", ABBEY = "abbey", ABBEY_PIECE = "stained_glass_cathedral_glade";
+    /** Places that are events in themselves. */
+    private static final Set<String> GRAND = Set.of(CASTLE, WORKS);
     private static final Repertoire BOOK = Repertoire.read();
 
     private static final List<MusicVoice> LEAVING = new ArrayList<>();
@@ -82,7 +84,10 @@ public final class BiomeMusicController {
         gameBus.addListener(BiomeMusicController::onPauseScreen);
     }
 
-    public static void accept(MusicCue now) { cue = now; }
+    public static void accept(MusicCue now) {
+        if (cue == MusicCue.WORKS_FROZEN && now == MusicCue.WORKS) timetable.relieve(time);
+        cue = now;
+    }
 
     /** For the screenshot tool and the debug command: what is playing, what is on its way out, and where the music thinks it is. */
     public static String report() {
@@ -128,7 +133,7 @@ public final class BiomeMusicController {
             play(mc, event, boss ? BATTLE : DANGER, boss ? BOSS_FADE : CROSSFADE);
         } else {
             boolean sky = level.dimension() == Level.OVERWORLD && level.getBrightness(LightLayer.SKY, BlockPos.containing(player.getEyePosition())) > 0;
-            var due = timetable.tick(time, SILENCE.equals(land) ? null : land, level.getOverworldClockTime(), sky, CASTLE.equals(land),
+            var due = timetable.tick(time, SILENCE.equals(land) ? null : land, level.getOverworldClockTime(), sky, land != null && GRAND.contains(land),
                 MusicTimetable.Pace.valueOf(mc.options.musicFrequency().get().name()));
             if (due != null) play(mc, due.piece(), due.occasion().loudness, MusicTimetable.RISE);
             else play(mc, null, 1.0F, MusicTimetable.FALL);
@@ -151,7 +156,12 @@ public final class BiomeMusicController {
         where = level;
         stood = player.position();
         if (!level.hasChunk(player.chunkPosition().x(), player.chunkPosition().z())) return land == null ? SILENCE : land;     // nothing to see yet
-        String here = cue == MusicCue.BAZAAR ? VILLAGE : cue == MusicCue.ABBEY ? ABBEY : landAt(level, player.blockPosition());
+        String here = switch (cue) {
+            case BAZAAR -> VILLAGE;
+            case ABBEY -> ABBEY;
+            case WORKS, WORKS_FROZEN -> WORKS;
+            default -> landAt(level, player.blockPosition());
+        };
         if (land == null || arrived) {
             settle(here);
             arrived = false;
@@ -195,7 +205,8 @@ public final class BiomeMusicController {
         return switch (cue) {
             case RAID -> "raid";
             case LABYRINTH -> "labyrinth";
-            case BAZAAR, ABBEY, NONE -> null;
+            case WORKS_FROZEN -> "confectionery_works_frozen";
+            case BAZAAR, ABBEY, WORKS, NONE -> null;
         };
     }
 

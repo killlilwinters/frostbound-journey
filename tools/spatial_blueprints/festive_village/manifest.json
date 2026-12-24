@@ -249,7 +249,7 @@
       "pools": [
         "frostbound:festive_village/stall_gifts"
       ],
-      "villagers": 0,
+      "villagers": 1,
       "jigsaws": 1
     },
     "structure/festive_village/stall_hats.nbt": {
@@ -474,6 +474,8 @@
     "frostbound:peppermint_log[axis=y]",
     "frostbound:peppermint_planks",
     "frostbound:pink_ornament_glass",
+    "frostbound:porcelain_angel[rotation=0]",
+    "frostbound:porcelain_angel[rotation=4]",
     "frostbound:red_candy_block",
     "frostbound:red_gift_block",
     "frostbound:red_gumdrop_block",

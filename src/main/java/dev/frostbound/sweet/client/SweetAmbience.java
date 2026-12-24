@@ -1,6 +1,7 @@
 package dev.frostbound.sweet.client;
 
 import dev.frostbound.client.ClientFrostState;
+import dev.frostbound.registry.ModParticles;
 import dev.frostbound.registry.ModSounds;
 import dev.frostbound.sweet.GlassPipeBlock;
 import dev.frostbound.sweet.PipeContents;
@@ -99,12 +100,25 @@ final class SweetAmbience {
         if (level == null || game.player == null || game.isPaused()) return;
         RandomSource random = level.getRandom();
         long time = level.getGameTime();
+        if (ClientFrostState.state().liberated()) mist(level, BlockPos.containing(game.player.getEyePosition()), random);
         for (Voice v : VOICES) {
             int beat = ClientFrostState.state().liberated() ? v.beat * 2 / 3 : v.beat;                 // everything runs faster once the heavens are open again
             if (time % beat != 0 || random.nextFloat() > v.chance || !level.getBiome(game.player.blockPosition()).is(v.land)) continue;
             Vec3 ear = game.player.getEyePosition();
             if (v.at == null || !v.at.closerToCenterThan(ear, v.reach * 1.4) || !v.source.test(level.getBlockState(v.at)) || random.nextInt(12) == 0) v.at = find(level, v, BlockPos.containing(ear), random);
             if (v.at != null) level.playLocalSound(v.at, v.sound.get(), SoundSource.AMBIENT, v.volume, Mth.lerp(random.nextFloat(), v.low, v.high), false);
+        }
+    }
+
+    /** Free of the winter, the chocolate river steams richly, and a golden mist climbs from it and drifts over the valley. */
+    private static void mist(ClientLevel level, BlockPos round, RandomSource random) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int t = 0; t < 26; t++) {
+            p.set(round.getX() + Mth.nextInt(random, -30, 30), 62, round.getZ() + Mth.nextInt(random, -30, 30));
+            if (!level.getFluidState(p).is(SweetFluids.CHOCOLATE.get()) || !level.getBlockState(p.above()).isAir() || !level.getBiome(p).is(FrostboundBiomes.CHOCOLATE_RIVER_VALLEY)) continue;
+            double x = p.getX() + random.nextDouble(), z = p.getZ() + random.nextDouble(), wind = level.getGameTime() * 0.0006;
+            if (random.nextInt(3) == 0) level.addParticle(ModParticles.STEAM.get(), x, 63, z, Math.cos(wind) * 0.012, 0.035 + random.nextDouble() * 0.03, Math.sin(wind) * 0.012);
+            else level.addAlwaysVisibleParticle(ModParticles.HEAVEN_DUST.get(), x, 63 + random.nextDouble() * 3, z, Math.cos(wind) * 0.03, 0.012 + random.nextDouble() * 0.03, Math.sin(wind) * 0.03);
         }
     }
 

@@ -1,5 +1,6 @@
 package dev.frostbound.tale.world;
 
+import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.tale.CandleBlocks;
 import dev.frostbound.tale.HangingNetBlock;
 import dev.frostbound.tale.HarborBlocks;
@@ -8,6 +9,7 @@ import dev.frostbound.tale.LoreSigns;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
@@ -60,6 +62,11 @@ final class Clutter {
     static void lectern(Brush b, BlockPos at, Direction reader, String book) {
         b.force(at, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, reader).setValue(LecternBlock.HAS_BOOK, true));
         if (b.reach(at) && b.level().getBlockEntity(at) instanceof LecternBlockEntity desk) desk.setBook(LoreBooks.of(book));
+    }
+
+    /** What stands on a table is what it always is, except that now and then somebody has put a porcelain angel there instead. The place decides, so that nothing else in the house is dealt out differently. */
+    static BlockState keepsake(BlockPos at, Direction out, BlockState else_) {
+        return Math.floorMod(Mth.getSeed(at) >> 5, 5) == 0 ? ModBlocks.PORCELAIN_ANGEL.get().looking(out) : else_;
     }
 
     // ------------------------------------------------------------------------- goods

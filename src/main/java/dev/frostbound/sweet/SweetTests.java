@@ -7,6 +7,7 @@ import dev.frostbound.citadel.CitadelTests;
 import dev.frostbound.effect.ChilledEffect;
 import dev.frostbound.entity.ModEntities;
 import dev.frostbound.entity.mob.LegionMob;
+import dev.frostbound.entity.mob.SnowballGoblin;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.registry.ModEffects;
 import dev.frostbound.registry.ModItems;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
@@ -52,6 +54,8 @@ final class SweetTests {
         tests.register("sweet_geyser", () -> SweetTests::geyser);
         tests.register("sweet_arms", () -> SweetTests::arms);
         tests.register("sweet_ambush", () -> SweetTests::ambush);
+        tests.register("sweet_hide", () -> SweetTests::hide);
+        tests.register("sweet_frost", () -> SweetTests::frost);
         tests.register("sweet_train", () -> SweetTests::train);
         tests.register("sweet_timetable", () -> SweetTests::timetable);
         tests.register("sweet_skyrail", () -> SweetTests::skyrail);
@@ -148,6 +152,51 @@ final class SweetTests {
                 raiders.forEach(LegionMob::discard);
                 CitadelTests.leave(walker);
                 stage(level, 12600, false);
+            })
+            .thenSucceed();
+    }
+
+    /** Goblins come only where marshmallow hides them, and whoever they lie in wait for does not see them. */
+    private static void hide(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        BlockPos from = stage(level, 14600, true);
+        ServerPlayer walker = CitadelTests.fighter(t, Vec3.atBottomCenterOf(from));
+        t.assertTrue(GoblinHide.crouch(level, walker, 5, 14) == 0, "They crouch in the open");
+        for (BlockPos p : BlockPos.betweenClosed(from.offset(-6, 0, 8), from.offset(6, 3, 9))) level.setBlock(p, SweetBlocks.MARSHMALLOW_BLOCK.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        int[] came = {0};
+        t.startSequence()
+            .thenExecuteAfter(12, () -> came[0] = GoblinHide.crouch(level, walker, 5, 16))
+            .thenExecuteAfter(1, () -> {
+                var goblins = level.getEntitiesOfClass(SnowballGoblin.class, new AABB(from).inflate(20));
+                t.assertTrue(came[0] >= 2 && goblins.size() == came[0], came[0] + " came, " + goblins.size() + " are there");
+                for (SnowballGoblin goblin : goblins) t.assertTrue(goblin.getZ() > from.getZ() + 9 && !walker.hasLineOfSight(goblin), "One can be seen at " + goblin.position().subtract(Vec3.atLowerCornerOf(from)));
+                goblins.forEach(SnowballGoblin::discard);
+                CitadelTests.leave(walker);
+                stage(level, 14600, false);
+            })
+            .thenSucceed();
+    }
+
+    /** Frost lies on the river, holds on to the bank and to other frost, breaks under a foot, and goes when the river does. */
+    private static void frost(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        BlockPos from = stage(level, 14800, true);
+        for (int x = 0; x < 3; x++) level.setBlock(from.offset(x, -1, 0), SweetBlocks.LIQUID_CHOCOLATE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        RiverFrostBlock skin = SweetBlocks.RIVER_FROST.get();
+        level.setBlockAndUpdate(from, skin.at(level, from));
+        t.assertTrue(!level.getBlockState(from).getValue(RiverFrostBlock.side(Direction.EAST)) && level.getBlockState(from).getValue(RiverFrostBlock.side(Direction.WEST)), "It does not know the river from the bank");
+        level.setBlockAndUpdate(from.east(), skin.at(level, from.east()));
+        t.assertTrue(level.getBlockState(from).getValue(RiverFrostBlock.side(Direction.EAST)), "Frost does not hold on to frost");
+        t.assertTrue(!skin.defaultBlockState().canSurvive(level, from.north()), "Frost on dry land");
+        Chicken foot = mob(level, EntityTypes.CHICKEN, Vec3.atBottomCenterOf(from));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(level.getBlockState(from).isAir(), "It carries a chicken"))
+            .thenExecute(() -> {
+                foot.discard();
+                t.assertTrue(level.getBlockState(from.east()).is(skin) && !level.getBlockState(from.east()).getValue(RiverFrostBlock.side(Direction.WEST)), "What is left does not fray");
+                level.setBlockAndUpdate(from.offset(1, -1, 0), Blocks.STONE.defaultBlockState());
+                t.assertTrue(level.getBlockState(from.east()).isAir(), "Frost without a river");
+                stage(level, 14800, false);
             })
             .thenSucceed();
     }

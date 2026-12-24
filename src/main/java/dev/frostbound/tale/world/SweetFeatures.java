@@ -6,6 +6,7 @@ final class SweetFeatures {
 
     static void register() {
         TaleFeatures.add("sweet_waters", SweetWaters::pour);
+        TaleFeatures.add("river_frost", SweetWaters::frost);
 
         TaleFeatures.grow("cane_tree", Landing.TOWN, CocoaValley::cane);
         TaleFeatures.grow("lollipop_grove", Landing.TOWN, CocoaValley::lollies);

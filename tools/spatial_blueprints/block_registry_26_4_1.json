@@ -1,6 +1,15 @@
 {
  "_note": "Valid block ids for Minecraft 26.4.1 + The Frostbound Journey, with property names -> allowed values (derived from blockstate files; properties not listed may still exist with defaults, e.g. waterlogged).",
  "blocks": {
+  "frostbound:amber_glowstone": {},
+  "frostbound:amber_note_chime": {},
+  "frostbound:amethyst_note_chime": {},
+  "frostbound:archive_brass_lantern": {
+   "hanging": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:aurora_moss_block": {},
   "frostbound:aurora_moss_carpet": {},
   "frostbound:aurora_portal": {
@@ -9,6 +18,7 @@
     "z"
    ]
   },
+  "frostbound:aurora_prismatic_glowstone": {},
   "frostbound:aurora_slot_machine": {
    "facing": [
     "east",
@@ -19,10 +29,120 @@
   },
   "frostbound:aurora_star_block": {},
   "frostbound:aurora_star_ore": {},
+  "frostbound:aurora_tunnel_crystal": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ],
+   "hue": [
+    "cyan",
+    "gold",
+    "violet"
+   ]
+  },
+  "frostbound:beeswax_pillar_block": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:bell_rope": {
+   "part": [
+    "grip",
+    "rope",
+    "tail"
+   ]
+  },
+  "frostbound:bellflower_lamp": {
+   "hanging": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:bellflower_petal_block": {},
+  "frostbound:bellflower_petal_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:bellflower_petal_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:berry_syrup": {},
+  "frostbound:berry_syrup_cauldron": {},
+  "frostbound:blue_button_flower": {},
   "frostbound:blue_gift_block": {},
   "frostbound:blue_ornament_glass": {},
+  "frostbound:blue_painted_fence": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:blue_toy_planks": {},
+  "frostbound:bog_willow_log": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:bonsai_pine_log": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:bound_pages": {},
   "frostbound:brass_block": {},
+  "frostbound:brass_organ_pipe": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "mouth": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:brass_pipe": {
    "axis": [
     "x",
@@ -30,10 +150,52 @@
     "z"
    ]
   },
+  "frostbound:brass_sleigh_bell": {
+   "swing": [
+    "0",
+    "1",
+    "2"
+   ]
+  },
+  "frostbound:brass_telescope": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:butterscotch_band_block": {},
   "frostbound:candlelit_glass": {},
   "frostbound:candy_cane_block": {},
+  "frostbound:candy_cane_fence": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:candy_cane_sprout": {},
   "frostbound:candy_stick": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:caramel_cauldron": {},
+  "frostbound:carved_gothic_pillar": {
    "axis": [
     "x",
     "y",
@@ -48,11 +210,137 @@
     "west"
    ]
   },
+  "frostbound:carved_terrace_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:carved_terrace_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:carved_terrace_stone": {},
+  "frostbound:carved_terrace_wall": {
+   "up": [
+    "false",
+    "true"
+   ],
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:cathedral_mossy_ashlar": {},
+  "frostbound:cathedral_mossy_ashlar_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:cathedral_mossy_ashlar_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:cathedral_mossy_ashlar_wall": {
+   "up": [
+    "false",
+    "true"
+   ],
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:cauldron_spring_water": {},
+  "frostbound:celestial_light_beam": {},
+  "frostbound:celestial_star_crystal": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ]
+  },
   "frostbound:cherry_syrup_ice": {},
   "frostbound:chocolate_bricks": {},
+  "frostbound:chocolate_cauldron": {},
+  "frostbound:chocolate_pebbles": {},
   "frostbound:clockwork_gear": {},
   "frostbound:cloud_block": {},
   "frostbound:cocoa_cauldron": {},
+  "frostbound:cocoa_crate": {},
+  "frostbound:cocoa_mugs": {
+   "full": [
+    "false",
+    "true"
+   ],
+   "mugs": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ]
+  },
+  "frostbound:cocoa_pine_leaves": {},
   "frostbound:colored_string_lights": {
    "north": [
     "false",
@@ -71,6 +359,27 @@
     "true"
    ]
   },
+  "frostbound:confectioner_treasury_chest": {},
+  "frostbound:copper_observatory_lamp": {
+   "hanging": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:copper_pipe_joint": {},
+  "frostbound:copper_pipe_valve": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ]
+  },
+  "frostbound:copper_pump_joint": {},
+  "frostbound:cotton_candy_cloud_cyan": {},
+  "frostbound:cotton_candy_cloud_pink": {},
   "frostbound:countdown_clock": {
    "facing": [
     "east",
@@ -79,9 +388,122 @@
     "west"
    ]
   },
+  "frostbound:cozy_quilted_bed": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "part": [
+    "foot",
+    "head"
+   ]
+  },
   "frostbound:cracked_chocolate_bricks": {},
   "frostbound:cracked_glacial_wall": {},
+  "frostbound:cream_loose_yarn": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:cream_painted_fence": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:cream_toy_planks": {},
+  "frostbound:cream_yarn_block": {},
+  "frostbound:creeping_frost": {
+   "facing": [
+    "false",
+    "true"
+   ],
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ],
+   "up": [
+    "false",
+    "true"
+   ],
+   "down": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:crimson_berry_lantern": {
+   "hanging": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:crimson_fir_leaves": {},
+  "frostbound:crimson_frost_rose": {},
+  "frostbound:crimson_loose_yarn": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:crimson_wax_block": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:crimson_yarn_block": {},
   "frostbound:croupier_podium": {
    "facing": [
     "east",
@@ -91,9 +513,103 @@
    ]
   },
   "frostbound:cryo_glowstone": {},
+  "frostbound:crystal_bellflower_blossom": {},
   "frostbound:crystal_berry_bush": {},
+  "frostbound:cursed_permafrost": {},
+  "frostbound:cyan_glowstone": {},
+  "frostbound:cyan_prism_glass": {},
+  "frostbound:cyan_reef_lantern": {
+   "hanging": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:dark_chocolate_fence": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:dark_chocolate_log": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:dark_chocolate_planks": {},
+  "frostbound:dark_chocolate_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:dark_chocolate_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:dark_fudge_terracotta": {},
   "frostbound:deepslate_aurora_star_ore": {},
+  "frostbound:dispatch_lever": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "mended": [
+    "false",
+    "true"
+   ],
+   "powered": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:dripping_wax_overhang": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ],
+   "tip": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:elf_gift_crate": {},
+  "frostbound:ember_thyme": {},
+  "frostbound:ember_thyme_bush": {},
   "frostbound:emerald_crystal_cluster": {
    "facing": [
     "down",
@@ -108,7 +624,10 @@
     "true"
    ]
   },
+  "frostbound:emerald_glowstone": {},
+  "frostbound:emerald_note_chime": {},
   "frostbound:emerald_solstice_crystal_block": {},
+  "frostbound:everburning_hearth_candle": {},
   "frostbound:everfrost_icicle": {
    "attached": [
     "false",
@@ -152,8 +671,129 @@
     "west"
    ]
   },
+  "frostbound:fjord_slate": {},
+  "frostbound:fjord_slate_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:fjord_slate_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:fjord_slate_wall": {
+   "up": [
+    "false",
+    "true"
+   ],
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:frost_coral_chandelier": {},
+  "frostbound:frost_coral_cyan": {},
+  "frostbound:frost_coral_cyan_fan": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ]
+  },
+  "frostbound:frost_coral_magenta": {},
+  "frostbound:frost_coral_magenta_fan": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ]
+  },
+  "frostbound:frost_coral_pearl": {},
+  "frostbound:frost_coral_pearl_fan": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ]
+  },
+  "frostbound:frost_coral_violet": {},
+  "frostbound:frost_coral_violet_fan": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ]
+  },
   "frostbound:frost_crack": {},
+  "frostbound:frost_crocus": {},
+  "frostbound:frost_crystal_tuft": {},
+  "frostbound:frost_lance": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ],
+   "lean": [
+    "down",
+    "east",
+    "none",
+    "north",
+    "south",
+    "up",
+    "west"
+   ],
+   "part": [
+    "base",
+    "middle",
+    "tip"
+   ]
+  },
   "frostbound:frost_poinsettia": {},
+  "frostbound:frost_rimed_sail": {},
   "frostbound:frost_shards": {},
   "frostbound:frost_spike_trap": {
    "facing": [
@@ -170,13 +810,111 @@
    ]
   },
   "frostbound:frost_tuft": {},
+  "frostbound:frostbell": {},
+  "frostbound:frostcap_mushroom": {},
+  "frostbound:frostcap_stem": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:frosted_birch_leaves": {},
+  "frostbound:frosted_bookshelf": {},
   "frostbound:frosted_fern": {},
+  "frostbound:frosted_greenhouse_glass": {},
+  "frostbound:frosted_greenhouse_pane": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:frosted_limestone": {},
+  "frostbound:frosted_limestone_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:frosted_limestone_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:frosted_silver_grass": {},
+  "frostbound:frosted_willow_leaves": {},
+  "frostbound:frosted_willow_strand": {
+   "tip": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:frozen_cascade_ice": {},
+  "frostbound:frozen_lantern": {
+   "hanging": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:gallery_bell": {
    "facing": [
     "east",
     "north",
     "south",
     "west"
+   ]
+  },
+  "frostbound:garland_railing": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:geyser_vent_block": {},
+  "frostbound:giant_bellflower_stem": {
+   "axis": [
+    "x",
+    "y",
+    "z"
    ]
   },
   "frostbound:giant_toy_block": {
@@ -218,8 +956,60 @@
     "9"
    ]
   },
+  "frostbound:giant_wick_flame": {
+   "tip": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:gilded_chocolate_bricks": {},
+  "frostbound:gilded_constellation_tile": {},
   "frostbound:gingerbread_bricks": {},
   "frostbound:gingerbread_stone": {},
+  "frostbound:glacier_glass_ice": {},
+  "frostbound:glacier_mint": {},
+  "frostbound:glass_fluid_pipe": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ],
+   "up": [
+    "false",
+    "true"
+   ],
+   "down": [
+    "false",
+    "true"
+   ],
+   "AND": [
+    "false",
+    "true"
+   ],
+   "contents": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:gold_bar_stack": {
+   "layers": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ]
+  },
   "frostbound:gold_crystal_cluster": {
    "facing": [
     "down",
@@ -239,14 +1029,117 @@
   "frostbound:gold_solstice_crystal_block": {},
   "frostbound:gold_tinsel_vine": {},
   "frostbound:gold_veined_ice": {},
+  "frostbound:golden_ribbon_block": {},
+  "frostbound:golden_snow_crocus": {},
+  "frostbound:golden_truffle_crate": {},
+  "frostbound:golden_truffle_ore": {},
+  "frostbound:golden_wax_block": {},
+  "frostbound:golden_wax_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:golden_wax_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:graham_wafer_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:graham_wafer_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:graham_wafer_stone": {},
   "frostbound:green_gift_block": {},
   "frostbound:green_ornament_glass": {},
+  "frostbound:green_painted_fence": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:hanging_fishing_net": {
+   "axis": [
+    "x",
+    "z"
+   ],
+   "tip": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:hanging_potion_chime": {
+   "vial": [
+    "amber",
+    "cyan",
+    "emerald",
+    "red"
+   ]
+  },
+  "frostbound:hanging_star_bell": {},
+  "frostbound:harbor_storm_lantern": {
+   "hanging": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:hearth_brazier": {
    "lit": [
     "false",
     "true"
    ]
   },
+  "frostbound:hearth_sage": {},
+  "frostbound:hearth_sage_bush": {},
   "frostbound:high_striker": {
    "facing": [
     "east",
@@ -274,6 +1167,44 @@
    ]
   },
   "frostbound:holly_bush": {},
+  "frostbound:holly_vines": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ],
+   "up": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:hooded_mourner": {
+   "half": [
+    "lower",
+    "upper"
+   ],
+   "turn": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7"
+   ]
+  },
   "frostbound:hot_cocoa": {},
   "frostbound:ice_ballista": {
    "facing": [
@@ -287,6 +1218,14 @@
     "1",
     "2",
     "3"
+   ]
+  },
+  "frostbound:ice_bound_leaves": {},
+  "frostbound:ice_bound_log": {
+   "axis": [
+    "x",
+    "y",
+    "z"
    ]
   },
   "frostbound:ice_crystal_cluster": {
@@ -317,6 +1256,7 @@
     "3"
    ]
   },
+  "frostbound:ice_fern": {},
   "frostbound:ice_lantern": {
    "hanging": [
     "false",
@@ -330,9 +1270,25 @@
   "frostbound:ice_solstice_crystal_block": {},
   "frostbound:icing_drip": {},
   "frostbound:icing_snow": {},
+  "frostbound:icing_vines": {
+   "tip": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:illuminated_stained_glass_amethyst": {},
+  "frostbound:illuminated_stained_glass_emerald": {},
+  "frostbound:illuminated_stained_glass_gold": {},
+  "frostbound:illuminated_stained_glass_rose_mosaic": {},
+  "frostbound:illuminated_stained_glass_ruby": {},
+  "frostbound:illuminated_stained_glass_sapphire": {},
   "frostbound:indigo_snow_block": {},
+  "frostbound:inscribed_storybook_block": {},
   "frostbound:light_blue_ornament_glass": {},
+  "frostbound:lighthouse_beacon_block": {},
   "frostbound:lime_gumdrop_block": {},
+  "frostbound:liquid_caramel": {},
+  "frostbound:liquid_chocolate": {},
   "frostbound:lollipop_blue_swirl": {
    "lit": [
     "false",
@@ -365,13 +1321,158 @@
   },
   "frostbound:lollipop_red_swirl": {},
   "frostbound:lollipop_yellow_swirl": {},
+  "frostbound:luminous_kelp": {
+   "tip": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:luminous_kelp_pillar": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:magenta_glowstone": {},
+  "frostbound:magenta_prism_glass": {},
+  "frostbound:magenta_reef_lantern": {
+   "hanging": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:marshmallow_block": {},
+  "frostbound:marshmallow_crate": {},
+  "frostbound:milk_chocolate_stone": {},
+  "frostbound:mill_wheel": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
   "frostbound:mine_icicle": {},
+  "frostbound:mint_rock_candy": {},
+  "frostbound:mint_rock_candy_cluster": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ]
+  },
+  "frostbound:mint_sugar_grass": {},
+  "frostbound:mint_tuft": {},
   "frostbound:mirror_ice": {},
+  "frostbound:molten_wax_puddle": {},
+  "frostbound:mossy_archive_bookshelf": {},
+  "frostbound:mossy_bog_fence": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:mossy_bog_planks": {},
+  "frostbound:mossy_bog_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:mossy_bog_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:music_box_cylinder": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:music_box_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:mustard_loose_yarn": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:mustard_yarn_block": {},
+  "frostbound:observatory_lens_glass": {},
   "frostbound:orange_ornament_glass": {},
   "frostbound:ornament_cap": {},
   "frostbound:ornament_spruce_leaves": {},
   "frostbound:outpost_sentry": {},
   "frostbound:outpost_vault_chest": {},
+  "frostbound:pearl_glowstone": {},
+  "frostbound:pearl_prism_glass": {},
+  "frostbound:pearl_reef_lantern": {
+   "hanging": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:peppermint_leaves": {},
   "frostbound:peppermint_log": {
    "axis": [
@@ -381,15 +1482,143 @@
    ]
   },
   "frostbound:peppermint_planks": {},
+  "frostbound:peppermint_spring_water": {},
+  "frostbound:peppermint_spring_water_cauldron": {},
+  "frostbound:peppermint_stone": {},
+  "frostbound:peppermint_stone_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:peppermint_stone_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
   "frostbound:peppermint_toadstool": {},
+  "frostbound:pine_green_loose_yarn": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:pine_green_yarn_block": {},
+  "frostbound:pink_marshmallow_block": {},
   "frostbound:pink_ornament_glass": {},
+  "frostbound:pink_rock_candy": {},
+  "frostbound:pink_rock_candy_cluster": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ]
+  },
+  "frostbound:porcelain_angel": {
+   "rotation": [
+    "0",
+    "1",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+   ]
+  },
+  "frostbound:pressure_valve": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "turns": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ]
+  },
   "frostbound:prism_crystal_block": {},
   "frostbound:purple_gumdrop_block": {},
   "frostbound:purple_ornament_glass": {},
+  "frostbound:quilted_tapestry": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:quilted_turf_cream": {},
+  "frostbound:quilted_turf_gold": {},
+  "frostbound:quilted_turf_green": {},
+  "frostbound:quilted_turf_navy": {},
+  "frostbound:quilted_turf_red": {},
+  "frostbound:rail_portal": {},
+  "frostbound:red_button_flower": {},
   "frostbound:red_candy_block": {},
+  "frostbound:red_frostcap_block": {},
   "frostbound:red_gift_block": {},
   "frostbound:red_gumdrop_block": {},
   "frostbound:red_ornament_glass": {},
+  "frostbound:red_painted_fence": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:red_toy_planks": {},
   "frostbound:reindeer_glow": {},
   "frostbound:reindeer_plushie": {
@@ -398,6 +1627,63 @@
     "north",
     "south",
     "west"
+   ]
+  },
+  "frostbound:resonant_tuning_stone": {},
+  "frostbound:ribbon_vine": {},
+  "frostbound:rimed_glass_pane": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:rimed_husk": {},
+  "frostbound:river_frost": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:rope_net_bridge": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
    ]
   },
   "frostbound:ruby_crystal_cluster": {
@@ -414,9 +1700,77 @@
     "true"
    ]
   },
+  "frostbound:ruby_glowstone": {},
+  "frostbound:ruby_note_chime": {},
   "frostbound:ruby_solstice_crystal_block": {},
   "frostbound:runic_deepslate": {},
+  "frostbound:sanctuary_candle_shrine": {
+   "lit": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:santa_ice_cage": {},
+  "frostbound:sapphire_note_chime": {},
+  "frostbound:sea_pearl_icicle_cluster": {
+   "tip": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:seal_ice": {},
+  "frostbound:silver_birch_fence": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:silver_birch_log": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:silver_birch_planks": {},
+  "frostbound:silver_birch_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:silver_birch_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
   "frostbound:silver_tinsel_vine": {},
   "frostbound:small_blue_lollipop": {
    "lit": [
@@ -460,6 +1814,14 @@
     "true"
    ]
   },
+  "frostbound:snow_dusted_bonsai_leaves": {},
+  "frostbound:snow_dusted_cattail": {
+   "half": [
+    "lower",
+    "upper"
+   ]
+  },
+  "frostbound:snow_dusted_flagstone": {},
   "frostbound:snow_lichen": {},
   "frostbound:snowball_target": {
    "facing": [
@@ -473,6 +1835,7 @@
     "true"
    ]
   },
+  "frostbound:snowdrop_cluster": {},
   "frostbound:snowman_plushie": {
    "facing": [
     "east",
@@ -482,7 +1845,109 @@
    ]
   },
   "frostbound:solstice_chandelier": {},
+  "frostbound:soot_blackened_ashlar": {},
+  "frostbound:soot_blackened_ashlar_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:soot_blackened_ashlar_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:soot_blackened_ashlar_wall": {
+   "up": [
+    "false",
+    "true"
+   ],
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:soot_blackened_pillar": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:spark_shrine": {},
+  "frostbound:spire_anchor": {},
   "frostbound:squall_emitter": {},
+  "frostbound:stacked_tomes": {
+   "books": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:stained_light_snow": {
+   "tint": [
+    "amethyst",
+    "emerald",
+    "gold",
+    "ruby",
+    "sapphire"
+   ]
+  },
+  "frostbound:star_blossom_leaves": {},
+  "frostbound:star_chart_tile": {
+   "part": [
+    "0",
+    "1",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+   ]
+  },
   "frostbound:star_lantern": {
    "hanging": [
     "false",
@@ -494,7 +1959,66 @@
    ]
   },
   "frostbound:starlight_lantern_fruit": {},
+  "frostbound:steam_exhaust_vent": {},
+  "frostbound:steam_shutter": {},
   "frostbound:steam_vent": {},
+  "frostbound:stormproof_wax_lantern": {
+   "hanging": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:storybook_page": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "part": [
+    "0",
+    "1",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "2",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "3",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "4",
+    "40",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+   ]
+  },
   "frostbound:string_lights": {
    "north": [
     "false",
@@ -513,6 +2037,16 @@
     "true"
    ]
   },
+  "frostbound:striped_rail_signal": {
+   "green": [
+    "false",
+    "true"
+   ],
+   "lamp": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:stripped_peppermint_log": {
    "axis": [
     "x",
@@ -520,6 +2054,60 @@
     "z"
    ]
   },
+  "frostbound:stripped_silver_birch_log": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:sugar_berry_tuft": {},
+  "frostbound:sweet_conveyor": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:tall_crimson_frost_rose": {
+   "half": [
+    "lower",
+    "upper"
+   ]
+  },
+  "frostbound:tall_silver_grass": {
+   "half": [
+    "lower",
+    "upper"
+   ]
+  },
+  "frostbound:taper_candle_sapling": {},
+  "frostbound:teal_frostcap_block": {},
+  "frostbound:teal_loose_yarn": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:teal_yarn_block": {},
+  "frostbound:tempered_chocolate_bricks": {},
+  "frostbound:terrace_stone_shrine": {},
+  "frostbound:thermal_spring_water": {},
+  "frostbound:toasted_almond_rock": {},
+  "frostbound:toasted_marshmallow_block": {},
   "frostbound:toy_block_a": {},
   "frostbound:toy_block_b": {},
   "frostbound:toy_block_c": {},
@@ -529,6 +2117,23 @@
     "east",
     "north",
     "south",
+    "west"
+   ]
+  },
+  "frostbound:trestle_spruce_beam": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:tuning_pin": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
     "west"
    ]
   },
@@ -544,6 +2149,51 @@
     "1",
     "2",
     "3"
+   ]
+  },
+  "frostbound:vault_lock": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:vault_plate": {},
+  "frostbound:vault_rib": {},
+  "frostbound:verdigris_greenhouse_frame": {},
+  "frostbound:verdigris_greenhouse_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:verdigris_greenhouse_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:violet_glowstone": {},
+  "frostbound:violet_prism_glass": {},
+  "frostbound:violet_reef_lantern": {
+   "hanging": [
+    "false",
+    "true"
    ]
   },
   "frostbound:wafer_block": {
@@ -567,6 +2217,20 @@
     "3"
    ]
   },
+  "frostbound:wax_sealed_crate": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ],
+   "open": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:waystone_bell": {
    "facing": [
     "east",
@@ -576,9 +2240,62 @@
    ]
   },
   "frostbound:weapon_rack": {},
+  "frostbound:weathered_brass_block": {},
+  "frostbound:weathered_brass_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:weathered_brass_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:weathered_headstone": {
+   "cut": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
   "frostbound:white_candy_block": {},
+  "frostbound:white_chocolate_strata": {},
   "frostbound:white_icing_block": {},
   "frostbound:white_ornament_glass": {},
+  "frostbound:white_rock_candy": {},
+  "frostbound:white_rock_candy_cluster": {
+   "facing": [
+    "down",
+    "east",
+    "north",
+    "south",
+    "up",
+    "west"
+   ]
+  },
   "frostbound:winter_market_stall": {
    "facing": [
     "east",
@@ -587,6 +2304,19 @@
     "west"
    ]
   },
+  "frostbound:woolen_bunting": {
+   "axis": [
+    "x",
+    "z"
+   ],
+   "drop": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ]
+  },
+  "frostbound:yellow_button_flower": {},
   "frostbound:yellow_gumdrop_block": {},
   "frostbound:yellow_toy_planks": {},
   "minecraft:acacia_button": {

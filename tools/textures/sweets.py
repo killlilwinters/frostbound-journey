@@ -597,6 +597,25 @@ def pebble() -> Image.Image:
     return spread(slopes("chocolate_pebbles", 30, 5, 1.4, 0.12), pal("4b2c1c 5d3a26 704a33 835a40 9a7053"))
 
 
+def river_frost(sides: str) -> Image.Image:
+    """Frost on dark water: a thin milky skin with longer needles in it, thickest at the bank, that frays towards the open sides (north, east, south, west)."""
+    y, x = np.mgrid[0:N, 0:N]
+    away = np.full((N, N), 99.0)
+    for side, d in zip(sides, (y, N - 1 - x, N - 1 - y, x)):
+        if side == "1":
+            away = np.minimum(away, d)
+    cloud, needle = noise("river_frost", "d"), noise("river_frost.b", "n")
+    needles = slopes("river_frost.c", 28, 4, 3.0, 0.16)
+    v = np.clip(0.52 + 0.22 * cloud + 0.10 * needle + 0.16 * (needles - 0.5), 0, 0.999)
+    img = spread(v, pal("c9d8de d5e1e5 dfe8eb e8eff0 f1f5f5"))
+    a = 0.60 + 0.16 * cloud + 0.10 * (needles - 0.5)
+    fray = away - 2.6 - 2.4 * cloud - 1.3 * needle                                                 # below nothing is open river
+    a = np.where(fray < 0, 0, a * np.clip(0.45 + fray * 0.16, 0, 1))
+    px = np.asarray(img).copy()
+    px[..., 3] = np.clip(np.round(a * 255 / 12) * 12, 0, 230).astype(np.uint8)
+    return Image.fromarray(px, "RGBA").copy()
+
+
 def mug_side() -> Image.Image:
     """Red glaze with a knitted band of cream, dark at the foot."""
     img = spread((noise("cocoa_mug", "d") + 1) / 2 * 0.6 + np.linspace(0.4, 0, N)[:, None], pal("8c2a30 9f3338 b03f45 bf5055"))
@@ -670,7 +689,7 @@ BLOCKS: dict[str, Callable[[], Image.Image]] = {
     "copper_pipe_joint": joint, "copper_pump_joint": pump, "steam_exhaust_vent": exhaust, "steam_exhaust_vent_top": exhaust_top, "pipe_rime": rime, "copper_band": band, "glass_fluid_pipe": lambda: pipe_glass(False),
     "striped_rail_signal_mast": signal_mast, "striped_rail_signal_amber": lambda: signal_lamp("8f4a12 b8691c dc9130 f3b850 fbd98a fff1c4"), "striped_rail_signal_green": lambda: signal_lamp("1b5a35 27814a 3daa63 66cb84 9fe4ad d8f7d8"),
     "striped_rail_signal_cap": signal_cap, "rail_portal": tunnel_dark,
-    "trestle_spruce_beam": beam, "trestle_spruce_beam_top": beam_end, "chocolate_pebbles": pebble, "golden_snow_crocus": crocus, "frost_crystal_tuft": crystal_tuft,
+    "trestle_spruce_beam": beam, "trestle_spruce_beam_top": beam_end, "chocolate_pebbles": pebble, **{f"river_frost_{k}": (lambda s=s: river_frost(s)) for k, s in enumerate(("0000", "1000", "1100", "1010", "1110", "1111"))}, "golden_snow_crocus": crocus, "frost_crystal_tuft": crystal_tuft,
     **{f"aurora_tunnel_crystal_{hue}": (lambda hue=hue: tunnel_crystal(hue)) for hue in TUNNEL}, "golden_ribbon_block": ribbon, "ribbon_vine": ribbon_vine, "icing_vines_end": lambda: icing_vine(True), "icing_vines": lambda: icing_vine(False),
     "cotton_candy_cloud_pink": lambda: sugar_cloud("cotton_candy_pink", pal("e9b3c8 efc0d2 f4cddb f8dae5 fce8ef")), "cotton_candy_cloud_cyan": lambda: sugar_cloud("cotton_candy_cyan", pal("a4d9e2 b3e1e8 c3e9ee d3f0f4 e4f7f9")),
     "hanging_star_bell": star_bell, "cocoa_mug": mug_side, "cocoa_mug_full": lambda: mug_top(True), "cocoa_mug_empty": lambda: mug_top(False),
@@ -680,8 +699,9 @@ BLOCKS: dict[str, Callable[[], Image.Image]] = {
 def draw(blocks: dict, save: Callable, out: str, jar: str) -> None:
     """Called by gen_textures.py."""
     import sweet_items
+    import ornaments
     import works
-    for name, how in (BLOCKS | works.BLOCKS).items():
+    for name, how in (BLOCKS | works.BLOCKS | ornaments.BLOCKS).items():
         blocks[name] = how()
     for name, ramp_ in sweet_items.CLUSTERS.items():
         blocks[name] = sweet_items.cluster(ramp_)
