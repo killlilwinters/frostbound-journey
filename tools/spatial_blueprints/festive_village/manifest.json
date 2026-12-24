@@ -95,7 +95,7 @@
       "pools": [
         "frostbound:festive_village/square"
       ],
-      "villagers": 0,
+      "villagers": 1,
       "jigsaws": 4
     },
     "structure/festive_village/snowman.nbt": {
@@ -410,14 +410,14 @@
       "pools": [
         "frostbound:festive_village/square"
       ],
-      "villagers": 0,
+      "villagers": 1,
       "jigsaws": 11
     },
     "structure/festive_village/high_street.nbt": {
       "pools": [
         "frostbound:festive_village/square"
       ],
-      "villagers": 0,
+      "villagers": 1,
       "jigsaws": 15
     }
   },

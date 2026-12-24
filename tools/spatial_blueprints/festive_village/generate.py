@@ -125,6 +125,9 @@ class Piece:
         x, y, z = pos
         self.entities.append(dict(pos=[x+0.5, float(y), z+0.5], blockPos=list(pos), nbt=dict(id=kind)))
 
+    def free(self, x, y, z):
+        return self.cells.get((x, y, z), ("minecraft:air",))[0] == MC+"air"
+
     def write(self):
         states = sorted({cell[:2] for cell in self.cells.values()})
         index = {key: i for i, key in enumerate(states)}
@@ -471,6 +474,9 @@ def generate():
     props()
     roads()
     market.build(Piece)
+    for name, piece in PIECES.items():
+        if name == TREE or name.endswith(("market_square", "high_street")):
+            guard(piece)
     for piece in PIECES.values():
         piece.write()
     registries()
@@ -514,6 +520,16 @@ def assemble():
 
     place(PIECES[TREE], -11, -11, 0)
     return layout
+
+
+def guard(piece):
+    """The nutcracker that every village has from the first day. He stands as near to the middle of the square as there is room for him: three blocks wide and four high."""
+    w, _, d = piece.size
+    spots = sorted((abs(x - w // 2) + abs(z - d // 2), x, z) for x in range(4, w - 4) for z in range(4, d - 4)
+                   if all(not piece.free(x+i, 1, z+k) and all(piece.free(x+i, y, z+k) for y in range(2, 6)) for i in (-1, 0, 1) for k in (-1, 0, 1)))
+    _, x, z = spots[0]
+    piece.creature((x, 2, z), FB+"nutcracker_golem")
+    print("the nutcracker of", piece.name, "stands at", x, z)
 
 
 def rotate(x, z, turns):

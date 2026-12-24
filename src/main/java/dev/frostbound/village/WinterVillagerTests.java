@@ -4,6 +4,7 @@ import dev.frostbound.Frostbound;
 import dev.frostbound.block.PorcelainAngelBlock;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.registry.ModTags;
+import dev.frostbound.worldgen.FrostboundBiomes;
 import java.util.HashSet;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -13,9 +14,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.GameType;
@@ -35,7 +40,36 @@ final class WinterVillagerTests {
         tests.register("winter_villagers", () -> WinterVillagerTests::trades);
         tests.register("flare_burn", () -> WinterVillagerTests::flare);
         tests.register("village_piers", () -> WinterVillagerTests::piers);
+        tests.register("village_guards", () -> WinterVillagerTests::guards);
         tests.register(modBus);
+    }
+
+    /** Every land of ours knows how its people dress. In the canyon the golem wears a coat, in the snow a nutcracker comes instead, and the villagers see that there is one. */
+    private static void guards(GameTestHelper test) {
+        var level = test.getLevel();
+        for (var biome : level.registryAccess().lookupOrThrow(Registries.BIOME).listElements().toList()) {
+            if (!biome.key().identifier().getNamespace().equals(Frostbound.MODID)) continue;
+            var people = VillagerType.byBiome(biome);
+            test.assertTrue(biome.is(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS) ? people.equals(VillageGuards.CANYON) : people.equals(VillagerType.SNOW), "In " + biome.key().identifier() + " they dress like " + people.identifier());
+        }
+        BlockPos corner = test.absolutePos(new BlockPos(1, 1, 1));
+        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(6, 0, 6))) level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        IronGolem plain = EntityTypes.IRON_GOLEM.create(level, EntitySpawnReason.TRIGGERED);
+        plain.snapTo(Vec3.atBottomCenterOf(corner.offset(2, 1, 2)), 0, 0);
+        VillageGuards.dress(plain, VillagerType.PLAINS);
+        test.assertFalse(plain.getExistingData(VillageGuards.DUSTER).orElse(false), "The golem of the plains wears a coat");
+        VillageGuards.dress(plain, VillageGuards.CANYON);
+        test.assertTrue(plain.getExistingData(VillageGuards.DUSTER).orElse(false), "The golem of the canyon wears no coat");
+        var villager = new Villager(EntityTypes.VILLAGER, level);
+        villager.snapTo(Vec3.atBottomCenterOf(corner.offset(5, 1, 5)), 0, 0);
+        level.addFreshEntity(villager);
+        var guard = VillageGuards.nutcracker(level, plain);
+        VillageGuards.showUp(level, guard);
+        test.assertTrue(villager.getBrain().hasMemoryValue(MemoryModuleType.GOLEM_DETECTED_RECENTLY), "The villager has not noticed the nutcracker");
+        test.assertFalse(guard.isPlayerCreated(), "Nobody has built this nutcracker");
+        guard.discard();
+        villager.discard();
+        test.succeed();
     }
 
     private static void trades(GameTestHelper test) {

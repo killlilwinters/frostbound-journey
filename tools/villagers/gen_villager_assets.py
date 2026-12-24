@@ -13,6 +13,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / "assets"))
 sys.path.insert(0, str(HERE.parent / "textures"))
+sys.path.insert(0, str(HERE))
+import canyon  # noqa: E402
 import soft  # noqa: E402
 import surfaces  # noqa: E402
 from boxmodel import brick as box, used  # noqa: E402
@@ -62,6 +64,13 @@ def names_and_tags():
         "minecraft:mineable/axe": ["frostbound:" + name for name in BLOCKS],
         "point_of_interest_type|minecraft:acquirable_job_site": ["frostbound:" + name for name in JOBS],
     })
+
+
+def lands():
+    """Which clothes people wear in which land. Whoever is born or cured there is dressed that way, and the golem they call as well."""
+    values = {"frostbound:" + path.stem: "minecraft:snow" for path in sorted((DATA / "worldgen/biome").glob("*.json"))}
+    values["frostbound:praline_caramel_badlands"] = "frostbound:canyon"
+    write(RES / "data/neoforge/data_maps/worldgen/biome/villager_types.json", {"values": {land: {"villager_type": people} for land, people in values.items()}})
 
 
 def recipes_and_loot():
@@ -459,10 +468,16 @@ def outfits():
                 path = root / f"textures/entity/{mob}/{name}.png"
                 save(im, path)
                 write(path.with_suffix(".png.mcmeta"), {"villager": {"hat": "full"}})
+    for mob, undead in (("villager", False), ("zombie_villager", True)):
+        for kind, im in (("type", canyon.adult(undead)), ("baby", canyon.child(undead))):
+            path = ASSETS / f"textures/entity/{mob}/{kind}/canyon.png"
+            save(im, path)
+            write(path.with_suffix(".png.mcmeta"), {"villager": {"hat": "full"}})
 
 
 if __name__ == "__main__":
     names_and_tags()
+    lands()
     recipes_and_loot()
     trades()
     icons()
