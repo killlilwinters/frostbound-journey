@@ -1,0 +1,8 @@
+{
+  "feature": "frostbound:caramel_fall",
+  "placement": [
+    {
+      "type": "frostbound:clear_of_structures"
+    }
+  ]
+}

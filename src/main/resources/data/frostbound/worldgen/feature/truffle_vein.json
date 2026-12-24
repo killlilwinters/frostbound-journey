@@ -1,0 +1,52 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 8,
+  "targets": [
+    {
+      "state": {
+        "id": "frostbound:golden_truffle_ore"
+      },
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "frostbound:dark_fudge_terracotta"
+      }
+    },
+    {
+      "state": {
+        "id": "frostbound:golden_truffle_ore"
+      },
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "frostbound:milk_chocolate_stone"
+      }
+    },
+    {
+      "state": {
+        "id": "frostbound:golden_truffle_ore"
+      },
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "frostbound:butterscotch_band_block"
+      }
+    },
+    {
+      "state": {
+        "id": "frostbound:golden_truffle_ore"
+      },
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "frostbound:white_chocolate_strata"
+      }
+    },
+    {
+      "state": {
+        "id": "frostbound:golden_truffle_ore"
+      },
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "frostbound:toasted_almond_rock"
+      }
+    }
+  ]
+}

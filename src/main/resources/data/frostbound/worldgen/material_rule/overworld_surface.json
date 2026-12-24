@@ -7046,17 +7046,65 @@
                             }
                           },
                           "then_run": {
-                            "type": "minecraft:condition",
-                            "if_true": {
-                              "type": "minecraft:noise_threshold",
-                              "noise": "minecraft:surface",
-                              "min_threshold": 0.35,
-                              "max_threshold": 9.0
-                            },
-                            "then_run": {
-                              "type": "minecraft:block",
-                              "result_state": "minecraft:snow_block"
-                            }
+                            "type": "minecraft:sequence",
+                            "sequence": [
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "noise": "minecraft:surface",
+                                  "min_threshold": 0.42,
+                                  "max_threshold": 9.0
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": "minecraft:snow_block"
+                                }
+                              },
+                              {
+                                "type": "minecraft:condition",
+                                "if_true": {
+                                  "type": "minecraft:noise_threshold",
+                                  "noise": "minecraft:gravel",
+                                  "min_threshold": 0.2,
+                                  "max_threshold": 0.5
+                                },
+                                "then_run": {
+                                  "type": "minecraft:block",
+                                  "result_state": "minecraft:dirt"
+                                }
+                              },
+                              {
+                                "type": "minecraft:block",
+                                "result_state": "minecraft:coarse_dirt"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "minecraft:condition",
+                      "if_true": "minecraft:under_floor",
+                      "then_run": {
+                        "type": "minecraft:condition",
+                        "if_true": {
+                          "type": "minecraft:not",
+                          "invert": {
+                            "type": "minecraft:steep"
+                          }
+                        },
+                        "then_run": {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:noise_threshold",
+                            "noise": "minecraft:gravel",
+                            "min_threshold": -0.3,
+                            "max_threshold": 0.6
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "minecraft:coarse_dirt"
                           }
                         }
                       }
@@ -7071,7 +7119,7 @@
                             "anchor": {
                               "absolute": 186
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7086,7 +7134,7 @@
                             "anchor": {
                               "absolute": 183
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7101,7 +7149,7 @@
                             "anchor": {
                               "absolute": 179
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7116,7 +7164,7 @@
                             "anchor": {
                               "absolute": 176
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7131,7 +7179,7 @@
                             "anchor": {
                               "absolute": 175
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7146,7 +7194,7 @@
                             "anchor": {
                               "absolute": 171
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7161,7 +7209,7 @@
                             "anchor": {
                               "absolute": 169
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7176,7 +7224,7 @@
                             "anchor": {
                               "absolute": 167
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7191,7 +7239,7 @@
                             "anchor": {
                               "absolute": 164
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7206,7 +7254,7 @@
                             "anchor": {
                               "absolute": 159
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7221,7 +7269,7 @@
                             "anchor": {
                               "absolute": 157
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7236,7 +7284,7 @@
                             "anchor": {
                               "absolute": 152
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7251,7 +7299,7 @@
                             "anchor": {
                               "absolute": 148
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7266,7 +7314,7 @@
                             "anchor": {
                               "absolute": 146
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7281,7 +7329,7 @@
                             "anchor": {
                               "absolute": 144
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7296,7 +7344,7 @@
                             "anchor": {
                               "absolute": 142
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7311,7 +7359,7 @@
                             "anchor": {
                               "absolute": 139
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7326,7 +7374,7 @@
                             "anchor": {
                               "absolute": 136
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7341,7 +7389,7 @@
                             "anchor": {
                               "absolute": 135
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7356,7 +7404,7 @@
                             "anchor": {
                               "absolute": 133
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7371,7 +7419,7 @@
                             "anchor": {
                               "absolute": 132
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7386,7 +7434,7 @@
                             "anchor": {
                               "absolute": 130
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7401,7 +7449,7 @@
                             "anchor": {
                               "absolute": 129
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7416,7 +7464,7 @@
                             "anchor": {
                               "absolute": 125
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7431,7 +7479,7 @@
                             "anchor": {
                               "absolute": 121
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7446,7 +7494,7 @@
                             "anchor": {
                               "absolute": 119
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7461,7 +7509,7 @@
                             "anchor": {
                               "absolute": 118
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7476,7 +7524,7 @@
                             "anchor": {
                               "absolute": 116
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7491,7 +7539,7 @@
                             "anchor": {
                               "absolute": 113
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7506,7 +7554,7 @@
                             "anchor": {
                               "absolute": 109
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7521,7 +7569,7 @@
                             "anchor": {
                               "absolute": 105
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7536,7 +7584,7 @@
                             "anchor": {
                               "absolute": 103
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7551,7 +7599,7 @@
                             "anchor": {
                               "absolute": 101
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7566,7 +7614,7 @@
                             "anchor": {
                               "absolute": 100
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7581,7 +7629,7 @@
                             "anchor": {
                               "absolute": 95
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7596,7 +7644,7 @@
                             "anchor": {
                               "absolute": 93
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7611,7 +7659,7 @@
                             "anchor": {
                               "absolute": 90
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7626,7 +7674,7 @@
                             "anchor": {
                               "absolute": 85
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7641,7 +7689,7 @@
                             "anchor": {
                               "absolute": 83
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7656,7 +7704,7 @@
                             "anchor": {
                               "absolute": 79
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7671,7 +7719,7 @@
                             "anchor": {
                               "absolute": 76
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7686,7 +7734,7 @@
                             "anchor": {
                               "absolute": 73
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7701,7 +7749,7 @@
                             "anchor": {
                               "absolute": 71
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7716,7 +7764,7 @@
                             "anchor": {
                               "absolute": 66
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7731,7 +7779,7 @@
                             "anchor": {
                               "absolute": 64
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7746,7 +7794,7 @@
                             "anchor": {
                               "absolute": 63
                             },
-                            "surface_depth_multiplier": 0,
+                            "surface_depth_multiplier": 1,
                             "add_stone_depth": false
                           },
                           "then_run": {
@@ -7755,19 +7803,8 @@
                           }
                         },
                         {
-                          "type": "minecraft:condition",
-                          "if_true": {
-                            "type": "minecraft:y_above",
-                            "anchor": {
-                              "absolute": 60
-                            },
-                            "surface_depth_multiplier": 0,
-                            "add_stone_depth": false
-                          },
-                          "then_run": {
-                            "type": "minecraft:block",
-                            "result_state": "frostbound:dark_fudge_terracotta"
-                          }
+                          "type": "minecraft:block",
+                          "result_state": "frostbound:dark_fudge_terracotta"
                         }
                       ]
                     }

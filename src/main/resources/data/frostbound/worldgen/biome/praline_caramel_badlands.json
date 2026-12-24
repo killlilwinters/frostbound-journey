@@ -176,10 +176,24 @@
     ],
     [
       "minecraft:monster_room",
-      "minecraft:monster_room_deep"
+      "minecraft:monster_room_deep",
+      "frostbound:praline_arches",
+      "frostbound:gulch_town"
     ],
-    [],
-    [],
+    [
+      "frostbound:caramel_falls",
+      "frostbound:quarry_shafts",
+      "frostbound:truffle_seams",
+      "frostbound:praline_spires",
+      "frostbound:praline_rubble",
+      "frostbound:rim_hoists",
+      "frostbound:wind_pumps"
+    ],
+    [
+      "frostbound:praline_icing",
+      "frostbound:praline_wayside",
+      "frostbound:gulch_wayside"
+    ],
     [
       "minecraft:ore_dirt",
       "minecraft:ore_gravel",
@@ -209,14 +223,18 @@
       "minecraft:underwater_magma",
       "minecraft:disk_sand",
       "minecraft:disk_clay",
-      "minecraft:disk_gravel"
+      "minecraft:disk_gravel",
+      "frostbound:truffle_veins"
     ],
     [],
     [
       "minecraft:spring_lava"
     ],
     [
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "frostbound:praline_pines",
+      "frostbound:praline_growth",
+      "frostbound:praline_pebbles"
     ],
     [
       "minecraft:freeze_top_layer"

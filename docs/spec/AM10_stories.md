@@ -61,3 +61,21 @@ trestle bridge over the valley between two tunnels. Smaller crossings along the 
 **The car nobody has ordered.** Among the presents there is now and then a car of TNT (one train in six, one standing cart in seven or so). The slip says "for the bridge", and Hortensia has written NOT in front of that.
 Under every second bridge without a station lies the reason: powder at the foot of a leg, a lever at what somebody takes for a safe distance, and between the two not quite enough redstone. The goblin has gone for more.
 Whoever closes the gap should stand well back.
+
+## 5. Almond Gulch (Praline & Golden Caramel Badlands)
+
+A town of diggers on the floor of the canyon: one street of false fronts between the cliff and the caramel river, a saloon, a bank, a sheriff, a dentist, an assayer, a newspaper, and a railway platform without a railway.
+
+- **What everybody sees:** the bank has a hole in its back wall. **What only the sheriff saw:** all the bricks lie outside. Nobody broke in. Somebody left. All the gold is still there.
+- **Big Dolores**, 41 pounds, a truffle nugget that glowed a little and hummed. Abel Almond found her in the wall the winter he looked for his hat (it was on his head). She was not dug out of the rock, she had come
+  down into it from above: she was made in the Works. On Sundays she stood on a cushion in the square.
+- **The night.** At 11:52 the falls stood still for one breath, and Dolores went home. A row of round holes, one wherever she rested, leads up the cliff behind the bank. The whole town went after her with ropes and lunch, and
+  has had that lunch on the shelf half way up. They do not want her back. They only want to know who called. (She lies in the treasury of the Works.)
+- **Sheriff Constance Brittle** keeps the evidence tidy by forbidding anybody to tidy it. Left the llama in charge.
+- **Deputy**, the llama, is still there, in the livery stable, and knows who did it. Has not been asked politely.
+- **Hal Nougat** sold claim No. 7 twice, borrowed every pick in the canyon, licked Dolores, and lost most of his teeth to toffee. Has the key to his own cell. He saw her go: "like somebody who has heard her name called for supper".
+- **Dr. Philippa Crown, dentist.** It is always the toffee. Behind her house lies the Tooth Yard. Has recognised the bite in one of the wafer arches.
+- **Quill Carat, assayer**, bites every nugget. Dolores bit back.
+- **Lou Marzipan** has the Sticky Spur. The piano is asleep, and the lid stays down.
+- **Edith Inkwell** writes, sets and prints the Gulch Gazette. The letter E is worn out.
+- **The railway** is coming. It has been coming for six years. The benches are excellent.

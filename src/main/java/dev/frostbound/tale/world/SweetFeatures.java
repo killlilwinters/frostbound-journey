@@ -42,5 +42,19 @@ final class SweetFeatures {
         TaleFeatures.add("pass_pine", Pass::pine);
         TaleFeatures.add("pass_ice", Pass::ice);
         TaleFeatures.add("pass_wayside", Pass::signpost);
+
+        TaleFeatures.add("praline_arch", WaferArch::build);
+        TaleFeatures.add("gulch_town", AlmondGulch.TOWN::parts);
+        TaleFeatures.add("caramel_fall", Praline::fall);
+        TaleFeatures.add("quarry_shaft", Praline::shaft);
+        TaleFeatures.add("truffle_seams", Praline::seams);
+        TaleFeatures.add("praline_spire", Praline::spire);
+        TaleFeatures.add("rim_hoist", Praline::hoist);
+        TaleFeatures.add("wind_pump", Praline::pump);
+        TaleFeatures.add("praline_rubble", Praline::rubble);
+        TaleFeatures.add("praline_icing", Praline::icing);
+        TaleFeatures.add("praline_pine", Praline::pine);
+        TaleFeatures.add("praline_wayside", Praline::wayside);
+        TaleFeatures.add("gulch_wayside", Praline::signpost);
     }
 }

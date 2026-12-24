@@ -777,6 +777,43 @@
               "type": "minecraft:set_components",
               "components": {
                 "minecraft:written_book_content": {
+                  "title": "The Gulch Gazette, Last Issue",
+                  "author": "Edith Inkwell",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.gulch_gazette.1"
+                    },
+                    {
+                      "translate": "book.frostbound.gulch_gazette.2"
+                    },
+                    {
+                      "translate": "book.frostbound.gulch_gazette.3"
+                    },
+                    {
+                      "translate": "book.frostbound.gulch_gazette.4"
+                    },
+                    {
+                      "translate": "book.frostbound.gulch_gazette.5"
+                    },
+                    {
+                      "translate": "book.frostbound.gulch_gazette.6"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
                   "title": "Log of the Cormorant",
                   "author": "Her First Mate",
                   "generation": 1,

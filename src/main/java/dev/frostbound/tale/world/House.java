@@ -43,7 +43,7 @@ final class House {
 
     enum Room { TAVERN, OFFICE, STORE, BUNKS, KITCHEN, WORKSHOP, NETS, PARLOUR, STUDY, CELLS }
 
-    private record Wing(int u0, int v0, int u1, int v1, int storeys, boolean alongU, boolean open) {
+    private record Wing(int u0, int v0, int u1, int v1, int storeys, boolean alongU, boolean open, int cap) {
         boolean holds(int u, int v) {
             return u >= u0 && u <= u1 && v >= v0 && v <= v1;
         }
@@ -52,7 +52,13 @@ final class House {
         int roof(int u, int v) {
             if (u < u0 - 1 || u > u1 + 1 || v < v0 - 1 || v > v1 + 1) return -99;
             double c = alongU ? (v0 + v1) / 2.0 : (u0 + u1) / 2.0, half = (alongU ? v1 - v0 : u1 - u0) / 2.0 + 1;
-            return storeys * 4 + (int) Math.floor(half - Math.abs((alongU ? v : u) - c));
+            return storeys * 4 + Math.min(cap, (int) Math.floor(half - Math.abs((alongU ? v : u) - c)));
+        }
+
+        /** Where a low roof is flat. */
+        boolean deck(int u, int v) {
+            double c = alongU ? (v0 + v1) / 2.0 : (u0 + u1) / 2.0, half = (alongU ? v1 - v0 : u1 - u0) / 2.0 + 1;
+            return (int) Math.floor(half - Math.abs((alongU ? v : u) - c)) > cap;
         }
     }
 
@@ -63,6 +69,7 @@ final class House {
     private final List<Wing> wings = new ArrayList<>();
     private final Set<BlockPos> taken = new HashSet<>();
     private boolean iced, lived;
+    private int cap = 99;
     private int minU = 99, maxU = -99, minV = 99, maxV = -99;
 
     House(Plan p, Style style) {
@@ -83,6 +90,12 @@ final class House {
         return this;
     }
 
+    /** Whatever is added from now on gets a roof that rises two blocks and is flat from there on, as behind the tall fronts of a frontier street. */
+    House low() {
+        cap = 2;
+        return this;
+    }
+
     /** From wall to wall, both included. The ridge runs along the longer side. */
     House wing(int u0, int v0, int u1, int v1, int storeys) {
         return wing(u0, v0, u1, v1, storeys, u1 - u0 >= v1 - v0, false);
@@ -94,7 +107,7 @@ final class House {
     }
 
     House wing(int u0, int v0, int u1, int v1, int storeys, boolean alongU, boolean open) {
-        wings.add(new Wing(u0, v0, u1, v1, storeys, alongU, open));
+        wings.add(new Wing(u0, v0, u1, v1, storeys, alongU, open, cap));
         minU = Math.min(minU, u0);
         maxU = Math.max(maxU, u1);
         minV = Math.min(minV, v0);
@@ -199,7 +212,10 @@ final class House {
             double c = best.alongU ? (best.v0 + best.v1) / 2.0 : (best.u0 + best.u1) / 2.0, off = (best.alongU ? v : u) - c;
             Direction rise = best.alongU ? off > 0 ? p.ahead.getOpposite() : p.ahead : off > 0 ? p.right.getOpposite() : p.right;
             boolean gable = best.alongU ? u < best.u0 || u > best.u1 : v < best.v0 || v > best.v1;
-            if (Math.abs(off) < 0.3) {
+            if (best.deck(u, v)) {
+                p.put(u, v, y, style.roof.get().defaultBlockState());
+                if (b.chance(0.8)) b.snow(p.at(u, v, y));
+            } else if (Math.abs(off) < 0.3) {
                 p.put(u, v, y - 1, gable ? Brush.pillar(style.log, best.alongU ? p.right.getAxis() : p.ahead.getAxis()) : style.roof.get().defaultBlockState());
                 p.put(u, v, y, iced ? () -> Blocks.SMOOTH_QUARTZ_SLAB : style.roofSlab);
             } else {

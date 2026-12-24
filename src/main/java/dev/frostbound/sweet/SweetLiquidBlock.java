@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
 /** The four warm liquids. All of them take the frost out of whoever wades in; each has a manner of its own besides. */
@@ -105,9 +106,21 @@ public class SweetLiquidBlock extends LiquidBlock {
         return InteractionResult.SUCCESS;
     }
 
+    /** Where a fall comes down it steams, and golden drops jump out of the pool. */
+    private static void spray(Level level, BlockPos pos, RandomSource random) {
+        for (Direction d : Direction.Plane.HORIZONTAL) for (int far = 1; far <= 2; far++) {
+            FluidState above = level.getFluidState(pos.relative(d, far).above());
+            if (above.isEmpty() || !above.isFalling()) continue;
+            for (int k = 0; k < 2; k++) level.addParticle(ModParticles.STEAM.get(), pos.getX() + random.nextDouble(), pos.getY() + 1 + random.nextDouble() * 0.6, pos.getZ() + random.nextDouble(), -d.getStepX() * 0.015, 0.05 + random.nextDouble() * 0.05, -d.getStepZ() * 0.015);
+            level.addParticle(ModParticles.GOLDEN_SPARK.get(), pos.getX() + random.nextDouble(), pos.getY() + 1.05, pos.getZ() + random.nextDouble(), (random.nextDouble() - 0.5) * 0.06, 0.08 + random.nextDouble() * 0.06, (random.nextDouble() - 0.5) * 0.06);
+            return;
+        }
+    }
+
     static void steam(Manner manner, Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(manner == Manner.SYRUP ? 24 : 9) == 0 && level.getBlockState(pos.above()).isAir()) {
             level.addParticle(ModParticles.STEAM.get(), pos.getX() + random.nextDouble(), pos.getY() + 0.95, pos.getZ() + random.nextDouble(), 0.0, 0.02 + random.nextDouble() * 0.03, 0.0);
         }
+        if (manner == Manner.CARAMEL && random.nextInt(3) == 0 && level.getBlockState(pos.above()).isAir()) spray(level, pos, random);
     }
 }

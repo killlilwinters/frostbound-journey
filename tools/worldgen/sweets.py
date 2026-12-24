@@ -32,6 +32,8 @@ STEP_OF = {
     "sweet_waters": 0, "landing_lanes": 3, "landing_town": 3, "landing_wayside": 5,
     "gorge_railway": 3, "valve_town": 3, "gorge_pipes": 4, "gorge_places": 4, "gorge_chimneys": 4, "gorge_ice": 5, "valve_wayside": 5,
     "camp_lanes": 3, "camp_town": 3, "pool_stones": 4, "smores_shelters": 4, "puff_stacks": 4, "basin_wayside": 5, "camp_wayside": 5,
+    "praline_arches": 3, "gulch_town": 3, "caramel_falls": 4, "quarry_shafts": 4, "truffle_seams": 4, "praline_spires": 4, "rim_hoists": 4, "wind_pumps": 4, "praline_rubble": 4,
+    "praline_icing": 5, "praline_wayside": 5, "gulch_wayside": 5, "truffle_veins": 6,
     "cocoa_footbridges": 4, "tasting_docks": 4, "cane_trees": 4, "lollipop_groves": 4, "marshmallow_stacks": 4, "cocoa_wayside": 5,
 }
 
@@ -103,10 +105,29 @@ def features(g, P: dict[str, list]) -> None:
         g.patch("pass_growth", simple("pass_growth", (fb("frosted_fern"), 6), (fb("frosted_silver_grass"), 5), (fb("holly_bush"), 1)), 24, 6, patches=2),
     ]
 
+    # ---- 5. Praline & Golden Caramel Badlands
+    bands = ("dark_fudge_terracotta", "milk_chocolate_stone", "butterscotch_band_block", "white_chocolate_strata", "toasted_almond_rock")
+    veins = g.feature("truffle_vein", {"type": "minecraft:ore", "discard_chance_on_air_exposure": 0.0, "size": 8, "targets": [
+        {"state": st(fb("golden_truffle_ore")), "target": {"predicate_type": "minecraft:block_match", "block": fb(b)}} for b in bands]})
+    P["praline_caramel_badlands"] += [
+        *(g.placed(name, plain(kind), []) for name, kind in (("praline_arches", "praline_arch"), ("gulch_town", "gulch_town"), ("caramel_falls", "caramel_fall"), ("quarry_shafts", "quarry_shaft"),
+                                                           ("truffle_seams", "truffle_seams"), ("praline_icing", "praline_icing"))),
+        g.placed("truffle_veins", veins, [count(9), g.SQUARE, g.height_range(60, 114), g.BIOME]),
+        surface("praline_spires", plain("praline_spire"), rarity(3)),
+        surface("praline_rubble", plain("praline_rubble"), count(3)),
+        surface("rim_hoists", plain("rim_hoist"), rarity(3)),
+        surface("wind_pumps", plain("wind_pump"), rarity(26)),
+        surface("praline_wayside", plain("praline_wayside"), rarity(2)),
+        surface("gulch_wayside", plain("gulch_wayside"), rarity(9)),
+        surface("praline_pines", plain("praline_pine"), count(6)),
+        g.patch("praline_growth", simple("praline_growth", ("minecraft:short_dry_grass", 9), ("minecraft:tall_dry_grass", 7), ("minecraft:dead_bush", 4), (fb("frosted_fern"), 3), (fb("sugar_berry_tuft"), 1)), 40, 6, patches=4),
+        g.patch("praline_pebbles", simple("praline_pebbles", (fb("chocolate_pebbles"), 1)), 10, 5, patches=1),
+    ]
+
 
 # =========================================================================== ground
 def strata(g, seed: str, lo: int, hi: int) -> dict:
-    """The banded walls of the badlands: every band one, two, three or more blocks thick, never the same kind twice running."""
+    """The banded walls of the badlands: every band one, two, three or more blocks thick, never the same kind twice running. They sag and rise a little on their way through the rock."""
     rng = random.Random(seed)
     kinds = [(g.fb("dark_fudge_terracotta"), 5, (2, 5)), (g.fb("white_chocolate_strata"), 4, (1, 3)), (g.fb("milk_chocolate_stone"), 5, (2, 5)),
              (g.fb("butterscotch_band_block"), 3, (1, 2)), (g.fb("toasted_almond_rock"), 4, (2, 4))]
@@ -116,7 +137,7 @@ def strata(g, seed: str, lo: int, hi: int) -> dict:
         found.append((y, kind[0]))
         last = kind[0]
         y += rng.randint(*kind[2])
-    return g.seq(*(g.cond(g.y_above(y0), g.block(blk)) for y0, blk in reversed(found)))
+    return g.seq(*(g.cond(g.y_above(y0, 1), g.block(blk)) for y0, blk in reversed(found[1:])), g.block(found[0][1]))
 
 
 def deep_ground(g) -> list[dict]:
@@ -159,7 +180,8 @@ def deep_ground(g) -> list[dict]:
             basin)),
         # Praline badlands: chocolate and almond in bands all the way through, snow on every shelf
         cond(g.biome_is("praline_caramel_badlands"), seq(
-            cond(g.ON_FLOOR, cond(g.DRY_SURF, cond(flat, cond(noise("minecraft:surface", 0.35, 9.0), snow)))),
+            cond(g.ON_FLOOR, cond(g.DRY_SURF, cond(flat, seq(cond(noise("minecraft:surface", 0.42, 9.0), snow), cond(noise("minecraft:gravel", 0.2, 0.5), earth), coarse)))),
+            cond(g.UNDER_FLOOR, cond(flat, cond(noise("minecraft:gravel", -0.3, 0.6), coarse))),
             bands)),
     ]
 

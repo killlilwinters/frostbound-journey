@@ -4,6 +4,11 @@
     "minecraft:snow_block",
     "frostbound:marshmallow_block",
     "frostbound:pink_marshmallow_block",
-    "frostbound:graham_wafer_stone"
+    "frostbound:graham_wafer_stone",
+    "frostbound:dark_fudge_terracotta",
+    "frostbound:milk_chocolate_stone",
+    "frostbound:butterscotch_band_block",
+    "frostbound:white_chocolate_strata",
+    "frostbound:toasted_almond_rock"
   ]
 }

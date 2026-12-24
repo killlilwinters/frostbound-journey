@@ -128,9 +128,13 @@ final class Town {
     }
 
     boolean parts(Brush b) {
+        Settlement.Site s = Settlement.near(b.level(), kind, (b.at().getX() & ~15) + 8, (b.at().getZ() & ~15) + 8);
+        return s != null && parts(b, s);
+    }
+
+    /** Those of its lots that lie in this chunk. */
+    boolean parts(Brush b, Settlement.Site s) {
         int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
-        Settlement.Site s = Settlement.near(b.level(), kind, x0 + 8, z0 + 8);
-        if (s == null) return false;
         for (Lot l : plan.apply(s)) {
             BlockPos q = s.at(l.u, l.v, 0);
             if ((q.getX() & ~15) != x0 || (q.getZ() & ~15) != z0) continue;

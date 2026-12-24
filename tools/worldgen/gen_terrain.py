@@ -212,9 +212,11 @@ def main(jar: str) -> None:
     basin = add(mix(rise(G, -0.006, 0.006), baked, whipped), mul(rise(g, 0.20, 0.34), n, 26 / 128), mul(pools, -7 / 128))
     # Toy-train pass: a deep V, with one shelf for the station half way up each wall and a cliff behind it for the tunnels
     vale = add(lay(0.03, g, (0.020, 66), (0.036, 68), (0.062, 77), (0.095, 92), (0.101, 94.4), (0.149, 94.4), (0.157, 107), (0.210, 118), (0.270, 129), (0.420, 144), (0.700, 152)), mul(rise(g, 0.15, 0.25), n, 22 / 128), mul(rise(g, 0.155, 0.24), add(flat(0.14, 0), -height(0))))
-    # Praline badlands: a caramel river on a flat floor, mesas in three storeys, slots cut right through them
-    tables = lay(0.08, g, (0.020, 57), (0.030, 60), (0.038, 65), (0.094, 66), (0.103, 86), (0.124, 87), (0.132, 104), (0.280, 105), (0.290, 114), (0.700, 116))
-    slot = mul(fall(fn("abs", input=sub(n, 0.05)), 0.010, 0.020), rise(g, 0.10, 0.13))
+    # Praline badlands: a caramel river, a floor that climbs in low steps to the foot of the cliffs, mesas in three storeys, slots cut right through them. In some places the canyon opens, and there a town fits in
+    away = sub(g, mul(fall(n, -0.26, -0.12), 0.042))
+    tables = low(lay(0.08, g, (0.020, 57), (0.030, 60), (0.038, 65), (0.046, 70), (0.080, 130)),
+                 lay(0.08, away, (0.036, 65), (0.054, 66), (0.072, 67.6), (0.092, 70), (0.101, 86), (0.124, 87.5), (0.132, 104), (0.280, 106), (0.290, 114), (0.700, 116)))
+    slot = mul(fall(fn("abs", input=sub(n, 0.05)), 0.010, 0.020), rise(away, 0.10, 0.13))
     tables = mix(slot, tables, height(70))
     # Peppermint springs: a caldera of low steps, with a ring of slopes about it
     caldera = add(lay(0.10, n, *((-0.270 + k * 0.075 + d, 65 + 3 * (k + (d > 0))) for k in range(7) for d in (0.0, 0.014))), mul(rise(g, 0.24, 0.46), 26 / 128))

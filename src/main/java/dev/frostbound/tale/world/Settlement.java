@@ -1,7 +1,9 @@
 package dev.frostbound.tale.world;
 
 import com.google.common.base.Suppliers;
+import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
@@ -132,6 +134,16 @@ final class Settlement {
             }
         }
         return best;
+    }
+
+    /** Every place of this kind no further off than this, for things so close together that the reach of one goes over the next. */
+    static List<Site> around(WorldGenLevel level, Kind kind, int x, int z, int reach) {
+        List<Site> found = new ArrayList<>();
+        for (int cx = Math.floorDiv(x - reach, kind.cell); cx <= Math.floorDiv(x + reach, kind.cell); cx++) for (int cz = Math.floorDiv(z - reach, kind.cell); cz <= Math.floorDiv(z + reach, kind.cell); cz++) {
+            Site s = cell(level, kind, cx, cz);
+            if (s != null && Math.max(Math.abs(s.heart.getX() - x), Math.abs(s.heart.getZ() - z)) <= reach) found.add(s);
+        }
+        return found;
     }
 
     private static Site cell(WorldGenLevel level, Kind kind, int cx, int cz) {

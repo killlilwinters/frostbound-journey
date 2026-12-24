@@ -22,6 +22,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
@@ -62,9 +63,20 @@ final class SweetAmbience {
         new Voice(FrostboundBiomes.GLASS_PIPE_CARAMEL_GORGE, s -> s.is(Blocks.RAIL), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 170, 0.35F, 14, 0.5F, 0.9F, 1.3F),
         new Voice(FrostboundBiomes.TOY_TRAIN_ALPINE_PASS, s -> s.is(SweetBlocks.TRESTLE_SPRUCE_BEAM), ModSounds.TRESTLE_CREAK, 110, 0.45F, 18, 0.9F, 0.75F, 1.05F),
         new Voice(FrostboundBiomes.TOY_TRAIN_ALPINE_PASS, s -> s.is(Blocks.LANTERN), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 140, 0.4F, 12, 0.3F, 0.5F, 0.72F),
-        new Voice(FrostboundBiomes.TOY_TRAIN_ALPINE_PASS, s -> s.is(Blocks.RAIL) || s.is(Blocks.POWERED_RAIL), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 190, 0.3F, 14, 0.4F, 1.1F, 1.5F));
+        new Voice(FrostboundBiomes.TOY_TRAIN_ALPINE_PASS, s -> s.is(Blocks.RAIL) || s.is(Blocks.POWERED_RAIL), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 190, 0.3F, 14, 0.4F, 1.1F, 1.5F),
+        new Voice(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS, SweetAmbience::pours, ModSounds.PIPE_GURGLE, 30, 0.85F, 20, 1.3F, 0.42F, 0.56F),
+        new Voice(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS, s -> s.getFluidState().is(SweetFluids.CARAMEL.get()), ModSounds.PIPE_GURGLE, 70, 0.55F, 12, 0.45F, 0.5F, 0.66F),
+        new Voice(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS, SweetAmbience::pours, ModSounds.STEAM_HISS, 160, 0.4F, 18, 0.7F, 0.5F, 0.7F),
+        new Voice(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS, s -> s.is(Blocks.IRON_CHAIN), ModSounds.TRESTLE_CREAK, 90, 0.55F, 20, 0.8F, 1.0F, 1.35F),
+        new Voice(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS, s -> s.is(Blocks.LANTERN), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 150, 0.4F, 12, 0.3F, 0.5F, 0.72F));
 
     private SweetAmbience() {}
+
+    /** Caramel on its way down. */
+    private static boolean pours(BlockState s) {
+        FluidState f = s.getFluidState();
+        return f.is(SweetFluids.CARAMEL.get()) && f.isFalling();
+    }
 
     static void tick(ClientTickEvent.Post event) {
         Minecraft game = Minecraft.getInstance();

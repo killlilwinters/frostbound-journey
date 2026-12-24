@@ -61,7 +61,8 @@ public final class LoreBooks {
             new Tale("taster", "The Taster's Notebook", "Ottoline Fenn", 3),
             new Tale("valve_log", "The Valve Log", "Gus Tappet", 5),
             new Tale("roll_call", "The Roll of Camp Toastwood", "Marlow Crumb", 3),
-            new Tale("halfway_log", "The Station Book of Halfway", "Hortensia Bell", 6));
+            new Tale("halfway_log", "The Station Book of Halfway", "Hortensia Bell", 6),
+            new Tale("gulch_gazette", "The Gulch Gazette, Last Issue", "Edith Inkwell", 6));
 
     public static ItemStack of(String id) {
         return ALL.stream().filter(tale -> tale.id().equals(id)).findFirst().orElseThrow().book();

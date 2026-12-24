@@ -1,0 +1,8 @@
+{
+  "feature": "frostbound:truffle_seams",
+  "placement": [
+    {
+      "type": "frostbound:clear_of_structures"
+    }
+  ]
+}
