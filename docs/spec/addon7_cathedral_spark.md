@@ -91,3 +91,41 @@ You have complete visibility into our existing codebase, cathedral geometry, vil
 * Ensure strict `Minecraft 26.4.1` multiplayer safety (server-authoritative boss state, zero client-class leaks on dedicated servers, clean `SavedData` persistence for the unique Cathedral coordinates and defeated seal state, and crisp native 16x16 textures throughout).
 
 It's free up to you to decide when you're going to be doing this. Whether you're going to be appending this as next add on milestone or you will consider this as a kind of like, storytelling enhancement and will decide to do it now. That doesn't matter to me. What matters is, the Screenshots of the concept art. It's just a concept art. It doesn't mean you should follow it one to one. Obviously, keep the cathedral model close to what it is on the concept arts because this is basically the model that we currently have. You will just have to make it a bit frozen looking. You know, there is going to be the radius where everything else will be frozen in there. So I don't know. Maybe maybe you know what you you know what what will be good. Take mobs cows, pigs, even creepers for that matter. Restyle them to be frozen. like make that make make their texture blueish, right? Blue tint over it, and make them frozen, actually frozen. But the players will be able to push them. Like they're still gonna be mobs. They will not be moving. They they're just not gonna be moving. To emphasize how big of an influence this power that these ice creatures are holding have, and obviously, so what was I talking about? The concept arts is that the interiors are may not be as filled as we would have liked it to be, right? Especially in the screenshot in the concept art where the unsettling nave and twin spire chains are over the, Altar, right? It looks so empty. We don't need that. As I told you before, everything you create, you gotta fill it in. You gotta make it look filled, nice. I see you've been doing a lot of work to actually make this mod not just a follow, not just follow the concept arts blindly, and you actually enhanced it so much since. This is the spirit that I want you to keep here. Okay, so I'm just sending you this idea. This has to be implemented. This has to edit the lore. It has to change the lore of the game that we're making, the mod that we're making. There you go.
+
+---
+
+## Follow-up of 2026-12-24: the land that leads up to the cathedral
+
+The user's words, with two pictures (`docs/reference_art/addon7/5_graveyard_and_crypts.jpg`,
+`docs/reference_art/addon7/6_ruined_cloister_and_fountain.jpg`):
+
+> Don't you feel like the area around cathedral is a little bit empty like I would like ruins around it I like to see
+> ruins around there right and with some chests to loot maybe it's not good now like crazy rude loot loot but is gonna be
+> something 70s concert photos you see frozen fountain I would like to see this in front how they cathedral and then the
+> Grave which is also rendered in front of the cathedral this can be in the back in just some general like stone ruins
+> around it do without refined to explore before actually coming into the cathedral this is this is my take about filling
+> out stuff right we not only should fill out interiors but also exteriers of around the structures so the biggest take
+> Minecraft default mention it is very interesting to explore there's like nothing around it it's just like sticks out so
+> much and it's so huge as it takes out from the rest of the world right so we got to build this gradual kind of like lead
+> up to the cathedral and so first the player will see the frozen blend around it frozen animals that once again I'm going
+> to repeat your able you see account that's absolutely not moving very able to push it like it's an entity you're able to
+> kill it for food but it's frozen and it looks blue right and also but then you come closer and you come closer as that
+> you're starting to see like stone ruins or stone brake ruins and as you come closer you see more of them and then you
+> come to the cathedral which has these around the stuff finally concept are that I'm sending you once again it's up to
+> you to decide when you're going to be doing this
+
+What it asks for:
+
+1. **A frozen fountain** in front of the cathedral (picture 6): round stone basin, centre column, ice standing where the
+   water leapt, icicles on every rim, ice run over the paving.
+2. **A graveyard with crypts** (picture 5): walled and railed, headstones, table tombs, broken lamp posts with cold
+   lanterns, small mausoleums that can be entered, with a chest, candles and cobwebs. It may lie at the back or the side.
+3. **A ruined cloister** (picture 6): arches with half their roof gone, a wall with broken coloured windows, crates,
+   barrels and chests tucked inside.
+4. **Stone ruins all around**, thin far out and thicker close in, with modest loot, so that there is something to explore
+   before going in.
+5. **The order of the approach**: frozen land first, then frozen animals, then the first stones of a ruin, then more and
+   more of them, then the cathedral in the middle of it all.
+6. **Frozen animals are creatures, not statues of blocks**: a cow that does not move at all, that can be pushed like any
+   other, that can be killed for food, and that looks blue.
+7. As a rule for every great building: fill the outside as well as the inside.
