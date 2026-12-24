@@ -2,7 +2,6 @@
   "replace": false,
   "values": [
     "frostbound:solstice_crystal_caverns",
-    "frostbound:frost_coral_caverns",
-    "frostbound:hushed_parish"
+    "frostbound:frost_coral_caverns"
   ]
 }

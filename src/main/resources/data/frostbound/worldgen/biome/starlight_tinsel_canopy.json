@@ -179,7 +179,9 @@
     [
       "frostbound:colossal_tinsel_trees"
     ],
-    [],
+    [
+      "frostbound:glade_wayside"
+    ],
     [
       "minecraft:ore_dirt",
       "minecraft:ore_gravel",

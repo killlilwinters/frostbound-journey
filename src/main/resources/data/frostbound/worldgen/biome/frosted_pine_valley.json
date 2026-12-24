@@ -177,7 +177,9 @@
       "minecraft:monster_room_deep"
     ],
     [],
-    [],
+    [
+      "frostbound:glade_wayside"
+    ],
     [
       "minecraft:ore_dirt",
       "minecraft:ore_gravel",

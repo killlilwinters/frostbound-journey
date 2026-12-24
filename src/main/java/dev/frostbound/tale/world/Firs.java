@@ -1,6 +1,7 @@
 package dev.frostbound.tale.world;
 
 import dev.frostbound.tale.CandleBlocks;
+import dev.frostbound.tale.TaleBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Blocks;
@@ -62,6 +63,26 @@ final class Firs {
         }
         b.open(foot.above(h), leaves);
         b.open(foot.above(h + 1), leaves);
+    }
+
+    /** A pale pine with snow on every bough, {@code h} blocks high. */
+    static boolean frosted(Brush b, int h) {
+        BlockPos foot = b.at();
+        for (int y = 1; y <= h; y++) if (!b.isOpen(foot.above(y))) return false;
+        for (BlockPos p : BlockPos.betweenClosed(foot.offset(-2, 2, -2), foot.offset(2, 4, 2))) if (!b.isOpen(p)) return false;
+        b.force(foot, Blocks.DIRT.defaultBlockState());
+        BlockState needles = TaleBlocks.SNOW_DUSTED_BONSAI_LEAVES.get().defaultBlockState();
+        double widest = h > 9 ? 3.4 : 2.7;
+        for (int y = b.in(2, 3); y < h; y += 3) {
+            double r = Math.max(1.2, widest * (1 - 0.8 * y / h));
+            layer(b, foot.above(y), r + 0.3, needles);
+            layer(b, foot.above(y + 1), Math.max(1.0, r - 0.9), needles);
+            if (y > h * 0.4) layer(b, foot.above(y + 2), 1.0, needles);                                    // toward the tip no trunk shows any more
+        }
+        for (int y = 1; y < h; y++) b.force(foot.above(y), Brush.pillar(() -> Blocks.SPRUCE_LOG, Direction.Axis.Y));
+        b.open(foot.above(h), needles);
+        b.open(foot.above(h + 1), needles);
+        return true;
     }
 
     static void layer(Brush b, BlockPos c, double r, BlockState leaves) {

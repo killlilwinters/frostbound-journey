@@ -2,6 +2,7 @@ package dev.frostbound.block;
 
 import dev.frostbound.gift.GiftTier;
 import dev.frostbound.gift.LuckyGifts;
+import dev.frostbound.sweet.SweetBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.Registries;
@@ -49,7 +50,7 @@ public class GiftBlock extends Block {
         if (!hasSilkTouch(level, tool)) {
             player.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(this));
             player.causeFoodExhaustion(0.005F);
-            if (state.getValue(FILLED)) LuckyGifts.open(level, pos, player, tier);
+            if (state.getValue(FILLED)) LuckyGifts.open(level, pos, player, tier, level.getBlockState(pos.below()).is(SweetBlocks.RIBBON_VINE.get()));
             else if (level.getRandom().nextInt(4) == 0) popResource(level, pos, new ItemStack(Items.PAPER));
             return;
         }

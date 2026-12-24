@@ -6,6 +6,7 @@ import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.registry.ModParticles;
 import dev.frostbound.registry.ModSounds;
 import dev.frostbound.survival.Exposure;
+import dev.frostbound.worldgen.FrostboundBiomes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -66,7 +67,8 @@ public final class BlizzardClient {
 
         whiteout = Whiteout.at(player.position());
         boolean on = whiteout || ClientFrostState.blizzard() && level.dimension() == Level.OVERWORLD;
-        intensity = approach(intensity, on ? 1.0F : 0.0F, whiteout || level.dimension() != Level.OVERWORLD ? 1.0F / 40.0F : 1.0F / 160.0F);
+        float full = !whiteout && level.getBiome(player.blockPosition()).is(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE) ? 0.25F : 1.0F;       // it hardly reaches into a solstice glade
+        intensity = approach(intensity, on ? full : 0.0F, whiteout || level.dimension() != Level.OVERWORLD ? 1.0F / 40.0F : 1.0F / 160.0F);
         exposure = approach(exposure, whiteout ? 1.0F : Exposure.of(level, player), 0.06F);
         if (intensity <= 0.001F) return;
 

@@ -138,8 +138,8 @@ public final class AuroraSky implements CustomSkyboxRenderer {
     /** How strong the Overworld's aurora is here; it swells and fades over a few seconds when the traveller crosses into another biome. */
     private float overBiome(ClientLevel level) {
         var biome = level.getBiome(Minecraft.getInstance().gameRenderer.mainCamera().blockPosition());
-        float target = biome.is(FrostboundBiomes.MIDNIGHT_ASTRAL_SNOWFIELD) || biome.is(FrostboundBiomes.ASTRAL_OBSERVATORY_PEAKS) ? 1.15F
-            : biome.is(FrostboundBiomes.AURORA_GLACIER) || biome.is(FrostboundBiomes.SHATTERED_ORNAMENT_PEAKS) ? 1
+        float target = biome.is(FrostboundBiomes.MIDNIGHT_ASTRAL_SNOWFIELD) || biome.is(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE) || biome.is(FrostboundBiomes.ASTRAL_OBSERVATORY_PEAKS) ? 1.15F
+            : biome.is(FrostboundBiomes.AURORA_GLACIER) || biome.is(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS) || biome.is(FrostboundBiomes.SHATTERED_ORNAMENT_PEAKS) ? 1
             : ClientFrostState.state().liberated() ? 0 : .7F;
         long now = System.nanoTime();
         float step = Math.min((now - lastFrame) / 4e9F, 1);

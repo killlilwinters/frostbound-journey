@@ -128,6 +128,9 @@ public final class SweetBlocks {
             .lightLevel(s -> 9).pushReaction(PushReaction.POPPED));
     public static final DeferredBlock<DecorLeavesBlock> STAR_BLOSSOM_LEAVES = leaves("star_blossom_leaves", MapColor.PLANT, 12, false);
 
+    /** Where the light comes down. Nobody can take it along, and nothing is in the way there. */
+    public static final DeferredBlock<CelestialBeamBlock> CELESTIAL_LIGHT_BEAM = ModBlocks.BLOCKS.registerBlock("celestial_light_beam", CelestialBeamBlock::new, p -> p.mapColor(MapColor.NONE).strength(-1, 3600000).noLootTable()
+            .noCollision().noOcclusion().sound(BlockSoundSets.AMETHYST_CLUSTER).lightLevel(s -> 14).pushReaction(PushReaction.IMMOVEABLE));
     public static final DeferredBlock<FrostPlantBlock> GOLDEN_SNOW_CROCUS = plant("golden_snow_crocus", MapColor.GOLD, 7, 12, 11);
     public static final DeferredBlock<FrostPlantBlock> FROST_CRYSTAL_TUFT = plant("frost_crystal_tuft", MapColor.DIAMOND, 6, 12, 12);
 

@@ -79,3 +79,35 @@ A town of diggers on the floor of the canyon: one street of false fronts between
 - **Lou Marzipan** has the Sticky Spur. The piano is asleep, and the lid stays down.
 - **Edith Inkwell** writes, sets and prints the Gulch Gazette. The letter E is worn out.
 - **The railway** is coming. It has been coming for six years. The benches are excellent.
+
+## 6. The Geyser Survey (Peppermint Geyser & Rock-Candy Springs)
+
+A research station that has turned into a seaside resort without a sea: benches in rows before a geyser, a timetable on a wall, a bath, a laboratory, a guest house, and a field full of mattresses.
+
+- **What everybody sees:** all the beds in the lodge are empty down to the slats, and the mattresses lie outside in heaps, the orange ones on top. The chair is gone from Vent No. 1. Its four chains are torn.
+- **Professor Ottoline Fizz** has timed 41 vents for 22 years: always 13 seconds, always 23 blocks. The Committee asks what she expects to find. The day on which it is different.
+- **Mr. Bartholomew Damp, test person.** A stick falls over and a barrel breaks; he does neither. Has ridden the chair 4,112 times, calls out the marks on the pole, and asks for a cushion.
+- **The steam is not theirs.** It tastes of mint, comes in even strokes, and on still nights there is hammering in it. It is the breath of the Works, a long way above: every thirteen seconds something very large breathes out.
+- **The night.** At 11:52 all vents went at once and did not stop for a minute, as if a plug had been pulled out of the sky. The pole is 25 long. He passed the end of it at a good speed. **He waved.** Then nothing for an hour. Since
+  then they have kept their thirteen seconds again, but nobody seems to stoke up there.
+- **Everybody else** carried out every mattress they had, because what goes up comes down, and went up on the ridge to look from nearer.
+- **The Misses Plum (E. and D.)** had held the two front seats since the first of November. Their grandmother knew of a big one. They were right, and nobody has told them so yet.
+- **Camilla Towel, nurse,** runs the Warm Foot. One cabin has been occupied for a long time.
+- **Little Otto Drizzle, apprentice,** paints the warning signs and is always one vent behind.
+- **Hal Nougat** has sold umbrellas here, guaranteed dry on the inside.
+- **Where he is now:** he has come down softly, somewhere much higher. His chair, with four ends of chain on it, stands in the Cloud Reefs, and he has gone on counting.
+
+## 7. The Solstice Glade (Heaven-Touched Solstice Glade)
+
+A clearing that nobody has built. The sky is thin there, and its light comes down to the ground. There are a handful of them in a world, no map knows them, and the only way to one is a present on a pole with an arrow under it.
+
+- **What everybody sees:** a hut with a warm stove, two chairs and two cups, and nobody at home. The great pine is full of letters.
+- **Anselm Still** came for an afternoon and has stayed for thirty-one years. Has a second chair, a pot of tea, and no lock on the door. Asks nobody anything, and is told everything after the second cup.
+- **The letters.** People hang a wish in the great pine and go home. In the night the light takes the paper up: this is how the post gets to the Works. By morning only the string is left. Anselm has never read one, apart from the one
+  that was addressed to him.
+- **The night.** At 11:52 the light went out for one breath and came back thin, like milk with too much water in it. Since then the letters are too heavy for it. Held on an open hand they lift a little, and lie down again.
+- **So Anselm carries them.** "It cannot be farther than up." The sack with the letters has got as far as the mail office of the Works. What did not fit in it stands sorted under the lean-to, kept dry and not read.
+- **What the wishes know:** Tilda waits for her father. Finn from Camp Toastwood, six years old, asked whether the dark was part of the programme and would like the stars back on. Somebody asks that her train be on time (Hortensia
+  Bell, of Halfway Station), and somebody else that he waved back (Mr. Damp did).
+- **The gate.** "Here it is thin. Two wide, three high, and a star in your hand." Two mossy stones stand exactly that far apart: an Aurora portal lit here is under the place it leads to.
+- **When the heavens are open again** the light blazes, and whoever stands anywhere in the hollow is healed, lucky and warm through and through.

@@ -56,5 +56,17 @@ final class SweetFeatures {
         TaleFeatures.add("praline_pine", Praline::pine);
         TaleFeatures.add("praline_wayside", Praline::wayside);
         TaleFeatures.add("gulch_wayside", Praline::signpost);
+
+        TaleFeatures.grow("mint_cascade", Survey.TOWN, Springs::cascade);
+        TaleFeatures.grow("mint_pool", Survey.TOWN, Springs::pool);
+        TaleFeatures.grow("mint_geyser", Survey.TOWN, Springs::geyser);
+        TaleFeatures.grow("candy_spire", Survey.TOWN, Springs::spire);
+        TaleFeatures.grow("springs_pine", Survey.TOWN, Springs::pine);
+        TaleFeatures.grow("springs_wayside", Survey.TOWN, Springs::wayside);
+        TaleFeatures.town("survey", Survey.TOWN, Survey::signpost);
+
+        TaleFeatures.add("glade_places", Glade.TOWN::parts);
+        TaleFeatures.add("solstice_glade", Glade::build);
+        TaleFeatures.add("glade_wayside", Glade::signpost);
     }
 }

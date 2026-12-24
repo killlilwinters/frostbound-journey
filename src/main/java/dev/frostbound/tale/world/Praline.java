@@ -288,21 +288,7 @@ final class Praline {
         BlockPos foot = b.at();
         int up = foot.getY() - LEVEL, h = b.in(7, 12);
         if (!rock(b.get(foot)) || up < 24 && b.chance(0.87) || b.unevenness(1) > 2 || !land(b, foot) || taken(b, 3)) return false;
-        for (int y = 1; y <= h; y++) if (!b.isOpen(foot.above(y))) return false;
-        for (BlockPos p : BlockPos.betweenClosed(foot.offset(-2, 2, -2), foot.offset(2, 4, 2))) if (!b.isOpen(p)) return false;
-        b.force(foot, Blocks.DIRT.defaultBlockState());
-        BlockState needles = TaleBlocks.SNOW_DUSTED_BONSAI_LEAVES.get().defaultBlockState();
-        double widest = h > 9 ? 3.4 : 2.7;
-        for (int y = b.in(2, 3); y < h; y += 3) {
-            double r = Math.max(1.2, widest * (1 - 0.8 * y / h));
-            Firs.layer(b, foot.above(y), r + 0.3, needles);
-            Firs.layer(b, foot.above(y + 1), Math.max(1.0, r - 0.9), needles);
-            if (y > h * 0.4) Firs.layer(b, foot.above(y + 2), 1.0, needles);                                  // toward the tip no trunk shows any more
-        }
-        for (int y = 1; y < h; y++) b.force(foot.above(y), Brush.pillar(() -> Blocks.SPRUCE_LOG, Direction.Axis.Y));
-        b.open(foot.above(h), needles);
-        b.open(foot.above(h + 1), needles);
-        return true;
+        return Firs.frosted(b, h);
     }
 
     /** What the wind has left standing of a cliff: a banded spire. Its bands are those of the nearest wall. */

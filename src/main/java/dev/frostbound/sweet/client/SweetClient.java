@@ -3,6 +3,7 @@ package dev.frostbound.sweet.client;
 import com.mojang.serialization.MapCodec;
 import dev.frostbound.Frostbound;
 import dev.frostbound.client.ClientFrostState;
+import dev.frostbound.sweet.CelestialBeamBlock;
 import dev.frostbound.sweet.SweetFluids;
 import dev.frostbound.sweet.SweetModule;
 import java.util.function.Supplier;
@@ -42,6 +43,8 @@ public final class SweetClient {
         MODELS.register(modBus);
         var renderers = DependentDeferredRegister.createBlockEntityRenderers(Frostbound.MODID);
         renderers.registerRenderer(SweetModule.WHEEL_TYPE, MillWheelRenderer::new);
+        renderers.registerRenderer(SweetModule.BEAM, CelestialBeamRenderer::new);
+        CelestialBeamBlock.sparkle = CelestialBeamRenderer::sparkle;
         renderers.register(modBus);
         var entities = DependentDeferredRegister.createEntityRenderers(Frostbound.MODID);
         entities.registerRenderer(SweetModule.GIFT_MINECART_TYPE, context -> new MinecartRenderer(context, ModelLayers.CHEST_MINECART));

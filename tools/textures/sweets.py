@@ -423,20 +423,22 @@ def tunnel_dark() -> Image.Image:
 
 
 def ribbon() -> Image.Image:
-    """Brocade: gold on gold. A lattice woven a shade lighter, with a small star in every mesh."""
-    gold = pal("b98a2c c99a38 d8ab46 e4bb58 efcc70 f8de92")
-    v = slopes("golden_ribbon_block", 0, 4.2, 2.2, 0.16, 0.8) * 2.6 + 0.6
+    """Satin, folded into a cushion as big as a block: it takes the light the way the game's block of gold does, in broad slanting bands, only warmer and softer, and a seam runs round it."""
+    gold = pal("cf9a30 dca437 e8b43f f0c24a f6d05a fadd7a fdeba6")
+    y, x = np.mgrid[0:N, 0:N]
+    fold = np.sin((x + y) * 0.62 + 0.5) * 0.5 + np.sin((x + y) * 0.27 - 0.6 + 0.10 * (x - y)) * 0.75
+    v = 3.1 + 1.25 * fold + 0.45 * noise("golden_ribbon_block", "n")
+    v += np.where((x + y) < 9, 0.5, 0) - np.where((x + y) > 23, 0.6, 0)
+    v = np.clip(np.round(v), 1, 5).astype(int)
+    v[0, :], v[:, 0] = 4, 4                                                                   # the edge turned to the light, and the one turned away from it
+    v[-1, :], v[:, -1] = 0, 0
+    v[0, -1] = v[-1, 0] = 2
+    v[1, 1:4] = v[2, 1] = v[3, 1] = 6
     img = clear()
     px = img.load()
-    for y in range(N):
-        for x in range(N):
-            a, b = (x + y) % 8, (x - y) % 8
-            t = v[y, x] + (1.5 if a == 0 or b == 0 else 0) - (0.6 if a == 1 or b == 7 else 0)
-            px[x, y] = gold[int(np.clip(round(t), 0, 5))]
-    for cx, cy in ((4, 0), (0, 4), (12, 8), (8, 12), (4, 8), (12, 0), (8, 4), (0, 12)):
-        px[cx % N, cy % N] = gold[5]
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            px[(cx + dx) % N, (cy + dy) % N] = gold[4]
+    for j in range(N):
+        for i in range(N):
+            px[i, j] = gold[v[j, i]]
     return img
 
 

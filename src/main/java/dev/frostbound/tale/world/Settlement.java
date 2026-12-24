@@ -105,7 +105,8 @@ final class Settlement {
         Site fit(Land land, int x, int z, long seed);
     }
 
-    /** @param cell size of a cell in blocks, @param radius how far a place reaches at most, @param tries places looked at in each cell */
+    /** @param biome the land it belongs to, or null when the lie of it decides
+     *  @param cell size of a cell in blocks, @param radius how far a place reaches at most, @param tries places looked at in each cell */
     record Kind(ResourceKey<Biome> biome, int cell, int radius, int tries, double share, long salt, Lie lie) {}
 
     private record Key(long seed, long salt, int x, int z) {}
@@ -157,6 +158,13 @@ final class Settlement {
         return known.get();
     }
 
+    /** The bare land of this world, for whoever has to know how high it is a long way off. */
+    static Land land(WorldGenLevel level) {
+        var source = level.getLevel().getChunkSource();
+        ChunkGenerator generator = source.getGenerator();
+        return new Land(generator, source.randomState(), level, generator.getBiomeSource().createResolver(source.randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED)), false);
+    }
+
     private static Site search(WorldGenLevel level, Kind kind, int cx, int cz) {
         long own = level.getSeed() ^ kind.salt * 0x5DEECE66DL ^ cx * 341873128712L ^ cz * 132897987541L;
         RandomSource random = RandomSource.create(own);
@@ -168,7 +176,7 @@ final class Settlement {
         for (int t = 0; t < 2 * kind.tries; t++) {
             Land land = new Land(generator, source.randomState(), level, biomes, t >= kind.tries);
             int x = cx * kind.cell + margin + random.nextInt(kind.cell - 2 * margin), z = cz * kind.cell + margin + random.nextInt(kind.cell - 2 * margin);
-            if (!land.is(x, z, kind.biome) || Minster.distance(level.getSeed(), x, z) < Minster.RADIUS + kind.radius) continue;
+            if (kind.biome != null && !land.is(x, z, kind.biome) || Minster.distance(level.getSeed(), x, z) < Minster.RADIUS + kind.radius) continue;
             Site s = kind.lie.fit(land, x, z, own);
             if (s != null) return s;
         }

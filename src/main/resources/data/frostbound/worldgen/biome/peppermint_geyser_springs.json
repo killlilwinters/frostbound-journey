@@ -177,10 +177,20 @@
     ],
     [
       "minecraft:monster_room",
-      "minecraft:monster_room_deep"
+      "minecraft:monster_room_deep",
+      "frostbound:survey_lanes",
+      "frostbound:survey_town"
     ],
-    [],
-    [],
+    [
+      "frostbound:mint_cascades",
+      "frostbound:mint_pools",
+      "frostbound:mint_geysers",
+      "frostbound:candy_spires"
+    ],
+    [
+      "frostbound:survey_wayside",
+      "frostbound:springs_wayside"
+    ],
     [
       "minecraft:ore_dirt",
       "minecraft:ore_gravel",
@@ -217,7 +227,9 @@
       "minecraft:spring_lava"
     ],
     [
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "frostbound:springs_pines",
+      "frostbound:springs_growth"
     ],
     [
       "minecraft:freeze_top_layer"

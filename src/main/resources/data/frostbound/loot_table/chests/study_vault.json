@@ -777,6 +777,43 @@
               "type": "minecraft:set_components",
               "components": {
                 "minecraft:written_book_content": {
+                  "title": "The Log of the Geyser Survey",
+                  "author": "Ottoline Fizz",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.survey_log.1"
+                    },
+                    {
+                      "translate": "book.frostbound.survey_log.2"
+                    },
+                    {
+                      "translate": "book.frostbound.survey_log.3"
+                    },
+                    {
+                      "translate": "book.frostbound.survey_log.4"
+                    },
+                    {
+                      "translate": "book.frostbound.survey_log.5"
+                    },
+                    {
+                      "translate": "book.frostbound.survey_log.6"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
                   "title": "The Gulch Gazette, Last Issue",
                   "author": "Edith Inkwell",
                   "generation": 1,
@@ -798,6 +835,43 @@
                     },
                     {
                       "translate": "book.frostbound.gulch_gazette.6"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "To Whoever Sits Down",
+                  "author": "Anselm Still",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.glade_book.1"
+                    },
+                    {
+                      "translate": "book.frostbound.glade_book.2"
+                    },
+                    {
+                      "translate": "book.frostbound.glade_book.3"
+                    },
+                    {
+                      "translate": "book.frostbound.glade_book.4"
+                    },
+                    {
+                      "translate": "book.frostbound.glade_book.5"
+                    },
+                    {
+                      "translate": "book.frostbound.glade_book.6"
                     }
                   ]
                 }

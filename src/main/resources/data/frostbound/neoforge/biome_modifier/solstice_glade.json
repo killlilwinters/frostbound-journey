@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "frostbound:solstice_glade"
+  ],
+  "step": "top_layer_modification"
+}

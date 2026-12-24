@@ -30,6 +30,13 @@ public final class SweetModule {
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PortalEntity>> PORTAL = ENTITIES.register("rail_portal", () -> new BlockEntityType<>(PortalEntity::new, SweetBlocks.RAIL_PORTAL.get()));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SignalEntity>> SIGNAL = ENTITIES.register("striped_rail_signal", () -> new BlockEntityType<>(SignalEntity::new, SweetBlocks.STRIPED_RAIL_SIGNAL.get()));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BeamEntity>> BEAM = ENTITIES.register("celestial_light_beam", () -> new BlockEntityType<>(BeamEntity::new, SweetBlocks.CELESTIAL_LIGHT_BEAM.get()));
+
+    /** Holds nothing: how bright it is follows from the state of the world. */
+    public static final class BeamEntity extends BlockEntity {
+        BeamEntity(BlockPos pos, BlockState state) { super(BEAM.get(), pos, state); }
+    }
+
     /** Holds nothing. It is only there to be drawn. */
     public static final class WheelEntity extends BlockEntity {
         WheelEntity(BlockPos pos, BlockState state) { super(WHEEL_TYPE.get(), pos, state); }

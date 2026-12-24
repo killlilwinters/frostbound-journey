@@ -581,7 +581,7 @@ def step_of(placed_id: str) -> int:
     return 9
 
 
-def spawns(creatures: list, monsters_extra: list | None = None, underground: bool = False) -> dict:
+def spawns(creatures: list, monsters_extra: list | None = None, underground: bool = False, gentle: bool = False) -> dict:
     def e(t, wt, lo, hi=None):
         c = lo if hi is None else {"type": "minecraft:uniform", "min_inclusive": lo, "max_inclusive": hi}
         return {"type": t, "count": c, "weight": wt}
@@ -589,7 +589,7 @@ def spawns(creatures: list, monsters_extra: list | None = None, underground: boo
                 e("minecraft:skeleton", 20, 4), e("minecraft:creeper", 100, 4), e("minecraft:slime", 100, 4),
                 e("minecraft:enderman", 10, 1, 4), e("minecraft:witch", 5, 1), e("minecraft:stray", 80, 4),
                 e("minecraft:frostbite", 15, 4)] + [e(*m) for m in (monsters_extra or [])]
-    cats = {"ambient": [e("minecraft:bat", 10, 8)], "monster": monsters,
+    cats = {"ambient": [e("minecraft:bat", 10, 8)], "monster": [] if gentle else monsters,
             "underground_water_creature": [e("minecraft:glow_squid", 10, 4, 6)]}
     if creatures:
         cats["creature"] = [e(*c) for c in creatures]
@@ -661,7 +661,7 @@ def biome_json(bid: str, d: dict, feats: list[str]) -> dict:
         "attributes": {
             "minecraft:audio/background_music": music(f"frostbound:music.{d.get('music', bid)}"),
             "minecraft:gameplay/creature_world_gen_spawn_probability": d.get("herds", 0.07),
-            "minecraft:gameplay/natural_mob_spawns": spawns(d["creatures"], d.get("monsters"), underground=d.get("cave", False)),
+            "minecraft:gameplay/natural_mob_spawns": spawns(d["creatures"], d.get("monsters"), underground=d.get("cave", False), gentle=d.get("gentle", False)),
             "minecraft:visual/ambient_particles": particles(*d["parts"]),
             **({"minecraft:visual/ambient_light_color": d["glow"]} if "glow" in d else {}),      # a little colour in the dark
             "minecraft:visual/fog_color": d["fog"],
@@ -887,7 +887,7 @@ def tags() -> None:
     tag("minecraft", "spawns_white_rabbits", surface)
     tag("minecraft", "spawns_cold_variant_farm_animals", surface)
     tag("minecraft", "spawns_cold_variant_frogs", surface)
-    caves = [b for b in allb if b not in surface]
+    caves = [b for b in allb if BIOME_DEFS[b].get("cave")]
     tag("minecraft", "spawns_cold_variants_underground", caves)
     tag("minecraft", "is_cave", caves)
     tag("minecraft", "is_taiga", ["frosted_pine_valley", "starlight_tinsel_canopy", "clockwork_frostwood_gorge"])
@@ -908,6 +908,7 @@ def main() -> None:
     per_biome = order_features({b: [f for f in fs if f] for b, fs in per_biome.items()})
     for bid, d in BIOME_DEFS.items():
         w(os.path.join(WG, "biome", bid + ".json"), biome_json(bid, d, per_biome[bid]))
+    sweets.everywhere(sys.modules[__name__])
     for name, cfg in FEATURES.items():
         w(os.path.join(WG, "feature", name + ".json"), cfg)
     for name, cfg in PLACED.items():

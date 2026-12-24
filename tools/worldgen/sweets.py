@@ -1,6 +1,7 @@
 """The sweet lands, where the heavens spill over: their biomes, features and ground. Loaded by gen_worldgen.py, whose small builders it uses."""
 from __future__ import annotations
 
+import os
 import random
 
 RABBITS = ("minecraft:rabbit", 10, 2, 3)
@@ -25,7 +26,14 @@ BIOMES: dict[str, dict] = {
                                      parts=[("minecraft:white_ash", 0.0030), (SNOW, 0.0006)], creatures=[RABBITS, GOATS]),
     "peppermint_geyser_springs": dict(temp=-0.4, down=0.6, sky="#7f9ce0", fog="#cfe6e4", water="#3fc8b8", water_fog="#0c4a48", grass="#9ccbb0", foliage="#7aa890",
                                       glow="#0e1c1c", parts=[(SNOW, 0.0014), (SMOKE, 0.0005)], creatures=[RABBITS, FOXES]),
+    # lies in no climate of its own: Glade.java lays it over the forest. Nothing that means harm comes into being here.
+    "heaven_touched_solstice_glade": dict(temp=-0.2, down=0.5, sky="#6f92e0", fog="#dfe6d4", water="#4fa8d8", water_fog="#0c2c44", grass="#8fbd8a", foliage="#6fa078", glow="#1c1a10",
+                                          parts=[(SNOW, 0.0008), ("minecraft:end_rod", 0.0002)], creatures=[RABBITS, FOXES], painted=True, gentle=True),
 }
+
+# A Solstice Glade may lie in several forests at once, so every land looks for itself whether one is near.
+GLADE = {"glade_places": "surface_structures", "solstice_glade": "top_layer_modification"}
+GLADE_FORESTS = ("frosted_pine_valley", "starlight_tinsel_canopy", "stained_glass_cathedral_glade")
 
 # Landmarks by the step they are built in; everything else is planted in step 9.
 STEP_OF = {
@@ -33,12 +41,13 @@ STEP_OF = {
     "gorge_railway": 3, "valve_town": 3, "gorge_pipes": 4, "gorge_places": 4, "gorge_chimneys": 4, "gorge_ice": 5, "valve_wayside": 5,
     "camp_lanes": 3, "camp_town": 3, "pool_stones": 4, "smores_shelters": 4, "puff_stacks": 4, "basin_wayside": 5, "camp_wayside": 5,
     "praline_arches": 3, "gulch_town": 3, "caramel_falls": 4, "quarry_shafts": 4, "truffle_seams": 4, "praline_spires": 4, "rim_hoists": 4, "wind_pumps": 4, "praline_rubble": 4,
-    "praline_icing": 5, "praline_wayside": 5, "gulch_wayside": 5, "truffle_veins": 6,
+    "survey_lanes": 3, "survey_town": 3, "mint_cascades": 4, "mint_pools": 4, "mint_geysers": 4, "candy_spires": 4, "springs_wayside": 5, "survey_wayside": 5,
+    "glade_wayside": 5, "praline_icing": 5, "praline_wayside": 5, "gulch_wayside": 5, "truffle_veins": 6,
     "cocoa_footbridges": 4, "tasting_docks": 4, "cane_trees": 4, "lollipop_groves": 4, "marshmallow_stacks": 4, "cocoa_wayside": 5,
 }
 
 # What the ground sinks below the sea for is sweet here, except up in the pass, where it is an ordinary brook
-SWEET_WATERS = [b for b in BIOMES if b != "toy_train_alpine_pass"]
+SWEET_WATERS = [b for b in BIOMES if b not in ("toy_train_alpine_pass", "heaven_touched_solstice_glade")]
 # No water of the ordinary kind springs from these cliffs, and nothing hotter than caramel lies in the open
 NOT_HERE = {"minecraft:spring_water", "minecraft:lake_lava_surface"}
 
@@ -124,6 +133,31 @@ def features(g, P: dict[str, list]) -> None:
         g.patch("praline_pebbles", simple("praline_pebbles", (fb("chocolate_pebbles"), 1)), 10, 5, patches=1),
     ]
 
+    # ---- 6. Peppermint Geyser & Rock-Candy Springs
+    P["peppermint_geyser_springs"] += [
+        g.placed("survey_lanes", plain("survey_lanes"), []), g.placed("survey_town", plain("survey_town"), []),
+        surface("survey_wayside", plain("survey_wayside"), rarity(8)),
+        surface("mint_cascades", plain("mint_cascade"), count(6)),
+        surface("mint_pools", plain("mint_pool"), count(3)),
+        surface("mint_geysers", plain("mint_geyser"), count(1)),
+        surface("candy_spires", plain("candy_spire"), wcount((0, 2), (1, 3), (2, 2))),
+        surface("springs_wayside", plain("springs_wayside"), rarity(4)),
+        surface("springs_pines", plain("springs_pine"), count(9)),
+        g.patch("springs_growth", simple("springs_growth", (fb("frost_crystal_tuft"), 5), (fb("mint_tuft"), 6), (fb("frosted_fern"), 4), (fb("frosted_silver_grass"), 2)), 34, 6, patches=4),
+    ]
+
+    # ---- 7. Heaven-Touched Solstice Glade: only its signposts belong to a land, see everywhere()
+    signs = surface("glade_wayside", plain("glade_wayside"), rarity(12), on_ground)
+    for land in GLADE_FORESTS:
+        P[land].append(signs)
+
+
+def everywhere(g) -> None:
+    for name, step in GLADE.items():
+        g.placed(name, g.feature(name, {"type": g.fb(name)}), [])
+        g.w(os.path.join(os.path.dirname(g.WG), "neoforge", "biome_modifier", name + ".json"), {
+            "type": "neoforge:add_features", "biomes": "#minecraft:is_overworld", "features": [g.fb(name)], "step": step})
+
 
 # =========================================================================== ground
 def strata(g, seed: str, lo: int, hi: int) -> dict:
@@ -190,6 +224,10 @@ def ground(g) -> list[dict]:
     cond, seq, block, noise, fb = g.cond, g.seq, g.block, g.noise, g.fb
     grass, earth, coarse, mint = (block(b) for b in ("minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", fb("mint_sugar_grass")))
     stripes = block(fb("peppermint_stone"))
+    # striped stone lies bare round the lowest pools and in the middle of the basin; up on the slopes only its ledges look out of the snow
+    below = lambda y: {"type": "minecraft:not", "invert": g.y_above(y)}  # noqa: E731
+    hot = seq(cond(below(65), cond(noise("minecraft:surface", -0.10, 9.0), stripes)), cond(below(80), cond(noise("minecraft:surface", 0.46, 9.0), stripes)),
+              cond(noise("minecraft:surface", 0.05, 9.0), seq(*(cond(g.y_above(y), cond(below(y + 2), stripes)) for y in (79, 87, 94, 102, 111, 119, 128)))))
     return [
         # Chocolate valley: mint turf and snow by turns, brown earth on every step, cocoa mud under the river
         cond(g.biome_is("chocolate_river_valley"), seq(
@@ -204,10 +242,10 @@ def ground(g) -> list[dict]:
         cond(g.biome_is("peppermint_geyser_springs"), seq(
             cond(g.ON_FLOOR, seq(
                 cond(g.DRY_SURF, seq(
-                    cond(noise("minecraft:surface", 0.30, 9.0), stripes),
-                    cond(noise("minecraft:surface", 0.12, 0.30), mint),
+                    hot,
+                    cond(noise("minecraft:surface", 0.12, 0.46), mint),
                     cond(noise("minecraft:surface", -0.62, -0.42), mint),
                     grass)),
                 stripes)),
-            cond(g.UNDER_FLOOR, seq(cond(noise("minecraft:surface", 0.30, 9.0), stripes), earth)))),
+            cond(g.UNDER_FLOOR, seq(hot, earth)))),
     ]

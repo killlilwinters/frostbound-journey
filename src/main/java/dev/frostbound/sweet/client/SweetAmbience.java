@@ -68,7 +68,16 @@ final class SweetAmbience {
         new Voice(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS, s -> s.getFluidState().is(SweetFluids.CARAMEL.get()), ModSounds.PIPE_GURGLE, 70, 0.55F, 12, 0.45F, 0.5F, 0.66F),
         new Voice(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS, SweetAmbience::pours, ModSounds.STEAM_HISS, 160, 0.4F, 18, 0.7F, 0.5F, 0.7F),
         new Voice(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS, s -> s.is(Blocks.IRON_CHAIN), ModSounds.TRESTLE_CREAK, 90, 0.55F, 20, 0.8F, 1.0F, 1.35F),
-        new Voice(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS, s -> s.is(Blocks.LANTERN), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 150, 0.4F, 12, 0.3F, 0.5F, 0.72F));
+        new Voice(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS, s -> s.is(Blocks.LANTERN), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 150, 0.4F, 12, 0.3F, 0.5F, 0.72F),
+        new Voice(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS, s -> s.is(SweetBlocks.GEYSER_VENT_BLOCK), () -> SoundEvents.CAMPFIRE_CRACKLE, 34, 0.7F, 22, 1.5F, 0.3F, 0.42F),
+        new Voice(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS, s -> s.getFluidState().is(SweetFluids.PEPPERMINT.get()), ModSounds.PIPE_GURGLE, 36, 0.7F, 12, 0.5F, 0.9F, 1.3F),
+        new Voice(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS, s -> s.getFluidState().is(SweetFluids.PEPPERMINT.get()), ModSounds.STEAM_HISS, 120, 0.4F, 14, 0.4F, 0.8F, 1.1F),
+        new Voice(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS, s -> SweetBlocks.ROCK_CANDY.values().stream().anyMatch(s::is), () -> SoundEvents.AMETHYST_BLOCK_CHIME, 85, 0.5F, 16, 0.6F, 1.1F, 1.7F),
+        new Voice(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS, s -> s.is(Blocks.LANTERN), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 150, 0.4F, 12, 0.3F, 0.5F, 0.72F),
+        new Voice(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE, s -> s.is(SweetBlocks.CELESTIAL_LIGHT_BEAM), () -> SoundEvents.BEACON_AMBIENT, 80, 1.0F, 24, 0.5F, 1.5F, 1.6F),
+        new Voice(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE, s -> s.is(SweetBlocks.STAR_BLOSSOM_LEAVES), () -> SoundEvents.AMETHYST_BLOCK_CHIME, 70, 0.55F, 18, 0.6F, 1.3F, 2.0F),
+        new Voice(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE, s -> s.is(SweetBlocks.GOLDEN_RIBBON_BLOCK), ModSounds.SLEIGH_BELL, 210, 0.4F, 20, 0.35F, 1.2F, 1.5F),
+        new Voice(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE, s -> s.is(Blocks.LANTERN), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 150, 0.4F, 12, 0.3F, 0.5F, 0.72F));
 
     private SweetAmbience() {}
 

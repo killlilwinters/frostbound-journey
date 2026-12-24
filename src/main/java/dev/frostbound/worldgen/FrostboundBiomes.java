@@ -39,6 +39,8 @@ public final class FrostboundBiomes {
     public static final ResourceKey<Biome> TOY_TRAIN_ALPINE_PASS = key("toy_train_alpine_pass");
     public static final ResourceKey<Biome> PRALINE_CARAMEL_BADLANDS = key("praline_caramel_badlands");
     public static final ResourceKey<Biome> PEPPERMINT_GEYSER_SPRINGS = key("peppermint_geyser_springs");
+    /** No part of the map of climates either: tale/world/Glade lays it over a hollow in the forest, once in a very long way. */
+    public static final ResourceKey<Biome> HEAVEN_TOUCHED_SOLSTICE_GLADE = key("heaven_touched_solstice_glade");
     /** The ground round the cathedral, as long as its keeper lives. No part of the map of climates: tale/world/DeadZone lays it over whatever land the church stands in. */
     public static final ResourceKey<Biome> HUSHED_PARISH = key("hushed_parish");
 

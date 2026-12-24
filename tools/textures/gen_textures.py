@@ -1543,6 +1543,11 @@ def main() -> None:
                           ["...a...", "...a...", "...m...", "aamWmaa", "...m...", "...a...", "...a..."],
                           {"a": shade(hx(hue), 0.86), "m": shade(hx(hue), 1.25), "W": hx("ffffff")})
         save(glint.crop((0, 0, 7, 7)), "particle", f"aurora_glint_{i}")
+    # the gold dust of a Solstice Glade: three soft little stars, warm from the heart to the tips
+    for i, rows in enumerate(([".......", "...t...", "...g...", ".tgWgt.", "...g...", "...t...", "......."],
+                              ["...t...", "...g...", "..ogo..", "tggWggt", "..ogo..", "...g...", "...t..."],
+                              [".......", ".......", "...o...", "..oWo..", "...o...", ".......", "......."])):
+        save(from_mask(rows, {"t": hx("c98a2c"), "g": hx("f2b944"), "o": hx("dd9c36"), "W": hx("ffe9a8")}).crop((0, 0, 7, 7)), "particle", f"heaven_dust_{i}")
     blocks["aurora_star_ore_specks"] = ore_specks()
     blocks["aurora_star_ore_shadow"] = ore_shadow("626264")
     blocks["deepslate_aurora_star_ore_shadow"] = ore_shadow("333338")

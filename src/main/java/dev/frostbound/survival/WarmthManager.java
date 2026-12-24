@@ -15,6 +15,7 @@ import dev.frostbound.tale.HallowedGround;
 import dev.frostbound.tale.WaxwoodShelter;
 import dev.frostbound.tale.WoolBlocks;
 import dev.frostbound.tale.world.Minster;
+import dev.frostbound.worldgen.FrostboundBiomes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -127,7 +128,7 @@ public final class WarmthManager {
         boolean sheltered = exposure > 0.0F && (WaxwoodShelter.at(level, pos) || HallowedGround.at(level, pos));
         float cold = ambientCold(level, pos, exposure);
         if (level.dimension() == Level.OVERWORLD && data.blizzardActive() && !sheltered) {
-            cold += exposure * (data.isSantaRescued() ? 0.2F : 0.9F);
+            cold += exposure * (data.isSantaRescued() ? 0.2F : 0.9F) * (level.getBiome(pos).is(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE) ? 0.3F : 1);      // the glade holds the storm off
         }
         if (player.isInWater()) cold += 1.0F;
         cold = Math.max(0.0F, cold) * FrostboundConfig.SERVER.warmthDrainMultiplier.get().floatValue();

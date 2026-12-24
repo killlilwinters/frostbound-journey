@@ -40,7 +40,7 @@ final class Clutter {
 
     // ------------------------------------------------------------------------- words
     /** The lines of a sign are in the language file under {@code sign.frostbound.<key>.1} and so on. */
-    private static void write(Brush b, BlockPos at, String key) {
+    static void write(Brush b, BlockPos at, String key) {
         if (!(b.level().getBlockEntity(at) instanceof SignBlockEntity sign)) return;
         List<Component> lines = new ArrayList<>();
         for (int k = 1; k <= SignText.LINES; k++) lines.add(Component.translatable("sign.frostbound." + key + "." + k));

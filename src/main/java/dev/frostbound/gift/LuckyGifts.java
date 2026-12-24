@@ -246,9 +246,15 @@ public final class LuckyGifts {
 
     /** Unwrap a gift at {@code pos}. Called on the server after the block is broken. */
     public static void open(ServerLevel level, BlockPos pos, Player player, GiftTier tier) {
+        open(level, pos, player, tier, false);
+    }
+
+    /** @param blessed it grew on a living ribbon: there is nothing bad in it, and twice as much of the good */
+    public static void open(ServerLevel level, BlockPos pos, Player player, GiftTier tier, boolean blessed) {
         RandomSource random = level.getRandom();
         unwrapEffects(level, pos, tier, random);
-        Kind kind = rollKind(tier, random);
+        Kind kind = blessed ? Kind.GOOD : rollKind(tier, random);
+        if (blessed) popLoot(level, pos, player, tier.lootTable("good"), 1);
         GiftEvent event = pick(kind, tier, random);
         if (event == null) return;
         Component text = event.action().run(level, pos, player, tier, random);

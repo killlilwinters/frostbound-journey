@@ -419,7 +419,7 @@ final class House {
                 BlockPos head = q.relative(along);
                 boolean free = b.isOpen(head) && !taken.contains(head) && b.get(head.below()).canOcclude() && b.get(head.relative(face.getOpposite())).canOcclude();
                 if (free && k % 2 == 0) {
-                    BlockState bed = Blocks.BED.pick(b.any(DyeColor.BLUE, DyeColor.RED, DyeColor.GREEN, DyeColor.BROWN, DyeColor.LIGHT_GRAY)).defaultBlockState().setValue(BedBlock.FACING, along);
+                    BlockState bed = Blocks.BED.pick(b.any(DyeColor.CYAN, DyeColor.RED, DyeColor.GREEN, DyeColor.BROWN, DyeColor.LIGHT_GRAY)).defaultBlockState().setValue(BedBlock.FACING, along);
                     p.set(q, bed.setValue(BedBlock.PART, BedPart.FOOT));
                     p.set(head, bed.setValue(BedBlock.PART, BedPart.HEAD));
                 } else if (k % 4 == 1) p.set(q, barrel(Direction.UP));

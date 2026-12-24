@@ -81,6 +81,9 @@
     "frostbound:marshmallow_block",
     "frostbound:pink_marshmallow_block",
     "frostbound:toasted_marshmallow_block",
-    "frostbound:geyser_vent_block"
+    "frostbound:geyser_vent_block",
+    "frostbound:peppermint_stone",
+    "frostbound:peppermint_stone_stairs",
+    "frostbound:peppermint_stone_slab"
   ]
 }

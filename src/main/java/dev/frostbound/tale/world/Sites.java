@@ -62,6 +62,8 @@ public final class Sites {
             case "halt" -> Trestle.TOWN.kind;
             case "gulch" -> AlmondGulch.TOWN.kind;
             case "arch" -> WaferArch.TOWN.kind;
+            case "survey" -> Survey.TOWN.kind;
+            case "glade" -> Glade.TOWN.kind;
             default -> null;
         };
     }

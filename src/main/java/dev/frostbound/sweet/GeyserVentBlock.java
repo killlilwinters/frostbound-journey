@@ -3,21 +3,23 @@ package dev.frostbound.sweet;
 import dev.frostbound.registry.ModParticles;
 import dev.frostbound.registry.ModSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.GeyserBaseParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -26,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
  * When it goes off follows from the clock and its place alone: neighbours take turns, and server and client agree without a word.
  */
 public class GeyserVentBlock extends Block implements EntityBlock {
-    static final int PERIOD = 260, RUMBLE = 30, BLAST = 46, HIGH = 23;
+    static final int PERIOD = 260, RUMBLE = 30, BLAST = 66, HIGH = 23;
     /** Leaves the ground fast enough for 20 to 25 blocks, with the drag of the air counted in. */
     private static final double LIFT = 2.15;
 
@@ -55,12 +57,21 @@ public class GeyserVentBlock extends Block implements EntityBlock {
                 if (phase % 3 == 0) level.addParticle(ModParticles.STEAM.get(), x + random.nextGaussian() * 0.15, y, z + random.nextGaussian() * 0.15, 0, 0.05 + phase * 0.003, 0);
                 return;
             }
-            if (phase == RUMBLE) level.playLocalSound(pos, ModSounds.STEAM_HISS.get(), SoundSource.BLOCKS, 3.0F, 0.45F, false);
+            if (phase == RUMBLE) {
+                level.playLocalSound(pos, SoundEvents.GEYSER_ERUPTION_START, SoundSource.BLOCKS, 3.0F, 0.85F, false);
+                level.playLocalSound(pos, ModSounds.STEAM_HISS.get(), SoundSource.BLOCKS, 3.0F, 0.45F, false);
+            } else if (phase == RUMBLE + 24) level.playLocalSound(pos, SoundEvents.GEYSER_ERUPTION_ACTIVE, SoundSource.BLOCKS, 2.4F, 0.9F, false);
             int high = column(level, pos);
-            double full = Math.min(1, (phase - RUMBLE) / 8.0) * (phase > RUMBLE + BLAST - 12 ? 0.5 : 1);
-            for (int i = 0; i < 9; i++) {
-                double up = Math.pow(random.nextDouble(), 0.8) * high * full, wide = 0.10 + up * 0.030;
-                level.addAlwaysVisibleParticle(ModParticles.STEAM.get(), true, x + random.nextGaussian() * wide, y + up, z + random.nextGaussian() * wide, 0, 0.12 + 0.10 * random.nextDouble(), 0);
+            // the jet goes up as the geysers of the sulfur springs do: a white core, spray at the foot of it, and clouds that come loose on the way
+            int jet = phase > RUMBLE + BLAST - 14 ? 2 : 6;
+            for (int i = 0; i < jet; i++) level.addAlwaysVisibleParticle(ModParticles.GEYSER_JET.get(), true, x + (random.nextDouble() - 0.5) * 0.25, y + random.nextDouble(), z + (random.nextDouble() - 0.5) * 0.25, high, 0, 0);
+            int size = Math.clamp(high / 5, 1, 3);
+            if (phase % 2 == 0) level.addParticle(new GeyserBaseParticleOptions(ParticleTypes.GEYSER_BASE, size, 1.0F), x, y, z, 0, 0, 0);
+            if ((phase - RUMBLE) % 12 == 0) for (int i = 0; i < 12; i++) level.addParticle(new GeyserBaseParticleOptions(ParticleTypes.GEYSER_POOF, size, 1.4F), x, y, z, 0, 0, 0);
+            double risen = Math.min(1, (phase - RUMBLE) / 12.0) * high;
+            for (int i = 0; i < 2; i++) {
+                double up = random.nextDouble() * risen, wide = 0.45 + up * 0.03;
+                level.addAlwaysVisibleParticle(ModParticles.GEYSER_CLOUD.get(), true, x + random.nextGaussian() * wide, y + up, z + random.nextGaussian() * wide, random.nextGaussian() * 0.012, 0.05 + 0.05 * random.nextDouble(), random.nextGaussian() * 0.012);
             }
             return;
         }

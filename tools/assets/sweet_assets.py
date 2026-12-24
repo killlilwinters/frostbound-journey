@@ -70,6 +70,7 @@ def blocks(B, family) -> list:
         B("golden_snow_crocus", "Golden Snow Crocus", model="bright_cross", tool=None),
         B("frost_crystal_tuft", "Frost Crystal Tuft", model="bright_cross", tool=None, loot="silk:"),
         B("star_blossom_leaves", "Star Blossom Leaves", model="blossom", tool="hoe", loot="leaves", tags=["minecraft:leaves"], item_tags=["minecraft:leaves"]),
+        B("celestial_light_beam", "Light of the Solstice", model="unseen", tex={"particle": "golden_ribbon_block"}, tool=None, loot="none", item=False),
         # ---- Spun-Sugar Cloud Reefs
         B("cotton_candy_cloud_pink", "Pink Cotton Candy Cloud", tool="shovel", tags=GROUND),
         B("cotton_candy_cloud_cyan", "Cyan Cotton Candy Cloud", tool="shovel", tags=GROUND),
@@ -111,11 +112,12 @@ LANG = {f"item.{NS}.{i}": name for i, name in BUCKETS + TOOLS} | {
     "biome.frostbound.spun_sugar_cloud_reefs": "Spun-Sugar Cloud Reefs",
 }
 
-MODELS = ("signal", "mugs", "axle", "pebbles", "full_cauldron", "tunnel_crystal", "bright_cross", "turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom")
+MODELS = ("signal", "mugs", "axle", "pebbles", "full_cauldron", "tunnel_crystal", "bright_cross", "turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom", "unseen")
 
 # What stays bare when it snows
 BARE = ["mint_sugar_grass", "glass_fluid_pipe", "copper_pipe_valve", "mint_rock_candy", "white_rock_candy", "pink_rock_candy", "golden_ribbon_block", "hanging_star_bell",
-        "cotton_candy_cloud_pink", "cotton_candy_cloud_cyan", "marshmallow_block", "pink_marshmallow_block", "toasted_marshmallow_block", "geyser_vent_block"]
+        "cotton_candy_cloud_pink", "cotton_candy_cloud_cyan", "marshmallow_block", "pink_marshmallow_block", "toasted_marshmallow_block", "geyser_vent_block",
+        "peppermint_stone", "peppermint_stone_stairs", "peppermint_stone_slab"]                    # the hot springs keep it warm
 
 
 # --------------------------------------------------------------------------- models
@@ -140,6 +142,9 @@ def model(b, g) -> str | None:
         put(b.id, {"parent": "minecraft:block/block", "textures": {"particle": "minecraft:block/dirt", "earth": "minecraft:block/dirt", "top": t(b.id), "side": t(b.id + "_side")}, "elements": [
             {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {d: {"uv": [0, 0, 16, 16], "texture": "#top" if d == "up" else "#earth", "cullface": d} for d in ("down", "up", *SIDES)}},
             {"from": [0, 0, 0], "to": [16, 16, 16], "faces": {d: {"uv": [0, 0, 16, 16], "texture": "#side", "cullface": d} for d in SIDES}}]})
+        g.w(bs, g.single(b))
+    elif b.model == "unseen":
+        put(b.id, {"textures": {"particle": t(b.tex["particle"])}})
         g.w(bs, g.single(b))
     elif b.model == "hanging_icing":
         put(b.id, {"parent": "minecraft:block/cross", "textures": {"cross": t(b.id)}})
@@ -444,6 +449,22 @@ def chests(e, lore) -> dict[str, list]:
                                      e(n("truffle_shard"), 5, 1, 3), e("minecraft:emerald", 5, 1, 3), *lollies])],
         "posse_lunch": [(4, 6, [e("minecraft:bread", 10, 3, 8), e("minecraft:cooked_beef", 9, 2, 5), e("minecraft:pumpkin_pie", 7, 1, 3), e(n("hot_cocoa_mug"), 9, 1, 4), e("minecraft:golden_apple", 3), e("minecraft:lead", 6, 1, 3), e("minecraft:spyglass", 4),
                                       e("minecraft:ladder", 7, 4, 12), e(n("caramel_apple"), 6, 1, 3)]), (0, 1, [e("minecraft:diamond", 3, 1, 2), lore("gulch_gazette")])],
+        "survey_lab": [(1, 1, [lore("survey_log"), e("minecraft:paper", 1, 3, 9)]), (3, 5, [e("minecraft:glass_bottle", 9, 2, 6), e(n("crystallized_sugar_shard"), 10, 2, 7), e(n("peppermint_essence"), 8, 1, 4), e("minecraft:spyglass", 5), e("minecraft:clock", 6),
+                                      e("minecraft:sugar", 7, 2, 8), e("minecraft:redstone", 6, 3, 10), e("minecraft:rabbit_foot", 4), e(n("peppermint_spring_bucket"), 4), e("minecraft:emerald", 6, 1, 4)]), (0, 1, [e("minecraft:diamond", 3, 1, 2), e("minecraft:wind_charge", 6, 3, 9)])],
+        "survey_lodge": [(3, 6, [e("minecraft:leather_boots", 6), e(n("festive_scarf"), 7), e(n("santa_hat"), 3), e("minecraft:book", 6, 1, 2), e("minecraft:candle", 7, 1, 4), e("minecraft:emerald", 7, 1, 5), e(n("gingerbread_cookie"), 8, 2, 7),
+                                        e(n("hot_cocoa_mug"), 8, 1, 3), e("minecraft:sweet_berries", 6, 3, 9), e("minecraft:gold_ingot", 5, 1, 3), *lollies]), (0, 1, [lore("survey_log"), e("minecraft:diamond", 2)])],
+        "survey_bath": [(3, 5, [e("minecraft:white_carpet", 7, 1, 4), e("minecraft:yellow_carpet", 7, 1, 3), e(n("peppermint_essence"), 8, 1, 3), e("minecraft:bucket", 6), e("minecraft:honeycomb", 6, 1, 4), e(n("peppermint_spring_bucket"), 4),
+                                       e("minecraft:gold_nugget", 8, 3, 12), e("minecraft:leather_boots", 4), e("minecraft:pufferfish_bucket", 1), *lollies])],
+        "survey_tent": [(3, 5, [e(n("hot_cocoa_mug"), 9, 1, 3), e("minecraft:bread", 8, 2, 5), e("minecraft:spyglass", 3), e("minecraft:compass", 4), e("minecraft:string", 7, 2, 7), e("minecraft:feather", 6, 2, 6), e("minecraft:lantern", 6, 1, 2),
+                                       e(n("crystallized_sugar_shard"), 8, 1, 5), e("minecraft:emerald", 4, 1, 3), e("minecraft:wind_charge", 5, 2, 6)]), (0, 1, [lore("survey_log"), e("minecraft:diamond", 2)])],
+        "umbrella_stall": [(3, 5, [e("minecraft:stick", 8, 3, 9), e("minecraft:yellow_wool", 8, 1, 5), e("minecraft:purple_wool", 7, 1, 5), e("minecraft:string", 7, 2, 8), e("minecraft:gold_nugget", 9, 4, 16), e(n("truffle_shard"), 6, 1, 4),
+                                          e("minecraft:feather", 7, 2, 8), e("minecraft:shield", 4), e("minecraft:phantom_membrane", 3, 1, 2)]), (0, 1, [e("minecraft:diamond", 3), e("minecraft:wind_charge", 9, 4, 12)])],
+        "hermit_hut": [(3, 5, [e("minecraft:sweet_berries", 8, 3, 9), e("minecraft:honey_bottle", 7, 1, 3), e(n("hot_cocoa_mug"), 8, 1, 2), e("minecraft:bread", 8, 2, 5), e("minecraft:candle", 9, 2, 6), e("minecraft:book", 7, 1, 3),
+                                      e(n("golden_snow_crocus"), 7, 2, 6), e(n("festive_scarf"), 4), e("minecraft:golden_apple", 2)]), (0, 1, [e("minecraft:diamond", 2), e(n("golden_truffle"), 2)])],
+        "hermit_letters": [(4, 7, [e("minecraft:paper", 14, 3, 11), e("minecraft:string", 8, 2, 7), e("minecraft:feather", 7, 1, 4), e("minecraft:ink_sac", 6, 1, 3), e(n("ribbon_vine"), 6, 1, 4), e(n("star_blossom_leaves"), 4, 1, 3), e(n("gingerbread_cookie"), 6, 1, 4)]),
+                           (0, 1, [e("minecraft:experience_bottle", 6, 2, 5), e("minecraft:emerald", 6, 1, 5), e(n("music_disc_peppermint_waltz"), 1)])],
+        "left_behind": [(3, 5, [e("minecraft:clock", 9), e("minecraft:compass", 7), e("minecraft:map", 5), e("minecraft:gold_nugget", 7, 3, 12), e("minecraft:iron_sword", 5), e("minecraft:shield", 4), e("minecraft:leather_boots", 6), e("minecraft:lead", 5),
+                                      e("minecraft:bell", 1), e("minecraft:emerald", 5, 1, 4), e(n("gingerbread_cookie"), 7, 2, 6), e("minecraft:gold_ingot", 4, 1, 4)]), (0, 1, [e("minecraft:diamond", 3, 1, 2)])],
         "ferry_cargo": [(1, 1, [e(n("chocolate_bucket"), 1)]), (2, 4, [e(n("hot_cocoa_mug"), 8, 1, 4), e(n("red_gift_block"), 3), e(n("gold_gift_block"), 2), e("minecraft:honey_bottle", 6, 1, 3), e("minecraft:cake", 4),
                                                                         e("minecraft:golden_apple", 2), e("minecraft:emerald", 6, 2, 6), e(n("cocoa_ingot"), 6, 2, 5)])],
     }

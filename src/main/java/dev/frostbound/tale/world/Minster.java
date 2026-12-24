@@ -128,7 +128,7 @@ public final class Minster {
                 if (spot.suits < least) continue;
                 if (++looked > 400) break;
                 Settlement.Site s = Abbey.fit(land, spot.x, spot.z, own ^ spot.x * 0x9E3779B97F4A7C15L ^ spot.z * 0x5851F42D4C957F2DL);
-                if (s == null || strict && !open(land, s.heart()) || pass < 3 && !alone(level, chart.biomes, s.heart())) continue;
+                if (s == null || strict && !open(land, s.heart()) || pass < 3 && !alone(level, chart.biomes, s.heart(), false)) continue;
                 Frostbound.LOGGER.info("A place for the cathedral in pass {} after {} looks: {} of the land round it suits it, {} is glade", pass + 1, looked,
                     String.format(Locale.ROOT, "%.2f", spot.suits), String.format(Locale.ROOT, "%.2f", spot.glade));
                 return s;
@@ -205,12 +205,12 @@ public final class Minster {
         return true;
     }
 
-    /** Nothing of vanilla's stands close enough to grow into the church. Our own villages and castles keep away by themselves. */
-    private static boolean alone(ServerLevel level, NoiseBiomeResolver biomes, BlockPos heart) {
+    /** Nothing of vanilla's stands close enough to grow into the church. Our own villages and castles keep away from the church by themselves; {@code ours} looks for those too. */
+    static boolean alone(ServerLevel level, NoiseBiomeResolver biomes, BlockPos heart, boolean ours) {
         int x = SectionPos.blockToSectionCoord(heart.getX()), z = SectionPos.blockToSectionCoord(heart.getZ());
         for (Holder<StructureSet> set : level.getChunkSource().getGeneratorState().possibleStructureSets()) {
             if (!(set.value().placement() instanceof RandomSpreadStructurePlacement spread) || spread.spacing() < 8) continue;             // mineshafts are everywhere
-            if (set.unwrapKey().filter(k -> k.identifier().getNamespace().equals(Frostbound.MODID)).isPresent()) continue;
+            if (!ours && set.unwrapKey().filter(k -> k.identifier().getNamespace().equals(Frostbound.MODID)).isPresent()) continue;
             for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
                 ChunkPos at = spread.getPotentialStructureChunk(level.getSeed(), x + i * 8, z + j * 8);
                 if (Math.max(Math.abs(at.x() - x), Math.abs(at.z() - z)) > 8) continue;
