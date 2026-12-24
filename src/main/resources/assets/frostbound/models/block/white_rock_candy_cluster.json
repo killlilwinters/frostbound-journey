@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross_emissive",
+  "textures": {
+    "cross": "frostbound:block/white_rock_candy_cluster",
+    "cross_emissive": "frostbound:block/white_rock_candy_cluster"
+  }
+}

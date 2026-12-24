@@ -672,6 +672,8 @@ WARMING_FOOD = {
     "frostbound:peppermint_bark": 10, "frostbound:gingerbread_cookie": 5,
     "minecraft:mushroom_stew": 10, "minecraft:rabbit_stew": 15, "minecraft:beetroot_soup": 10,
     "minecraft:suspicious_stew": 8, "minecraft:baked_potato": 4, "minecraft:honey_bottle": 6, "minecraft:cooked_porkchop": 3,
+    "frostbound:marshmallow": 2, "frostbound:toasted_marshmallow_skewer": 20, "frostbound:campfire_smore": 100, "frostbound:caramel_apple": 12, "frostbound:golden_truffle": 40,
+    "frostbound:rainbow_nectar": 15, "frostbound:sugar_rush_elixir": 10, "frostbound:mint_rush_tonic": 10, "frostbound:chocolate_bucket": 100, "frostbound:syrup_bucket": 40,
 }
 
 

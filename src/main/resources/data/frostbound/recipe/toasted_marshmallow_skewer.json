@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": "frostbound:marshmallow_skewer",
+  "result": {
+    "id": "frostbound:toasted_marshmallow_skewer"
+  },
+  "experience": 0.2,
+  "cookingtime": 200
+}

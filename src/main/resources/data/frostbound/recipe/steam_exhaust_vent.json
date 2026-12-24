@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:copper_pipe_joint",
+    "minecraft:iron_bars"
+  ],
+  "result": {
+    "id": "frostbound:steam_exhaust_vent",
+    "count": 1
+  }
+}

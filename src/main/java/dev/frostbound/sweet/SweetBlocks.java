@@ -7,8 +7,10 @@ import static dev.frostbound.registry.ModBlocks.simple;
 
 import dev.frostbound.block.DecorLeavesBlock;
 import dev.frostbound.block.FrostPlantBlock;
+import dev.frostbound.block.SteamVentBlock;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.tale.StrandBlock;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -32,6 +34,9 @@ public final class SweetBlocks {
     public static final DeferredBlock<FrostPlantBlock> MINT_TUFT = plant("mint_tuft", MapColor.COLOR_CYAN, 0, 13, 13);
     public static final DeferredBlock<FrostPlantBlock> SUGAR_BERRY_TUFT = plant("sugar_berry_tuft", MapColor.SNOW, 2, 13, 12);
     public static final DeferredBlock<SweetLiquidBlock> LIQUID_CHOCOLATE = liquid("liquid_chocolate", SweetFluids.CHOCOLATE, SweetLiquidBlock.Manner.CHOCOLATE, MapColor.COLOR_BROWN, 0);
+
+    public static final DeferredBlock<PebblesBlock> CHOCOLATE_PEBBLES = register("chocolate_pebbles", PebblesBlock::new, p -> p.mapColor(MapColor.COLOR_BROWN).noCollision().instabreak()
+            .sound(BlockSoundSets.PACKED_MUD).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
 
     // ---- Marshmallow Snowdrifts & S'mores Basin ------------------------------------------------
     /** Soft: takes 85 % of a fall and gives half a jump back. */
@@ -63,9 +68,15 @@ public final class SweetBlocks {
     public static final DeferredBlock<CopperFittingBlock.Valve> COPPER_PIPE_VALVE = register("copper_pipe_valve", CopperFittingBlock.Valve::new, p -> COPPER.apply(p).noOcclusion());
     public static final DeferredBlock<CopperFittingBlock.Pump> COPPER_PUMP_JOINT = register("copper_pump_joint", CopperFittingBlock.Pump::new, COPPER);
 
+    public static final DeferredBlock<SteamVentBlock> STEAM_EXHAUST_VENT = register("steam_exhaust_vent", SteamVentBlock::new, COPPER);
+
     // ---- Toy-Train Alpine Pass -----------------------------------------------------------------
     public static final DeferredBlock<RotatedPillarBlock> TRESTLE_SPRUCE_BEAM = register("trestle_spruce_beam", RotatedPillarBlock::new, p -> p.mapColor(MapColor.PODZOL).strength(2.0f, 4.0f).sound(BlockSoundSets.WOOD).ignitedByLava());
     public static final DeferredBlock<FenceBlock> GARLAND_RAILING = register("garland_railing", FenceBlock::new, p -> p.mapColor(MapColor.PODZOL).strength(2.0f, 3.0f).sound(BlockSoundSets.WOOD).ignitedByLava());
+
+    /** Lines the tunnels of the pass in the colours of the aurora. Which of the three it takes is chance. */
+    public static final DeferredBlock<TunnelCrystalBlock> AURORA_TUNNEL_CRYSTAL = register("aurora_tunnel_crystal", TunnelCrystalBlock::new, p -> p.mapColor(MapColor.DIAMOND).forceSolidOn().noOcclusion()
+            .sound(BlockSoundSets.AMETHYST_CLUSTER).strength(1.0f).lightLevel(s -> 10).pushReaction(PushReaction.POPPED));
 
     // ---- Praline & Golden Caramel Badlands -----------------------------------------------------
     private static final Map<String, MapColor> BEDS = new LinkedHashMap<>();
@@ -104,11 +115,27 @@ public final class SweetBlocks {
             .lightLevel(s -> 9).pushReaction(PushReaction.POPPED));
     public static final DeferredBlock<DecorLeavesBlock> STAR_BLOSSOM_LEAVES = leaves("star_blossom_leaves", MapColor.PLANT, 12, false);
 
+    public static final DeferredBlock<FrostPlantBlock> GOLDEN_SNOW_CROCUS = plant("golden_snow_crocus", MapColor.GOLD, 7, 12, 11);
+    public static final DeferredBlock<FrostPlantBlock> FROST_CRYSTAL_TUFT = plant("frost_crystal_tuft", MapColor.DIAMOND, 6, 12, 12);
+
     // ---- Spun-Sugar Cloud Reefs ----------------------------------------------------------------
     private static final UnaryOperator<BlockBehaviour.Properties> CLOUD = p -> p.strength(0.3f).sound(BlockSoundSets.WOOL);
     public static final DeferredBlock<CushionBlock> COTTON_CANDY_CLOUD_PINK = register("cotton_candy_cloud_pink", p -> new CushionBlock(p, 0.25f), p -> CLOUD.apply(p).mapColor(MapColor.COLOR_PINK));
     public static final DeferredBlock<CushionBlock> COTTON_CANDY_CLOUD_CYAN = register("cotton_candy_cloud_cyan", p -> new CushionBlock(p, 0.25f), p -> CLOUD.apply(p).mapColor(MapColor.COLOR_LIGHT_BLUE));
     public static final DeferredBlock<Block> HANGING_STAR_BELL = simple("hanging_star_bell", p -> p.mapColor(MapColor.GOLD).strength(1.0f).sound(BlockSoundSets.LANTERN).lightLevel(s -> 15));
+
+    /** Every warm liquid also stays in a cauldron. */
+    static final Map<SweetLiquidBlock.Manner, DeferredBlock<SweetCauldronBlock>> CAULDRONS = new EnumMap<>(SweetLiquidBlock.Manner.class);
+    static {
+        cauldron("chocolate_cauldron", SweetLiquidBlock.Manner.CHOCOLATE, 0);
+        cauldron("caramel_cauldron", SweetLiquidBlock.Manner.CARAMEL, 11);
+        cauldron("berry_syrup_cauldron", SweetLiquidBlock.Manner.SYRUP, 7);
+        cauldron("peppermint_spring_water_cauldron", SweetLiquidBlock.Manner.MINT, 9);
+    }
+
+    private static void cauldron(String name, SweetLiquidBlock.Manner manner, int light) {
+        CAULDRONS.put(manner, ModBlocks.BLOCKS.registerBlock(name, p -> new SweetCauldronBlock(manner, p), p -> p.mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(2.0f).noOcclusion().lightLevel(s -> light)));
+    }
 
     private static Map<String, DeferredBlock<Block>> strata() {
         Map<String, DeferredBlock<Block>> out = new LinkedHashMap<>();

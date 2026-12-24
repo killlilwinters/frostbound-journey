@@ -1,0 +1,32 @@
+{
+  "textures": {
+    "particle": "frostbound:block/glass_fluid_pipe",
+    "core": "frostbound:block/pipe_berry_syrup_bright"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        2,
+        2
+      ],
+      "to": [
+        14,
+        14,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#core"
+        }
+      },
+      "light_emission": 11
+    }
+  ]
+}

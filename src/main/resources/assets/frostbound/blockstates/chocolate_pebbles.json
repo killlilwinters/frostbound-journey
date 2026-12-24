@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/chocolate_pebbles"
+      },
+      {
+        "model": "frostbound:block/chocolate_pebbles",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/chocolate_pebbles",
+        "y": 180
+      },
+      {
+        "model": "frostbound:block/chocolate_pebbles",
+        "y": 270
+      }
+    ]
+  }
+}

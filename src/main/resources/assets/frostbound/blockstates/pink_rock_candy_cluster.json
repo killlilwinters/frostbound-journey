@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "frostbound:block/pink_rock_candy_cluster",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "frostbound:block/pink_rock_candy_cluster",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "frostbound:block/pink_rock_candy_cluster",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "frostbound:block/pink_rock_candy_cluster",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "frostbound:block/pink_rock_candy_cluster"
+    },
+    "facing=west": {
+      "model": "frostbound:block/pink_rock_candy_cluster",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

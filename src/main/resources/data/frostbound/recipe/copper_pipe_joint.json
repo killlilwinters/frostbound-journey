@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NCN",
+    "C C",
+    "NCN"
+  ],
+  "key": {
+    "N": "minecraft:copper_nugget",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "frostbound:copper_pipe_joint",
+    "count": 4
+  }
+}

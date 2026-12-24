@@ -21,11 +21,16 @@ public final class SweetModule {
         VentEntity(BlockPos pos, BlockState state) { super(VENT.get(), pos, state); }
     }
 
-    public static void init(IEventBus modBus) {
+    /** Fluids and blocks come before the first item of the mod: that is when the list of blocks with items is read. */
+    public static void load() {
         SweetFluids.load();
         SweetBlocks.load();
+    }
+
+    public static void init(IEventBus modBus) {
         SweetItems.load();
         ENTITIES.register(modBus);
+        SweetCauldronBlock.install(modBus);
         SweetEvents.install(NeoForge.EVENT_BUS);
     }
 

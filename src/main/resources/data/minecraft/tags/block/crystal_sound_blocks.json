@@ -5,6 +5,9 @@
     "frostbound:emerald_solstice_crystal_block",
     "frostbound:ice_solstice_crystal_block",
     "frostbound:gold_solstice_crystal_block",
-    "frostbound:prism_crystal_block"
+    "frostbound:prism_crystal_block",
+    "frostbound:mint_rock_candy",
+    "frostbound:white_rock_candy",
+    "frostbound:pink_rock_candy"
   ]
 }

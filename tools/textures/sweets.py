@@ -5,7 +5,10 @@ Everything is painted with the brushes of soft.py; see surfaces.py for the rules
 """
 from __future__ import annotations
 
+import json
+import os
 import sys
+import zipfile
 from typing import Callable
 
 import numpy as np
@@ -279,7 +282,63 @@ def pipe_glass(across: bool) -> Image.Image:
     return img
 
 
+def pump() -> Image.Image:
+    """The joint with a round grille in the middle, through which it drinks."""
+    img = joint()
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            r = np.hypot(x - 7.5, y - 7.5)
+            if r < 5.3:
+                px[x, y] = COPPER[6 if x + y < 14 else 1] if r > 4.2 else hx("2c1b17") if x % 2 else COPPER[3 if x + y < 15 else 2]
+    return img
+
+
+def exhaust() -> Image.Image:
+    """The chimney of a pipe: upright slats with the dark of the shaft between them, held by two hoops."""
+    img = spread(slopes("steam_exhaust_vent", 90, 5, 3, 0.08), COPPER[2:7])
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            if y in (0, 1, 13, 14, 15):
+                px[x, y] = COPPER[6 if y in (0, 13) else 2 if y in (1, 15) else 4]
+            elif x % 4 == 1:
+                px[x, y] = hx("2f1d18")
+            elif x % 4 == 2:
+                px[x, y] = blend(px[x, y], hx("4a2a20"), 0.55)
+            elif x % 4 == 0:
+                px[x, y] = blend(px[x, y], COPPER[7], 0.35)
+    return img
+
+
+def exhaust_top() -> Image.Image:
+    img = joint()
+    px = img.load()
+    for y in range(3, 13):
+        for x in range(3, 13):
+            px[x, y] = COPPER[6 if y % 3 == 0 else 3] if y % 3 != 2 else hx("241512")
+    return img
+
+
+def rime() -> Image.Image:
+    """Frost that has crept over the glass from its edges. In the middle one still sees that nothing moves behind it."""
+    y, x = np.mgrid[0:N, 0:N]
+    edge = np.minimum.reduce([x, y, 15 - x, 15 - y])
+    v = edge * 0.11 + 0.32 * (noise("pipe_rime", "n") + 1) / 2 + 0.10 * noise("pipe_rime.b", "d")
+    img = clear()
+    px = img.load()
+    for j in range(N):
+        for i in range(N):
+            if v[j, i] < 0.62:
+                px[i, j] = blend(hx("f4fafc"), hx("a9cbdc"), float(np.clip(v[j, i] * 1.4, 0, 1)))[:3] + (int(np.clip(245 - v[j, i] * 210, 90, 240)),)
+    return img
+
+
 # --------------------------------------------------------------------------- timber, ribbon and cloud
+def beam_end() -> Image.Image:
+    return rings("trestle_spruce_beam_top", "4c341f", "6b4c2d", "8a663f")
+
+
 def beam() -> Image.Image:
     img = spread(slopes("trestle_spruce_beam", 90, 4.0, 3.4, 0.12, 0.6), ramp(hx("4c341f"), hx("7a5836"), 6, 0.04))
     px = img.load()
@@ -369,7 +428,7 @@ def ribbon_vine() -> Image.Image:
 
 
 # --------------------------------------------------------------------------- liquids
-def liquid(name: str, colours: list, alpha: int = 255, streak: float = 0.0, frames: int = 32) -> tuple[Image.Image, Image.Image]:
+def liquid(name: str, colours: list, alpha: int = 255, streak: float = 0.0, frames: int = 32, size: int = 32) -> tuple[Image.Image, Image.Image]:
     """Something thick that turns over slowly: soft folds that bend round each other. `streak` draws cream into the folds. Joins itself on all sides and in time."""
     rng = _rng(name + ".liquid")
 
@@ -407,7 +466,31 @@ def liquid(name: str, colours: list, alpha: int = 255, streak: float = 0.0, fram
                 rgb = rgb + (cols[-1] - rgb) * (line * 0.55)[..., None]
             out.paste(Image.fromarray(np.dstack([np.clip(np.round(rgb), 0, 255), np.full((size, size), alpha)]).astype(np.uint8), "RGBA"), (0, f * size))
         return out
-    return sheet(16, 0), sheet(32, 1)
+    return sheet(16, 0), sheet(size, 1)
+
+
+# What runs in the pipes: name -> colours, opacity, share of cream in the folds. The new year makes the same liquid warmer and quicker.
+PIPED = {
+    "chocolate": ("4a2818 5a331e 6d4128 7f4f32 93603e c99a74", 255, 0.22), "caramel": ("cf7618 e08d25 ec a132 f5b548 fcca68 fff0b4".replace("ec a132", "eca132"), 255, 0.32),
+    "berry_syrup": ("cf3f80 dd5590 ea70a4 f38ab7 faa9cb ffe0ec", 255, 0.24), "steam": ("b9c4c8 c9d2d5 d8dfe1 e5eaeb f0f3f4 ffffff", 205, 0.2),
+}
+
+
+def piped(name: str, bright: bool) -> tuple[Image.Image, Image.Image]:
+    """Two sheets of 16 pixels: one turns over on the spot (bends, ends), one runs along a straight pipe."""
+    if name == "rainbow_nectar":
+        still = rainbow()[0]
+        a = np.asarray(still).copy()
+        run = np.concatenate([np.roll(a[f * 16:f * 16 + 16], f % 16, axis=0) for f in range(32)])
+        return tuple(Image.fromarray(lift(x, 1.06 if bright else 0.94), "RGBA") for x in (a, run))
+    colours, alpha, streak = PIPED[name]
+    still, run = liquid("pipe_" + name, pal(colours), alpha, streak), liquid("pipe_" + name, pal(colours), alpha, streak, size=16)
+    return tuple(Image.fromarray(lift(np.asarray(x).copy(), 1.10 if bright else 0.95), "RGBA") for x in (still[0], run[1]))
+
+
+def lift(a: np.ndarray, by: float) -> np.ndarray:
+    a[..., :3] = np.clip(a[..., :3].astype(float) * by, 0, 255).round().astype(np.uint8)
+    return a
 
 
 SHEETS: dict[str, Callable] = {
@@ -434,6 +517,48 @@ def rainbow() -> tuple[Image.Image, Image.Image]:
     return sheet(16), sheet(32)
 
 
+# --------------------------------------------------------------------------- small things on the ground
+def pebble() -> Image.Image:
+    return spread(slopes("chocolate_pebbles", 30, 5, 1.4, 0.12), pal("4b2c1c 5d3a26 704a33 835a40 9a7053"))
+
+
+def crocus() -> Image.Image:
+    """Three cups of gold that opened in the snow, one of them still half shut."""
+    img = clear()
+    px = img.load()
+    leaf, gold = pal("4f7d4c 6c9a5c 8fb978"), pal("c98a1c e3a92e f4c64c fde08a fff6cf")
+    for foot, high, lean, wide in ((4, 6, -0.18, 1), (8, 9, 0.05, 2), (12, 5, 0.2, 1)):
+        for i in range(high):
+            px[min(15, max(0, round(foot + lean * i))), 15 - i] = leaf[min(2, i // 2)]
+        x, y = round(foot + lean * high), 15 - high
+        for dy in range(4 if wide == 2 else 3):
+            for dx in range(-wide, wide + 1):
+                if dy == 0 and (dx + wide) % 2:
+                    continue
+                if abs(dx) == wide and dy == (3 if wide == 2 else 2):
+                    continue
+                if 0 <= x + dx < N:
+                    px[x + dx, y + dy - 2] = gold[4 if dx == 0 and dy == 1 else 3 if dy == 0 else 2 if dx <= 0 else 1 if dy < 3 else 0]
+        for i in (1, 3):
+            for d in (-1, 1):
+                if 0 <= foot + d * (1 + i // 3) < N:
+                    px[foot + d * (1 + i // 3), 15 - i + (0 if i == 1 else 1)] = leaf[1]
+    return img
+
+
+def crystal_tuft() -> Image.Image:
+    from sweet_items import cluster
+    return cluster(pal("5e9fc4 86bfdb a9d7ea c6e7f3 e0f4fa ffffff"))
+
+
+TUNNEL = {"cyan": "2e8ea6 4bb4c6 79d3dc a5e8ea cbf6f4 ffffff", "violet": "6a4aa6 8a68c4 ab8cdc c8b0ec e2d3f8 ffffff", "gold": "b98526 d6a53c ecc260 f7da90 fdebbd ffffff"}
+
+
+def tunnel_crystal(hue: str) -> Image.Image:
+    from sweet_items import cluster
+    return cluster(pal(TUNNEL[hue]))
+
+
 BLOCKS: dict[str, Callable[[], Image.Image]] = {
     "mint_sugar_grass": mint_top, "mint_sugar_grass_side": mint_overhang,
     "mint_tuft": lambda: tuft("mint_tuft", pal("5fa88c 78bd9f 95d1b5 b7e5cf"), 7), "sugar_berry_tuft": lambda: tuft("sugar_berry_tuft", pal("6fa98e 8cc0a5 b3d9c4 dff0e6"), 6, "d8506a", 11),
@@ -447,18 +572,39 @@ BLOCKS: dict[str, Callable[[], Image.Image]] = {
     "toasted_almond_rock": almond, "golden_truffle_ore": truffle_ore,
     **{f"{t}_rock_candy": (lambda t=t: rock_candy(t)) for t in ROCK_CANDY},
     "peppermint_stone": peppermint, "geyser_vent_block_top": vent_top,
-    "copper_pipe_joint": joint, "copper_band": band, "glass_fluid_pipe": lambda: pipe_glass(False),
-    "trestle_spruce_beam": beam, "golden_ribbon_block": ribbon, "ribbon_vine": ribbon_vine, "icing_vines_end": lambda: icing_vine(True), "icing_vines": lambda: icing_vine(False),
+    "copper_pipe_joint": joint, "copper_pump_joint": pump, "steam_exhaust_vent": exhaust, "steam_exhaust_vent_top": exhaust_top, "pipe_rime": rime, "copper_band": band, "glass_fluid_pipe": lambda: pipe_glass(False),
+    "trestle_spruce_beam": beam, "trestle_spruce_beam_top": beam_end, "chocolate_pebbles": pebble, "golden_snow_crocus": crocus, "frost_crystal_tuft": crystal_tuft,
+    **{f"aurora_tunnel_crystal_{hue}": (lambda hue=hue: tunnel_crystal(hue)) for hue in TUNNEL}, "golden_ribbon_block": ribbon, "ribbon_vine": ribbon_vine, "icing_vines_end": lambda: icing_vine(True), "icing_vines": lambda: icing_vine(False),
     "cotton_candy_cloud_pink": lambda: sugar_cloud("cotton_candy_pink", pal("e9b3c8 efc0d2 f4cddb f8dae5 fce8ef")), "cotton_candy_cloud_cyan": lambda: sugar_cloud("cotton_candy_cyan", pal("a4d9e2 b3e1e8 c3e9ee d3f0f4 e4f7f9")),
     "hanging_star_bell": star_bell,
 }
 
 
-def draw(blocks: dict) -> None:
+def draw(blocks: dict, save: Callable, out: str, jar: str) -> None:
+    """Called by gen_textures.py."""
+    import sweet_items
     for name, how in BLOCKS.items():
         blocks[name] = how()
+    for name, ramp_ in sweet_items.CLUSTERS.items():
+        blocks[name] = sweet_items.cluster(ramp_)
+
+    def moving(name: str, img: Image.Image, ticks: int) -> None:
+        path = os.path.join(out, "block", name + ".png")
+        img.save(path)
+        with open(path + ".mcmeta", "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"animation": {"frametime": ticks}}, f, indent=2)
+            f.write("\n")
+    pace = {"liquid_chocolate": (4, 2), "liquid_caramel": (5, 3), "white_chocolate": (4, 2)}
     for name, how in SHEETS.items():
-        blocks[name + "_still"], blocks[name + "_flow"] = how()
+        for kind, img, ticks in zip(("still", "flow"), how(), pace.get(name, (3, 1))):
+            moving(f"{name}_{kind}", img, ticks)
+    for name in (*PIPED, "rainbow_nectar"):
+        for bright in (False, True):
+            for kind, img in zip(("", "_run"), piped(name, bright)):
+                moving(f"pipe_{name}{kind}{'_bright' if bright else ''}", img, 2 if bright else 5)
+    with zipfile.ZipFile(jar) as z:
+        for name, img in sweet_items.items(z).items():
+            save(img, "item", name)
 
 
 def main(out: str, part: str = "") -> None:

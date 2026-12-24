@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:copper_pump_joint"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "frostbound:blocks/copper_pump_joint"
+}

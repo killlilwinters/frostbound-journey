@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " N ",
+    "NLN",
+    " N "
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "L": "minecraft:spruce_log"
+  },
+  "result": {
+    "id": "frostbound:trestle_spruce_beam",
+    "count": 2
+  }
+}

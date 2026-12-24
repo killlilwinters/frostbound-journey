@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "frostbound:block/dark_chocolate_slab"
+    },
+    "type=top": {
+      "model": "frostbound:block/dark_chocolate_slab_top"
+    },
+    "type=double": {
+      "model": "frostbound:block/dark_chocolate_planks"
+    }
+  }
+}

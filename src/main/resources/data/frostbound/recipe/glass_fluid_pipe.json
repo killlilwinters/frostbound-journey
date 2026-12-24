@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GCG",
+    "G G",
+    "GCG"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "frostbound:glass_fluid_pipe",
+    "count": 8
+  }
+}

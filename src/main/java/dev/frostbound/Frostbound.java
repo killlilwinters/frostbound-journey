@@ -33,6 +33,7 @@ import dev.frostbound.survival.BlizzardManager;
 import dev.frostbound.survival.SnowSteps;
 import dev.frostbound.survival.SurvivalTests;
 import dev.frostbound.survival.WarmthManager;
+import dev.frostbound.sweet.SweetModule;
 import dev.frostbound.tale.CandleBlocks;
 import dev.frostbound.tale.HarborBlocks;
 import dev.frostbound.tale.TaleBlocks;
@@ -61,7 +62,9 @@ public final class Frostbound {
         HarborBlocks.init(modBus);
         dev.frostbound.tale.StarBlocks.init(modBus);
         dev.frostbound.keeper.KeeperBlocks.load();                 // before the first item: that is when the list of blocks with items is read
+        SweetModule.load();
         TaleItems.load();
+        SweetModule.init(modBus);
         KeeperModule.init(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);

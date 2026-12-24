@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "#S#",
+    "#S#"
+  ],
+  "key": {
+    "L": "frostbound:fairy_light_spruce_leaves",
+    "#": "minecraft:spruce_planks",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "frostbound:garland_railing",
+    "count": 3
+  }
+}

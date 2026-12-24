@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SAS",
+    "CTC",
+    "SPS"
+  ],
+  "key": {
+    "S": "frostbound:crystallized_sugar_shard",
+    "A": "frostbound:aurora_star_ingot",
+    "C": "frostbound:cocoa_ingot",
+    "T": "minecraft:diamond_pickaxe",
+    "P": "frostbound:peppermint_essence"
+  },
+  "result": {
+    "id": "frostbound:candy_cane_pickaxe",
+    "count": 1
+  }
+}

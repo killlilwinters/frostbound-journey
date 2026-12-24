@@ -23,7 +23,9 @@ def blocks(B, family) -> list:
         B("mint_sugar_grass", "Mint Sugar Grass", model="turf", tool="shovel", loot="turf", tags=[*SNOWY, "minecraft:animals_spawnable_on"]),
         B("mint_tuft", "Mint Tuft", model="cross", tool=None, loot="shears"),
         B("sugar_berry_tuft", "Sugar Berry Tuft", model="cross", tool=None, loot="sugar_berries"),
-        *(B(i, name, model="fluid", tool=None, loot="none", item=False) for i, name in FLUIDS),
+        B("chocolate_pebbles", "Chocolate Pebbles", model="pebbles", tool=None),
+        *(B(i, name, model="fluid", tool=None, loot="none", item=False, tags=[f"{NS}:warmth_sources"]) for i, name in FLUIDS),
+        *(B(f"{i.removeprefix('liquid_')}_cauldron", f"{name.removeprefix('Liquid ')} Cauldron", model="full_cauldron", loot="cauldron", item=False, tex={"particle": i}, tags=["minecraft:cauldrons"]) for i, name in FLUIDS),
         # ---- Marshmallow Snowdrifts & S'mores Basin
         B("marshmallow_block", "Marshmallow Block", tool="shovel", tags=GROUND),
         B("pink_marshmallow_block", "Pink Marshmallow Block", tool="shovel", tags=GROUND),
@@ -41,7 +43,10 @@ def blocks(B, family) -> list:
         B("copper_pipe_joint", "Copper Pipe Joint"),
         B("copper_pipe_valve", "Copper Pipe Valve", model="valve"),
         B("copper_pump_joint", "Copper Pump Joint", model="cube_bt", tex={"top": "copper_pipe_joint", "bottom": "copper_pipe_joint", "side": "copper_pump_joint"}),
+        B("steam_exhaust_vent", "Steam Exhaust Vent", model="cube_bt", tags=[f"{NS}:warmth_sources"],
+          tex={"top": "steam_exhaust_vent_top", "bottom": "copper_pipe_joint", "side": "steam_exhaust_vent"}),
         # ---- Toy-Train Alpine Pass
+        B("aurora_tunnel_crystal", "Aurora Tunnel Crystal", model="tunnel_crystal", loot="silk:"),
         B("trestle_spruce_beam", "Trestle Spruce Beam", model="column", tool="axe"),
         B("garland_railing", "Garland Railing", model="garland", tool="axe", tags=["minecraft:wooden_fences"], item_tags=["minecraft:wooden_fences"]),
         # ---- Praline & Golden Caramel Badlands
@@ -56,6 +61,8 @@ def blocks(B, family) -> list:
         # ---- Heaven-Touched Solstice Glade
         B("golden_ribbon_block", "Golden Ribbon Block", model="gold_glow", tool=None),
         B("ribbon_vine", "Ribbon Vine", model="cross", tool=None, tags=["minecraft:climbable"]),
+        B("golden_snow_crocus", "Golden Snow Crocus", model="bright_cross", tool=None),
+        B("frost_crystal_tuft", "Frost Crystal Tuft", model="bright_cross", tool=None, loot="silk:"),
         B("star_blossom_leaves", "Star Blossom Leaves", model="blossom", tool="hoe", loot="leaves", tags=["minecraft:leaves"], item_tags=["minecraft:leaves"]),
         # ---- Spun-Sugar Cloud Reefs
         B("cotton_candy_cloud_pink", "Pink Cotton Candy Cloud", tool="shovel", tags=GROUND),
@@ -85,7 +92,7 @@ LANG = {f"item.{NS}.{i}": name for i, name in BUCKETS + TOOLS} | {
     "biome.frostbound.cloud_reefs": "Spun-Sugar Cloud Reefs",
 }
 
-MODELS = ("turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom")
+MODELS = ("pebbles", "full_cauldron", "tunnel_crystal", "bright_cross", "turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom")
 
 # What stays bare when it snows
 BARE = ["glass_fluid_pipe", "copper_pipe_valve", "mint_rock_candy", "white_rock_candy", "pink_rock_candy", "golden_ribbon_block", "hanging_star_bell",
@@ -147,6 +154,29 @@ def model(b, g) -> str | None:
             box("green", (6, 9, 6), (10, 15, 10)), box("green", (6, 11, 4), (10, 16, 6)), box("green", (6, 11, 10), (10, 16, 12))]})
         g.w(bs, {"multipart": [{"apply": {"model": me + "_post"}}] + [{"apply": turned(me + "_side", d), "when": {d: "true"}} for d in SIDES]})
         return me + "_inventory"
+    elif b.model == "bright_cross":
+        put(b.id, {"parent": "minecraft:block/cross_emissive", "textures": {"cross": t(b.id), "cross_emissive": t(b.id)}})
+        g.w(bs, g.single(b))
+        return g.generated_item(b.id, t(b.id))
+    elif b.model == "tunnel_crystal":
+        variants = {}
+        for hue in ("cyan", "violet", "gold"):
+            put(f"{b.id}_{hue}", {"parent": "minecraft:block/cross_emissive", "textures": {"cross": t(f"{b.id}_{hue}"), "cross_emissive": t(f"{b.id}_{hue}")}})
+            for d, (x, y) in {"down": (180, 0), "east": (90, 90), "north": (90, 0), "south": (90, 180), "up": (0, 0), "west": (90, 270)}.items():
+                variants[f"facing={d},hue={hue}"] = {"model": f"{me}_{hue}"} | ({"x": x} if x else {}) | ({"y": y} if y else {})
+        g.w(bs, {"variants": variants})
+        return g.generated_item(b.id, t(b.id + "_cyan"))
+    elif b.model == "full_cauldron":
+        water = b.tex["particle"]
+        put(b.id, {"parent": "minecraft:block/template_cauldron_full", "textures": {
+            "bottom": "minecraft:block/cauldron_bottom", "content": t(water + "_still"), "inside": "minecraft:block/cauldron_inner",
+            "particle": "minecraft:block/cauldron_side", "side": "minecraft:block/cauldron_side", "top": "minecraft:block/cauldron_top"}})
+        g.w(bs, g.single(b))
+    elif b.model == "pebbles":
+        # three crumbs that rolled apart; turned four ways, so no two places look alike
+        put(b.id, {"parent": "minecraft:block/block", "textures": {"particle": t(b.id), "rock": t(b.id)}, "elements": [
+            box("rock", (2, 0, 8), (7, 3, 13)), box("rock", (3, 3, 9), (6, 4, 12), faces=("up", "north", "south", "west", "east")), box("rock", (9, 0, 3), (13, 2, 7)), box("rock", (11, 0, 11), (13, 1, 13))]})
+        g.w(bs, {"variants": {"": [{"model": me} | ({"y": y} if y else {}) for y in (0, 90, 180, 270)]}})
     elif b.model == "sugar_rock":
         put(b.id, g.glowing_cube(t(b.id), 8))
         g.w(bs, g.single(b))
@@ -161,19 +191,44 @@ def model(b, g) -> str | None:
 
 
 def glass_pipe(b, g, put, bs) -> str:
-    """Glass on every side that has no neighbour, and inside it a core that reaches out to the neighbours. Two pixels of air between them, so nothing ever flickers."""
+    """Glass on every side that has no neighbour, and a core behind it with two pixels of air between, so nothing ever flickers.
+    In a straight run the core streams along the pipe; at bends and ends it turns over on the spot. Each core has a calm and a bright twin,
+    and the client shows the one that belongs to the state of the world (frostbound:by_year). In the cursed winter some stretches wear rime."""
     me, t = g.ref(b.id), g.tex
+    every = ("north", "east", "south", "west", "up", "down")
+    across = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
     put(b.id + "_pane", {"textures": {"particle": t(b.id), "glass": t(b.id)}, "elements": [box("glass", (0, 0, 0), (16, 16, 16), faces=("north",), cull=("north",))]})
-    parts = [{"apply": turned(me + "_pane", d), "when": {d: "false"}} for d in ("north", "east", "south", "west", "up", "down")]
-    glow = {"empty": 0, "chocolate": 3, "caramel": 13, "berry_syrup": 11, "rainbow_nectar": 15, "steam": 4}
+    frost = box("rime", (0, 0, 0), (16, 16, 16), faces=("north",), cull=("north",))
+    frost["from"][2] = 0.5
+    put(b.id + "_rime", {"textures": {"particle": t(b.id), "rime": t("pipe_rime")}, "elements": [frost]})
+    parts = [{"apply": turned(me + "_pane", d), "when": {d: "false"}} for d in every]
+    parts += [{"apply": {"type": f"{NS}:by_year", "winter": turned(me + "_rime", d), "share": 0.14}, "when": {"AND": [{d: "false"}, {"contents": "|".join(CONTENTS[1:])}]}} for d in every]
+    glow = {"chocolate": 3, "caramel": 13, "berry_syrup": 11, "rainbow_nectar": 15, "steam": 4}
+
+    def straight(d: str, yes: bool) -> dict:
+        """Is the pipe a straight run through side d, with nothing to either hand?"""
+        rest = [o for o in every if o not in (d, across[d])]
+        if yes:
+            return {d: "true", across[d]: "true"} | {o: "false" for o in rest}
+        return {"OR": [{d: "false"}, {across[d]: "false"}] + [{o: "true"} for o in rest]}
+
     for contents in CONTENTS[1:]:
-        core = {"textures": {"particle": t(b.id), "core": t(f"pipe_{contents}")}}
         lit = lambda e: e | {"light_emission": glow[contents]}  # noqa: B023, E731
-        put(f"{b.id}_{contents}_cap", core | {"elements": [lit(box("core", (2, 2, 2), (14, 14, 14), faces=("north",)))]})
-        put(f"{b.id}_{contents}_arm", core | {"elements": [lit(box("core", (2, 2, 0), (14, 14, 2), faces=("up", "down", "east", "west")))]})
-        for d in ("north", "east", "south", "west", "up", "down"):
-            for on, part in (("false", "cap"), ("true", "arm")):
-                parts.append({"apply": turned(f"{me}_{contents}_{part}", d), "when": {"contents": contents, d: on}})
+        for twin in ("", "_bright"):
+            still, run = {"particle": t(b.id), "core": t(f"pipe_{contents}{twin}")}, {"particle": t(b.id), "core": t(f"pipe_{contents}_run{twin}")}
+            put(f"{b.id}_{contents}_cap{twin}", {"textures": still, "elements": [lit(box("core", (2, 2, 2), (14, 14, 14), faces=("north",)))]})
+            put(f"{b.id}_{contents}_arm{twin}", {"textures": still, "elements": [lit(box("core", (2, 2, 0), (14, 14, 2), faces=("up", "down", "east", "west")))]})
+            # from north to south; the turns lay the streaming picture along the pipe on every side
+            sides = {"up": 0, "down": 180, "west": 270, "east": 90}
+            put(f"{b.id}_{contents}_run{twin}", {"textures": run, "elements": [lit({"from": [2, 2, 0], "to": [14, 14, 16], "faces": {
+                d: {"uv": [2, 0, 14, 16], "texture": "#core"} | ({"rotation": r} if r else {}) for d, r in sides.items()}})]})
+        both = lambda part, d: {"type": f"{NS}:by_year", "winter": turned(f"{me}_{contents}_{part}", d), "new_year": turned(f"{me}_{contents}_{part}_bright", d)}  # noqa: B023, E731
+        for d in ("north", "west", "up"):
+            parts.append({"apply": both("run", d), "when": {"contents": contents} | straight(d, True)})
+        for d in every:
+            beside = [a for a in ("north", "east", "up") if a not in (d, across[d])]
+            parts.append({"apply": both("cap", d), "when": {"AND": [{"contents": contents, d: "false"}] + [straight(a, False) for a in beside]}})
+            parts.append({"apply": both("arm", d), "when": {"AND": [{"contents": contents, d: "true"}, straight(d, False)]}})
     g.w(bs, {"multipart": parts})
     put(b.id + "_item", {"parent": "minecraft:block/cube_all", "textures": {"all": t(b.id)}})
     return me + "_item"
@@ -202,6 +257,8 @@ def loot(b, g):
     if b.loot == "turf":
         return [{"entries": [{"type": "minecraft:alternatives", "children": [{"type": "minecraft:item", "condition": silk, "name": me},
                 {"type": "minecraft:item", "condition": {"type": "minecraft:survives_explosion"}, "name": "minecraft:dirt"}]}], "rolls": 1}]
+    if b.loot == "cauldron":
+        return [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": "minecraft:cauldron"}], "rolls": 1}]
     if b.loot == "sugar_berries":
         return [{"condition": g.SHEARS_OR_SILK, "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1},
                 {"condition": {"type": "minecraft:inverted", "term": g.SHEARS_OR_SILK}, "entries": [{"type": "minecraft:item", "name": "minecraft:sweet_berries", "modifier": [some(1, 2), fortune, boom]}], "rolls": 1}]
@@ -254,6 +311,7 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     shaped("copper_pipe_joint", ["NCN", "C C", "NCN"], {"N": "minecraft:copper_nugget", "C": "minecraft:copper_ingot"}, n("copper_pipe_joint"), 4)
     shapeless("copper_pipe_valve", [n("copper_pipe_joint"), "minecraft:lever"], n("copper_pipe_valve"))
     shapeless("copper_pump_joint", [n("copper_pipe_joint"), "minecraft:piston"], n("copper_pump_joint"))
+    shapeless("steam_exhaust_vent", [n("copper_pipe_joint"), "minecraft:iron_bars"], n("steam_exhaust_vent"))
     # railway
     shaped("trestle_spruce_beam", [" N ", "NLN", " N "], {"N": "minecraft:iron_nugget", "L": "minecraft:spruce_log"}, n("trestle_spruce_beam"), 2)
     shaped("garland_railing", ["LLL", "#S#", "#S#"], {"L": n("fairy_light_spruce_leaves"), "#": "minecraft:spruce_planks", "S": "minecraft:stick"}, n("garland_railing"), 3)

@@ -23,6 +23,8 @@ import surfaces
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "src", "main", "resources", "assets", "frostbound", "textures")
+# The game's own client, as the build downloads it: a few pictures are drawn over its buckets.
+VANILLA = os.path.expanduser("~/.gradle/caches/neoformruntime/artifacts/minecraft_26.4.1_client.jar")
 N = 16
 
 Color = tuple[int, int, int, int]
@@ -1634,6 +1636,8 @@ def main() -> None:
     import tale_textures
     tale_textures.draw(blocks)
     blocks |= {name: draw() for name, draw in surfaces.PAINT.items() if name not in surfaces.ELSEWHERE}
+    import sweets
+    sweets.draw(blocks, save, OUT, VANILLA)
 
     for name, img in blocks.items():
         save(img, "block", name)

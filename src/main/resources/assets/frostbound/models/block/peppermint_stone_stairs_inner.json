@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "frostbound:block/peppermint_stone",
+    "top": "frostbound:block/peppermint_stone",
+    "side": "frostbound:block/peppermint_stone"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "S",
+    "S",
+    "S"
+  ],
+  "key": {
+    "S": "frostbound:white_icing_block"
+  },
+  "result": {
+    "id": "frostbound:icing_vines",
+    "count": 6
+  }
+}

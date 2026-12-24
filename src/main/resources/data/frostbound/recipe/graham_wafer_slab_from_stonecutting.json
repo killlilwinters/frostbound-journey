@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "frostbound:graham_wafer_stone",
+  "result": {
+    "id": "frostbound:graham_wafer_slab",
+    "count": 2
+  }
+}

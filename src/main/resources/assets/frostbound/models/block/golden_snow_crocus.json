@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross_emissive",
+  "textures": {
+    "cross": "frostbound:block/golden_snow_crocus",
+    "cross_emissive": "frostbound:block/golden_snow_crocus"
+  }
+}

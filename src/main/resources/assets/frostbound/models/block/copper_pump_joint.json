@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "frostbound:block/copper_pipe_joint",
+    "bottom": "frostbound:block/copper_pipe_joint",
+    "side": "frostbound:block/copper_pump_joint"
+  }
+}

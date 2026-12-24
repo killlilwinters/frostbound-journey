@@ -2,6 +2,7 @@ package dev.frostbound.sweet;
 
 import dev.frostbound.Frostbound;
 import dev.frostbound.registry.ModFluids;
+import java.util.List;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.registries.Registries;
@@ -21,6 +22,8 @@ public final class SweetFluids {
     public static final DeferredHolder<Fluid, SweetFluid> SYRUP = liquid("berry_syrup", "syrup_bucket", () -> SweetBlocks.BERRY_SYRUP.get(), 0.7F, 6, 8, false, p -> p);
     /** Mint water out of the hot springs. */
     public static final DeferredHolder<Fluid, SweetFluid> PEPPERMINT = liquid("peppermint_spring_water", "peppermint_spring_bucket", () -> SweetBlocks.PEPPERMINT_SPRING_WATER.get(), 0.8F, 7, 5, true, p -> p);
+
+    public static final List<DeferredHolder<Fluid, SweetFluid>> ALL = List.of(CHOCOLATE, CARAMEL, SYRUP, PEPPERMINT);
 
     private static DeferredHolder<Fluid, SweetFluid> liquid(String name, String bucket, Supplier<? extends LiquidBlock> block, float drag, int reach, int delay, boolean renews,
                                                             UnaryOperator<Fluid.Properties> more) {

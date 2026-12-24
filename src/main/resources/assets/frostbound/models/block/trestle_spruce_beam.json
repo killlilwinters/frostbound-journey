@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "frostbound:block/trestle_spruce_beam_top",
+    "side": "frostbound:block/trestle_spruce_beam"
+  }
+}

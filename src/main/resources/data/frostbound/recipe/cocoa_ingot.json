@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#B#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:cocoa_beans",
+    "B": "frostbound:chocolate_bucket"
+  },
+  "result": {
+    "id": "frostbound:cocoa_ingot",
+    "count": 4
+  }
+}

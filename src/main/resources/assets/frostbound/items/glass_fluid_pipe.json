@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "frostbound:block/glass_fluid_pipe_item"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:peppermint_stone"
+  },
+  "result": {
+    "id": "frostbound:peppermint_stone_stairs",
+    "count": 4
+  }
+}

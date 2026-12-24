@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "frostbound:block/icing_vines"
+    },
+    "tip=true": {
+      "model": "frostbound:block/icing_vines_end"
+    }
+  }
+}

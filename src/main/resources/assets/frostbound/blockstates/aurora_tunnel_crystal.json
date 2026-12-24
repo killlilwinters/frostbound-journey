@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "facing=down,hue=cyan": {
+      "model": "frostbound:block/aurora_tunnel_crystal_cyan",
+      "x": 180
+    },
+    "facing=east,hue=cyan": {
+      "model": "frostbound:block/aurora_tunnel_crystal_cyan",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,hue=cyan": {
+      "model": "frostbound:block/aurora_tunnel_crystal_cyan",
+      "x": 90
+    },
+    "facing=south,hue=cyan": {
+      "model": "frostbound:block/aurora_tunnel_crystal_cyan",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up,hue=cyan": {
+      "model": "frostbound:block/aurora_tunnel_crystal_cyan"
+    },
+    "facing=west,hue=cyan": {
+      "model": "frostbound:block/aurora_tunnel_crystal_cyan",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,hue=violet": {
+      "model": "frostbound:block/aurora_tunnel_crystal_violet",
+      "x": 180
+    },
+    "facing=east,hue=violet": {
+      "model": "frostbound:block/aurora_tunnel_crystal_violet",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,hue=violet": {
+      "model": "frostbound:block/aurora_tunnel_crystal_violet",
+      "x": 90
+    },
+    "facing=south,hue=violet": {
+      "model": "frostbound:block/aurora_tunnel_crystal_violet",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up,hue=violet": {
+      "model": "frostbound:block/aurora_tunnel_crystal_violet"
+    },
+    "facing=west,hue=violet": {
+      "model": "frostbound:block/aurora_tunnel_crystal_violet",
+      "x": 90,
+      "y": 270
+    },
+    "facing=down,hue=gold": {
+      "model": "frostbound:block/aurora_tunnel_crystal_gold",
+      "x": 180
+    },
+    "facing=east,hue=gold": {
+      "model": "frostbound:block/aurora_tunnel_crystal_gold",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,hue=gold": {
+      "model": "frostbound:block/aurora_tunnel_crystal_gold",
+      "x": 90
+    },
+    "facing=south,hue=gold": {
+      "model": "frostbound:block/aurora_tunnel_crystal_gold",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up,hue=gold": {
+      "model": "frostbound:block/aurora_tunnel_crystal_gold"
+    },
+    "facing=west,hue=gold": {
+      "model": "frostbound:block/aurora_tunnel_crystal_gold",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

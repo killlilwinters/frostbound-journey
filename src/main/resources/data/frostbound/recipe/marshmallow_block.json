@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": "frostbound:marshmallow"
+  },
+  "result": {
+    "id": "frostbound:marshmallow_block",
+    "count": 1
+  }
+}

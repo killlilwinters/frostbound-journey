@@ -1,0 +1,62 @@
+{
+  "textures": {
+    "particle": "frostbound:block/glass_fluid_pipe",
+    "core": "frostbound:block/pipe_chocolate_run"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        2,
+        0
+      ],
+      "to": [
+        14,
+        14,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#core"
+        },
+        "down": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#core",
+          "rotation": 180
+        },
+        "west": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#core",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#core",
+          "rotation": 90
+        }
+      },
+      "light_emission": 3
+    }
+  ]
+}

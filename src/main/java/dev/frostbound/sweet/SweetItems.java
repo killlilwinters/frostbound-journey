@@ -3,24 +3,31 @@ package dev.frostbound.sweet;
 import dev.frostbound.registry.ModEffects;
 import dev.frostbound.registry.ModItems;
 import java.util.List;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /** Buckets, sweets and the tools that are forged of them. How much each food warms is in data_maps/item/warming_food.json. */
 public final class SweetItems {
-    public static final DeferredItem<BucketItem> CHOCOLATE_BUCKET = bucket("chocolate_bucket", () -> SweetFluids.CHOCOLATE.get());
+    public static final DeferredItem<BucketItem> CHOCOLATE_BUCKET = feast("chocolate_bucket", () -> SweetFluids.CHOCOLATE.get());
     public static final DeferredItem<BucketItem> CARAMEL_BUCKET = bucket("caramel_bucket", () -> SweetFluids.CARAMEL.get());
-    public static final DeferredItem<BucketItem> SYRUP_BUCKET = bucket("syrup_bucket", () -> SweetFluids.SYRUP.get());
+    public static final DeferredItem<BucketItem> SYRUP_BUCKET = feast("syrup_bucket", () -> SweetFluids.SYRUP.get());
     public static final DeferredItem<BucketItem> PEPPERMINT_SPRING_BUCKET = bucket("peppermint_spring_bucket", () -> SweetFluids.PEPPERMINT.get());
 
     public static final DeferredItem<Item> COCOA_INGOT = plain("cocoa_ingot");
@@ -51,7 +58,20 @@ public final class SweetItems {
     public static final DeferredItem<Item> CANDY_CANE_PICKAXE = add(ModItems.ITEMS.registerItem("candy_cane_pickaxe", Item::new, p -> p.pickaxe(ToolMaterial.DIAMOND, 1.0F, -2.8F).durability(1900).rarity(Rarity.EPIC)));
 
     private static DeferredItem<BucketItem> bucket(String name, java.util.function.Supplier<? extends Fluid> fluid) {
-        return add(ModItems.ITEMS.registerItem(name, p -> new BucketItem(fluid.get(), p), p -> p.craftRemainder(Items.BUCKET).stacksTo(1)));
+        return add(ModItems.ITEMS.registerItem(name, p -> new BucketItem(fluid.get(), p), p -> p.craftRemainder(Items.BUCKET).stacksTo(1).dispensed(DispenseBehaviorIds.FILLED_BUCKET)));
+    }
+
+    /** Held up to the sky instead of poured out, a bucket like this is drunk to the last drop. */
+    private static DeferredItem<BucketItem> feast(String name, java.util.function.Supplier<? extends Fluid> fluid) {
+        return add(ModItems.ITEMS.registerItem(name, p -> new BucketItem(fluid.get(), p) {
+            @Override
+            public InteractionResult use(Level level, Player player, InteractionHand hand) {
+                InteractionResult poured = super.use(level, player, hand);
+                Consumable drink = player.getItemInHand(hand).get(DataComponents.CONSUMABLE);
+                return poured != InteractionResult.PASS || drink == null ? poured : drink.startConsuming(player, player.getItemInHand(hand), hand);
+            }
+        }, p -> p.craftRemainder(Items.BUCKET).stacksTo(1).dispensed(DispenseBehaviorIds.FILLED_BUCKET).usingConvertsTo(Items.BUCKET)
+            .food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.8f).alwaysEdible().build(), Consumables.defaultDrink().consumeSeconds(3.2f).build())));
     }
 
     private static DeferredItem<Item> plain(String name) { return add(ModItems.ITEMS.registerSimpleItem(name)); }

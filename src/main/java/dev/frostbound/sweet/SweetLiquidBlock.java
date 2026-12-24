@@ -1,6 +1,7 @@
 package dev.frostbound.sweet;
 
 import dev.frostbound.registry.ModEffects;
+import dev.frostbound.registry.ModItems;
 import dev.frostbound.registry.ModParticles;
 import dev.frostbound.survival.WarmthManager;
 import net.minecraft.core.BlockPos;
@@ -9,6 +10,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -16,6 +19,8 @@ import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -33,6 +38,15 @@ public class SweetLiquidBlock extends LiquidBlock {
 
         final float warmth;
         Manner(float warmth) { this.warmth = warmth; }
+
+        FlowingFluid liquid() {
+            return switch (this) {
+                case CHOCOLATE -> SweetFluids.CHOCOLATE.get();
+                case CARAMEL -> SweetFluids.CARAMEL.get();
+                case SYRUP -> SweetFluids.SYRUP.get();
+                case MINT -> SweetFluids.PEPPERMINT.get();
+            };
+        }
     }
 
     private final Manner manner;
@@ -46,16 +60,20 @@ public class SweetLiquidBlock extends LiquidBlock {
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean isPrecise) {
         super.entityInside(state, level, pos, entity, effects, isPrecise);
         if (this.manner == Manner.CARAMEL && entity instanceof Enemy) entity.makeStuckInBlock(state, new Vec3(0.35, 0.25, 0.35));
-        if (level.isClientSide() || !(entity instanceof LivingEntity living) || !living.blockPosition().equals(pos)) return;       // once a tick, however many blocks it stands in
+        if (!level.isClientSide() && entity.blockPosition().equals(pos)) warm(this.manner, level, entity);                         // once a tick, however many blocks it stands in
+    }
+
+    static void warm(Manner manner, Level level, Entity entity) {
+        if (!(entity instanceof LivingEntity living)) return;
         living.removeEffect(ModEffects.CHILLED);
         living.setTicksFrozen(Math.max(0, living.getTicksFrozen() - 4));
-        if (this.manner == Manner.MINT) living.removeEffect(ModEffects.FLASH_FREEZE);
+        if (manner == Manner.MINT) living.removeEffect(ModEffects.FLASH_FREEZE);
         if (living instanceof Player player) {
-            if (WarmthManager.get(player) < WarmthManager.MAX) WarmthManager.add(player, this.manner.warmth);
+            if (WarmthManager.get(player) < WarmthManager.MAX) WarmthManager.add(player, manner.warmth);
             // Chocolate is so rich that a breath lasts three times as long in it.
-            if (this.manner == Manner.CHOCOLATE && player.isUnderWater() && level.getGameTime() % 3 != 0) player.setAirSupply(Math.min(player.getMaxAirSupply(), player.getAirSupply() + 1));
+            if (manner == Manner.CHOCOLATE && player.isUnderWater() && level.getGameTime() % 3 != 0) player.setAirSupply(Math.min(player.getMaxAirSupply(), player.getAirSupply() + 1));
         }
-        if (this.manner == Manner.CARAMEL && living instanceof Enemy) living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 2, false, true));
+        if (manner == Manner.CARAMEL && living instanceof Enemy) living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 2, false, true));
     }
 
     @Override
@@ -75,7 +93,20 @@ public class SweetLiquidBlock extends LiquidBlock {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         super.animateTick(state, level, pos, random);
-        if (random.nextInt(this.manner == Manner.SYRUP ? 24 : 9) == 0 && level.getBlockState(pos.above()).isAir()) {
+        steam(this.manner, level, pos, random);
+    }
+
+    /** An empty mug comes out of chocolate full of hot cocoa. */
+    static InteractionResult dip(ItemStack mug, Level level, BlockPos pos, Player player, InteractionHand hand) {
+        if (!level.isClientSide()) {
+            player.setItemInHand(hand, ItemUtils.createFilledResult(mug, player, new ItemStack(ModItems.HOT_COCOA_MUG.get())));
+            level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 0.9F, 0.8F);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    static void steam(Manner manner, Level level, BlockPos pos, RandomSource random) {
+        if (random.nextInt(manner == Manner.SYRUP ? 24 : 9) == 0 && level.getBlockState(pos.above()).isAir()) {
             level.addParticle(ModParticles.STEAM.get(), pos.getX() + random.nextDouble(), pos.getY() + 0.95, pos.getZ() + random.nextDouble(), 0.0, 0.02 + random.nextDouble() * 0.03, 0.0);
         }
     }

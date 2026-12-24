@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:marshmallow_block"
+  ],
+  "result": {
+    "id": "frostbound:marshmallow",
+    "count": 4
+  }
+}

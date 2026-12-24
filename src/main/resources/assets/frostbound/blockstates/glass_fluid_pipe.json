@@ -1,0 +1,3716 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "frostbound:block/glass_fluid_pipe_pane"
+      },
+      "when": {
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/glass_fluid_pipe_pane",
+        "y": 90
+      },
+      "when": {
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/glass_fluid_pipe_pane",
+        "y": 180
+      },
+      "when": {
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/glass_fluid_pipe_pane",
+        "y": 270
+      },
+      "when": {
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/glass_fluid_pipe_pane",
+        "x": 270
+      },
+      "when": {
+        "up": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "frostbound:block/glass_fluid_pipe_pane",
+        "x": 90
+      },
+      "when": {
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rime"
+        },
+        "share": 0.14
+      },
+      "when": {
+        "AND": [
+          {
+            "north": "false"
+          },
+          {
+            "contents": "chocolate|caramel|berry_syrup|rainbow_nectar|steam"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rime",
+          "y": 90
+        },
+        "share": 0.14
+      },
+      "when": {
+        "AND": [
+          {
+            "east": "false"
+          },
+          {
+            "contents": "chocolate|caramel|berry_syrup|rainbow_nectar|steam"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rime",
+          "y": 180
+        },
+        "share": 0.14
+      },
+      "when": {
+        "AND": [
+          {
+            "south": "false"
+          },
+          {
+            "contents": "chocolate|caramel|berry_syrup|rainbow_nectar|steam"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rime",
+          "y": 270
+        },
+        "share": 0.14
+      },
+      "when": {
+        "AND": [
+          {
+            "west": "false"
+          },
+          {
+            "contents": "chocolate|caramel|berry_syrup|rainbow_nectar|steam"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rime",
+          "x": 270
+        },
+        "share": 0.14
+      },
+      "when": {
+        "AND": [
+          {
+            "up": "false"
+          },
+          {
+            "contents": "chocolate|caramel|berry_syrup|rainbow_nectar|steam"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rime",
+          "x": 90
+        },
+        "share": 0.14
+      },
+      "when": {
+        "AND": [
+          {
+            "down": "false"
+          },
+          {
+            "contents": "chocolate|caramel|berry_syrup|rainbow_nectar|steam"
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_run"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_run_bright"
+        }
+      },
+      "when": {
+        "contents": "chocolate",
+        "north": "true",
+        "south": "true",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_run",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_run_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "contents": "chocolate",
+        "west": "true",
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_run",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_run_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "contents": "chocolate",
+        "up": "true",
+        "down": "true",
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_cap"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_cap_bright"
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "chocolate",
+            "north": "false"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_arm"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_arm_bright"
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "chocolate",
+            "north": "true"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_cap",
+          "y": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_cap_bright",
+          "y": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "chocolate",
+            "east": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_arm",
+          "y": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_arm_bright",
+          "y": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "chocolate",
+            "east": "true"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_cap",
+          "y": 180
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_cap_bright",
+          "y": 180
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "chocolate",
+            "south": "false"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_arm",
+          "y": 180
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_arm_bright",
+          "y": 180
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "chocolate",
+            "south": "true"
+          },
+          {
+            "OR": [
+              {
+                "south": "false"
+              },
+              {
+                "north": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_cap",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_cap_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "chocolate",
+            "west": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_arm",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_arm_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "chocolate",
+            "west": "true"
+          },
+          {
+            "OR": [
+              {
+                "west": "false"
+              },
+              {
+                "east": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_cap",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_cap_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "chocolate",
+            "up": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_arm",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_arm_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "chocolate",
+            "up": "true"
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_cap",
+          "x": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_cap_bright",
+          "x": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "chocolate",
+            "down": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_arm",
+          "x": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_chocolate_arm_bright",
+          "x": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "chocolate",
+            "down": "true"
+          },
+          {
+            "OR": [
+              {
+                "down": "false"
+              },
+              {
+                "up": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_run"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_run_bright"
+        }
+      },
+      "when": {
+        "contents": "caramel",
+        "north": "true",
+        "south": "true",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_run",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_run_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "contents": "caramel",
+        "west": "true",
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_run",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_run_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "contents": "caramel",
+        "up": "true",
+        "down": "true",
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_cap"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_cap_bright"
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "caramel",
+            "north": "false"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_arm"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_arm_bright"
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "caramel",
+            "north": "true"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_cap",
+          "y": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_cap_bright",
+          "y": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "caramel",
+            "east": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_arm",
+          "y": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_arm_bright",
+          "y": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "caramel",
+            "east": "true"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_cap",
+          "y": 180
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_cap_bright",
+          "y": 180
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "caramel",
+            "south": "false"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_arm",
+          "y": 180
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_arm_bright",
+          "y": 180
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "caramel",
+            "south": "true"
+          },
+          {
+            "OR": [
+              {
+                "south": "false"
+              },
+              {
+                "north": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_cap",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_cap_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "caramel",
+            "west": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_arm",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_arm_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "caramel",
+            "west": "true"
+          },
+          {
+            "OR": [
+              {
+                "west": "false"
+              },
+              {
+                "east": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_cap",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_cap_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "caramel",
+            "up": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_arm",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_arm_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "caramel",
+            "up": "true"
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_cap",
+          "x": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_cap_bright",
+          "x": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "caramel",
+            "down": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_arm",
+          "x": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_caramel_arm_bright",
+          "x": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "caramel",
+            "down": "true"
+          },
+          {
+            "OR": [
+              {
+                "down": "false"
+              },
+              {
+                "up": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_run"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_run_bright"
+        }
+      },
+      "when": {
+        "contents": "berry_syrup",
+        "north": "true",
+        "south": "true",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_run",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_run_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "contents": "berry_syrup",
+        "west": "true",
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_run",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_run_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "contents": "berry_syrup",
+        "up": "true",
+        "down": "true",
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_cap"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_cap_bright"
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "berry_syrup",
+            "north": "false"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_arm"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_arm_bright"
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "berry_syrup",
+            "north": "true"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_cap",
+          "y": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_cap_bright",
+          "y": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "berry_syrup",
+            "east": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_arm",
+          "y": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_arm_bright",
+          "y": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "berry_syrup",
+            "east": "true"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_cap",
+          "y": 180
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_cap_bright",
+          "y": 180
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "berry_syrup",
+            "south": "false"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_arm",
+          "y": 180
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_arm_bright",
+          "y": 180
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "berry_syrup",
+            "south": "true"
+          },
+          {
+            "OR": [
+              {
+                "south": "false"
+              },
+              {
+                "north": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_cap",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_cap_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "berry_syrup",
+            "west": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_arm",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_arm_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "berry_syrup",
+            "west": "true"
+          },
+          {
+            "OR": [
+              {
+                "west": "false"
+              },
+              {
+                "east": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_cap",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_cap_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "berry_syrup",
+            "up": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_arm",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_arm_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "berry_syrup",
+            "up": "true"
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_cap",
+          "x": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_cap_bright",
+          "x": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "berry_syrup",
+            "down": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_arm",
+          "x": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_berry_syrup_arm_bright",
+          "x": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "berry_syrup",
+            "down": "true"
+          },
+          {
+            "OR": [
+              {
+                "down": "false"
+              },
+              {
+                "up": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_run"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_run_bright"
+        }
+      },
+      "when": {
+        "contents": "rainbow_nectar",
+        "north": "true",
+        "south": "true",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_run",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_run_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "contents": "rainbow_nectar",
+        "west": "true",
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_run",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_run_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "contents": "rainbow_nectar",
+        "up": "true",
+        "down": "true",
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_cap"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_cap_bright"
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "rainbow_nectar",
+            "north": "false"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_arm"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_arm_bright"
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "rainbow_nectar",
+            "north": "true"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_cap",
+          "y": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_cap_bright",
+          "y": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "rainbow_nectar",
+            "east": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_arm",
+          "y": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_arm_bright",
+          "y": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "rainbow_nectar",
+            "east": "true"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_cap",
+          "y": 180
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_cap_bright",
+          "y": 180
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "rainbow_nectar",
+            "south": "false"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_arm",
+          "y": 180
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_arm_bright",
+          "y": 180
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "rainbow_nectar",
+            "south": "true"
+          },
+          {
+            "OR": [
+              {
+                "south": "false"
+              },
+              {
+                "north": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_cap",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_cap_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "rainbow_nectar",
+            "west": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_arm",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_arm_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "rainbow_nectar",
+            "west": "true"
+          },
+          {
+            "OR": [
+              {
+                "west": "false"
+              },
+              {
+                "east": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_cap",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_cap_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "rainbow_nectar",
+            "up": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_arm",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_arm_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "rainbow_nectar",
+            "up": "true"
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_cap",
+          "x": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_cap_bright",
+          "x": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "rainbow_nectar",
+            "down": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_arm",
+          "x": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_rainbow_nectar_arm_bright",
+          "x": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "rainbow_nectar",
+            "down": "true"
+          },
+          {
+            "OR": [
+              {
+                "down": "false"
+              },
+              {
+                "up": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_run"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_run_bright"
+        }
+      },
+      "when": {
+        "contents": "steam",
+        "north": "true",
+        "south": "true",
+        "east": "false",
+        "west": "false",
+        "up": "false",
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_run",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_run_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "contents": "steam",
+        "west": "true",
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "up": "false",
+        "down": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_run",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_run_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "contents": "steam",
+        "up": "true",
+        "down": "true",
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_cap"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_cap_bright"
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "steam",
+            "north": "false"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_arm"
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_arm_bright"
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "steam",
+            "north": "true"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_cap",
+          "y": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_cap_bright",
+          "y": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "steam",
+            "east": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_arm",
+          "y": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_arm_bright",
+          "y": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "steam",
+            "east": "true"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_cap",
+          "y": 180
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_cap_bright",
+          "y": 180
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "steam",
+            "south": "false"
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_arm",
+          "y": 180
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_arm_bright",
+          "y": 180
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "steam",
+            "south": "true"
+          },
+          {
+            "OR": [
+              {
+                "south": "false"
+              },
+              {
+                "north": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_cap",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_cap_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "steam",
+            "west": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_arm",
+          "y": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_arm_bright",
+          "y": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "steam",
+            "west": "true"
+          },
+          {
+            "OR": [
+              {
+                "west": "false"
+              },
+              {
+                "east": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_cap",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_cap_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "steam",
+            "up": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_arm",
+          "x": 270
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_arm_bright",
+          "x": 270
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "steam",
+            "up": "true"
+          },
+          {
+            "OR": [
+              {
+                "up": "false"
+              },
+              {
+                "down": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_cap",
+          "x": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_cap_bright",
+          "x": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "steam",
+            "down": "false"
+          },
+          {
+            "OR": [
+              {
+                "north": "false"
+              },
+              {
+                "south": "false"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "west": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          },
+          {
+            "OR": [
+              {
+                "east": "false"
+              },
+              {
+                "west": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "up": "true"
+              },
+              {
+                "down": "true"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "apply": {
+        "type": "frostbound:by_year",
+        "winter": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_arm",
+          "x": 90
+        },
+        "new_year": {
+          "model": "frostbound:block/glass_fluid_pipe_steam_arm_bright",
+          "x": 90
+        }
+      },
+      "when": {
+        "AND": [
+          {
+            "contents": "steam",
+            "down": "true"
+          },
+          {
+            "OR": [
+              {
+                "down": "false"
+              },
+              {
+                "up": "false"
+              },
+              {
+                "north": "true"
+              },
+              {
+                "east": "true"
+              },
+              {
+                "south": "true"
+              },
+              {
+                "west": "true"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

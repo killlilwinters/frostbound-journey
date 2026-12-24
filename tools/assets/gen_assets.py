@@ -409,6 +409,8 @@ def generated_item(iid: str, layer0: str) -> str:
 
 
 def item_models(iid: str) -> None:
+    if tales.sixth.item_model(iid, sys.modules[__name__]):
+        return
     model = generated_item(iid, f"{NS}:item/{iid}")
     w(os.path.join(ASSETS, "items", iid + ".json"), {"model": {"type": "minecraft:model", "model": model}})
 
@@ -877,7 +879,7 @@ def main() -> None:
     for b in BLOCKS:
         block_models(b)
         loot(b)
-    for iid, _ in ITEMS:
+    for iid, _ in ITEMS + tales.sixth.BUCKETS + tales.sixth.TOOLS:
         item_models(iid)
     gift_loot()
     chest_loot()

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GCG",
+    "GSG",
+    "GGG"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "C": "minecraft:iron_chain",
+    "S": "frostbound:aurora_star_ingot"
+  },
+  "result": {
+    "id": "frostbound:hanging_star_bell",
+    "count": 2
+  }
+}

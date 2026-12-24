@@ -20,7 +20,8 @@ A = os.path.join(ROOT, "src/main/resources/assets/frostbound")
 # Boxes, panes, masonry, machines and what wears a cap of snow: the edge is part of the design.
 FRAMED = ("_gift_block", "_glass", "ornament_cap", "_bricks", "_planks", "toy_", "santa_ice_cage", "candlelit", "brass_block", "workshop", "runic_",
           "glazed_", "alphabet", "holiday_pumpkin", "icing_snow_side", "clock", "vent", "pipe", "crate", "wafer", "gumdrop_button", "chocolate", "_tiles", "star_block",
-          "carved_terrace_stone", "tuning_stone", "bookshelf", "greenhouse_frame", "ashlar", "flagstone", "star_chart_tile", "storybook_page", "bound_pages_slope")
+          "carved_terrace_stone", "tuning_stone", "bookshelf", "greenhouse_frame", "ashlar", "flagstone", "star_chart_tile", "storybook_page", "bound_pages_slope",
+          "copper_pump", "sugar_grass_side", "toasted_marshmallow_block")
 CUBES = ("cube_all", "cube_column", "cube_bottom_top", "cube", "cube_top", "cube_column_horizontal", "leaves")
 
 

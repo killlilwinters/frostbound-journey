@@ -66,6 +66,19 @@
     "frostbound:star_chart_tile",
     "frostbound:gilded_constellation_tile",
     "frostbound:seal_ice",
-    "frostbound:ice_bound_leaves"
+    "frostbound:ice_bound_leaves",
+    "frostbound:glass_fluid_pipe",
+    "frostbound:copper_pipe_valve",
+    "frostbound:mint_rock_candy",
+    "frostbound:white_rock_candy",
+    "frostbound:pink_rock_candy",
+    "frostbound:golden_ribbon_block",
+    "frostbound:hanging_star_bell",
+    "frostbound:cotton_candy_cloud_pink",
+    "frostbound:cotton_candy_cloud_cyan",
+    "frostbound:marshmallow_block",
+    "frostbound:pink_marshmallow_block",
+    "frostbound:toasted_marshmallow_block",
+    "frostbound:geyser_vent_block"
   ]
 }

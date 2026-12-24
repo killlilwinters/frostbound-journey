@@ -1,0 +1,269 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "frostbound:block/trestle_spruce_beam",
+    "wood": "frostbound:block/trestle_spruce_beam",
+    "green": "frostbound:block/fairy_light_spruce_leaves"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        5,
+        0
+      ],
+      "to": [
+        9,
+        8,
+        7
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            7,
+            9,
+            9,
+            16
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            7,
+            0,
+            9,
+            7
+          ],
+          "texture": "#wood"
+        },
+        "north": {
+          "uv": [
+            7,
+            8,
+            9,
+            11
+          ],
+          "texture": "#wood",
+          "cullface": "north"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            7,
+            11
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            9,
+            8,
+            16,
+            11
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        12,
+        0
+      ],
+      "to": [
+        9,
+        15,
+        7
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            7,
+            9,
+            9,
+            16
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            7,
+            0,
+            9,
+            7
+          ],
+          "texture": "#wood"
+        },
+        "north": {
+          "uv": [
+            7,
+            1,
+            9,
+            4
+          ],
+          "texture": "#wood",
+          "cullface": "north"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            7,
+            4
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            9,
+            1,
+            16,
+            4
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        9,
+        0
+      ],
+      "to": [
+        10,
+        15,
+        3
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            6,
+            13,
+            10,
+            16
+          ],
+          "texture": "#green"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            10,
+            3
+          ],
+          "texture": "#green"
+        },
+        "north": {
+          "uv": [
+            6,
+            1,
+            10,
+            7
+          ],
+          "texture": "#green",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            6,
+            1,
+            10,
+            7
+          ],
+          "texture": "#green"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            3,
+            7
+          ],
+          "texture": "#green"
+        },
+        "east": {
+          "uv": [
+            13,
+            1,
+            16,
+            7
+          ],
+          "texture": "#green"
+        }
+      },
+      "light_emission": 6
+    },
+    {
+      "from": [
+        6,
+        11,
+        3
+      ],
+      "to": [
+        10,
+        16,
+        6
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            6,
+            10,
+            10,
+            13
+          ],
+          "texture": "#green"
+        },
+        "up": {
+          "uv": [
+            6,
+            3,
+            10,
+            6
+          ],
+          "texture": "#green"
+        },
+        "north": {
+          "uv": [
+            6,
+            0,
+            10,
+            5
+          ],
+          "texture": "#green"
+        },
+        "south": {
+          "uv": [
+            6,
+            0,
+            10,
+            5
+          ],
+          "texture": "#green"
+        },
+        "west": {
+          "uv": [
+            3,
+            0,
+            6,
+            5
+          ],
+          "texture": "#green"
+        },
+        "east": {
+          "uv": [
+            10,
+            0,
+            13,
+            5
+          ],
+          "texture": "#green"
+        }
+      },
+      "light_emission": 6
+    }
+  ]
+}

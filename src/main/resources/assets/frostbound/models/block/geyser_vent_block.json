@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "frostbound:block/geyser_vent_block_top",
+    "bottom": "frostbound:block/peppermint_stone",
+    "side": "frostbound:block/peppermint_stone"
+  }
+}

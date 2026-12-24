@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:marshmallow_block",
+    "minecraft:pink_dye"
+  ],
+  "result": {
+    "id": "frostbound:pink_marshmallow_block",
+    "count": 1
+  }
+}

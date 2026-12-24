@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:stick",
+    "frostbound:marshmallow",
+    "frostbound:marshmallow"
+  ],
+  "result": {
+    "id": "frostbound:marshmallow_skewer",
+    "count": 1
+  }
+}

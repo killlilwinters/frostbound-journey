@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "frostbound:block/geyser_vent_block"
+  }
+}

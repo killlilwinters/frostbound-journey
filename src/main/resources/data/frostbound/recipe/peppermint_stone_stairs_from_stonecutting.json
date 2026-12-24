@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "frostbound:peppermint_stone",
+  "result": {
+    "id": "frostbound:peppermint_stone_stairs",
+    "count": 1
+  }
+}

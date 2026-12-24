@@ -11,7 +11,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 
 /** A liquid that is thicker than water: it creeps, and it stops after {@code reach} blocks. */
-final class SweetFluid extends BaseFlowingFluid {
+public final class SweetFluid extends BaseFlowingFluid {
     private final int reach, delay;
     private final boolean renews;
 

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GWG",
+    "WSW",
+    "GWG"
+  ],
+  "key": {
+    "G": "minecraft:gold_nugget",
+    "W": "minecraft:yellow_wool",
+    "S": "minecraft:glowstone_dust"
+  },
+  "result": {
+    "id": "frostbound:golden_ribbon_block",
+    "count": 4
+  }
+}

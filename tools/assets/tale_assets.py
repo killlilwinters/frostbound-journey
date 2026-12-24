@@ -7,6 +7,7 @@ import tale_assets_4_6 as second
 import tale_assets_7_9 as third
 import tale_assets_10_12 as fourth
 import keeper_assets as fifth
+import sweet_assets as sixth
 from boxmodel import box
 
 NS = "frostbound"
@@ -65,6 +66,7 @@ def blocks(B) -> list:
         *third.blocks(B, family, LEAF),
         *fourth.blocks(B, family, LEAF),
         *fifth.blocks(B, family, LEAF),
+        *sixth.blocks(B, family),
     ]
 
 
@@ -78,6 +80,7 @@ ITEMS = [
     *third.ITEMS,
     *fourth.ITEMS,
     *fifth.ITEMS,
+    *sixth.ITEMS,
 ]
 
 LANG = {
@@ -107,12 +110,13 @@ LANG = {
     **third.LANG,
     **fourth.LANG,
     **fifth.LANG,
+    **sixth.LANG,
 }
 
-MODELS = ("stairs", "slab", "wall", "fence", "petal", "snowy_leaves", "tall_cross", "sleigh_bell", "frostcap", "shrine", *second.MODELS, *third.MODELS, *fourth.MODELS, *fifth.MODELS)
+MODELS = ("stairs", "slab", "wall", "fence", "petal", "snowy_leaves", "tall_cross", "sleigh_bell", "frostcap", "shrine", *second.MODELS, *third.MODELS, *fourth.MODELS, *fifth.MODELS, *sixth.MODELS)
 
 # What stays bare when it snows
-BARE = ["crystal_bellflower_blossom", "bellflower_petal_block", "giant_bellflower_stem", "frozen_cascade_ice", *second.BARE, *third.BARE, *fourth.BARE, *fifth.BARE]
+BARE = ["crystal_bellflower_blossom", "bellflower_petal_block", "giant_bellflower_stem", "frozen_cascade_ice", *second.BARE, *third.BARE, *fourth.BARE, *fifth.BARE, *sixth.BARE]
 
 
 # --------------------------------------------------------------------------- models
@@ -208,7 +212,7 @@ def model(b, g) -> str | None:
             box("stone", (1, 9, 1), (15, 12, 15)), box("stone", (4, 12, 4), (12, 14, 12)), box("stone", (7, 14, 7), (9, 16, 9))]})
         g.w(bs, g.single(b))
     else:
-        return second.model(b, g) or third.model(b, g) or fourth.model(b, g) or fifth.model(b, g)
+        return second.model(b, g) or third.model(b, g) or fourth.model(b, g) or fifth.model(b, g) or sixth.model(b, g)
     return me
 
 
@@ -223,7 +227,7 @@ def loot(b, g):
     if b.loot == "tall_shears":
         return [{"condition": {"type": "minecraft:all_of", "terms": [g.SHEARS_OR_SILK, {"type": "minecraft:match_block", "blocks": me, "state": {"half": "lower"}}]},
                  "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1}]
-    return second.loot(b, g) or third.loot(b, g) or fourth.loot(b, g) or fifth.loot(b, g)
+    return second.loot(b, g) or third.loot(b, g) or fourth.loot(b, g) or fifth.loot(b, g) or sixth.loot(b, g)
 
 
 # --------------------------------------------------------------------------- recipes
@@ -266,6 +270,7 @@ def recipes(shaped, shapeless, cook, cut, mix) -> None:
     third.recipes(shaped, shapeless, cook, cut, mix, shapes)
     fourth.recipes(shaped, shapeless, cook, cut, mix, shapes)
     fifth.recipes(shaped, shapeless, cook, cut, mix, shapes)
+    sixth.recipes(shaped, shapeless, cook, cut, mix, shapes)
 
     sight, long_sight = n("frost_sight"), n("long_frost_sight")
     for container in ("potion", "splash_potion", "lingering_potion"):

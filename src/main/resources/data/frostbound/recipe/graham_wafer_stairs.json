@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:graham_wafer_stone"
+  },
+  "result": {
+    "id": "frostbound:graham_wafer_stairs",
+    "count": 4
+  }
+}

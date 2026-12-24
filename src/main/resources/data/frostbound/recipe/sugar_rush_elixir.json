@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:syrup_bucket",
+    "frostbound:crystallized_sugar_shard",
+    "minecraft:glass_bottle",
+    "minecraft:glass_bottle",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "frostbound:sugar_rush_elixir",
+    "count": 3
+  }
+}

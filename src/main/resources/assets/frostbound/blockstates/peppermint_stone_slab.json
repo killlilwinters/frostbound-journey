@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "frostbound:block/peppermint_stone_slab"
+    },
+    "type=top": {
+      "model": "frostbound:block/peppermint_stone_slab_top"
+    },
+    "type=double": {
+      "model": "frostbound:block/peppermint_stone"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross_emissive",
+  "textures": {
+    "cross": "frostbound:block/aurora_tunnel_crystal_gold",
+    "cross_emissive": "frostbound:block/aurora_tunnel_crystal_gold"
+  }
+}

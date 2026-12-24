@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:chocolate_cauldron",
+    "frostbound:caramel_cauldron",
+    "frostbound:berry_syrup_cauldron",
+    "frostbound:peppermint_spring_water_cauldron"
+  ]
+}

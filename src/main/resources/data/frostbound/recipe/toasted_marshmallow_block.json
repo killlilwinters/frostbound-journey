@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "ingredient": "frostbound:marshmallow_block",
+  "result": {
+    "id": "frostbound:toasted_marshmallow_block"
+  },
+  "experience": 0.1,
+  "cookingtime": 80
+}

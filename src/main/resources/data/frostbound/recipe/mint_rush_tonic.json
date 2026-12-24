@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:peppermint_spring_bucket",
+    "frostbound:peppermint_essence",
+    "minecraft:glass_bottle",
+    "minecraft:glass_bottle",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "frostbound:mint_rush_tonic",
+    "count": 3
+  }
+}

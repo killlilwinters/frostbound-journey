@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "frostbound:block/steam_exhaust_vent_top",
+    "bottom": "frostbound:block/copper_pipe_joint",
+    "side": "frostbound:block/steam_exhaust_vent"
+  }
+}

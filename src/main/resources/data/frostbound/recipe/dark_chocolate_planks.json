@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "frostbound:dark_chocolate_log"
+  ],
+  "result": {
+    "id": "frostbound:dark_chocolate_planks",
+    "count": 4
+  },
+  "group": "planks"
+}

@@ -1,0 +1,32 @@
+{
+  "textures": {
+    "particle": "frostbound:block/glass_fluid_pipe",
+    "rime": "frostbound:block/pipe_rime"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0.5
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#rime",
+          "cullface": "north"
+        }
+      }
+    }
+  ]
+}

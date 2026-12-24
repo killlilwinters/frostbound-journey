@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:stripped_peppermint_log",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "frostbound:peppermint_essence",
+    "count": 2
+  }
+}

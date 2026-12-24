@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#S#",
+    "#S#"
+  ],
+  "key": {
+    "#": "frostbound:dark_chocolate_planks",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "frostbound:dark_chocolate_fence",
+    "count": 3
+  }
+}

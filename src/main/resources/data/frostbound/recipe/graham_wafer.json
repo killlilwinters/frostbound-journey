@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "W",
+    "S",
+    "W"
+  ],
+  "key": {
+    "W": "minecraft:wheat",
+    "S": "minecraft:sugar"
+  },
+  "result": {
+    "id": "frostbound:graham_wafer",
+    "count": 4
+  }
+}
