@@ -3,12 +3,15 @@ package dev.frostbound.village;
 import dev.frostbound.Frostbound;
 import dev.frostbound.block.PorcelainAngelBlock;
 import dev.frostbound.registry.ModBlocks;
+import dev.frostbound.registry.ModTags;
+import java.util.HashSet;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
@@ -19,6 +22,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -62,6 +67,25 @@ final class WinterVillagerTests {
             if (villager.getOffers().stream().anyMatch(offer -> offer.getResult().is(angel.asItem()))) sold++;
         }
         test.assertTrue(sold >= 8, "Only " + sold + " of 24 merchants sell the angel");
+        underTheTree(test);
+    }
+
+    /** At the marked places under a village's tree lies a present, or in about one case of three an angel, turned any way at all. */
+    private static void underTheTree(GameTestHelper test) {
+        var processors = test.getLevel().registryAccess().lookupOrThrow(Registries.PROCESSOR_LIST).getValueOrThrow(ResourceKey.create(Registries.PROCESSOR_LIST, Frostbound.id("festive_village_tree")));
+        BlockPos corner = test.absolutePos(BlockPos.ZERO);
+        int angels = 0, presents = 0;
+        var turns = new HashSet<Integer>();
+        for (BlockPos pos : BlockPos.betweenClosed(corner, corner.offset(7, 9, 7))) {
+            var info = new StructureTemplate.StructureBlockInfo(pos.immutable(), ModBlocks.PORCELAIN_ANGEL.get().looking(Direction.SOUTH), null);
+            for (var processor : processors.list()) info = processor.processBlock(test.getLevel(), corner, corner, BlockPos.ZERO, info, new StructurePlaceSettings());
+            if (info.state().is(ModTags.Blocks.GIFTS)) presents++;
+            else if (info.state().is(ModBlocks.PORCELAIN_ANGEL)) {
+                angels++;
+                turns.add(info.state().getValue(PorcelainAngelBlock.ROTATION));
+            }
+        }
+        test.assertTrue(presents + angels == 640 && angels > 160 && angels < 290 && turns.size() == 16, angels + " angels and " + presents + " presents under 640 trees, looking " + turns);
     }
 
     private static void checkJob(GameTestHelper test, String block, String job) {

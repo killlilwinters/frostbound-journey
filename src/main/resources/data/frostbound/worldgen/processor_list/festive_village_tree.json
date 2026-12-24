@@ -1,0 +1,409 @@
+{
+  "processors": [
+    {
+      "processor_type": "minecraft:rule",
+      "rules": [
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.1625
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": "frostbound:red_gift_block"
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.19403
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": "frostbound:blue_gift_block"
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.240741
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": "frostbound:green_gift_block"
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.317073
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": "frostbound:gold_gift_block"
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.0625
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "0"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.066667
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "1"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.071429
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "2"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.076923
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "3"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.083333
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "4"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.090909
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "5"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.1
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "6"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.111111
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "7"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.125
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "8"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.142857
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "9"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.166667
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "10"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.2
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "11"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.25
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "12"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.333333
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "13"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 0.5
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "14"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "block_state": {
+              "id": "frostbound:porcelain_angel",
+              "properties": {
+                "rotation": "0"
+              }
+            },
+            "predicate_type": "minecraft:random_blockstate_match",
+            "probability": 1.0
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "output_state": {
+            "id": "frostbound:porcelain_angel",
+            "properties": {
+              "rotation": "15"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

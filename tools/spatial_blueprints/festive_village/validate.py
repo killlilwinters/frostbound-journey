@@ -226,8 +226,12 @@ class Validator:
             for processor in processors["processors"]:
                 for rule in processor["rules"]:
                     for part in ("input_predicate", "location_predicate"):
-                        self.state({"id": rule[part]["block"]})
-                    self.state({"id": rule["output_state"]})
+                        if "block" in rule[part]:
+                            self.state({"id": rule[part]["block"]})
+                        elif "block_state" in rule[part]:
+                            self.state(rule[part]["block_state"])
+                    out = rule["output_state"]
+                    self.state(out if isinstance(out, dict) else {"id": out})
             self.template(e["location"], e["projection"] == "terrain_matching")
 
     def options(self, pool):

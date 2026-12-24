@@ -225,6 +225,10 @@ PLAIN = {"cookie", "bread", "pumpkin_pie", "baked_potato", "cooked_cod", "cooked
          "emerald", "diamond", "gold_ingot", "music_disc_cat", "goat_horn", "bow", "snowball", "spruce_sapling", "wheat", "carrot", "music_disc_chirp"}
 
 
+# Under a tree: a present, or now and then a porcelain angel. The processor list festive_village_tree decides and turns the angel; elsewhere no angel looks south.
+SURPRISE = "porcelain_angel rotation=0"
+
+
 # Stalls -------------------------------------------------------------------------------------------------------------
 
 # group, awning, six things on the shelves, what stands on the counter, whether somebody keeps it
@@ -815,6 +819,7 @@ def fair_rink():
     b.tree(20, 19, 12, 3)
     b.set(18, 2, 19, "red_gift_block")
     b.set(22, 2, 20, "blue_gift_block")
+    b.set(21, 2, 17, SURPRISE)
     b.set(13, 2, 17, "festive_snowman facing=east")
     b.set(27, 2, 21, "festive_snowman facing=west")
     for x, z in ((9, 11), (31, 11), (9, 27), (31, 27)):
@@ -1011,6 +1016,8 @@ def market_square():
     b.tree(8, 8, 18, 5)
     for x, z, box in ((5, 11, "red"), (11, 10, "blue"), (8, 13, "gold"), (12, 7, "green")):
         b.set(x, 2, z, box + "_gift_block")
+    b.set(10, 2, 12, SURPRISE)
+    b.set(5, 2, 8, SURPRISE)
     b.bell(23, 28)
     b.socket(28, 9, "north", "stall_food", "stall")
     b.socket(30, 12, "east", "stall_gifts", "stall")
@@ -1044,6 +1051,8 @@ def high_street():
         b.p.link((x, 2, z), side, "homes" if z != 24 else "merchant" if side == "east" else "workshop", priority=30)
     b.socket(mid, 28, "north", "kiosk", priority=9)
     b.tree(mid, 9, 15, 4)
+    for x, z, box in ((10, 10, "red_gift_block"), (13, 11, "gold_gift_block"), (14, 8, "green_gift_block"), (11, 11, SURPRISE), (10, 8, SURPRISE)):
+        b.set(x, 2, z, box)
     pools = ("stall_food", "stall_gifts", "stall_craft")
     for i, (z, side) in enumerate(((32, "west"), (33, "east"), (15, "west"), (4, "east"), (4, "west"))):
         b.socket(mid + (4 if side == "east" else -4), z, side, pools[i % 3], "stall")
@@ -1087,3 +1096,5 @@ def pools(pool):
 
 FAIRS = {V+"fair_lane": 3, V+"fair_rink": 3, V+"fair_carousel": 3, V+"fair_wheel": 3, V+"fair_tent": 3}
 SQUARES = {V+"market_square": 3, V+"high_street": 3}
+# Pieces with a Christmas tree in them: what lies at the marked places under it is drawn anew for every village.
+TREES = {"holiday_fair/village_square_tree", V+"market_square", V+"high_street", V+"fair_rink"}

@@ -374,7 +374,7 @@ def pool(name, weighted, fallback=None):
     for path, weight in weighted.items():
         road_piece = PIECES[path].road
         element = dict(element_type=MC+"single_pool_element", location=FB+path,
-                       processors=FB+"festive_village_street" if road_piece else {"processors": []},
+                       processors=FB+"festive_village_street" if road_piece else FB+"festive_village_tree" if path in market.TREES else {"processors": []},
                        projection="terrain_matching" if road_piece else "rigid")
         elements.append(dict(element=element, weight=weight))
     data = dict(elements=elements, fallback=FB+V+fallback if fallback else EMPTY)
@@ -415,6 +415,20 @@ def registries():
                   output_state=MC+"spruce_planks") for floor in ("snow_block", "dirt_path") for b in ("water", "ice")]
     save(WORLD / "processor_list/festive_village_street.json",
          dict(processors=[dict(processor_type=MC+"rule", rules=rules)]))
+    save(WORLD / "processor_list/festive_village_tree.json", dict(processors=[dict(processor_type=MC+"rule", rules=under_the_tree())]))
+
+
+def under_the_tree(angel=.35):
+    """The first rule that agrees wins, so every chance is the one that is left after those before it."""
+    look = lambda r: {"id": FB+"porcelain_angel", "properties": {"rotation": str(r)}}  # noqa: E731
+    draws = [(FB+c+"_gift_block", (1-angel)/4) for c in ("red", "blue", "green", "gold")] + [(look(r), angel/16) for r in range(16)]
+    rules, left = [], 1.
+    for state, share in draws:
+        rules.append(dict(input_predicate=dict(block_state=look(0), predicate_type=MC+"random_blockstate_match", probability=round(min(1, share/left), 6)),
+                          location_predicate=dict(predicate_type=MC+"always_true"), output_state=state))
+        left -= share
+    rules[-1]["input_predicate"]["probability"] = 1.
+    return rules
 
 
 def loot(name, items):

@@ -516,7 +516,8 @@ public final class CloudIsland extends Canvas {
         for (int d = 0; d < 4; d++) soft(x + DX[d], tall + 1, z + DZ[d], "frostbound:gold_ornament_glass");
         for (int i = 0; i < 16; i++) {
             double a = rng.nextDouble() * 7, d = 2 + rng.nextDouble() * 3;
-            soft(x + (int) Math.round(Math.cos(a) * d), 1, z + (int) Math.round(Math.sin(a) * d), gift());
+            String parcel = gift();
+            soft(x + (int) Math.round(Math.cos(a) * d), 1, z + (int) Math.round(Math.sin(a) * d), i == 3 && hash(x, z, seed + 7) < 0.5 ? angel(hash(z, x, seed + 8)) : parcel);
         }
     }
 

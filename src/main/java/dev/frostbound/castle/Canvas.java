@@ -60,6 +60,8 @@ public class Canvas {
     private final short[] cells;
     private final Map<String, Short> ids = new HashMap<>(Map.of(AIR, (short) 1));
     protected final Random rng;
+    /** For draws by place, which leave the order of the others alone. */
+    protected final long seed;
     /** What is drawn next is turned this many quarters and then moved to this origin. */
     protected int turn, ox, oy, oz;
 
@@ -67,6 +69,7 @@ public class Canvas {
 
     protected Canvas(long seed, int reach, int down, int up) {
         rng = new Random(seed);
+        this.seed = seed;
         this.reach = reach;
         this.down = down;
         this.up = up;
@@ -243,6 +246,9 @@ public class Canvas {
         return (hash(i, j, salt) * (1 - a) + hash(i + 1, j, salt) * a) * (1 - b)
                 + (hash(i, j + 1, salt) * (1 - a) + hash(i + 1, j + 1, salt) * a) * b;
     }
+
+    /** Somebody's porcelain angel, turned any way at all: {@code turn} from 0 to 1. */
+    protected static String angel(double turn) { return "frostbound:porcelain_angel rotation=" + (int) (turn * 16); }
 
     protected static double hash(int x, int z, long salt) {
         long h = (x * 341873128712L + z * 132897987541L + salt * 42317861L) * 0x9E3779B97F4A7C15L;

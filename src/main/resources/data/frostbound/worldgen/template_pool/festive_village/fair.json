@@ -26,9 +26,7 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "frostbound:festive_village/fair_rink",
-        "processors": {
-          "processors": []
-        },
+        "processors": "frostbound:festive_village_tree",
         "projection": "rigid"
       },
       "weight": 3

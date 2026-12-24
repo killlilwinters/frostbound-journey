@@ -1466,6 +1466,9 @@ public final class SantaCitadel extends Canvas {
         return true;
     }
 
+    private static final int PARCELS = 5;
+
+    /** With a few parcels under it, and under some of them an angel who has not been put on the shelf yet. */
     private void tree(int cx, int cz, int height) {
         for (int y = 1; y < 4; y++) set(cx, y, cz, POST);
         for (int y = 3; y <= height; y++) {
@@ -1475,6 +1478,12 @@ public final class SantaCitadel extends Canvas {
         set(cx, height + 1, cz, "frostbound:gold_solstice_crystal_block");
         for (int d = 0; d < 4; d++) soft(cx + DX[d], height + 1, cz + DZ[d], FAIRY);
         set(cx, height + 2, cz, "frostbound:gold_solstice_crystal_block");
+        int angel = (int) (hash(cx, cz, seed + 7) * 3 * PARCELS);                                          // under every third tree
+        for (int i = 0; i < PARCELS; i++) {
+            double a = i * 2.4 + 6.28 * hash(cx, cz, seed + 9), d = Math.min(1.6 + height * 0.12 * hash(cz, i, seed + 10), height * 0.33);
+            int x = cx + (int) Math.round(Math.cos(a) * d), z = cz + (int) Math.round(Math.sin(a) * d);
+            if (open(x, 1, z) && open(x, 2, z) && full(cell(x, 0, z))) set(x, 1, z, i == angel ? angel(hash(cz, cx, seed + 8)) : "frostbound:" + GIFTS[(int) (hash(x, z, seed + 11) * 4)] + "_gift_block filled=false");
+        }
     }
 
     /** Snow on whatever looks up at the sky. */

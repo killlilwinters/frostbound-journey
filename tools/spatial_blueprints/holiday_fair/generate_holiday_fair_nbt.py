@@ -570,7 +570,8 @@ def tree_square():
     for i, (face, (dx, dz)) in enumerate(DIR.items()):
         for j, (u, v) in enumerate(((-2, 2), (-1, 2), (0, 2), (1, 2), (-1, 3), (0, 3))):
             x, z = 11+v*dx+u*dz, 11+v*dz-u*dx
-            b.put(x, 2, z, COLORS[(j+i) % 4] + "_gift_block")
+            # The processor list festive_village_tree makes a present of this, or leaves an angel there.
+            b.put(x, 2, z, "porcelain_angel rotation=0" if j == 4 and i % 2 == 0 else COLORS[(j+i) % 4] + "_gift_block")
             if j in (i % 3, 3):
                 b.put(x, 3, z, COLORS[(j+i+2) % 4] + "_gift_block")
         b.access.append((11+4*dx, 11+4*dz))
@@ -610,7 +611,7 @@ PAINT = {
     "red_banner":"e43142", "blue_banner":"3059db", "ornament_cap":"c69851", "glass":"b2edef",
     "bell":"ffb031", "lever":"76869c", "target":"ff8762", "aurora_star_block":"63fff5",
     "red_gumdrop_block":"e23655", "white_icing_block":"fff6f0", "icing_snow":"fff4da",
-    "toy_block_a":"eb9857", "toy_block_b":"55c5b9", "toy_block_c":"ef6557",
+    "porcelain_angel":"ecebe7", "toy_block_a":"eb9857", "toy_block_b":"55c5b9", "toy_block_c":"ef6557",
 }
 for dye, value in zip(COLORS, ("ff2e4e", "329dff", "4ad886", "ffce37")):
     for suffix in ("_gift_block", "_ornament_glass"):

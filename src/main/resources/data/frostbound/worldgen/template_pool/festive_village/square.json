@@ -4,9 +4,7 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "frostbound:holiday_fair/village_square_tree",
-        "processors": {
-          "processors": []
-        },
+        "processors": "frostbound:festive_village_tree",
         "projection": "rigid"
       },
       "weight": 3
@@ -15,9 +13,7 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "frostbound:festive_village/market_square",
-        "processors": {
-          "processors": []
-        },
+        "processors": "frostbound:festive_village_tree",
         "projection": "rigid"
       },
       "weight": 3
@@ -26,9 +22,7 @@
       "element": {
         "element_type": "minecraft:single_pool_element",
         "location": "frostbound:festive_village/high_street",
-        "processors": {
-          "processors": []
-        },
+        "processors": "frostbound:festive_village_tree",
         "projection": "rigid"
       },
       "weight": 3
