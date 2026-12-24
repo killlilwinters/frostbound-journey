@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "S S",
+    "SSS"
+  ],
+  "key": {
+    "G": "minecraft:cocoa_beans",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "result": {
+    "id": "frostbound:cocoa_crate",
+    "count": 1
+  }
+}

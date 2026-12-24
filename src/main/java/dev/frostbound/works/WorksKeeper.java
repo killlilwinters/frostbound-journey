@@ -87,7 +87,7 @@ public final class WorksKeeper {
                 else if (s.getBlock() instanceof RedstoneLampBlock) LAMPS.add(at);
                 else if (inside(at, ConfectioneryWorks.SPOUT) && (s.is(SweetBlocks.STRATA.get("milk_chocolate_stone").get()) || s.is(ReefBlocks.GLACIER_GLASS_ICE))) THAW.add(new Change(at, s.getBlock(), thawed(x, y, z, s)));
                 else if (inside(at, ConfectioneryWorks.FROZEN) && s.is(ModBlocks.ICE_LANTERN)) THAW.add(new Change(at, s.getBlock(), Blocks.LANTERN.withPropertiesOf(s)));
-                else if (inside(at, ConfectioneryWorks.FROZEN) && s.getBlock() instanceof SnowLayerBlock) THAW.add(new Change(at, s.getBlock(), Blocks.AIR.defaultBlockState()));
+                else if (inside(at, ConfectioneryWorks.FROZEN) && (s.getBlock() instanceof SnowLayerBlock || s.is(WorksModule.LANCE) || s.is(Blocks.ICICLE))) THAW.add(new Change(at, s.getBlock(), Blocks.AIR.defaultBlockState()));
                 else if (z == ConfectioneryWorks.STATION[2] && y == ConfectioneryWorks.STATION[1] - 1 && x % 6 == 0 && x >= -60 && x <= -20) DEPARTURE.add(new Change(at, s.getBlock(), Blocks.REDSTONE_BLOCK.defaultBlockState()));
             });
         }

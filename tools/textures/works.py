@@ -17,6 +17,49 @@ def bricks() -> Image.Image:
     return courses("tempered_chocolate_bricks", ramp(hx("442a1e"), hx("6a4634"), 6, 0.03), pal("33201a 3a251c"), rows, rough=0.7, bevel=0.7)[0]
 
 
+GILT = pal("8a5f22 a87a2c c39638 d8b04a e8c764 f4dd8c")
+
+
+def gilded(first: bool) -> Image.Image:
+    """The same bricks, two of the four laid in gold leaf. The joints stay chocolate."""
+    rows = [(0, 8, [7, 15]), (8, 8, [3, 11])]
+    img, index = courses("tempered_chocolate_bricks", ramp(hx("442a1e"), hx("6a4634"), 6, 0.03), pal("33201a 3a251c"), rows, rough=0.7, bevel=0.7)
+    gleam = slopes("gilded_chocolate_bricks", 45, 5.0, 2.2, 0.12)
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            low, left = y >= 8, (x < 7 if y < 8 else 3 < x < 11)
+            if index[y, x] >= 0 and (low or left if first else left != low):
+                px[x, y] = GILT[int(np.clip(round(index[y, x] * 0.55 + gleam[y, x] * 2.6), 0, 5))]
+    return img
+
+
+def crate_side() -> Image.Image:
+    """Three boards between two posts, all of one wood; the posts are a tone darker."""
+    v, grain = slopes("open_crate_side", 0, 4.0, 3.0, 0.14, 0.8), noise("open_crate_side.g", "h")
+    board, post = pal("6b4e2f 7a5a37 88673f 957248 a27e51"), pal("4d3823 5a4229 674d30 735838")
+    img = Image.new("RGBA", (N, N))
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            if x < 2 or x > 13:
+                px[x, y] = post[int(np.clip(round(1.4 + grain[x, y] * 0.9 + (0.8 if x in (0, 12) else 0)), 0, 3))]
+            else:
+                edge = (y - 4) % 4
+                px[x, y] = board[0] if edge == 3 else board[int(np.clip(round(1 + v[y, x] * 2.4 + (0.8 if edge == 0 else 0)), 1, 4))]
+    return img
+
+
+def truffle_gold() -> Image.Image:
+    """What a golden truffle is rolled in: crumbs of gold leaf, close in tone."""
+    return spread(slopes("golden_truffle_crumb", 30, 3.0, 1.2, 0.35, 0.9), pal("a9792c c1923a d3a94c e2c069 efd68c"))
+
+
+def lance(tip: bool) -> Image.Image:
+    """Ice that froze along the way it flew: long streaks. The thin end lets more light through."""
+    return spread(slopes("frost_lance" + (".tip" if tip else ""), 78, 3.6, 3.4, 0.10, 0.6), pal("a3c4fb b7d2fd cbdffe dfecff f1f7ff" if tip else "7da5f6 8bb0f9 9abcfb abc9fd bfd6fe"))
+
+
 def shutter() -> Image.Image:
     """A roller shutter: iron slats four lines high, each a little rounded, with old scratches where crates went under too early."""
     v = noise("steam_shutter", "n")
@@ -100,6 +143,7 @@ def frame() -> Image.Image:
 
 
 BLOCKS = {
-    "tempered_chocolate_bricks": bricks, "steam_shutter": shutter, "vault_plate": vault_plate, "vault_rib": vault_rib, "vault_dial": vault_dial, "sweet_conveyor_frame": frame,
+    "tempered_chocolate_bricks": bricks, "gilded_chocolate_bricks": lambda: gilded(True), "gilded_chocolate_bricks_1": lambda: gilded(False), "open_crate_side": crate_side,
+    "golden_truffle_crumb": truffle_gold, "frost_lance": lambda: lance(False), "frost_lance_tip": lambda: lance(True), "steam_shutter": shutter, "vault_plate": vault_plate, "vault_rib": vault_rib, "vault_dial": vault_dial, "sweet_conveyor_frame": frame,
     **{f"pressure_gauge_{n}": (lambda n=n: gauge(n)) for n in range(4)},
 }

@@ -30,16 +30,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class ClockworkGearBlock extends RotatedPillarBlock implements EntityBlock {
     public static final IntegerProperty SIZE = IntegerProperty.create("size", 1, 10);
     public static final BooleanProperty REVERSED = BooleanProperty.create("reversed");
+    /** All brass and dark oak, as the great wheels of the Confectionery Works are. */
+    public static final BooleanProperty BRASS = BooleanProperty.create("brass");
     private static final int LARGEST_BY_HAND = 5, EARSHOT = 20;
 
     public ClockworkGearBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(SIZE, 2).setValue(REVERSED, false));
+        registerDefaultState(defaultBlockState().setValue(SIZE, 2).setValue(REVERSED, false).setValue(BRASS, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder.add(SIZE, REVERSED));
+        super.createBlockStateDefinition(builder.add(SIZE, REVERSED, BRASS));
     }
 
     /** A wheel turns against its neighbour, so that their teeth agree. */

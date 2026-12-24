@@ -4,17 +4,23 @@ from __future__ import annotations
 import json
 import os
 
-from boxmodel import box, turned as tilt
+from boxmodel import box, boxes, turned as tilt
 
 NS = "frostbound"
 SIDES = ("north", "east", "south", "west")
 DIAMOND = "needs_diamond_tool"
-MODELS = ("pressure_valve", "vault_lock", "dispatch_lever", "sweet_conveyor")
+MODELS = ("pressure_valve", "vault_lock", "dispatch_lever", "sweet_conveyor", "lance", "open_crate", "gold_bars", "gilded")
 
 
 def blocks(B) -> list:
     return [
         B("tempered_chocolate_bricks", "Tempered Chocolate Bricks", tier=DIAMOND),
+        B("gilded_chocolate_bricks", "Gilded Chocolate Bricks", model="gilded", tier=DIAMOND),
+        B("frost_lance", "Frost Lance", model="lance", loot="silk:"),
+        B("golden_truffle_crate", "Crate of Golden Truffles", model="open_crate", tool="axe", tex={"heap": "golden_truffle_crumb"}),
+        B("cocoa_crate", "Crate of Cocoa", model="open_crate", tool="axe", tex={"heap": "milk_chocolate_stone"}),
+        B("marshmallow_crate", "Crate of Marshmallows", model="open_crate", tool="axe", tex={"heap": "marshmallow_block"}),
+        B("gold_bar_stack", "Stacked Gold Bars", model="gold_bars", loot="bars"),
         B("sweet_conveyor", "Sweets Conveyor", model="sweet_conveyor"),
         B("pressure_valve", "Copper Pressure Valve", model="pressure_valve", tier="needs_iron_tool"),
         B("steam_shutter", "Steam Shutter", tier=DIAMOND),
@@ -78,6 +84,47 @@ def chests(e, lore) -> dict[str, list]:
     }
 
 
+LANCE = {"base": ((14, -10, 26),), "middle": ((10, -10, 26),), "tip": ((6, -10, 13), (3, 13, 29))}
+TILT = 26.565                                                                                     # one block sideways for every two along the way
+
+
+def lances(put, t) -> dict:
+    """Three lengths of a lance that points up, down or north, each straight and leaning. The four sides follow by turning. Returns the variants."""
+    out = {}
+    turn = lambda m, k: {"model": f"{NS}:block/{m}"} | ({"y": k * 90} if k else {})  # noqa: E731
+    for part, steps in LANCE.items():
+        tex = {"particle": t("frost_lance"), "ice": t("frost_lance_tip" if part == "tip" else "frost_lance")}
+
+        def shape(name, way, axis=None, angle=0.0):
+            parts = []
+            for thick, a, b in steps:
+                lo, hi = 8 - thick / 2, 8 + thick / 2
+                span = {"up": ((lo, a, lo), (hi, b, hi)), "down": ((lo, 16 - b, lo), (hi, 16 - a, hi)), "north": ((lo, lo, 16 - b), (hi, hi, 16 - a))}[way]
+                parts += [tilt(e, axis, angle, (8, 8, 8)) if axis else e for e in boxes("ice", *span)]
+            put(name, {"parent": "minecraft:block/block", "textures": tex, "elements": parts})
+            return name
+
+        me = f"frost_lance_{part}"
+        key = lambda d, l: f"facing={d},lean={l},part={part}"  # noqa: E731
+        for way, angle in (("up", -TILT), ("down", TILT)):                                        # leaning north
+            straight, lean = shape(f"{me}_{way}", way), shape(f"{me}_{way}_lean", way, "x", angle)
+            for k, side in enumerate(SIDES):
+                out[key(way, side)] = turn(lean, k)
+            for none in ("none", "up", "down"):
+                out[key(way, none)] = turn(straight, 0)
+        straight = shape(f"{me}_side", "north")
+        high, low = shape(f"{me}_side_up", "north", "x", TILT), shape(f"{me}_side_down", "north", "x", -TILT)
+        left, right = shape(f"{me}_side_left", "north", "y", TILT), shape(f"{me}_side_right", "north", "y", -TILT)
+        for k, d in enumerate(SIDES):
+            out |= {key(d, "none"): turn(straight, k), key(d, d): turn(straight, k), key(d, SIDES[(k + 2) % 4]): turn(straight, k), key(d, "up"): turn(high, k), key(d, "down"): turn(low, k),
+                    key(d, SIDES[(k + 1) % 4]): turn(right, k), key(d, SIDES[(k + 3) % 4]): turn(left, k)}
+    return out
+
+
+# Lumps on top of a crate: corner, foot, size, quarter of a right angle they are turned by.
+LUMPS = ((2, 9, 2, 5, 0), (7, 9, 2, 4, 22.5), (10.5, 8, 2.5, 4, 45), (2, 8, 7.5, 4, 45), (6, 9.5, 6, 5, 22.5), (10.5, 9, 7, 4.5, 0), (3, 8.5, 11, 4, 22.5), (7, 8, 10.5, 4, 0), (10, 9, 10.5, 4, -22.5), (5, 13, 4.5, 4, 45), (8, 13, 7.5, 4, -22.5))
+
+
 def ring(key: str, cx: float, cy: float, z: float, r: float, turn: float, thick: float = 1.0, deep: float = 1.0) -> list:
     """An eight-sided hand wheel with four spokes, seen from the north, turned by 0, 22.5, 45 or 67.5 degrees."""
     out, half = [], r * 0.4142
@@ -97,6 +144,37 @@ def ring(key: str, cx: float, cy: float, z: float, r: float, turn: float, thick:
 
 
 def model(b, g, put, bs, me, t, turned) -> str:
+    if b.model == "lance":
+        g.w(bs, {"variants": lances(put, t)})
+        whole = [e for thick, a, c in ((10, 0, 9), (7, 9, 18), (4, 18, 25), (2, 25, 30)) for e in boxes("ice" if thick > 6 else "tip", (8 - thick / 2, a, 8 - thick / 2), (8 + thick / 2, c, 8 + thick / 2))]
+        put(b.id, {"parent": "minecraft:block/block", "textures": {"particle": t("frost_lance"), "ice": t("frost_lance"), "tip": t("frost_lance_tip")}, "elements": whole,
+                   "display": {"gui": {"rotation": [30, 45, 0], "translation": [0, -3.2, 0], "scale": [0.5, 0.5, 0.5]}}})
+        return me
+    if b.model == "gilded":
+        for n in ("", "_1"):
+            put(b.id + n, {"parent": "minecraft:block/cube_all", "textures": {"all": t(b.id + n)}})
+        g.w(bs, {"variants": {"": [{"model": me}, {"model": me + "_1"}]}})
+        return me
+    if b.model == "open_crate":
+        wall = ("north", "south", "east", "west", "up", "down")
+        parts = [box("side", (0, 0, 0), (16, 12, 2), faces=wall), box("side", (0, 0, 14), (16, 12, 16), faces=wall), box("side", (0, 0, 2), (2, 12, 14), faces=("east", "west", "up", "down")),
+                 box("side", (14, 0, 2), (16, 12, 14), faces=("east", "west", "up", "down")), box("heap", (2, 1, 2), (14, 9, 14), faces=("up",)), box("side", (2, 0, 2), (14, 1, 14), faces=("down",))]
+        for x, y, z, s, turn in LUMPS:
+            e = box("heap", (x, y, z), (x + s, y + s - 1, z + s))
+            parts.append(tilt(e, "y", turn, (x + s / 2, y, z + s / 2)) if turn else e)
+        put(b.id, {"parent": "minecraft:block/block", "textures": {"particle": t("open_crate_side"), "side": t("open_crate_side"), "heap": t(b.tex["heap"])}, "elements": parts})
+        g.w(bs, {"variants": {"": [{"model": me} | ({"y": k * 90} if k else {}) for k in range(4)]}})
+        return me
+    if b.model == "gold_bars":
+        for layers in range(1, 5):
+            parts = []
+            for n in range(layers):
+                for off in (2.5, 8.5):
+                    a, c = ((2, off), (14, off + 5)) if n % 2 == 0 else ((off, 2), (off + 5, 14))
+                    parts += [box("gold", (a[0], n * 3, a[1]), (c[0], n * 3 + 2, c[1])), box("gold", (a[0] + 0.5, n * 3 + 2, a[1] + 0.5), (c[0] - 0.5, n * 3 + 3, c[1] - 0.5), faces=("up", "north", "south", "east", "west"))]
+            put(f"{b.id}_{layers}", {"parent": "minecraft:block/block", "textures": {"particle": "minecraft:block/gold_block", "gold": "minecraft:block/gold_block"}, "elements": parts})
+        g.w(bs, {"variants": {f"layers={n}": [{"model": f"{me}_{n}"}, {"model": f"{me}_{n}", "y": 90}] for n in range(1, 5)}})
+        return me + "_2"
     if b.model == "pressure_valve":
         for n, turn in enumerate((0, 22.5, 45, 67.5)):
             parts = [box("copper", (2, 0, 12), (14, 14, 16), cull=("south",)), box("band", (3, 2, 11), (13, 10, 12), faces=("up", "down", "north", "east", "west")),
@@ -139,6 +217,11 @@ def model(b, g, put, bs, me, t, turned) -> str:
 def recipes(shaped, shapeless) -> None:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     shaped("tempered_chocolate_bricks", ["CBC", "BIB", "CBC"], {"C": n("cocoa_ingot"), "B": n("chocolate_bricks"), "I": "minecraft:iron_ingot"}, n("tempered_chocolate_bricks"), 8)
+    shaped("gilded_chocolate_bricks", ["NBN", "BNB", "NBN"], {"N": "minecraft:gold_nugget", "B": n("tempered_chocolate_bricks")}, n("gilded_chocolate_bricks"), 4)
+    for crate, goods in (("golden_truffle_crate", n("golden_truffle")), ("cocoa_crate", "minecraft:cocoa_beans"), ("marshmallow_crate", n("marshmallow"))):
+        shaped(crate, ["GGG", "S S", "SSS"], {"G": goods, "S": "#minecraft:wooden_slabs"}, n(crate))
+    shapeless("gold_bar_stack", ["minecraft:gold_ingot", "minecraft:gold_ingot"], n("gold_bar_stack"))
+    shapeless("gold_ingot_from_bar_stack", [n("gold_bar_stack")], "minecraft:gold_ingot", 2)
     shaped("sweet_conveyor", ["DDD", "IRI"], {"D": "minecraft:dried_kelp", "I": "minecraft:iron_ingot", "R": "minecraft:redstone"}, n("sweet_conveyor"), 6)
     shaped("pressure_valve", ["NIN", "ICI", "NIN"], {"N": "minecraft:copper_nugget", "I": "minecraft:copper_ingot", "C": n("copper_pipe_valve")}, n("pressure_valve"))
     shaped("steam_shutter", ["III", "BBB", "III"], {"I": "minecraft:iron_ingot", "B": "minecraft:iron_bars"}, n("steam_shutter"), 6)

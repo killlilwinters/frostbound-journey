@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/marshmallow_crate"
+      },
+      {
+        "model": "frostbound:block/marshmallow_crate",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/marshmallow_crate",
+        "y": 180
+      },
+      {
+        "model": "frostbound:block/marshmallow_crate",
+        "y": 270
+      }
+    ]
+  }
+}

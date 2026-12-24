@@ -315,6 +315,9 @@ def loot(b, g):
     if b.loot == "turf":
         return [{"entries": [{"type": "minecraft:alternatives", "children": [{"type": "minecraft:item", "condition": silk, "name": me},
                 {"type": "minecraft:item", "condition": {"type": "minecraft:survives_explosion"}, "name": "minecraft:dirt"}]}], "rolls": 1}]
+    if b.loot == "bars":
+        more = [{"type": "minecraft:set_count", "count": n, "condition": {"type": "minecraft:match_block", "blocks": me, "state": {"layers": str(n)}}} for n in (2, 3, 4)]
+        return [{"entries": [{"type": "minecraft:item", "name": me, "modifier": [*more, boom]}], "rolls": 1}]
     if b.loot == "cauldron":
         return [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": "minecraft:cauldron"}], "rolls": 1}]
     if b.loot == "sugar_berries":

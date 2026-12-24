@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/gilded_chocolate_bricks"
+      },
+      {
+        "model": "frostbound:block/gilded_chocolate_bricks_1"
+      }
+    ]
+  }
+}

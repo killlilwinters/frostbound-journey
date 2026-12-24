@@ -1,0 +1,240 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "frostbound:block/frost_lance",
+    "ice": "frostbound:block/frost_lance"
+  },
+  "elements": [
+    {
+      "from": [
+        3.0,
+        3.0,
+        -10
+      ],
+      "to": [
+        13.0,
+        13.0,
+        6
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            3.0,
+            0,
+            13.0,
+            16
+          ],
+          "texture": "#ice"
+        },
+        "up": {
+          "uv": [
+            3.0,
+            0,
+            13.0,
+            16
+          ],
+          "texture": "#ice"
+        },
+        "north": {
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#ice"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#ice"
+        },
+        "west": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            13.0
+          ],
+          "texture": "#ice"
+        },
+        "east": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            13.0
+          ],
+          "texture": "#ice"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": -26.565
+      }
+    },
+    {
+      "from": [
+        3.0,
+        3.0,
+        6
+      ],
+      "to": [
+        13.0,
+        13.0,
+        22
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            3.0,
+            0,
+            13.0,
+            16
+          ],
+          "texture": "#ice"
+        },
+        "up": {
+          "uv": [
+            3.0,
+            0,
+            13.0,
+            16
+          ],
+          "texture": "#ice"
+        },
+        "north": {
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#ice"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#ice"
+        },
+        "west": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            13.0
+          ],
+          "texture": "#ice"
+        },
+        "east": {
+          "uv": [
+            0,
+            3.0,
+            16,
+            13.0
+          ],
+          "texture": "#ice"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": -26.565
+      }
+    },
+    {
+      "from": [
+        3.0,
+        3.0,
+        22
+      ],
+      "to": [
+        13.0,
+        13.0,
+        26
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            3.0,
+            6,
+            13.0,
+            10
+          ],
+          "texture": "#ice"
+        },
+        "up": {
+          "uv": [
+            3.0,
+            6,
+            13.0,
+            10
+          ],
+          "texture": "#ice"
+        },
+        "north": {
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#ice"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#ice"
+        },
+        "west": {
+          "uv": [
+            6,
+            3.0,
+            10,
+            13.0
+          ],
+          "texture": "#ice"
+        },
+        "east": {
+          "uv": [
+            6,
+            3.0,
+            10,
+            13.0
+          ],
+          "texture": "#ice"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": -26.565
+      }
+    }
+  ]
+}

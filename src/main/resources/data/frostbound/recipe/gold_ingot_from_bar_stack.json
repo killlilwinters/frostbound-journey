@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:gold_bar_stack"
+  ],
+  "result": {
+    "id": "minecraft:gold_ingot",
+    "count": 2
+  }
+}

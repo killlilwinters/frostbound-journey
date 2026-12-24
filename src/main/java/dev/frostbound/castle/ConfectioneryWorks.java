@@ -39,6 +39,8 @@ public final class ConfectioneryWorks extends WorksShell {
         boilerRoom();
         beltHall();
         ovenRoom();
+        crates(OVENS, "marshmallow");
+        crates(BELTS, "cocoa");
         temperingWing();
         treasury();
         engineRoom();
@@ -131,6 +133,16 @@ public final class ConfectioneryWorks extends WorksShell {
     /** Boxes one on another, highest at the wall. */
     private void pile(int x1, int x2, int y, int z1, int z2, int tall, Brush what) {
         for (int x = x1; x <= x2; x++) for (int z = z1; z <= z2; z++) for (int h = 0, n = between(tall - 1, tall); h < n; h++) soft(x, y + h, z, what.at(x, y + h, z));
+    }
+
+    /** Open crates along the walls of a hall, two or three together here and there, never in a doorway. */
+    private void crates(int[][] room, String what) {
+        for (int x = room[0][0]; x <= room[1][0]; x++) for (int z = room[0][2]; z <= room[1][2]; z++) {
+            if (noise(x, z, 3, 111) < 0.62 || !open(x, 1, z) || !open(x, 2, z) || !full(cell(x, 0, z))) continue;
+            int walls = 0;
+            for (int d = 0; d < 4; d++) if (full(cell(x + DX[d], 1, z + DZ[d])) && full(cell(x + DX[d], 2, z + DZ[d]))) walls++;
+            if (walls == 1 || walls == 2 && !(full(cell(x - 1, 1, z)) && full(cell(x + 1, 1, z))) && !(full(cell(x, 1, z - 1)) && full(cell(x, 1, z + 1)))) set(x, 1, z, "frostbound:" + what + "_crate");
+        }
     }
 
     /** What a sweet factory keeps in corners. */
@@ -746,6 +758,29 @@ public final class ConfectioneryWorks extends WorksShell {
 
     // ---- the frozen wing ----
 
+    private static final int UP = 4, DROP = 5;
+    private static final String ICE = "packed_ice";
+    private static final String[] WAYS = {"north", "east", "south", "west", "up", "down"}, LENGTHS = {"base", "middle", "tip"};
+    private static final int[][] WAY = {{0, 0, -1}, {1, 0, 0}, {0, 0, 1}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
+
+    /** A lance of ice: where it starts, which way it goes, which way it leans or -1, and how many lengths there are of it. It ends early where something stands in its way. */
+    private void lance(int... l) {
+        for (int k = 0; k < l[5]; k++) {
+            int[] at = {l[0], l[1], l[2]};
+            for (int i = 0; i < 3; i++) at[i] += k * (2 * WAY[l[3]][i] + (l[4] < 0 ? 0 : WAY[l[4]][i]));
+            if (!open(at[0], at[1], at[2])) return;
+            set(at[0], at[1], at[2], "frostbound:frost_lance facing=" + WAYS[l[3]] + " lean=" + (l[4] < 0 ? "none" : WAYS[l[4]]) + " part=" + LENGTHS[k + 3 - l[5]]);
+        }
+    }
+
+    /** A lump of ice with a rough skin, wherever there is room for it. */
+    private void lump(double cx, double cy, double cz, double rx, double ry, double rz) {
+        for (int x = (int) Math.floor(cx - rx); x <= cx + rx + 1; x++) for (int y = (int) Math.floor(cy - ry); y <= cy + ry + 1; y++) for (int z = (int) Math.floor(cz - rz); z <= cz + rz + 1; z++) {
+            double d = Math.sqrt(Math.pow((x - cx) / rx, 2) + Math.pow((y - cy) / ry, 2) + Math.pow((z - cz) / rz, 2));
+            if (d + 0.3 * (hash(x * 3 + y, z * 5 - y, 83) - 0.5) < 1) soft(x, y, z, ICE);
+        }
+    }
+
     private void temperingWing() {
         for (int x = -44; x <= -18; x++) for (int z = -7; z <= 29; z++) {
             double cold = noise(x, z, 5, 86) + 0.25 * Math.max(0, 1 - Math.hypot(x + 38, z - 12) / 12);
@@ -761,30 +796,36 @@ public final class ConfectioneryWorks extends WorksShell {
         duct(-25, 12, -3, -25, 12, 26);
         duct(-39, 12, 20, -39, 12, 28);
         // it came through the pipes, all at once
-        Brush blue = (x, y, z) -> "blue_ice", pale = (x, y, z) -> "packed_ice";
         for (int x = -44; x <= -39; x++) for (int y = 5; y <= 10; y++) for (int z = 10; z <= 15; z++) {
             double r = Math.max(Math.abs(y - 7.5), Math.abs(z - 12.5));
             boolean corner = Math.abs(y - 7.5) > 2 && Math.abs(z - 12.5) > 2;
             if (corner || x > -41 && hash(x * 3 + y, z, 88) < (x + 41) * 0.36) continue;
-            set(x, y, z, r > 2 ? x == -42 ? CUT : COPPER : "blue_ice");
+            set(x, y, z, r > 2 ? x == -42 ? CUT : COPPER : ICE);
         }
-        shard(-41, 7.5, 12.5, -27, 10, 9, 1.7, pale, pale);
-        shard(-41, 8.5, 11.5, -31, 15, 3, 1.5, pale, pale);
-        shard(-41, 8, 13.5, -31, 14, 20, 1.6, blue, blue);
-        shard(-40, 6.5, 13.5, -33, 3, 20, 1.5, pale, pale);
-        shard(-40, 6.5, 11.5, -32, 4, 6, 1.4, blue, blue);
-        shard(-40, 9, 13, -37, 28, 12, 2.4, blue, blue);
-        shard(-41, 10, 12, -43, 33, 7, 1.9, pale, pale);
-        shard(-39, 10, 14, -31, 25, 21, 1.5, pale, pale);
-        shard(-43, 6, 14, -52, 13, 12, 2.2, blue, blue);
-        shard(-43, 3, 18, -49, 6, 24, 1.6, pale, pale);
-        // what fell out of it, and grew where it lay
-        mass(Plan.ROUND, -42, 12, 0, 4, y -> 3.2 - y * 0.45, blue);
-        shard(-42, 1, 9, -36, 5, 4, 1.4, pale, pale);
-        shard(-43, 0, 22, -38, 8, 24, 1.5, pale, pale);
-        shard(-43, 1, 23, -36, 4, 26, 1.4, blue, blue);
-        for (int[] s : new int[][]{{-30, 27, 3}, {-24, 27, 2}, {-43, -2, 4}, {-42, 0, 2}, {-26, -6, 2}, {-20, 27, 4}, {-37, 27, 3}, {-21, -5, 3}}) spike(s[0], 1, s[1], s[2]);
-        for (int x = -44; x <= -19; x++) for (int z : new int[]{-5, 4, 20, -3}) for (int y : new int[]{11, 15}) if (cell(x, y, z) == 1 && full(cell(x, y + 1, z)) && hash(x, z, 94) > 0.45) {
+        lump(-38.2, 7.6, 12.5, 2.7, 2.7, 2.6);
+        for (int[] l : new int[][]{{-35, 8, 12, 1, -1, 3}, {-35, 9, 13, 1, UP, 3}, {-35, 8, 11, 1, 0, 3}, {-35, 7, 14, 1, 2, 3}, {-35, 6, 12, 1, DROP, 2}, {-36, 10, 11, UP, 1, 3}, {-37, 11, 13, UP, 1, 2}, {-38, 10, 15, UP, 2, 2},
+                {-37, 8, 16, 2, 1, 3}, {-37, 7, 9, 0, 1, 3}, {-38, 6, 16, 2, DROP, 2}, {-36, 5, 14, DROP, 1, 2}, {-37, 5, 10, DROP, 0, 1}, {-36, 10, 14, 1, UP, 2}, {-36, 6, 10, 1, 0, 2}}) lance(l);
+        // what fell out of it lies below, and has grown where it lay
+        for (int x = -44; x <= -40; x++) for (int z = 10; z <= 15; z++) for (int y = 1, tall = (int) (4.6 - (x + 44) * 0.9 - 2.2 * hash(x >> 1, z >> 1, 87)); y <= tall; y++) soft(x, y, z, ICE);
+        lump(-41.5, 1.4, 5, 2.6, 2.4, 2.2);
+        for (int[] l : new int[][]{{-40, 4, 5, UP, 1, 3}, {-42, 4, 4, UP, 0, 2}, {-39, 3, 6, 1, UP, 3}, {-39, 2, 4, 1, -1, 2}, {-41, 4, 6, UP, 2, 2}, {-39, 3, 3, 1, 0, 2}, {-42, 4, 5, UP, -1, 3}}) lance(l);
+        lump(-42.5, 1.2, 22.5, 2.3, 2.6, 2);
+        for (int[] l : new int[][]{{-41, 4, 22, UP, 1, 3}, {-42, 4, 23, UP, 2, 2}, {-40, 2, 22, 1, UP, 3}, {-40, 2, 21, 1, 0, 2}, {-42, 4, 21, UP, 0, 3}}) lance(l);
+        lump(-19.5, 0.6, -5, 1.8, 2.2, 1.8);
+        for (int[] l : new int[][]{{-20, 3, -5, UP, 3, 2}, {-21, 2, -4, 3, UP, 2}, {-20, 2, -3, 2, UP, 2}}) lance(l);
+        // and it hangs in the roof, round the beams
+        for (int[] c : new int[][]{{-35, 5}, {-29, 11}, {-36, 20}, {-23, 17}, {-26, -3}}) {
+            lump(c[0], 16.2, c[1], 2.1 + hash(c[0], c[1], 84), 2.0, 1.9 + hash(c[0], c[1], 85));
+            int d = (int) (hash(c[0], c[1], 86) * 4);
+            for (int[] l : new int[][]{{c[0], 13, c[1], DROP, -1, 3}, {c[0] + DX[d], 13, c[1] + DZ[d], DROP, d, 3}, {c[0] - DX[d], 14, c[1] - DZ[d], DROP, d + 2 & 3, 2}, {c[0] + DZ[d], 14, c[1] + DX[d], DROP, d + 1 & 3, 2}}) lance(l);
+        }
+        // outside it came through the wall as well
+        lump(-46.6, 7.4, 13, 2.2, 2.6, 2.6);
+        for (int[] l : new int[][]{{-49, 8, 13, 3, UP, 3}, {-49, 7, 15, 3, 2, 3}, {-49, 7, 11, 3, 0, 2}, {-48, 10, 13, UP, 3, 3}, {-49, 6, 13, 3, DROP, 2}, {-47, 10, 15, UP, 2, 2}, {-47, 5, 12, DROP, 3, 2}}) lance(l);
+        for (int[] c : new int[][]{{-30, 27, 3}, {-24, 27, 2}, {-26, -6, 2}, {-20, 27, 4}, {-37, 27, 3}}) spike(c[0], 1, c[1], c[2]);
+        for (int x = -44; x <= -19; x++) for (int z = -7; z <= 28; z++) for (int y : new int[]{4, 5, 11, 13, 14, 15}) {
+            boolean ice = y != 11 && ICE.equals(get(x, y + 1, z));
+            if (cell(x, y, z) != 1 || !full(cell(x, y + 1, z)) || !ice && y != 11 && y != 15 || hash(x, z, 94) < (ice ? 0.35 : 0.72)) continue;
             int n = 1 + (int) (hash(x, z, 95) * 3);
             for (int k = 0; k < n; k++) if (cell(x, y - k, z) == 1) set(x, y - k, z, "icicle vertical_direction=down");
         }
@@ -832,7 +873,7 @@ public final class ConfectioneryWorks extends WorksShell {
         }
         note(-24, 4, 28, "works.steam", N);
         // the cold itself gives light: in the mouth of the pipe, and where the first of it came down
-        for (int[] l : new int[][]{{-40, 7, 12}, {-40, 8, 12}, {-40, 7, 13}, {-40, 8, 13}, {-38, 1, 12}, {-38, 2, 13}, {-39, 3, 11}, {-41, 2, 23}}) set(l[0], l[1], l[2], "frostbound:cryo_glowstone");
+        for (int[] l : new int[][]{{-38, 5, 12}, {-39, 1, 12}, {-39, 1, 5}, {-40, 1, 22}}) set(l[0], l[1], l[2], "frostbound:cryo_glowstone");
         set(-30, 2, 13, COLD_LAMP);
         set(-34, 2, 25, COLD_LAMP);
         set(-33, 1, 8, COLD_LAMP);
@@ -862,6 +903,14 @@ public final class ConfectioneryWorks extends WorksShell {
             boolean cut = a + Math.abs(b) > 15, wall = a > 9 || z < -28 || cut;
             for (int y = 0; y <= 9; y++) set(x, y, z, wall ? inlaid(x, y, z) : y == 0 ? "dark_oak_planks" : y == 9 ? coffer(x + 31, z + 19) : AIR);
         }
+        // half pillars along the walls, and on each a plate of brass over the greens
+        for (int[] p : new int[][]{{-40, -24, 1}, {-40, -19, 1}, {-40, -14, 1}, {-22, -24, 3}, {-22, -19, 3}, {-22, -14, 3}, {-36, -28, 2}, {-26, -28, 2}}) {
+            fill(p[0], 1, p[1], p[0], 6, p[1], "dark_oak_log axis=y");
+            set(p[0], 7, p[1], RIB);
+            set(p[0], 8, p[1], "dark_oak_log axis=y");
+            for (int d = 0; d < 4; d++) soft(p[0] + DX[d], 6, p[1] + DZ[d], GARLAND + SIDES[d]);
+            soft(p[0] + DX[p[2]], 8, p[1] + DZ[p[2]], "dark_oak_stairs half=top facing=" + SIDES[p[2] + 2 & 3]);
+        }
         // four pillars with greens round their heads
         for (int x : new int[]{-37, -25}) for (int z : new int[]{-24, -14}) {
             fill(x, 1, z, x, 8, z, "dark_oak_log axis=y");
@@ -873,9 +922,9 @@ public final class ConfectioneryWorks extends WorksShell {
         // a red carpet with a golden hem, up three steps
         for (int z = -23; z <= -10; z++) for (int x = -33; x <= -29; x++) soft(x, 1, z, Math.abs(x + 31) == 2 ? "yellow_carpet" : "red_carpet");
         for (int k = 0; k <= 1; k++) for (int x = -35 + k; x <= -27 - k; x++) for (int z = -28; z <= -23 - k; z++) {
-            set(x, 1 + k, z, z == -23 - k && Math.abs(x + 31) <= 2 ? (Math.abs(x + 31) == 2 ? "dark_oak" : "mangrove") + "_stairs half=bottom facing=north" : z == -23 - k || x == -35 + k || x == -27 - k ? GOLD : "dark_oak_planks");
+            set(x, 1 + k, z, z == -23 - k && Math.abs(x + 31) <= 2 ? (Math.abs(x + 31) == 2 ? "yellow_wool" : "red_wool") + "_stairs half=bottom facing=north" : z == -23 - k || x == -35 + k || x == -27 - k ? GOLD : "dark_oak_planks");
         }
-        for (int z = -28; z <= -25; z++) for (int x = -32; x <= -30; x++) set(x, 3, z, "red_carpet");
+        for (int z = -28; z <= -25; z++) for (int x = -33; x <= -29; x++) set(x, 3, z, Math.abs(x + 31) == 2 ? "yellow_carpet" : "red_carpet");
         set(CHEST[0], CHEST[1], CHEST[2], "frostbound:confectioner_treasury_chest side=middle");
         set(CHEST[0] - 1, CHEST[1], CHEST[2], "frostbound:confectioner_treasury_chest side=west");
         set(CHEST[0] + 1, CHEST[1], CHEST[2], "frostbound:confectioner_treasury_chest side=east");
@@ -883,11 +932,14 @@ public final class ConfectioneryWorks extends WorksShell {
         // gold in heaps: loose, in bars, in crates that never closed properly
         for (int[] h : new int[][]{{-40, -20, 3}, {-37, -17, 1}, {-22, -20, 3}, {-25, -17, 1}, {-37, -28, 3}, {-25, -28, 3}, {-39, -12, 2}, {-23, -12, 2}}) for (int a = -h[2]; a <= h[2]; a++) for (int b = -h[2]; b <= h[2]; b++) {
             int tall = h[2] + 1 - Math.max(Math.abs(a), Math.abs(b)) - (hash(h[0] + a, h[1] + b, 99) > 0.6 ? 1 : 0);
-            for (int y = 1; y <= tall; y++) soft(h[0] + a, y, h[1] + b, y == tall && tall > 1 ? "light_weighted_pressure_plate" : hash(h[0] + a + y, h[1] + b, 100) > 0.72 ? "raw_gold_block" : GOLD);
+            for (int y = 1; y <= tall; y++) {
+                double what = hash(h[0] + a + y * 5, h[1] + b, 100);
+                soft(h[0] + a, y, h[1] + b, y < tall ? what > 0.8 ? "raw_gold_block" : what > 0.65 ? "barrel facing=up" : GOLD : loose(what));
+            }
         }
         for (int[] c : new int[][]{{-40, -15}, {-36, -11}, {-26, -11}, {-22, -15}, {-40, -23}, {-22, -23}}) {
             soft(c[0], 1, c[1], "barrel facing=up open=true");
-            soft(c[0], 2, c[1], pick("light_weighted_pressure_plate", gift(), "frostbound:golden_ribbon_block"));
+            soft(c[0], 2, c[1], pick(BARS_OF_GOLD + 3, "frostbound:golden_truffle_crate", gift()));
         }
         pile(-35, -35, 1, -12, -11, 2, (x, y, z) -> gift());
         pile(-27, -27, 1, -12, -11, 2, (x, y, z) -> gift());
@@ -897,6 +949,7 @@ public final class ConfectioneryWorks extends WorksShell {
         set(-35, 1, -18, "red_carpet");
         post(-34, 1, -17, "works.dolores", 0);
         for (int[] l : new int[][]{{-34, -20}, {-28, -20}, {-34, -13}, {-28, -13}}) hang(l[0], 8, 6, l[1], "lantern hanging=true");
+        for (int[] l : new int[][]{{-39, -21}, {-23, -21}, {-39, -16}, {-23, -16}, {-38, -26}, {-24, -26}}) hang(l[0], 8, 7, l[1], "lantern hanging=true");
         for (int x : new int[]{-33, -29}) hang(x, 8, 7, -27, "lantern hanging=true");
         for (int x : new int[]{-37, -25}) for (int z : new int[]{-24, -14}) for (int d = 1; d <= 3; d += 2) sconce(x + DX[d], 4, z, d + 2 & 3, "lantern");
         // boxes to both sides of the chest, candlesticks along the carpet, sacks and crates wherever somebody has put them down
@@ -907,9 +960,9 @@ public final class ConfectioneryWorks extends WorksShell {
                 if (get(-31 + k * 3, 1, z).equals(GOLD)) soft(-31 + k * 3, 2, z, "candle candles=4 lit=true");
             }
             for (int[] a : new int[][]{{8, -16}, {7, -13}, {5, -10}, {6, -21}, {9, -24}}) {
-                boolean sack = hash(a[0] * k, a[1], 103) < 0.55;
-                soft(-31 + k * a[0], 1, a[1], sack ? "brown_wool" : "barrel facing=up open=true");
-                soft(-31 + k * a[0], 2, a[1], sack ? "light_weighted_pressure_plate" : hash(a[0] * k, a[1], 104) < 0.5 ? "frostbound:golden_truffle_ore" : "raw_gold_block");
+                double what = hash(a[0] * k, a[1], 103);
+                soft(-31 + k * a[0], 1, a[1], what < 0.45 ? "frostbound:golden_truffle_crate" : what < 0.75 ? "frostbound:cocoa_crate" : "barrel facing=up");
+                if (what >= 0.75) soft(-31 + k * a[0], 2, a[1], BARS_OF_GOLD + 4);
             }
             soft(-31 + k * 5, 1, -15, "frostbound:elf_gift_crate");
             soft(-31 + k * 5, 2, -15, "candle candles=3 lit=true");
@@ -935,12 +988,23 @@ public final class ConfectioneryWorks extends WorksShell {
         return a == 0 && b == 0 && Math.floorMod(Math.floorDiv(x, 4) + Math.floorDiv(z, 4), 2) == 0 ? GOLD : "frostbound:dark_chocolate_planks";
     }
 
-    /** Chocolate brick, set with gold where the hand of a mason could reach. */
+    private static final String BARS_OF_GOLD = "frostbound:gold_bar_stack layers=";
+
+    /** What lies on top of a heap of gold. */
+    private static String loose(double what) {
+        return what < 0.42 ? BARS_OF_GOLD + (1 + (int) (what * 9.5)) : what < 0.62 ? "frostbound:golden_truffle_crate" : what < 0.72 ? "light_weighted_pressure_plate" : what < 0.84 ? "raw_gold_block" : GOLD;
+    }
+
+    /** Fields of the treasury's walls, six wide and from the seventh row down to the second: G a block of gold, g bricks laid in gold. */
+    private static final String[][] FIELDS = {{" GG   ", "      ", "    G ", "GggG  ", "GggG  ", " G    "}, {"   GG ", " G    ", " G gg ", "   ggG", "     G", " G    "},
+            {"G   G ", "   G  ", " ggG  ", " gg   ", "G     ", "   G  "}, {"  GG  ", "G     ", "   gGg", "   ggG", " G    ", "    g "}};
+
+    /** Chocolate brick, set with gold where the hand of a mason could reach, and in some places where it could not. */
     private static String inlaid(int x, int y, int z) {
-        int along = Math.floorMod(x + z + (y - 2) / 3 * 2, 5), high = Math.floorMod(y - 2, 3);
-        if (y < 2 || y > 7 || along > 1 || high > 1) return TOUGH;
-        double h = hash(Math.floorDiv(x + z + (y - 2) / 3 * 2, 5), y / 3 + (y - 2) / 3 * 11, 101);
-        return h > 0.42 || h > 0.18 && high == 0 ? GOLD : TOUGH;
+        if (y < 2 || y > 7) return TOUGH;
+        int along = x + z + 600, field = along / 6;
+        char c = FIELDS[Math.floorMod(field * 3 + field / 4, 4)][7 - y].charAt(along % 6);
+        return c == 'G' ? GOLD : c == 'g' ? "frostbound:gilded_chocolate_bricks" : TOUGH;
     }
 
     // ---- above it ----

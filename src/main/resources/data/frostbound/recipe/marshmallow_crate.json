@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "S S",
+    "SSS"
+  ],
+  "key": {
+    "G": "frostbound:marshmallow",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "result": {
+    "id": "frostbound:marshmallow_crate",
+    "count": 1
+  }
+}

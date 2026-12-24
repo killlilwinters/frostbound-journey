@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/golden_truffle_crate"
+      },
+      {
+        "model": "frostbound:block/golden_truffle_crate",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/golden_truffle_crate",
+        "y": 180
+      },
+      {
+        "model": "frostbound:block/golden_truffle_crate",
+        "y": 270
+      }
+    ]
+  }
+}

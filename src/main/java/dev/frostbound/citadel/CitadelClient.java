@@ -48,7 +48,7 @@ public final class CitadelClient {
     }
 
     private static final class MachineState extends BlockEntityRenderState {
-        boolean gear;
+        boolean gear, brass;
         // gear
         int size;
         float angle;
@@ -98,6 +98,7 @@ public final class CitadelClient {
             if (out.gear) {
                 out.size = state.getValue(ClockworkGearBlock.SIZE);
                 out.axis = state.getValue(ClockworkGearBlock.AXIS);
+                out.brass = state.getValue(ClockworkGearBlock.BRASS);
                 double period = ClockworkGearBlock.period(out.size);
                 float turned = (float)(((time % (long)period) + partialTicks) / period * 360);
                 out.angle = state.getValue(ClockworkGearBlock.REVERSED) ? -turned : turned;
@@ -140,7 +141,8 @@ public final class CitadelClient {
                 if (state.axis == Direction.Axis.X) pose.rotateDegrees(Axis.YP, 90);
                 if (state.axis == Direction.Axis.Y) pose.rotateDegrees(Axis.XP, 90);
                 pose.rotateDegrees(Axis.ZP, state.angle);
-                var wheel = new Wheel(state.size, state.lightCoords, sprite("minecraft", "stripped_spruce_log"), sprite("minecraft", "exposed_cut_copper"), sprite(Frostbound.MODID, "brass_block"));
+                var wheel = new Wheel(state.size, state.lightCoords, sprite("minecraft", state.brass ? "stripped_dark_oak_log" : "stripped_spruce_log"),
+                        state.brass ? sprite(Frostbound.MODID, "weathered_brass_block") : sprite("minecraft", "exposed_cut_copper"), sprite(Frostbound.MODID, "brass_block"));
                 collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS), wheel::draw);
                 pose.popPose();
             } else if (state.loaded) {

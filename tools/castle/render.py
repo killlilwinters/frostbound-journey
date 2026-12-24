@@ -56,7 +56,7 @@ def jar():
     return zipfile.ZipFile(JAR)
 
 
-SPECIAL = {'frostbound:liquid_chocolate': (92, 54, 34), 'frostbound:liquid_caramel': (226, 150, 52), 'frostbound:pressure_valve': (190, 120, 60), 'frostbound:steam_shutter': (150, 120, 70), 'frostbound:vault_plate': (98, 100, 106), 'frostbound:vault_rib': (186, 146, 72), 'frostbound:vault_lock': (220, 180, 90), 'frostbound:sweet_conveyor': (52, 50, 54), 'frostbound:tempered_chocolate_bricks': (78, 48, 36), 'frostbound:confectioner_treasury_chest': (222, 176, 76), 'frostbound:dispatch_lever': (190, 60, 50),
+SPECIAL = {'frostbound:gold_bar_stack': (246, 208, 61), 'frostbound:golden_truffle_crate': (190, 150, 74), 'frostbound:cocoa_crate': (124, 88, 58), 'frostbound:marshmallow_crate': (200, 180, 160), 'frostbound:liquid_chocolate': (92, 54, 34), 'frostbound:liquid_caramel': (226, 150, 52), 'frostbound:pressure_valve': (190, 120, 60), 'frostbound:steam_shutter': (150, 120, 70), 'frostbound:vault_plate': (98, 100, 106), 'frostbound:vault_rib': (186, 146, 72), 'frostbound:vault_lock': (220, 180, 90), 'frostbound:sweet_conveyor': (52, 50, 54), 'frostbound:tempered_chocolate_bricks': (78, 48, 36), 'frostbound:confectioner_treasury_chest': (222, 176, 76), 'frostbound:dispatch_lever': (190, 60, 50),
            'frostbound:solstice_chandelier': (214, 168, 84), 'frostbound:garland_railing': (74, 96, 60), 'light_weighted_pressure_plate': (246, 208, 61), 'polished_blackstone_pressure_plate': (53, 48, 56), 'spruce_wall_sign': (150, 112, 66), 'spruce_sign': (150, 112, 66), 'green_bed': (84, 110, 40), 'brown_bed': (114, 72, 41), 'redstone_wire': (170, 20, 10), 'frostbound:frost_tuft': (170, 210, 220), 'frostbound:cocoa_mugs': (178, 60, 52), 'frostbound:chocolate_cauldron': (62, 50, 46), 'frostbound:copper_pipe_valve': (190, 112, 80), 'stone_button': (120, 120, 120), 'frostbound:striped_rail_signal': (190, 60, 56), 'untouched': (0, 0, 0), 'air': (0, 0, 0), 'ice': (145, 183, 253), 'snow': (244, 250, 252),
            'spruce_leaves': (52, 78, 52), 'red_bed': (160, 40, 36), 'frostbound:candlelit_glass': (226, 168, 84), 'frostbound:festive_snowman': (232, 238, 244),
            'frostbound:snowman_plushie': (232, 238, 244), 'frostbound:reindeer_plushie': (140, 100, 70), 'frostbound:hot_cocoa': (120, 70, 50), 'grass_block': (236, 240, 244)}
@@ -125,6 +125,13 @@ def boxes(spec):
         return [(0, 0, 0, 1, .06, 1)]
     if name.endswith(('_fern', '_tuft', '_bush', 'poinsettia')):
         return [(.2, 0, .2, .8, .7, .8)]
+    if name.endswith(':frost_lance'):
+        w = {'base': .06, 'middle': .19, 'tip': .33}[p['part']]
+        return [{'n': (w, w, 0, 1 - w, 1 - w, 1), 's': (w, w, 0, 1 - w, 1 - w, 1), 'e': (0, w, w, 1, 1 - w, 1 - w), 'w': (0, w, w, 1, 1 - w, 1 - w)}.get(p['facing'][0], (w, 0, w, 1 - w, 1, 1 - w))]
+    if name.endswith('_crate') and 'elf' not in name and 'wax' not in name:
+        return [(0, 0, 0, 1, .75, 1), (.15, .75, .15, .85, .95, .85)]
+    if name.endswith('gold_bar_stack'):
+        return [(.15, 0, .15, .85, int(p['layers']) * .19, .85)]
     if name == 'dirt_path':
         return [(0, 0, 0, 1, .94, 1)]
     if name.endswith('_shelf'):

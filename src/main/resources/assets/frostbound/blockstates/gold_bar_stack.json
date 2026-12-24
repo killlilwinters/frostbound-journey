@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "layers=1": [
+      {
+        "model": "frostbound:block/gold_bar_stack_1"
+      },
+      {
+        "model": "frostbound:block/gold_bar_stack_1",
+        "y": 90
+      }
+    ],
+    "layers=2": [
+      {
+        "model": "frostbound:block/gold_bar_stack_2"
+      },
+      {
+        "model": "frostbound:block/gold_bar_stack_2",
+        "y": 90
+      }
+    ],
+    "layers=3": [
+      {
+        "model": "frostbound:block/gold_bar_stack_3"
+      },
+      {
+        "model": "frostbound:block/gold_bar_stack_3",
+        "y": 90
+      }
+    ],
+    "layers=4": [
+      {
+        "model": "frostbound:block/gold_bar_stack_4"
+      },
+      {
+        "model": "frostbound:block/gold_bar_stack_4",
+        "y": 90
+      }
+    ]
+  }
+}

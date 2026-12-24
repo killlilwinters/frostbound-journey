@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NBN",
+    "BNB",
+    "NBN"
+  ],
+  "key": {
+    "N": "minecraft:gold_nugget",
+    "B": "frostbound:tempered_chocolate_bricks"
+  },
+  "result": {
+    "id": "frostbound:gilded_chocolate_bricks",
+    "count": 4
+  }
+}

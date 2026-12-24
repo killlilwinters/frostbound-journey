@@ -1,0 +1,463 @@
+{
+  "variants": {
+    "facing=up,lean=north,part=base": {
+      "model": "frostbound:block/frost_lance_base_up_lean"
+    },
+    "facing=up,lean=east,part=base": {
+      "model": "frostbound:block/frost_lance_base_up_lean",
+      "y": 90
+    },
+    "facing=up,lean=south,part=base": {
+      "model": "frostbound:block/frost_lance_base_up_lean",
+      "y": 180
+    },
+    "facing=up,lean=west,part=base": {
+      "model": "frostbound:block/frost_lance_base_up_lean",
+      "y": 270
+    },
+    "facing=up,lean=none,part=base": {
+      "model": "frostbound:block/frost_lance_base_up"
+    },
+    "facing=up,lean=up,part=base": {
+      "model": "frostbound:block/frost_lance_base_up"
+    },
+    "facing=up,lean=down,part=base": {
+      "model": "frostbound:block/frost_lance_base_up"
+    },
+    "facing=down,lean=north,part=base": {
+      "model": "frostbound:block/frost_lance_base_down_lean"
+    },
+    "facing=down,lean=east,part=base": {
+      "model": "frostbound:block/frost_lance_base_down_lean",
+      "y": 90
+    },
+    "facing=down,lean=south,part=base": {
+      "model": "frostbound:block/frost_lance_base_down_lean",
+      "y": 180
+    },
+    "facing=down,lean=west,part=base": {
+      "model": "frostbound:block/frost_lance_base_down_lean",
+      "y": 270
+    },
+    "facing=down,lean=none,part=base": {
+      "model": "frostbound:block/frost_lance_base_down"
+    },
+    "facing=down,lean=up,part=base": {
+      "model": "frostbound:block/frost_lance_base_down"
+    },
+    "facing=down,lean=down,part=base": {
+      "model": "frostbound:block/frost_lance_base_down"
+    },
+    "facing=north,lean=none,part=base": {
+      "model": "frostbound:block/frost_lance_base_side"
+    },
+    "facing=north,lean=north,part=base": {
+      "model": "frostbound:block/frost_lance_base_side"
+    },
+    "facing=north,lean=south,part=base": {
+      "model": "frostbound:block/frost_lance_base_side"
+    },
+    "facing=north,lean=up,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_up"
+    },
+    "facing=north,lean=down,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_down"
+    },
+    "facing=north,lean=east,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_right"
+    },
+    "facing=north,lean=west,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_left"
+    },
+    "facing=east,lean=none,part=base": {
+      "model": "frostbound:block/frost_lance_base_side",
+      "y": 90
+    },
+    "facing=east,lean=east,part=base": {
+      "model": "frostbound:block/frost_lance_base_side",
+      "y": 90
+    },
+    "facing=east,lean=west,part=base": {
+      "model": "frostbound:block/frost_lance_base_side",
+      "y": 90
+    },
+    "facing=east,lean=up,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_up",
+      "y": 90
+    },
+    "facing=east,lean=down,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_down",
+      "y": 90
+    },
+    "facing=east,lean=south,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_right",
+      "y": 90
+    },
+    "facing=east,lean=north,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_left",
+      "y": 90
+    },
+    "facing=south,lean=none,part=base": {
+      "model": "frostbound:block/frost_lance_base_side",
+      "y": 180
+    },
+    "facing=south,lean=south,part=base": {
+      "model": "frostbound:block/frost_lance_base_side",
+      "y": 180
+    },
+    "facing=south,lean=north,part=base": {
+      "model": "frostbound:block/frost_lance_base_side",
+      "y": 180
+    },
+    "facing=south,lean=up,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_up",
+      "y": 180
+    },
+    "facing=south,lean=down,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_down",
+      "y": 180
+    },
+    "facing=south,lean=west,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_right",
+      "y": 180
+    },
+    "facing=south,lean=east,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_left",
+      "y": 180
+    },
+    "facing=west,lean=none,part=base": {
+      "model": "frostbound:block/frost_lance_base_side",
+      "y": 270
+    },
+    "facing=west,lean=west,part=base": {
+      "model": "frostbound:block/frost_lance_base_side",
+      "y": 270
+    },
+    "facing=west,lean=east,part=base": {
+      "model": "frostbound:block/frost_lance_base_side",
+      "y": 270
+    },
+    "facing=west,lean=up,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_up",
+      "y": 270
+    },
+    "facing=west,lean=down,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_down",
+      "y": 270
+    },
+    "facing=west,lean=north,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_right",
+      "y": 270
+    },
+    "facing=west,lean=south,part=base": {
+      "model": "frostbound:block/frost_lance_base_side_left",
+      "y": 270
+    },
+    "facing=up,lean=north,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_up_lean"
+    },
+    "facing=up,lean=east,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_up_lean",
+      "y": 90
+    },
+    "facing=up,lean=south,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_up_lean",
+      "y": 180
+    },
+    "facing=up,lean=west,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_up_lean",
+      "y": 270
+    },
+    "facing=up,lean=none,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_up"
+    },
+    "facing=up,lean=up,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_up"
+    },
+    "facing=up,lean=down,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_up"
+    },
+    "facing=down,lean=north,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_down_lean"
+    },
+    "facing=down,lean=east,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_down_lean",
+      "y": 90
+    },
+    "facing=down,lean=south,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_down_lean",
+      "y": 180
+    },
+    "facing=down,lean=west,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_down_lean",
+      "y": 270
+    },
+    "facing=down,lean=none,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_down"
+    },
+    "facing=down,lean=up,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_down"
+    },
+    "facing=down,lean=down,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_down"
+    },
+    "facing=north,lean=none,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side"
+    },
+    "facing=north,lean=north,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side"
+    },
+    "facing=north,lean=south,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side"
+    },
+    "facing=north,lean=up,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_up"
+    },
+    "facing=north,lean=down,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_down"
+    },
+    "facing=north,lean=east,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_right"
+    },
+    "facing=north,lean=west,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_left"
+    },
+    "facing=east,lean=none,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side",
+      "y": 90
+    },
+    "facing=east,lean=east,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side",
+      "y": 90
+    },
+    "facing=east,lean=west,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side",
+      "y": 90
+    },
+    "facing=east,lean=up,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_up",
+      "y": 90
+    },
+    "facing=east,lean=down,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_down",
+      "y": 90
+    },
+    "facing=east,lean=south,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_right",
+      "y": 90
+    },
+    "facing=east,lean=north,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_left",
+      "y": 90
+    },
+    "facing=south,lean=none,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side",
+      "y": 180
+    },
+    "facing=south,lean=south,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side",
+      "y": 180
+    },
+    "facing=south,lean=north,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side",
+      "y": 180
+    },
+    "facing=south,lean=up,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_up",
+      "y": 180
+    },
+    "facing=south,lean=down,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_down",
+      "y": 180
+    },
+    "facing=south,lean=west,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_right",
+      "y": 180
+    },
+    "facing=south,lean=east,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_left",
+      "y": 180
+    },
+    "facing=west,lean=none,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side",
+      "y": 270
+    },
+    "facing=west,lean=west,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side",
+      "y": 270
+    },
+    "facing=west,lean=east,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side",
+      "y": 270
+    },
+    "facing=west,lean=up,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_up",
+      "y": 270
+    },
+    "facing=west,lean=down,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_down",
+      "y": 270
+    },
+    "facing=west,lean=north,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_right",
+      "y": 270
+    },
+    "facing=west,lean=south,part=middle": {
+      "model": "frostbound:block/frost_lance_middle_side_left",
+      "y": 270
+    },
+    "facing=up,lean=north,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_up_lean"
+    },
+    "facing=up,lean=east,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_up_lean",
+      "y": 90
+    },
+    "facing=up,lean=south,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_up_lean",
+      "y": 180
+    },
+    "facing=up,lean=west,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_up_lean",
+      "y": 270
+    },
+    "facing=up,lean=none,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_up"
+    },
+    "facing=up,lean=up,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_up"
+    },
+    "facing=up,lean=down,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_up"
+    },
+    "facing=down,lean=north,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_down_lean"
+    },
+    "facing=down,lean=east,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_down_lean",
+      "y": 90
+    },
+    "facing=down,lean=south,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_down_lean",
+      "y": 180
+    },
+    "facing=down,lean=west,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_down_lean",
+      "y": 270
+    },
+    "facing=down,lean=none,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_down"
+    },
+    "facing=down,lean=up,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_down"
+    },
+    "facing=down,lean=down,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_down"
+    },
+    "facing=north,lean=none,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side"
+    },
+    "facing=north,lean=north,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side"
+    },
+    "facing=north,lean=south,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side"
+    },
+    "facing=north,lean=up,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_up"
+    },
+    "facing=north,lean=down,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_down"
+    },
+    "facing=north,lean=east,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_right"
+    },
+    "facing=north,lean=west,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_left"
+    },
+    "facing=east,lean=none,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side",
+      "y": 90
+    },
+    "facing=east,lean=east,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side",
+      "y": 90
+    },
+    "facing=east,lean=west,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side",
+      "y": 90
+    },
+    "facing=east,lean=up,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_up",
+      "y": 90
+    },
+    "facing=east,lean=down,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_down",
+      "y": 90
+    },
+    "facing=east,lean=south,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_right",
+      "y": 90
+    },
+    "facing=east,lean=north,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_left",
+      "y": 90
+    },
+    "facing=south,lean=none,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side",
+      "y": 180
+    },
+    "facing=south,lean=south,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side",
+      "y": 180
+    },
+    "facing=south,lean=north,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side",
+      "y": 180
+    },
+    "facing=south,lean=up,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_up",
+      "y": 180
+    },
+    "facing=south,lean=down,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_down",
+      "y": 180
+    },
+    "facing=south,lean=west,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_right",
+      "y": 180
+    },
+    "facing=south,lean=east,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_left",
+      "y": 180
+    },
+    "facing=west,lean=none,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side",
+      "y": 270
+    },
+    "facing=west,lean=west,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side",
+      "y": 270
+    },
+    "facing=west,lean=east,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side",
+      "y": 270
+    },
+    "facing=west,lean=up,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_up",
+      "y": 270
+    },
+    "facing=west,lean=down,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_down",
+      "y": 270
+    },
+    "facing=west,lean=north,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_right",
+      "y": 270
+    },
+    "facing=west,lean=south,part=tip": {
+      "model": "frostbound:block/frost_lance_tip_side_left",
+      "y": 270
+    }
+  }
+}

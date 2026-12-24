@@ -143,14 +143,14 @@ abstract class Masonry extends Canvas {
     /** A wheel of clockwork. In the game its hub is all there is; the preview shows it as a plain wheel. */
     protected void gear(int cx, int cy, int cz, int r, String axis, boolean reversed) {
         if (!drawn) {
-            set(cx, cy, cz, "frostbound:clockwork_gear axis=" + axis + " size=" + r + " reversed=" + reversed);
+            set(cx, cy, cz, "frostbound:clockwork_gear axis=" + axis + " size=" + r + " reversed=" + reversed + " brass=true");
             return;
         }
         for (int a = -r - 1; a <= r + 1; a++) for (int b = -r - 1; b <= r + 1; b++) {
             double d = Math.hypot(a, b), angle = Math.toDegrees(Math.atan2(b, a)) + 360;
             boolean tooth = d <= r + 0.9 && d > r - 0.2 && Math.floorMod((int) Math.round(angle), 30) < 15, rim = d <= r && d > r - 1.9,
                     spoke = d <= r && (Math.abs(a) < 1 || Math.abs(b) < 1 || Math.abs(Math.abs(a) - Math.abs(b)) < 1), hub = d < 2.2;
-            if (tooth || rim || spoke || hub) soft(cx + (axis.equals("z") ? a : 0), cy + b, cz + (axis.equals("z") ? 0 : a), hub ? BRASS : rim || tooth ? "waxed_exposed_cut_copper" : "stripped_spruce_wood");
+            if (tooth || rim || spoke || hub) soft(cx + (axis.equals("z") ? a : 0), cy + b, cz + (axis.equals("z") ? 0 : a), hub ? BRASS : rim || tooth ? "frostbound:weathered_brass_block" : "stripped_dark_oak_log axis=y");
         }
     }
 

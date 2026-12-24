@@ -1,0 +1,301 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "frostbound:block/frost_lance",
+    "ice": "frostbound:block/frost_lance",
+    "tip": "frostbound:block/frost_lance_tip"
+  },
+  "elements": [
+    {
+      "from": [
+        3.0,
+        0,
+        3.0
+      ],
+      "to": [
+        13.0,
+        9,
+        13.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#ice"
+        },
+        "up": {
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#ice"
+        },
+        "north": {
+          "uv": [
+            3.0,
+            7,
+            13.0,
+            16
+          ],
+          "texture": "#ice"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            7,
+            13.0,
+            16
+          ],
+          "texture": "#ice"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            7,
+            13.0,
+            16
+          ],
+          "texture": "#ice"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            7,
+            13.0,
+            16
+          ],
+          "texture": "#ice"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        9,
+        4.5
+      ],
+      "to": [
+        11.5,
+        18,
+        11.5
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#ice"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#ice"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            7,
+            11.5,
+            16
+          ],
+          "texture": "#ice"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            7,
+            11.5,
+            16
+          ],
+          "texture": "#ice"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            7,
+            11.5,
+            16
+          ],
+          "texture": "#ice"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            7,
+            11.5,
+            16
+          ],
+          "texture": "#ice"
+        }
+      }
+    },
+    {
+      "from": [
+        6.0,
+        18,
+        6.0
+      ],
+      "to": [
+        10.0,
+        25,
+        10.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ],
+          "texture": "#tip"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ],
+          "texture": "#tip"
+        },
+        "north": {
+          "uv": [
+            6.0,
+            7,
+            10.0,
+            14
+          ],
+          "texture": "#tip"
+        },
+        "south": {
+          "uv": [
+            6.0,
+            7,
+            10.0,
+            14
+          ],
+          "texture": "#tip"
+        },
+        "west": {
+          "uv": [
+            6.0,
+            7,
+            10.0,
+            14
+          ],
+          "texture": "#tip"
+        },
+        "east": {
+          "uv": [
+            6.0,
+            7,
+            10.0,
+            14
+          ],
+          "texture": "#tip"
+        }
+      }
+    },
+    {
+      "from": [
+        7.0,
+        25,
+        7.0
+      ],
+      "to": [
+        9.0,
+        30,
+        9.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ],
+          "texture": "#tip"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ],
+          "texture": "#tip"
+        },
+        "north": {
+          "uv": [
+            7.0,
+            2,
+            9.0,
+            7
+          ],
+          "texture": "#tip"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            2,
+            9.0,
+            7
+          ],
+          "texture": "#tip"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            2,
+            9.0,
+            7
+          ],
+          "texture": "#tip"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            2,
+            9.0,
+            7
+          ],
+          "texture": "#tip"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        -3.2,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}
