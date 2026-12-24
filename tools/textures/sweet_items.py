@@ -270,6 +270,29 @@ def mill_wheel() -> Image.Image:
     return img
 
 
+GREEN = pal("173d1f 1f5228 2b6a35 357d40 44914e 63ab69")
+
+
+def gift_minecart(jar: zipfile.ZipFile) -> Image.Image:
+    """The game's own minecart with three parcels in it, the front rim of the cart before them."""
+    img = Image.open(io.BytesIO(jar.read("assets/minecraft/textures/item/minecart.png"))).convert("RGBA")
+    inside = {(0x2e, 0x36, 0x3d), (0x25, 0x2b, 0x30), (0x42, 0x4f, 0x55)}
+    rim = {x: max((y for y in range(N) if img.getpixel((x, y))[:3] in inside), default=-1) for x in range(N)}
+    for ramp, band, x0, y0, wide, high in ((RED, GOLD, 2, 3, 5, 6), (GREEN, GOLD, 7, 2, 7, 7)):
+        middle = x0 + wide // 2
+        for y in range(y0, y0 + high):
+            for x in range(x0, x0 + wide):
+                if y > rim[x]:
+                    continue
+                edge, lid = x in (x0, x0 + wide - 1), y < y0 + 2
+                tone = (1 if edge else 5 if y == y0 else 4) if lid else 0 if edge else 1 if y == y0 + 2 else 3
+                img.putpixel((x, y), band[3 + (y == y0) - (y == y0 + 2)] if x == middle else ramp[tone])
+        for dx, up, tone in ((-1, 1, 3), (1, 1, 3), (-2, 2, 4), (2, 2, 2), (-1, 2, 5), (1, 2, 4)):                # the loops of the bow
+            if y0 >= up:
+                img.putpixel((middle + dx, y0 - up), band[tone])
+    return img
+
+
 def items(jar: zipfile.ZipFile) -> dict[str, Image.Image]:
     syrup, mint = pal("7a2148 9c2f60 c8477d de6596 ea84ac fbc3d7"), pal("1f7a68 2f9480 4bb8a2 6bcdb8 8adccb d2f7ee")
     return {
@@ -277,7 +300,7 @@ def items(jar: zipfile.ZipFile) -> dict[str, Image.Image]:
         "cocoa_ingot": bar(), "crystallized_sugar_shard": shard(SUGAR), "truffle_shard": shard(CHOCO, True), "peppermint_essence": vial(lambda x, y: RED if (x + y) // 2 % 2 else WHITE),
         "marshmallow": marshmallow(), "graham_wafer": wafer(), "marshmallow_skewer": skewer(False), "toasted_marshmallow_skewer": skewer(True), "campfire_smore": smore(), "caramel_apple": apple(),
         "golden_truffle": truffle(), "mill_wheel": mill_wheel(), "rainbow_nectar": vial(rainbow), "sugar_rush_elixir": vial(syrup), "mint_rush_tonic": vial(mint),
-        "confectioners_brass_wrench": wrench(), "golden_confectioner_key": key(), "candy_cane_battleaxe": battleaxe(), "candy_cane_pickaxe": pickaxe(),
+        "gift_minecart": gift_minecart(jar), "confectioners_brass_wrench": wrench(), "golden_confectioner_key": key(), "candy_cane_battleaxe": battleaxe(), "candy_cane_pickaxe": pickaxe(),
     }
 
 

@@ -1,0 +1,8 @@
+{
+  "feature": "frostbound:gorge_pipes",
+  "placement": [
+    {
+      "type": "frostbound:clear_of_structures"
+    }
+  ]
+}

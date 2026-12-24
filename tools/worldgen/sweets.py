@@ -30,6 +30,7 @@ BIOMES: dict[str, dict] = {
 # Landmarks by the step they are built in; everything else is planted in step 9.
 STEP_OF = {
     "sweet_waters": 0, "landing_lanes": 3, "landing_town": 3, "landing_wayside": 5,
+    "gorge_railway": 3, "valve_town": 3, "gorge_pipes": 4, "gorge_places": 4, "gorge_chimneys": 4, "gorge_ice": 5, "valve_wayside": 5,
     "cocoa_footbridges": 4, "tasting_docks": 4, "cane_trees": 4, "lollipop_groves": 4, "marshmallow_stacks": 4, "cocoa_wayside": 5,
 }
 
@@ -66,6 +67,15 @@ def features(g, P: dict[str, list]) -> None:
         g.patch("valley_sprouts", simple("candy_cane_sprouts", (fb("candy_cane_sprout"), 1)), 12, 3, patches=1),
         g.patch("valley_lollipops", lollies, 10, 4, patches=1),
         g.patch("chocolate_pebbles", simple("chocolate_pebbles", (fb("chocolate_pebbles"), 1)), 8, 4, patches=1),
+    ]
+
+    # ---- 2. Glass-Pipe Caramel Gorge
+    P["glass_pipe_caramel_gorge"] += [
+        *(g.placed(name, plain(name), []) for name in ("gorge_railway", "valve_town", "gorge_pipes", "gorge_places", "gorge_ice")),
+        surface("gorge_chimneys", plain("gorge_chimneys"), rarity(7)),
+        surface("valve_wayside", plain("valve_wayside"), rarity(4)),
+        surface("gorge_pines", plain("gorge_pine"), count(5), on_ground),
+        g.patch("gorge_growth", simple("gorge_growth", (fb("frosted_fern"), 5), (fb("frosted_silver_grass"), 5), (fb("sugar_berry_tuft"), 2)), 26, 6, patches=2),
     ]
 
 

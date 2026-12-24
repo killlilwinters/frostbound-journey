@@ -15,5 +15,14 @@ final class SweetFeatures {
         TaleFeatures.grow("valley_pine", Landing.TOWN, CocoaValley::pine);
         TaleFeatures.grow("cocoa_wayside", Landing.TOWN, CocoaValley::wayside);
         TaleFeatures.town("landing", Landing.TOWN, Landing::signpost);
+
+        TaleFeatures.add("gorge_railway", PipeGorge::railway);
+        TaleFeatures.add("valve_town", ValveNine.TOWN::parts);
+        TaleFeatures.add("gorge_pipes", PipeGorge::pipes);
+        TaleFeatures.add("gorge_places", PipeWorks::places);
+        TaleFeatures.add("gorge_chimneys", PipeWorks::chimneys);
+        TaleFeatures.add("gorge_pine", PipeWorks::pine);
+        TaleFeatures.add("gorge_ice", PipeWorks::ice);
+        TaleFeatures.add("valve_wayside", ValveNine::signpost);
     }
 }

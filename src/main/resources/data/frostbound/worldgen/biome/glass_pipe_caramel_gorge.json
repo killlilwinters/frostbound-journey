@@ -176,10 +176,19 @@
     ],
     [
       "minecraft:monster_room",
-      "minecraft:monster_room_deep"
+      "minecraft:monster_room_deep",
+      "frostbound:gorge_railway",
+      "frostbound:valve_town"
     ],
-    [],
-    [],
+    [
+      "frostbound:gorge_pipes",
+      "frostbound:gorge_places",
+      "frostbound:gorge_chimneys"
+    ],
+    [
+      "frostbound:gorge_ice",
+      "frostbound:valve_wayside"
+    ],
     [
       "minecraft:ore_dirt",
       "minecraft:ore_gravel",
@@ -216,7 +225,9 @@
       "minecraft:spring_lava"
     ],
     [
-      "minecraft:glow_lichen"
+      "minecraft:glow_lichen",
+      "frostbound:gorge_pines",
+      "frostbound:gorge_growth"
     ],
     [
       "minecraft:freeze_top_layer"

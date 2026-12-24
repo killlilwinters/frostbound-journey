@@ -17,12 +17,13 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-/** What the candy-forged arsenal does beyond an ordinary axe. */
+/** What the candy-forged arsenal does beyond an ordinary axe, and what else the sweet lands have to listen for. */
 final class SweetEvents {
     /** Bonus of the battleaxe against everything that is made of ice or wears it. */
     static final float SHATTER = 0.35F;
 
     static void install(IEventBus bus) {
+        bus.addListener(PipeAmbush::tick);
         bus.addListener((LivingIncomingDamageEvent event) -> {
             var source = event.getSource();
             if (event.getEntity().is(MobTags.FROST_LEGION) && source.getDirectEntity() instanceof LivingEntity && source.getWeaponItem() != null && source.getWeaponItem().is(SweetItems.CANDY_CANE_BATTLEAXE)) {

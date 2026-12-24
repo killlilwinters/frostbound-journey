@@ -20,8 +20,13 @@ final class Town {
         void build(Plan p, Brush b, Settlement.Site s);
     }
 
-    /** {@code u} to the right and {@code v} toward whoever comes in from the front; {@code half} is how far the lot reaches. The plan of a part looks toward the front. */
-    record Lot(int u, int v, int half, Part part) {}
+    /** {@code u} to the right and {@code v} toward whoever comes in from the front; {@code half} is how far the lot reaches. The plan of a part looks toward the front. A lot that is
+     *  {@code fixed} lies at the height of the heart, whatever the ground does there, or if there is none. */
+    record Lot(int u, int v, int half, Part part, boolean fixed) {
+        Lot(int u, int v, int half, Part part) {
+            this(u, v, half, part, false);
+        }
+    }
 
     final Settlement.Kind kind;
     private final Function<Brush, BlockState> lane;
@@ -120,7 +125,7 @@ final class Town {
         for (Lot l : plan.apply(s)) {
             BlockPos q = s.at(l.u, l.v, 0);
             if ((q.getX() & ~15) != x0 || (q.getZ() & ~15) != z0) continue;
-            int y = b.ground(q.getX(), q.getZ(), Settlement.NONE);
+            int y = l.fixed ? s.heart().getY() : b.ground(q.getX(), q.getZ(), Settlement.NONE);
             if (y == Settlement.NONE || Math.abs(y - s.heart().getY()) > steep || !b.level().getFluidState(q.atY(y + 1)).isEmpty()) continue;
             Brush here = b.moved(q.atY(y));
             Plan p = new Plan(here, here.at(), s.front());

@@ -173,6 +173,7 @@ class State:
             exact = [value for want, value in variants if all(told(short, props, k) == v for k, v in want.items())]
             found += exact[:1] or [value for want, value in variants if all(want.get(k, v) == v for k, v in props.items())][:1]            # a default nobody told us of: the first that does not contradict
         found += [p["apply"] for p in data.get("multipart", []) if meets(p.get("when", {}), short, props)]
+        found = [f["winter"] if isinstance(f, dict) and f.get("type", "").endswith("by_year") and "share" not in f else f for f in found]
         found = [f[0] if isinstance(f, list) else f for f in found]
         return [f for f in found if "model" in f and assets.model(f["model"])["elements"]]
 
@@ -495,13 +496,17 @@ class Scene:
             if name in ("item", "marker", "area_effect_cloud") or np.linalg.norm(np.array(at) - eye) > far:
                 continue
             wide, high = CREATURES.get(name, (0.7, 1.6))
-            low, top = np.array(at) - (wide / 2, 0, wide / 2), np.array(at) + (wide / 2, high, wide / 2)
-            a, b = (low - eye) / d, (top - eye) / d
-            into, out = np.minimum(a, b), np.maximum(a, b)
-            enter = into.max(1)
-            hit = (enter < out.min(1)) & (enter > 0) & (enter < first)
-            first[hit] = enter[hit]
-            colours[hit] = np.array([0.55, 0.74, 0.92]) * SHADE[np.argmax(into[hit], 1), 0][:, None]
+            parts = [(-wide / 2, 0, -wide / 2, wide / 2, high, wide / 2, (0.55, 0.74, 0.92))]
+            if name == "gift_minecart":
+                parts = [(-0.5, 0.1, -0.5, 0.5, 0.62, 0.5, (0.55, 0.57, 0.6)), (-0.4, 0.6, -0.4, 0.05, 1.1, 0.0, (0.72, 0.2, 0.2)), (0.05, 0.6, -0.4, 0.4, 1.2, 0.1, (0.25, 0.52, 0.28)), (-0.4, 0.6, 0.0, 0.1, 1.25, 0.4, (0.25, 0.5, 0.27)), (0.1, 0.6, 0.1, 0.4, 1.0, 0.4, (0.86, 0.66, 0.24))]
+            for x0, y0, z0, x1, y1, z1, tone in parts:
+                low, top = np.array(at) + (x0, y0, z0), np.array(at) + (x1, y1, z1)
+                a, b = (low - eye) / d, (top - eye) / d
+                into, out = np.minimum(a, b), np.maximum(a, b)
+                enter = into.max(1)
+                hit = (enter < out.min(1)) & (enter > 0) & (enter < first)
+                first[hit] = enter[hit]
+                colours[hit] = np.array(tone) * SHADE[np.argmax(into[hit], 1), 0][:, None]
         return (first, colours) if np.isfinite(first).any() else None
 
 

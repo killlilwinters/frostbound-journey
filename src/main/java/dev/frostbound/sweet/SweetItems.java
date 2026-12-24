@@ -14,6 +14,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MinecartItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.Consumable;
@@ -56,6 +57,8 @@ public final class SweetItems {
 
     public static final DeferredItem<Item> CANDY_CANE_BATTLEAXE = add(ModItems.ITEMS.registerItem("candy_cane_battleaxe", Item::new, p -> p.axe(ToolMaterial.DIAMOND, 6.0F, -3.0F).durability(1900).rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> CANDY_CANE_PICKAXE = add(ModItems.ITEMS.registerItem("candy_cane_pickaxe", Item::new, p -> p.pickaxe(ToolMaterial.DIAMOND, 1.0F, -2.8F).durability(1900).rarity(Rarity.EPIC)));
+
+    public static final DeferredItem<MinecartItem> GIFT_MINECART = add(ModItems.ITEMS.registerItem("gift_minecart", MinecartItem::new, p -> p.stacksTo(1).spawns(SweetModule.GIFT_MINECART_TYPE.get()).dispensed(DispenseBehaviorIds.MINECART)));
 
     private static DeferredItem<BucketItem> bucket(String name, java.util.function.Supplier<? extends Fluid> fluid) {
         return add(ModItems.ITEMS.registerItem(name, p -> new BucketItem(fluid.get(), p), p -> p.craftRemainder(Items.BUCKET).stacksTo(1).dispensed(DispenseBehaviorIds.FILLED_BUCKET)));

@@ -25,6 +25,9 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> NOTE_CHIME = sound("block.note_chime.ring");
     public static final DeferredHolder<SoundEvent, SoundEvent> POTION_CHIME = sound("block.potion_chime.clink");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> PIPE_THRUM = sound("block.pipe.thrum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PIPE_GURGLE = sound("block.pipe.gurgle");
+
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String path) {
         return SOUNDS.register(path, () -> SoundEvent.createVariableRangeEvent(Frostbound.id(path)));
     }

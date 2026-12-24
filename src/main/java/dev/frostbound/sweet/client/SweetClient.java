@@ -9,7 +9,9 @@ import java.util.function.Supplier;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.entity.MinecartRenderer;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.environment.FogEnvironment;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -41,9 +43,13 @@ public final class SweetClient {
         var renderers = DependentDeferredRegister.createBlockEntityRenderers(Frostbound.MODID);
         renderers.registerRenderer(SweetModule.WHEEL_TYPE, MillWheelRenderer::new);
         renderers.register(modBus);
+        var entities = DependentDeferredRegister.createEntityRenderers(Frostbound.MODID);
+        entities.registerRenderer(SweetModule.GIFT_MINECART_TYPE, context -> new MinecartRenderer(context, ModelLayers.CHEST_MINECART));
+        entities.register(modBus);
         modBus.addListener(SweetClient::fluids);
         modBus.addListener(SweetClient::fogs);
         gameBus.addListener(SweetClient::tick);
+        gameBus.addListener(SweetAmbience::tick);
     }
 
     private static void fluids(RegisterFluidModelsEvent event) {

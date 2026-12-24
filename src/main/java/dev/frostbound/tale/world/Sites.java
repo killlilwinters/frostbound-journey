@@ -57,6 +57,7 @@ public final class Sites {
             case "cure" -> Outposts.CURE.kind;
             case "watch" -> Outposts.WATCH.kind;
             case "landing" -> Landing.TOWN.kind;
+            case "valve" -> ValveNine.TOWN.kind;
             default -> null;
         };
     }

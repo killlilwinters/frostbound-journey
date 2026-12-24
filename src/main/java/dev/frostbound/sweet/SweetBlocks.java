@@ -79,6 +79,9 @@ public final class SweetBlocks {
 
     public static final DeferredBlock<SteamVentBlock> STEAM_EXHAUST_VENT = register("steam_exhaust_vent", SteamVentBlock::new, COPPER);
 
+    public static final DeferredBlock<ParcelPileBlock> PARCEL_PILE = ModBlocks.BLOCKS.registerBlock("parcel_pile", ParcelPileBlock::new, p -> p.mapColor(MapColor.COLOR_RED).noOcclusion().strength(0.4f).sound(BlockSoundSets.WOOL)
+            .pushReaction(PushReaction.POPPED));
+
     // ---- Toy-Train Alpine Pass -----------------------------------------------------------------
     public static final DeferredBlock<RotatedPillarBlock> TRESTLE_SPRUCE_BEAM = register("trestle_spruce_beam", RotatedPillarBlock::new, p -> p.mapColor(MapColor.PODZOL).strength(2.0f, 4.0f).sound(BlockSoundSets.WOOD).ignitedByLava());
     public static final DeferredBlock<FenceBlock> GARLAND_RAILING = register("garland_railing", FenceBlock::new, p -> p.mapColor(MapColor.PODZOL).strength(2.0f, 3.0f).sound(BlockSoundSets.WOOD).ignitedByLava());

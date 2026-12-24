@@ -3,8 +3,9 @@ package dev.frostbound.sweet;
 import dev.frostbound.Frostbound;
 import dev.frostbound.citadel.CitadelTests;
 import dev.frostbound.effect.ChilledEffect;
-import dev.frostbound.registry.ModEffects;
 import dev.frostbound.entity.ModEntities;
+import dev.frostbound.entity.mob.LegionMob;
+import dev.frostbound.registry.ModEffects;
 import dev.frostbound.registry.ModItems;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -40,6 +42,7 @@ final class SweetTests {
         tests.register("sweet_landing", () -> SweetTests::landing);
         tests.register("sweet_geyser", () -> SweetTests::geyser);
         tests.register("sweet_arms", () -> SweetTests::arms);
+        tests.register("sweet_ambush", () -> SweetTests::ambush);
         tests.register(bus);
     }
 
@@ -62,6 +65,27 @@ final class SweetTests {
         for (int cx = x - 24 >> 4; cx <= x + 24 >> 4; cx++) for (int cz = 4000 - 24 >> 4; cz <= 4000 + 24 >> 4; cz++) level.setChunkForced(cx, cz, awake);
         if (awake) for (BlockPos p : BlockPos.betweenClosed(x - 20, 100, 4000 - 20, x + 20, 100, 4000 + 20)) level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
         return new BlockPos(x, 101, 4000);
+    }
+
+    /** Raiders come to lie in wait on a pipe overhead, and stand on it. Without a pipe nobody comes. */
+    private static void ambush(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        BlockPos from = stage(level, 12600, true);
+        ServerPlayer walker = CitadelTests.fighter(t, Vec3.atBottomCenterOf(from));
+        t.assertTrue(PipeAmbush.lay(level, walker, 5, 14) == 0, "They stand on nothing");
+        for (int x = -14; x <= 14; x++) for (int z = 6; z <= 9; z++) level.setBlock(from.offset(x, 8, z), SweetBlocks.COPPER_PIPE_JOINT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        int[] came = {0};
+        t.startSequence()
+            .thenExecuteAfter(12, () -> came[0] = PipeAmbush.lay(level, walker, 6, 12))
+            .thenExecuteAfter(2, () -> {
+                var raiders = level.getEntitiesOfClass(LegionMob.class, new AABB(from).inflate(20));
+                t.assertTrue(came[0] >= 2 && raiders.size() == came[0], came[0] + " came, " + raiders.size() + " are there");
+                for (LegionMob raider : raiders) t.assertTrue(level.getBlockState(raider.getOnPos()).is(SweetBlocks.COPPER_PIPE_JOINT), "One stands on " + level.getBlockState(raider.getOnPos()));
+                raiders.forEach(LegionMob::discard);
+                CitadelTests.leave(walker);
+                stage(level, 12600, false);
+            })
+            .thenSucceed();
     }
 
     /** A pump beside a spring fills twelve pipes, a joint and what lies behind it. The valve gives a bucket and a mug of it, and blows the cold off. */

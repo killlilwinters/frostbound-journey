@@ -53,6 +53,7 @@ def blocks(B, family) -> list:
         B("copper_pump_joint", "Copper Pump Joint", model="cube_bt", tex={"top": "copper_pipe_joint", "bottom": "copper_pipe_joint", "side": "copper_pump_joint"}),
         B("steam_exhaust_vent", "Steam Exhaust Vent", model="cube_bt", tags=[f"{NS}:warmth_sources"],
           tex={"top": "steam_exhaust_vent_top", "bottom": "copper_pipe_joint", "side": "steam_exhaust_vent"}),
+        B("parcel_pile", "Pile of Parcels", model="parcels", tool=None, loot="piece:green_gift_block", item=False),
         # ---- Toy-Train Alpine Pass
         B("aurora_tunnel_crystal", "Aurora Tunnel Crystal", model="tunnel_crystal", loot="silk:"),
         B("trestle_spruce_beam", "Trestle Spruce Beam", model="column", tool="axe"),
@@ -84,13 +85,15 @@ ITEMS = [
     ("confectioners_brass_wrench", "Confectioner's Brass Wrench"), ("golden_confectioner_key", "Golden Confectioner Key"),
     ("marshmallow", "Marshmallow"), ("graham_wafer", "Graham Wafer"), ("marshmallow_skewer", "Marshmallow Skewer"), ("toasted_marshmallow_skewer", "Toasted Marshmallow Skewer"),
     ("campfire_smore", "Campfire S'more"), ("caramel_apple", "Caramel Apple"), ("golden_truffle", "Golden Truffle"),
-    ("rainbow_nectar", "Rainbow Nectar"), ("sugar_rush_elixir", "Sugar Rush Elixir"), ("mint_rush_tonic", "Mint Rush Tonic"),
+    ("gift_minecart", "Gift Minecart"), ("rainbow_nectar", "Rainbow Nectar"), ("sugar_rush_elixir", "Sugar Rush Elixir"), ("mint_rush_tonic", "Mint Rush Tonic"),
 ]
 BUCKETS = [("chocolate_bucket", "Bucket of Chocolate"), ("caramel_bucket", "Bucket of Caramel"), ("syrup_bucket", "Bucket of Berry Syrup"), ("peppermint_spring_bucket", "Bucket of Peppermint Water")]
 TOOLS = [("candy_cane_battleaxe", "Candy Cane Battleaxe"), ("candy_cane_pickaxe", "Candy Cane Pickaxe")]
 
 LANG = {f"item.{NS}.{i}": name for i, name in BUCKETS + TOOLS} | {
     **sweet_words.lang(),
+    "subtitles.frostbound.block.pipe.thrum": "Pump thrums",
+    "subtitles.frostbound.block.pipe.gurgle": "Pipe gurgles",
     "biome.frostbound.chocolate_river_valley": "Chocolate River Valley",
     "biome.frostbound.glass_pipe_caramel_gorge": "Glass-Pipe Gorge",
     "biome.frostbound.marshmallow_snowdrifts": "Marshmallow Basin",
@@ -101,7 +104,7 @@ LANG = {f"item.{NS}.{i}": name for i, name in BUCKETS + TOOLS} | {
     "biome.frostbound.spun_sugar_cloud_reefs": "Spun-Sugar Cloud Reefs",
 }
 
-MODELS = ("disc", "mugs", "axle", "pebbles", "full_cauldron", "tunnel_crystal", "bright_cross", "turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom")
+MODELS = ("parcels", "disc", "mugs", "axle", "pebbles", "full_cauldron", "tunnel_crystal", "bright_cross", "turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom")
 
 # What stays bare when it snows
 BARE = ["mint_sugar_grass", "glass_fluid_pipe", "copper_pipe_valve", "mint_rock_candy", "white_rock_candy", "pink_rock_candy", "golden_ribbon_block", "hanging_star_bell",
@@ -208,6 +211,12 @@ def model(b, g) -> str | None:
                 put(f"{b.id}_{n}_{full}", {"parent": "minecraft:block/block", "textures": {"particle": t("cocoa_mug"), "glaze": t("cocoa_mug"), "in": t(f"cocoa_mug_{full}")}, "elements": parts})
         g.w(bs, {"variants": {f"full={'true' if full == 'full' else 'false'},mugs={n}": [{"model": f"{me}_{n}_{full}"} | ({"y": y} if y else {}) for y in (0, 90, 180, 270)] for n in at for full in ("full", "empty")}})
         return None
+    elif b.model == "parcels":
+        for k, heap in enumerate(HEAPS):
+            put(f"{b.id}_{k}", {"parent": "minecraft:block/block", "textures": {"particle": t("red_gift_block_side")} | {f"{c}_{part}": t(f"{c}_gift_block_{part}") for c in ("red", "green", "gold") for part in ("top", "side", "bottom")},
+                                "elements": parcels(heap)})
+        g.w(bs, {"variants": {f"facing={d},pile={k}": {"model": f"{me}_{k}"} | ({"y": y} if y else {}) for d, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)) for k in range(len(HEAPS))}})
+        return None
     elif b.model == "axle":
         wood, end = t("dark_chocolate_log"), t("dark_chocolate_log_top")
         put(b.id, {"parent": "minecraft:block/block", "textures": {"particle": wood, "wood": wood, "end": end}, "elements": [box("wood", (4, 0, 4), (12, 16, 12), up="end", down="end")]})
@@ -230,6 +239,32 @@ def model(b, g) -> str | None:
             cube("#leaf"), cube("#stars", light_emission=14, shade_direction_override="up")]})
         g.w(bs, g.single(b))
     return me
+
+
+# Heaps of parcels, bottom ones first: colour, west, north, width, depth, height. Each lies on whatever is already under it. A heap is as long as the inside of a minecart, from -2 to 18.
+HEAPS = (
+    (("red", 0, -2, 8, 10, 9), ("green", 8, -2, 8, 8, 10), ("gold", 8, 6, 8, 12, 8), ("green", 0, 8, 8, 10, 10), ("gold", 1, 0, 7, 6, 6), ("red", 9, -1, 6, 7, 6), ("green", 8, 8, 8, 8, 7), ("red", 1, 9, 6, 8, 7), ("gold", 9, 10, 5, 5, 4)),
+    (("green", 0, -2, 10, 8, 10), ("gold", 10, -2, 6, 8, 8), ("red", 0, 6, 8, 12, 9), ("green", 8, 6, 8, 12, 8), ("red", 1, -1, 7, 6, 7), ("gold", 1, 8, 6, 6, 5), ("red", 9, 7, 7, 7, 8), ("green", 9, -1, 6, 6, 6), ("gold", 2, 0, 5, 4, 4)),
+    (("gold", 0, -2, 8, 8, 9), ("red", 8, -2, 8, 12, 10), ("green", 0, 6, 8, 12, 9), ("red", 8, 10, 8, 8, 8), ("green", 8, 0, 8, 8, 7), ("red", 0, 0, 7, 6, 7), ("gold", 1, 9, 7, 8, 7), ("green", 9, 11, 6, 6, 6), ("red", 2, 10, 5, 5, 4)),
+    (("red", 0, -2, 10, 10, 8), ("green", 10, -2, 6, 10, 10), ("green", 0, 8, 8, 10, 9), ("gold", 8, 8, 8, 10, 9), ("gold", 1, 0, 8, 8, 8), ("red", 10, 0, 6, 6, 5), ("green", 9, 9, 7, 7, 7), ("red", 0, 10, 7, 7, 6)),
+    (("red", 1, 0, 6, 7, 6), ("gold", 9, 9, 5, 6, 5)),
+)
+
+
+def parcels(heap) -> list:
+    """Each parcel is cut out of the middle of a gift block's own picture, so its ribbon runs over it as it should, and a bow of the same ribbon sits on top."""
+    out, lying = [], []
+    for c, x, z, w, d, h in heap:
+        y = max((top for a, b, e, f, top in lying if a < x + w and x < e and b < z + d and z < f), default=0)
+        lying.append((x, z, x + w, z + d, y + h))
+        side = lambda n: {"uv": [8 - n / 2, 0, 8 + n / 2, h], "texture": f"#{c}_side"}  # noqa: B023, E731
+        flat = lambda part: {"uv": [8 - w / 2, 8 - d / 2, 8 + w / 2, 8 + d / 2], "texture": f"#{c}_{part}"}  # noqa: B023, E731
+        out.append({"from": [x, y, z], "to": [x + w, y + h, z + d], "faces": {"north": side(w), "south": side(w), "west": side(d), "east": side(d), "up": flat("top"), "down": flat("bottom")}})
+        if not any(a < x + w and x < a + e and b < z + d and z < b + f for _, a, b, e, f, _ in heap[len(lying):]):          # nothing lies on it: room for a bow
+            cx, cz = x + w / 2, z + d / 2
+            for x0, z0, x1, z1 in ((cx - 3, cz - 1, cx - 1, cz + 1), (cx + 1, cz - 1, cx + 3, cz + 1)):
+                out.append({"from": [x0, y + h, z0], "to": [x1, y + h + 1.5, z1], "faces": {s: {"uv": [7, 5, 9, 7], "texture": f"#{c}_side"} for s in ("up", *SIDES)}})
+    return out
 
 
 def disc_templates(put) -> None:
@@ -404,6 +439,8 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     # railway
     shaped("trestle_spruce_beam", [" N ", "NLN", " N "], {"N": "minecraft:iron_nugget", "L": "minecraft:spruce_log"}, n("trestle_spruce_beam"), 2)
     shaped("garland_railing", ["LLL", "#S#", "#S#"], {"L": n("fairy_light_spruce_leaves"), "#": "minecraft:spruce_planks", "S": "minecraft:stick"}, n("garland_railing"), 3)
+    for colour in ("red", "green", "blue", "gold"):
+        shapeless(f"gift_minecart_{colour}", ["minecraft:minecart", n(f"{colour}_gift_block")], n("gift_minecart"))
     # gold
     shaped("golden_ribbon_block", ["GWG", "WSW", "GWG"], {"G": "minecraft:gold_nugget", "W": "minecraft:yellow_wool", "S": "minecraft:glowstone_dust"}, n("golden_ribbon_block"), 4)
     shaped("ribbon_vine", ["#", "#"], {"#": n("golden_ribbon_block")}, n("ribbon_vine"), 8)
@@ -423,6 +460,16 @@ def chests(e, lore) -> dict[str, list]:
         "sweetwater_store": [(3, 5, [e("minecraft:cocoa_beans", 12, 6, 20), e("minecraft:sugar", 10, 4, 14), e(n("cocoa_ingot"), 6, 1, 4), e(n("crystallized_sugar_shard"), 7, 1, 5), e(n("peppermint_essence"), 5, 1, 3), e(n("marshmallow"), 8, 2, 8),
                                      e("minecraft:emerald", 6, 1, 4), e("minecraft:gold_ingot", 4, 1, 3), e("minecraft:lantern", 5, 1, 3), e(n("festive_scarf"), 3), e(n("gingerbread_cookie"), 7, 2, 7), *lollies]),
                              (0, 1, [e(n("chocolate_bucket"), 4), e("minecraft:diamond", 1), lore("taster")])],
+        "gift_cart": [(3, 5, [e(n("red_gift_block"), 6, 1, 2), e(n("green_gift_block"), 5), e(n("blue_gift_block"), 2), e(n("gold_gift_block"), 2), e(n("gingerbread_cookie"), 9, 3, 9), e(n("marshmallow"), 8, 2, 8), *lollies,
+                                    e(n("hot_cocoa_mug"), 5, 1, 2), e("minecraft:emerald", 6, 1, 5), e("minecraft:gold_ingot", 5, 1, 4), e("minecraft:firework_rocket", 7, 3, 9), e(n("festive_scarf"), 3)]),
+                      (0, 1, [e(n("candy_cane_block"), 5, 4, 10), e("minecraft:diamond", 2, 1, 2), e("minecraft:music_disc_chirp", 1), lore("valve_log")])],
+        "pump_house": [(3, 6, [e("minecraft:copper_ingot", 12, 4, 14), e("minecraft:iron_ingot", 9, 2, 8), e(n("glass_fluid_pipe"), 10, 3, 9), e(n("copper_pipe_valve"), 6, 1, 2), e(n("copper_pipe_joint"), 8, 2, 6), e(n("copper_pump_joint"), 3), e("minecraft:bucket", 6),
+                                     e("minecraft:redstone", 6, 3, 9), e("minecraft:bread", 6, 2, 5), e(n("caramel_bucket"), 2), e(n("caramel_apple"), 4, 1, 2)]),
+                       (0, 1, [e(n("confectioners_brass_wrench"), 2), e("minecraft:diamond", 2), lore("valve_log")])],
+        "canteen": [(3, 6, [e("minecraft:bread", 12, 2, 6), e("minecraft:cooked_beef", 8, 1, 4), e("minecraft:baked_potato", 9, 2, 6), e(n("caramel_apple"), 7, 1, 3), e(n("hot_cocoa_mug"), 9, 1, 3), e("minecraft:honey_bottle", 5, 1, 2), e("minecraft:pumpkin_pie", 7, 1, 3),
+                                  e(n("campfire_smore"), 4, 1, 2), e("minecraft:emerald", 4, 1, 3), e("minecraft:lantern", 4, 1, 2)])],
+        "valve_office": [(1, 1, [lore("valve_log")]), (3, 5, [e(n("confectioners_brass_wrench"), 5), e(n("caramel_bucket"), 4), e(n("syrup_bucket"), 4), e("minecraft:gold_ingot", 8, 2, 6), e("minecraft:emerald", 8, 2, 7), e("minecraft:diamond", 4, 1, 3), e("minecraft:spyglass", 4),
+                                       e("minecraft:clock", 5), e(n("cocoa_ingot"), 6, 2, 5), e(n("music_disc_clockwork_toybox"), 2)])],
         "ferry_cargo": [(1, 1, [e(n("chocolate_bucket"), 1)]), (2, 4, [e(n("hot_cocoa_mug"), 8, 1, 4), e(n("red_gift_block"), 3), e(n("gold_gift_block"), 2), e("minecraft:honey_bottle", 6, 1, 3), e("minecraft:cake", 4),
                                                                         e("minecraft:golden_apple", 2), e("minecraft:emerald", 6, 2, 6), e(n("cocoa_ingot"), 6, 2, 5)])],
     }

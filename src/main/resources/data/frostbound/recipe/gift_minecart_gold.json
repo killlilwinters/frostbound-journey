@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:minecart",
+    "frostbound:gold_gift_block"
+  ],
+  "result": {
+    "id": "frostbound:gift_minecart",
+    "count": 1
+  }
+}

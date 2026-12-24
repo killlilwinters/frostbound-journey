@@ -62,7 +62,7 @@ final class House {
     private final Style style;
     private final List<Wing> wings = new ArrayList<>();
     private final Set<BlockPos> taken = new HashSet<>();
-    private boolean iced;
+    private boolean iced, lived;
     private int minU = 99, maxU = -99, minV = 99, maxV = -99;
 
     House(Plan p, Style style) {
@@ -74,6 +74,12 @@ final class House {
     /** Snow on the ridge and along the edges of the roof, like the icing of a gingerbread house, and white drips under the eaves. For the lands where everything is sweet: blue ice would not go with their red. */
     House iced() {
         iced = true;
+        return this;
+    }
+
+    /** Left a few days ago, not many years: no cobwebs. */
+    House lived() {
+        lived = true;
         return this;
     }
 
@@ -296,7 +302,7 @@ final class House {
             if (iced) b.open(under, dev.frostbound.registry.ModBlocks.ICING_DRIP);
             else b.icicle(under, b.in(1, 2));
         }
-        for (int k = 0; k < (iced ? 0 : 5); k++) {                                                          // the sweet lands have been empty for a few days only
+        for (int k = 0; k < (iced || lived ? 0 : 5); k++) {                                                 // the sweet lands have been empty for a few days only
             int u = b.in(minU, maxU), v = b.in(minV, maxV);
             if (in(u, v, 0) && !wall(u, v, 0) && Direction.stream().anyMatch(d -> b.get(p.at(u, v, 3).relative(d)).canOcclude())) p.open(u, v, 3, Blocks.COBWEB);
         }
