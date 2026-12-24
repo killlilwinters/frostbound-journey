@@ -4,6 +4,7 @@ import dev.frostbound.keeper.CathedralData;
 import dev.frostbound.keeper.CreepingFrostBlock;
 import dev.frostbound.keeper.IceBound;
 import dev.frostbound.keeper.KeeperBlocks;
+import dev.frostbound.keeper.KeeperTags;
 import dev.frostbound.nether.EverfrostIcicleBlock;
 import dev.frostbound.nether.NetherModule;
 import dev.frostbound.tale.ArchiveBlocks;
@@ -23,6 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -38,9 +40,11 @@ import net.minecraft.world.level.material.Fluids;
  * What the first breath of the open door did to the land round the cathedral. This runs last of all, over whatever stands there by then, and freezes it: soil to black
  * permafrost with a net of glowing cracks in it, trees to ice, lamps and hearths to nothing. It looks a little way into the chunks beside its own, because trees reach over,
  * and doing a place twice changes nothing. The church itself stays as it was, but for the frost that climbs its feet.
+ * <p>It is felt long before the church is seen: first a tree of ice among green ones and rime in the grass, then groves, frozen ponds and patches of black ground, a herd that
+ * did not get away, and at last nothing else.
  */
 final class DeadZone {
-    private static final int FULL = 108, ROUND_VILLAGE = 50, ROUND_ROAD = 38, MARGIN = 11, DEEP = 6;
+    private static final int FULL = 190, FRINGE = 250, ROUND_VILLAGE = 60, ROUND_ROAD = 38, MARGIN = 11, DEEP = 6;
     private static final BlockState AIR = Brush.AIR;
 
     private DeadZone() {}
@@ -57,6 +61,21 @@ final class DeadZone {
             d = Math.max(d, Math.max(ROUND_VILLAGE - Math.hypot(u - tu, v - tv), ROUND_ROAD - Abbey.segment(u, v, 0, 100, tu, tv)));
         }
         return d + ragged;
+    }
+
+    /** How much of the land the frost has taken here: all of it in the zone itself, then less and less over a long way, and nothing at 0. */
+    static double share(Settlement.Site s, double wx, double wz) {
+        return Math.clamp(1 + depth(s, wx, wz) / FRINGE, 0, 1);
+    }
+
+    /** Whether the ground itself is dead here. Outside of the zone it lies in patches with fingers, which grow together on the way to the church. */
+    private static boolean dead(long seed, int x, int z, double share) {
+        return share >= 1 || 0.68 * field(seed, x / 27.0, z / 27.0, 65) + 0.24 * field(seed, x / 9.0, z / 9.0, 66) + 0.08 * field(seed, x * 0.41, z * 0.41, 67) < (share - 0.24) * 1.2;
+    }
+
+    /** Whether trees have turned to ice here. They were the first to. */
+    private static boolean glazed(long seed, int x, int z, double share) {
+        return share >= 1 || field(seed, x / 19.0, z / 19.0, 68) < 0.02 + share * 1.15;
     }
 
     private static double hash(long seed, int a, int b, int c) {
@@ -101,7 +120,7 @@ final class DeadZone {
         if (a == b) b = shard(seed, x + 1, z + 1);
         if (a == b) return false;
         long pair = a ^ b;
-        return hash(seed, (int) pair, 73, (int) (pair >>> 20)) < 0.95 - out * 0.0085;
+        return hash(seed, (int) pair, 73, (int) (pair >>> 20)) < Math.max(0.95 - out * 0.0042, 0.3);
     }
 
     // ------------------------------------------------------------------------- and the ones that climb
@@ -116,7 +135,7 @@ final class DeadZone {
             if (y > high) continue;
             int lean = hash(seed, i, 84, plane) < 0.5 ? -1 : 1;                                                     // the trunk goes to one side, the fork to the other: they never run side by side
             if (on(seed, i, plane, root, lean, 0, 0, c, y)) return true;
-            if (y >= fork && y <= high - 2 && on(seed, i + 1000, plane, at(seed, i, plane, root, lean, 0, fork), -lean, 2, fork, c, y)) return true;
+            if (y >= fork && y <= high - 2 && hash(seed, i, 85, plane) < much && on(seed, i + 1000, plane, at(seed, i, plane, root, lean, 0, fork), -lean, 2, fork, c, y)) return true;
         }
         return false;
     }
@@ -140,14 +159,14 @@ final class DeadZone {
     // ------------------------------------------------------------------------- one chunk
     static boolean freeze(Brush b) {
         int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
-        Settlement.Site s = Minster.near(b.level(), x0 + 8, z0 + 8);
-        if (s == null || depth(s, x0 + 8, z0 + 8) < -34) return false;
+        Settlement.Site s = Minster.near(b.level(), x0 + 8, z0 + 8, Minster.REACH);
+        if (s == null || share(s, x0 + 8, z0 + 8) <= 0) return false;
         hush(b, s, x0, z0);
         Pass pass = new Pass(b.moved(new BlockPos(x0 + 8, s.heart().getY(), z0 + 8)), s, new Dom(s), new LinkedHashSet<>());
         pass.fell(x0, z0);
         for (int x = x0 - MARGIN; x < x0 + 16 + MARGIN; x++) for (int z = z0 - MARGIN; z < z0 + 16 + MARGIN; z++) {
-            double deep = depth(s, x, z);
-            if (deep > 0) pass.column(x, z, deep);
+            double share = share(s, x, z);
+            if (share > 0) pass.column(x, z, share);
         }
         pass.join();
         for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) pass.thorns(x, z);
@@ -160,8 +179,8 @@ final class DeadZone {
         var there = b.level().registryAccess().lookupOrThrow(Registries.BIOME);
         Holder<Biome> air = there.getOrThrow(CathedralData.get(b.level().getLevel().getServer()).fallen() ? FrostboundBiomes.STAINED_GLASS_CATHEDRAL_GLADE : FrostboundBiomes.HUSHED_PARISH);
         ChunkAccess chunk = b.level().getChunk(x0 >> 4, z0 >> 4);
-        int deepest = s.heart().getY() - 40;
-        chunk.fillBiomes((bx, by, bz) -> by >= deepest && depth(s, bx, bz) > 2 ? air : chunk.getBiome(bx, by, bz));
+        int deepest = s.heart().getY() - 60;
+        chunk.fillBiomes((bx, by, bz) -> by >= deepest && share(s, bx, bz) > 0.8 ? air : chunk.getBiome(bx, by, bz));
     }
 
     private record Pass(Brush b, Settlement.Site s, Dom dom, Set<BlockPos> cracks) {
@@ -169,7 +188,7 @@ final class DeadZone {
         void fell(int x0, int z0) {
             List<BlockPos> gone = new ArrayList<>();
             for (int x = x0 - MARGIN; x < x0 + 16 + MARGIN; x++) for (int z = z0 - MARGIN; z < z0 + 16 + MARGIN; z++) {
-                if (!Abbey.bare(s, s.u(x, z), s.v(x, z)) || Dom.footprint(dom.x(x, z), dom.z(x, z))) continue;
+                if (!Abbey.bare(s, s.u(x, z), s.v(x, z)) ) continue;
                 BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, 0, z);
                 int top = b.level().getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
                 for (int y = top; y > top - 60 && y > b.level().getMinY() + 1; y--) {
@@ -185,40 +204,53 @@ final class DeadZone {
         }
 
         /** Everything in one column, from the top down to a few blocks below the ground. */
-        void column(int wx, int wz, double deep) {
+        void column(int wx, int wz, double share) {
             int x = dom.x(wx, wz), z = dom.z(wx, wz);
             boolean church = Dom.footprint(x, z);
             double out = Dom.outside(x, z);
             if (out < 5) climb(wx, wz, x, z);
             if (church) return;
-            boolean warm = Abbey.sextons(s, s.u(wx, wz), s.v(wx, wz));
+            boolean dead = dead(s.seed(), wx, wz, share), glazed = glazed(s.seed(), wx, wz, share), warm = !dead || Abbey.sextons(s, s.u(wx, wz), s.v(wx, wz)), open = true;
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(wx, 0, wz);
             int top = b.level().getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz), ground = Settlement.NONE, foot = top;
             for (Direction d : Direction.Plane.HORIZONTAL) foot = Math.min(foot, b.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx + d.getStepX(), wz + d.getStepZ()));
             for (int y = top; y > top - 96 && y > b.level().getMinY() + 1 && (ground == Settlement.NONE || y > Math.min(ground, foot) - DEEP); y--) {                 // and down the side of whatever is steep
                 BlockState now = b.get(p.setY(y));
                 if (now.isAir()) continue;
-                if (soil(now)) {
+                if (soil(now) || share >= 1 && now.is(KeeperTags.DEAD_GROUND)) {
                     if (ground == Settlement.NONE) {
                         ground = y;
-                        if (y < s.heart().getY() - 40) return;
+                        if (y < s.heart().getY() - 60) return;
+                        if (!dead) break;
                     }
-                    // at the edge the frost goes in fingers, not in a line
-                    if (deep > 13 || deep > 13 * field(s.seed(), wx * 0.23, wz * 0.23, 60)) set(p, KeeperBlocks.CURSED_PERMAFROST.get().defaultBlockState());
+                    set(p, KeeperBlocks.CURSED_PERMAFROST.get().defaultBlockState());
                 } else {
-                    BlockState then = frozen(p, now, deep, warm);
+                    BlockState then = frozen(p, now, share, glazed, warm, open);
                     if (then != now) set(p, then);
                 }
+                open &= now.getFluidState().isEmpty();
             }
-            if (ground != Settlement.NONE) cover(wx, wz, top, deep, out);
+            if (ground == Settlement.NONE) return;
+            if (dead) cover(wx, wz, top, share, out);
+            else dust(wx, wz, ground, share);
         }
 
         private void set(BlockPos p, BlockState state) {
             FeatureUtil.setForce(b.level(), p, state);
         }
 
+        /** Where the ground still lives: snow that came too early, in drifts, more of it the nearer the church is. */
+        private void dust(int wx, int wz, int ground, double share) {
+            BlockPos over = new BlockPos(wx, ground + 1, wz);
+            if (field(s.seed(), wx / 13.0, wz / 13.0, 69) * 0.75 + 0.25 * field(s.seed(), wx * 0.37, wz * 0.37, 70) > share * 0.95) return;
+            BlockState under = b.get(over.below());
+            if (!b.get(over).isAir() || !under.isFaceSturdy(b.level(), over.below(), Direction.UP)) return;
+            set(over, Blocks.SNOW.defaultBlockState());
+            if (under.hasProperty(BlockStateProperties.SNOWY)) set(over.below(), under.setValue(BlockStateProperties.SNOWY, true));
+        }
+
         /** What lies on the ground: nothing but cracks near the church, snow in patches farther out, frozen stalks between them. */
-        private void cover(int wx, int wz, int top, double deep, double out) {
+        private void cover(int wx, int wz, int top, double share, double out) {
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(wx, 0, wz);
             for (int y = top; y > top - 60; y--) {
                 BlockState on = b.get(p.setY(y));
@@ -227,16 +259,16 @@ final class DeadZone {
                 BlockState now = b.get(over);
                 boolean husk = now.is(KeeperBlocks.RIMED_HUSK.get()), snow = now.getBlock() instanceof SnowLayerBlock;
                 if (!now.isAir() && !snow && !husk) return;
-                if (deep > 5 && cracked(s.seed(), wx, wz, out)) {
+                if (cracked(s.seed(), wx, wz, out)) {
                     set(over, KeeperBlocks.CREEPING_FROST.get().defaultBlockState().setValue(CreepingFrostBlock.ON, Direction.DOWN));
                     cracks.add(over);
                     return;
                 }
-                boolean white = field(s.seed(), wx * 0.11, wz * 0.11, 61) + 0.35 * field(s.seed(), wx * 0.4, wz * 0.4, 62) < (out - 22) / 70;
+                boolean white = field(s.seed(), wx * 0.11, wz * 0.11, 61) + 0.35 * field(s.seed(), wx * 0.4, wz * 0.4, 62) < Math.min((out - 26) / 120, 0.66) - (share < 1 ? 0.2 : 0);
                 if (snow && !white) set(over, AIR);
                 if (husk || !on.is(KeeperBlocks.CURSED_PERMAFROST.get())) return;
                 if (!snow && white) set(over, Blocks.SNOW.defaultBlockState());
-                else if (!white && hash(s.seed(), wx, 63, wz) < 0.035) set(over, KeeperBlocks.RIMED_HUSK.get().defaultBlockState());
+                else if (!white && hash(s.seed(), wx, 63, wz) < (tuft(wx, wz) ? 0.11 : 0.006)) set(over, KeeperBlocks.RIMED_HUSK.get().defaultBlockState());
                 return;
             }
         }
@@ -285,7 +317,7 @@ final class DeadZone {
             if (wx != i * cell + (int) (hash(s.seed(), i, 40, j) * cell) || wz != j * cell + (int) (hash(s.seed(), i, 41, j) * cell) || hash(s.seed(), i, 42, j) > 0.55) return;
             int u = s.u(wx, wz), v = s.v(wx, wz);
             double out = Dom.outside(dom.x(wx, wz), dom.z(wx, wz));
-            if (out < 9 || depth(s, wx, wz) < 12 || Abbey.occupied(s, u, v, 4)) return;
+            if (out < 9 || share(s, wx, wz) < 0.5 || Abbey.occupied(s, u, v, 4)) return;
             double far = Math.hypot(u, v), du = u / far, dv = v / far;
             for (int k = 0; k < 2 + (int) (hash(s.seed(), i, 43, j) * 4); k++) {
                 double turn = hash(s.seed(), i, 50 + k, j) * Mth.TWO_PI, off = k == 0 ? 0 : 1.6 + hash(s.seed(), i, 60 + k, j) * 1.8, lean = 0.32 + 0.2 * hash(s.seed(), i, 70 + k, j);
@@ -306,25 +338,33 @@ final class DeadZone {
 
         // ---- things
         /** What the frost makes of one thing that grew, burned or stood here. The same thing if it leaves it alone. */
-        private BlockState frozen(BlockPos p, BlockState now, double deep, boolean warm) {
+        private BlockState frozen(BlockPos p, BlockState now, double share, boolean glazed, boolean warm, boolean open) {
             Block block = now.getBlock();
-            if (FeatureUtil.isFoliage(now)) return KeeperBlocks.ICE_BOUND_LEAVES.get().defaultBlockState();
-            if (now.is(BlockTags.LOGS)) return grown(p) ? KeeperBlocks.ICE_BOUND_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, now.getOptionalValue(RotatedPillarBlock.AXIS).orElse(Direction.Axis.Y)) : now;
-            if (now.getFluidState().is(Fluids.WATER) && now.is(Blocks.WATER)) return Blocks.ICE.defaultBlockState();
-            if (now.is(Blocks.LAVA)) return Blocks.OBSIDIAN.defaultBlockState();
-            if (block instanceof IronBarsBlock && !now.is(Blocks.IRON_BARS) && !now.is(KeeperBlocks.RIMED_GLASS_PANE.get())) return KeeperBlocks.RIMED_GLASS_PANE.get().withPropertiesOf(now);
+            if (FeatureUtil.isFoliage(now)) return !glazed ? now : KeeperBlocks.ICE_BOUND_LEAVES.get().defaultBlockState();
+            if (now.is(BlockTags.LOGS)) return glazed && grown(p) ? KeeperBlocks.ICE_BOUND_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, now.getOptionalValue(RotatedPillarBlock.AXIS).orElse(Direction.Axis.Y)) : now;
+            if (now.is(Blocks.WATER)) return open && now.getFluidState().isSource() && field(s.seed(), p.getX() / 31.0, p.getZ() / 31.0, 58) < share * 1.5 ? Blocks.ICE.defaultBlockState() : now;
+            if (now.is(Blocks.LAVA)) return share < 1 ? now : Blocks.OBSIDIAN.defaultBlockState();
+            if (!now.getFluidState().isEmpty()) return now;
+            if (block instanceof FlowerPotBlock && !now.is(Blocks.FLOWER_POT)) return share < 0.6 ? now : Blocks.POTTED_DEAD_BUSH.defaultBlockState();
+            if (share > 0.6 && block instanceof IronBarsBlock && !now.is(Blocks.IRON_BARS) && !now.is(KeeperBlocks.RIMED_GLASS_PANE.get())) return KeeperBlocks.RIMED_GLASS_PANE.get().withPropertiesOf(now);
             if (!warm) {
                 if (block instanceof LanternBlock && !now.is(Blocks.SOUL_LANTERN) && !now.is(KeeperBlocks.FROZEN_LANTERN.get())) return KeeperBlocks.FROZEN_LANTERN.get().withPropertiesOf(now);
                 if (now.is(Blocks.TORCH) || now.is(Blocks.WALL_TORCH)) return AIR;
                 if (now.hasProperty(BlockStateProperties.LIT) && now.getValue(BlockStateProperties.LIT) && !now.is(Blocks.SOUL_CAMPFIRE)) return now.setValue(BlockStateProperties.LIT, false);
             }
-            if (block instanceof VineBlock) return AIR;
+            if (block instanceof VineBlock) return share < 1 ? now : AIR;
             if (block instanceof SnowLayerBlock || now.is(KeeperBlocks.RIMED_HUSK.get()) || now.is(KeeperBlocks.CREEPING_FROST.get())) return now;
             if (growth(now)) {
                 boolean upper = now.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && now.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER;
-                return !upper && hash(s.seed(), p.getX(), 64, p.getZ()) < 0.6 && b.get(p.below()).canOcclude() ? KeeperBlocks.RIMED_HUSK.get().defaultBlockState() : AIR;
+                if (warm && share < 1) return hash(s.seed(), p.getX(), 59, p.getZ()) > share * 0.8 ? now : upper ? AIR : b.get(p.below()).canOcclude() ? KeeperBlocks.RIMED_HUSK.get().defaultBlockState() : now;
+                return !upper && hash(s.seed(), p.getX(), 64, p.getZ()) < (tuft(p.getX(), p.getZ()) ? 0.5 : 0.07) && b.get(p.below()).canOcclude() ? KeeperBlocks.RIMED_HUSK.get().defaultBlockState() : AIR;
             }
             return now;
+        }
+
+        /** Frozen stalks stand together, as they grew. */
+        private boolean tuft(int x, int z) {
+            return field(s.seed(), x * 0.13, z * 0.13, 57) > 0.6;
         }
 
         /** Whether this log is part of a tree: up along it, or right beside it, there are leaves. */

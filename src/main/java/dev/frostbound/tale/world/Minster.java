@@ -45,6 +45,8 @@ public final class Minster {
     private static final int NEAR = 1500, FAR = 3000;
     /** How far its clearing, its road and its village reach at most. */
     static final int RADIUS = 240;
+    /** How far from it the first signs of the frost can be. */
+    static final int REACH = 490;
     /** No village of ours and no castle has its middle nearer than this. */
     public static final int KEEP_AWAY = RADIUS + 130;
 
@@ -60,7 +62,7 @@ public final class Minster {
         gameBus.addListener((ChunkEvent.Load e) -> {
             if (here == null || !(e.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
             var at = e.getChunk().getPos();
-            if (near(level, at.getMiddleBlockX(), at.getMiddleBlockZ()) != null && CathedralData.get(level.getServer()).fallen()) clear(level, e.getChunk());
+            if (near(level, at.getMiddleBlockX(), at.getMiddleBlockZ(), REACH) != null && CathedralData.get(level.getServer()).fallen()) clear(level, e.getChunk());
         });
     }
 
@@ -223,8 +225,12 @@ public final class Minster {
     // ------------------------------------------------------------------------- asking for it
     /** The cathedral, if (x, z) belongs to its grounds. */
     static Settlement.Site near(WorldGenLevel level, int x, int z) {
+        return near(level, x, z, RADIUS);
+    }
+
+    static Settlement.Site near(WorldGenLevel level, int x, int z, int reach) {
         Settlement.Site s = site(level);
-        return s != null && Math.max(Math.abs(s.heart().getX() - x), Math.abs(s.heart().getZ() - z)) <= RADIUS ? s : null;
+        return s != null && Math.max(Math.abs(s.heart().getX() - x), Math.abs(s.heart().getZ() - z)) <= reach ? s : null;
     }
 
     static Settlement.Site site(WorldGenLevel level) {
@@ -244,11 +250,12 @@ public final class Minster {
         return s != null && DeadZone.depth(s, x, z) > -margin;
     }
 
-    /** How much of the cold of that night still lies here: 0 outside of the dead zone and far below it, 1 well inside. It is over when the keeper has fallen. */
+    /** How much of the cold of that night still lies here: 1 in the dead zone, less and less on the long way out of it, 0 far below. It is over when the keeper has fallen. */
     public static double chill(ServerLevel level, BlockPos pos) {
-        Settlement.Site s = near(level, pos.getX(), pos.getZ());
-        if (s == null || pos.getY() < s.heart().getY() - 40 || CathedralData.get(level.getServer()).fallen()) return 0;
-        return Math.clamp(DeadZone.depth(s, pos.getX(), pos.getZ()) / 16, 0, 1);
+        Settlement.Site s = near(level, pos.getX(), pos.getZ(), REACH);
+        if (s == null || pos.getY() < s.heart().getY() - 60 || CathedralData.get(level.getServer()).fallen()) return 0;
+        double share = DeadZone.share(s, pos.getX(), pos.getZ());
+        return share * share;
     }
 
     // ------------------------------------------------------------------------- the air over it
@@ -257,7 +264,7 @@ public final class Minster {
         Settlement.Site s = site(level);
         if (s == null) return;
         List<ChunkAccess> changed = new ArrayList<>();
-        int x = SectionPos.blockToSectionCoord(s.heart().getX()), z = SectionPos.blockToSectionCoord(s.heart().getZ()), r = RADIUS / 16 + 1;
+        int x = SectionPos.blockToSectionCoord(s.heart().getX()), z = SectionPos.blockToSectionCoord(s.heart().getZ()), r = REACH / 16 + 1;
         for (int i = x - r; i <= x + r; i++) for (int j = z - r; j <= z + r; j++) {
             ChunkAccess chunk = level.getChunk(i, j, ChunkStatus.FULL, false);
             if (chunk != null && clear(level, chunk)) changed.add(chunk);

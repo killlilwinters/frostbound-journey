@@ -50,7 +50,7 @@ public final class MusicCues {
         if (level.dimension() != Level.OVERWORLD) return MusicCue.NONE;
         MusicCue outpost = OutpostModule.cue(player);
         if (outpost != MusicCue.NONE) return outpost;
-        if (Minster.chill(level, player.blockPosition()) > 0.3) return MusicCue.ABBEY;
+        if (Minster.chill(level, player.blockPosition()) > 0.9) return MusicCue.ABBEY;
         var village = level.registryAccess().get(ResourceKey.create(Registries.STRUCTURE, Frostbound.id("festive_village")));
         return village.isPresent() && level.structureManager().getStructureAt(player.blockPosition(), village.get().value()) != null
             ? MusicCue.BAZAAR : MusicCue.NONE;

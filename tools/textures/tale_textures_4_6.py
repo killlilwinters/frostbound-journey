@@ -394,7 +394,7 @@ def tapestry() -> Image.Image:
 
 # The bed: white linen at the head, and over it a quilt of patches as large as a hand
 def bed() -> dict[str, Image.Image]:
-    order = ("red", "cream", "green", "navy", "gold")
+    order = ("red", "gold", "green", "cream", "navy")                              # in both directions no patch has the neighbours that would make a flag
     wood, dark = hx("8a6641"), hx("6b4e31")
 
     def patch(col: int, row: int) -> Color:

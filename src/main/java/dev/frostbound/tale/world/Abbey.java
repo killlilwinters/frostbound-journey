@@ -1,10 +1,15 @@
 package dev.frostbound.tale.world;
 
+import dev.frostbound.keeper.KeeperBlocks;
+import dev.frostbound.nether.EverfrostIcicleBlock;
+import dev.frostbound.nether.NetherModule;
 import dev.frostbound.tale.ArchiveBlocks;
 import dev.frostbound.tale.CathedralBlocks;
 import dev.frostbound.tale.CathedralBlocks.Glass;
 import dev.frostbound.tale.StarBlocks;
 import dev.frostbound.worldgen.FrostboundBiomes;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -343,37 +348,56 @@ final class Abbey {
         Clutter.sign(b, p.at(3, 7, 1), p.ahead, "abbey.bell");
     }
 
-    /** An old tree without a single leaf. Its boughs reach out crooked, always away from the church. */
+    /** One of the old trees of the churchyard. It had no leaves that night, so the ice has taken every bough by itself, and hangs from them all. */
     private static void bareTree(Plan p, Brush b, Settlement.Site s) {
-        BlockState bark = Blocks.DARK_OAK_WOOD.defaultBlockState();
         BlockPos foot = p.o;
-        int h = b.in(7, 11);
-        double lean = b.turn(), x = 0, z = 0, away = Math.atan2(foot.getZ() - s.heart().getZ(), foot.getX() - s.heart().getX());
-        for (Direction d : Direction.Plane.HORIZONTAL) if (b.chance(0.7)) {
+        BlockState wood = KeeperBlocks.ICE_BOUND_LOG.get().defaultBlockState();
+        int h = b.in(8, 12), many = b.in(5, 7);
+        double lean = b.turn(), first = b.turn();
+        for (Direction d : Direction.Plane.HORIZONTAL) if (b.chance(0.6)) {
             BlockPos root = foot.relative(d);
-            b.open(root.above(), bark);
-            b.footing(root, 4, () -> bark);
+            b.open(root.above(), wood);
+            b.footing(root, 4, () -> wood);
         }
+        List<BlockPos> boughs = new ArrayList<>();
+        BlockPos trunk = foot;
         for (int y = 1; y <= h; y++) {
-            b.force(foot.offset((int) Math.round(x), y, (int) Math.round(z)), bark);
-            if (y < h / 2) b.open(foot.offset((int) Math.round(x) + 1, y, (int) Math.round(z)), bark);
-            double was = Math.round(x) * 31 + Math.round(z);
-            x += Math.cos(lean) * 0.3;
-            z += Math.sin(lean) * 0.3;
-            if (Math.round(x) * 31 + Math.round(z) != was) b.open(foot.offset((int) Math.round(x), y, (int) Math.round(z)), bark);
-            if (y < h / 2 || b.chance(0.25)) continue;
-            double a = away + (b.random().nextDouble() - 0.5) * 3.4, bx = x, bz = z, by = y;                       // one bough
-            int far = b.in(3, 6);
-            for (int k = 0; k < far; k++) {
-                a += (b.random().nextDouble() - 0.5) * 1.1;
-                bx += Math.cos(a);
-                bz += Math.sin(a);
-                boolean up = k > 0 && b.chance(0.55);
-                b.open(foot.offset((int) Math.round(bx), (int) by, (int) Math.round(bz)), k > 2 ? Blocks.DARK_OAK_FENCE.defaultBlockState() : bark);
-                if (up) b.open(foot.offset((int) Math.round(bx), (int) ++by, (int) Math.round(bz)), k > 2 ? Blocks.DARK_OAK_FENCE.defaultBlockState() : bark);
+            BlockPos next = foot.offset((int) Math.round(Math.cos(lean) * y * 0.14), y, (int) Math.round(Math.sin(lean) * y * 0.14));
+            b.force(next, wood);
+            if (next.getX() != trunk.getX() || next.getZ() != trunk.getZ()) b.open(next.below(), wood);                 // where it bends it holds on to itself
+            trunk = next;
+            int from = h - many;
+            if (y <= from) continue;
+            // the lower a bough, the longer; every one goes out and then up, away from the one below it
+            double a = first + (y - from) * 2.4;
+            int far = Math.max(1, (int) Math.round((h - y) * 0.6) + b.in(1, 3));
+            BlockPos at = next;
+            for (int k = 1; k <= far; k++) {
+                BlockPos out = next.offset((int) Math.round(Math.cos(a) * k), at.getY() - next.getY(), (int) Math.round(Math.sin(a) * k));
+                if (out.getX() != at.getX() && out.getZ() != at.getZ()) b.open(new BlockPos(out.getX(), at.getY(), at.getZ()), wood.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
+                b.open(out, wood.setValue(RotatedPillarBlock.AXIS, Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? Direction.Axis.X : Direction.Axis.Z));
+                boughs.add(out);
+                at = out;
+                if (k == far) icicle(b, out.above(), Direction.UP, b.in(1, 2));                                        // it ends in a point, like every twig
+                else if (k % 2 == 0) {
+                    at = out.above();
+                    b.open(at, wood);
+                }
             }
-            if (b.chance(0.3)) b.hang(foot.offset((int) Math.round(bx), (int) by - 1, (int) Math.round(bz)), b.in(1, 2), () -> Blocks.SOUL_LANTERN);
         }
+        icicle(b, trunk.above(), Direction.UP, 2);
+        if (b.chance(0.5)) b.hang(boughs.get(b.in(0, 2)).below(), 1, () -> Blocks.SOUL_LANTERN);
+        for (BlockPos bough : boughs) {
+            if (!b.chance(0.45)) continue;
+            int length = b.in(1, 2);
+            boolean free = true;
+            for (int k = 1; k <= length + 1; k++) free &= b.isOpen(bough.below(k));
+            if (free) icicle(b, bough.below(), Direction.DOWN, length);
+        }
+    }
+
+    private static void icicle(Brush b, BlockPos from, Direction tip, int length) {
+        for (int k = 0; k < length; k++) b.open(from.relative(tip, k), EverfrostIcicleBlock.segment(NetherModule.EVERFROST_ICICLE.get().defaultBlockState(), tip, k, length));
     }
 
     /** A pump, a bench and the board on which the abbey let the village know what it needed to know. */

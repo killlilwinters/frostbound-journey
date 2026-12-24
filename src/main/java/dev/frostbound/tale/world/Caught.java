@@ -25,7 +25,7 @@ final class Caught {
     /** One kind of company: who, how many, and how fast it was running (0 stood still, 1 as fast as it could). */
     private record Band(EntityType<? extends Mob> type, int least, int most, double spread) {}
 
-    private static final int CELL = 27;
+    private static final int CELL = 34;
 
     private Caught() {}
 
@@ -47,8 +47,9 @@ final class Caught {
             RandomSource random = RandomSource.create(s.seed() ^ i * 341873128712L ^ j * 132897987541L ^ 77);
             int cx = i * CELL + 4 + random.nextInt(CELL - 8), cz = j * CELL + 4 + random.nextInt(CELL - 8);
             Band band = bands.get(random.nextInt(bands.size()));
-            if (random.nextInt(9) < 2 || Dom.outside(dom.x(cx, cz), dom.z(cx, cz)) < 14 || DeadZone.depth(s, cx, cz) < 10) continue;
-            int many = band.least + random.nextInt(band.most - band.least + 1);
+            double share = DeadZone.share(s, cx, cz);
+            if (random.nextDouble() > 0.85 * share * Math.sqrt(share) || Dom.outside(dom.x(cx, cz), dom.z(cx, cz)) < 14) continue;
+            int many = share < 0.35 ? 1 : band.least + random.nextInt(band.most - band.least + 1);                    // the first ones one meets are alone
             for (int k = 0; k < many; k++) {
                 double a = random.nextDouble() * Math.PI * 2, r = k == 0 ? 0 : 1.3 + random.nextDouble() * band.spread;
                 double x = cx + 0.5 + Math.cos(a) * r, z = cz + 0.5 + Math.sin(a) * r;
@@ -123,7 +124,7 @@ final class Caught {
         BlockPos on = new BlockPos(bx, y, bz);
         int tall = (int) Math.ceil(type.getHeight());
         for (int k = 1; k <= tall; k++) for (int dx = type.getWidth() > 1 ? -1 : 0; dx <= (type.getWidth() > 1 ? 1 : 0); dx++) if (!b.isOpen(on.offset(dx, k, 0)) && !b.get(on.offset(dx, k, 0)).is(KeeperBlocks.CREEPING_FROST.get())) return;
-        if (!b.get(on).canOcclude() || DeadZone.depth(s, x, z) < 6) return;
+        if (!b.get(on).canOcclude() || DeadZone.share(s, x, z) < 0.1) return;
         double ax = x - s.heart().getX() - 0.5, az = z - s.heart().getZ() - 0.5;
         float yaw = (float) Math.toDegrees(Math.atan2(-ax, az)) + turn;
         IceBound.place(b.level(), type, new Vec3(x, y + 1, z), yaw, RandomSource.create(own), dress);

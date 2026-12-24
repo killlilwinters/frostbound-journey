@@ -89,7 +89,7 @@
 - Villages draw their centre (three), their fair (six) and every stall, game and sight in them from pools: `tools/spatial_blueprints/festive_village/market.py`
   and its README. `build.sh` there rebuilds and checks them in 15 seconds, `look.py` draws a piece without the game. `struct` in AutoShot logs what a village got.
 - **Balance is measured, not felt.** `tools/balance/stars.py` reads the real loot tables and the real mine, and plays 10,000 groups of friends. The smallest
-  portal takes 90 raw stars plus one for the igniter, and an outpost yields 41 (no Fortune) to 57 (Fortune III): two or three outposts, never one. Gifts, the
+  portal takes 90 raw stars plus one for the eye that finds the cathedral, and an outpost yields 41 (no Fortune) to 57 (Fortune III): two or three outposts, never one. Gifts, the
   slots and bartering only sweeten the way. Run it after touching the ore, the mine, the portal frame recipe, the gifts or the slots.
 - Giant alphabet blocks are 27 pieces of one block (`GiantToyBlock`). Each side shows its ninth of a 48 pixel painting (`toy_face()` in `gen_textures.py`).
 - A bad data file does not end the game, it leaves the client on an empty screen. Run the game tests first, they fail on it at once.

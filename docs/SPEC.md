@@ -38,6 +38,8 @@ Every gameplay number in the spec (blizzard odds, casino weights, HP scaling, Ci
 - [x] **M6** Frozen Nether: vanilla's Nether blocks and mobs recoloured while the game loads, cold fog and light, a frost pass over terrain, fortresses and bastions, steam over the lava, 6 frozen mobs with their own attacks, Flash Freeze (no sprinting, blue hearts, frosted screen), frost charges, bartering with winter goods, the Snowshoes enchantment in place of Soul Speed, own sounds, 10 game tests. Liberation does not thaw it
 - [x] **M7** Portal, Cloud Realm, Citadel, Frost King, liberation: North Star portal and compass, a cloud archipelago and the Workshop Citadel drawn from the seed (`castle/SantaCitadel`, `CloudIsland`, `CloudBridge`), the three-phase Frost King with pylons, indoor blizzard, last stand and Nutcracker cavalry, Santa and his elves with lines and shops, Scepter of the Solstice, Santa's Blessing, the celebration nights and the hero's discount, an advancement tab for the whole journey, 9 game tests (one plays the entire fight)
 - [x] **M8** NYE polish + dedicated-server QA: countdown clock with real-midnight sync (any year, any time zone), firework racks, sparklers, party poppers, three composed music discs, a synthesized soundscape (deep snow, steam, clockwork, padlock, Ice Blaze), village piers over steep ground, the fair and the workstations redrawn from vanilla's materials; checked with a dedicated server and a client over the network, and 51 game tests
+- [x] **AM9** Twelve fairy-tale lands with their own settlements, stories (`AM9_stories.md`), terrain, blocks and mobs, and a theme for every land of the mod.
+- [x] **AM9b** The unique cathedral (`addon7_cathedral_spark.md`, plan and decisions in `AM9b_plan.md`): one per world, 1500 to 3000 blocks out, kept in `CathedralData`; the frost round it (`DeadZone`: dead ground to 190 blocks, building up over another 250), creatures frozen in mid-step, the seal with its two chains, Weeping Frost Statues, the Fallen Arch-Deacon who turns into the Glacial Seraph, and the Solstice Spark, the only thing that lights the portal. Music: four versions of every theme by the hour, played only after a long stay (`MusicTimetable`).
 
 ### Structure templates already built (Astra, `data/frostbound/structure/`)
 
@@ -75,7 +77,7 @@ The names of the add-ons are **AM9** (biomes and soundtrack), **AM10** (Heavens 
 add-on milestones. The split exists only in the development workflow. **In the code and in the game there is none** (user, 2026-12-22): one solid
 mod with everything in it, so no separate jar, namespace, config switch, creative tab or "expansion" wording.
 
-**Stashed. Do not start it, and do not change M1 to M8 for it.** It comes after the eight milestones, and only once the user says yes.
+**The user cleared AM9 to AM13 on 2026-12-23, in this order.** Until then they were stashed behind the gate below.
 
 - Text: `docs/spec/addon_part1_biomes_1-6_music.md` and `docs/spec/addon_part2_biomes_7-12.md` (word for word).
 - Art: `docs/reference_art/addon/NN_<biome id>.jpg`, numbered like the dossiers. 11 surface biomes plus the Frost-Coral Caverns, which

@@ -81,17 +81,17 @@ def crack_item() -> Image.Image:
 
 
 def rope(grip: bool) -> Image.Image:
-    """Hemp laid in three strands, or the wool that is worked into it where the ringers take hold: red, cream and a grey that was blue once."""
+    """Hemp laid in three strands, or the wool that is worked into it where the ringers take hold: wine red all over, with one thread of old gold."""
     img = new()
     px = img.load()
     fine = noise("bell_rope", "grip" if grip else "hemp")
-    hemp, wool = pal("6e5637 84693f 9a7d4f b09363 c2a879"), (pal("6f2d2c 86393a 9a4a47"), pal("a99a80 bcae93 cfc3a9"), pal("44505f 536071 647184"))
+    hemp, wool = pal("6e5637 84693f 9a7d4f b09363 c2a879"), (pal("4f2026 5f2830 70323a"), pal("5a242b 6b2d35 7d3a41"), pal("96783f a98a4e b99b60"))
     for y in range(N):
         for x in range(N):
             turn = (x + y * 0.5) / 4 if not grip else (y + x * 0.5) / 5
             across = turn % 1
             if grip:
-                ramp_ = wool[int(turn) % 3]
+                ramp_ = wool[2 if 0.42 < across < 0.62 and int(turn) % 3 == 1 else int(turn) % 2]
                 px[x, y] = ramp_[int(np.clip(1 + 1.1 * fine[y, x] - (across < 0.14), 0, 2))]
             else:
                 px[x, y] = hemp[int(np.clip(3.4 - 5.2 * abs(across - 0.45) + 0.8 * fine[y, x], 0, 4))]

@@ -38,6 +38,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class GeoRenderers {
     private static final float DEG = Mth.DEG_TO_RAD;
+    private static final DataTicket<Boolean> ICED = DataTicket.create("frostbound_iced", Boolean.class);
     private static final DataTicket<Boolean> ARMS_BUSY = DataTicket.create("frostbound_arms_busy", Boolean.class);
     private static final DataTicket<Boolean> TAMED = DataTicket.create("frostbound_tamed", Boolean.class);
     private static final DataTicket<Boolean> SADDLED = DataTicket.create("frostbound_saddled", Boolean.class);
@@ -86,12 +87,12 @@ final class GeoRenderers {
         @Override
         public void extractRenderState(T mob, R state, float partialTick) {
             super.extractRenderState(mob, state, partialTick);
-            IceSkins.hold(mob, state);
+            state.addGeckolibData(ICED, IceSkins.hold(mob, state));                                                // the game's own render data is wiped after this
         }
 
         @Override
         public void submit(R state, PoseStack pose, SubmitNodeCollector nodes, CameraRenderState camera) {
-            super.submit(state, pose, IceSkins.over(state, nodes), camera);
+            super.submit(state, pose, Boolean.TRUE.equals(state.getGeckolibData(ICED)) ? IceSkins.over(nodes) : nodes, camera);
         }
 
         @Override

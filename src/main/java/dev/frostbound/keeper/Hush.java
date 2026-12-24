@@ -38,7 +38,7 @@ public final class Hush {
     }
 
     private static void onChoose(LevelEvent.PotentialSpawns event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || Minster.chill(level, event.getPos()) <= 0) return;
+        if (!(event.getLevel() instanceof ServerLevel level) || Minster.chill(level, event.getPos()) < 0.7) return;
         for (var old : List.copyOf(event.getSpawnerDataList())) event.removeSpawnerData(old);
         if (event.getMobCategory() == MobCategory.MONSTER) legion().forEach(event::addSpawnerData);
     }

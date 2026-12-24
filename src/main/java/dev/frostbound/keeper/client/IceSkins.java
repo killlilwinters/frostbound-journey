@@ -70,8 +70,8 @@ public final class IceSkins {
     }
 
     /** Stops the clock of its pose. */
-    public static void hold(LivingEntity mob, LivingEntityRenderState state) {
-        if (!mob.hasData(IceBound.HELD)) return;
+    public static boolean hold(LivingEntity mob, LivingEntityRenderState state) {
+        if (!mob.hasData(IceBound.HELD)) return false;
         IceBound ice = mob.getData(IceBound.HELD);
         state.setRenderData(HELD, true);
         state.walkAnimationPos = ice.stride();
@@ -79,6 +79,7 @@ public final class IceSkins {
         state.ageInTicks = ice.stride() * 40;
         state.hasRedOverlay = false;
         state.isFullyFrozen = false;
+        return true;
     }
 
     private static <T extends LivingEntity, S extends LivingEntityRenderState, M extends net.minecraft.client.model.EntityModel<? super S>> void render(RenderLivingEvent.Pre<T, S, M> event) {
@@ -89,8 +90,8 @@ public final class IceSkins {
     }
 
     /** For renderers that are not vanilla's: the collector to draw this one with. */
-    public static SubmitNodeCollector over(EntityRenderState state, SubmitNodeCollector nodes) {
-        return state.getRenderData(HELD) == null || nodes instanceof Icy ? nodes : new Icy(nodes);
+    public static SubmitNodeCollector over(SubmitNodeCollector nodes) {
+        return nodes instanceof Icy ? nodes : new Icy(nodes);
     }
 
     // ------------------------------------------------------------------------- the textures
