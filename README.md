@@ -48,7 +48,7 @@ Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the c
 | ✅ | **AM10** Santa's realm grows into the Heavens: the Chocolate Factory, gift trains and 8 confectionery biomes | [`AM10`](../../tree/AM10) |
 | ✅ | **AM10b** Living villages: the cowboy town of Almond Gulch, an archery range, dressed-up golems and raids out of the cold | [`AM10b`](../../tree/AM10b) |
 | ✅ | **AM11** RPG character upgrades: spend your normal XP in a new inventory tab and learn to withstand the winter | [`AM11`](../../tree/AM11) |
-| 🎁 | **AM12** Monster camps scattered through the biomes, and something that crawls out of the ground behind you | |
+| ✅ | **AM12** Monster camps scattered through the biomes, a lighthouse far out at sea, and something that crawls out of the ground behind you | [`AM12`](../../tree/AM12) |
 | 🎁 | **AM13** Many more surprises in the Lucky Gifts, so you almost never unwrap the same thing twice, giant gifts in the land to break into, and livelier villagers | |
 | 🎁 | **AM14** The whole mod in many languages, starting with Ukrainian | |
 
