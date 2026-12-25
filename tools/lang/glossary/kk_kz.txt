@@ -1,0 +1,27 @@
+Ойыншыға «сен» деп сөйлейміз (ойынның өзіндегідей). Кеден мен контрабандашының хаттарында ғана «сіз».
+%s жалғаусыз тұрады: есім не сан жеке, жалғау кейінгі сөзде (%s деген ойыншы, %s блоктай жер).
+Christmas = Жаңа жыл, мереке; Santa = Аяз ата; solstice = күнтоқырау (ең ұзақ түн); Solstice Spark = Күнтоқырау ұшқыны, Ұшқын
+Aurora Star = шұғыла жұлдыз (кені, құйма, блок); алыстан айтқанда «жұлдыз»; aurora = шұғыла; the Aurora Light = «Шұғыла» шамшырағы
+North Star = Темірқазық
+Frost King = Ызғар патша; Legion = Қосын, Ызғар қосыны; Frost Raiders = Ызғар шапқыншылары; Frost-Sworn Pillager = Ызғарға ант берген тонаушы
+outpost = бекініс; stockade = қорған; vault (outpost) = қазына; march, raid = жорық; labyrinth = шытырман; Labyrinth Warden = Шытырман күзетшісі
+Arch-Deacon Corvin = бас абыз Корвин; Keeper of the Seal = Мөр сақшысы; seal = мөр; cathedral = ұлы ғибадатхана; abbey = ғибадатхана; sexton = шырақшы; Brother / Sister = бауыр / апа
+Citadel = Шеберхана қамалы, Қамал; Great Hall = Үлкен зал; Santa's Cloud Realm = Аяз атаның бұлт елі; elf = эльф
+Confectionery Works = Кәмпит зауыты, Зауыт; Sky-Rail = Аспанжол; foreman, forewoman = жұмысбасы; vault = қазына; boiler house = қазандық; tempering wing = шынықтыру цехы; belts = таспа; wheel, valve = бұрау
+Almond Gulch = Бадам сайы, Сай; Hal Nougat = Хал Халуа; Nettie Nougat = Нетти Халуа; Constance Brittle = Констанция Қытырлақ; Abel Almond = Абель Бадам; Quill Carat = Квилл Карат; Lou Marzipan = Лу Марципан; Edith Inkwell = Эдит Сиясауыт; Dr. Philippa Crown = доктор Филиппа Азу; Big Dolores = Үлкен Долорес; Gazette = Сай хабаршысы; Sticky Spur = «Жабысқақ етік»; deputy = көмекші
+Spindle Hollow = Ұршық қойнауы; Old Dizzy = Кәрі Зырылдауық; Dorrit Whorl = Доррит Ұршықбас; Ream & Quire = Бума мен Парақ; Mrs. Skein = Шүйке апай; Ambrose Scruple = Амброз Мысқал; Pip Wisp = Пип Талшық; Professor = Профессор
+Sweetwater Landing = Тәттісу айлағы; Great Mug = Үлкен кесе; mug = кесе; ferry = сал; ferryman = салшы; Tam Stave = Тэм Күбі; Wick = Білте; taster = дәм татушы
+Halfway = Жартыжол бекеті; Hortensia Bell = Гортензия Қоңырау; Casimir Puff = Казимир Пыс; Little Ida = Кішкентай Ида; Vera Switch = Вера Тетік; Mr. Lund = Лунд мырза
+Valve Nine = Тоғызыншы бұрау (маңдайшада № 9 БҰРАУ); pipes = Бірінші ... Тоғызыншы; Gus Tappet = Гас Шүмек; Nell Gasket = Нелл Тығын; Old Ferrule = қарт Құрсау; Pip = Пип
+Camp Toastwood = «Қақтама» лагері; Marlow Crumb = Марлоу Үгінді; Captain Biscuit = Капитан Бисквит; Mister Puff = Мамық мырза
+Geyser Survey = Гейзер бекеті; vent = гейзер; Bartholomew Damp = Бартоломью Дымқыл; Octavia Fizz = Октавия Көпіршік; Ottoline Fenn = Оттолина Фенн; the Misses Plum = апалы-сіңлілі Алхорылар; Camilla Towel = Камилла Сүлгі; Otto Drizzle = Отто Сіркіреу; Committee = Алқа
+Juniper Tock = Арша Тақ; Bramble Tock = Бүлдірген Тақ; Tobias Tick = Тобиас Тық; Penny Ganache = Пенни Ганаш; Quillon Stamp = Квиллон Мөр
+Marigold = Раушан (қалыңдық та, «Раушан» кемесі де); Tobin = Тобин; Cormorant = «Суқұзғын»; Inspector Hale = инспектор Хейл; Captain Wrasse = капитан Алабұға; Mother Bream = Тыран апа; Drowned Bell = «Батқан қоңырау»; harbor = кемежай; customs = кеден; Harbormaster Oake = кемежай бастығы Емен; Postmistress Finch = пошта бастығы Сайрақ
+Warm Inn = Жылы қонақүй; Brother Fenwick = Фенвик бауыр; Wendel = Вендел; Berta = Берта; apothecary = емші; Anselm Still = Ансельм Тыныш; Sister Emberly = Эмберли апа; Osric Mason = Осрик Тасшы; Widow Ansel = жесір Ансель; Old Pell = қарт Пелл; Master Tallow = шебер Балауыз
+reindeer: Pudding = Бауырсақ; Duchess = Бәйбіше; Truffle = Трюфель
+Captain Frostbeard = Капитан Қыраусақал; Captain Rusk = капитан Қатқыл
+raccoon = жанат; blizzard = боран; marshmallow = зефир; s'more = қақтама; cotton candy = тәтті мақта; cone = орама; floss = қант талшығы; Rips = жұлма; rock candy = новат; hard candy = мұзкәмпит; lollipop = таяқшалы кәмпит; candy cane = асатаяқ кәмпит; gumdrop = мармелад; peppermint, mint = жалбыз; gingerbread = зімбірнан; toffee = ирис; nougat = халуа
+Frosted = қыраулы; Rimed = мұз құрсаған; Snow-Dusted = қар бүркеген; Frost- = аяз; Ice = мұз; Glacial = мұздық; ызғар = Патша мен Қосынға қатысты
+Hearthfire = ошақ оты; Crisp Air = саф ауа; Thaw = жібу; Frost-Sight = аязкөз; mimic = алдамшы; ornament = шырша моншағы
+Winter Skills = қыс өнері; warmth = жылу; range = атыс алаңы; Lucky Gift = бақ сыйлығы; Chaos / Jackpot / Supplies / Balanced = Аласапыран / Бақ қонған / Қор / Теңгерім
+pound = қадақ; mile = шақырым

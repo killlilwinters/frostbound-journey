@@ -51,7 +51,7 @@ Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the c
 | ✅ | **AM12** Monster camps scattered through the biomes, a lighthouse far out at sea, and something that crawls out of the ground behind you | [`AM12`](../../tree/AM12) |
 | ✅ | **AM13** Many more surprises in the Lucky Gifts, so you almost never unwrap the same thing twice, giant gifts in the land to break into, and livelier villagers | [`AM13`](../../tree/AM13) |
 | ✅ | **AM13b** Cotton candy trees with crowns like wool, and a land of their own for them, with raccoons that wash their supper | [`AM13b`](../../tree/AM13b) |
-| 🎁 | **AM14** The whole mod in many languages, starting with Ukrainian | |
+| ✅ | **AM14** The whole mod in 22 languages, starting with Ukrainian: 4,803 texts each, written and then read a second time | [`AM14`](../../tree/AM14) |
 
 \* **M** is a milestone, **AM** is an add-on milestone: it joined the plan later, so it is built after M1 to M8. The split only
 describes the order of work. In the game there is none: it is all one mod. 🎄

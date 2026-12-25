@@ -1,0 +1,67 @@
+# 용어집 — 서릿길 여정 (ko_kr)
+# 원어 = 번역 (비고)
+
+The Frostbound Journey = 서릿길 여정
+Aurora Star = 오로라 별 (원석 / 주괴 / 블록 / 광석), Aurora Dust = 오로라 가루
+Aurora-Infused = 오로라가 깃든
+the Aurora Light = 오로라 등대
+North Star Compass / Portal = 북극성 나침반 / 북극성 차원문
+the solstice = 동지, 동짓날 밤; eve of the solstice = 동지 전날
+Solstice Spark = 동지의 불씨
+Eye of the Solstice = 동지의 눈동자 (눈 = snow 와 헷갈리지 않게)
+Solstice Crystal = 동지 수정
+Frost King = 서리왕
+Arch-Deacon Corvin = 코빈 대부제; Fallen Arch-Deacon = 타락한 대부제; Keeper of the Seal = 봉인지기
+the Legion / Frost Legion = 군단 / 서리 군단
+Frost Raiders = 서리 습격자; Frost-Sworn Pillager = 서리에 맹세한 약탈자
+outpost = 전초기지; stockade = 목책
+the Citadel = 성채 (Workshop Citadel = 공방 성채); Great Hall = 대전당
+Confectionery Works / the Works = 제과 공장 / 공장; Sky-Rail = 하늘철도; Express = 급행
+Foreman = 작업반장; Treasury, Vault = 금고; Confectioner = 제과사
+Almond Gulch / the Gulch = 아몬드골; Gulch Gazette = 아몬드골 신보; Sticky Spur = 끈끈한 박차
+Spindle Hollow = 물레골; Old Dizzy = 빙글할멈; the Loose Thread = 풀린 실밥
+Sweetwater Landing = 단물나루; Valve Nine = 9번 밸브 (관은 1번~9번)
+Camp Toastwood = 노릇숲 캠프; Halfway = 중간역; the Warm Inn = 따뜻한 여관
+the Warm Foot = 따뜻한 발; the Drowned Bell = 가라앉은 종; the Honest Den = 정직한 소굴
+Geyser Survey = 간헐천 조사단
+Cotton Candy / Floss / Cone / Rips = 솜사탕 / 솜사탕 실 / 솜사탕 고깔 / 뜯은 솜사탕
+the Buried / Buried One = 묻힌 자
+Lobber = 얼음팔매꾼; Rime Weaver = 상고대 거미; Rimehorn = 상고대뿔
+Tin Sentry = 양철 보초; Nutcracker Golem = 호두까기 골렘 (Nutcracker = 호두까기)
+Gift Mimic = 선물 미믹; Tallow Mimic = 촛농 미믹; Runaway Parcel = 도망치는 소포
+Labyrinth Warden = 미궁 간수; Gilded Frost Warden = 금장 서리 간수
+Frost Bolt / Repeater = 서리 쇠뇌살 / 서리 연발쇠뇌; Flash Bolt = 순간 빙결탄
+Rimed Husk = 상고대 더께
+Frosted = 서리 앉은; Rimed = 상고대 낀; Snow-Dusted = 눈 살짝 덮인; Frost- = 서리
+Ornament = 장식 구슬; Tinsel = 반짝이 줄
+Lucky Gift = 행운의 선물; Gift Block = 선물 블록 [혼돈/대박/보급품/균형]
+Marshmallow = 마시멜로; S'more = 스모어; Graham Wafer = 통밀 크래커; Wafer = 웨하스
+Gumdrop = 젤리; Rock Candy = 얼음사탕; Hard Candy = 알사탕; Lollipop = 막대사탕
+Candy Cane = 지팡이 사탕; Peppermint = 박하; Mint = 민트; Glacier Mint = 빙하 민트
+Praline = 프랄린; Truffle = 트러플; Quilt = 조각 이불; Bellflower = 초롱꽃
+Hearth Sage = 화롯가 세이지; Ember Thyme = 잉걸 백리향; brazier = 화로
+Draft of Crisp Air = 상쾌한 공기의 탕약; Tonic of Hearthfire = 화롯불의 강장제; Elixir of Thaw = 해빙의 영약
+Winter Skills = 겨울 기술; Warmth = 온기; range = 활터
+
+# 사람과 동물
+Marigold 메리골드, Tobin 토빈, Anselm (Brother) 안셀름 수사, Anselm Still 안셀름 스틸
+Widow Ansel 앤설 과부댁, Osric Mason 석공 오스릭, Old Pell 펠 영감, Sister Emberly 엠벌리 수녀, Sister Maud 모드 수녀
+Inspector Hale 헤일 검사관, Captain Wrasse 래스 선장, Captain Frostbeard 서리수염 선장
+Harbormaster Oake 오우크 항만장, Halvard Moe 할바르 모, Postmistress Finch 핀치 우체국장, Aunt Ida 아이다 고모
+Nettie Nougat 네티 누가, Hal Nougat 핼 누가, Tobias Tick 토바이어스 틱, Quillon Stamp 퀼런 스탬프, Penny Ganache 페니 가나슈
+Ottoline Fenn 오톨라인 펜, Jory 조리, Bru 브루, Tam Stave 탬 스테이브, Wick 윅, Olle 올레, Pim 핌
+Gus Tappet 거스 태핏, Nell Gasket 넬 개스킷, Ferrule 페룰, Pip 핍
+Marlow Crumb 말로 크럼, Finn 핀, Tilda 틸다, Otis 오티스, Captain Biscuit 비스킷 대장
+Hortensia Bell 호텐시아 벨, Vera Switch 베라 스위치, Casimir Puff 카시미르 퍼프, Little Ida 꼬마 아이다, Mr. Lund 룬드 씨
+Constance Brittle 콘스턴스 브리틀 보안관, Dr. P. Crown 크라운 선생, Quill Carat 퀼 캐럿, Lou Marzipan 루 마지팬
+Edith Inkwell 이디스 잉크웰, Abel Almond 에이블 아몬드, Big Dolores 빅 돌로레스
+Dorrit Whorl 도릿 월, Ada 에이다, Ream & Quire 림과 콰이어, Mrs. Skein 스케인 부인, Tess 테스, Ambrose Scruple 앰브로즈 스크루플, Professor (너구리) 교수님
+Octavia Fizz 옥타비아 피즈 교수, Bartholomew Damp 바솔로뮤 댐프, Misses Plum 플럼 자매, C. Towel 카밀라 타월, Otto Drizzle 오토 드리즐
+Juniper Tock 주니퍼 톡, Bramble Tock 브램블 톡; 순록: Duchess 공작부인, Pudding 푸딩, Truffle 트러플
+
+# 배
+Cormorant 가마우지호, Marigold 메리골드호, Good Intent 선의호, Northern Lass 북쪽 아가씨호, Plover 물떼새호
+Two Sisters 두 자매호, Small Mercy 작은 자비호, Hopewell 희망호, Lark 종달새호
+furnace (공장) = 아궁이, furnaces under the world = 용광로; page = 종이/낱장 (책장 = bookshelf); gold pan = 접시; Frost Brute = 서리 거한; initials = 이름으로 풀어 씀
+Brother Fenwick 펜윅 수사, Berta 베르타 (조각 이불 모임), Wendel 웬델
+railroad switch = 선로 전환기 (짧게 전환기); trestle = 철교; counter (활터) = 접수대

@@ -1,0 +1,49 @@
+# Glosario es_es. Trato: tú (vosotros en plural). Mayúsculas como en el juego: solo la primera de cada nombre. Comillas «». 4113 sin punto.
+Aurora Star = estrella aurora (lingote de estrella aurora, mena de estrella aurora, estrella aurora en bruto)
+Aurora-infused = imbuido de aurora
+The Aurora Light = la Luz de la Aurora
+North Star Compass / Portal = brújula / portal de la Estrella Polar
+solstice = solsticio; Solstice Spark = Chispa del Solsticio (la Chispa); Eye of the Solstice = ojo del solsticio; Solstice Crystal = cristal del solsticio
+Santa Claus = Papá Noel; elf = elfo; goblin = goblin
+Frost King = Rey de la Escarcha
+Arch-Deacon Corvin = archidiácono Corvin; Keeper of the Seal = Guardián del Sello; Fallen Arch-Deacon = archidiácono caído
+Legion = la Legión (de la Escarcha); Frost Raiders = saqueadores de la Escarcha; Frost-Sworn Pillager = saqueador juramentado
+outpost = puesto; stockade = empalizada
+Citadel = la Ciudadela; Great Hall = el Gran Salón
+Confectionery Works = la Fábrica (Fábrica de Dulces); Foreman = capataz; Nettie = la encargada; Vault = cámara acorazada (la cámara); Counting House = contaduría; Tempering = sala de templado
+Sky-Rail = Ferrocarril Celeste; Sky-Rail Express = Expreso Celeste
+Almond Gulch = Barranco Almendra (el Barranco)
+Spindle Hollow = Vega del Huso; cotton candy = algodón de azúcar; Floss = hebras; Cone = cucurucho; Rips = jirones; bale = fardo
+Sweetwater Landing = Embarcadero Aguadulce (el Embarcadero); Valve Nine = Válvula Nueve; Camp Toastwood = Campamento Tostaleña; Halfway = Medio Camino; Geyser Survey = Estudio Géiser
+Buried One, the Buried = Enterrado, los Enterrados
+Lobber = Lanzarrocas; Rime Weaver = Tejedora de escarcha; Rimehorn = Cuernogélido
+Tin Sentry = Centinela de hojalata; Nutcracker Golem = Gólem cascanueces
+Gift Mimic = Mímico de regalo; Tallow Mimic = Mímico de sebo; Runaway Parcel = Paquete fugitivo
+Frost Bolt = Virote de escarcha; Frost Repeater = Ballesta repetidora de escarcha; Flash Bolt = Rayo congelante; Flash Freeze = Congelación súbita
+Warden (laberinto) = alcaide
+Frosted = escarchado; Rimed = cuajado de hielo; Snow-Dusted = nevado; Frost- = de escarcha / gélido; Rimed Husk = carcasa de hielo
+Ornament = adorno; tinsel = espumillón; stocking = calcetín
+Lucky Gift = regalo de la suerte; Gift Block = bloque de regalo (Caos, Premio gordo, Provisiones, Equilibrado)
+Marshmallow = malvavisco (nunca «nube»: aquí las nubes son nubes); S'more = galleta de hoguera; Graham Wafer = galleta maría; Wafer = barquillo; Gumdrop = gominola; Rock Candy = azúcar cande; Hard Candy = caramelo duro; lollipop = piruleta; candy cane = bastón de caramelo; toffee = tofe; dark chocolate = chocolate negro
+Hot Cocoa = cacao caliente; mug = taza
+Winter Skills = habilidades de invierno; Warmth = calor
+range = campo de tiro; bells, rails, coyotes = campanas, raíles, coyotes
+Bellflower = campánula; bog = ciénaga; Waystone Bell = campana guía
+Hearth Sage = salvia del hogar; Ember Thyme = tomillo de brasa; Glacier Mint = menta glaciar
+Elixir of Thaw = elixir de deshielo; Tonic of Hearthfire = tónico de fuego del hogar; Draft of Crisp Air = brebaje de aire fresco
+# Personas
+Marigold, Tobin, Corvin, Jory, Wendel, Berta, Fenwick, Bru, Wick, Olle, Pim, Pip, Finn, Tilda, Lund, Hale, Pell, Bram: igual
+Hal / Nettie Nougat = Hal / Nettie Turrón; Constance Brittle = Constanza Guirlache; Dr. Philippa Crown = Dra. Filipa Corona; Quill Carat = Quill Quilate
+Edith Inkwell = Edith Tintero; Lou Marzipan = Lou Mazapán; Abel Almond = Abel Almendra; Big Dolores = la Gran Dolores; The Sticky Spur = La Espuela Pegajosa
+Tam Stave = Tam Duela; Gus Tappet = Gus Tuerca; Nell Gasket = Nell Arandela; Ferrule = Virola
+Marlow Crumb = Marlow Miga; Captain Biscuit = Capitán Galleta
+Hortensia Bell = Hortensia Campana; Vera Points = Vera Agujas; Casimir Puff = Casimir Humo; Little Ida = la Pequeña Ida
+Octavia Fizz = Octavia Burbuja; Ottoline Fenn: igual; Bartholomew Damp = Bartolomé Remojo; Misses Plum = señoritas Ciruela; Camilla Towel = Camilla Toalla; Otto Drizzle = Otto Llovizna
+Anselm Still = Anselmo Quedo (Brother Anselm = Hno. Anselmo); Juniper / Bramble Tock = Enebro / Espino Toc
+Tobias Tick = Tobías Tic; Quillon Stamp = Quillon Sello; Penny Ganache: igual
+Dorrit Whorl = Dorrit Rueca; Old Dizzy = la Vieja Mareos; Ream & Quire = Resma y Pliego; Mrs. Skein = Sra. Madeja (La Hebra Suelta); Ambrose Scruple = Ambrosio Escrúpulo; Pip Wisp = Pip Brizna
+Captain Wrasse = capitán Mero; Mother Bream = Madre Dorada; Postmistress Finch = Pinzón; Oake = Roble; Osric Mason = Osric Cantero; Master Tallow = Maestro Sebo
+Captain Frostbeard = capitán Barbaescarcha
+Cormorant = el Cormorán; el Marigold (barco)
+The Warm Inn = la Posada Cálida; The Warm Foot = El Pie Caliente; The Drowned Bell = La Campana Ahogada
+Truffle (reindeer, pet) = Trufa

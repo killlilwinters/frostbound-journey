@@ -1,0 +1,43 @@
+# Namen en begrippen, in alle lijsten gelijk
+# Aanspreekvorm: je. Aanhalingstekens “ ”. Tijd: 24 uur (11:52 p.m. = 23:52) of "acht minuten voor twaalf". Blok- en voorwerpnamen: alleen eerste letter groot, zoals het spel.
+
+The Frostbound Journey = Reis door weer en winter
+Aurora Star = Auroraster (Aurorasterstaaf, -blok, -erts; Ruwe auroraster)
+Aurora-Infused … = Aurorahelm, -kuras, -beenstukken, -laarzen
+aurora (aan de hemel) = noorderlicht; voor dingen: Aurora-
+The Aurora Light = vuurtoren Aurora
+North Star … = Poolsterkompas, Poolsterportaal
+solstice = midwinter; Solstice Spark = Midwintervonk (de Vonk); Eye of the Solstice = Midwinteroog; Solstice Crystal = midwinterkristal; eve of the solstice = avond voor midwinter
+Frost King = Vorstkoning; Santa = Kerstman; elf = elf; Cloud Realm = Wolkenrijk
+Arch-Deacon Corvin = aartsdiaken Corvin; Keeper of the Seal = zegelbewaarder; the seal = het zegel
+Legion = Vorstlegioen, het Legioen; Frost Raiders = vorstrovers; Frost-Sworn Pillager = Vorstgezworen rover
+Outpost = buitenpost; vault = kluis; Vault Key = Kluissleutel; stockade = palissade
+Citadel = Citadel; Great Hall = Grote Zaal; Treasury = schatkamer
+Confectionery Works = Suikerwerkfabriek (de Fabriek); Golden Confectioner Key = Gouden suikerbakkerssleutel; brass wrench = moersleutel
+Sky-Rail = Luchtspoor; Express = Luchtspoorexpres; Foreman = voorman, forewoman = voorvrouw
+cathedral = kathedraal; abbey = abdij; Hushed Parish = Verstilde parochie
+Cotton Candy = suikerspin; Floss = suikerdraden; Cone = puntzak; Rips = Plukken suikerspin
+Spindle Hollow = Spindeldal; Old Dizzy = Dolle Toos
+Almond Gulch = Amandelkloof (de Kloof); range = schietbaan; Gulch Gazette = De Kloofbode; Big Dolores = Dikke Dolores
+Sweetwater Landing = Steiger Zoetewater; Valve Nine = Kraan Negen; Camp Toastwood = Kamp Roosterhout; Halfway = Halverwege
+Geyser Survey = Geiserdienst; Warm Foot = De Warme Voet; Drowned Bell = De Verdronken Klok; Glass-Pipe Gorge = Glasbuizenravijn
+Buried One = Begravene; Lobber = Brokkenwerper; Rime Weaver = IJzelweefster; Rimehorn = IJzelhoorn
+Tin Sentry = Tinnen schildwacht; Nutcracker Golem = Notenkrakergolem; Gift Mimic = Cadeaubijter; Tallow Mimic = Talgbijter; Runaway Parcel = Weggelopen pakket
+Frost Brute = Vorstbruut; Ice Walker = IJsloper; Ice Blaze = IJsvlam; Frost Wraith = Vorstschim; Labyrinth Warden = Labyrintwachter; Goblin = kobold
+Frost Bolt = Vorstschicht; Frost Repeater = Vorstrepeteerboog; Flash Bolt = Vriesflits
+Frosted = Berijpt; Rimed = Beijzeld; Snow-Dusted = Besneeuwd; Frost- = Vorst-; Rimed Husk = Beijzeld omhulsel
+Ornament = kerstbal; tinsel = engelenhaar; sleigh bell = arrenbel; Lucky Gift = gelukscadeau
+Marshmallow = marshmallow; S'more = kampvuurkoek; Graham Wafer = mariakaakje; Gumdrop = winegum; Rock Candy = kandij; Hard Candy = zuurtje; Candy Cane = zuurstok; Lollipop = lolly; Butterscotch = boterbabbelaar; Gingerbread = peperkoek; hot cocoa = warme chocolademelk
+Winter Skills = Wintervaardigheden; Warmth = warmte; Countdown Clock = Aftelklok; High Striker = Kop-van-jut
+
+# Mensen
+Marigold, Tobin, Pip, Jory, Olle, Pim, Hale, Corvin, Marlow, Finn, Tilda: blijven
+Nettie/Hal Nougat = Noga; Constance Brittle = Bros; Abel Almond = Amandel; Quill Carat = Karaat; Dr. P. Crown = Kroon; Lou Marzipan = Marsepein; Edith Inkwell = Inktpot
+Captain Frostbeard = kapitein Vorstbaard; Captain Wrasse = kapitein Lipvis; Mother Bream = moeder Brasem; Oake = Van Eyk; Weir = Van der Sluis; Fuller = Volder; Reed = Riet
+Anselm Still = Anselm Stil; Brother Anselm = broeder Anselmus; Bartholomew Damp = Bartholomeus Damp; Prof. Octavia Fizz = Octavia Bruis; Misses Plum = dames Pruim; C. Towel = Badstof; O. Drizzle = Motregen
+Hortensia Bell = Bel; Vera Switch = Wissel; Casimir Puff = Puf; Little Ida = Kleine Ida; Gus Tappet = Guus Klep; Nell Gasket = Nel Pakking; Ferrule = Flens
+Tam Stave = Duig; Marlow Crumb = Kruimel; Captain Biscuit = kapitein Biscuit; Dorrit Whorl = Zwier; Mrs. Skein = mevrouw Streng; Ream & Quire = Riem & Katern; Ambrose Scruple = Ambrosius Scrupel
+Juniper & Bramble Tock = Linde & Braam Tok; Tobias Tick = Tik; Quillon Stamp = Stempel; Postmistress Finch = postmeesteres Vink; Captain Rusk = kapitein Rusk
+Schepen: Marigold; Cormorant = Aalscholver
+
+Brother Fenwick = broeder Fenwick; Agnes Wick = Agnes Lont; Hester & Bram Cooper = Kuiper; Wendel blijft; Truffle (rendier) = Truffel

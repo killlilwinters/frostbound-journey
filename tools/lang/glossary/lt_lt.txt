@@ -1,0 +1,57 @@
+# Lietuvių kalba (lt_lt): vardai ir terminai, vienodi visuose sąrašuose
+# Kreipinys: „jūs“, kaip žaidime. Vaikų rašteliuose ir laiškuose artimiesiems „tu“. Kabutės „ “. Bloko pavadinime didžioji tik pirmoji raidė.
+
+## Pagrindiniai
+The Frostbound Journey = Kelionė per speigą
+Aurora Star = Pašvaistės žvaigždė (liejinys, blokas, rūda, neapdorota)
+Aurora-Infused = pašvaistės (šalmas, antkrūtinis, kelnės, batai)
+aurora = pašvaistė; the Aurora Light = Pašvaistės švyturys
+North Star Compass / Portal = Šiaurinės žvaigždės kompasas / portalas
+solstice = saulėgrįža; Solstice Spark = Saulėgrįžos kibirkštis; Eye = Saulėgrįžos akis; Crystal = saulėgrįžos kristalas
+Frost King = Speigo karalius
+Arch-Deacon Corvin = arkidiakonas Korvinas; Keeper of the Seal = Antspaudo sargas; seal = antspaudas
+Legion = Legionas; Frost Raiders = Speigo plėšikai; Frost-Sworn Pillager = Speigui prisiekęs plėšikas; outpost = forpostas
+Citadel = Citadelė; Great Hall = Didžioji menė
+the Works = Fabrikas, Saldumynų fabrikas; Sky-Rail = Dangaus geležinkelis; Express = Dangaus ekspresas
+Foreman = meistras (Ledyno meistras, Goblinų meistras); Treasury = iždinė; Vault = saugykla
+Almond Gulch = Migdolų dauba (Dauba); Spindle Hollow = Verpstės loma
+Cotton Candy = cukraus vata; Cone = ragelis; Floss = vatos gijos; Rips = vatos skiautės
+Buried One = Palaidotasis; Lobber = Svaidytojas; Rime Weaver = Šarmos audėjas; Rimehorn = Šarmaragis
+Tin Sentry = Alavinis sargybinis; Nutcracker Golem = Spragtuko golemas (Spragtukas)
+Gift Mimic = Dovanų mimikas; Tallow Mimic = Lajinis mimikas; Runaway Parcel = Pabėgęs siuntinys
+Frost Bolt = Speigo strėlė; Frost Repeater = Daugiašūvis speigo arbaletas; Flash Bolt = Stingdanti strėlė
+Rimed Husk = Ledo kevalas
+Frosted = šerkšnotas; Rimed = apledėjęs; Snow-Dusted = apsnigtas; Frost- = speigo
+Ornament = eglutės žaisliukas; Lucky Gift = Laimės dovana; Gift Block = Dovanų blokas
+Marshmallow = zefyras; S'more = laužo sausainis su zefyru; Graham Wafer = medaus vaflis; Gumdrop = guminukas
+Rock Candy = cukraus kristalas; Hard Candy = ledinukas; Lollipop = čiulpinukas; Candy Cane = cukrinė lazdelė
+Peppermint = pipirmėtė; Praline = pralinė; Gingerbread = meduolis
+Winter Skills = Žiemos įgūdžiai; Warmth = šiluma; range = šaudykla
+Santa Claus = Kalėdų Senelis; Workshop Elf = Dirbtuvių elfas; Raccoon = meškėnas; Reindeer = šiaurės elnias
+Festive = šventinis; Glacial = ledyno; permafrost = įšalas; Warden = prižiūrėtojas
+
+## Vietos
+Halfway = Pusiaukelė; Valve Nine = Devintasis vožtuvas (vamzdžiai: Pirmasis ... Devintasis)
+Sweetwater Landing = Saldžioji prieplauka; Camp Toastwood = Skrebučio stovykla
+the Warm Inn = Šiltoji užeiga; the Drowned Bell = „Paskendęs varpas“; the Remedy = „Vaistas“; First Bank of the Gulch = Pirmasis Daubos bankas
+Geyser Survey = Geizerių tarnyba; vent = anga; Sky / House above = namai virš debesų
+
+## Žmonės
+Marigold = Merigolda (ir laivas „Merigolda“); Tobin = Tobinas; Cormorant = „Kormoranas“
+Brother Anselm = brolis Anselmas; Brother Fenwick = brolis Fenvikas; Anselm Still = Anselmas Tylenis; Sister Emberly = sesuo Emberlė; Sister Maud = sesuo Mauda
+Osric Mason = Osrikas Mūrininkas; Widow Ansel = našlė Anselienė; Old Pell = Senasis Pelas; Little Wren = Mažoji Zylė
+Weir = Vandeniai (Simonas Vandenis, Prudencija Vandenienė); Reed = Nendrės (Tamsina Nendrytė); Fuller = Milai (Nana Milienė); Oake = Ąžuolai (Ąžuolas, Marta Ąžuolienė)
+Captain Frostbeard = kapitonas Speigabarzdis; Captain Wrasse = kapitonas Ešerys; Inspector Hale = inspektorius Krušas; Mother Bream = motušė Karšienė
+Keeper Halvard Moe = švyturio sargas Halvardas Mojus; Postmistress Finch = pašto viršininkė Kikilė; Master Tallow = meistras Lajus
+Gus Tappet = Gustas Stūmoklis; Nell Gasket = Nelė Tarpinė; Ferrule = Antgalis; Pip = Pipiras
+Hortensia Bell = Hortenzija Varpė; Vera Switch = Vera Iešmė; Casimir Puff = Kazimieras Pūkštis; Little Ida = Mažoji Ida; Mr. Lund = ponas Lundas
+Marlow Crumb = Morkus Trupinys; Captain Biscuit = kapitonas Sausainis; Finn = Finas; Bo = Bertas; Edda = Eda
+Ottoline Fenn = Otolina Fenė; Jory = Joris; Bru = Brunė; Tam Stave = Tamas Šulas; Wick = Vikis; Olle = Olis; Pim = Pimas
+Dorrit Whorl = Doritė Sūkurė; Old Dizzy = Senoji Sukutė; Ream & Quire = Rizmas ir Lankas; Mrs. Skein = ponia Sruogienė; Tess = Tesė; Ambrose Scruple = Ambrozijus Skrupulas; Professor (raccoon) = Profesorius
+Abel Almond = Abelis Migdolas; Big Dolores = Didžioji Doloresa; Hal Nougat = Halas Nuga; Nettie Nougat = Netė Nuga; Quill Carat = Kvilas Karatas; Dr. P. Crown = dr. F. Karūnėlė
+Constance Brittle = Konstancija Trapė (K. T.); Lou Marzipan = Lu Marcipanė; Edith Inkwell = Edita Rašalinė (E. R.); Fudge = Irisas
+Bartholomew Damp = Baltramiejus Drėgnius; Octavia Fizz = Oktavija Burbulė; C. Towel = K. Frotė; Otto Drizzle = O. Dulksna; the Misses Plum = panelės Slyvaitės
+Juniper Tock = Kadagė Takė; Bramble Tock = Erškėtis Takas; Tobias Tick = Tobijas Tikas; Penny Ganache = Penė Ganašė; Quillon Stamp = Kvilonas Ženklas
+Reindeer: Truffle = Triufelis; Duchess = Hercogienė; Pudding = Pudingas
+Katedros kapinės: Matthew Broom = Matas Šluota; Agnes Wick = Agnė Dagtienė; Robin Slate = Robinas Skalūnas; Little Posy = Mažoji Žibutė; Hester and Bram Cooper = Estera ir Bramas Kubiliai; Old Simeon = Senasis Simeonas; Wendel = Vendelis
+Berta (skiautininkės) = Berta

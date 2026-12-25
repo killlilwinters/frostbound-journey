@@ -1,0 +1,41 @@
+# 霜封之旅 —— 译名表（简体中文）
+# 称呼玩家：你。标点：全角。引号：“ ”。钟点写作 11:52。
+The Frostbound Journey = 霜封之旅
+Aurora Star = 极光星（矿石 / 粗极光星 / 极光星锭 / 极光星块；装备：极光头盔……）
+aurora = 极光；the Aurora Light = 极光灯塔
+North Star Compass / Portal = 北极星指针 / 北极星传送门
+solstice = 冬至；Solstice Spark = 冬至星火（星火）；Eye = 冬至之眼；Crystal = 冬至水晶；Scepter = 冬至权杖
+Frost King = 冰霜之王（“国王”）；seal = 封印；chain = 锁链；heart of ice = 冰之心
+Arch-Deacon Corvin = 大执事科尔文；Fallen Arch-Deacon = 堕落大执事；Keeper of the Seal = 守印人
+Frost Legion = 冰霜军团；Frost Raiders = 冰霜袭击者；Frost-Sworn Pillager = 霜誓掠夺者；outpost / stockade = 前哨站 / 寨子
+Workshop Citadel = 工坊城堡（城堡）；Great Hall = 大厅
+Solstice Confectionery Works = 冬至糖果工厂（工厂）；Sky-Rail (Express) = 天空铁路（天空快车）；foreman = 工头；treasury / vault = 金库
+raider vault = 宝库；Vault Key = 宝库钥匙；Labyrinth Warden = 迷宫看守
+great cathedral = 大教堂；abbey = 修道院；Hushed Parish = 静默教区
+Almond Gulch = 杏仁谷；Spindle Hollow = 纺锤坳；Sweetwater Landing = 甜水渡；Valve Nine = 九号阀
+Halfway (Station) = 半路站；Camp Toastwood = 烤林营地；Warm Inn = 暖泉客栈；Geyser Survey = 间歇泉观测站
+Cotton Candy = 棉花糖；Floss = 糖丝；Cone = 纸筒棉花糖；Rips = 棉花糖碎絮
+Marshmallow = 棉花软糖；S'more = 夹心饼；Graham Wafer = 全麦饼干；Gumdrop = 果味软糖；Rock Candy = 冰糖；Hard Candy = 硬糖
+Caramel = 焦糖；Praline = 果仁糖；Toffee = 太妃糖；Golden Truffle = 金松露；Lollipop = 棒棒糖
+Buried One = 雪埋者；Lobber = 抛冰者；Rime Weaver = 凇织蛛；Rimehorn = 凇角兽；Ice Walker = 冰行尸；Ice Blaze = 冰焰人
+Tin Sentry = 锡兵哨卫；Nutcracker Golem = 胡桃夹子傀儡；Gift Mimic = 礼物拟态怪；Tallow Mimic = 蜡脂拟态怪；Runaway Parcel = 逃跑的包裹
+Frost Bolt = 寒霜弩箭；Frost Repeater = 寒霜连弩；Flash Bolt = 急冻弹；Flash Freeze = 急冻；Snowball Goblin = 雪球哥布林
+Frosted = 覆霜；Rimed = 雾凇 / 凇；Snow-Dusted = 落雪；Frost- = 冰霜 / 寒霜 / 霜；Rimed Husk = 凇壳
+Ornament = 彩球；Lucky Gift = 幸运礼物；Gift Block = 礼物方块
+Winter Skills = 冬日技能；Warmth = 体温；Hearthfire = 炉火；Hearth Brazier = 炉火火盆；range = 靶场（铃铛、滑轨、郊狼）
+Hearth Sage = 炉心鼠尾草；Ember Thyme = 余烬百里香；Glacier Mint = 冰川薄荷
+Marigold = 玛丽戈德；Tobin = 托宾；the Cormorant = 鸬鹚号；the Marigold = 玛丽戈德号
+Hal Nougat = 哈尔·牛轧；Nettie Nougat = 内蒂·牛轧；Abel Almond = 阿贝尔·杏仁；Big Dolores = 大多洛蕾丝；Constance Brittle = 康斯坦丝·布里特
+Dr. Philippa Crown = 克朗医生；Quill Carat = 奎尔·克拉；Lou Marzipan = 露·马孜潘；Edith Inkwell = 伊迪丝·英克韦尔
+Bartholomew Damp = 巴塞洛缪·丹普；Octavia Fizz = 奥克塔维娅·菲兹；the Misses Plum = 李子姐妹；C. Towel = 陶尔护士；O. Drizzle = 小奥托
+Ottoline Fenn = 奥托琳·芬；Jory = 乔里；Bru = 布鲁；Tam Stave = 塔姆·斯塔夫；Wick = 威克；Olle = 奥勒；Pim = 皮姆
+Gus Tappet = 格斯·塔佩特；Nell Gasket = 内尔·加斯基特；Ferrule = 费鲁尔；Pip = 皮普
+Marlow Crumb = 马洛·克拉姆；Captain Biscuit = 饼干队长；Finn = 芬恩；Tilda = 蒂尔达；Otis = 奥蒂斯
+Hortensia Bell = 霍滕西娅·贝尔（贝尔太太）；Vera Switch = 薇拉·斯威奇；Casimir Puff = 卡西米尔·帕夫；Little Ida = 小伊达；Mr. Lund = 伦德先生
+Dorrit Whorl = 多丽特·沃尔；Old Dizzy = 老晕晕；Ream & Quire = 阿令与阿刀；Mrs. Skein = 斯凯恩太太；Tess = 苔丝；Ambrose Scruple = 安布罗斯·斯克鲁；Professor = 教授；Ada = 艾达
+Juniper / Bramble Tock = 朱妮珀 / 布兰布尔·托克；Anselm Still = 安瑟姆·斯蒂尔；Brother Anselm = 安瑟姆修士；Brother Fenwick = 芬威克修士
+Captain Frostbeard = 霜须船长；Captain Wrasse = 拉斯船长；Inspector Hale = 黑尔督察；Old Pell = 老佩尔；Harbormaster Oake = 奥克港务长；Mother Bream = 布里姆大妈
+Sister Emberly = 恩伯莉修女；Osric Mason = 奥斯里克·梅森；Widow Ansel = 安塞尔大娘；Aunt Ida = 伊达姨妈
+Tobias Tick = 托拜厄斯·蒂克；Quillon Stamp = 奎隆·斯坦普；Penny Ganache = 佩妮·甘纳许
+Berta = 贝尔塔（拼布小组）；Truffle（驯鹿）= 松露；Birdie = 啾啾
+above the weather = 风雪之上；Wendel = 温德尔；Robin Slate = 罗宾·斯雷特；Wat Slater = 沃特·斯莱特；Old Simeon = 老西米恩

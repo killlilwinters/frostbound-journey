@@ -25,6 +25,9 @@ name of the English one (`1_names.txt` ...) and is UTF-8. The remarks in the lis
 - Books: a page holds 14 lines of about 19 letters. Too long: say it shorter, never drop the point of the page.
 - The line above the hotbar (gifts, messages) stays under 440 pixels, about 75 letters.
 
+To mend a finished language, let the tool write its lists again (`python tools/lang/pack.py export <folder> uk_ua`), change what is wrong and build it
+from that folder. The names of things are kept in `glossary/`. The same way the other languages follow when an English text changes: its number is the same in every language.
+
 ## How it should read
 
 1. **As if it had been written in your language.** Say each text aloud: would somebody there put it that way on a sign, in a letter, in a bill? Never follow the

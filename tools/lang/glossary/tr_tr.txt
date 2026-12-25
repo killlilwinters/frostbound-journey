@@ -1,0 +1,46 @@
+# Adlar ve terimler, bütün listelerde aynı
+# Hitap: siz (oyundaki gibi); yakınlar arasında ve çocukların yazılarında sen. Tırnak “ ”, kesme ’, saat 23.52, tire –
+
+Aurora Star = Aurora Yıldızı (Külçesi, Bloğu, Cevheri; Ham Aurora Yıldızı); Aurora-Infused … = Aurora Miğferi, Göğüslüğü, Tozluğu, Çizmesi
+aurora = kutup ışığı; The Aurora Light = Aurora Feneri
+North Star … = Kutup Yıldızı Pusulası, Kutup Yıldızı Geçidi
+solstice = gün dönümü; Solstice Spark = Gün Dönümü Kıvılcımı (Kıvılcım); Eye … = Gün Dönümü Gözü; Crystal = Gün Dönümü Kristali
+Frost King = Ayaz Kral; Santa = Noel Baba; Christmas = Noel; New Year = yeni yıl
+Arch-Deacon Corvin = Başdiyakoz Corvin; Keeper of the Seal = Mührün Bekçisi
+Legion = Ayaz Lejyonu, Lejyon; Frost Raiders = Ayaz Haydutları; Frost-Sworn Pillager = Ayaz Yeminli Yağmacı
+outpost, stockade = karakol; vault altında = mahzen; Vault Key = Mahzen Anahtarı
+Citadel = Hisar (Atölye Hisarı); Great Hall = Büyük Salon
+Confectionery Works = Şekerleme Fabrikası, Fabrika; vault = kasa; Golden Confectioner Key = Altın Şekerlemeci Anahtarı; brass wrench = Pirinç Anahtar (İngiliz anahtarı)
+Sky-Rail = Gök Hattı; Express = Ekspres; foreman = ustabaşı; tempering wing = temperleme kanadı; belts = bantlar
+great cathedral = büyük katedral; abbey = manastır; The Hushed Parish = Suskun Mahalle
+Cotton Candy = Pamuk Şeker; Floss = Şeker Teli; Cone = Külah; Rips = Pamuk Şeker Tutamları
+Spindle Hollow = Kirmenköy; Old Dizzy = İhtiyar Fırdöndü
+Almond Gulch = Bademdere; range = Ok Meydanı; Gulch Gazette = Bademdere Postası; Big Dolores = Koca Dolores; The Sticky Spur = Yapışkan Mahmuz
+Sweetwater Landing = Tatlısu İskelesi; Valve Nine = Dokuzuncu Vana; Camp Toastwood = Közlükoru Kampı; Halfway = Yarıyol
+Geyser Survey = Gayzer Araştırması; Warm Foot = Sıcak Ayak; Warm Inn = Sıcak Han; Drowned Bell = Batık Çan; The Remedy = Deva
+Buried One = Gömülü; Lobber = Gülleci; Rime Weaver = Buz Dokuyucu; Rimehorn = Buzboynuz
+Tin Sentry = Kurşun Asker; Nutcracker Golem = Fındıkkıran Golem; Gift Mimic = Taklitçi Hediye; Tallow Mimic = Taklitçi Mum; Runaway Parcel = Kaçak Paket
+Frost Brute = Ayaz Devi; Ice Walker = Buz Gezgini; Ice Blaze = Buzul Blaze; Frost Wraith = Ayaz Hayaleti; Labyrinth Warden = Labirent Muhafızı
+Glacial Foreman = Buzul Ustabaşı; Goblin Foreman = Goblin Ustabaşı; Ice Piglin = Buz Piglini; Brute = Zalim Buz Piglini
+Frost Bolt = Ayaz Oku; Frost Repeater = Seri Ayaz Arbaleti; Flash Bolt = Donduran Ok
+Frosted = Kırağılı; Rimed = Buz Tutmuş; Snow-Dusted = Kar Serpili; Frost- = Ayaz; Glacial = Buzul; Rimed Husk = Buz Tutmuş Kabuk
+Ornament = süs; Lucky Gift = Şans Hediyesi; Gift Block = Hediye Bloğu
+Marshmallow = Marşmelov; S'more = Kamp Bisküvisi; Graham Wafer = Petibör; Wafer = Gofret; Gumdrop = Jöle Şekeri; Rock Candy = Nöbet Şekeri; Hard Candy = Akide Şekeri; Lollipop = Lolipop; Candy Cane = Baston Şeker; truffle = trüf; toffee = karamel; fudge = bonbon
+Winter Skills = Kış Becerileri; Warmth = Isı; Countdown Clock = Geri Sayım Saati; High Striker = Güç Çanı; fair = panayır
+Crisp Air = Berrak Hava; Hearthfire = Ocak Ateşi (Toniği); Thaw = Çözülme; Frost Resistance = Ayaz Direnci; Frost-Sight = Ayaz Görüşü
+kelp = su yosunu; Nether Wart = Nether yumrusu; Snowball Gallery = Kar Topu Poligonu, Gallery Bell = Poligon Çanı
+Hearth Sage = Ocak Adaçayı; Ember Thyme = Köz Kekiği; Glacier Mint = Buzul Nanesi; raccoon = rakun
+
+# Kişiler
+Aynı kalanlar: Marigold, Tobin, Corvin, Jory, Bru, Wick, Olle, Pim, Pip, Finn, Tilda, Otis, Bram, Osric, Anselm Still, Lou Marzipan, Hale, Bay Lund, Ottoline Fenn
+Hal / Nettie Nougat = Hal / Nettie Nugat; Mr. Damp = Bay Bartholomew Buğu; Prof. (Octavia) Fizz = Profesör Octavia Fışkır; Otto Drizzle = Otto Çisenti; C. Towel = Camilla Havlu; Misses Plum = Erik Hanımlar
+Gus Tappet = Gus Supap; Nell Gasket = Nell Conta; Old Ferrule = İhtiyar Bilezik; Tam Stave = Tam Kasnak
+Marlow Crumb = Marlow Kırıntı; Captain Biscuit = Kaptan Bisküvi
+Hortensia Bell = Hortensia Çan (Bayan Çan); Vera Points/Switch = Vera Makas; Casimir Puff = Kasimir Puf; Ida = İda
+Abel Almond = Abel Badem; Constance Brittle = Constance Krokan; Dr. Crown = Dr. Philippa Kuron; Quill Carat = Quill Karat; Edith Inkwell = Edith Hokka; Deputy = Vekil
+Penny Ganache = Penny Ganaj; Tobias Tick = Tobias Tik; Quillon Stamp = Quillon Pul; Juniper / Bramble Tock = Juniper / Bramble Tak
+Dorrit Whorl = Dorrit Ağırşak; Ambrose Scruple = Ambrose Miskal; Mrs. Skein = Bayan Çile; Ream & Quire = Top ile Deste; Pip Wisp = Pip Tutam
+Captain Frostbeard = Kaptan Buzsakal; Captain Wrasse = Kaptan Lapin; Captain Rusk = Kaptan Peksimet; Mother Bream = Çipura Ana; Finch = İspinoz; Master Tallow = Fitil Usta; Oake = Meşe; Weir = Savak; Reed = Kamış; Fuller = Keçeci
+Osric Mason = Taşçı Osric; Old Pell = İhtiyar Pell; Widow Ansel = Dul Ansel; Greta Bell = Greta Çan
+Ren geyikleri: Pudding = Muhallebi; Duchess = Düşes; Truffle = Trüf
+Katedral mezarlığı: Matthew Süpürge, Agnes Fitil, Robin Kayrak, Küçük Posy, Hester ile Bram Fıçıcı, İhtiyar Simeon, Wendel; ayrıca Birader Fenwick, Berta (aynı kalır)

@@ -1,0 +1,49 @@
+# Namen und Begriffe, in allen Listen gleich
+# Anrede: du. Anführungszeichen „ “ ‚ ‘, Uhrzeit 24 Stunden (11:52 p.m. = 23:52), Gedankenstrich –
+
+Aurora Star = Aurorastern (Aurorasternbarren, -block, -erz; Roher Aurorastern)
+Aurora-Infused … = Aurorahelm, -harnisch, -beinschutz, -stiefel
+aurora (am Himmel) = Nordlicht; vor Dingen: Aurora-
+The Aurora Light = Leuchtturm Aurora
+North Star … = Nordsternkompass, Nordsternportal
+solstice = Sonnenwende; Solstice Spark = Sonnenwendfunke (der Funke); Eye of the Solstice = Sonnenwendauge; Solstice Crystal = Sonnenwendkristall
+Frost King = Frostkönig; Santa = Weihnachtsmann; elf = Wichtel
+Arch-Deacon Corvin = Erzdiakon Corvin; Keeper of the Seal = Hüter des Siegels
+Legion = Frostlegion, die Legion; Frost Raiders = Frosträuber; Frost-Sworn Pillager = Frostgeschworener Plünderer
+Outpost = Außenposten; its vault = Gewölbe; Vault Key = Gewölbeschlüssel; stockade = Palisade
+Citadel = Zitadelle; Great Hall = Große Halle
+Confectionery Works = Zuckerwerk (kurz: das Werk); its vault = Tresor; Golden Confectioner Key = Goldener Zuckerbäckerschlüssel; brass wrench = Messing-Schraubenschlüssel
+Sky-Rail = Himmelsbahn; Foreman = Vorarbeiter
+Great cathedral / abbey = Kathedrale / Abtei; Hushed Parish = Das stille Kirchspiel
+Cotton Candy = Zuckerwatte; Floss = Zuckerfäden; Cone = Tüte; Rips = Zuckerwattefetzen
+Spindle Hollow = Spindelgrund; Old Dizzy = die alte Drehliese
+Almond Gulch = Mandelschlucht; range = Schießstand; Gulch Gazette = Schluchtbote
+Sweetwater Landing = Süßwasser-Anleger; Valve Nine = Ventil Neun; Camp Toastwood = Camp Röstwald; Halfway = Halbweg
+Geyser Survey = Geysirvermessung; Warm Foot = Der Warme Fuß; Drowned Bell = Zur ertrunkenen Glocke; Glass-Pipe Gorge = Glasrohrklamm
+Buried One = Begrabener; Lobber = Brockenwerfer; Rime Weaver = Reifweberin; Rimehorn = Reifhorn
+Tin Sentry = Zinnwächter; Nutcracker Golem = Nussknackergolem; Gift Mimic = Geschenkmimik; Tallow Mimic = Talgmimik; Runaway Parcel = Flüchtiges Paket
+Frost Brute = Frosthüne; Ice Walker = Eisgänger; Ice Blaze = Eislohe; Frost Wraith = Frostgespenst; Labyrinth Warden = Labyrinthwächter
+Frost Bolt = Frostbolzen; Frost Repeater = Frost-Repetierarmbrust; Flash Bolt = Schockfrostbolzen
+Frosted = Bereift; Rimed = Vereist; Snow-Dusted = Verschneit; Frost- = Frost-; Rimed Husk = Vereiste Hülle
+Ornament = Christbaumkugel (Kugelglas); Lucky Gift = Glücksgeschenk
+Marshmallow = Marshmallow; S'more = Lagerfeuerkeks; Graham Wafer = Butterkeks; Gumdrop = Fruchtgummi; Rock Candy = Kandis; Hard Candy = Bonbon; Lollipop = Lolli
+Winter Skills = Winterfertigkeiten; Warmth = Wärme; Countdown Clock = Silvesteruhr; High Striker = Hau den Lukas
+Draft of Crisp Air = Trunk der klaren Luft; Tonic of Hearthfire = Tonikum des Herdfeuers; Elixir of Thaw = Elixier des Tauwetters
+Hearth Sage = Herdsalbei; Ember Thyme = Glutthymian; Glacier Mint = Gletscherminze; raccoon = Waschbär
+
+# Leute
+unverändert: Marigold, Tobin, Corvin, Jory, Bru, Wick, Pim, Pip, Finn, Tilda, Otis, Bram, Wat, Osric, Anselm Still, Lou Marzipan, Hal und Nettie Nougat, Penny Ganache, Tobias Tick, Hale, Rusk, Herr Lund
+Olle = Ole; Tam Stave = Tam Daube; Ottoline Fenn = Ottoline Fenn
+Gus Tappet = Gus Stößel; Nell Gasket = Nell Dichtung; Ferrule = Zwinge
+Marlow Crumb = Marlow Krume; Captain Biscuit = Käpt'n Keks
+Hortensia Bell = Hortensia Klingel; Vera Points/Switch = Vera Weiche; Casimir Puff = Kasimir Paff; Little Ida = die kleine Ida
+Abel Almond = Abel Mandel; Constance Brittle = Constanze Krokant; Dr. Philippa Crown = Dr. Philippa Krone; Quill Carat = Quill Karat; Edith Inkwell = Edith Tinte; Big Dolores = die Große Dolores
+Octavia Fizz = Octavia Sprudel; Bartholomew Damp = Bartholomäus Dampf; Camilla Towel = Camilla Frottee; Otto Drizzle = Otto Niesel; The Misses Plum = die Schwestern Pflaum
+Dorrit Whorl = Dorrit Wirtel; Mrs. Skein = Frau Strang; Ream & Quire = Ries & Bogen; Ambrose Scruple = Ambros Skrupel; Pip Wisp = Pip Flausch
+Juniper/Bramble Tock = Wacholdine/Brombert Tock; Quillon Stamp = Quillon Stempel
+Captain Frostbeard = Kapitän Frostbart; Captain Wrasse = Kapitän Brasse; Mother Bream = Mutter Scholle; Oake = Eich; Finch = Fink; Master Tallow = Meister Talg
+Weir = Wehr; Reed = Ried; Fuller = Walker; Mason = Steinmetz; Greta Bell = Greta Glöckner; Old Pell = der alte Pell; Widow Ansel = Witwe Ansel
+Schiffe: Kormoran, Marigold, Gute Absicht, Norddeern, Kiebitz, Zwei Schwestern, Kleine Gnade, Gute Hoffnung, Lerche
+Brother Fenwick = Bruder Fenwick; Berta (Quiltkreis) = Berta; Wendel = Wendel; Schwester Emberly = Schwester Emberly
+Rentiere: Truffle = Trüffel; Pudding = Pudding; Duchess = Herzogin
+Sweet Tooth (Fertigkeit) = Leckermaul

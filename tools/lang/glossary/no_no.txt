@@ -1,0 +1,48 @@
+# Navn og begreper, like i alle lister
+# Tiltale: du. Anførselstegn « », klokkeslett 23.52, tankestrek –. Bare første ord i navn på blokker har stor bokstav, som i spillet.
+
+Aurora Star = Aurorastjerne (Aurorastjernebarre, -blokk, -åre; Rå aurorastjerne)
+Aurora-Infused ... = Aurorahjelm, -brystplate, -benplater, -støvler
+aurora (på himmelen) = nordlys; foran ting: Aurora-
+The Aurora Light = Aurora fyr
+North Star ... = Nordstjernekompass, Nordstjerneportal
+solstice = solverv; Solstice Spark = Solvervsgnisten (Gnisten); Eye of the Solstice = Solvervsøye; Solstice Crystal = Solvervskrystall
+Frost King = Frostkongen; Santa = Julenissen; elf = nisse; goblin = tusse
+Arch-Deacon Corvin = erkediakon Corvin; Keeper of the Seal = Seglets vokter
+Legion = Frostlegionen, Legionen; Frost Raiders = frostrøvere; Frost-Sworn Pillager = Frostsvoren plyndrer
+Outpost = utpost; vault = hvelv; Vault Key = Hvelvnøkkel; stockade = palisade
+Citadel = Citadellet; Great Hall = Storsalen
+Confectionery Works = Sukkerverket (kort: Verket); vault = hvelvet; Golden Confectioner Key = Konditorens gullnøkkel; brass wrench = messingnøkkel (Konditorens skiftenøkkel av messing)
+Sky-Rail = Himmelbanen; Foreman = formann
+cathedral = katedral; abbey = kloster; Hushed Parish = Det tause sognet
+Cotton Candy = sukkerspinn; Floss = tråder av sukkerspinn; Cone = kremmerhus; Rips = Revet sukkerspinn
+Spindle Hollow = Spinnedal; Old Dizzy = Gamle Svimla
+Almond Gulch = Mandelkløfta (Kløfta); range = skytebanen; Gulch Gazette = Kløftaposten
+Sweetwater Landing = Søtvannsbrygga; Valve Nine = Ventil Ni; Camp Toastwood = Leir Ristemo; Halfway = Halvveis stasjon
+Geyser Survey = Geysirmålingen; Warm Foot = Den varme foten; Warm Inn = Den varme kro; Drowned Bell = Den druknede klokke; Glass-Pipe Gorge = Glassrørjuvet; Sticky Spur = Den klissete sporen
+Buried One = Gjenganger; Lobber = Klumpkaster; Rime Weaver = Rimvever; Rimehorn = Rimhorn
+Tin Sentry = Tinnvakt; Nutcracker Golem = Nøtteknekkerkjempe; Gift Mimic = Gaveglefser; Tallow Mimic = Talgglefser; Runaway Parcel = Rømt pakke
+Frost Brute = Frostrise; Ice Walker = Isvandrer; Ice Blaze = Isskrømt; Frost Wraith = Frostgjenferd; Labyrinth Warden = Labyrintvokter
+Frost Bolt = Frostbolt; Frost Repeater = Repeterende frostarmbrøst; Flash Bolt = Lynfrysbolt; Flash Freeze = Lynfrys
+Frosted = Frostet; Rimed = Nediset; Snow-Dusted = Snødrysset; Frost- = Frost-; Rimed Husk = Nediset skall
+Ornament = julekule; Lucky Gift = lykkegave; Gift Block = Gaveblokk
+Marshmallow = marshmallow; S'more = bålkjeks; Graham Wafer = havrekjeks; Gumdrop = seigmann; Rock Candy = kandis; Hard Candy = drops; Lollipop = slikkepinne; Candy Cane = sukkerstang
+Winter Skills = Vinterferdigheter; Warmth = Varme; Countdown Clock = Nedtellingsklokke; High Striker = Styrkeprøve
+Crisp Air = Klar luft (Klarluftsbrygg); Hearthfire = Arneild (Arneildsbrygg); Thaw = Tøvær (Tøværsbrygg)
+Hearth Sage = Arnesalvie; Ember Thyme = Glotimian; Glacier Mint = Bremynte; raccoon = vaskebjørn; brazier = fyrfat
+church bell = klokke; Bell (blokk), sleigh bell = bjelle
+
+# Folk
+uendret: Marigold, Tobin, Corvin, Jory, Bru, Wick, Pim, Pip, Finn, Tilda, Olle, Otis, Bram, Osric, Anselm Still, Ottoline Fenn, Hal og Nettie Nougat, Penny Ganache, Juniper og Bramble Tock, Hale, Rusk, Lund, Halvard Moe, Nan Fuller, Wendel, Fenwick, Berta, Simeon
+Tam Stave = Tam Stav; Gus Tappet = Gus Ventil; Nell Gasket = Nell Pakning; Ferrule = Muffe
+Marlow Crumb = Marlow Smule; Captain Biscuit = Kaptein Kjeks
+Hortensia Bell = Hortensia Bjelle; Vera Switch = Vera Pens; Casimir Puff = Kasimir Tøff; Little Ida = Lille Ida
+Abel Almond = Abel Mandel; Constance Brittle = Constance Krokan; Dr. P. Crown = dr. P. Krone; Quill Carat = Quill Karat; Edith Inkwell = Edith Blekk; Big Dolores = Store-Dolores; Lou Marzipan = Lou Marsipan
+Octavia Fizz = Octavia Brus; Bartholomew Damp = Bartholomeus Damp; Camilla Towel = Camilla Frotté; Otto Drizzle = Otto Yr; The Misses Plum = frøknene Plomme
+Dorrit Whorl = Dorrit Virvel; Mrs. Skein = fru Hespe; Ream & Quire = Ris & Ark; Ambrose Scruple = Ambros Skruppel; Pip Wisp = Pip Dott
+Tobias Tick = Tobias Tikk; Quillon Stamp = Quillon Stempel
+Captain Frostbeard = kaptein Frostskjegg; Captain Wrasse = kaptein Berggylt; Mother Bream = Mor Brasme; Oake = Eik; Finch = Fink; Master Tallow = mester Talg
+Weir = Kilde; Reed = Siv; Mason = Murer; Greta Bell = Greta Klokke; Old Pell = Gamle Pell; Widow Ansel = enkefru Ansel
+Matthew Broom = Matthias Kost; Agnes Wick = Agnes Veke; Robin Slate = Robin Tavle; Little Posy = Vesle Viola; Hester & Bram Cooper = Hester og Bram Bøkker; Truffle (reinsdyr) = Trøffel
+Vent (kløfta) = damphull, (geysirene) = hull
+Skip: Skarven (Cormorant), Marigold, God hensikt, Nordlandsjenta, Heiloen, To søstre, Liten nåde, Godt håp, Lerka

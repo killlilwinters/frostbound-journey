@@ -42,6 +42,17 @@ stay as they are, so that no world breaks. The README is gone over as well.
 - Every language is read a second time from beginning to end by somebody who did not write it, against the English and the glossary.
 - In the real game: the title screen, an item's tooltip, the skill screen, a sign, a book and the advancements in Ukrainian, one other Cyrillic or Latin language, Chinese and Japanese.
 
+## What was built
+
+- **American English** in all 4,803 texts, and a key for every text, operator commands and lore books included.
+- **A bench for translators** (`tools/lang`): numbered lists with notes on who speaks and where, a check of gaps, letters and widths, the game's own words for comparison, and a guide with the names of things. A sign is one text; the bench breaks it into lines.
+- **The languages of the table above.** Ukrainian first; every language written by one translator and read from beginning to end by another, 24 to 110 texts changed in each second reading.
+- **The near relatives** are copied at build time (`generateNearRelatives`): `de_at`, `de_ch` (with ss), `fr_ca`, `fr_ch`, `es_ar`, `es_cl`, `es_ec`, `es_uy`, `es_ve`, `pt_br`, `nn_no`, `nl_be`.
+- **The stories got better.** Nobody reads as closely as a translator. The eve of the solstice is December 24 and the wedding day December 25 in every book; Almond Gulch has 214 people everywhere and its dentist is a woman;
+  the graveyard of the great cathedral has eight stones of its own instead of the abbey's; four people and a reindeer no longer share their names with strangers.
+
+Not done: no native speaker has read any of it yet.
+
 ## In the open
 
 The README gets a list of the supported languages (the table above).

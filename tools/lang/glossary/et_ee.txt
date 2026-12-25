@@ -1,0 +1,37 @@
+# Eesti sõnastik (et_ee). Pöördumine: sina. Plokkide ja esemete nimed: ainult esimene sõna suure tähega. Subtiitrid minevikus ("Zombi ohkis"). Jutumärgid "...".
+Aurora Star = virmatäht (toores virmatäht, virmatähemaak, virmatähekang, virmatäheplokk; rüü: virmakiiver, virmasaapad)
+aurora = virmalised; the Aurora Light = Virmatuli (tuletorn)
+North Star = Põhjanael (Põhjanaela kompass, Põhjanaela portaal)
+solstice = pööripäev, pööripäevaöö; Solstice Spark = Pööripäeva säde, lühidalt Säde; Eye of the Solstice = Pööripäeva silm; Solstice Crystal = pööripäevakristall
+Frost King = Pakasekuningas (raamatutes ka: kuningas)
+Arch-Deacon Corvin = ülemdiakon Corvin; Keeper of the Seal = Pitseri hoidja; seal = pitser
+Legion = Leegion, Pakaseleegion; Frost Raiders = pakaseröövlid; Frost-Sworn Pillager = pakasele vandunud rüüstaja
+outpost = eelpost; stockade = palissaad; vault = varahoidla; Warden = valvur
+Citadel = tsitadell; Great Hall = suur saal; Santa's Cloud Realm = Jõuluvana pilveriik
+Santa = Jõuluvana; elf = päkapikk; Mrs. Claus = Jõulumemm
+Confectionery Works = kommivabrik, Pööripäeva kommivabrik; Sky-Rail = taevaraudtee; Sky-Rail Express = taevaekspress; foreman = meister; Glacial Foreman = Liustikumeister; Goblin Foreman = Goblinmeister
+  boiler house = katlamaja; tempering wing = temperdustiib; belts = lindid; valve = ventiil; wheel = ratas; treasury = varakamber
+Nettie Nougat = Nettie Nugaa; Hal Nougat = Hal Nugaa; Tobias Tick = Tobias Tikk; Quillon Stamp = Quillon Tempel; Penny Ganache = Penny Ganache
+Almond Gulch, the Gulch = Mandlikuru, Kuru; Big Dolores = Suur Dolores; Abel Almond = Abel Mandel; Constance Brittle = Constance Grillaaž; Quill Carat = Quill Karaat; Lou Marzipan = Lou Martsipan; Edith Inkwell = Edith Tindipott; Dr. Crown = dr Kroon; Sticky Spur = Kleepuv Kannus; range = lasketiir
+Spindle Hollow = Värtnaorg; Old Dizzy = Vana Vurr; Dorrit Whorl = Dorrit Keder; Ream & Quire = Riis ja Poogen; Mrs. Skein = proua Viht; Loose Thread = Lahtine Lõng; Ambrose Scruple = Ambrose Skruupul; Pip Wisp = Pip Ebe; Professor
+Sweetwater Landing = Magusvee lauter, Magusvee; Great Mug = Suur Kruus; Tam Stave = Tam Tünder; mug = kruus
+Halfway = Pooltee, Pooltee jaam; Hortensia Bell = Hortensia Kell; Vera Points/Switch = Vera Pöörang; Casimir Puff = Casimir Tossu; Little Ida = Väike Iida; Mr. Lund = härra Lund
+Valve Nine = Üheksas Ventiil (sildil: 9. VENTIIL); torud: Esimene ... Üheksas; Gus Tappet = Gus Klapp; Nell Gasket = Nell Tihend; Ferrule = Muhv; Pip
+Camp Toastwood = Röstsalu laager; Marlow Crumb = Marlow Puru; Captain Biscuit = kapten Biskviit; Mister Puff = härra Kohev
+Geyser Survey = geisriseire; Bartholomew Damp = Bartholomew Niiske; Octavia Fizz = Octavia Kihin (professor; Ottoline on Ottoline Fenn, maitsja); Misses Plum = preilid Ploom; C. Towel = C. Rätik; O. Drizzle = O. Tibu; Warm Foot = Soe Jalg
+Juniper Tock, Bramble Tock = Juniper Takk, Bramble Takk
+Marigold (ka laev), Tobin; Cormorant = Kormoran; Inspector Hale = inspektor Hale; Captain Wrasse = kapten Huulkala; Mother Bream = ema Latikas; Drowned Bell = Uppunud Kell; Oake = Tamm; Weir = Pais; Reed = Roog
+Warm Inn = Soe Öömaja; Anselm Still = Anselm Vaikne; Osric Mason = Osric Müürsepp; Widow Ansel = lesk Ansel; Aunt Ida = tädi Iida; Greta Bell = Greta Kell
+Captain Frostbeard = kapten Härmahabe; Captain Rusk = kapten Kuivik; Postmistress Finch = postiülem Vint; Master Tallow = meister Rasv
+Frosted = härmatunud; Rimed = jäitunud; Snow-Dusted = lumine; Frost- = pakase-; Ice = jää-; Glacial = liustiku-; permafrost = igikelts
+Buried One = maetu; Lobber = loopija; Rime Weaver = jäitekuduja; Rimehorn = jäitesarv; Tin Sentry = tinasõdur; Nutcracker Golem = pähklipurejagolem; Gift Mimic = valekink; Tallow Mimic = valeküünal; Runaway Parcel = põgenev pakk
+Frost Bolt = pakasenool; Frost Repeater = pakasekordusamb; Flash Bolt = välkkülmalaeng
+Lucky Gift = õnnekink; Gift Block = kingiplokk; raccoon = pesukaru; blizzard = lumetorm
+Cotton Candy = suhkruvatt; Cone = tuutu; Floss = vatiniidid; Rips = suhkruvatiräbalad
+Marshmallow = vahukomm; S'more = lõkkeküpsis; Graham Wafer = täisteravahvel; Gumdrop = marmelaad; Rock Candy = kandissuhkur; Hard Candy = monpansjee; Lollipop = pulgakomm; Candy Cane = kommikepp; Truffle = trühvel; Toffee, Fudge = iiris; Praline = pralinee
+Hearthfire = koldetuli; Crisp Air = karge õhk; Thaw = sula; Frost-Sight = pakasesilm; Frost Resistance = külmakindlus; Winter Skills = talveoskused; Warmth = soojus
+Hearth Sage = koldesalvei; Ember Thyme = söeliivatee; Glacier Mint = liustikumünt
+Undead = ebasurnud (mitte "surematu"); Luminous Kelp = helendav vetikas; Glacial Seraph = Liustikuseerav
+Truffle (põhjapõder) = Trühvel; Brother Fenwick = vend Fenwick; Berta; Wendel
+Hauakivid: Matthew Broom = Matthew Luud; Agnes Wick = Agnes Taht; Robin Slate = Robin Tahvel; Hester & Bram Cooper = Hester ja Bram Püttsepp
+Kellaajad numbritega 24 tunni järgi: 23:52, 17:58; sõnadega "kaheksa minuti pärast kaksteist". Erand: seisev kell (2298) näitab 11:52.

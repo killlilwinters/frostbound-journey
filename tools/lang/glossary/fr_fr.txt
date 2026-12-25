@@ -1,0 +1,39 @@
+# GLOSSAIRE fr_fr. Le joueur est vouvoyé. Apostrophe droite ', guillemets « », pas de majuscules inutiles dans les noms de blocs (comme le jeu).
+# Mots choisis pour être compris aussi au Canada et en Suisse : guimauve, souper, casse-croûte, courtepointe, barbe à papa.
+Aurora Star = étoile d'aurore (étoile d'aurore brute, lingot d'étoile d'aurore, minerai d'étoile d'aurore)
+Aurora-infused = imprégné d'aurore
+aurora = aurore / the Aurora Light = le Phare de l'Aurore
+North Star Compass / Portal = boussole / portail de l'étoile polaire
+Solstice Spark = Étincelle du solstice (l'Étincelle) / Eye of the Solstice = Oeil du solstice / Solstice Crystal = cristal du solstice
+Frost King = Roi du Givre / Legion = Légion (du Givre) / Frost Raiders, Frost-Sworn Pillagers = Pillards du Givre
+Arch-Deacon Corvin, Keeper of the Seal = l'archidiacre Corvin, Gardien du Sceau / the seal = le Sceau
+mourner (statue) = pleurant / Weeping Frost Statue = statue de givre éplorée
+Citadel = la Citadelle / Great Hall = la Grande Salle / workshop = l'atelier
+Santa = le Père Noël / Mrs. Claus = la Mère Noël / elf = lutin / goblin = gobelin
+the Works = la Confiserie (la Grande Confiserie du Solstice) / foreman = contremaître (Nettie : contremaîtresse)
+vault, treasury = chambre forte / tempering wing = aile de tempérage / Sky-Rail = Rail céleste / Express = l'Express
+Almond Gulch = Val-Amande (le Val) / Spindle Hollow = Creux-du-Fuseau (le Creux) / Sweetwater Landing = Doucerive
+Valve Nine = Vanne Neuf ; les tuyaux s'appellent Un, Deux ... Neuf / Camp Toastwood = camp Grillebois / Halfway = Mi-Chemin
+Marshmallow Basin = bassin des Guimauves / Geyser Survey = Observatoire des geysers / Warm Foot = Le Pied au chaud / vent = évent
+Cotton Candy = barbe à papa / Floss = fils de sucre / Cone = cornet / Rips = lambeaux
+Candy Cane = sucre d'orge / Hard Candy = berlingot / Rock Candy = sucre candi / Gumdrop = boule de gomme
+Marshmallow = guimauve / S'more = biscuit-guimauve / Graham Wafer = petit-beurre / Wafer = gaufrette / toffee = caramel / fudge = fondant
+Buried One = Enseveli / Lobber = Catapulteur / Rime Weaver = Tisseuse de givre / Rimehorn = Cornegivre
+Tin Sentry = Sentinelle de plomb / Nutcracker Golem = Golem casse-noisette / Mimic = Mimique / Runaway Parcel = Colis fugueur
+Frost Bolt = trait de givre / Frost Repeater = arbalète à répétition de givre / Flash Bolt = trait de gel éclair / Flash Freeze = Gel éclair
+Frosted = givré / Rimed = verglacé / Snow-Dusted = enneigé / Frost- = de givre / Rimed Husk = carcasse verglacée
+Ornament = boule de Noël / Tinsel = cheveux d'ange / Lucky Gift, Gift Block = cadeau surprise [Chaos, Jackpot, Provisions, Équilibre]
+Winter Skills = Talents d'hiver / Warmth = Chaleur / Hearthfire = Feu de l'âtre / Thaw = Dégel / Crisp Air = Air vif / Frost-Sight = Vision polaire
+range = champ de tir (Cloches, Rails, Coyotes) / fair = fête foraine / Captain Frostbeard = capitaine Barbegivre
+quilt (wedding) = courtepointe / quilted = en patchwork, matelassé / raccoon = raton laveur
+# PERSONNES
+Inchangés : Marigold, Tobin, Corvin, Pip, Tess, Jory, Bru, Wick, Olle, Pim, Hal Nougat, Nettie Nougat, Ottoline Fenn, Octavia Fizz, frère Fenwick, Berta, Wendel, Quill Carat, Penny Ganache, M. Lund, inspecteur Hale, Old Pell = le vieux Pell
+Abel Almond = Abel Amande / Big Dolores = la Grosse Dolorès / Constance Brittle = Constance Croquant / Dr. Crown = Dr Couronne / Lou Marzipan = Lou Massepain / Edith Inkwell = Édith Encrier
+Bartholomew Damp = Barthélemy Trempé / Camilla Towel = Camille Serviette / the Misses Plum = Mlles Prune / Otto Drizzle = Otto Crachin
+Hortensia Bell = Hortense Bell / Vera Switch = Vera Laiguille / Casimir Puff = Casimir Teuf / Little Ida = la petite Ida
+Gus Tappet = Gus Soupape / Nell Gasket = Nell Rondelle / Ferrule = Virole / Marlow Crumb = Marlow Lamiette / Captain Biscuit = capitaine Biscuit
+Old Dizzy = la Vieille Toupie / Dorrit Whorl = Dorrit Volute / Mrs. Skein = Mme Écheveau / Ream & Quire = Rame & Main / Ambrose Scruple = Ambroise Scrupule
+Tam Stave = Tam Douve / Anselm Still = Anselme Paisible / Juniper Tock = Genièvre Tock (f.) / Bramble Tock = Sureau Tock (m.) / Tobias Tick = Tobias Tic / Quillon Stamp = Quillon Timbre
+Captain Wrasse = capitaine Labre / Mother Bream = mère Dorade / Postmistress Finch = receveuse Pinson / Master Tallow = maître Suif / Nan Fuller = Nan Foulon / Osric Mason = Osric Maçon
+Cormorant = le Cormoran / la Marigold (navire)
+Truffle (renne) = Truffe / Matthew Broom = Mathieu Balai / Agnes Wick = Agnès Mèche / Robin Slate = Robin Ardoise / Hester & Bram Cooper = Hester et Bram Tonnelier / Old Simeon = le vieux Siméon / Little Posy = la petite Posy

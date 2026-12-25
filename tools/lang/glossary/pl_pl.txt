@@ -1,0 +1,48 @@
+# Słowniczek: jedna rzecz, jedna nazwa. Zwracamy się do gracza na „ty”, bez form zdradzających płeć (nie „byłeś/byłaś”). Nazwy bloków i przedmiotów wielką literą tylko na początku.
+The Frostbound Journey = Podróż w okowach mrozu
+Aurora Star = zorzyt (surowy zorzyt, sztabka zorzytu, blok zorzytu, złoże zorzytu); w opowieściach „spadłe gwiazdy”
+Aurora-infused = zorzytowy
+aurora = zorza; the Aurora Light = Światło Zorzy (latarnia na wyspie)
+North Star Compass / Portal = Kompas Gwiazdy Polarnej / Portal Gwiazdy Polarnej
+solstice = przesilenie; Solstice Spark = Iskra Przesilenia (Iskra); Eye of the Solstice = Oko Przesilenia; Solstice Crystal = kryształ przesilenia
+Frost King = Król Mrozu
+Arch-Deacon Corvin = archidiakon Corvin; Fallen Arch-Deacon = Upadły archidiakon; Keeper of the Seal = Strażnik Pieczęci; seal = pieczęć
+Legion, Frost Legion = Legion, Legion Mrozu; Frost Raiders = mroźni najeźdźcy; Frost-Sworn Pillager = Rozbójnik mrozu
+outpost = posterunek; stockade = palisada
+Citadel = Cytadela; Great Hall = Wielka Sala
+the Works, Confectionery Works = Wytwórnia, Wytwórnia Słodyczy; Sky-Rail = Podniebna Kolej; Foreman = Brygadzista; Treasury, Vault = skarbiec; counting house = rachuba
+Santa Claus = Święty Mikołaj; Santa's Cloud Realm = Podniebna kraina Świętego Mikołaja
+Almond Gulch, the Gulch = Migdałowy Jar, Jar; Spindle Hollow = Wrzecionowo; Sweetwater Landing = Słodka Przystań
+Valve Nine = Zawór Dziewięć; rury: Jedynka … Dziewiątka (rodzaj żeński)
+Camp Toastwood = Obóz Grzanka; Halfway (Station) = Półmetek; Geyser Survey = Stacja Gejzerów; the Warm Foot = Ciepła Stopa; Warm Inn = Ciepły Zajazd; Drowned Bell = Zatopiony Dzwon; Sticky Spur = Lepka Ostroga
+Marigold = Marigold (także statek „Marigold”); Tobin = Tobin; Cormorant = „Kormoran”
+Cotton Candy = wata cukrowa; Floss = nitki waty; Cone = rożek; Rips = strzępy
+Buried One, the Buried = Pogrzebany, Pogrzebani; Lobber = Miotacz; Rime Weaver = Tkacz szadzi; Rimehorn = Szronoróg
+Tin Sentry = Ołowiany wartownik; Nutcracker Golem = Golem dziadek do orzechów (dziadek do orzechów)
+Gift Mimic = Prezentowy mimik; Tallow Mimic = Woskowy mimik; Runaway Parcel = Zbiegła paczka
+Frost Bolt = mroźny bełt; Frost Repeater = Mroźna kusza powtarzalna; Flash Bolt = Mrożący pocisk; Ice Blaze = Lodowy płomyk
+Frosted = oszroniony; Rimed = oblodzony; Snow-Dusted = przyprószony śniegiem; Frost- = mroźny; Rimed Husk = Oblodzona skorupa
+Ornament = bombka; Lucky Gift = prezent-niespodzianka; Gift Block = Prezent
+Marshmallow = pianka; S'more = kanapka z pianką; Graham Wafer = herbatnik; Wafer = wafel; Gumdrop = żelek; Rock Candy = kandyz; Hard Candy = landrynka; Candy Cane = cukrowa laseczka; Lollipop = lizak; Truffle = trufla
+Winter Skills = Zimowe umiejętności; Warmth = ciepło; range = strzelnica; fair = jarmark; Hearth Brazier = Kosz ogniowy
+Warden = nadzorca; raccoon = szop (szop pracz); outpost vault = skarbiec
+Hearth Sage = szałwia kominkowa; Ember Thyme = żarowy tymianek; Glacier Mint = lodowcowa mięta
+Elixir of Thaw = eliksir odwilży; Tonic of Hearthfire = tonik żaru paleniska; Draft of Crisp Air = napar rześkiego powietrza
+11:52 (noc) = 23:52; eight minutes to twelve = za osiem dwunasta
+# Ludzie
+Hal Nougat = Hal Nugat; Nettie Nougat = Nettie Nugat; O. Nougat = O. Nugat; Constance Brittle = szeryf Konstancja Krokant (K. K.); Abel Almond = Abel Migdał; Big Dolores = Wielka Dolores; Dr. Philippa Crown = dr Filipa Koronka
+Quill Carat = Quill Karat; Lou Marzipan = Lou Marcepan; Edith Inkwell = Edyta Kałamarz (E. K.)
+Bartholomew Damp = Bartłomiej Wilgotny; Octavia Fizz = prof. Oktawia Bąbelek; Camilla Towel = Kamila Ręcznik; Otto Drizzle = Otto Mżawka; The Misses Plum = panny Śliwka
+Ottoline Fenn = Otylia Fenn; Jory = Jorek; Tam Stave = Tam Klepka; Wick = Knotek; Bru, Olle, Pim bez zmian
+Gus Tappet = Gus Kurek; Nell Gasket = Nell Uszczelka; Ferrule = Skuwka; Pip = Pip
+Marlow Crumb = Marlow Okruch; Captain Biscuit = Kapitan Biszkopt; sowy, lisy, zające, borsuki, krety
+Hortensia Bell = Hortensja Dzwonek; Vera Points / V. Switch = Wera Zwrotnica; Casimir Puff = Kazimierz Buch; Little Ida = Mała Ida; Mr. Lund = pan Lund
+Anselm Still = Anzelm Cichy; Juniper / Bramble Tock = Jagoda / Jeżyn Tok; Tobias Tick = Tobiasz Tik; Quillon Stamp = Quillon Stempel; Penny Ganache = Pola Ganasz
+Dorrit Whorl = Dorota Przęślik; Old Dizzy = Stara Kręciołka; Ream & Quire = Ryza i Libra; Mrs. Skein = pani Motek; Ambrose Scruple = Ambroży Skrupuł; Pip Wisp = Pip Kosmyk; Professor = Profesor
+Captain Frostbeard = kapitan Szronobrody; Captain Wrasse = kapitan Wargacz; Inspector Hale = inspektor Halny; Harbormaster Oake = kapitan portu Dąb; Mother Bream = Matka Leszczowa; Captain Rusk = kapitan Suchar
+Postmistress Finch = poczmistrzyni Zięba; reindeer Pudding, Duchess, Truffle = Budyń, Księżna, Trufla; Master Tallow = mistrz Łojek; Osric Mason = Osryk Murarz; Brother Anselm = brat Anzelm; Widow Ansel = wdowa Ansel
+Weir, Reed, Fuller = Jaz, Trzcina, Folusz; Nan Tarry = Nan Smoła
+Frost Wraith = Mroźna zjawa; Hot Cocoa = gorące kakao; Festive = świąteczny
+Brother Fenwick = brat Fenwick; Berta = Berta; Wendel = Wendel; Bram = Bram
+Nagrobki przy katedrze: Matthew Broom = Mateusz Miotła; Agnes Wick = Agnieszka Knot; Robin Slate = Robin Tabliczka; Little Posy = Mała Stokrotka; Hester and Bram Cooper = Hestera i Bram Bednarzowie; Old Simeon = Stary Symeon
+Cathedral Mossy Ashlar = zamszony kamień katedralny; Soot-Blackened Ashlar = osmolony ciosany kamień

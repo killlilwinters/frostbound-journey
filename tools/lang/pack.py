@@ -1,6 +1,6 @@
 """Hands the English texts out for translation and takes the translations back.
 
-    python tools/lang/pack.py export <folder>          the English texts as numbered lists, a few files that can be read like a book
+    python tools/lang/pack.py export <folder> [code]   the English texts as numbered lists, a few files that can be read like a book; with a code the same lists of a finished language
     python tools/lang/pack.py words <code> <folder>    how the game itself calls things in that language
     python tools/lang/pack.py build <code> <folder>    puts the translated lists together as lang/<code>.json, lays out the signs, measures everything and says what is wrong
     python tools/lang/pack.py check [code ...]         measures what is there already
@@ -169,8 +169,28 @@ def records(texts: dict[str, str]) -> dict[str, str]:
     return {k.rsplit(".", 1)[1]: t.split(" - ", 1)[1] for k, t in texts.items() if k.startswith(f"jukebox_song.{NS}.")}
 
 
-def export(folder: str) -> None:
+def back(there: dict[str, str], unit: Unit) -> str:
+    """What a finished language says for this text, as its translator would have written it into the list."""
+    if unit.kind == "sign":
+        lines = [there.get(f"sign.{NS}.{unit.keys[0]}.{k}", "") for k in (1, 2, 3, 4)]
+        return re.sub(r"^[ /]+|[ /]+$", "", " / ".join(lines)).replace("/  /", "/ /")
+    key = unit.keys[0]
+    if key.startswith("+disc."):
+        return there[f"jukebox_song.{NS}.{key[6:]}"].split(" - ", 1)[1]
+    hour = re.compile(r" ?([(\uff08][^(\uff08]*[)\uff09])$")
+    if key.startswith("+"):
+        return next(hour.search(t)[1] for k, t in there.items() if re.fullmatch(rf"music\.{NS}\.\w+_{key[1:]}", k) and hour.search(t))
+    text = there[key]
+    if key.startswith(f"chat.{NS}.croupier."):
+        return text.split("> ", 1)[1]
+    if unit.kind == "music" and re.fullmatch(rf"music\.{NS}\.\w+_({'|'.join(HOURS)})", key):
+        return hour.sub("", text)
+    return text
+
+
+def export(folder: str, code: str = "en_us") -> None:
     os.makedirs(folder, exist_ok=True)
+    there = None if code == "en_us" else load(code)
     for name, part in units():
         with open(os.path.join(folder, name + ".txt"), "w", encoding="utf-8", newline="\n") as f:
             kind = place = None
@@ -184,7 +204,7 @@ def export(folder: str) -> None:
                 if kind == "book" and u.hint.endswith(".title"):
                     f.write("\n")
                 hint = f" [{u.hint}]" if u.hint else ""
-                text = u.text.replace("\n", "\u23ce")
+                text = (back(there, u) if there else u.text).replace("\n", "\u23ce")
                 f.write(f"{u.number}{hint}|{text}\n")
         print(name, len(part), "texts")
 

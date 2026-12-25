@@ -1,0 +1,84 @@
+# 用語集(日本語) 英語 = 訳語
+
+## 作品と大きな名前
+The Frostbound Journey = 凍てつく旅路
+Aurora Star = オーロラスター(物語の中では「星」とも)
+raw / ingot / block / ore = オーロラスターの原石 / オーロラスターインゴット / オーロラスターブロック / オーロラスター鉱石
+Aurora-infused armor = オーロラのヘルメットなど / Aurora Upgrade = オーロラ強化
+the Aurora Light = オーロラ灯台
+North Star Compass / Portal = 北極星のコンパス / 北極星のポータル
+solstice = 冬至 / Solstice Spark = 冬至の火種 / Eye of the Solstice = 冬至の瞳
+Solstice Crystal / Shard = 冬至水晶 / 冬至水晶の欠片
+Scepter of the Solstice = 冬至の王笏
+Frost King = 霜の王
+Arch-Deacon Corvin = 大助祭コルヴィン / Fallen Arch-Deacon = 堕ちた大助祭 / Keeper of the Seal = 封印の守り手
+Glacial Seraph = 氷河の熾天使
+Frost Legion = 霜の軍団 / Frost Raiders = 霜の略奪者 / Frost-Sworn Pillager = 霜誓いのピリジャー
+outpost = 前哨基地 / stockade = 砦
+Citadel = 工房城 / Great Hall = 大広間
+Santa's Cloud Realm = サンタの雲の国
+Confectionery Works, the Works = 冬至製菓工場、製菓工場 / Sky-Rail = スカイレール / Vault = 金庫室(工場)、宝物庫(迷宮)
+foreman = 監督 / forewoman (Nettie) = 班長
+
+## 土地と建物
+Almond Gulch = アーモンド谷 / Spindle Hollow = つむぎの里
+Camp Toastwood = こんがり森キャンプ / Halfway = はんぶん駅
+Sweetwater Landing = 甘水の渡し / Valve Nine = 九番バルブ、Nine = 九番
+Solstice Glade = 冬至の空き地 / Cloud Reefs = 雲礁
+Geyser Survey = 間欠泉観測所 / vent = 噴気孔
+The Warm Inn = ぬくもり亭 / The Warm Foot = ほかほか足湯 / The Drowned Bell = 沈み鐘亭
+The Sticky Spur = ねばつく拍車亭 / The Remedy = 良薬堂 / The Honest Den = 正直亭
+cathedral = 大聖堂 / abbey = 修道院 / range = 射場 / fair = 縁日
+Festive = 祝祭の
+
+## 生き物
+Buried One, the Buried = 埋もれし者 / Lobber = 大岩投げ
+Rime Weaver = 霧氷グモ / Rimehorn = 霧氷オオツノ
+Tin Sentry = ブリキの番兵 / Nutcracker Golem = くるみ割りゴーレム
+Gift Mimic = ギフトミミック / Tallow Mimic = ろうそくミミック / Runaway Parcel = 逃げる小包
+Captain Frostbeard = 霜ひげ船長 / Snowball Goblin = 雪玉ゴブリン
+Glacial Foreman = 氷の監督 / Goblin Foreman = ゴブリンの監督
+Labyrinth Warden = 迷宮の番人 / Gilded Frost Warden = 金飾りの霜の番人(字幕では「金飾りの番人」)
+Frost Bolt = フロストボルト / Frost Repeater = 霜の連射クロスボウ / Flash Bolt = 瞬間冷凍弾
+Croupier = 縁日のディーラー / Raccoon = アライグマ
+
+## 冷たさの四つの言葉
+Frosted = 霜化粧の / Rimed = 霧氷の / Snow-Dusted = 雪化粧の / Frost- = 霜の
+Rimed Husk = 霧氷の抜け殻
+
+## お菓子
+Cotton Candy = 綿あめ / Floss = 綿あめの糸 / Cone = 綿あめコーン / Rips = ちぎり綿あめ
+Rock Candy = 氷砂糖 / Hard Candy = 飴ブロック / Gumdrop = グミ / Lollipop = ロリポップ
+Graham Wafer = グラハムウエハース / S'more = スモア / Candy Cane = キャンディケイン
+Golden Truffle = 黄金トリュフ / Ornament = オーナメント
+
+## しくみ
+Lucky Gift = ラッキーギフト / Gift Block = ギフトブロック
+Winter Skills = 冬のスキル / Warmth = ぬくもり / Insulation = 防寒
+Potions: Crisp Air = 澄んだ空気 / Frost Resistance = 耐寒 / Frost-Sight = 霜見 / Hearthfire = 炉火 / Thaw = 雪解け
+
+## 人びと
+Marigold = マリーゴールド / Tobin = トビン / Santa = サンタ / Nettie Nougat = ネティ・ヌガー
+Deputy(ラマ) = 保安官助手
+Hal Nougat = ハル・ヌガー / Big Dolores = ビッグ・ドロレス / Constance Brittle = コンスタンス・ブリトル保安官
+Dr. Philippa Crown = クラウン先生 / Quill Carat = クイル・カラット / Lou Marzipan = ルー・マジパン
+Edith Inkwell = イーディス・インクウェル / Abel Almond = アベル・アーモンド
+Bartholomew Damp = バーソロミュー・シケット(「湿気」の駄じゃれ) / Octavia Fizz = オクタヴィア・フィズ教授
+Misses Plum = プラム姉妹 / Camilla Towel = カミラ・タオル / Otto Drizzle = オットー・ドリズル
+Ottoline Fenn = オットリン・フェン / Jory = ジョリー / Bru = ブリュ / Tam Stave = タム・ステイヴ / Wick = ウィック / Olle = オッレ / Pim = ピム
+Gus Tappet = グス・タペット / Nell Gasket = ネル・ガスケット / Ferrule = フェルール爺さん / Pip = ピップ
+Marlow Crumb = マーロウ・クラム / Captain Biscuit = ビスケット隊長 / Finn = フィン / Tilda = ティルダ
+Hortensia Bell = ホーテンシア・ベル / Vera = ヴェラ / Casimir Puff = カジミール・パフ / Little Ida = ちびのアイダ / Mr. Lund = ルンドさん
+Anselm Still = アンセルム・スティル / Brother Anselm = 修道士アンセルム / Brother Fenwick = 修道士フェンウィック / Wendel = ウェンデル / Widow Ansel = アンセル未亡人 / Osric Mason = オズリック・メイソン
+Juniper & Bramble Tock = ジュニパー・トックとブランブル・トック(妹と兄)
+Tobias Tick = トビアス・ティック / Quillon Stamp = クイロン・スタンプ / Penny Ganache = ペニー・ガナッシュ
+Berta = ベルタ / Truffle, Duchess, Pudding(トナカイ) = トリュフ、ダッチェス、プディング
+Dorrit Whorl = ドリット・ワール / Old Dizzy = 目まわしばあさん / Ambrose Scruple = アンブローズ・スクループル
+Mrs. Skein = スケインさん / Ream & Quire = リームとクワイア / Tess = テス / Ada = エイダ / Pip Wisp = ピップ・ウィスプ
+Inspector Hale = ヘイル検査官 / Captain Wrasse = ラス船長 / Mother Bream = ブリームおかみ / Harbormaster Oake = オウク港長 / Old Pell = ペル爺さん
+Halvard Moe = ハルヴァルド・モー / Sister Emberly = シスター・エンバリー / Sister Maud = シスター・モード
+Master Tallow = ロウ親方 / Finch = フィンチ局長 / Bram = ブラム / Captain Rusk = ラスク隊長
+
+## 船
+Marigold = マリーゴールド号 / Cormorant = ウミウ号 / Good Intent = 善意号 / Northern Lass = 北の娘号
+Plover = チドリ号 / Two Sisters = 二人姉妹号 / Small Mercy = 小さな慈悲号 / Hopewell = 望みの泉号 / Lark = ヒバリ号
