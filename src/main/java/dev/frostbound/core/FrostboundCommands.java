@@ -8,6 +8,8 @@ import com.mojang.brigadier.context.CommandContext;
 import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.network.FrostboundNetworking;
 import dev.frostbound.raid.LegionRaids;
+import dev.frostbound.skill.Skills;
+import dev.frostbound.skill.WinterSkill;
 import dev.frostbound.survival.BlizzardManager;
 import dev.frostbound.survival.Exposure;
 import dev.frostbound.survival.WarmthManager;
@@ -34,6 +36,7 @@ public final class FrostboundCommands {
                 .then(Commands.literal("liberated").executes(c -> setState(c, WorldState.LIBERATED_NEW_YEAR))))
             .then(works())
             .then(raid())
+            .then(skills())
             .then(Commands.literal("blizzard")
                 .then(Commands.literal("start").executes(c -> setBlizzard(c, true)))
                 .then(Commands.literal("stop").executes(c -> setBlizzard(c, false))))
@@ -51,6 +54,25 @@ public final class FrostboundCommands {
             return 1;
         }));
         return works;
+    }
+
+    /** Everything learned at once, everything forgotten, or what there is. */
+    private static LiteralArgumentBuilder<CommandSourceStack> skills() {
+        return Commands.literal("skills")
+            .executes(c -> {
+                ServerPlayer player = c.getSource().getPlayerOrException();
+                StringBuilder known = new StringBuilder("Winter skills:");
+                for (WinterSkill skill : WinterSkill.values()) known.append(' ').append(skill.getSerializedName()).append(' ').append(Skills.rank(player, skill)).append('/').append(skill.ranks());
+                return say(c, Component.literal(known.toString()));
+            })
+            .then(Commands.literal("all").executes(c -> {
+                for (WinterSkill skill : WinterSkill.values()) Skills.set(c.getSource().getPlayerOrException(), skill, skill.ranks());
+                return say(c, Component.literal("Every winter skill learned"));
+            }))
+            .then(Commands.literal("forget").executes(c -> {
+                for (WinterSkill skill : WinterSkill.values()) Skills.set(c.getSource().getPlayerOrException(), skill, 0);
+                return say(c, Component.literal("Every winter skill forgotten"));
+            }));
     }
 
     /** The march on the village one stands in, without waiting for a storm. */

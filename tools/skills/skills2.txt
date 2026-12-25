@@ -1,0 +1,39 @@
+wait 60
+music 0
+cmd gamemode survival @a
+cmd frostbound state cursed
+cmd gamerule advance_time false
+cmd gamerule spawn_mobs false
+cmd time set 14000
+cmd execute as @p at @s run frostbound skills forget
+cmd execute as @p at @s run frostbound skills all
+cmd tp @a -1303 68 188 facing -1310 67 196
+cmd experience set @p 15 levels
+wait 300
+cmd damage @p 100 minecraft:generic
+wait 3
+shot sm_burned
+wait 20
+inventory
+wait 6
+press Winter Skills
+wait 8
+focus Last Candle
+wait 6
+shot sm_all
+focus Stout Heart
+wait 6
+shot sm_whole
+press
+cmd gamemode spectator @a
+hud off
+cmd tp @a -1262 92 128 facing -1318 68 200
+cmd time set 6000
+cmd frostbound blizzard start
+wait 500
+shot sm_storm_eyes
+cmd execute as @p at @s run frostbound skills forget
+wait 30
+shot sm_storm
+cmd frostbound blizzard stop
+quit

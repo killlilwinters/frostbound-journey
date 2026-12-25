@@ -1,0 +1,69 @@
+wait 60
+music 0
+cmd gamemode survival @a
+cmd frostbound state cursed
+cmd gamerule advance_time false
+cmd gamerule spawn_mobs false
+cmd time set 14000
+cmd execute as @p at @s run frostbound skills forget
+cmd item replace entity @p armor.chest with frostbound:fur_lined_parka
+cmd item replace entity @p armor.feet with frostbound:snowshoes
+cmd item replace entity @p armor.legs with frostbound:fur_lined_trousers
+cmd item replace entity @p armor.head with frostbound:red_pom_pom_beanie
+cmd give @p frostbound:hot_cocoa_mug 3
+cmd give @p minecraft:iron_pickaxe
+cmd give @p frostbound:raw_aurora_star 7
+cmd tp @a -1303 68 188 facing -1310 67 196
+cmd experience set @p 34 levels
+cmd experience set @p 40 points
+wait 500
+inventory
+wait 10
+shot sk_inv
+press Winter Skills
+wait 10
+shot sk_empty
+focus Thick Skin
+wait 6
+shot sk_tip1
+press Thick Skin
+wait 12
+press Thick Skin
+wait 12
+press Snow Legs
+wait 12
+press Stout Heart
+wait 12
+press Warm Blood
+wait 12
+focus Thick Skin
+wait 6
+shot sk_tip2
+focus Long Ember
+wait 6
+shot sk_locked
+focus Survival Inventory
+press Survival Inventory
+wait 10
+shot sk_back
+press
+cmd execute as @p at @s run frostbound skills all
+wait 12
+inventory
+wait 6
+press Winter Skills
+wait 8
+focus Last Candle
+wait 6
+shot sk_all
+press
+wait 10
+shot sk_hearts
+cmd frostbound blizzard start
+wait 400
+shot sk_storm_eyes
+cmd execute as @p at @s run frostbound skills forget
+wait 30
+shot sk_storm
+cmd frostbound blizzard stop
+quit

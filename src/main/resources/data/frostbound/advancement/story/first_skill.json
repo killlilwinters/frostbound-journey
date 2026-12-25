@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:solstice_star"
+    },
+    "title": {
+      "translate": "advancement.frostbound.first_skill"
+    },
+    "description": {
+      "translate": "advancement.frostbound.first_skill.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

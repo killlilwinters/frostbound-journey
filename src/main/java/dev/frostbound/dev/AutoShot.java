@@ -60,6 +60,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  *   view first|back|front
  *                      # camera perspective, like F5
  *   press Start        # push the button with this label on the open screen; "press" alone closes the screen
+ *   inventory          # open the survival inventory
+ *   focus Start        # go to the widget with this label as with the tab key, which shows its tooltip
  *   quit               # close the game
  * </pre>
  */
@@ -155,6 +157,13 @@ public final class AutoShot {
                 });
                 case "hold" -> holdKeys(mc, List.of(arg.split(" ")));
                 case "press" -> press(mc, arg);
+                case "inventory" -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+                case "focus" -> {
+                    // as if somebody had come to it with the tab key: that shows its tooltip without a mouse
+                    mc.setLastInputType(net.minecraft.client.InputType.KEYBOARD_TAB);
+                    if (mc.gui.screen() != null) for (var child : mc.gui.screen().children())
+                        if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget && widget.getMessage().getString().equals(arg)) mc.gui.screen().setFocused(widget);
+                }
                 // "music" says what is playing; "music 10" turns the music to a tenth first
                 case "music" -> {
                     if (!arg.isBlank()) mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(Integer.parseInt(arg) / 100.0);

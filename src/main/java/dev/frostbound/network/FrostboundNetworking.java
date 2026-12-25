@@ -2,6 +2,7 @@ package dev.frostbound.network;
 
 import dev.frostbound.core.FrostboundWorldData;
 import dev.frostbound.party.ClockSettingsPayload;
+import dev.frostbound.skill.LearnSkillPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
@@ -27,6 +28,7 @@ public final class FrostboundNetworking {
         r.playToClient(WorldStatePayload.TYPE, WorldStatePayload.STREAM_CODEC);
         r.playToClient(MusicCuePayload.TYPE, MusicCuePayload.STREAM_CODEC);
         r.playToServer(ClockSettingsPayload.TYPE, ClockSettingsPayload.STREAM_CODEC, ClockSettingsPayload::handle);
+        r.playToServer(LearnSkillPayload.TYPE, LearnSkillPayload.STREAM_CODEC, LearnSkillPayload::handle);
     }
 
     public static WorldStatePayload snapshot(MinecraftServer server) {

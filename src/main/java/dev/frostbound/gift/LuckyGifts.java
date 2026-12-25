@@ -5,6 +5,8 @@ import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.core.ServerTasks;
 import dev.frostbound.entity.ModEntities;
 import dev.frostbound.registry.ModBlocks;
+import dev.frostbound.skill.Skills;
+import dev.frostbound.skill.WinterSkill;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -253,13 +255,19 @@ public final class LuckyGifts {
     public static void open(ServerLevel level, BlockPos pos, Player player, GiftTier tier, boolean blessed) {
         RandomSource random = level.getRandom();
         unwrapEffects(level, pos, tier, random);
-        Kind kind = blessed ? Kind.GOOD : rollKind(tier, random);
+        Kind kind = blessed ? Kind.GOOD : rollKind(player, tier, random);
         if (blessed) popLoot(level, pos, player, tier.lootTable("good"), 1);
         GiftEvent event = pick(kind, tier, random);
         if (event == null) return;
         Component text = event.action().run(level, pos, player, tier, random);
         player.sendOverlayMessage(Component.translatable("gift.frostbound.tier." + tier.id).withStyle(tier.colour).append(text));
         Frostbound.LOGGER.debug("Lucky gift {} -> {} ({})", tier, event.id(), kind);
+    }
+
+    /** Whoever has been good this year finds fewer nasty surprises. */
+    public static Kind rollKind(Player player, GiftTier tier, RandomSource random) {
+        Kind kind = rollKind(tier, random);
+        return kind == Kind.HOSTILE && random.nextFloat() < Skills.share(player, WinterSkill.BEEN_GOOD) ? Kind.GOOD : kind;
     }
 
     public static Kind rollKind(GiftTier tier, RandomSource random) {
