@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * One arm of it has turned into a glacier. It breaks pieces off that arm and throws them: at whoever it sees, and, when it sees nobody, at the houses. A lump breaks the one block it hits, if that is wood,
- * a fence, a pane or a lamp.
+ * a fence, a pane or a lamp. Standing right before a wall it uses the arm itself.
  */
 public class Lobber extends LegionMob {
     private static final int WINDUP = 17, LENGTH = 30;
@@ -91,6 +91,17 @@ public class Lobber extends LegionMob {
             double a = yaw + (getRandom().nextDouble() - 0.5) * 1.9, up = getRandom().nextDouble() * 0.45 - 0.08;
             BlockHitResult hit = level().clip(new ClipContext(eye, eye.add(Math.cos(a) * 26, up * 26, Math.sin(a) * 26), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             if (hit.getType() == HitResult.Type.BLOCK && hit.getLocation().distanceToSqr(eye) > 36 && level().getBlockState(hit.getBlockPos()).is(RaidModule.FRAGILE)) return hit.getLocation();
+        }
+        return null;
+    }
+
+    /** Whatever breakable stands right in its way: that is too near for a throw. */
+    private @Nullable BlockPos ahead(BlockPos village) {
+        Vec3 to = Vec3.atCenterOf(village).subtract(position()).multiply(1, 0, 1).normalize();
+        for (double far = 0.9; far < 2.2; far += 0.6) for (int up = 1; up >= 0; up--) {
+            BlockPos at = BlockPos.containing(getX() + to.x * far, getY() + up + 0.1, getZ() + to.z * far);
+            var state = level().getBlockState(at);
+            if (state.is(RaidModule.FRAGILE) && !state.getCollisionShape(level(), at).isEmpty()) return at;
         }
         return null;
     }
@@ -168,6 +179,7 @@ public class Lobber extends LegionMob {
     // ------------------------------------------------------------------------------------------------------ at a house
     private class SiegeGoal extends Goal {
         private @Nullable Vec3 aim;
+        private @Nullable BlockPos door;
         private int timer, readyAt;
 
         SiegeGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
@@ -177,12 +189,13 @@ public class Lobber extends LegionMob {
             BlockPos village = orders();
             if (village == null || getTarget() != null || tickCount < readyAt || getRandom().nextInt(reducedTickDelay(30)) != 0 || !(level() instanceof ServerLevel level)
                 || !EventHooks.canEntityGrief(level, Lobber.this)) return false;
-            aim = wall(village);
+            door = ahead(village);
+            aim = door == null ? wall(village) : Vec3.atCenterOf(door);
             return aim != null;
         }
 
         @Override
-        public boolean canContinueToUse() { return timer < LENGTH; }
+        public boolean canContinueToUse() { return timer < (door == null ? LENGTH : 18); }
 
         @Override
         public boolean requiresUpdateEveryTick() { return true; }
@@ -190,15 +203,22 @@ public class Lobber extends LegionMob {
         @Override
         public void start() {
             timer = 0;
-            readyAt = tickCount + 130;
+            readyAt = tickCount + (door == null ? 130 : 50);
             getNavigation().stop();
-            triggerAnim("action", "lob");
+            triggerAnim("action", door == null ? "lob" : "club");
         }
 
         @Override
         public void tick() {
             if (aim != null) getLookControl().setLookAt(aim.x, aim.y, aim.z, 40.0F, 40.0F);
-            if (++timer == WINDUP && aim != null && level() instanceof ServerLevel level) lob(level, aim, 0.35);
+            if (!(level() instanceof ServerLevel level) || aim == null) return;
+            timer++;
+            if (door == null) {
+                if (timer == WINDUP) lob(level, aim, 0.35);
+            } else if (timer == 9) {
+                playSound(MobSounds.HEAVY_SWING.get(), 1.0F, 1.0F);
+                if (level.getBlockState(door).is(RaidModule.FRAGILE)) level.destroyBlock(door, true, Lobber.this);
+            }
         }
     }
 
