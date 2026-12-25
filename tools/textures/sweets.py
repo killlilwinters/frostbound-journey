@@ -574,6 +574,7 @@ SHEETS: dict[str, Callable] = {
     "berry_syrup": lambda: liquid("berry_syrup", pal("c93e78 d64f86 e26496 ec7ba7 f596ba fcc4d8"), 205, 0.2),
     "rainbow_nectar": lambda: rainbow(),
     "peppermint_spring_water": lambda: liquid("peppermint_spring_water", pal("56bfab 5fc7b3 6bcfbc 79d6c5 88decf bdeee3"), 175, 0.14),
+    "pink_lemonade": lambda: liquid("pink_lemonade", pal("dd9aa8 e3a6b0 e9b3ba eec0c4 f2cdce fae6e2"), 165, 0.14),
     "white_chocolate": lambda: liquid("white_chocolate", pal("dccbaa e4d5b7 ebdec4 f1e7d1 f6eede fffaf0"), 255, 0.15),
 }
 

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/lemon_floss"
+      },
+      {
+        "model": "frostbound:block/lemon_floss",
+        "y": 90
+      },
+      {
+        "model": "frostbound:block/lemon_floss",
+        "y": 180
+      },
+      {
+        "model": "frostbound:block/lemon_floss",
+        "y": 270
+      }
+    ]
+  }
+}

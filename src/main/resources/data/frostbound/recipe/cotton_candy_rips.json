@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#frostbound:cotton_candy"
+  ],
+  "result": {
+    "id": "frostbound:cotton_candy_rips",
+    "count": 4
+  }
+}

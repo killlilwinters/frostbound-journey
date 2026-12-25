@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/lemon_cotton_candy"
+      },
+      {
+        "model": "frostbound:block/lemon_cotton_candy_1"
+      },
+      {
+        "model": "frostbound:block/lemon_cotton_candy_2"
+      },
+      {
+        "model": "frostbound:block/lemon_cotton_candy_3"
+      }
+    ]
+  }
+}

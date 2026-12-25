@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:min",
+    "left": "frostbound:terraces",
+    "right": {
+      "type": "minecraft:add",
+      "left": {
+        "type": "minecraft:mul",
+        "left": 1.4,
+        "right": "frostbound:gorge"
+      },
+      "right": -0.356
+    }
+  }
+}

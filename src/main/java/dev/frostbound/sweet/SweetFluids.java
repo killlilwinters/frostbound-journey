@@ -22,8 +22,10 @@ public final class SweetFluids {
     public static final DeferredHolder<Fluid, SweetFluid> SYRUP = liquid("berry_syrup", "syrup_bucket", () -> SweetBlocks.BERRY_SYRUP.get(), 0.7F, 6, 8, false, p -> p);
     /** Mint water out of the hot springs. */
     public static final DeferredHolder<Fluid, SweetFluid> PEPPERMINT = liquid("peppermint_spring_water", "peppermint_spring_bucket", () -> SweetBlocks.PEPPERMINT_SPRING_WATER.get(), 0.8F, 7, 5, true, p -> p);
+    /** Nearly as thin as water. There is so much sugar in it that it does not freeze. */
+    public static final DeferredHolder<Fluid, SweetFluid> LEMONADE = liquid("pink_lemonade", "pink_lemonade_bucket", () -> SweetBlocks.PINK_LEMONADE.get(), 0.8F, 7, 5, true, p -> p);
 
-    public static final List<DeferredHolder<Fluid, SweetFluid>> ALL = List.of(CHOCOLATE, CARAMEL, SYRUP, PEPPERMINT);
+    public static final List<DeferredHolder<Fluid, SweetFluid>> ALL = List.of(CHOCOLATE, CARAMEL, SYRUP, PEPPERMINT, LEMONADE);
 
     private static DeferredHolder<Fluid, SweetFluid> liquid(String name, String bucket, Supplier<? extends LiquidBlock> block, float drag, int reach, int delay, boolean renews,
                                                             UnaryOperator<Fluid.Properties> more) {

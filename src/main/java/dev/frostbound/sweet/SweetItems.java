@@ -30,6 +30,7 @@ public final class SweetItems {
     public static final DeferredItem<BucketItem> CARAMEL_BUCKET = bucket("caramel_bucket", () -> SweetFluids.CARAMEL.get());
     public static final DeferredItem<BucketItem> SYRUP_BUCKET = feast("syrup_bucket", () -> SweetFluids.SYRUP.get());
     public static final DeferredItem<BucketItem> PEPPERMINT_SPRING_BUCKET = bucket("peppermint_spring_bucket", () -> SweetFluids.PEPPERMINT.get());
+    public static final DeferredItem<BucketItem> PINK_LEMONADE_BUCKET = feast("pink_lemonade_bucket", () -> SweetFluids.LEMONADE.get());
 
     public static final DeferredItem<Item> COCOA_INGOT = plain("cocoa_ingot");
     public static final DeferredItem<Item> CRYSTALLIZED_SUGAR_SHARD = plain("crystallized_sugar_shard");

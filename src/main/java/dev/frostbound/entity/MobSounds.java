@@ -21,7 +21,7 @@ public final class MobSounds {
     /** Mobs with their own ambient, hurt and death events. */
     public static final List<String> VOICED = List.of("reindeer", "nutcracker_golem", "ice_walker", "ice_archer", "frost_wraith",
         "snowball_goblin", "goblin_foreman", "frost_pillager", "frost_brute", "glacial_foreman", "rimehorn", "lobber", "frost_corsair", "frost_pirate_captain", "undead_iceman", "undead_ice_archer", "labyrinth_warden", "gilded_warden", "tallow_mimic", "gift_mimic",
-        "frost_king", "santa_claus", "workshop_elf", "fallen_arch_deacon", "weeping_frost_statue");
+        "frost_king", "santa_claus", "workshop_elf", "fallen_arch_deacon", "weeping_frost_statue", "raccoon", "rime_weaver");
 
     private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> VOICES = new HashMap<>();
 
@@ -33,6 +33,8 @@ public final class MobSounds {
         }
     }
 
+    /** It looks at its empty paws. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> RACCOON_SAD = sound("entity.raccoon.sad");
     public static final DeferredHolder<SoundEvent, SoundEvent> SLEIGH_BELLS = sound("entity.reindeer.bells");
     public static final DeferredHolder<SoundEvent, SoundEvent> WRAITH_SHRIEK = sound("entity.frost_wraith.shriek");
     public static final DeferredHolder<SoundEvent, SoundEvent> WAR_HORN = sound("entity.frost_pillager.horn");

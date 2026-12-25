@@ -57,11 +57,11 @@ final class GeoRenderers {
     private GeoRenderers() {}
 
     /** Adds a rotation in Blockbench terms, like the animation files: positive x tips forward and down. */
-    private static void turn(BoneSnapshots bones, String bone, float xRad, float yRad, float zRad) {
+    static void turn(BoneSnapshots bones, String bone, float xRad, float yRad, float zRad) {
         bones.ifPresent(bone, b -> b.setRotX(b.getRotX() - xRad).setRotY(b.getRotY() - yRad).setRotZ(b.getRotZ() + zRad));
     }
 
-    private static void show(BoneSnapshots bones, String bone, boolean visible) {
+    static void show(BoneSnapshots bones, String bone, boolean visible) {
         bones.ifPresent(bone, b -> b.skipRender(!visible).skipChildrenRender(!visible));
     }
 

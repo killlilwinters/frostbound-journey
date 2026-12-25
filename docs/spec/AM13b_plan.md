@@ -56,3 +56,26 @@ a stall that sells cones, the ladder that is still leaning, and Old Dizzy from t
 **Music.** One theme in four versions, thin and turning: glass, harp, a music box that slows down and is wound up again. The rules of the timetable apply.
 
 **Also:** a few of the trees in the lollipop valley, rips among the things village children like, a cone in some gifts and stockings.
+
+### The raccoon, in the words of the brief (2026-12-25)
+
+> You know how raccoons usually like to wash their food. Make it make a chance if there is a river nearby. The raccoon takes the cotton candy, actually goes up to the river, try to tries to wash it, to find out it disappeared. Like that that would that would be amazing.
+
+So: it picks up candy that lies about, or takes it out of a hand. With water in reach there is a **chance** (about two in three) that it carries it down to the bank, sits up and washes it with both paws. The candy gets smaller
+and is gone, the water takes its color for a moment, the raccoon feels about for it in the water, left and right, and then looks at its empty paws. The other times, and with no water near, it simply eats it.
+
+### Settled while building
+
+**Climate.** The warm-and-snowy band of the sweet lands, on its wet side: dry is the marshmallow basin, middling the lollipop valley, wet the orchard.
+
+**Ground.** Long low steps, two blocks high and about ten wide, that follow the `terraces` noise from y 66 to y 98, with a brook along the `gorge` noise. The water is tinted lilac-rose, the grass mint.
+
+**Rows.** Trees stand on the contour lines of the same noise, one color to a row, about five blocks apart. Every few rows a cart lane runs between them.
+
+**Trees.** A stem of rolled paper, one block thick, which opens into a plus shape for the last two blocks under the crown, as a paper cone does. The crown is an egg-shaped, lumpy cloud of a single color with strands
+hanging from it; three sizes. The sapling grows by the same builder.
+
+**Blocks.** `<color>_cotton_candy`, `<color>_floss`, `<color>_floss_strands`, `<color>_cotton_candy_cone` for pink, lilac and lemon; `paper_stem`, `sugar_spinner`, `spun_ice`. The item tag `frostbound:cotton_candy` also holds the
+clouds of the realm, so those give rips too.
+
+**Food.** Four rips to a block, each one half a drumstick, always edible, eaten fast.

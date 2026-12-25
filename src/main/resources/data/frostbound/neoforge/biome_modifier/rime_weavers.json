@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:cotton_candy_orchard",
+  "spawners": [
+    {
+      "type": "frostbound:rime_weaver",
+      "weight": 110,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "C",
+    "P"
+  ],
+  "key": {
+    "C": "frostbound:lilac_cotton_candy",
+    "P": "minecraft:paper"
+  },
+  "result": {
+    "id": "frostbound:lilac_cotton_candy_cone",
+    "count": 1
+  }
+}

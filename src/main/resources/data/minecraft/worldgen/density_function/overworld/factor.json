@@ -2,31 +2,7 @@
  "type": "minecraft:cache",
  "input": {
   "type": "minecraft:lerp",
-  "alpha": {
-   "type": "minecraft:min",
-   "left": {
-    "type": "minecraft:add",
-    "left": {
-     "type": "minecraft:add",
-     "left": {
-      "type": "minecraft:add",
-      "left": {
-       "type": "minecraft:add",
-       "left": {
-        "type": "minecraft:add",
-        "left": "frostbound:shape/chocolate_valley",
-        "right": "frostbound:shape/glass_pipe_gorge"
-       },
-       "right": "frostbound:shape/marshmallow_basin"
-      },
-      "right": "frostbound:shape/toy_train_pass"
-     },
-     "right": "frostbound:shape/praline_badlands"
-    },
-    "right": "frostbound:shape/peppermint_springs"
-   },
-   "right": 1.0
-  },
+  "alpha": "frostbound:shape/cotton_candy_orchard",
   "first": {
    "type": "minecraft:lerp",
    "alpha": {
@@ -35,10 +11,26 @@
      "type": "minecraft:add",
      "left": {
       "type": "minecraft:add",
-      "left": "frostbound:shape/snowglobe_terraces",
-      "right": "frostbound:shape/lantern_fjord"
+      "left": {
+       "type": "minecraft:add",
+       "left": {
+        "type": "minecraft:add",
+        "left": {
+         "type": "minecraft:add",
+         "left": {
+          "type": "minecraft:add",
+          "left": "frostbound:shape/chocolate_valley",
+          "right": "frostbound:shape/cotton_candy_orchard"
+         },
+         "right": "frostbound:shape/glass_pipe_gorge"
+        },
+        "right": "frostbound:shape/marshmallow_basin"
+       },
+       "right": "frostbound:shape/toy_train_pass"
+      },
+      "right": "frostbound:shape/praline_badlands"
      },
-     "right": "frostbound:shape/sunken_archives"
+     "right": "frostbound:shape/peppermint_springs"
     },
     "right": 1.0
    },
@@ -50,10 +42,10 @@
       "type": "minecraft:add",
       "left": {
        "type": "minecraft:add",
-       "left": "frostbound:shape/candy_canyons",
-       "right": "frostbound:shape/clockwork_gorge"
+       "left": "frostbound:shape/snowglobe_terraces",
+       "right": "frostbound:shape/lantern_fjord"
       },
-      "right": "frostbound:shape/toybox_crags"
+      "right": "frostbound:shape/sunken_archives"
      },
      "right": 1.0
     },
@@ -63,6 +55,19 @@
       "type": "minecraft:min",
       "left": {
        "type": "minecraft:add",
+       "left": {
+        "type": "minecraft:add",
+        "left": "frostbound:shape/candy_canyons",
+        "right": "frostbound:shape/clockwork_gorge"
+       },
+       "right": "frostbound:shape/toybox_crags"
+      },
+      "right": 1.0
+     },
+     "first": {
+      "type": "minecraft:lerp",
+      "alpha": {
+       "type": "minecraft:min",
        "left": {
         "type": "minecraft:add",
         "left": {
@@ -75,107 +80,111 @@
             "type": "minecraft:add",
             "left": {
              "type": "minecraft:add",
-             "left": "frostbound:shape/tundra_plains",
-             "right": "frostbound:shape/bellflower_meadow"
+             "left": {
+              "type": "minecraft:add",
+              "left": "frostbound:shape/tundra_plains",
+              "right": "frostbound:shape/bellflower_meadow"
+             },
+             "right": "frostbound:shape/sleigh_bell_woods"
             },
-            "right": "frostbound:shape/sleigh_bell_woods"
+            "right": "frostbound:shape/cathedral_glade"
            },
-           "right": "frostbound:shape/cathedral_glade"
+           "right": "frostbound:shape/music_box_glade"
           },
-          "right": "frostbound:shape/music_box_glade"
+          "right": "frostbound:shape/patchwork_downs"
          },
-         "right": "frostbound:shape/patchwork_downs"
+         "right": "frostbound:shape/greenhouse_bog"
         },
-        "right": "frostbound:shape/greenhouse_bog"
+        "right": "frostbound:shape/candlelit_waxwood"
        },
-       "right": "frostbound:shape/candlelit_waxwood"
+       "right": 1.0
       },
-      "right": 1.0
+      "first": "frostbound:vanilla/factor",
+      "second": 9.0
      },
-     "first": "frostbound:vanilla/factor",
-     "second": 9.0
-    },
-    "second": {
-     "type": "minecraft:spline",
-     "spline": {
-      "coordinate": "frostbound:gorge",
-      "points": [
-       {
-        "location": 0.02,
-        "derivative": 0.0,
-        "value": 40.0
-       },
-       {
-        "location": 0.034,
-        "derivative": 0.0,
-        "value": 14.0
-       },
-       {
-        "location": 0.2,
-        "derivative": 0.0,
-        "value": 12.0
-       },
-       {
-        "location": 0.3,
-        "derivative": 0.0,
-        "value": 7.0
-       }
-      ]
+     "second": {
+      "type": "minecraft:spline",
+      "spline": {
+       "coordinate": "frostbound:gorge",
+       "points": [
+        {
+         "location": 0.02,
+         "derivative": 0.0,
+         "value": 40.0
+        },
+        {
+         "location": 0.034,
+         "derivative": 0.0,
+         "value": 14.0
+        },
+        {
+         "location": 0.2,
+         "derivative": 0.0,
+         "value": 12.0
+        },
+        {
+         "location": 0.3,
+         "derivative": 0.0,
+         "value": 7.0
+        }
+       ]
+      }
      }
-    }
+    },
+    "second": 18.0
    },
-   "second": 18.0
-  },
-  "second": {
-   "type": "minecraft:add",
-   "left": 18.0,
-   "right": {
-    "type": "minecraft:mul",
-    "left": {
+   "second": {
+    "type": "minecraft:add",
+    "left": 18.0,
+    "right": {
      "type": "minecraft:mul",
      "left": {
       "type": "minecraft:mul",
-      "left": "frostbound:shape/toy_train_pass",
+      "left": {
+       "type": "minecraft:mul",
+       "left": "frostbound:shape/toy_train_pass",
+       "right": {
+        "type": "minecraft:spline",
+        "spline": {
+         "coordinate": "frostbound:gorge",
+         "points": [
+          {
+           "location": 0.08,
+           "derivative": 0.0,
+           "value": 0.0
+          },
+          {
+           "location": 0.1,
+           "derivative": 0.0,
+           "value": 1.0
+          }
+         ]
+        }
+       }
+      },
       "right": {
        "type": "minecraft:spline",
        "spline": {
         "coordinate": "frostbound:gorge",
         "points": [
          {
-          "location": 0.08,
-          "derivative": 0.0,
-          "value": 0.0
-         },
-         {
-          "location": 0.1,
+          "location": 0.15,
           "derivative": 0.0,
           "value": 1.0
+         },
+         {
+          "location": 0.166,
+          "derivative": 0.0,
+          "value": 0.0
          }
         ]
        }
       }
      },
-     "right": {
-      "type": "minecraft:spline",
-      "spline": {
-       "coordinate": "frostbound:gorge",
-       "points": [
-        {
-         "location": 0.15,
-         "derivative": 0.0,
-         "value": 1.0
-        },
-        {
-         "location": 0.166,
-         "derivative": 0.0,
-         "value": 0.0
-        }
-       ]
-      }
-     }
-    },
-    "right": 42.0
+     "right": 42.0
+    }
    }
-  }
+  },
+  "second": 6.5
  }
 }

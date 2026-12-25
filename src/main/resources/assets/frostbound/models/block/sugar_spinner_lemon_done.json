@@ -1,0 +1,126 @@
+{
+  "textures": {
+    "particle": "frostbound:block/lemon_cotton_candy",
+    "candy": "frostbound:block/lemon_cotton_candy"
+  },
+  "elements": [
+    {
+      "from": [
+        3.02,
+        6.02,
+        3.02
+      ],
+      "to": [
+        12.98,
+        14,
+        12.98
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3.02,
+            3.02,
+            12.98,
+            12.98
+          ],
+          "texture": "#candy"
+        },
+        "north": {
+          "uv": [
+            3.0199999999999996,
+            2,
+            12.98,
+            9.98
+          ],
+          "texture": "#candy"
+        },
+        "south": {
+          "uv": [
+            3.02,
+            2,
+            12.98,
+            9.98
+          ],
+          "texture": "#candy"
+        },
+        "west": {
+          "uv": [
+            3.02,
+            2,
+            12.98,
+            9.98
+          ],
+          "texture": "#candy"
+        },
+        "east": {
+          "uv": [
+            3.0199999999999996,
+            2,
+            12.98,
+            9.98
+          ],
+          "texture": "#candy"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        14,
+        4.5
+      ],
+      "to": [
+        11.5,
+        16,
+        11.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.5,
+            4.5,
+            11.5,
+            11.5
+          ],
+          "texture": "#candy"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            2
+          ],
+          "texture": "#candy"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            2
+          ],
+          "texture": "#candy"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            2
+          ],
+          "texture": "#candy"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            0,
+            11.5,
+            2
+          ],
+          "texture": "#candy"
+        }
+      }
+    }
+  ]
+}

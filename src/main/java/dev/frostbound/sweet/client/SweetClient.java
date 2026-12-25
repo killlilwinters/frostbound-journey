@@ -70,6 +70,7 @@ public final class SweetClient {
         fog(event, SweetFluids.CARAMEL, 0xC87A1E, 2.0F);
         fog(event, SweetFluids.SYRUP, 0xC94680, 6.0F);
         fog(event, SweetFluids.PEPPERMINT, 0x5CC2AE, 11.0F);
+        fog(event, SweetFluids.LEMONADE, 0xE9B4B8, 13.0F);
     }
 
     private static void fog(RegisterClientExtensionsEvent event, Supplier<? extends Fluid> fluid, int colour, float sight) {

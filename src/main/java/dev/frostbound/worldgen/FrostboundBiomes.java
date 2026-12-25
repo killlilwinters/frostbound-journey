@@ -34,6 +34,7 @@ public final class FrostboundBiomes {
     public static final ResourceKey<Biome> STAINED_GLASS_CATHEDRAL_GLADE = key("stained_glass_cathedral_glade");
     public static final ResourceKey<Biome> ASTRAL_OBSERVATORY_PEAKS = key("astral_observatory_peaks");
     public static final ResourceKey<Biome> CHOCOLATE_RIVER_VALLEY = key("chocolate_river_valley");
+    public static final ResourceKey<Biome> COTTON_CANDY_ORCHARD = key("cotton_candy_orchard");
     public static final ResourceKey<Biome> GLASS_PIPE_CARAMEL_GORGE = key("glass_pipe_caramel_gorge");
     public static final ResourceKey<Biome> MARSHMALLOW_SNOWDRIFTS = key("marshmallow_snowdrifts");
     public static final ResourceKey<Biome> TOY_TRAIN_ALPINE_PASS = key("toy_train_alpine_pass");

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "F",
+    "F"
+  ],
+  "key": {
+    "F": "frostbound:lilac_floss"
+  },
+  "result": {
+    "id": "frostbound:lilac_floss_strands",
+    "count": 2
+  }
+}

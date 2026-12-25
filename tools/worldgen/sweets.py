@@ -16,6 +16,8 @@ SNOW, SMOKE = "frostbound:drifting_snow", "minecraft:white_smoke"
 BIOMES: dict[str, dict] = {
     "chocolate_river_valley": dict(temp=-0.1, down=0.6, sky="#a2bcf0", fog="#ecdfdc", water="#6a4a38", water_fog="#1e1008", grass="#8fbfa0", foliage="#6d9c7c",
                                    herds=0.22, parts=[(SNOW, 0.0014)], creatures=[REINDEER, LLAMAS, RABBITS], monsters=[GOBLINS]),
+    "cotton_candy_orchard": dict(temp=-0.1, down=0.7, sky="#aab4ee", fog="#f1dfe8", water="#e6aab6", water_fog="#7a4a56", grass="#97c4a6", foliage="#79a487",
+                                 herds=0.2, parts=[(SNOW, 0.0012)], creatures=[RABBITS]),
     "glass_pipe_caramel_gorge": dict(temp=-0.3, down=0.5, sky="#8fb0ea", fog="#e4d6c8", water="#4a6a90", water_fog="#101c2c", grass="#88a888", foliage="#64885f",
                                      parts=[(SNOW, 0.0010), (SMOKE, 0.0005)], creatures=[GOATS, FOXES]),
     "marshmallow_snowdrifts": dict(temp=0.0, down=0.4, sky="#a8bcf0", fog="#f2e4da", water="#6a4a38", water_fog="#1e1008", grass="#a8b890", foliage="#7a6048",
@@ -43,7 +45,7 @@ STEP_OF = {
     "praline_arches": 3, "gulch_town": 3, "caramel_falls": 4, "quarry_shafts": 4, "truffle_seams": 4, "praline_spires": 4, "rim_hoists": 4, "wind_pumps": 4, "praline_rubble": 4,
     "survey_lanes": 3, "survey_town": 3, "mint_cascades": 4, "mint_pools": 4, "mint_geysers": 4, "candy_spires": 4, "springs_wayside": 5, "survey_wayside": 5,
     "glade_wayside": 5, "praline_icing": 5, "praline_wayside": 5, "gulch_wayside": 5, "truffle_veins": 6,
-    "cocoa_footbridges": 4, "tasting_docks": 4, "cane_trees": 4, "lollipop_groves": 4, "marshmallow_stacks": 4, "cocoa_wayside": 5,
+    "orchard_steps": 0, "orchard_lanes": 3, "cocoa_footbridges": 4, "tasting_docks": 4, "cane_trees": 4, "lollipop_groves": 4, "marshmallow_stacks": 4, "cocoa_wayside": 5,
 }
 
 # What the ground sinks below the sea for is sweet here, except up in the pass, where it is an ordinary brook
@@ -80,6 +82,15 @@ def features(g, P: dict[str, list]) -> None:
         g.patch("valley_lollipops", lollies, 10, 4, patches=1),
         g.patch("chocolate_pebbles", simple("chocolate_pebbles", (fb("chocolate_pebbles"), 1)), 8, 4, patches=1),
         g.placed("river_frost", plain("river_frost"), []),
+    ]
+
+    # ---- and the trees that grow where it is wetter still
+    for c in ("pink", "lilac", "lemon"):
+        plain(f"{c}_cotton_tree")                  # what a planted cone grows into
+    P["cotton_candy_orchard"] += [
+        g.placed("orchard_steps", plain("orchard_steps"), []), g.placed("orchard_lanes", plain("orchard_lanes"), []), g.placed("orchard_rows", plain("orchard_rows"), []),
+        surface("orchard_pines", plain("orchard_pine"), count(5), on_ground, "OCEAN_FLOOR"),
+        g.patch("orchard_growth", simple("orchard_growth", (fb("mint_tuft"), 12), (fb("frosted_silver_grass"), 5), (fb("sugar_berry_tuft"), 3), (fb("frosted_fern"), 2)), 40, 6, patches=5),
     ]
 
     # ---- 2. Glass-Pipe Caramel Gorge
@@ -238,6 +249,15 @@ def ground(g) -> list[dict]:
                     grass)),
                 cond(noise("minecraft:gravel", -0.2, 0.2), coarse),
                 block("minecraft:mud"))),
+            cond(g.UNDER_FLOOR, earth))),
+        # Cotton candy orchard: more turf than snow, for nobody lets the snow lie between the rows, and a pale bed that the lemonade shines on
+        cond(g.biome_is("cotton_candy_orchard"), seq(
+            cond(g.ON_FLOOR, seq(
+                cond(g.DRY_SURF, seq(
+                    cond(noise(fb("patches"), -0.10, 9.0), mint),
+                    grass)),
+                cond(noise("minecraft:gravel", -0.15, 0.25), block("minecraft:snow_block")),
+                block("minecraft:calcite"))),
             cond(g.UNDER_FLOOR, earth))),
         # Peppermint springs: striped stone where it is hot, mint turf round it, snow further off
         cond(g.biome_is("peppermint_geyser_springs"), seq(

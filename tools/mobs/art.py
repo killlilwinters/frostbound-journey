@@ -578,6 +578,14 @@ EGGS = {
         B, B, '.....hhhhhh.....', '....hkkkkkkh....', '....hkaaaakh....', '....hEaaaaEh....', '....hTaaaaTh....', '....hTaaaaTh....', '....hTakkaTh....', '.....h.aa.h.....',
         '....h......h....'],
         dict(h='#4f6f8c', k='#20344a', a='#a5c2d4', E='#8df2ff', T='#def4fb'))),
+    'raccoon': ('#8b8781', [('#a29d95', 7), ('#6f6b67', 5)], ([
+        B, '...gg......gg...', '...gpg....gpg...', B, '......wwww......', '....wwgffgww....', '...wkkkffkkkw...', '...kkekffkekk...', '...wkkwffwkkw...', '....wwwwwwww....', '......wkkw......', '.......ww.......', B,
+        '....k..kk..k....'],
+        dict(g='#5d5955', p='#b9a8a2', w='#e2ddd3', f='#a7a199', k='#2b2827', e='#e8e4d8'))),
+    'rime_weaver': ('#6f93aa', [('#86a9be', 7), ('#54768e', 6)], ([
+        B, '......llll......', '.....pllypl.....', '.....llpply.....', '......lyll......', B, '.d....dddd....d.', '..d..dddddd..d..', '.dd.dEdEEdEd.dd.', 'd...dddddddd...d', '..dd.dddddd.dd..', '.d....i..i....d.', 'd..d..i..i..d..d',
+        '..d..........d..'],
+        dict(l='#cbb9e4', p='#b09bd0', y='#eddb9f', d='#2f4a60', E='#a9f1ff', i='#dff3f9'))),
     'gift_mimic': ('#8c2229', [('#a5313a', 7), ('#6f1a22', 5)], ([
         '..rrrrgyrrrrrr..', '..rrrrgyrrrrrr..', '..RRRRGYRRRRRR..', '..kikkikkikkik..', '..kikkkkkkkkik..', '..keekkkkkkeek..', '..kkeekkkkeekk..', '..rrrrgyrrrrrr..', '..rrrrgyrrrrrr..',
         '..rrrrgyrrrrrr..', '.i....gy......i.', '.i.i..g.....i.i.'],

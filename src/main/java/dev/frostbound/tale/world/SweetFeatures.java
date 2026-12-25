@@ -1,5 +1,8 @@
 package dev.frostbound.tale.world;
 
+import dev.frostbound.cotton.Flavor;
+import dev.frostbound.registry.ModFeatures;
+
 /** The landmarks of the sweet lands. tools/worldgen/sweets.py says where each of them grows. */
 final class SweetFeatures {
     private SweetFeatures() {}
@@ -16,6 +19,12 @@ final class SweetFeatures {
         TaleFeatures.grow("valley_pine", Landing.TOWN, CocoaValley::pine);
         TaleFeatures.grow("cocoa_wayside", Landing.TOWN, CocoaValley::wayside);
         TaleFeatures.town("landing", Landing.TOWN, Landing::signpost);
+
+        TaleFeatures.add("orchard_steps", Orchard::steps);
+        TaleFeatures.add("orchard_lanes", Orchard::lanes);
+        TaleFeatures.add("orchard_rows", Orchard::rows);
+        TaleFeatures.add("orchard_pine", Orchard::pine);
+        for (Flavor f : Flavor.values()) ModFeatures.FEATURE_TYPES.register(f.getSerializedName() + "_cotton_tree", new PlainFeature(b -> CottonTree.sprout(b, f), true)::codec);
 
         TaleFeatures.add("gorge_railway", PipeGorge::railway);
         TaleFeatures.add("valve_town", ValveNine.TOWN::parts);
