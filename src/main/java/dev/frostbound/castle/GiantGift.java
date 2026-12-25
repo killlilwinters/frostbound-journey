@@ -420,7 +420,10 @@ public final class GiantGift extends Canvas {
             boolean power = Math.abs(u) == 1;
             for (int d = 0; d < 4; d++) {
                 frame(0, 0, 0, d);
-                if (power) set(u, -1, r, "redstone_block");
+                if (power) {                                          // a torch under the floor, so that nothing red shows between the sleepers
+                    set(u, -3, r, "stone");
+                    set(u, -2, r, "redstone_torch lit=true");
+                }
                 set(u, 0, r, power ? "powered_rail shape=east_west powered=true" : "rail shape=east_west");
                 frame(0, 0, 0, 0);
             }

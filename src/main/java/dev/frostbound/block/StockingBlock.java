@@ -1,6 +1,7 @@
 package dev.frostbound.block;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.citadel.Advances;
 import dev.frostbound.registry.ModTags;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -57,6 +58,7 @@ public final class StockingBlock extends WallDecorBlock {
             level.setBlock(pos, state.setValue(FILLED, false), UPDATE_ALL);
             LootParams params = new LootParams.Builder(server).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos)).withParameter(LootContextParams.THIS_ENTITY, player).withLuck(player.getLuck()).create(LootContextParamSets.CHEST);
             for (ItemStack stack : server.getServer().reloadableRegistries().getLootTable(CONTENTS).getRandomItems(params)) popResourceFromFace(level, pos, state.getValue(FACING), stack);
+            if (player instanceof ServerPlayer owner) Advances.grant(List.of(owner), "hung_with_care");
             level.playSound(null, pos, SoundEvents.BUNDLE_DROP_CONTENTS, SoundSource.BLOCKS, 0.9F, 0.9F + level.getRandom().nextFloat() * 0.2F);
         }
         return InteractionResult.SUCCESS;

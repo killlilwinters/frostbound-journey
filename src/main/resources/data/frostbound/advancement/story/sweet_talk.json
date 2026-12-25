@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/village_lights",
+  "display": {
+    "icon": {
+      "id": "frostbound:small_red_lollipop"
+    },
+    "title": {
+      "translate": "advancement.frostbound.sweet_talk"
+    },
+    "description": {
+      "translate": "advancement.frostbound.sweet_talk.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

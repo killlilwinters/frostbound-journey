@@ -1,4 +1,8 @@
 {
+  "block|frostbound:festive_leaves": [
+    "frostbound:fairy_light_spruce_leaves",
+    "frostbound:ornament_spruce_leaves"
+  ],
   "item|frostbound:villager_child_treats": [
     "frostbound:small_red_lollipop",
     "frostbound:small_orange_lollipop",

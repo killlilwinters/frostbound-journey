@@ -6,6 +6,7 @@ import net.minecraft.commands.arguments.FloatArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.context.CommandContext;
+import dev.frostbound.block.StockingBlock;
 import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.gift.LuckyGifts;
 import dev.frostbound.haunt.Haunts;
@@ -16,6 +17,7 @@ import dev.frostbound.skill.WinterSkill;
 import dev.frostbound.survival.BlizzardManager;
 import dev.frostbound.survival.Exposure;
 import dev.frostbound.survival.WarmthManager;
+import dev.frostbound.village.VillageLife;
 import dev.frostbound.works.WorksData;
 import dev.frostbound.works.WorksKeeper;
 import java.util.List;
@@ -44,6 +46,13 @@ public final class FrostboundCommands {
             .then(Commands.literal("buried")
                 .then(Commands.literal("bells").executes(c -> say(c, Haunts.call(c.getSource().getPlayerOrException(), false))))
                 .then(Commands.literal("scream").executes(c -> say(c, Haunts.call(c.getSource().getPlayerOrException(), true)))))
+            .then(Commands.literal("village")
+                .then(Commands.literal("carols").executes(c -> say(c, VillageLife.now(c.getSource().getPlayerOrException(), true))))
+                .then(Commands.literal("present").executes(c -> say(c, VillageLife.now(c.getSource().getPlayerOrException(), false))))
+                .then(Commands.literal("stocking").executes(c -> {
+                    ServerPlayer player = c.getSource().getPlayerOrException();
+                    return say(c, Component.literal(StockingBlock.visit(player.level(), player, player.blockPosition()) ? "Somebody was here" : "No empty stocking near a fire"));
+                })))
             .then(Commands.literal("gift").then(Commands.argument("what", StringArgument.word())
                 .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, all) -> offer(LuckyGifts.names(), all))).executes(c -> gift(c, "red"))
                 .then(Commands.argument("wrapping", StringArgument.word()).suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, all) -> offer(List.of("red", "green", "blue", "gold"), all)))

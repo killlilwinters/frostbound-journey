@@ -217,6 +217,20 @@ def compile_kit(row):
         put((3, 2, 5), FB+"cocoa_cauldron")
     elif name.startswith(A+"lamppost"):
         piece.link((1, 2, 2), "south", inlet="lights")
+    if name not in (WORKS, STABLE):
+        stockings(piece)
+
+
+def stockings(piece):
+    """One on the chimney breast above the fire, and one round the corner for whoever came second."""
+    for (x, y, z), (block, props, _) in list(piece.cells.items()):
+        if block != MC+"furnace":
+            continue
+        face = dict(props)["facing"]
+        i, k = DIR[face]
+        hooks = [((x+i, y+1, z+k), face)] + [((x+a, y+1, z+b), side) for side, (a, b) in DIR.items() if a*i+b*k == 0]
+        for (pos, side), color in zip([h for h in hooks if h[0] in piece.cells and piece.free(*h[0])], ("red", "green")):
+            piece.put(pos, FB+color+"_stocking", facing=side)
 
 
 def string_lights(piece, block):

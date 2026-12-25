@@ -1,6 +1,7 @@
 package dev.frostbound.village;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.citadel.Advances;
 import dev.frostbound.core.ServerTasks;
 import dev.frostbound.gift.Carol;
 import dev.frostbound.survival.BlizzardManager;
@@ -14,12 +15,14 @@ import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -38,7 +41,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
@@ -59,6 +61,7 @@ import org.jspecify.annotations.Nullable;
 public final class VillageLife {
     /** What a child will follow anybody for. */
     public static final TagKey<Item> SWEETS = TagKey.create(Registries.ITEM, Frostbound.id("villager_child_treats"));
+    private static final TagKey<net.minecraft.world.level.block.Block> DRESSED = TagKey.create(Registries.BLOCK, Frostbound.id("festive_leaves"));
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Frostbound.MODID);
     private static final DeferredHolder<SoundEvent, SoundEvent> HUM_LOW = hum("low"), HUM_HIGH = hum("high");
     /** The notes the two recordings were hummed at. */
@@ -115,8 +118,8 @@ public final class VillageLife {
         }
         ItemStack one = stack.copyWithCount(1);
         stack.consume(1, from);
-        child.setItemSlot(EquipmentSlot.MAINHAND, one);
-        child.setDropChance(EquipmentSlot.MAINHAND, 0);
+        child.setItemSlot(EquipmentSlot.OFFHAND, one);                                                // drawn by LollipopLayer
+        child.setDropChance(EquipmentSlot.OFFHAND, 0);
         data.putLong(TREAT, now);
         data.putLong(LICKS, now + 700);
         data.putString(FRIEND, from.getUUID().toString());
@@ -124,6 +127,7 @@ public final class VillageLife {
         child.getGossips().add(from.getUUID(), GossipType.MINOR_POSITIVE, 5);
         child.playSound(SoundEvents.VILLAGER_YES, 1, child.getVoicePitch());
         child.getJumpControl().jump();
+        if (from instanceof ServerPlayer friend) Advances.grant(List.of(friend), "sweet_talk");
         level.broadcastEntityEvent(child, (byte) 12);
         return true;
     }
@@ -137,8 +141,8 @@ public final class VillageLife {
 
         @Override
         public boolean canUse() {
-            if (child.getMainHandItem().is(SWEETS) && child.isBaby() && child.level().getGameTime() > child.getPersistentData().getLongOr(LICKS, 0)) {
-                child.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            if (child.getOffhandItem().is(SWEETS) && child.level().getGameTime() > child.getPersistentData().getLongOr(LICKS, 0)) {
+                child.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
                 child.playSound(SoundEvents.GENERIC_EAT.value(), 0.6F, 1.4F);
             }
             if (!child.isBaby() || !free(child)) return false;
@@ -201,6 +205,15 @@ public final class VillageLife {
             SUNG.keySet().removeIf(b -> SUNG.get(b) < day);
             if (gather(level, bell, player) != null) SUNG.put(bell, day);
         }
+    }
+
+    /** For operators who do not want to wait for the evening. */
+    public static Component now(ServerPlayer player, boolean carols) {
+        ServerLevel level = player.level();
+        if (!carols) return Component.literal(present(level, player, -2) ? "Somebody is on the way" : "Nobody here thinks well enough of you");
+        BlockPos bell = level.getPoiManager().findClosest(kind -> kind.is(PoiTypes.MEETING), player.blockPosition(), 48, PoiManager.Occupancy.ANY).orElse(null);
+        if (bell == null) return Component.literal("There is no village bell here");
+        return Component.literal(gather(level, bell, player) != null ? "They are gathering" : "Too few people are up");
     }
 
     /** One day in so many, and always the same ones. */
@@ -321,38 +334,61 @@ public final class VillageLife {
 
     /** Up to five who are still up, in half a circle with their backs to the tree, on the side where somebody listens. */
     static @Nullable Concert gather(ServerLevel level, BlockPos bell, Player listener) {
-        List<Villager> folk = new ArrayList<>(level.getEntitiesOfClass(Villager.class, new AABB(bell).inflate(36, 12, 36), v -> !v.isBaby() && free(v) && !SINGERS.containsKey(v)));
+        List<Villager> folk = new ArrayList<>(level.getEntitiesOfClass(Villager.class, new AABB(bell).inflate(44, 12, 44), v -> !v.isBaby() && free(v) && !SINGERS.containsKey(v)));
         if (folk.size() < 3) return null;
         BlockPos tree = tree(level, bell);
         Vec3 heart = Vec3.atBottomCenterOf(tree == null ? bell : tree);
         folk.sort(java.util.Comparator.comparingDouble(v -> v.distanceToSqr(heart)));
-        List<Villager> singers = List.copyOf(folk.subList(0, Math.min(5, folk.size())));
         double toward = Math.atan2(listener.getZ() - heart.z, listener.getX() - heart.x);
-        List<BlockPos> places = new ArrayList<>();
-        for (int k = 0; k < singers.size(); k++) {
-            BlockPos place = null;
-            for (double far = tree == null ? 3 : 4; far < 11 && place == null; far += 0.5) {
-                double a = toward + (k - (singers.size() - 1) / 2.0) * 1.7 / far;
-                BlockPos p = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(heart.x + Math.cos(a) * far, 0, heart.z + Math.sin(a) * far));
-                if (Math.abs(p.getY() - bell.getY()) < 5 && !(level.getBlockState(p.below()).getBlock() instanceof LeavesBlock) && level.getFluidState(p.below()).isEmpty() && !places.contains(p)) place = p;
-            }
-            if (place == null) return null;
-            places.add(place);
+        // houses and the crowns of other trees stand round every square: what lies low is the ground
+        int[] heights = java.util.stream.IntStream.range(0, 24).map(k -> ground(level, heart, k * Math.PI / 12, k % 2 == 0 ? 8 : 11).getY()).sorted().toArray();
+        int floor = heights[6];
+        List<BlockPos> places = null;
+        for (int many = Math.min(5, folk.size()); many > 2 && places == null; many--) for (double turn = 0; turn < 2.5 && places == null; turn += 0.25) for (double far = tree == null ? 3 : 4.5; far < 12 && places == null; far += 0.5) {
+            places = row(level, heart, floor, toward + turn, far, many);
+            if (places == null) places = row(level, heart, floor, toward - turn, far, many);
         }
+        if (places == null) return null;
+        List<Villager> singers = List.copyOf(folk.subList(0, places.size()));
         Concert concert = new Concert(singers, places, heart, level.getGameTime() + 1200);
         singers.forEach(v -> SINGERS.put(v, concert));
         concert.wait(level, 35);
         return concert;
     }
 
-    /** The highest thing with needles near the bell: where the leaves reach at least six blocks up. */
-    private static @Nullable BlockPos tree(ServerLevel level, BlockPos bell) {
-        BlockPos best = null;
-        for (int dx = -28; dx <= 28; dx++) for (int dz = -28; dz <= 28; dz++) {
-            BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, bell.offset(dx, 0, dz)).below();
-            if (top.getY() < bell.getY() + 6 || best != null && top.getY() <= best.getY()) continue;
-            for (int down = 0; down < 3; down++) if (level.getBlockState(top.below(down)).getBlock() instanceof LeavesBlock) best = top;
+    private static BlockPos ground(ServerLevel level, Vec3 heart, double angle, double far) {
+        return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(heart.x + Math.cos(angle) * far, 0, heart.z + Math.sin(angle) * far));
+    }
+
+    /** Room for so many in one bow, all on the same ground: not on a hedge, not on a roof, not under the lowest branches. */
+    private static @Nullable List<BlockPos> row(ServerLevel level, Vec3 heart, int floor, double toward, double far, int many) {
+        List<BlockPos> places = new ArrayList<>();
+        for (int k = 0; k < many; k++) {
+            BlockPos p = ground(level, heart, toward + (k - (many - 1) / 2.0) * 1.7 / far, far);
+            var under = level.getBlockState(p.below());
+            if (Math.abs(p.getY() - floor) > 1 || under.is(BlockTags.LEAVES) || under.is(BlockTags.FENCES) || !under.getFluidState().isEmpty() || places.contains(p)) return null;
+            places.add(p);
         }
+        return places;
+    }
+
+    /** The tree with the lights and the ornaments on it, wherever in the village it stands. Where there is none, the highest one close to the bell: its leaves reach at least six blocks up. */
+    private static @Nullable BlockPos tree(ServerLevel level, BlockPos bell) {
+        BlockPos dressed = null, plain = null;
+        for (int dx = -40; dx <= 40; dx++) for (int dz = -40; dz <= 40; dz++) {
+            BlockPos at = bell.offset(dx, 0, dz);
+            if (!level.isLoaded(at)) continue;
+            BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, at).below();
+            if (top.getY() < bell.getY() + 6) continue;
+            boolean near = Math.max(Math.abs(dx), Math.abs(dz)) <= 28;
+            for (int down = 0; down < 5; down++) {
+                var state = level.getBlockState(top.below(down));
+                if (state.is(DRESSED)) {
+                    if (dressed == null || top.getY() > dressed.getY()) dressed = top;
+                } else if (near && down < 3 && state.is(BlockTags.LEAVES) && (plain == null || top.getY() > plain.getY())) plain = top;
+            }
+        }
+        BlockPos best = dressed != null ? dressed : plain;
         return best == null ? null : best.atY(bell.getY());
     }
 

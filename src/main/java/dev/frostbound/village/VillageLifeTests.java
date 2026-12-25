@@ -72,7 +72,7 @@ final class VillageLifeTests {
             .thenExecute(() -> {
                 ItemStack held = player.getMainHandItem();
                 int before = child.getPlayerReputation(player);
-                t.assertTrue(VillageLife.treat(level, child, player, held) && held.getCount() == 4 && child.getMainHandItem().is(VillageLife.SWEETS), "It does not take the lollipop");
+                t.assertTrue(VillageLife.treat(level, child, player, held) && held.getCount() == 4 && child.getOffhandItem().is(VillageLife.SWEETS), "It does not take the lollipop");
                 t.assertTrue(child.getPlayerReputation(player) > before, "Nobody hears of it");
                 t.assertTrue(!VillageLife.treat(level, child, player, held) && held.getCount() == 4, "It takes a second one");
                 player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);

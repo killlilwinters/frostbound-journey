@@ -577,7 +577,16 @@ class Scene:
                 sheet[glow[..., 3] > 0.1, 3] = 2
             for bone in geo["bones"]:
                 for c in bone.get("cubes", []):
-                    (x, y, z), (w, h, l), (u, v), g = c["origin"], c["size"], c["uv"], c.get("inflate", 0)
+                    (x, y, z), (w, h, l), uv, g = c["origin"], c["size"], c["uv"], c.get("inflate", 0)
+                    if isinstance(uv, dict):                                                                    # every side has a place of its own on the sheet
+                        def side(which):
+                            at = uv.get(which)
+                            if at is None: return np.zeros((1, 1, 4), np.float32)
+                            (a, b), (m, n) = at["uv"], at.get("uv_size", (1, 1))
+                            return cut(sheet, int(min(a, a + m)), int(min(b, b + n)), max(1, int(abs(m))), max(1, int(abs(n))))
+                        boxes.append(Box((np.array([-x - w, y, z]) - g) / 16, (np.array([-x, y + h, z + l]) + g) / 16, [[side("east"), side("west")], [side("down"), side("up")], [side("north"), side("south")]]))
+                        continue
+                    u, v = uv
                     r, f, e, b = cut(sheet, u, v + l, l, h), cut(sheet, u + l, v + l, w, h), cut(sheet, u + l + w, v + l, l, h), cut(sheet, u + 2 * l + w, v + l, w, h)       # right, front, left, back
                     # the file counts x to the left of the creature, the figure to the right
                     boxes.append(Box((np.array([-x - w, y, z]) - g) / 16, (np.array([-x, y + h, z + l]) + g) / 16, [[e, r], [cut(sheet, u + l + w, v, w, l, True), cut(sheet, u + l, v, w, l)[:, ::-1]], [f, b]]))
