@@ -425,11 +425,16 @@ WORDS = re.compile(r"entity\.minecraft\.(snow_golem|iron_golem|pillager|illager|
                    r"|key\.(sneak|jump|inventory|use|attack|sprint)|gui\.(yes|no|done)|options\.showSubtitles|container\.(crafting|inventory|enchant)|book\.(byAuthor|generation\.[01])|commands\.(weather|time)\.set.*|gameMode\.\w+|death\.attack\.(freeze|fall|mob)|record\.nowPlaying|sleep\.\w+|dimension\.minecraft\.\w+|flat_world_preset\.minecraft\.\w+|instrument\.minecraft\.ponder_goat_horn")
 
 
+def game(code: str) -> dict[str, str]:
+    """The texts of Minecraft itself. English lies in the jar, the others among the downloads."""
+    if code != "en_us":
+        return json.loads(letters.asset(f"minecraft/lang/{code}.json"))
+    with letters.jar() as z:
+        return json.loads(z.read("assets/minecraft/lang/en_us.json"))
+
+
 def words(code: str, folder: str) -> None:
-    here, there = json.loads(letters.asset("minecraft/lang/en_us.json")) if "minecraft/lang/en_us.json" in letters.index() else None, json.loads(letters.asset(f"minecraft/lang/{code}.json"))
-    if here is None:
-        with letters.jar() as z:
-            here = json.loads(z.read("assets/minecraft/lang/en_us.json"))
+    here, there = game("en_us"), game(code)
     os.makedirs(folder, exist_ok=True)
     kept = [f"{here[k]} = {there[k]}" for k in here if WORDS.fullmatch(k) and k in there]
     with open(os.path.join(folder, "words.txt"), "w", encoding="utf-8", newline="\n") as f:
