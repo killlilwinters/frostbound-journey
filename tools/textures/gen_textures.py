@@ -722,35 +722,47 @@ FLAVOURS = {"red": ("b63640", "dc9a9b"), "orange": ("c67a35", "e6b98a"), "yellow
 
 
 def candy_head(img: Image.Image, cx: int, cy: int, base: str, streak: str) -> None:
-    """A round pop, seven pixels across: a spiral of pale sugar, lit from the upper left."""
+    """A round pop, eight pixels across, so that a stick of two pixels stands exactly under its middle: a spiral of pale sugar, lit from the upper left."""
     px = img.load()
-    rows = ("..DDD..", ".LPPBD.", "LPLLPBD", "LPLPPBD", "LBPLLPD", ".BBPPD.", "..DDD..")
-    c = {"L": shade(hx(base), 1.14), "B": hx(base), "D": shade(hx(base), 0.76), "P": hx(streak)}
+    rows = ("..LLBB..", ".LPPPPB.", "LPBBBBQB", "LPBPPBQD", "LPBPPBQD", "BPBBPQBD", ".BQQBBD.", "..BDDD..")
+    c = {"L": shade(hx(base), 1.14), "B": hx(base), "D": shade(hx(base), 0.78), "P": hx(streak), "Q": shade(hx(streak), 0.90)}
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch != ".":
                 px[cx + x, cy + y] = c[ch]
 
 
+def lollipop_upright(base: str, streak: str) -> Image.Image:
+    """As a child holds it."""
+    img = new()
+    for y in range(9, 16):
+        put(img, [(7, y)], hx("e4dfd6"))
+        put(img, [(8, y)], hx("bdb6ab"))
+    candy_head(img, 4, 1, base, streak)
+    return img
+
+
 def small_lollipop(base: str, streak: str) -> tuple[Image.Image, Image.Image]:
     """The plant, and the part of it that glows when it is one of the glowing ones."""
     img, glow = new(), new()
-    for y in range(8, 16):
+    for y in range(9, 16):
         put(img, [(7, y)], hx("e4dfd6"))
         put(img, [(8, y)], hx("bdb6ab"))
     put(img, [(6, 15), (5, 14), (9, 15), (10, 14), (11, 13)], hx("4c7f46"))
     put(img, [(5, 13), (9, 14), (6, 14)], hx("77a768"))
-    candy_head(img, 4, 2, base, streak)
-    candy_head(glow, 4, 2, base, streak)
+    candy_head(img, 4, 1, base, streak)
+    candy_head(glow, 4, 1, base, streak)
     return img, glow
 
 
 def lollipop_item(base: str, streak: str) -> Image.Image:
+    """It lies across the picture, and the stick runs along the diagonal through the middle of the candy, with as much of it on one side as on the other."""
     img = new()
     for k in range(7):
-        put(img, [(8 - k, 8 + k)], hx("e4dfd6"))
-        put(img, [(8 - k, 9 + k)], hx("a8a196"))
-    candy_head(img, 7, 2, base, streak)
+        put(img, [(7 - k, 8 + k)], hx("d8d1c6"))
+        put(img, [(7 - k, 7 + k)], hx("ece8e0"))
+        put(img, [(8 - k, 8 + k)], hx("aca59a"))
+    candy_head(img, 7, 1, base, streak)
     return img
 
 
@@ -1574,6 +1586,7 @@ def main() -> None:
     for c, (base, streak) in FLAVOURS.items():
         blocks[f"small_{c}_lollipop"], blocks[f"small_{c}_lollipop_glow"] = small_lollipop(base, streak)
         save(lollipop_item(base, streak), "item", f"small_{c}_lollipop")
+        save(lollipop_upright(base, streak), "item", f"small_{c}_lollipop_upright")
     cs = candy_stick()
     blocks["candy_stick"], blocks["candy_stick_top"] = cs["side"], cs["top"]
     blocks["candy_cane_sprout"] = candy_cane_sprout()

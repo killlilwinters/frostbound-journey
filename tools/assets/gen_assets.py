@@ -309,7 +309,12 @@ def block_models(b: B) -> None:
         w(os.path.join(m, b.id + "_lit.json"), {"parent": "minecraft:block/cross_emissive", "textures": {
             "cross": tex(b.id), "cross_emissive": tex(b.id + "_glow")}})
         w(bs, {"variants": {"lit=false": {"model": ref(b.id)}, "lit=true": {"model": ref(b.id + "_lit")}}})
-        item_model = generated_item(b.id, f"{NS}:item/{b.id}")
+        # a child holds it upright (LollipopLayer), and a picture that lies across would hang beside its own stick there
+        model = lambda name: {"type": "minecraft:model", "model": generated_item(name, f"{NS}:item/{name}")}
+        w(os.path.join(ASSETS, "items", b.id + ".json"), {"model": {
+            "type": "minecraft:select", "property": "minecraft:display_context",
+            "cases": [{"when": "none", "model": model(b.id + "_upright")}], "fallback": model(b.id)}})
+        item_model = "written"
     elif b.model in ("cross", "cluster"):
         w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cross", "textures": {"cross": tex(b.id)}} if b.model == "cross" else
           {"parent": "minecraft:block/cross_emissive", "textures": {"cross": tex(b.id), "cross_emissive": tex(b.id)}})

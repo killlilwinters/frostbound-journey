@@ -1,6 +1,19 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "frostbound:item/small_orange_lollipop"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "none",
+        "model": {
+          "type": "minecraft:model",
+          "model": "frostbound:item/small_orange_lollipop_upright"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "frostbound:item/small_orange_lollipop"
+    }
   }
 }

@@ -46,10 +46,9 @@ final class LollipopLayer extends RenderLayer<VillagerRenderState, VillagerModel
         pose.pushPose();
         // now and then it goes to the mouth
         float lick = Math.max(0, (float) Math.sin(state.ageInTicks * 0.16F)) * 0.6F;
-        pose.translate(1.7F / 16, (17.6F - lick) / 16, -5.4F / 16);
+        pose.translate(1.7F / 16, (17.4F - lick) / 16, -5.4F / 16);
         pose.rotate(Axis.XP, (float) Math.PI + 0.16F);
-        pose.rotate(Axis.ZP, (float) Math.PI / 4 - 0.22F);                          // the picture of it lies on its side
-        pose.scale(0.46F, 0.46F, 0.46F);
+        pose.scale(0.5F, 0.5F, 0.5F);                                               // the item has an upright picture for this (display context "none")
         held.submit(pose, to, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
         pose.popPose();
     }

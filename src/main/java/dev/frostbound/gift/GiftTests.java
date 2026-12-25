@@ -316,13 +316,15 @@ final class GiftTests {
                 RunawayParcel parcel = t.spawn(GiftModule.RUNAWAY_PARCEL.get(), new BlockPos(7, 2, 7)).wrap(GiftTier.GOLD);
                 player.teleportTo(level, parcel.getX() + 2, parcel.getY(), parcel.getZ(), Set.of(), 0, 0, true);
                 Vec3 from = parcel.position();
-                t.runAfterDelay(30, () -> {
-                    t.assertTrue(parcel.isAlive() && parcel.position().distanceTo(from) > 1.5, "It does not run: " + parcel.position().distanceTo(from));
+                t.startSequence().thenWaitUntil(() -> {
+                    t.assertTrue(parcel.isAlive(), "It is gone before anybody caught it");
+                    t.assertTrue(parcel.position().distanceTo(from) > 1.5, "It does not run: " + parcel.position().distanceTo(from) + " in " + parcel.tickCount + " ticks");
+                }).thenExecute(() -> {
+                    t.assertTrue(parcel.tickCount < 100, "It takes its time: " + parcel.tickCount);                       // its own ticks: the chunk may have been asleep
                     parcel.hurtServer(level, level.damageSources().playerAttack(player), 1);
                     t.assertTrue(parcel.isRemoved(), "It gets away");
                     t.assertFalse(level.getEntitiesOfClass(ItemEntity.class, box).isEmpty(), "Nothing in the parcel");
-                });
-                t.runAfterDelay(36, () -> {
+                }).thenExecuteAfter(6, () -> {
                     CitadelTests.leave(player);
                     level.getEntitiesOfClass(Entity.class, box, e -> !(e instanceof Player)).forEach(Entity::discard);
                     t.succeed();
