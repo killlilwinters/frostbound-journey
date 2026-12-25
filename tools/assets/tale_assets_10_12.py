@@ -50,7 +50,7 @@ def blocks(B, family, LEAF) -> list:
         B("gilded_constellation_tile", "Gilded Constellation Tile", model="varied", tags=[f"{NS}:star_mosaic"], item_tags=[f"{NS}:star_mosaic"]),
         B("weathered_brass_block", "Weathered Brass Block"),
         *family(B, "weathered_brass", "Weathered Brass", "weathered_brass_block", "sl"),
-        B("observatory_lens_glass", "Observatory Lens Glass", tool=None, loot="silk:"),
+        B("observatory_lens_glass", "Observatory Lens Glass", model="joined", tool=None, loot="silk:"),
         B("copper_observatory_lamp", "Copper Observatory Lamp", model="lantern", tags=warm),
         B("celestial_star_crystal", "Celestial Star Crystal", model="cluster", loot="star"),
         B("brass_telescope", "Brass Telescope", model="telescope"),

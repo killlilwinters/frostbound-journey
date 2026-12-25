@@ -30,7 +30,7 @@ def blocks(B, family, LEAF) -> list:
         # ---- Apothecary Greenhouse Bog
         B("verdigris_greenhouse_frame", "Verdigris Greenhouse Frame"),
         *family(B, "verdigris_greenhouse", "Verdigris Greenhouse", "verdigris_greenhouse_frame", "sl"),
-        B("frosted_greenhouse_glass", "Frosted Greenhouse Glass", tool=None, loot="silk:"),
+        B("frosted_greenhouse_glass", "Frosted Greenhouse Glass", model="joined", tool=None, loot="silk:"),
         B("frosted_greenhouse_pane", "Frosted Greenhouse Pane", model="pane", tool=None, loot="silk:", tex={"pane": "frosted_greenhouse_glass", "edge": "frosted_greenhouse_pane_edge"}),
         *(B(herb, title(herb), model="cross", tool=None, tags=[f"{NS}:mild_warmth_sources"] if herb != "glacier_mint" else []) for herb in HERBS),
         *(B(f"{herb}_bush", f"Overgrown {title(herb)}", tool="hoe", loot=f"silk:{NS}:{herb}", tags=["minecraft:leaves", f"{NS}:mild_warmth_sources"], item_tags=["minecraft:leaves"]) for herb in HERBS[:2]),

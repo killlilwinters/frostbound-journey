@@ -22,6 +22,8 @@ final class CampPiece extends StructurePiece {
     private final LegionCamps.@Nullable Lot lot;
     private final BlockPos at;
 
+    LegionCamps.Kind kind() { return kind; }
+
     /** The ground. */
     CampPiece(LegionCamps.Kind kind, long camp, BlockPos heart) {
         super(CampModule.LOT.get(), 0, new BoundingBox(heart).inflatedBy(LegionCamps.radius(kind)));

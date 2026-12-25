@@ -246,6 +246,9 @@ def block_models(b: B) -> None:
         w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_bottom_top", "textures": {
             "top": tex(b.id + "_top"), "bottom": tex(b.id + "_bottom"), "side": tex(b.id + "_side")}})
         w(bs, single(b))
+    elif b.model == "joined":                                                # glass that becomes one window with the glass beside it: JoinedGlassModel, and five textures
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": tex(b.id)}})
+        w(bs, {"variants": {"": {"type": f"{NS}:joined_glass", "texture": tex(b.id)}}})
     elif b.model == "icing":
         w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_bottom_top", "textures": {
             "top": tex("icing_snow"), "bottom": tex("gingerbread_stone"), "side": tex("icing_snow_side")}})

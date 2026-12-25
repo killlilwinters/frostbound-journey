@@ -3,6 +3,7 @@ package dev.frostbound.sweet.client;
 import com.mojang.serialization.MapCodec;
 import dev.frostbound.Frostbound;
 import dev.frostbound.client.ClientFrostState;
+import dev.frostbound.client.JoinedGlassModel;
 import dev.frostbound.sweet.CelestialBeamBlock;
 import dev.frostbound.sweet.SweetFluids;
 import dev.frostbound.sweet.SweetModule;
@@ -40,6 +41,7 @@ public final class SweetClient {
 
     public static void init(IEventBus modBus, IEventBus gameBus) {
         MODELS.register("by_year", () -> ByYearModel.Unbaked.CODEC);
+        MODELS.register("joined_glass", () -> JoinedGlassModel.Unbaked.CODEC);
         MODELS.register(modBus);
         var renderers = DependentDeferredRegister.createBlockEntityRenderers(Frostbound.MODID);
         renderers.registerRenderer(SweetModule.WHEEL_TYPE, MillWheelRenderer::new);

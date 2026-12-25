@@ -1,7 +1,8 @@
 {
   "variants": {
     "": {
-      "model": "frostbound:block/observatory_lens_glass"
+      "type": "frostbound:joined_glass",
+      "texture": "frostbound:block/observatory_lens_glass"
     }
   }
 }

@@ -95,7 +95,8 @@ def machines():
     model("candlelit_glass", [{"from": [0, 0, 0], "to": [16, 16, 16], "light_emission": 11, "faces": {
         f: {"uv": [0, 0, 16, 16], "texture": "#all", "cullface": f} for f in ("up", "down", "north", "south", "east", "west")}}],
           FB + "block/candlelit_glass", all=FB + "block/candlelit_glass")
-    state("candlelit_glass", {"": ref("candlelit_glass")})
+    # Neighbours share one frame: JoinedGlassModel picks the pieces when a chunk is drawn.
+    state("candlelit_glass", {"": {"type": FB + "joined_glass", "texture": FB + "block/candlelit_glass", "light": 11}})
     item("candlelit_glass")
 
     # The chandelier hangs from a chain: a brass wheel, four candles and a crystal in the middle.

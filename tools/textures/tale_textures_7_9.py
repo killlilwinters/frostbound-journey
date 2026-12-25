@@ -318,22 +318,33 @@ def page_particle(k: int) -> Image.Image:
 IRON = [hx("33352f"), hx("3f423b"), hx("4b4f46"), hx("585d52")]
 
 
-def greenhouse_glass(edge: bool = False) -> Image.Image:
-    """White glazing bars round a clear pane, with frost creeping in from the corners."""
+JOINED = {"": (False, False, False), "_beside": (True, False, False), "_above": (False, True, False), "_corner": (True, True, True), "_open": (True, True, False)}
+
+
+def greenhouse_glass(beside: bool = False, above: bool = False, corner: bool = False) -> Image.Image:
+    """White glazing bars round a clear pane, with frost creeping in from the corners of the window and a little along its frame. Where the window goes on (see JoinedGlassModel) only one thin bar stands to
+    the left and above, and the pane stays clear."""
     img = new()
     px = img.load()
-    bar, low = hx("d6dedd"), hx("a9b6b6")
-    for i in range(N):
-        px[i, 0] = px[0, i] = bar
-        px[i, 15] = px[15, i] = low
+    bar, low, thin = hx("d6dedd"), hx("a9b6b6"), hx("bfcaca")
     rng = rng_for("greenhouse_glass")
-    for y in range(1, 15):
-        for x in range(1, 15):
-            corner = min(x, 15 - x) + min(y, 15 - y)
-            if corner < 5 and rng.random() < 0.92 - corner * 0.15:
-                px[x, y] = (*hx("e6f1f3")[:3], 215)
-    for x, y in ((9, 5), (8, 6), (7, 7), (11, 5), (10, 6)):
-        px[x, y] = (*hx("eef6f7")[:3], 150)
+    for y in range(N):
+        for x in range(N):
+            luck = rng.random()
+            if not above and y == 0 or not beside and x == 0:
+                px[x, y] = bar
+            elif not above and y == 15 or not beside and x == 15:
+                px[x, y] = low
+            elif corner and x in (0, 15) and y in (0, 15):
+                px[x, y] = bar
+            elif x == 0 or y == 0:
+                px[x, y] = thin
+            else:
+                side, end = 9 if beside else min(x, 15 - x), 9 if above else min(y, 15 - y)
+                frost = max(0.0, 1.05 - (side + end) * 0.13, 0.34 - 0.12 * min(side, end)) + (luck - 0.5) * 0.24    # thick in the corners, a breath of it along the frame
+                shine = (x + y) % 16 in (14, 15) and 4 < x < 12
+                alpha = max(int(200 * min(1.0, frost)) if frost > 0.1 else 0, 96 if shine else 26)
+                px[x, y] = (*hx("e6f1f3")[:3], alpha)
     return img
 
 
@@ -565,7 +576,9 @@ def draw(blocks: dict[str, Image.Image]) -> None:
         save(page_particle(k), "particle", f"archive_page_{k}")
 
     # ---- greenhouse bog
-    blocks["frosted_greenhouse_glass"], blocks["frosted_greenhouse_pane_edge"] = greenhouse_glass(), pane_edge()
+    blocks["frosted_greenhouse_pane_edge"] = pane_edge()
+    for name, sides in JOINED.items():
+        blocks["frosted_greenhouse_glass" + name] = greenhouse_glass(*sides)
     for kind in ("hearth_sage", "ember_thyme", "glacier_mint"):
         blocks[kind] = herb(kind)
     for kind, leaf, bloom in (("hearth_sage_bush", ("7d6a2e", "a78a38", "cda94a", "e6cc78"), ("f6dc8c", "fff2c2")), ("ember_thyme_bush", ("7a3a20", "a65428", "cd7434", "e39a52"), ("f2b45e", "ffd894"))):
