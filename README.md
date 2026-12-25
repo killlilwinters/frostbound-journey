@@ -10,7 +10,7 @@
 
 ![NeoForge 26.4.1](https://img.shields.io/badge/NeoForge-26.4.1-c9652b?style=flat-square)
 ![Java 25](https://img.shields.io/badge/Java-25-5382a1?style=flat-square)
-![Milestone](https://img.shields.io/badge/milestone-8%20of%208-3a9e5c?style=flat-square)
+![Milestones](https://img.shields.io/badge/milestones-17%20of%2017-3a9e5c?style=flat-square)
 
 ![The Starlight Tinsel Canopy at dusk](docs/devlog/m2/starlight_tinsel_canopy.jpg)
 
@@ -56,7 +56,7 @@ Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the c
 \* **M** is a milestone, **AM** is an add-on milestone: it joined the plan later, so it is built after M1 to M8. The split only
 describes the order of work. In the game there is none: it is all one mod. 🎄
 
-🎬 **And last of all:** a few new screenshots, with and without shaders, and credits for every skill and AI model that helped.
+🎬 **And last of all:** a few new screenshots, with and without shaders.
 
 The full design lives in [`docs/spec/`](docs/spec) (with the original concept art in
 [`docs/reference_art/`](docs/reference_art)); [`docs/SPEC.md`](docs/SPEC.md) indexes it and tracks progress.
@@ -121,8 +121,40 @@ scene with one of `tools/autoshot/scenes/*.py`, then run `./gradlew runAutoshot 
 
 - [NeoForge](https://neoforged.net/) 26.4.1 on Minecraft 26.4.1, with
   [TerraBlender](https://github.com/Glitchfiend/TerraBlender) for biomes and [GeckoLib](https://github.com/bernie-g/geckolib) for animated mobs
-- Code, textures and worldgen by **Claude** (Claude Code); large structures by **Astra**
 - Idea, design and art direction (and the New Year's Eve deadline) by Maksym ✨
+
+## 🤖 The AI models that helped
+
+The mod was made in [T3 Code](https://github.com/pingdotgg/t3code), with Claude Code and Codex working side by side. This is who did what:
+
+| Model | What it did | Commits | Lines of code | Share |
+|---|---|---:|---:|---:|
+| 🎅 **Claude Opus 5.6** | Most of M4 to M8 and all the add-ons: creatures, the Frozen Nether, the Frost King, most textures and all of the music | 108 | 109,438 | 85% |
+| 🎁 **Astra** (GPT-6.3) | The first great structures: village, fair, outposts, labyrinth and Cloud Realm, plus the fair's games and the villagers' jobs. 75 of the 108 structure files began with it | 8 | 11,174 | 9% |
+| ⛄ **Claude Opus 5.5** | The foundation (M1 to M3): the first blocks and textures, the first 11 biomes, blizzards, warmth and winter gear | 10 | 8,212 | 6% |
+| 🔧 **Claude Sonnet 5.6** | Installed the music skill, its synthesizer and its sound banks | | | |
+| 🧦 **Claude Haiku 5.5** | Installed the Minecraft skills and answered questions on the side | | | |
+
+Opus 5.6 also wrote the translations. It did the Ukrainian itself, and 41 helper agents on the same model translated or proofread the
+rest: 4,803 texts in each of 22 language files. They are not in the line count.
+
+**How it was counted:** every line of Java, Python and shell script in the mod at [`AM14`](../../tree/AM14) goes to the model that wrote
+the commit it comes from. Files written by scripts, such as textures, models and structures, are left out. T3 Code's history told
+which model was at work when, and which helpers it sent out. You can count again with
+[`tools/dev/who_wrote_it.py`](tools/dev/who_wrote_it.py).
+
+## 🎓 The skills they used
+
+| Skill | From | Used for |
+|---|---|---|
+| `minecraft-modding` | [minecraft-agent-skills](https://github.com/Jahrome907/minecraft-agent-skills) | The groundwork of the mod, the fair's games, the villagers' jobs and the labyrinth |
+| `minecraft-world-generation` | [minecraft-agent-skills](https://github.com/Jahrome907/minecraft-agent-skills) | The structures: biome landmarks, villages, the fair, the outposts, the Cloud Realm and the Citadel |
+| `minecraft-testing` | [minecraft-agent-skills](https://github.com/Jahrome907/minecraft-agent-skills) | Tests for those structures, the fair and the villagers |
+| `minecraft-resource-pack` | [minecraft-agent-skills](https://github.com/Jahrome907/minecraft-agent-skills) | Checking the textures and models of the winter villagers |
+| `music-production` | [music-skill](https://github.com/owoevan-dev/music-skill) | The first three music discs, written note by note |
+
+One more was installed for the soundtrack and never needed: `game-audio-director` from
+[AlterLab GameForge](https://github.com/AlterLab-IEU/AlterLab_GameForge). Thank you to everyone who wrote them! 💙
 
 <div align="center">
 
