@@ -1,8 +1,12 @@
 {
   "replace": false,
   "values": [
+    "frostbound:pink_cotton_candy",
+    "frostbound:lilac_cotton_candy",
+    "frostbound:lemon_cotton_candy",
     "frostbound:pink_cotton_candy_cone",
     "frostbound:lilac_cotton_candy_cone",
-    "frostbound:lemon_cotton_candy_cone"
+    "frostbound:lemon_cotton_candy_cone",
+    "frostbound:cotton_candy_rips"
   ]
 }

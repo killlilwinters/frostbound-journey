@@ -79,8 +79,8 @@ def blocks(B, family) -> list:
         B("star_blossom_leaves", "Star Blossom Leaves", model="blossom", tool="hoe", loot="leaves", tags=["minecraft:leaves"], item_tags=["minecraft:leaves"]),
         B("celestial_light_beam", "Light of the Solstice", model="unseen", tex={"particle": "golden_ribbon_block"}, tool=None, loot="none", item=False),
         # ---- Spun-Sugar Cloud Reefs
-        B("cotton_candy_cloud_pink", "Pink Cotton Candy Cloud", tool="shovel", tags=GROUND),
-        B("cotton_candy_cloud_cyan", "Cyan Cotton Candy Cloud", tool="shovel", tags=GROUND),
+        B("cotton_candy_cloud_pink", "Pink Cotton Candy Cloud", tool="shovel", tags=GROUND, item_tags=[f"{NS}:cotton_candy"]),
+        B("cotton_candy_cloud_cyan", "Cyan Cotton Candy Cloud", tool="shovel", tags=GROUND, item_tags=[f"{NS}:cotton_candy"]),
         B("hanging_star_bell", "Hanging Star Bell", model="gold_glow"),
         # ---- The Solstice Confectionery Works
         *works_assets.blocks(B),
@@ -439,7 +439,7 @@ def chests(e, lore) -> dict[str, list]:
     """What the sweet lands keep in their barrels; the form is that of tale_assets_10_12.chests."""
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     lollies = [e(n(f"small_{c}_lollipop"), 3, 1, 4) for c in ("red", "pink", "yellow", "orange")]
-    return works_assets.chests(e, lore) | camp_assets.chests(e, lore) | ghost_assets.chests(e, lore) | {
+    return works_assets.chests(e, lore) | camp_assets.chests(e, lore) | ghost_assets.chests(e, lore) | cotton_assets.chests(e, lore) | {
         "tasting_dock": [(2, 4, [e(n("hot_cocoa_mug"), 12, 1, 3), e("minecraft:cocoa_beans", 11, 3, 10), e("minecraft:sugar", 10, 2, 8), e(n("marshmallow"), 9, 2, 6), e(n("chocolate_bucket"), 2), e("minecraft:bucket", 3),
                                  e("minecraft:gold_nugget", 5, 1, 5), e(n("peppermint_bark"), 5, 1, 3)])],
         "sweetwater_store": [(3, 5, [e("minecraft:cocoa_beans", 12, 6, 20), e("minecraft:sugar", 10, 4, 14), e(n("cocoa_ingot"), 6, 1, 4), e(n("crystallized_sugar_shard"), 7, 1, 5), e(n("peppermint_essence"), 5, 1, 3), e(n("marshmallow"), 8, 2, 8),

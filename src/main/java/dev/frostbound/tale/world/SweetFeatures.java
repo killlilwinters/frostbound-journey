@@ -24,6 +24,11 @@ final class SweetFeatures {
         TaleFeatures.add("orchard_lanes", Orchard::lanes);
         TaleFeatures.add("orchard_rows", Orchard::rows);
         TaleFeatures.add("orchard_pine", Orchard::pine);
+        TaleFeatures.grow("orchard_wayside", SpindleHollow.TOWN, OrchardWays::wayside);
+        TaleFeatures.grow("orchard_brookside", SpindleHollow.TOWN, OrchardWays::brookside);
+        TaleFeatures.add("stray_floss", OrchardWays::stray);
+        TaleFeatures.grow("stray_cotton_tree", Landing.TOWN, OrchardWays::single);
+        TaleFeatures.town("hollow", SpindleHollow.TOWN, SpindleHollow::signpost);
         for (Flavor f : Flavor.values()) ModFeatures.FEATURE_TYPES.register(f.getSerializedName() + "_cotton_tree", new PlainFeature(b -> CottonTree.sprout(b, f), true)::codec);
 
         TaleFeatures.add("gorge_railway", PipeGorge::railway);

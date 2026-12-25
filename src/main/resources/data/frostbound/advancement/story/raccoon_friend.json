@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/please_do_not_wash",
+  "display": {
+    "icon": {
+      "id": "frostbound:cotton_candy_rips"
+    },
+    "title": {
+      "translate": "advancement.frostbound.raccoon_friend"
+    },
+    "description": {
+      "translate": "advancement.frostbound.raccoon_friend.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

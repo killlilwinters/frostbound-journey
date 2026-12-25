@@ -668,7 +668,7 @@ def biome_json(bid: str, d: dict, feats: list[str]) -> dict:
             "minecraft:visual/sky_color": d["sky"],
             "minecraft:visual/water_fog_color": d["water_fog"],
         },
-        "carvers": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"],
+        "carvers": ["minecraft:cave", "minecraft:cave_extra_underground"] + ([] if d.get("tended", False) else ["minecraft:canyon"]),
         "downfall": d["down"],
         "effects": {"water_color": d["water"], "grass_color": d["grass"], "foliage_color": d["foliage"]},
         "features": steps,

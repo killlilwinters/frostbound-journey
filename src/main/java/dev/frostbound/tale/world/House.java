@@ -68,7 +68,7 @@ final class House {
     private final Style style;
     private final List<Wing> wings = new ArrayList<>();
     private final Set<BlockPos> taken = new HashSet<>();
-    private boolean iced, lived;
+    private boolean iced, lived, sweet;
     private int cap = 99;
     private int minU = 99, maxU = -99, minV = 99, maxV = -99;
 
@@ -88,6 +88,16 @@ final class House {
     House lived() {
         lived = true;
         return this;
+    }
+
+    /** Beds, rugs and cloth in the colors of spun sugar instead of the dark ones that other people have. */
+    House sweet() {
+        sweet = true;
+        return this;
+    }
+
+    private DyeColor dye(DyeColor... usual) {
+        return sweet ? b.any(DyeColor.PINK, DyeColor.YELLOW, DyeColor.MAGENTA, DyeColor.WHITE) : b.any(usual);
     }
 
     /** Whatever is added from now on gets a roof that rises two blocks and is flat from there on, as behind the tall fronts of a frontier street. */
@@ -419,7 +429,7 @@ final class House {
                 BlockPos head = q.relative(along);
                 boolean free = b.isOpen(head) && !taken.contains(head) && b.get(head.below()).canOcclude() && b.get(head.relative(face.getOpposite())).canOcclude();
                 if (free && k % 2 == 0) {
-                    BlockState bed = Blocks.BED.pick(b.any(DyeColor.CYAN, DyeColor.RED, DyeColor.GREEN, DyeColor.BROWN, DyeColor.LIGHT_GRAY)).defaultBlockState().setValue(BedBlock.FACING, along);
+                    BlockState bed = Blocks.BED.pick(dye(DyeColor.CYAN, DyeColor.RED, DyeColor.GREEN, DyeColor.BROWN, DyeColor.LIGHT_GRAY)).defaultBlockState().setValue(BedBlock.FACING, along);
                     p.set(q, bed.setValue(BedBlock.PART, BedPart.FOOT));
                     p.set(head, bed.setValue(BedBlock.PART, BedPart.HEAD));
                 } else if (k % 4 == 1) p.set(q, barrel(Direction.UP));
@@ -450,7 +460,7 @@ final class House {
             });
             case NETS -> {
                 if (k % 3 == 0) p.set(q, Blocks.LOOM.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, face));
-                else if (k % 3 == 1) p.set(q, Blocks.WOOL.pick(b.any(DyeColor.WHITE, DyeColor.WHITE, DyeColor.LIGHT_GRAY, DyeColor.RED)).defaultBlockState());
+                else if (k % 3 == 1) p.set(q, Blocks.WOOL.pick(dye(DyeColor.WHITE, DyeColor.WHITE, DyeColor.LIGHT_GRAY, DyeColor.RED)).defaultBlockState());
                 else p.set(q, barrel(Direction.UP));
             }
             case PARLOUR -> {
@@ -501,7 +511,7 @@ final class House {
             tables--;
             p.set(q, style.fence.get().defaultBlockState());
             p.set(q.above(), room == Room.NETS || room == Room.WORKSHOP ? Plan.slab(style.slab, false) : Blocks.SPRUCE_PRESSURE_PLATE.defaultBlockState());
-            if (room == Room.NETS || room == Room.WORKSHOP) p.set(q.above(), Blocks.CARPET.pick(b.any(DyeColor.WHITE, DyeColor.RED, DyeColor.LIGHT_GRAY)).defaultBlockState());
+            if (room == Room.NETS || room == Room.WORKSHOP) p.set(q.above(), Blocks.CARPET.pick(dye(DyeColor.WHITE, DyeColor.RED, DyeColor.LIGHT_GRAY)).defaultBlockState());
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 if (!b.chance(room == Room.TAVERN ? 0.7 : 0.55)) continue;
                 boolean tipped = b.chance(0.12);                                                           // a chair somebody jumped up from
@@ -510,7 +520,7 @@ final class House {
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) taken.add(q.offset(x, 0, z));
         }
         if (room == Room.PARLOUR || room == Room.OFFICE || room == Room.BUNKS) {
-            DyeColor c = b.any(DyeColor.RED, DyeColor.GREEN, DyeColor.BLUE, DyeColor.BROWN);
+            DyeColor c = dye(DyeColor.RED, DyeColor.GREEN, DyeColor.BLUE, DyeColor.BROWN);
             for (BlockPos q : middle) if (b.get(q).isAir() && b.chance(0.7)) b.force(q, Blocks.CARPET.pick(c).defaultBlockState());
         }
     }

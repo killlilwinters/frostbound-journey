@@ -10,6 +10,13 @@
     "frostbound:small_green_lollipop",
     "frostbound:small_blue_lollipop",
     "frostbound:small_purple_lollipop",
-    "frostbound:small_pink_lollipop"
+    "frostbound:small_pink_lollipop",
+    "frostbound:cotton_candy_rips",
+    "frostbound:pink_cotton_candy_cone",
+    "frostbound:lilac_cotton_candy_cone",
+    "frostbound:lemon_cotton_candy_cone"
+  ],
+  "item|frostbound:raccoon_food": [
+    "frostbound:cotton_candy_rips"
   ]
 }

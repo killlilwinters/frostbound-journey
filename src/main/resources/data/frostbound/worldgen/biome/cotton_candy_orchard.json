@@ -140,8 +140,7 @@
   },
   "carvers": [
     "minecraft:cave",
-    "minecraft:cave_extra_underground",
-    "minecraft:canyon"
+    "minecraft:cave_extra_underground"
   ],
   "downfall": 0.7,
   "effects": {
@@ -163,7 +162,9 @@
     [
       "minecraft:monster_room",
       "minecraft:monster_room_deep",
-      "frostbound:orchard_lanes"
+      "frostbound:orchard_lanes",
+      "frostbound:hollow_lanes",
+      "frostbound:hollow_town"
     ],
     [],
     [],
@@ -206,6 +207,9 @@
       "minecraft:glow_lichen",
       "frostbound:orchard_rows",
       "frostbound:orchard_pines",
+      "frostbound:orchard_wayside",
+      "frostbound:orchard_brookside",
+      "frostbound:hollow_wayside",
       "frostbound:orchard_growth"
     ],
     [

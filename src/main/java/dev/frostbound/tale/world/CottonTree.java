@@ -8,10 +8,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 /** A cone of rolled paper that has grown: a pale stem that opens towards the top, and a cloud of spun sugar on it. The saplings grow into the same trees as those that stand in the rows. */
 final class CottonTree {
@@ -55,30 +57,35 @@ final class CottonTree {
         }
         if (size == Size.GREAT) for (int y = 1; y <= stem; y++) for (Direction d : Direction.Plane.HORIZONTAL) b.open(foot.above(y).relative(d), stalk);
 
-        // an egg that stands on its tip, and round it lumps where the threads have caught
-        double x0 = foot.getX() + 0.5, y0 = foot.getY() + stem + 1, z0 = foot.getZ() + 0.5, lean = b.turn();
+        BlockState candy = Cotton.CANDY.get(flavor).get().defaultBlockState();
+        cloud(b, foot.above(stem + 1), wide, high, b.turn(), p -> candy, flavor);
+        litter(b, foot, flavor, size.wide + 1.2, 0.26);
+        return true;
+    }
+
+    /** An egg that stands on its tip, and round it lumps where the threads have caught. {@code tip} is its lowest block. Without a {@code flavor} no threads hang from it. */
+    static void cloud(Brush b, BlockPos tip, double wide, int high, double lean, Function<BlockPos, BlockState> color, @Nullable Flavor flavor) {
+        boolean great = wide > 4.5;
+        double x0 = tip.getX() + 0.5, y0 = tip.getY(), z0 = tip.getZ() + 0.5;
         List<Puff> puffs = new ArrayList<>();
-        int many = size == Size.GREAT ? 9 : size.ordinal() + 3;
+        int many = great ? 9 : wide > 3 ? 5 : wide > 2.2 ? 4 : 3;
         for (int k = 0; k < many; k++) {
             double a = lean + k * Mth.TWO_PI * 0.382, up = (0.30 + 0.55 * k / many) * high, r = wide * (0.50 + b.in(0, 16) / 100.0);
             puffs.add(new Puff(x0 + Math.cos(a) * (wide - r * 0.62), y0 + up, z0 + Math.sin(a) * (wide - r * 0.62), r));
         }
         puffs.add(new Puff(x0 + Math.cos(lean) * wide * 0.2, y0 + high - wide * 0.45, z0 + Math.sin(lean) * wide * 0.2, wide * 0.55));
-        BlockState candy = Cotton.CANDY.get(flavor).get().defaultBlockState();
         Set<BlockPos> crown = new LinkedHashSet<>();
         int far = (int) Math.ceil(wide + 1);
         for (int y = 0; y <= high; y++) for (int x = -far; x <= far; x++) for (int z = -far; z <= far; z++) {
-            BlockPos p = foot.offset(x, stem + 1 + y, z);
+            BlockPos p = tip.offset(x, y, z);
             double t = (y + 0.5) / high, girth = 0.86 * wide * (t < 0.42 ? Mth.lerp(Math.sqrt(t / 0.42), 0.42, 1) : Math.sqrt(Math.max(0, 1 - Math.pow((t - 0.42) / 0.60, 2))));
             boolean in = Math.hypot(x, z) <= girth;
             for (Puff o : puffs) in |= Math.pow(p.getX() + 0.5 - o.x, 2) + Math.pow(p.getY() + 0.5 - o.y, 2) + Math.pow(p.getZ() + 0.5 - o.z, 2) <= o.r * o.r;
             if (in) crown.add(p);
         }
         combed(crown);
-        crown.removeIf(p -> !b.open(p, candy));
-        for (BlockPos p : crown) if (b.chance(size == Size.GREAT ? 0.24 : 0.15)) strand(b, p.below(), flavor, b.in(1, size == Size.GREAT ? 5 : 3));
-        litter(b, foot, flavor, size.wide + 1.2, 0.26);
-        return true;
+        crown.removeIf(p -> !b.open(p, color.apply(p)));
+        if (flavor != null) for (BlockPos p : crown) if (b.chance(great ? 0.24 : 0.15)) strand(b, p.below(), flavor, b.in(1, great ? 5 : 3));
     }
 
     /** Takes off what sticks out alone and fills what is hollow, so that the lumps run into one another. */

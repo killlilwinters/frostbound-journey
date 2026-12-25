@@ -30,7 +30,9 @@ FLUIDS = {"water": "minecraft:block/water_still", "lava": "minecraft:block/lava_
 # what has no model of its own: boxes in sixteenths and a colour
 PLAIN = {
     "chest": ([(1, 0, 1, 15, 14, 15)], 0x8A6430), "trapped_chest": ([(1, 0, 1, 15, 14, 15)], 0x8A6430), "ender_chest": ([(1, 0, 1, 15, 14, 15)], 0x24363B),
-    "decorated_pot": ([(1, 0, 1, 15, 16, 15), (5, 16, 5, 11, 19, 11)], 0x8F4F37), "sign": ([(0, 7, 7, 16, 16, 9), (7, 0, 7, 9, 7, 9)], 0x6E5232), "wall_sign": ([(0, 4, 0, 16, 12, 16)], 0x6E5232),
+    "decorated_pot": ([(1, 0, 1, 15, 16, 15), (5, 16, 5, 11, 19, 11)], 0x8F4F37),
+    "wall_hanging_sign": ([(0, 14, 6, 16, 16, 10), (1, 0, 7, 15, 10, 9), (3, 10, 7.5, 4, 14, 8.5), (12, 10, 7.5, 13, 14, 8.5)], 0x6E5232), "hanging_sign": ([(1, 0, 7, 15, 10, 9), (3, 10, 7.5, 4, 16, 8.5), (12, 10, 7.5, 13, 16, 8.5)], 0x6E5232),
+    "wall_sign": ([(0, 4.3, 14.6, 16, 12.3, 16)], 0x6E5232), "sign": ([(0, 9.3, 7.3, 16, 17.3, 8.7), (7.3, 0, 7.3, 8.7, 9.3, 8.7)], 0x6E5232),          # the longer names first: a wall sign ends in "_sign" too
     "bed": ([(0, 3, 0, 16, 9, 16)], 0x9A3B34), "banner": ([(1, 0, 7, 15, 28, 9)], 0x7A3F6A), "skull": ([(4, 0, 4, 12, 8, 12)], 0xC9C7BC), "head": ([(4, 0, 4, 12, 8, 12)], 0xC9C7BC), "conduit": ([(5, 5, 5, 11, 11, 11)], 0xA08C6A),
 }
 CREATURES = {"cow": (0.9, 1.4), "sheep": (0.9, 1.3), "villager": (0.6, 1.95), "iron_golem": (1.4, 2.7), "horse": (1.4, 1.6), "pig": (0.9, 0.9), "chicken": (0.4, 0.7), "wolf": (0.6, 0.85), "fox": (0.6, 0.7), "rabbit": (0.4, 0.5), "goat": (0.9, 1.3)}
@@ -148,10 +150,14 @@ class State:
             if (short == end or short.endswith("_" + end)) and not (end == "head" and "piston" in short):
                 flat = np.ones((16, 16, 4), np.float32)
                 flat[..., :3] = np.array([colour >> 16 & 255, colour >> 8 & 255, colour & 255]) / 255 * (0.92 + 0.08 * (np.indices((16, 16)).sum(0) % 2))[..., None]
-                if end == "wall_sign":
-                    d = props.get("facing", "north")
-                    boxes = [{"north": (0, 4, 14, 16, 12, 16), "south": (0, 4, 0, 16, 12, 2), "west": (14, 4, 0, 16, 12, 16), "east": (0, 4, 0, 2, 12, 16)}[d]]
-                self.boxes = [Box(np.array(b[:3]) / 16, np.array(b[3:]) / 16, [[flat, flat]] * 3) for b in boxes]
+                back = None
+                if end.endswith("sign"):
+                    wood = assets.image("minecraft:block/" + short[:-len(end) - 1] + "_planks")
+                    flat = picture(wood, (0, 0, 16, 16), 0, None)
+                    angle = {"north": 0, "south": 180, "west": 90, "east": -90}[props.get("facing", "north")] if "wall" in end else 180 - 22.5 * int(props.get("rotation", 0))
+                    spin, middle = turn("y", angle), np.array([0.5, 0.5, 0.5])
+                    back = (spin.T, middle - spin.T @ middle)
+                self.boxes = [Box(np.array(b[:3]) / 16, np.array(b[3:]) / 16, [[flat, flat]] * 3, back) for b in boxes]
                 return
         if short in FLUIDS or assets.read("textures", f"frostbound:block/{short}_still", ".png"):
             pic = picture(assets.image(FLUIDS.get(short, f"frostbound:block/{short}_still")), (0, 0, 16, 16), 0, TINTS.get(short))

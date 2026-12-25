@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -123,6 +124,7 @@ final class Town {
             int y = b.ground(x, z, Settlement.NONE);
             if (y == Settlement.NONE || Math.abs(y - s.heart().getY()) > steep + 4) continue;
             BlockPos q = new BlockPos(x, y, z);
+            if (built(b, q)) continue;
             if (d < 1.4 && b.chance(0.92)) {
                 b.force(q, lane.apply(b));
                 if (!b.get(q.above()).isAir()) b.force(q.above(), Brush.AIR);
@@ -133,6 +135,17 @@ final class Town {
             }
         }
         return true;
+    }
+
+    /** Whether a house of the next chunk stands here already. No lane runs through a parlor. */
+    private static boolean built(Brush b, BlockPos ground) {
+        BlockState s = b.get(ground);
+        if (s.is(BlockTags.PLANKS) || s.is(BlockTags.STAIRS) || s.is(BlockTags.SLABS)) return true;
+        for (int y = 2; y <= 9; y++) {
+            BlockState over = b.get(ground.above(y));
+            if (over.canOcclude() && !FeatureUtil.isFoliage(over) && !over.is(BlockTags.LOGS)) return true;
+        }
+        return false;
     }
 
     boolean parts(Brush b) {
@@ -167,7 +180,7 @@ final class Town {
             BlockState cover = b.get(q.atY(g));
             for (int y = Math.max(g, q.getY()) + 9; y > q.getY(); y--) {
                 BlockState s = b.get(q.atY(y));
-                if (!s.isAir() && (y <= g + 1 || FeatureUtil.isFoliage(s) || s.is(net.minecraft.tags.BlockTags.LOGS) || s.canBeReplaced())) b.force(q.atY(y), Brush.AIR);
+                if (!s.isAir() && (y <= g + 1 || FeatureUtil.isFoliage(s) || s.is(BlockTags.LOGS) || s.canBeReplaced())) b.force(q.atY(y), Brush.AIR);
             }
             for (int y = g; y < q.getY(); y++) b.force(q.atY(y), Blocks.DIRT.defaultBlockState());
             if (g != q.getY()) b.force(q, cover);

@@ -63,6 +63,7 @@ public final class LegionCamps {
             Map.entry("candy_cane_canyon", new String[] {"frostbound:candy_cane_block", "frostbound:lime_gumdrop_block", "frostbound:red_gumdrop_block"}),
             Map.entry("chocolate_river_valley", new String[] {"frostbound:chocolate_bricks", "frostbound:lollipop_pink_swirl", "frostbound:lollipop_yellow_swirl"}),
             Map.entry("clockwork_frostwood_gorge", new String[] {"frostbound:brass_block", "frostbound:weathered_brass_block", "frostbound:music_box_cylinder"}),
+            Map.entry("cotton_candy_orchard", new String[] {"frostbound:pink_cotton_candy", "frostbound:paper_stem", "frostbound:lemon_cotton_candy"}),
             Map.entry("frosted_pine_valley", new String[] {"minecraft:hay_block", "frostbound:carved_holiday_pumpkin", "frostbound:red_gift_block"}),
             Map.entry("frozen_lantern_fjord", new String[] {"frostbound:frost_rimed_sail", "minecraft:dried_kelp_block", "frostbound:wax_sealed_crate"}),
             Map.entry("frozen_toybox_valley", new String[] {"frostbound:toy_block_a", "frostbound:yellow_toy_planks", "frostbound:toy_block_c"}),
@@ -766,7 +767,7 @@ public final class LegionCamps {
     }
 
     private static final List<Settlement.Kind> TOWNS = Arrays.asList(Harbor.HARBOR, Harbor.COVE, Hamlets.POST.kind, Hamlets.FEAST.kind, Hamlets.BATH_HOUSES.kind, Hamlets.GUILD.kind, Outposts.MUSIC_SCHOOL.kind, Outposts.QUILT_GREEN.kind,
-            Outposts.SCRIBES.kind, Outposts.CURE.kind, Outposts.WATCH.kind, Landing.TOWN.kind, ValveNine.TOWN.kind, Toastwood.TOWN.kind, Trestle.TOWN.kind, AlmondGulch.TOWN.kind, WaferArch.TOWN.kind, Survey.TOWN.kind, Glade.TOWN.kind);
+            Outposts.SCRIBES.kind, Outposts.CURE.kind, Outposts.WATCH.kind, Landing.TOWN.kind, ValveNine.TOWN.kind, Toastwood.TOWN.kind, Trestle.TOWN.kind, AlmondGulch.TOWN.kind, WaferArch.TOWN.kind, Survey.TOWN.kind, Glade.TOWN.kind, SpindleHollow.TOWN.kind);
 
     static ResourceKey<net.minecraft.world.level.storage.loot.LootTable> table(String land) {
         return ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id("chests/camp/" + land));

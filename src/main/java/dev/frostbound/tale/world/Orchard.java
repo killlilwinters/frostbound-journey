@@ -6,6 +6,7 @@ import dev.frostbound.cotton.Flavor;
 import dev.frostbound.sweet.SweetBlocks;
 import dev.frostbound.worldgen.FrostboundBiomes;
 import java.util.Arrays;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.synth.Noise;
 import org.jspecify.annotations.Nullable;
 
@@ -54,7 +56,16 @@ final class Orchard {
     }
 
     private static Noise noise(WorldGenLevel level, String name) {
-        return level.getLevel().getChunkSource().randomState().getOrCreateNoise(ResourceKey.create(Registries.NOISE, Frostbound.id(name)));
+        return noise(level.getLevel().getChunkSource().randomState(), name);
+    }
+
+    private static Noise noise(RandomState state, String name) {
+        return state.getOrCreateNoise(ResourceKey.create(Registries.NOISE, Frostbound.id(name)));
+    }
+
+    /** The brook runs where this is nought. */
+    static Noise line(RandomState state) {
+        return noise(state, "gorge");
     }
 
     /** On which step this column lies, and how far across it: 3.5 is the middle of the third. */
@@ -125,43 +136,71 @@ final class Orchard {
     }
 
     private boolean own(int x, int z) {
-        return b.level().getBiome(new BlockPos(x, 72, z)).is(FrostboundBiomes.COTTON_CANDY_ORCHARD);
+        BlockPos p = new BlockPos(x, 72, z);
+        // two chunks away nothing can be asked while the land is being made: there the map of the lands has to do
+        return (b.reach(p) ? b.level().getBiome(p) : b.level().getUncachedBiome(x, 72, z)).is(FrostboundBiomes.COTTON_CANDY_ORCHARD);
     }
 
     // ------------------------------------------------------------------------- what is built of it
     /** Cuts the even slope into steps. Each is two blocks higher than the last, with half of that as a stair in front, so that one can walk up anywhere. */
     static boolean steps(Brush b) {
         Orchard o = new Orchard(b);
-        WorldGenLevel level = b.level();
+        List<int[]> built = SpindleHollow.boxes(b);
         for (int x = o.x0; x < o.x0 + 16; x++) for (int z = o.z0; z < o.z0 + 16; z++) {
-            if (!o.own(x, z)) continue;
-            int in = 0, all = 0;                                              // towards the neighbours the steps run out into the slope they were cut from
-            for (int far = 4; far <= 12; far += 4) for (Direction d : Direction.Plane.HORIZONTAL) {
-                all++;
-                if (o.own(x + d.getStepX() * far, z + d.getStepZ() * far)) in++;
-            }
-            double weight = Math.clamp((in - all * 0.45) / (all * 0.5), 0, 1), s = o.step(x, z), brook = o.brook(x, z);
-            if (weight <= 0) continue;
-            int k = Math.clamp((int) Math.floor(s), -1, HIGHEST);
-            double want = LOWEST + 2 * (k + 1) - (k >= 0 && k < HIGHEST && (s - k) * o.wide(x, z) < 1.2 ? 1 : 0);
-            int is = b.ground(x, z, Settlement.NONE), y = (int) Math.round(Mth.lerp(weight, is, want));
-            if (is == Settlement.NONE || Math.abs(is - want) > 11) continue;
-            if (brook < BANK) {
-                if (weight > 0.6) bank(level, x, z, is, brook, o);
-                continue;
-            }
-            if (is == y || y <= CocoaValley.LEVEL) continue;
-            BlockState turf = b.get(new BlockPos(x, is, z)), earth = Blocks.DIRT.defaultBlockState();
-            if (turf.is(Blocks.CALCITE)) turf = SweetBlocks.MINT_SUGAR_GRASS.get().defaultBlockState();
-            for (int h = is + 1; h > y; h--) set(level, new BlockPos(x, h, z), Brush.AIR);
-            for (int h = Math.min(is, y - 3); h < y; h++) set(level, new BlockPos(x, h, z), earth);
-            set(level, new BlockPos(x, y, z), turf);
+            boolean taken = false;
+            for (int[] q : built) taken |= x >= q[0] && z >= q[1] && x <= q[2] && z <= q[3];
+            if (!taken) o.step(x, z, b.level());
         }
         return true;
     }
 
+    /** The same for a building that reaches out of its own chunk. The land there may still lie as it came, and when its turn comes the house is standing on it: so {@link #steps} leaves it alone, and this
+     *  has to be asked before anything is built. It does no harm to ask twice. */
+    static void shape(Brush b, int[] box) {
+        Orchard o = new Orchard(b);
+        for (int x = box[0]; x <= box[2]; x++) for (int z = box[1]; z <= box[3]; z++) if (x >> 4 != o.x0 >> 4 || z >> 4 != o.z0 >> 4) if (b.reach(new BlockPos(x, 64, z))) o.step(x, z, b.level());
+    }
+
+    private void step(int x, int z, WorldGenLevel level) {
+        if (!own(x, z)) return;
+        int in = 0, all = 0;                                              // towards the neighbours the steps run out into the slope they were cut from
+        for (int far = 4; far <= 12; far += 4) for (Direction d : Direction.Plane.HORIZONTAL) {
+            all++;
+            if (own(x + d.getStepX() * far, z + d.getStepZ() * far)) in++;
+        }
+        double weight = Math.clamp((in - all * 0.45) / (all * 0.5), 0, 1), s = step(x, z), brook = brook(x, z);
+        if (weight <= 0) return;
+        int k = Math.clamp((int) Math.floor(s), -1, HIGHEST);
+        double want = LOWEST + 2 * (k + 1) - (k >= 0 && k < HIGHEST && (s - k) * wide(x, z) < 1.2 ? 1 : 0);
+        int is = b.ground(x, z, Settlement.NONE);
+        if (is == Settlement.NONE || want - is > 9) {
+            if (weight < 0.5) return;
+            is = mend(level, x, z, (brook < BANK ? CocoaValley.LEVEL - 5 : (int) want) - 4);
+        }
+        if (is - want > 11) return;
+        int y = (int) Math.round(Mth.lerp(weight, is, want));
+        if (brook < BANK) {
+            if (weight > 0.6) bank(level, x, z, is, brook);
+            return;
+        }
+        if (is == y || y <= CocoaValley.LEVEL) return;
+        BlockState turf = b.get(new BlockPos(x, is, z)), earth = Blocks.DIRT.defaultBlockState();
+        if (!turf.is(Blocks.GRASS_BLOCK) && !turf.is(Blocks.DIRT) && !turf.is(Blocks.GRAVEL) && !turf.is(Blocks.SAND)) turf = SweetBlocks.MINT_SUGAR_GRASS.get().defaultBlockState();
+        for (int h = is + 1; h > y; h--) set(level, new BlockPos(x, h, z), Brush.AIR);
+        for (int h = Math.min(is, y - 3); h < y; h++) set(level, new BlockPos(x, h, z), earth);
+        set(level, new BlockPos(x, y, z), turf);
+    }
+
+    /** Where a ravine or a cave has broken through, somebody has filled it up long ago. Returns the height of the new ground. */
+    private static int mend(WorldGenLevel level, int x, int z, int top) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, top, z);
+        for (int k = 0; k < 90 && p.getY() > level.getMinY() + 5 && !level.getBlockState(p).canOcclude(); k++, p.move(Direction.DOWN)) level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+        set(level, new BlockPos(x, top, z), Blocks.STONE.defaultBlockState());
+        return top;
+    }
+
     /** The brook and the meadow beside it: a pale bed under four blocks of lemonade in the middle, then a low shore, then the turf up to the first row. */
-    private static void bank(WorldGenLevel level, int x, int z, int is, double brook, Orchard o) {
+    private static void bank(WorldGenLevel level, int x, int z, int is, double brook) {
         boolean wet = brook < SHORE;
         int y = wet ? CocoaValley.LEVEL - 1 - (int) Math.round(3 * Math.sqrt(1 - brook / SHORE)) : Math.min(67, 63 + (int) ((brook - SHORE) / 0.0056));
         for (int h = Math.max(is, CocoaValley.LEVEL) + 1; h > y; h--) set(level, new BlockPos(x, h, z), wet && h <= CocoaValley.LEVEL ? SweetBlocks.PINK_LEMONADE.get().defaultBlockState() : Brush.AIR);
@@ -186,12 +225,13 @@ final class Orchard {
             int y = b.ground(x, z, Settlement.NONE);
             if (y < CocoaValley.LEVEL + 1) continue;
             BlockPos p = new BlockPos(x, y, z);
+            if (!SpindleHollow.free(b.moved(p), d < 1.9 ? 0 : 2)) continue;
             if (d < 1.9) {
                 boolean rut = d >= 0.6 && d < 1.6;
                 b.force(p, (rut ? b.chance(0.9) ? Blocks.DIRT_PATH : Blocks.COARSE_DIRT : SweetBlocks.MINT_SUGAR_GRASS.get()).defaultBlockState());
                 if (b.get(p.above()).canBeReplaced() && !b.get(p.above()).isAir()) b.force(p.above(), Brush.AIR);
                 any = true;
-            } else if (d > 2.4 && luck(x, z, 5) < 9 && SpindleHollow.free(b.moved(p), 2)) {
+            } else if (d > 2.4 && luck(x, z, 5) < 9) {
                 for (int k = 1; k <= 2; k++) b.open(p.above(k), Blocks.PALE_OAK_FENCE.defaultBlockState());
                 b.open(p.above(3), Blocks.LANTERN.defaultBlockState());
             }

@@ -17,7 +17,7 @@ BIOMES: dict[str, dict] = {
     "chocolate_river_valley": dict(temp=-0.1, down=0.6, sky="#a2bcf0", fog="#ecdfdc", water="#6a4a38", water_fog="#1e1008", grass="#8fbfa0", foliage="#6d9c7c",
                                    herds=0.22, parts=[(SNOW, 0.0014)], creatures=[REINDEER, LLAMAS, RABBITS], monsters=[GOBLINS]),
     "cotton_candy_orchard": dict(temp=-0.1, down=0.7, sky="#aab4ee", fog="#f1dfe8", water="#e6aab6", water_fog="#7a4a56", grass="#97c4a6", foliage="#79a487",
-                                 herds=0.2, parts=[(SNOW, 0.0012)], creatures=[RABBITS]),
+                                 herds=0.2, parts=[(SNOW, 0.0012)], creatures=[RABBITS], tended=True),
     "glass_pipe_caramel_gorge": dict(temp=-0.3, down=0.5, sky="#8fb0ea", fog="#e4d6c8", water="#4a6a90", water_fog="#101c2c", grass="#88a888", foliage="#64885f",
                                      parts=[(SNOW, 0.0010), (SMOKE, 0.0005)], creatures=[GOATS, FOXES]),
     "marshmallow_snowdrifts": dict(temp=0.0, down=0.4, sky="#a8bcf0", fog="#f2e4da", water="#6a4a38", water_fog="#1e1008", grass="#a8b890", foliage="#7a6048",
@@ -45,7 +45,7 @@ STEP_OF = {
     "praline_arches": 3, "gulch_town": 3, "caramel_falls": 4, "quarry_shafts": 4, "truffle_seams": 4, "praline_spires": 4, "rim_hoists": 4, "wind_pumps": 4, "praline_rubble": 4,
     "survey_lanes": 3, "survey_town": 3, "mint_cascades": 4, "mint_pools": 4, "mint_geysers": 4, "candy_spires": 4, "springs_wayside": 5, "survey_wayside": 5,
     "glade_wayside": 5, "praline_icing": 5, "praline_wayside": 5, "gulch_wayside": 5, "truffle_veins": 6,
-    "orchard_steps": 0, "orchard_lanes": 3, "cocoa_footbridges": 4, "tasting_docks": 4, "cane_trees": 4, "lollipop_groves": 4, "marshmallow_stacks": 4, "cocoa_wayside": 5,
+    "orchard_steps": 0, "orchard_lanes": 3, "hollow_lanes": 3, "hollow_town": 3, "cocoa_footbridges": 4, "tasting_docks": 4, "cane_trees": 4, "lollipop_groves": 4, "marshmallow_stacks": 4, "cocoa_wayside": 5,
 }
 
 # What the ground sinks below the sea for is sweet here, except up in the pass, where it is an ordinary brook
@@ -76,6 +76,7 @@ def features(g, P: dict[str, list]) -> None:
         surface("lollipop_groves", plain("lollipop_grove"), rarity(2), on_ground),
         surface("marshmallow_stacks", plain("marshmallow_stack"), wcount((0, 2), (1, 3), (2, 1))),
         surface("cocoa_wayside", plain("cocoa_wayside"), rarity(8), on_ground),
+        surface("stray_cotton_trees", plain("stray_cotton_tree"), rarity(9), on_ground),
         surface("valley_pines", plain("valley_pine"), count(7), on_ground, "OCEAN_FLOOR"),
         g.patch("valley_growth", sprouts, 46, 6, patches=5),
         g.patch("valley_sprouts", simple("candy_cane_sprouts", (fb("candy_cane_sprout"), 1)), 12, 3, patches=1),
@@ -88,8 +89,12 @@ def features(g, P: dict[str, list]) -> None:
     for c in ("pink", "lilac", "lemon"):
         plain(f"{c}_cotton_tree")                  # what a planted cone grows into
     P["cotton_candy_orchard"] += [
-        g.placed("orchard_steps", plain("orchard_steps"), []), g.placed("orchard_lanes", plain("orchard_lanes"), []), g.placed("orchard_rows", plain("orchard_rows"), []),
+        g.placed("orchard_steps", plain("orchard_steps"), []), g.placed("orchard_lanes", plain("orchard_lanes"), []), g.placed("hollow_lanes", plain("hollow_lanes"), []),
+        g.placed("hollow_town", plain("hollow_town"), []), g.placed("orchard_rows", plain("orchard_rows"), []),
         surface("orchard_pines", plain("orchard_pine"), count(5), on_ground, "OCEAN_FLOOR"),
+        surface("orchard_wayside", plain("orchard_wayside"), count(2), on_ground, "OCEAN_FLOOR"),
+        surface("orchard_brookside", plain("orchard_brookside"), rarity(2)),
+        surface("hollow_wayside", plain("hollow_wayside"), rarity(5), on_ground),
         g.patch("orchard_growth", simple("orchard_growth", (fb("mint_tuft"), 12), (fb("frosted_silver_grass"), 5), (fb("sugar_berry_tuft"), 3), (fb("frosted_fern"), 2)), 40, 6, patches=5),
     ]
 
@@ -169,6 +174,14 @@ def everywhere(g) -> None:
         g.placed(name, g.feature(name, {"type": g.fb(name)}), [])
         g.w(os.path.join(os.path.dirname(g.WG), "neoforge", "biome_modifier", name + ".json"), {
             "type": "neoforge:add_features", "biomes": "#minecraft:is_overworld", "features": [g.fb(name)], "step": step})
+    # what the wind has carried out of the cotton candy orchard, after everything it could be caught on has grown
+    g.w(os.path.join(os.path.dirname(g.WG), "neoforge", "biome_modifier", "stray_floss.json"), {
+        "type": "neoforge:add_features", "biomes": "#minecraft:is_overworld", "step": "vegetal_decoration",
+        "features": [surface_floss(g)]})
+
+
+def surface_floss(g) -> str:
+    return g.surface("stray_floss", g.feature("stray_floss", {"type": g.fb("stray_floss")}), g.rarity(1), None, "OCEAN_FLOOR")
 
 
 # =========================================================================== ground

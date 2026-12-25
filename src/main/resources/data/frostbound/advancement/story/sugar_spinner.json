@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/please_do_not_wash",
+  "display": {
+    "icon": {
+      "id": "frostbound:sugar_spinner"
+    },
+    "title": {
+      "translate": "advancement.frostbound.sugar_spinner"
+    },
+    "description": {
+      "translate": "advancement.frostbound.sugar_spinner.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

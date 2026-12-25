@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -138,6 +139,10 @@ public final class ParishTests {
             left.add(p.immutable());
             wide = Math.max(wide, Math.max(Math.abs(p.getX() - x), Math.abs(p.getZ() - z)));
             if (!state.canSurvive(level, p)) wrong.merge("cannot stay: " + state.getBlock().getName().getString() + " (at " + p.offset(-x, -GROUND, -z).toShortString() + " on " + level.getBlockState(p.below()).getBlock().getName().getString() + " under " + level.getBlockState(p.above()).getBlock().getName().getString() + ")", 1, Integer::sum);
+            if (state.getBlock() instanceof WallSignBlock) {
+                BlockPos wall = p.relative(state.getValue(WallSignBlock.FACING).getOpposite());
+                if (!level.getBlockState(wall).isFaceSturdy(level, wall, state.getValue(WallSignBlock.FACING))) wrong.merge("a sign in front of nothing but " + level.getBlockState(wall).getBlock().getName().getString(), 1, Integer::sum);
+            }
             if (state.getBlock() instanceof FenceBlock && level.getBlockState(p.below()).isAir() && Direction.Plane.HORIZONTAL.stream().allMatch(d -> level.getBlockState(p.relative(d)).isAir())) wrong.merge("a post on nothing", 1, Integer::sum);
         }
         for (BlockPos p : BlockPos.betweenClosed(x - 24, GROUND - 12, z - 24, x + 24, GROUND + 40, z + 24)) {

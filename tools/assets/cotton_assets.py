@@ -23,7 +23,7 @@ LANG = {
 def blocks(B) -> list:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     return [
-        *(B(f"{c}_cotton_candy", f"{name} Cotton Candy", model="varied", tool=None, item_tags=[n("cotton_candy")]) for c, name in COLORS),
+        *(B(f"{c}_cotton_candy", f"{name} Cotton Candy", model="varied", tool=None, item_tags=[n("cotton_candy"), n("raccoon_food")]) for c, name in COLORS),
         *(B(f"{c}_cotton_candy_cone", f"{name} Cotton Candy Cone", model="cone", tool=None, tags=["minecraft:saplings"], item_tags=["minecraft:saplings", n("raccoon_food")]) for c, name in COLORS),
         *(B(f"{c}_floss", f"{name} Floss", model="floss", tool=None) for c, name in COLORS),
         *(B(f"{c}_floss_strands", f"Hanging {name} Floss", model="hanging_icing", tool=None) for c, name in COLORS),
@@ -66,6 +66,32 @@ def model(b, g) -> str:
         parts += [{"when": {"stage": "3", "flavor": c}, "apply": {"model": f"{me}_{c}_turning"}}, {"when": {"stage": "4", "flavor": c}, "apply": {"model": f"{me}_{c}_done"}}]
     g.w(bs, {"multipart": parts})
     return me
+
+
+def chests(e, lore) -> dict[str, list]:
+    n, mc = (lambda s: f"{NS}:{s}"), (lambda s: f"minecraft:{s}")
+    candy = [e(n(f"{c}_cotton_candy"), 5, 1, 4) for c, _ in COLORS]
+    cones = [e(n(f"{c}_cotton_candy_cone"), 4, 1, 3) for c, _ in COLORS]
+    floss = [e(n(f"{c}_floss"), 3, 2, 7) for c, _ in COLORS]
+    return {
+        # the machine room of Old Dizzy: tools, sugar, and the pay that was to be handed out on the twenty-fifth
+        "hollow_dizzy": [(1, 1, [lore("dizzy_log")]), (4, 6, [e(mc("sugar"), 11, 6, 20), e(mc("copper_ingot"), 11, 4, 12), e(mc("iron_ingot"), 8, 2, 6), e(mc("redstone"), 7, 3, 9), e(mc("coal"), 7, 3, 10), e(n("clockwork_gear"), 7, 1, 3),
+                                                         e(mc("gold_ingot"), 7, 2, 6), e(mc("emerald"), 8, 2, 7), e(n("aurora_dust"), 6, 1, 4)]),
+                         (1, 2, [e(n("sugar_spinner"), 8), e(mc("diamond"), 6, 1, 3), e(n("raw_aurora_star"), 4), e(mc("golden_apple"), 4), e(mc("experience_bottle"), 6, 3, 8)])],
+        "hollow_weigher": [(1, 1, [lore("scruple_ledger"), e(mc("paper"), 2, 2, 8)]), (3, 5, [e(mc("emerald"), 9, 1, 5), e(mc("gold_nugget"), 9, 3, 12), e(mc("iron_nugget"), 9, 3, 12), e(mc("paper"), 8, 2, 8), e(mc("ink_sac"), 5, 1, 3),
+                                                                                              e(mc("feather"), 5, 1, 4), e(mc("spyglass"), 2), e(mc("clock"), 4), *candy])],
+        "hollow_workshop": [(4, 6, [e(mc("paper"), 14, 4, 16), e(n("paper_stem"), 10, 2, 8), e(mc("shears"), 5), e(mc("string"), 7, 2, 7), e(mc("slime_ball"), 5, 1, 4), e(mc("emerald"), 5, 1, 3), *cones])],
+        "hollow_lodge": [(3, 6, [e(mc("bread"), 9, 2, 6), e(n("hot_cocoa_mug"), 9, 1, 3), e(n("gingerbread_cookie"), 8, 2, 7), e(n("festive_scarf"), 5), e(n("santa_hat"), 3), e(mc("candle"), 6, 1, 4), e(mc("emerald"), 6, 1, 4),
+                                 e(n("cotton_candy_rips"), 9, 3, 9), e(mc("sweet_berries"), 6, 3, 9)]), (0, 1, [lore("washed_supper"), e(mc("diamond"), 2)])],
+        "hollow_bunks": [(3, 5, [e(mc("leather_boots"), 6), e(mc("shears"), 6), e(n("cotton_candy_rips"), 10, 2, 8), e(mc("bread"), 8, 1, 4), e(mc("book"), 5), e(mc("ladder"), 8, 2, 6), e(mc("emerald"), 5, 1, 3), *floss]),
+                         (0, 1, [lore("washed_supper"), e(n("winter_charm"), 1)])],
+        "hollow_stall": [(3, 5, [*cones, *candy, e(mc("paper"), 7, 1, 6), e(mc("sugar"), 9, 3, 10), e(mc("emerald"), 8, 1, 4), e(n("cotton_candy_rips"), 9, 2, 8), e(mc("pink_dye"), 4, 1, 3), e(mc("yellow_dye"), 4, 1, 3)])],
+        "orchard_basket": [(2, 4, [*candy, *floss, e(n("cotton_candy_rips"), 10, 2, 8), e(mc("shears"), 4), e(mc("apple"), 5, 1, 3), e(mc("bread"), 5, 1, 3), e(mc("emerald"), 3, 1, 2), e(mc("sweet_berries"), 5, 2, 6)])],
+        # everything that shines, and what was meant for supper
+        "raccoon_den": [(4, 7, [e(mc("gold_nugget"), 12, 2, 9), e(mc("copper_nugget"), 10, 3, 12), e(mc("iron_nugget"), 9, 2, 8), e(mc("amethyst_shard"), 8, 1, 4), e(mc("emerald"), 8, 1, 3), e(mc("glass_bottle"), 6, 1, 3), e(n("clockwork_gear"), 6),
+                                e(mc("string"), 5, 1, 4), e(n("ruby_solstice_shard"), 5, 1, 2), e(n("gold_solstice_shard"), 5, 1, 2), e(n("cotton_candy_rips"), 7, 1, 5)]),
+                        (1, 1, [e(mc("diamond"), 5), e(mc("clock"), 6), e(mc("bell"), 3), e(mc("spyglass"), 5), e(mc("name_tag"), 5), e(mc("gold_ingot"), 8, 1, 3), lore("washed_supper")])],
+    }
 
 
 def recipes(shaped, shapeless) -> None:
