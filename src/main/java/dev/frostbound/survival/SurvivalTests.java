@@ -6,6 +6,8 @@ import dev.frostbound.gear.WinterGear;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.registry.ModEffects;
 import dev.frostbound.registry.ModSounds;
+import dev.frostbound.skill.Skills;
+import dev.frostbound.skill.WinterSkill;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -24,6 +26,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -56,6 +59,7 @@ public final class SurvivalTests {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
         tests.register("snow_steps", () -> SurvivalTests::snowSteps);
         tests.register("staying_warm", () -> SurvivalTests::stayingWarm);
+        tests.register("skills_against_the_cold", () -> SurvivalTests::hardened);
         tests.register("brewing", () -> SurvivalTests::brewing);
         tests.register("records", () -> SurvivalTests::records);
         tests.register("lollipops", () -> SurvivalTests::lollipops);
@@ -97,6 +101,38 @@ public final class SurvivalTests {
             player.removeEffect(ModEffects.FROST_RESISTANCE);
             t.setBlock(new BlockPos(2, 2, 1), Blocks.CAMPFIRE);
             t.assertTrue(WarmthManager.perSecondDelta(player) > 1.0F, "A campfire does not warm");
+        } finally {
+            CitadelTests.leave(player);
+        }
+        t.succeed();
+    }
+
+    private static void hardened(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        BlockPos here = t.absolutePos(new BlockPos(1, 2, 1));
+        FillBiomeCommand.fill(level, here.offset(-6, -6, -6), here.offset(6, 6, 6), level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.SNOWY_PLAINS));
+        t.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
+        ServerPlayer player = CitadelTests.fighter(t, Vec3.atBottomCenterOf(here));
+        try {
+            float bare = WarmthManager.perSecondDelta(player);
+            Skills.set(player, WinterSkill.THICK_SKIN, 5);
+            float thick = WarmthManager.perSecondDelta(player);
+            t.assertTrue(bare < 0.0F && Math.abs(thick / bare - 0.6F) < 0.01F, "Of a cold of " + bare + " a thick skin leaves " + thick);
+            var cow = t.spawn(EntityTypes.COW, new BlockPos(2, 2, 1));
+            t.assertTrue(WarmthManager.perSecondDelta(player) == thick, "A cow warms somebody who does not know how to huddle");
+            Skills.set(player, WinterSkill.HUDDLE, 1);
+            float huddled = WarmthManager.perSecondDelta(player);
+            t.assertTrue(Math.abs(huddled / thick - 0.9F) < 0.01F, "Beside a cow " + thick + " becomes " + huddled);
+            cow.discard();
+
+            Skills.set(player, WinterSkill.LONG_EMBER, 1);
+            t.assertTrue(WarmthManager.perSecondDelta(player) < 0.0F, "There is an ember without a fire");
+            t.setBlock(new BlockPos(2, 2, 1), Blocks.CAMPFIRE);
+            float fire = WarmthManager.perSecondDelta(player);
+            Skills.set(player, WinterSkill.WARM_BLOOD, 3);
+            t.assertTrue(fire > 1.0F && Math.abs(WarmthManager.perSecondDelta(player) / fire - 1.6F) < 0.01F, "Warm blood makes " + fire + " into " + WarmthManager.perSecondDelta(player));
+            t.setBlock(new BlockPos(2, 2, 1), Blocks.AIR);
+            t.assertTrue(WarmthManager.perSecondDelta(player) == 0.0F, "The ember goes out with the fire");
         } finally {
             CitadelTests.leave(player);
         }

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "frostbound:winter_skills",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 40,
+  "setup_ticks": 1,
+  "required": true
+}

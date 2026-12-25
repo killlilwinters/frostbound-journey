@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/end_of_a_path",
+  "display": {
+    "icon": {
+      "id": "minecraft:red_candle"
+    },
+    "title": {
+      "translate": "advancement.frostbound.last_candle"
+    },
+    "description": {
+      "translate": "advancement.frostbound.last_candle.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

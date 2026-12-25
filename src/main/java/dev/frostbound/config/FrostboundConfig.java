@@ -41,6 +41,9 @@ public final class FrostboundConfig {
         public final ModConfigSpec.BooleanValue warmthEnabled;
         public final ModConfigSpec.DoubleValue warmthDrainMultiplier;
         public final ModConfigSpec.IntValue cozyRegenerationSeconds;
+        // Winter skills
+        public final ModConfigSpec.BooleanValue skillsEnabled;
+        public final ModConfigSpec.DoubleValue skillPriceMultiplier;
         // Lucky gifts (spec §5.8)
         public final ModConfigSpec.IntValue giftGoodWeight;
         public final ModConfigSpec.IntValue giftGoofyWeight;
@@ -97,6 +100,12 @@ public final class FrostboundConfig {
                 .defineInRange("drainMultiplier", 1.0, 0.0, 10.0);
             cozyRegenerationSeconds = b.comment("Duration of Cozy Regeneration from Hot Cocoa Springs.")
                 .defineInRange("cozyRegenerationSeconds", 60, 0, 3600);
+            b.pop();
+
+            b.comment("Winter skills, learned for experience levels in the inventory").push("skills");
+            skillsEnabled = b.define("enabled", true);
+            skillPriceMultiplier = b.comment("Multiplier applied to the price of every skill, which is counted in levels.")
+                .defineInRange("priceMultiplier", 1.0, 0.0, 10.0);
             b.pop();
 
             b.comment("Lucky Gift outcome weights").push("gifts");

@@ -6,6 +6,8 @@ import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.raid.RaidModule;
 import dev.frostbound.registry.ModParticles;
 import dev.frostbound.registry.ModSounds;
+import dev.frostbound.skill.Skills;
+import dev.frostbound.skill.WinterSkill;
 import dev.frostbound.survival.Exposure;
 import dev.frostbound.worldgen.FrostboundBiomes;
 import net.minecraft.client.Minecraft;
@@ -150,6 +152,7 @@ public final class BlizzardClient {
         // Indoors you still see the whiteout through the windows, just less of it.
         float strength = intensity * (0.55F + 0.45F * exposure) * Math.min(1.0F, scale);
         float targetFar = Mth.lerp(clearing, 32.0F, 96.0F) / Math.max(0.1F, scale);
+        if (Minecraft.getInstance().player != null && Skills.has(Minecraft.getInstance().player, WinterSkill.STORM_EYES)) targetFar *= 2.0F;
         var fog = event.getFogData();
         float far = Mth.lerp(strength, fog.environmentalEnd, Math.min(fog.environmentalEnd, targetFar));
         fog.environmentalEnd = far;

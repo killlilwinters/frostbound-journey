@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/first_skill",
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancement.frostbound.end_of_a_path"
+    },
+    "description": {
+      "translate": "advancement.frostbound.end_of_a_path.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

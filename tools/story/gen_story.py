@@ -42,6 +42,9 @@ WARM = {"trigger": MC + "location", "conditions": {"player": player(equipment={
 STORY = {
     "root": (None, "santa_hat", "task", "The Frostbound Journey", "The sun is low, the snow is deep, and nobody has seen Santa for weeks", {"trigger": MC + "tick"}),
     "dressed_for_it": ("root", "fur_lined_parka", "task", "Dressed for It", "Wear a fur-lined parka, trousers and boots", WARM),
+    "first_skill": ("root", "solstice_star", "task", "What the Winter Teaches", "Open your inventory and spend your levels on a winter skill", None),
+    "end_of_a_path": ("first_skill", "minecraft:spyglass", "goal", "Born in the Snow", "Learn the last skill of a path", None),
+    "last_candle": ("end_of_a_path", "minecraft:red_candle", "goal", "Not Yet", "Be saved by your last candle", None),
     "village_lights": ("root", "winter_market_stall", "task", "Lights in the Snow", "Find a festive village", finds("festive_village")),
     "reindeer": ("village_lights", "snow_lichen", "task", "Not Just a Horse", "Win a reindeer's trust", about("tame_animal", "reindeer")),
     "gulch_marksman": ("village_lights", "gulch_longbow", "goal", "Best Shot in the Gulch", "Shoot all three rounds at the archery range of Almond Gulch", None),

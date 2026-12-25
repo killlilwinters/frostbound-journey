@@ -233,6 +233,8 @@ final class SweetTests {
                 carts[1] = put(level, EntityTypes.MINECART, start.add(-9.7, 0.0625, 0), 0);
                 passenger[0] = put(level, EntityTypes.COW, start.add(-9.7, 0.0625, 0), 0);
             })
+            // a chunk that has only just been read does not find what stands in it at once
+            .thenWaitUntil(() -> t.assertTrue(level.getEntitiesOfClass(Entity.class, new AABB(from).inflate(14), e -> e == engine[0] || e == carts[0] || e == carts[1] || e == passenger[0]).size() == 4, "The train is not there yet"))
             .thenExecuteAfter(4, () -> {
                 passenger[0].startRiding(carts[1]);
                 t.assertTrue(engine[0].couple(level) && engine[0].couple(level), "Both carts can be chained on, but " + engine[0].cars());

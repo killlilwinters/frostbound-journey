@@ -11,6 +11,9 @@ import dev.frostbound.registry.ModEffects;
 import dev.frostbound.registry.ModFluids;
 import dev.frostbound.registry.ModSounds;
 import dev.frostbound.registry.ModTags;
+import dev.frostbound.skill.SkillEffects;
+import dev.frostbound.skill.Skills;
+import dev.frostbound.skill.WinterSkill;
 import dev.frostbound.tale.HallowedGround;
 import dev.frostbound.tale.WaxwoodShelter;
 import dev.frostbound.tale.WoolBlocks;
@@ -43,7 +46,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * hearths, cocoa, comfort food and shelter restore. Clothing insulates (the {@code frostbound:insulation} data map).
  * Below 30 the vanilla powder-snow frost creeps over the screen; below 15 the hearts freeze; at 0 frostbite bites.
  *
- * <p>Rates are per second. Unprotected under a cursed night blizzard you hit 0 in about a minute and a half; a full
+ * <p>What a player has learned ({@link WinterSkill}) takes a part of the cold off. Rates are per second. Unprotected under a cursed night blizzard you hit 0 in about a minute and a half; a full
  * fur-lined outfit stretches that to five or six minutes; indoors next to a fire you warm back up.
  */
 public final class WarmthManager {
@@ -139,7 +142,10 @@ public final class WarmthManager {
         if (player.hasEffect(ModEffects.SANTAS_BLESSING)) loss *= 0.5F;
         if (player.hasEffect(ModEffects.WELL_RESTED_WARMTH)) loss *= 0.4F;
         loss *= 1.0F - 0.03F * Math.min(16, frostWard(player));
+        loss *= (1.0F - Skills.share(player, WinterSkill.THICK_SKIN)) * SkillEffects.huddled(player);
         float heat = heat(level, player, exposure);
+        if (SkillEffects.ember(player, heat >= 1.0F)) loss = 0.0F;
+        heat *= 1.0F + Skills.share(player, WinterSkill.WARM_BLOOD);
         if (sheltered) heat += 0.5F;
         if (ambientCold(level, pos, 1.0F) < 0.0F) heat += 0.6F; // warm climates thaw you
 
@@ -246,7 +252,7 @@ public final class WarmthManager {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Float warmth = event.getItem().typeHolder().getData(ModDataMaps.WARMING_FOOD);
         if (warmth == null || warmth == 0.0F) return;
-        add(player, warmth);
+        add(player, warmth > 0.0F ? warmth * (1.0F + Skills.share(player, WinterSkill.WARM_BLOOD)) : warmth);
         if (warmth > 0.0F) player.removeEffect(ModEffects.FLASH_FREEZE); // a hot mug thaws you at once
     }
 }
