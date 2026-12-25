@@ -45,15 +45,14 @@ Begun 2026-12-25. Paused the same day, not merged or tagged yet (branch `wip/am1
 
 **Done:** all sixteen skills with their effects, the two tabs, the window (`tools/skills/gen_skills.py` paints it), prices, config, commands,
 three advancements, experience from Aurora Star ore. Four new game tests (`SkillTests`, `hardened` in `SurvivalTests`); all 87 tests passed
-twice. Seen in the real client: tabs, learning by click, tooltips, locked skills, extra hearts.
+twice. Seen in the real client: tabs, learning by click, tooltips,
+locked skills, extra hearts, the last candle, a blizzard with and without Storm Eyes.
 
-**Changed after those test runs, compiled only:** the window darkens the world like the inventory (it blurred it), and the numeral of a
+**Changed after those test runs, seen in the client but not tested again:** the window darkens the world like the inventory (it blurred it), and the numeral of a
 finished skill is green (gold on gold could not be read).
 
 **Still to do:**
-- Look at those two changes, at the last candle burning, and at a blizzard with and without Storm Eyes (AutoShot scene below).
 - A dedicated server with a real client: learning over the network, and Huddle with two players if possible.
 - Run all tests again, merge into `main`, tag `AM11`.
 
-Scene for it: on a fresh copy of `run/qa/world83` (an old save has Ice Walkers left from the last storm, which kill the player):
-survival, `frostbound skills all`, `damage @p 100 minecraft:generic`, then `inventory`, `press Winter Skills`, `focus Last Candle`.
+The scenes are `tools/skills/skills1.txt` and `skills2.txt`. Use a fresh copy of `run/qa/world83` (an old save has Ice Walkers left from the last storm, which kill the player).
