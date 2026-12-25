@@ -197,6 +197,7 @@ NEVER_LAST = set("\uff08\u300c\u300e\u3010(\u201c\u2018\u00ab")
 def pieces_of(text: str, cjk: bool) -> list[tuple[str, str]]:
     """What a line may be put together from: a piece and what is written when the line ends after it."""
     out = []
+    text = re.sub(r" (?=[\u2014\u2013!?:;\u00bb]+( |$))|(?<=[\u00ab\u2116]) ", "\u00a0", text)      # a dash or a question mark does not begin a line
     for word in text.split(" "):
         if cjk:
             run = re.findall(r"[ -~\u00a0-\u024f]+|.", word)
@@ -223,14 +224,14 @@ def wrap(text: str, room: int, cjk: bool) -> list[str] | None:
     for i in range(n - 1, -1, -1):
         for j in range(i + 1, n + 1):
             said = line(i, j)
-            wide = letters.width(said)
+            wide = letters.width(said.replace("\u00a0", " "))
             if wide > room:
                 break
             if best[j] is not None:
                 cost = (best[j][0] + 1, best[j][1] + (room - wide) ** 2, [said] + best[j][2])
                 if best[i] is None or cost[:2] < best[i][:2]:
                     best[i] = cost
-    return best[0][2] if best[0] else None
+    return [said.replace("\u00a0", " ") for said in best[0][2]] if best[0] else None
 
 
 def board(text: str, blank_first: bool, cjk: bool) -> tuple[list[str], str]:
