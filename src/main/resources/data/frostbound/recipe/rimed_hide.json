@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LSL",
+    "SLS",
+    "LSL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "S": "minecraft:snowball"
+  },
+  "result": {
+    "id": "frostbound:rimed_hide",
+    "count": 8
+  }
+}

@@ -1,6 +1,15 @@
 {
   "replace": false,
   "values": [
+    "frostbound:spectral_log",
+    "frostbound:spectral_planks",
+    "frostbound:spectral_stairs",
+    "frostbound:spectral_slab",
+    "frostbound:spectral_fence",
+    "frostbound:spectral_window",
+    "frostbound:spectral_sail",
+    "frostbound:spectral_lantern",
+    "frostbound:aurora_lamp_cradle",
     "frostbound:aurora_star_ore",
     "frostbound:deepslate_aurora_star_ore",
     "frostbound:aurora_star_block",
@@ -252,6 +261,9 @@
     "frostbound:vault_lock",
     "frostbound:confectioner_treasury_chest",
     "frostbound:porcelain_angel",
-    "frostbound:range_target"
+    "frostbound:range_target",
+    "frostbound:rimed_hide",
+    "frostbound:rimed_hide_stairs",
+    "frostbound:rimed_hide_slab"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "frostbound:block/spectral_planks",
+    "top": "frostbound:block/spectral_planks",
+    "side": "frostbound:block/spectral_planks"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "worldgen/biome|frostbound:has_structure/legion_camp": [
+    "#frostbound:frostbound_surface"
+  ],
+  "worldgen/biome|frostbound:has_structure/legion_camp_below": [
+    "#minecraft:is_nether"
+  ],
+  "worldgen/structure|frostbound:legion_camps": [
+    "frostbound:legion_camp",
+    "frostbound:legion_camp_below"
+  ]
+}

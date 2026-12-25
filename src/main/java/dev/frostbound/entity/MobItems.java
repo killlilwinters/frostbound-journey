@@ -53,7 +53,7 @@ public final class MobItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Frostbound.MODID);
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Frostbound.MODID);
 
-    private static final ToolMaterial RIMEFORGED = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 420, 6.5F, 2.0F, 17, MobTags.REPAIRS_ICE_WEAPONS);
+    public static final ToolMaterial RIMEFORGED = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 420, 6.5F, 2.0F, 17, MobTags.REPAIRS_ICE_WEAPONS);
 
     // ---- blocks ----------------------------------------------------------------------------------------------------
     public static final DeferredBlock<CarvedHolidayPumpkinBlock> CARVED_HOLIDAY_PUMPKIN = BLOCKS.registerBlock("carved_holiday_pumpkin",
@@ -106,6 +106,9 @@ public final class MobItems {
         egg("glacial_foreman", ModEntities.GLACIAL_FOREMAN);
         egg("rimehorn", ModEntities.RIMEHORN);
         egg("lobber", ModEntities.LOBBER);
+        egg("frost_corsair", ModEntities.FROST_CORSAIR);
+        egg("frost_pirate_captain", ModEntities.FROST_PIRATE_CAPTAIN);
+        egg("buried_one", ModEntities.BURIED_ONE);
         egg("undead_iceman", ModEntities.UNDEAD_ICEMAN);
         egg("undead_ice_archer", ModEntities.UNDEAD_ICE_ARCHER);
         egg("labyrinth_warden", ModEntities.LABYRINTH_WARDEN);

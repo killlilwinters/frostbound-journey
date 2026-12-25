@@ -14,6 +14,8 @@
     "frostbound:glacial_foreman",
     "frostbound:rimehorn",
     "frostbound:lobber",
+    "frostbound:frost_corsair",
+    "frostbound:frost_pirate_captain",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
     "frostbound:labyrinth_warden",
@@ -41,6 +43,9 @@
     "frostbound:glacial_foreman",
     "frostbound:rimehorn",
     "frostbound:lobber",
+    "frostbound:buried_one",
+    "frostbound:frost_corsair",
+    "frostbound:frost_pirate_captain",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
     "frostbound:labyrinth_warden",
@@ -64,6 +69,9 @@
     "frostbound:snowball_goblin",
     "frostbound:frost_pillager",
     "frostbound:goblin_foreman",
+    "frostbound:buried_one",
+    "frostbound:frost_corsair",
+    "frostbound:frost_pirate_captain",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
     "frostbound:labyrinth_warden",
@@ -80,6 +88,8 @@
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
     "frostbound:lobber",
+    "frostbound:frost_corsair",
+    "frostbound:frost_pirate_captain",
     "frostbound:labyrinth_warden",
     "frostbound:gilded_warden"
   ],
@@ -124,7 +134,9 @@
     "frostbound:ice_solstice_shard"
   ],
   "item|minecraft:swords": [
-    "frostbound:icicle_blade"
+    "frostbound:icicle_blade",
+    "frostbound:rimed_cutlass",
+    "frostbound:glacial_cutlass"
   ],
   "item|minecraft:enchantable/bow": [
     "frostbound:crystalline_bow",

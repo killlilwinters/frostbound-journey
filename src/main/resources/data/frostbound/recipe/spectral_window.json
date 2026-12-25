@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " P ",
+    "PGP",
+    " P "
+  ],
+  "key": {
+    "P": "frostbound:spectral_planks",
+    "G": "minecraft:glowstone"
+  },
+  "result": {
+    "id": "frostbound:spectral_window",
+    "count": 2
+  }
+}

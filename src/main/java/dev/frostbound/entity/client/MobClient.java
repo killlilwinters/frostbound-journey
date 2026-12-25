@@ -47,6 +47,9 @@ public final class MobClient {
         renderers.registerRenderer(ModEntities.GLACIAL_FOREMAN, c -> new GeoRenderers.ForemanRenderer<>(c, ModEntities.GLACIAL_FOREMAN.get()));
         renderers.registerRenderer(ModEntities.RIMEHORN, c -> new Walker<>(c, ModEntities.RIMEHORN.get(), Gait.QUADRUPED, 1.1F, true, false));
         renderers.registerRenderer(ModEntities.LOBBER, c -> new Walker<>(c, ModEntities.LOBBER.get(), Gait.BIPED, 0.6F, true, false));
+        renderers.registerRenderer(ModEntities.FROST_CORSAIR, c -> new GeoRenderers.SpectreRenderer<>(c, ModEntities.FROST_CORSAIR.get()));
+        renderers.registerRenderer(ModEntities.FROST_PIRATE_CAPTAIN, c -> new GeoRenderers.SpectreRenderer<>(c, ModEntities.FROST_PIRATE_CAPTAIN.get()));
+        renderers.registerRenderer(ModEntities.BURIED_ONE, c -> new GeoRenderers.BuriedRenderer<>(c, ModEntities.BURIED_ONE.get()));
         renderers.registerRenderer(ModEntities.UNDEAD_ICEMAN, c -> new Walker<>(c, ModEntities.UNDEAD_ICEMAN.get(), Gait.BIPED, 0.5F, true, true));
         renderers.registerRenderer(ModEntities.UNDEAD_ICE_ARCHER, c -> new Walker<>(c, ModEntities.UNDEAD_ICE_ARCHER.get(), Gait.BIPED, 0.5F, true, true));
         renderers.registerRenderer(ModEntities.LABYRINTH_WARDEN, c -> new Walker<>(c, ModEntities.LABYRINTH_WARDEN.get(), Gait.HEAVY, 0.7F, true, false));

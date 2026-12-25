@@ -26,6 +26,10 @@
     "frostbound:frosted_willow_strand",
     "frostbound:frost_rimed_sail",
     "frostbound:cocoa_pine_leaves",
-    "frostbound:star_blossom_leaves"
+    "frostbound:star_blossom_leaves",
+    "frostbound:rimed_hide",
+    "frostbound:rimed_hide_stairs",
+    "frostbound:rimed_hide_slab",
+    "frostbound:spectral_sail"
   ]
 }

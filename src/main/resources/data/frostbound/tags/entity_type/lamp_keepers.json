@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "frostbound:frost_pirate_captain",
+      "required": false
+    }
+  ]
+}

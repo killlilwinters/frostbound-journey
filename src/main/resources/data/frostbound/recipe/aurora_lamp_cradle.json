@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B B",
+    "BGB",
+    " B "
+  ],
+  "key": {
+    "B": "frostbound:clockwork_brass",
+    "G": "frostbound:clockwork_gear"
+  },
+  "result": {
+    "id": "frostbound:aurora_lamp_cradle",
+    "count": 1
+  }
+}

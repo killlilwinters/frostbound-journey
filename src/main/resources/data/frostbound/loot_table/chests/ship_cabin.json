@@ -218,6 +218,32 @@
         },
         {
           "type": "minecraft:item",
+          "name": "frostbound:aurora_light_chart",
+          "weight": 5,
+          "modifier": [
+            {
+              "type": "minecraft:exploration_map",
+              "decoration": "frostbound:aurora_light",
+              "destination": "#frostbound:aurora_lighthouses",
+              "search_radius": 8,
+              "skip_existing_chunks": false,
+              "zoom": 3
+            },
+            {
+              "type": "minecraft:filtered",
+              "item_filter": {
+                "predicates": {
+                  "minecraft:map_id": {}
+                }
+              },
+              "on_fail": {
+                "type": "minecraft:discard"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
           "name": "minecraft:heart_of_the_sea",
           "weight": 1
         },

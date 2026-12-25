@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "frostbound:block/spectral_lantern"
+    },
+    "hanging=true": {
+      "model": "frostbound:block/spectral_lantern_hanging"
+    }
+  }
+}

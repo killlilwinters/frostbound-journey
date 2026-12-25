@@ -1,0 +1,32 @@
+{
+  "worldgen/biome|frostbound:has_structure/aurora_lighthouse": [
+    "minecraft:deep_frozen_ocean",
+    "minecraft:frozen_ocean"
+  ],
+  "item|minecraft:clonable_maps": [
+    "frostbound:aurora_light_chart"
+  ],
+  "worldgen/structure|frostbound:aurora_lighthouses": [
+    "frostbound:aurora_lighthouse"
+  ],
+  "worldgen/structure|frostbound:haunted": [
+    "frostbound:aurora_lighthouse"
+  ],
+  "entity_type|frostbound:lamp_keepers": [
+    {
+      "id": "frostbound:frost_pirate_captain",
+      "required": false
+    }
+  ],
+  "minecraft:blocks_motion_no_leaves": [
+    "frostbound:spectral_log",
+    "frostbound:spectral_planks",
+    "frostbound:spectral_stairs",
+    "frostbound:spectral_slab",
+    "frostbound:spectral_fence",
+    "frostbound:spectral_window",
+    "frostbound:spectral_sail",
+    "frostbound:spectral_lantern",
+    "frostbound:aurora_lamp_cradle"
+  ]
+}

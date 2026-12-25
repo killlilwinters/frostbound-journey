@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "frostbound:aurora_light_chart",
     "frostbound:frost_raider_explorer_map"
   ]
 }

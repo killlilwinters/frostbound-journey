@@ -642,6 +642,96 @@
       }
     ]
   },
+  "entity.frost_corsair.ambient": {
+    "subtitle": "subtitles.frostbound.entity.frost_corsair.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.drowned.ambient",
+        "type": "event",
+        "pitch": 0.85,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:entity.vindicator.ambient",
+        "type": "event",
+        "pitch": 0.72,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.frost_corsair.hurt": {
+    "subtitle": "subtitles.frostbound.entity.frost_corsair.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.hurt",
+        "type": "event",
+        "pitch": 0.72,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.drowned.hurt",
+        "type": "event",
+        "pitch": 0.85,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.frost_corsair.death": {
+    "subtitle": "subtitles.frostbound.entity.frost_corsair.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.drowned.death",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.vindicator.death",
+        "type": "event",
+        "pitch": 0.68,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.frost_pirate_captain.ambient": {
+    "subtitle": "subtitles.frostbound.entity.frost_pirate_captain.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.celebrate",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:entity.vindicator.ambient",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.frost_pirate_captain.hurt": {
+    "subtitle": "subtitles.frostbound.entity.frost_pirate_captain.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.hurt",
+        "type": "event",
+        "pitch": 0.58,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.frost_pirate_captain.death": {
+    "subtitle": "subtitles.frostbound.entity.frost_pirate_captain.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.death",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.0
+      }
+    ]
+  },
   "entity.undead_iceman.ambient": {
     "subtitle": "subtitles.frostbound.entity.undead_iceman.ambient",
     "sounds": [

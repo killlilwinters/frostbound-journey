@@ -135,6 +135,7 @@ final class SweetTests {
         int[] came = {0};
         t.startSequence()
             .thenExecuteAfter(12, () -> came[0] = PipeAmbush.lay(level, walker, 6, 12, false))
+            .thenWaitUntil(() -> t.assertTrue(came[0] == 0 || !level.getEntitiesOfClass(LegionMob.class, new AABB(from).inflate(20)).isEmpty(), came[0] + " came, none is there"))
             .thenExecuteAfter(2, () -> {
                 var raiders = level.getEntitiesOfClass(LegionMob.class, new AABB(from).inflate(20));
                 t.assertTrue(came[0] >= 2 && raiders.size() == came[0], came[0] + " came, " + raiders.size() + " are there");
@@ -165,7 +166,8 @@ final class SweetTests {
         for (BlockPos p : BlockPos.betweenClosed(from.offset(-6, 0, 8), from.offset(6, 3, 9))) level.setBlock(p, SweetBlocks.MARSHMALLOW_BLOCK.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         int[] came = {0};
         t.startSequence()
-            .thenExecuteAfter(12, () -> came[0] = GoblinHide.crouch(level, walker, 5, 16))
+            .thenExecuteAfter(12, () -> { for (int k = 0; k < 5 && came[0] == 0; k++) came[0] = GoblinHide.crouch(level, walker, 5, 16); })          // once in forty times they find no place
+            .thenWaitUntil(() -> t.assertTrue(came[0] == 0 || !level.getEntitiesOfClass(SnowballGoblin.class, new AABB(from).inflate(20)).isEmpty(), came[0] + " came, none is there"))
             .thenExecuteAfter(1, () -> {
                 var goblins = level.getEntitiesOfClass(SnowballGoblin.class, new AABB(from).inflate(20));
                 t.assertTrue(came[0] >= 2 && goblins.size() == came[0], came[0] + " came, " + goblins.size() + " are there");

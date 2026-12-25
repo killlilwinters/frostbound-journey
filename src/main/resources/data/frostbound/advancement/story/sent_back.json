@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/fallen_star",
+  "display": {
+    "icon": {
+      "id": "minecraft:bone"
+    },
+    "title": {
+      "translate": "advancement.frostbound.sent_back"
+    },
+    "description": {
+      "translate": "advancement.frostbound.sent_back.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -606,6 +606,7 @@ def chest_loot() -> None:
     tales.third.enchantments(sys.modules[__name__])
     tales.fourth.extras(sys.modules[__name__])
     tales.fifth.extras(sys.modules[__name__])
+    __import__("ghost_assets").extras(sys.modules[__name__])
     for name, contents in tales.chests(item_entry, chest, ENCH).items():
         w(os.path.join(d, name + ".json"), contents)
 

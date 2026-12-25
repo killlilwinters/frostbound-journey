@@ -134,7 +134,7 @@ public final class WarmthManager {
         if (level.dimension() == Level.OVERWORLD && data.blizzardActive() && !sheltered) {
             cold += exposure * (data.isSantaRescued() ? 0.2F : 0.9F) * (level.getBiome(pos).is(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE) ? 0.3F : 1);      // the glade holds the storm off
         }
-        if (player.isInWater()) cold += 1.0F;
+        if (player.isInWater() && !dev.frostbound.isle.IsleModule.wearsTricorn(player)) cold += 1.0F;
         cold = Math.max(0.0F, cold) * FrostboundConfig.SERVER.warmthDrainMultiplier.get().floatValue();
 
         float loss = cold * (1.0F - insulation(player));

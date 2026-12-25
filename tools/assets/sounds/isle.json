@@ -1,0 +1,66 @@
+{
+  "ambient.lighthouse.horn": {
+    "subtitle": "subtitles.frostbound.ambient.lighthouse.horn",
+    "sounds": [
+      "frostbound:isle/foghorn1",
+      "frostbound:isle/foghorn2"
+    ]
+  },
+  "ambient.lighthouse.bell": {
+    "subtitle": "subtitles.frostbound.ambient.lighthouse.bell",
+    "sounds": [
+      "frostbound:isle/fog_bell1",
+      "frostbound:isle/fog_bell2"
+    ]
+  },
+  "ambient.lighthouse.hull": {
+    "subtitle": "subtitles.frostbound.ambient.lighthouse.hull",
+    "sounds": [
+      "frostbound:isle/hull1",
+      "frostbound:isle/hull2",
+      "frostbound:isle/hull3",
+      "frostbound:isle/hull4"
+    ]
+  },
+  "entity.frost_pirate_captain.whistle": {
+    "subtitle": "subtitles.frostbound.entity.frost_pirate_captain.whistle",
+    "sounds": [
+      "frostbound:isle/pipe1",
+      "frostbound:isle/pipe2"
+    ]
+  },
+  "entity.frost_pirate_captain.dash": {
+    "subtitle": "subtitles.frostbound.entity.frost_pirate_captain.dash",
+    "sounds": [
+      "frostbound:isle/rush1",
+      "frostbound:isle/rush2",
+      "frostbound:isle/rush3"
+    ]
+  },
+  "block.aurora_lamp.ward": {
+    "subtitle": "subtitles.frostbound.block.aurora_lamp.ward",
+    "sounds": [
+      "frostbound:isle/ward1",
+      "frostbound:isle/ward2",
+      "frostbound:isle/ward3"
+    ]
+  },
+  "block.aurora_lamp.ward_gone": {
+    "subtitle": "subtitles.frostbound.block.aurora_lamp.ward_gone",
+    "sounds": [
+      "frostbound:isle/ward_gone1"
+    ]
+  },
+  "block.aurora_lamp.lit": {
+    "subtitle": "subtitles.frostbound.block.aurora_lamp.lit",
+    "sounds": [
+      "frostbound:isle/lamp_lit1"
+    ]
+  },
+  "block.aurora_lamp.out": {
+    "subtitle": "subtitles.frostbound.block.aurora_lamp.out",
+    "sounds": [
+      "frostbound:isle/lamp_out1"
+    ]
+  }
+}

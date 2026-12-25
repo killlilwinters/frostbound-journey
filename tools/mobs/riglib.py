@@ -512,6 +512,7 @@ class Anim:
 
     def __init__(self, rig, name, length, loop):
         self.rig, self.name, self.length, self.loop, self.tracks = rig, name, length, loop, {}
+        self.dense = False                                                              # so many keys that easing between two of them would only make it stutter
 
     def _track(self, bone, channel, keys):
         if bone not in self.rig.by_name:
@@ -542,7 +543,7 @@ class Anim:
         for b, ch in self.tracks.items():
             bones[b] = {}
             for name, keys in ch.items():
-                bones[b][name] = {_num_key(t): {'vector': _nums(v), 'easing': 'linear' if self.loop is True else 'easeInOutSine'}
+                bones[b][name] = {_num_key(t): {'vector': _nums(v), 'easing': 'linear' if self.loop is True or self.dense else 'easeInOutSine'}
                                   for t, v in keys}
         j = {'animation_length': self.length, 'bones': bones}
         if self.loop is True:

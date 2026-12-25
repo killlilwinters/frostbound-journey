@@ -1,0 +1,8 @@
+{
+  "sound_event": "frostbound:music_disc.eight_bells_under_ice",
+  "description": {
+    "translate": "jukebox_song.frostbound.eight_bells_under_ice"
+  },
+  "length_in_seconds": 126,
+  "comparator_output": 14
+}

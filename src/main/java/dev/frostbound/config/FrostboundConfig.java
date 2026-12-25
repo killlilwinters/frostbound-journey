@@ -44,6 +44,9 @@ public final class FrostboundConfig {
         // Winter skills
         public final ModConfigSpec.BooleanValue skillsEnabled;
         public final ModConfigSpec.DoubleValue skillPriceMultiplier;
+        // The Buried
+        public final ModConfigSpec.BooleanValue buriedEnabled;
+        public final ModConfigSpec.DoubleValue buriedMinutes;
         // Lucky gifts (spec §5.8)
         public final ModConfigSpec.IntValue giftGoodWeight;
         public final ModConfigSpec.IntValue giftGoofyWeight;
@@ -106,6 +109,12 @@ public final class FrostboundConfig {
             skillsEnabled = b.define("enabled", true);
             skillPriceMultiplier = b.comment("Multiplier applied to the price of every skill, which is counted in levels.")
                 .defineInRange("priceMultiplier", 1.0, 0.0, 10.0);
+            b.pop();
+
+            b.comment("The Buried, who dig themselves out behind people's backs in camps, labyrinths, crypts and the frozen Nether").push("buried");
+            buriedEnabled = b.define("enabled", true);
+            buriedMinutes = b.comment("Minutes a player spends in such places, on average, between two visits.")
+                .defineInRange("minutesBetweenVisits", 8.0, 0.1, 1000.0);
             b.pop();
 
             b.comment("Lucky Gift outcome weights").push("gifts");

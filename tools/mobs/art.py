@@ -72,6 +72,48 @@ def icicle_blade():
     ], {**ICE, **WOOD, 'G': '#59636f', 'c': '#5fd8f0'})
 
 
+def rimed_cutlass():
+    """Broad and curved, with a shell of brass round the hand. The sea has been at it."""
+    return art([        '.............kk.',
+        '............kwwk',
+        '............kwlk',
+        '...........kwlmk',
+        '...........kwlmk',
+        '..........kwlmdk',
+        '.........kwilmdk',
+        '........kwwlmdk.',
+        '..kk..kkwwlmddk.',
+        '..kBkkwwllmddk..',
+        '...kBklllmddk...',
+        '....kBkmddkk....',
+        '...kDkBkkk......',
+        '..kLDkkBk.......',
+        '.kbDkkBBk.......',
+        '.kkkkkkk........',
+    ], {**WOOD, 'k': '#22303a', 'w': '#dfe9ea', 'l': '#b3c6cb', 'm': '#8aa2aa', 'd': '#62798a', 'i': '#a9dbe8', 'B': '#9c8350', 'b': '#6f5a34'})
+
+
+def glacial_cutlass():
+    """The captain's own: clear ice where the others have steel, gold round the hand."""
+    return art([        '.............kkk',
+        '............kwwk',
+        '...........kwclk',
+        '...........kwcmk',
+        '..........kwclmk',
+        '.........kwwcmdk',
+        '......kkkwwclmdk',
+        '.....kwkwwclmdk.',
+        '.kkk..kwwclmddk.',
+        '.kGGkkwwclmddk..',
+        '..kGHGkclmddk...',
+        '...kGHGkmdkk....',
+        '...kDkkGGk......',
+        '..kLDkkkGGk.....',
+        '.kcDkkkGGk......',
+        '.kwckkkkk.......',
+    ], {**ICE, **WOOD, 'k': '#1f4058', 'c': '#8fe4ee', 'G': '#c2a055', 'H': '#ecd58c'})
+
+
 def _curve(a, b, c, n=60):
     return [((1 - t) ** 2 * a[0] + 2 * (1 - t) * t * b[0] + t * t * c[0],
              (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * b[1] + t * t * c[1]) for t in (i / n for i in range(n + 1))]
@@ -491,6 +533,18 @@ EGGS = {
         '....BBBBBBBB....', '...BBBBBBBBBB...', '...bbBBBBBBbb...', '...wBwwBBwwBw...', B, '.lLl.EE..EE.....', '.LLL.eE..Ee.....', 'lLlLl...........',
         'LLlLL.kkkkkk....', 'LlLLl...........', 'lLLlL.cccccccc..', 'LLlLL.cccccccc..', '.LLL...cccccc...'],
         dict(B='#6a5145', b='#523d34', w='#dbeaf0', l='#c3e4f0', L='#86b6cc', E='#5ff4ff', e='#e8ffff', k='#1c2f29', c='#4a3a33'))),
+    'frost_corsair': ('#2c4249', [('#1b2a30', 7), ('#5f858a', 4)], ([
+        '......hhhh......', '..s..hhhhhh..s..', '.shhhhhhhhhhhhs.', '..shhhhhhhhhhs..', '...bbbbbbbbbb...', '...gggggggggg...', '...gkEkggkkkg...', '...gkkgggkEkg...',
+        '....ggkkkkgg....', '.....iiiiii.....', '......i.i.......', B, '....ssssssss....', '...B...ss...B...'],
+        dict(h='#161f25', s='#c3d3d5', b='#766540', g='#6d9297', k='#14252a', E='#7ff0f0', i='#9fd2e6', B='#bda669'))),
+    'frost_pirate_captain': ('#1f343b', [('#132027', 7), ('#3b5a63', 4)], ([
+        '.........ww.....', '.....hhhh.ww....', '.G..hhhhhhhw..G.', '.hGGhhhhhhhhGGh.', '..hhhhhhhhhhhh..', '....gggggggg....', '....kEkggkEk....', '...iiiiggiiii...',
+        '...iwiiiiiiwi...', '....iiwiiwii....', '....iiiiiiii....', '.....iiwiii.....', '......iiii......', '.......ii.......'],
+        dict(h='#141c22', w='#e0eae9', G='#bd9c50', g='#6d9297', k='#14252a', E='#8ff6f2', i='#a5d5e6'))),
+    'buried_one': ('#5a5452', [('#46413f', 7), ('#6d6663', 5)], ([
+        '....hhhhhhhh....', '...hhhHHhhhhh...', '...hHhhhhhHhh...', '...hskkskkssh...', '...hskkskkshh...', '..hhsskskssh....', '..hhskkkkksh....', '...hskkkkkshh...',
+        '...h.skkks..h...', '...h........h...', B, '..f...f..f...f..', '..ff.ff..ff.ff..'],
+        dict(h='#9aa19e', H='#b9c0bc', s='#7b898c', k='#0d0e10', f='#8b9798'))),
     'undead_iceman': ('#5e6b72', [('#49545b', 7), ('#7d9a8c', 4)], ([
         '..w..........w..', '..lw........wl..', '...IIIIIIIIII...', '...IIIIIIIIII...', B, '....EE....EE....', B, '......kkkk......',
         '.....k.kk.k.....', B, '...IIIIIIIIII...', '...I.IIIIII.I...'],

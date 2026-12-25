@@ -163,6 +163,56 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 1
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:aurora_light_chart",
+          "weight": 3,
+          "modifier": [
+            {
+              "type": "minecraft:exploration_map",
+              "decoration": "frostbound:aurora_light",
+              "destination": "#frostbound:aurora_lighthouses",
+              "search_radius": 8,
+              "skip_existing_chunks": false,
+              "zoom": 3
+            },
+            {
+              "type": "minecraft:filtered",
+              "item_filter": {
+                "predicates": {
+                  "minecraft:map_id": {}
+                }
+              },
+              "on_fail": {
+                "type": "minecraft:discard"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "random_sequence": "frostbound:chests/lighthouse_keeper"

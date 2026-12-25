@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "frostbound:lamp_ward",
+  "environment": "minecraft:default",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 120,
+  "setup_ticks": 1,
+  "required": true
+}

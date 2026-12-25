@@ -251,6 +251,9 @@
     "frostbound:vault_lock",
     "frostbound:confectioner_treasury_chest",
     "frostbound:porcelain_angel",
-    "frostbound:range_target"
+    "frostbound:range_target",
+    "frostbound:rimed_hide",
+    "frostbound:rimed_hide_stairs",
+    "frostbound:rimed_hide_slab"
   ]
 }

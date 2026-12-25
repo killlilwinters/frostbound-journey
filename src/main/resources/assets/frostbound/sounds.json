@@ -1,4 +1,97 @@
 {
+  "entity.buried_one.bells": {
+    "subtitle": "subtitles.frostbound.entity.buried_one.bells",
+    "sounds": [
+      {
+        "name": "frostbound:entity/buried_one/bells",
+        "preload": true
+      }
+    ]
+  },
+  "entity.buried_one.scream": {
+    "subtitle": "subtitles.frostbound.entity.buried_one.scream",
+    "sounds": [
+      {
+        "name": "frostbound:entity/buried_one/scream",
+        "preload": true
+      }
+    ]
+  },
+  "entity.buried_one.struck": {
+    "subtitle": "subtitles.frostbound.entity.buried_one.struck",
+    "sounds": [
+      {
+        "name": "minecraft:entity.skeleton.death",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.9
+      }
+    ]
+  },
+  "ambient.lighthouse.horn": {
+    "subtitle": "subtitles.frostbound.ambient.lighthouse.horn",
+    "sounds": [
+      "frostbound:isle/foghorn1",
+      "frostbound:isle/foghorn2"
+    ]
+  },
+  "ambient.lighthouse.bell": {
+    "subtitle": "subtitles.frostbound.ambient.lighthouse.bell",
+    "sounds": [
+      "frostbound:isle/fog_bell1",
+      "frostbound:isle/fog_bell2"
+    ]
+  },
+  "ambient.lighthouse.hull": {
+    "subtitle": "subtitles.frostbound.ambient.lighthouse.hull",
+    "sounds": [
+      "frostbound:isle/hull1",
+      "frostbound:isle/hull2",
+      "frostbound:isle/hull3",
+      "frostbound:isle/hull4"
+    ]
+  },
+  "entity.frost_pirate_captain.whistle": {
+    "subtitle": "subtitles.frostbound.entity.frost_pirate_captain.whistle",
+    "sounds": [
+      "frostbound:isle/pipe1",
+      "frostbound:isle/pipe2"
+    ]
+  },
+  "entity.frost_pirate_captain.dash": {
+    "subtitle": "subtitles.frostbound.entity.frost_pirate_captain.dash",
+    "sounds": [
+      "frostbound:isle/rush1",
+      "frostbound:isle/rush2",
+      "frostbound:isle/rush3"
+    ]
+  },
+  "block.aurora_lamp.ward": {
+    "subtitle": "subtitles.frostbound.block.aurora_lamp.ward",
+    "sounds": [
+      "frostbound:isle/ward1",
+      "frostbound:isle/ward2",
+      "frostbound:isle/ward3"
+    ]
+  },
+  "block.aurora_lamp.ward_gone": {
+    "subtitle": "subtitles.frostbound.block.aurora_lamp.ward_gone",
+    "sounds": [
+      "frostbound:isle/ward_gone1"
+    ]
+  },
+  "block.aurora_lamp.lit": {
+    "subtitle": "subtitles.frostbound.block.aurora_lamp.lit",
+    "sounds": [
+      "frostbound:isle/lamp_lit1"
+    ]
+  },
+  "block.aurora_lamp.out": {
+    "subtitle": "subtitles.frostbound.block.aurora_lamp.out",
+    "sounds": [
+      "frostbound:isle/lamp_out1"
+    ]
+  },
   "entity.reindeer.ambient": {
     "subtitle": "subtitles.frostbound.entity.reindeer.ambient",
     "sounds": [
@@ -638,6 +731,96 @@
         "name": "minecraft:block.packed_ice.break",
         "type": "event",
         "pitch": 0.6,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.frost_corsair.ambient": {
+    "subtitle": "subtitles.frostbound.entity.frost_corsair.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.drowned.ambient",
+        "type": "event",
+        "pitch": 0.85,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:entity.vindicator.ambient",
+        "type": "event",
+        "pitch": 0.72,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.frost_corsair.hurt": {
+    "subtitle": "subtitles.frostbound.entity.frost_corsair.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.hurt",
+        "type": "event",
+        "pitch": 0.72,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.drowned.hurt",
+        "type": "event",
+        "pitch": 0.85,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.frost_corsair.death": {
+    "subtitle": "subtitles.frostbound.entity.frost_corsair.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.drowned.death",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:entity.vindicator.death",
+        "type": "event",
+        "pitch": 0.68,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.frost_pirate_captain.ambient": {
+    "subtitle": "subtitles.frostbound.entity.frost_pirate_captain.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.celebrate",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:entity.vindicator.ambient",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.frost_pirate_captain.hurt": {
+    "subtitle": "subtitles.frostbound.entity.frost_pirate_captain.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.hurt",
+        "type": "event",
+        "pitch": 0.58,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.frost_pirate_captain.death": {
+    "subtitle": "subtitles.frostbound.entity.frost_pirate_captain.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vindicator.death",
+        "type": "event",
+        "pitch": 0.5,
         "volume": 1.0
       }
     ]
@@ -1456,6 +1639,14 @@
     "sounds": [
       {
         "name": "frostbound:music/boss_arch_deacon",
+        "stream": true
+      }
+    ]
+  },
+  "music.boss_captain": {
+    "sounds": [
+      {
+        "name": "frostbound:music/boss_captain",
         "stream": true
       }
     ]

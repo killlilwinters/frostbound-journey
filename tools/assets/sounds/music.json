@@ -191,6 +191,14 @@
       }
     ]
   },
+  "music.boss_captain": {
+    "sounds": [
+      {
+        "name": "frostbound:music/boss_captain",
+        "stream": true
+      }
+    ]
+  },
   "music.boss_frost_king": {
     "sounds": [
       {

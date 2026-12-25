@@ -31,6 +31,10 @@ VIEWS = {'far': (32, 165, 16, 44, 25), 'front': (5, 150, 8, 44, 25), 'high': (-3
          'rail_start': ((104, 14, -13), (50, 2, -24), 75), 'rail_far': ((30, 24, 62), (-14, -8, -8), 75), 'rail_half': ((-26, 3, 24), (-41, 0, 5), 85), 'rail_half2': ((-58, 0, -4), (-36, -1, 10), 80),
          'rail_halt': ((-121, -6, 36), (-104, -12, 28), 88), 'rail_halt2': ((-97, -7, 37), (-113, -12, 26), 88), 'rail_ride': ((60, 11, -19), (20, 0, -19), 85), 'rail_box': ((74, 4, -22), (60, 3, -33), 80),
          'hall_gate': (180, 32, 7, 78, 17),
+         'light': ((-20, 8, -84), (-6, 27, 0), 78), 'light_left': ((62, 14, -66), (0, 24, 0), 74), 'light_right': ((-88, 22, -30), (0, 24, 0), 74), 'light_back': ((-40, 30, 88), (4, 22, 4), 74),
+         'light_high': ((-46, 78, -74), (-6, 8, -4), 70), 'light_sea': ((-6, 5, -56), (3, 16, -8), 80), 'light_ship': ((-56, 14, -48), (-30, 13, -16), 80), 'light_ship2': ((-2, 20, -34), (-34, 12, -16), 80),
+         'light_top': ((16, 70, -10), (0, 60, 6), 75), 'light_terrace': ((36, 28, -18), (14, 18, 2), 85), 'light_deck': ((-52, 17, -19), (-20, 9, -17), 85),
+         'l_room0': ((3.6, 24.6, 9.6), (-3, 22.8, 3), 95), 'l_room1': ((-3.6, 30.6, 9.6), (3, 28.8, 3), 95), 'l_room2': ((3.6, 36.6, 2.6), (-3, 34.8, 9), 95), 'l_room3': ((-3.6, 42.6, 2.6), (3, 40.8, 9), 95), 'l_room4': ((3.6, 48.6, 9.6), (-3, 46.8, 3), 95), 'l_room5': ((-3.6, 54.6, 9.6), (3, 52.8, 3), 95), 'l_cave': ((2, 4, 17), (-9, 2, 20), 90), 'l_smoke': ((-7, 25, -3), (-13, 23, 2), 80), 'l_cellar': ((3.6, 18.6, 9), (-3, 16, 3), 95), 'l_lamp': ((5, 60, 1), (0, 60, 6), 95), 'l_cabin': ((-46, 9.5, -16), (-57, 8, -18), 90), 'l_hold': ((-28, 0.2, -17), (-44, -3, -17), 90), 'l_lower': ((-24, 4.4, -17), (-44, 2, -17), 90),
          # Inside the hall: from where, to where, field of view.
          'hall': ((0, 4, -4), (0, 9, 40), 82), 'hall_west': ((8, 4, 16), (-22, 4, 14), 95), 'hall_east': ((-8, 4, 18), (22, 4, 17), 95),
          'hall_loft': ((-19, 9.6, 34), (6, 7, 2), 85), 'hall_top': ((0, 16, 38), (0, 3, 6), 85)}
@@ -56,7 +60,9 @@ def jar():
     return zipfile.ZipFile(JAR)
 
 
-SPECIAL = {'frostbound:gold_bar_stack': (246, 208, 61), 'frostbound:golden_truffle_crate': (190, 150, 74), 'frostbound:cocoa_crate': (124, 88, 58), 'frostbound:marshmallow_crate': (200, 180, 160), 'frostbound:liquid_chocolate': (92, 54, 34), 'frostbound:liquid_caramel': (226, 150, 52), 'frostbound:pressure_valve': (190, 120, 60), 'frostbound:steam_shutter': (150, 120, 70), 'frostbound:vault_plate': (98, 100, 106), 'frostbound:vault_rib': (186, 146, 72), 'frostbound:vault_lock': (220, 180, 90), 'frostbound:sweet_conveyor': (52, 50, 54), 'frostbound:tempered_chocolate_bricks': (78, 48, 36), 'frostbound:confectioner_treasury_chest': (222, 176, 76), 'frostbound:dispatch_lever': (190, 60, 50),
+SPECIAL = {'sea': (38, 58, 82), 'water': (38, 58, 82), 'frostbound:spectral_planks': (150, 196, 196), 'frostbound:spectral_log': (176, 212, 210), 'frostbound:spectral_stairs': (150, 196, 196), 'frostbound:spectral_slab': (150, 196, 196),
+           'frostbound:spectral_fence': (182, 216, 214), 'frostbound:spectral_sail': (70, 190, 190), 'frostbound:spectral_lantern': (200, 250, 246), 'frostbound:spectral_window': (214, 255, 246), 'frostbound:aurora_lamp_cradle': (180, 140, 70),
+           'cartography_table': (110, 84, 60), 'cauldron': (70, 70, 72), 'composter': (110, 76, 44), 'white_bed': (210, 210, 210), 'frostbound:cozy_quilted_bed': (160, 80, 80), 'frostbound:gold_bar_stack': (246, 208, 61), 'frostbound:golden_truffle_crate': (190, 150, 74), 'frostbound:cocoa_crate': (124, 88, 58), 'frostbound:marshmallow_crate': (200, 180, 160), 'frostbound:liquid_chocolate': (92, 54, 34), 'frostbound:liquid_caramel': (226, 150, 52), 'frostbound:pressure_valve': (190, 120, 60), 'frostbound:steam_shutter': (150, 120, 70), 'frostbound:vault_plate': (98, 100, 106), 'frostbound:vault_rib': (186, 146, 72), 'frostbound:vault_lock': (220, 180, 90), 'frostbound:sweet_conveyor': (52, 50, 54), 'frostbound:tempered_chocolate_bricks': (78, 48, 36), 'frostbound:confectioner_treasury_chest': (222, 176, 76), 'frostbound:dispatch_lever': (190, 60, 50),
            'frostbound:solstice_chandelier': (214, 168, 84), 'frostbound:garland_railing': (74, 96, 60), 'light_weighted_pressure_plate': (246, 208, 61), 'polished_blackstone_pressure_plate': (53, 48, 56), 'spruce_wall_sign': (150, 112, 66), 'spruce_sign': (150, 112, 66), 'green_bed': (84, 110, 40), 'brown_bed': (114, 72, 41), 'redstone_wire': (170, 20, 10), 'frostbound:frost_tuft': (170, 210, 220), 'frostbound:cocoa_mugs': (178, 60, 52), 'frostbound:chocolate_cauldron': (62, 50, 46), 'frostbound:copper_pipe_valve': (190, 112, 80), 'stone_button': (120, 120, 120), 'frostbound:striped_rail_signal': (190, 60, 56), 'untouched': (0, 0, 0), 'air': (0, 0, 0), 'ice': (145, 183, 253), 'snow': (244, 250, 252),
            'spruce_leaves': (52, 78, 52), 'red_bed': (160, 40, 36), 'frostbound:candlelit_glass': (226, 168, 84), 'frostbound:festive_snowman': (232, 238, 244),
            'frostbound:snowman_plushie': (232, 238, 244), 'frostbound:reindeer_plushie': (140, 100, 70), 'frostbound:hot_cocoa': (120, 70, 50), 'grass_block': (236, 240, 244)}
@@ -98,7 +104,7 @@ def boxes(spec):
     p = dict(q.split('=') for q in props)
     if name in ('untouched', 'air', 'light', 'ladder', 'lever', 'stone_button', 'redstone_wire'):
         return []
-    if name.endswith(('_fence', '_wall', '_bars')):
+    if name.endswith(('_fence', '_wall', '_bars', '_pane')):
         w = .25 if name.endswith('_wall') else .375 if name.endswith('_fence') else .45
         out = [(w, 0, w, 1 - w, 1, 1 - w)] if p.get('up') != 'false' else []
         arms = {'north': (.42, .2, 0, .58, .95, .5), 'south': (.42, .2, .5, .58, .95, 1), 'west': (0, .2, .42, .5, .95, .58), 'east': (.5, .2, .42, 1, .95, .58)}
@@ -175,6 +181,9 @@ def scene(path):
     snow, dirt, stone = range(len(palette), len(palette) + 3)
     ys = np.arange(cells.shape[1])[None, :, None] - down
     earth = np.where(ys > g, 0, np.where(ys == g, snow, np.where(ys >= g - 2, dirt, stone)))
+    if facing == 200:       # an island in the sea
+        names.append('sea')
+        earth, facing = np.where(np.broadcast_to(ys <= 0, (cells.shape[0], cells.shape[1], cells.shape[2])), len(names) - 1, 0), 0
     if facing == 100:       # a cloud island; the map of low ground carries its outline
         rim, facing = low[:, None, :] / 1000, 0
         earth = np.where((ys <= 0) & (rim < 1) & (1 - rim ** 2 > (ys / (13.0 if 'ANNEX' in path else 34.0)) ** 2), snow, 0)
@@ -192,7 +201,7 @@ def scene(path):
     padded = np.pad(solid, 1)
     covered = np.flip(np.maximum.accumulate(np.flip(cells > 1, 1), 1), 1)
     night = low.max() > 1000 and low.min() >= 0
-    sky = ~np.concatenate([covered[:, 1:], np.zeros_like(covered[:, :1])], 1) & ~np.array(['ice' in n.split(':')[-1].split('_') for n in names])[cells]
+    sky = ~np.concatenate([covered[:, 1:], np.zeros_like(covered[:, :1])], 1) & ~np.array(['ice' in n.split(':')[-1].split('_') or n in ('sea', 'water') or 'spectral' in n for n in names])[cells]
     quads, colours = [], []
     rng = np.random.default_rng(1)
     for (dx, dy, dz), light, corners in FACES:

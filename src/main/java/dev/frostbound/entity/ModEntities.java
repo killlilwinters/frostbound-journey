@@ -6,7 +6,9 @@ import dev.frostbound.entity.animal.Reindeer;
 import dev.frostbound.entity.golem.FestiveSnowGolem;
 import dev.frostbound.entity.golem.NutcrackerGolem;
 import dev.frostbound.entity.mob.FrostBrute;
+import dev.frostbound.entity.mob.FrostCorsair;
 import dev.frostbound.entity.mob.FrostPillager;
+import dev.frostbound.entity.mob.FrostPirateCaptain;
 import dev.frostbound.entity.mob.FrostWraith;
 import dev.frostbound.entity.mob.GildedWarden;
 import dev.frostbound.entity.mob.GlacialForeman;
@@ -85,8 +87,16 @@ public final class ModEntities {
     /** The two who come only when the Legion marches on a village: the beast in front and the one who throws. */
     public static final DeferredHolder<EntityType<?>, EntityType<Rimehorn>> RIMEHORN = ENTITIES.registerEntityType("rimehorn",
         Rimehorn::new, MobCategory.MONSTER, b -> b.sized(2.1F, 2.4F).eyeHeight(1.75F).notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(10));
+    public static final DeferredHolder<EntityType<?>, EntityType<dev.frostbound.haunt.BuriedOne>> BURIED_ONE = ENTITIES.registerEntityType("buried_one",
+        dev.frostbound.haunt.BuriedOne::new, MobCategory.MONSTER, b -> b.sized(0.9F, 2.2F).eyeHeight(1.8F).notInPeaceful().noSave().fireImmune().clientTrackingRange(6).updateInterval(20));
     public static final DeferredHolder<EntityType<?>, EntityType<Lobber>> LOBBER = ENTITIES.registerEntityType("lobber",
         Lobber::new, MobCategory.MONSTER, b -> b.sized(0.95F, 2.0F).eyeHeight(1.7F).notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(10));
+
+    /** The crew of the ghost ship at the Aurora Light. */
+    public static final DeferredHolder<EntityType<?>, EntityType<FrostCorsair>> FROST_CORSAIR = ENTITIES.registerEntityType("frost_corsair",
+        FrostCorsair::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.95F).eyeHeight(1.7F).notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(8));
+    public static final DeferredHolder<EntityType<?>, EntityType<FrostPirateCaptain>> FROST_PIRATE_CAPTAIN = ENTITIES.registerEntityType("frost_pirate_captain",
+        FrostPirateCaptain::new, MobCategory.MONSTER, b -> b.sized(0.85F, 2.6F).eyeHeight(2.25F).fireImmune().notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(10));
 
     /** Keeps the crypt beneath the abbey. */
     public static final DeferredHolder<EntityType<?>, EntityType<GildedWarden>> GILDED_WARDEN = ENTITIES.registerEntityType(
@@ -141,6 +151,9 @@ public final class ModEntities {
         event.put(LABYRINTH_WARDEN.get(), LabyrinthWarden.createAttributes().build());
         event.put(RIMEHORN.get(), Rimehorn.createAttributes().build());
         event.put(LOBBER.get(), Lobber.createAttributes().build());
+        event.put(BURIED_ONE.get(), dev.frostbound.haunt.BuriedOne.createAttributes().build());
+        event.put(FROST_CORSAIR.get(), FrostCorsair.createAttributes().build());
+        event.put(FROST_PIRATE_CAPTAIN.get(), FrostPirateCaptain.createAttributes().build());
         event.put(GILDED_WARDEN.get(), GildedWarden.createAttributes().build());
         event.put(TALLOW_MIMIC.get(), TallowMimic.createAttributes().build());
     }

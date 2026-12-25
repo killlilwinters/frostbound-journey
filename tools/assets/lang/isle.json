@@ -1,0 +1,14 @@
+{
+  "message.frostbound.lighthouse.ward": "Frost holds the star fast. Whoever keeps it is still here.",
+  "subtitles.frostbound.block.aurora_lamp.out": "The great lamp goes out",
+  "subtitles.frostbound.block.aurora_lamp.lit": "The great lamp lights up",
+  "subtitles.frostbound.block.aurora_lamp.ward": "Frost rings",
+  "subtitles.frostbound.block.aurora_lamp.ward_gone": "Frost shatters",
+  "subtitles.frostbound.ambient.lighthouse.horn": "Foghorn sounds",
+  "subtitles.frostbound.ambient.lighthouse.bell": "Fog bell tolls",
+  "subtitles.frostbound.ambient.lighthouse.hull": "Old timber groans",
+  "subtitles.frostbound.entity.frost_pirate_captain.whistle": "Bosun's whistle shrills",
+  "subtitles.frostbound.entity.frost_pirate_captain.dash": "Fog rushes past",
+  "item.frostbound.aurora_light_chart": "Chart of the Aurora Light",
+  "structure.frostbound.aurora_lighthouse": "The Aurora Light"
+}
