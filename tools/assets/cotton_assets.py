@@ -23,8 +23,8 @@ LANG = {
 def blocks(B) -> list:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     return [
-        *(B(f"{c}_cotton_candy", f"{name} Cotton Candy", model="varied", tool=None, item_tags=[n("cotton_candy"), n("raccoon_food")]) for c, name in COLORS),
-        *(B(f"{c}_cotton_candy_cone", f"{name} Cotton Candy Cone", model="cone", tool=None, tags=["minecraft:saplings"], item_tags=["minecraft:saplings", n("raccoon_food")]) for c, name in COLORS),
+        *(B(f"{c}_cotton_candy", f"{name} Cotton Candy", model="varied", tool=None, item_tags=[n("cotton_candy")]) for c, name in COLORS),
+        *(B(f"{c}_cotton_candy_cone", f"{name} Cotton Candy Cone", model="cone", tool=None, tags=["minecraft:saplings"], item_tags=["minecraft:saplings"]) for c, name in COLORS),
         *(B(f"{c}_floss", f"{name} Floss", model="floss", tool=None) for c, name in COLORS),
         *(B(f"{c}_floss_strands", f"Hanging {name} Floss", model="hanging_icing", tool=None) for c, name in COLORS),
         B("paper_stem", "Paper Stem", model="column", tool="axe", tags=["minecraft:logs"]),

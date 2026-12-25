@@ -5,6 +5,8 @@ import dev.frostbound.sweet.SweetLiquidBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -55,10 +57,15 @@ public class CottonCandyBlock extends CushionBlock {
         fizz(level, pos.getX() + 0.5, pos.getY() + 0.3, pos.getZ() + 0.5, 0.45, this.flavor, 26);
     }
 
+    /** What splashes up. Out of anything but water it has the color of what is in there. */
+    static ParticleOptions drops(FluidState from) {
+        return from.is(FluidTags.WATER) || !(from.createLegacyBlock().getBlock() instanceof SweetLiquidBlock sweet) ? ParticleTypes.SPLASH : new BlockParticleOption(ParticleTypes.BLOCK, sweet.defaultBlockState());
+    }
+
     /** That was that. For a moment the water knows what color it had. */
     public static void fizz(ServerLevel level, double x, double y, double z, double wide, Flavor flavor, int many) {
         level.sendParticles(new DustParticleOptions(flavor.rgb, 1.1F), x, y, z, many, wide * 0.7, 0.12, wide * 0.7, 0);
-        level.sendParticles(ParticleTypes.SPLASH, x, y + 0.1, z, many / 2, wide * 0.6, 0.05, wide * 0.6, 0.05);
+        level.sendParticles(drops(level.getFluidState(BlockPos.containing(x, y - 0.3, z))), x, y + 0.1, z, many / 2, wide * 0.6, 0.05, wide * 0.6, 0.05);
         level.playSound(null, x, y, z, SoundEvents.SPONGE_ABSORB, SoundSource.BLOCKS, 0.5F, 1.5F + level.getRandom().nextFloat() * 0.3F);
     }
 }

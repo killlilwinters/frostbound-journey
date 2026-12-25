@@ -1,5 +1,15 @@
 package dev.frostbound.entity.client;
 
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.renderer.base.GeoRenderer;
+import com.geckolib.renderer.layer.builtin.ItemInHandGeoLayer;
+import com.geckolib.util.RenderUtil;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
 import static dev.frostbound.entity.client.GeoRenderers.show;
 import static dev.frostbound.entity.client.GeoRenderers.turn;
 
@@ -33,7 +43,7 @@ final class OrchardRenderers {
     private OrchardRenderers() {}
 
     private static final class RaccoonRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderers.Walker<Raccoon, R> {
-        RaccoonRenderer(EntityRendererProvider.Context context) { super(context, Cotton.RACCOON.get(), Gait.QUADRUPED, 0.4F, false, false); }
+        RaccoonRenderer(EntityRendererProvider.Context context) { super(context, Cotton.RACCOON.get(), Gait.QUADRUPED, 0.4F, false, false); withRenderLayer(new Mouth<>(context, this)); }
 
         @Override
         public void addRenderData(Raccoon raccoon, @Nullable Void related, R state, float partialTick) {
@@ -52,6 +62,27 @@ final class OrchardRenderers {
         }
     }
 
+    /** Hangs from its teeth, not as flat as with a fox: one should see from afar what it has got. */
+    private static final class Mouth<R extends LivingEntityRenderState & GeoRenderState> extends ItemInHandGeoLayer<Raccoon, Void, R> {
+        Mouth(EntityRendererProvider.Context context, GeoRenderer<Raccoon, Void, R> renderer) { super(context, renderer, "mouth", null); }
+
+        @Override
+        protected RenderData renderDataForHand(String bone, HumanoidArm arm, Raccoon raccoon, R state) {
+            return RenderData.item(bone, ItemDisplayContext.GROUND, RenderUtil.createRenderStateForItem(raccoon.getMainHandItem(), itemModelResolver, ItemDisplayContext.GROUND, raccoon));
+        }
+
+        @Override
+        protected void submitItemStackRender(PoseStack pose, GeoBone bone, ItemStackRenderState stack, ItemDisplayContext context, R state, SubmitNodeCollector tasks, int light) {
+            pose.pushPose();
+            pose.translate(0, -0.12F, -0.13F);
+            pose.rotateDegrees(Axis.XP, 42);
+            pose.scale(0.86F, 0.86F, 0.86F);
+            pose.translate(0, -0.125F, 0);                                                             // things that lie about float a little
+            super.submitItemStackRender(pose, bone, stack, context, state, tasks, light);
+            pose.popPose();
+        }
+    }
+
     private static final class WeaverRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderers.Walker<RimeWeaver, R> {
         /** How long the thread of the model is, in blocks, and how high above the feet it begins. */
         private static final float MODEL = 7 * 15.4F / 16, FROM = 28 / 16F;
@@ -67,7 +98,7 @@ final class OrchardRenderers {
                 BlockPos.MutableBlockPos p = weaver.blockPosition().mutable();
                 for (int k = 0; k < 20 && thread == 0; k++) {
                     BlockState s = weaver.level().getBlockState(p.move(0, 1, 0));
-                    if (!s.isAir()) thread = (float) Math.max(0.05, p.getY() + 0.4 - foot - FROM);
+                    if (!s.getCollisionShape(weaver.level(), p).isEmpty()) thread = (float) Math.max(0.05, p.getY() + 0.4 - foot - FROM);
                 }
                 if (thread == 0) thread = MODEL;
             }

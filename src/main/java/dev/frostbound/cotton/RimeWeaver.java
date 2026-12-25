@@ -34,6 +34,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -88,25 +89,39 @@ public class RimeWeaver extends Spider implements GeoEntity {
         if (on) setDeltaMovement(Vec3.ZERO);
     }
 
-    private static boolean holds(Level level, BlockPos p) {
+    private static boolean holds(LevelReader level, BlockPos p) {
         BlockState s = level.getBlockState(p);
         return s.getBlock() instanceof CottonCandyBlock || s.is(BlockTags.LEAVES);
+    }
+
+    /** Looks for a crown close by with room under it for eight legs, and hangs there. The crowns are lumpy, so sometimes it needs a little more thread. */
+    boolean climb(LevelReader level) {
+        BlockPos foot = blockPosition();
+        Vec3 before = position();
+        for (int go = 0; go < 48; go++) {
+            BlockPos.MutableBlockPos p = foot.offset(go == 0 ? 0 : random.nextInt(11) - 5, 0, go == 0 ? 0 : random.nextInt(11) - 5).mutable();
+            for (int k = 1; k < THREAD; k++) {
+                if (level.getBlockState(p.move(0, 1, 0)).getCollisionShape(level, p).isEmpty()) continue;
+                if (k < 5 || !holds(level, p)) break;
+                for (double thread = 0.6; thread < 2.8; thread += 0.7) {
+                    double y = p.getY() - getBbHeight() - thread;
+                    if (y < foot.getY() + 3) break;
+                    snapTo(p.getX() + 0.5, y, p.getZ() + 0.5, getYRot(), 0);
+                    if (!level.noCollision(this)) continue;
+                    hang(true);
+                    return true;
+                }
+                break;
+            }
+        }
+        snapTo(before.x, before.y, before.z, getYRot(), 0);
+        return false;
     }
 
     /** Those that come into being under a tree climb it before anybody sees them. */
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData group) {
-        if (reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION) {
-            BlockPos.MutableBlockPos p = blockPosition().mutable();
-            for (int k = 1; k < THREAD; k++) {
-                if (level.getBlockState(p.move(0, 1, 0)).isAir()) continue;
-                if (k > 4 && holds(level.getLevel(), p)) {
-                    snapTo(getX(), p.getY() - getBbHeight() - 0.6, getZ(), getYRot(), 0);
-                    hang(true);
-                }
-                break;
-            }
-        }
+        if (reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION) climb(level);
         // no rider: it would hang upside down with it
         return group == null ? new SpiderEffectsGroupData() : group;
     }
@@ -174,7 +189,7 @@ public class RimeWeaver extends Spider implements GeoEntity {
         }
 
         private boolean anchored() {
-            for (int k = 0; k < 4; k++) if (holds(level(), blockPosition().above(k))) return true;
+            for (int k = 0; k < 6; k++) if (holds(level(), blockPosition().above(k))) return true;
             return false;
         }
 

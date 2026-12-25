@@ -49,6 +49,7 @@ STORY = {
     "reindeer": ("village_lights", "snow_lichen", "task", "Not Just a Horse", "Win a reindeer's trust", about("tame_animal", "reindeer")),
     "sweet_talk": ("village_lights", "small_red_lollipop", "task", "Sweet Talk", "Give a village child a lollipop", None),
     "please_do_not_wash": ("root", "pink_cotton_candy", "task", "Please Do Not Wash", "Watch a raccoon carry its cotton candy to the water", None),
+    "fair_trade": ("please_do_not_wash", "minecraft:golden_apple", "task", "Fair Trade", "Offer a raccoon cotton candy for whatever it has in its mouth", None),
     "raccoon_friend": ("please_do_not_wash", "cotton_candy_rips", "goal", "Eat It Now", "Hand a raccoon its supper until it believes you", None),
     "sugar_spinner": ("please_do_not_wash", "sugar_spinner", "task", "Light as Air", "Spin sugar into cotton candy", None),
     "hung_with_care": ("village_lights", "red_stocking", "task", "Hung with Care", "Hang a stocking near a fire, sleep in the same house, and look again in the morning", None),

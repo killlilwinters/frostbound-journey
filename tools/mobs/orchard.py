@@ -103,6 +103,7 @@ def raccoon():
     end = tail.bone('tail_end', (0, 8.5, 7.5), (10, 0, 0))
     end.cube((-2, 6.5, 7.5), (4, 4, 9), ring(3, 12))
 
+    head.bone('mouth', (0, 7, -12))                                                      # whatever else it has found hangs here
     # what it has found. It is carried in front of the nose, and held in both paws for as long as there is any of it
     candy = head.bone('candy', (0, 7, -13))
     for k, (color, tones) in enumerate(CANDY.items()):                                     # only one of them is ever seen

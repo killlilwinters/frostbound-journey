@@ -637,10 +637,10 @@ final class SpindleHollow {
         Clutter.sign(b, p.at(5, -6, 1), p.ahead.getOpposite(), "hollow.wash_supper");
         p.open(-6, -4, 1, Clutter.barrel(Direction.UP));                          // whatever people had to leave behind here
         b.stock(p.at(-6, -4, 1), "hollow_stall");
-        // boards out over the brook
+        // boards out over the brook, so low that one can kneel on them and wash something
         int shore = 0;
         while (shore < 9 && !CocoaValley.wet(b, p.at(3, shore, 0))) shore++;
-        int deck = CocoaValley.LEVEL + 1 - p.o.getY();
+        int deck = CocoaValley.LEVEL - p.o.getY();
         for (int v = 2; v <= Math.min(13, shore + 5); v++) for (int u = 2; u <= 4; u++) {
             BlockPos q = p.at(u, v, 0);
             int g = b.ground(q.getX(), q.getZ(), Settlement.NONE) - p.o.getY();
@@ -699,12 +699,18 @@ final class SpindleHollow {
         Town.terrace(p, -3, -3, 3, 3);
         BlockState snow = Blocks.SNOW_BLOCK.defaultBlockState(), dark = Blocks.WOOL.pick(DyeColor.GRAY).defaultBlockState(), coat = Blocks.WOOL.pick(DyeColor.LIGHT_GRAY).defaultBlockState();
         for (int u = -1; u <= 1; u++) for (int v = -1; v <= 0; v++) for (int y = 1; y <= 2; y++) p.put(u, v, y, u == 0 && v == 0 ? snow : coat);
-        // the face: white brows, the mask with a gray stripe down to the nose, and white cheeks
-        for (int u = -2; u <= 2; u++) for (int v = -1; v <= 1; v++) for (int y = 3; y <= 5; y++) p.put(u, v, y, v < 1 || u == 0 && y > 3 ? coat : y == 4 ? dark : snow);
+        // the face from the top: a gray crown, a white brow over either eye, the mask with a gray stripe down to the nose, and white only round the mouth
+        String[] face = {"GGGGG", "GWGWG", "DDGDD", "GWWWG"};
+        for (int u = -2; u <= 2; u++) for (int v = -1; v <= 1; v++) for (int y = 3; y <= 6; y++) {
+            char c = v < 1 ? 'G' : face[6 - y].charAt(u + 2);
+            p.put(u, v, y, c == 'W' ? snow : c == 'D' ? dark : coat);
+        }
         p.put(0, 2, 3, snow);
-        p.put(0, 3, 3, Blocks.POLISHED_BLACKSTONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, p.ahead));
+        BlockState coal = Blocks.POLISHED_BLACKSTONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, p.ahead);
+        p.put(0, 3, 3, coal);
         for (int side = -1; side <= 1; side += 2) {
-            p.put(side * 2, 0, 6, coat);
+            p.put(side, 2, 4, coal);
+            p.put(side * 2, 0, 7, dark);
             p.put(side, 1, 1, dark);
         }
         p.put(2, -1, 1, coat);

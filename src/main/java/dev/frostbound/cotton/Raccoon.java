@@ -9,6 +9,7 @@ import com.geckolib.util.GeckoLibUtil;
 import dev.frostbound.Frostbound;
 import dev.frostbound.citadel.Advances;
 import dev.frostbound.entity.MobSounds;
+import dev.frostbound.registry.ModItems;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -34,10 +35,14 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
@@ -54,13 +59,17 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -84,6 +93,7 @@ public class Raccoon extends Animal implements GeoEntity {
     static final ResourceKey<LootTable> TREASURE = ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id("gameplay/raccoon_treasure"));
     /** How often it gets as far as the water, when there is any. */
     static final double CLEANLY = 0.65;
+    static final float FINDERS = 0.25F;
     static final int FRIENDS = 3, REACH = 18;
     private static final int DAY = 24000;
 
@@ -146,11 +156,46 @@ public class Raccoon extends Animal implements GeoEntity {
         actLeft = act.ticks;
     }
 
+    // ------------------------------------------------------------------------- what it has found
+    /** One in four has something in its mouth that shines, as foxes have. Now and then somebody else would call it treasure too. */
+    @Override
+    protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
+        if (random.nextFloat() >= FINDERS) return;
+        Item[] finds = {Items.GOLDEN_APPLE, Items.GOLDEN_APPLE, Items.GOLDEN_APPLE, Items.EMERALD, Items.EMERALD, Items.EMERALD, Items.AMETHYST_SHARD, Items.AMETHYST_SHARD, Items.AMETHYST_SHARD, Items.GOLD_INGOT, Items.GOLD_INGOT,
+            Items.RABBIT_FOOT, Items.NAME_TAG, Items.DIAMOND, ModItems.GOLD_SOLSTICE_SHARD.get(), ModItems.RUBY_SOLSTICE_SHARD.get(), Items.GLASS_BOTTLE, Items.GLASS_BOTTLE, Items.CLOCK, Items.SPYGLASS};
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(finds[random.nextInt(finds.length)]));
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData group) {
+        SpawnGroupData all = super.finalizeSpawn(level, difficulty, reason, group);
+        if (!isBaby() && getMainHandItem().isEmpty()) populateDefaultEquipmentSlots(level.getRandom(), difficulty);
+        return all;
+    }
+
+    /** It has only one mouth. For something sweet it lets go of whatever is in it, and whoever offered the sweet may keep that. */
+    private void letGo(@Nullable Entity whom) {
+        ItemStack find = getMainHandItem();
+        if (find.isEmpty() || !(level() instanceof ServerLevel)) return;
+        setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        BehaviorUtils.throwItem(this, find, whom == null ? position().add(getLookAngle()) : whom.position());
+        if (whom instanceof ServerPlayer one) Advances.grant(List.of(one), "fair_trade");
+    }
+
     /** Takes it, and decides what to do with it: down to the water, or straight into the mouth. */
     void take(Flavor flavor, boolean wash) {
+        letGo(null);
         carry(flavor);
         water = wash ? shore() : null;
         playSound(SoundEvents.FOX_SNIFF, 0.8F, 1.5F);
+    }
+
+    /** For whoever wants to see it: the nearest one gets a piece, and washes it if there is anywhere to wash it. */
+    public static String supper(ServerLevel level, Vec3 near) {
+        Raccoon one = level.getEntitiesOfClass(Raccoon.class, AABB.ofSize(near, 48, 24, 48), r -> !r.isBaby() && r.carried() == null && r.act() == Act.NONE).stream().min(java.util.Comparator.comparingDouble(r -> r.distanceToSqr(near))).orElse(null);
+        if (one == null) return "No raccoon near here with nothing in its paws";
+        one.take(Flavor.values()[level.getRandom().nextInt(3)], true);
+        return one.water == null ? "It has it, but there is no water it could reach" : "It is going to wash it at " + one.water.toShortString();
     }
 
     /** The nearest water with a dry place beside it, or null. */
@@ -182,6 +227,7 @@ public class Raccoon extends Animal implements GeoEntity {
         if (flavor != null && !isBaby()) {
             if (level() instanceof ServerLevel) {
                 usePlayerItem(player, hand, held);
+                letGo(player);
                 take(flavor, random.nextDouble() < CLEANLY);
             }
             return InteractionResult.SUCCESS;
@@ -205,6 +251,7 @@ public class Raccoon extends Animal implements GeoEntity {
     public boolean knows(Player player) { return fedBy.getOrDefault(player.getUUID(), 0) >= FRIENDS; }
 
     private void befriend(ServerLevel level, Player player) {
+        letGo(player);
         int times = fedBy.merge(player.getUUID(), 1, Integer::sum);
         level.sendParticles(times >= FRIENDS ? ParticleTypes.HEART : ParticleTypes.HAPPY_VILLAGER, getX(), getY(1.1), getZ(), times >= FRIENDS ? 4 : 5, 0.25, 0.2, 0.25, 0);
         if (times != FRIENDS) return;
@@ -261,7 +308,7 @@ public class Raccoon extends Animal implements GeoEntity {
     private void splash(ServerLevel level, float loud) {
         if (water == null) return;
         Vec3 at = Vec3.atCenterOf(water).add(position().subtract(Vec3.atCenterOf(water)).multiply(0.35, 0, 0.35));
-        level.sendParticles(ParticleTypes.SPLASH, at.x, water.getY() + 0.95, at.z, 4, 0.14, 0.02, 0.14, 0.04);
+        level.sendParticles(CottonCandyBlock.drops(level.getFluidState(water)), at.x, water.getY() + 0.95, at.z, 4, 0.14, 0.02, 0.14, 0.04);
         level.playSound(null, water, SoundEvents.PLAYER_SWIM, getSoundSource(), loud * 0.5F, 1.7F + random.nextFloat() * 0.3F);
     }
 
@@ -351,6 +398,7 @@ public class Raccoon extends Animal implements GeoEntity {
             getLookControl().setLookAt(prize);
             if (distanceToSqr(prize) > 1.9) return;
             Flavor flavor = Cotton.flavor(prize.getItem());
+            letGo(prize.getOwner());
             ItemStack rest = prize.getItem().copy();
             rest.shrink(1);
             if (rest.isEmpty()) prize.discard();
@@ -373,18 +421,27 @@ public class Raccoon extends Animal implements GeoEntity {
             return friend != null;
         }
 
+        /** One can see from afar that it is bringing something. */
+        @Override
+        public void start() {
+            if (!(level() instanceof ServerLevel level) || !getMainHandItem().isEmpty()) return;
+            dropFromGiftLootTable(level, TREASURE, (l, stack) -> {
+                if (getMainHandItem().isEmpty()) setItemSlot(EquipmentSlot.MAINHAND, stack);
+            });
+        }
+
         @Override public boolean canContinueToUse() { return friend != null && friend.isAlive() && nextGift <= 0 && distanceToSqr(friend) < 400; }
 
         @Override
         public void tick() {
-            if (friend == null || !(level() instanceof ServerLevel level)) return;
+            if (friend == null || level().isClientSide()) return;
             getLookControl().setLookAt(friend);
             if (distanceToSqr(friend) > 5) {
                 getNavigation().moveTo(friend, 1.2);
                 return;
             }
-            Vec3 to = friend.position();
-            dropFromGiftLootTable(level, TREASURE, (l, stack) -> BehaviorUtils.throwItem(Raccoon.this, stack, to));
+            BehaviorUtils.throwItem(Raccoon.this, getMainHandItem(), friend.position());
+            setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
             playSound(MobSounds.voice(Raccoon.this, "ambient"), 1, 1.2F);
             nextGift = DAY + random.nextInt(DAY * 2);
             friend = null;

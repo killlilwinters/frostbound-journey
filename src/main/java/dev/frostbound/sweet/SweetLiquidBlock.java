@@ -125,7 +125,7 @@ public class SweetLiquidBlock extends LiquidBlock {
 
     static void steam(Manner manner, Level level, BlockPos pos, RandomSource random) {
         if (manner == Manner.LEMONADE) {                                       // it does not steam, it fizzes
-            if (random.nextInt(14) == 0 && level.getBlockState(pos.above()).isAir()) level.addParticle(ParticleTypes.BUBBLE_POP, pos.getX() + random.nextDouble(), pos.getY() + 0.92, pos.getZ() + random.nextDouble(), 0, 0.01, 0);
+            if (random.nextInt(14) == 0 && level.getBlockState(pos.above()).isAir()) level.addParticle(new net.minecraft.core.particles.DustParticleOptions(0xFFE6EC, 0.45F), pos.getX() + random.nextDouble(), pos.getY() + 0.92, pos.getZ() + random.nextDouble(), 0, 0.01, 0);
             return;
         }
         if (random.nextInt(manner == Manner.SYRUP ? 24 : 9) == 0 && level.getBlockState(pos.above()).isAir()) {

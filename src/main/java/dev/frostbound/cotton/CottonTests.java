@@ -4,6 +4,9 @@ import dev.frostbound.Frostbound;
 import dev.frostbound.citadel.CitadelTests;
 import dev.frostbound.sweet.SweetBlocks;
 import java.util.EnumSet;
+import java.util.List;
+import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -14,6 +17,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -35,6 +40,7 @@ final class CottonTests {
     static void init(IEventBus bus) {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
         tests.register("cotton_wash", () -> CottonTests::wash);
+        tests.register("cotton_chance", () -> CottonTests::chance);
         tests.register("cotton_supper", () -> CottonTests::supper);
         tests.register("cotton_sugar", () -> CottonTests::sugar);
         tests.register("cotton_weaver", () -> CottonTests::weaver);
@@ -51,7 +57,7 @@ final class CottonTests {
     /** It picks the candy up, carries it to the pool, washes it, looks for it, looks at its paws, and forgets the whole thing. */
     private static void wash(GameTestHelper t) {
         floor(t, Blocks.GRASS_BLOCK);
-        for (int x = 9; x <= 11; x++) for (int z = 9; z <= 11; z++) t.setBlock(new BlockPos(x, 1, z), Blocks.WATER);
+        for (int x = 9; x <= 11; x++) for (int z = 9; z <= 11; z++) t.setBlock(new BlockPos(x, 1, z), SweetBlocks.PINK_LEMONADE.get());
         ServerLevel level = t.getLevel();
         Raccoon raccoon = t.spawn(Cotton.RACCOON.get(), new BlockPos(3, 2, 3));
         Set<Raccoon.Act> seen = EnumSet.noneOf(Raccoon.Act.class);
@@ -63,6 +69,8 @@ final class CottonTests {
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(raccoon.tickCount > 10, "The raccoon sleeps"))
             .thenExecute(() -> {
+                BlockPos shore = raccoon.shore();
+                t.assertTrue(shore != null, "It finds no water: " + level.getFluidState(t.absolutePos(new BlockPos(10, 1, 10))) + " wet " + CottonCandyBlock.wet(level.getFluidState(t.absolutePos(new BlockPos(10, 1, 10)))));
                 raccoon.take(Flavor.LILAC, true);
                 t.assertTrue(raccoon.carried() == Flavor.LILAC, "It has nothing in its paws");
             })
@@ -71,6 +79,37 @@ final class CottonTests {
                 t.assertTrue(near[0] && seen.contains(Raccoon.Act.WASH) && seen.contains(Raccoon.Act.SEARCH) && !seen.contains(Raccoon.Act.EAT), "It did " + seen + (near[0] ? "" : ", and not at the water"));
                 t.assertTrue(raccoon.carried() == null, "The candy is still there");
                 level.getEntitiesOfClass(Raccoon.class, hall(t)).forEach(Raccoon::discard);
+            })
+            .thenSucceed();
+    }
+
+    /** Twenty of them, twenty candies and a pool in the middle: most go and wash theirs, but not all of them. */
+    private static void chance(GameTestHelper t) {
+        floor(t, Blocks.GRASS_BLOCK);
+        for (int x = 6; x <= 8; x++) for (int z = 6; z <= 8; z++) t.setBlock(new BlockPos(x, 1, z), SweetBlocks.PINK_LEMONADE.get());
+        ServerLevel level = t.getLevel();
+        List<Raccoon> all = new ArrayList<>();
+        Set<Raccoon> washed = new HashSet<>(), ate = new HashSet<>();
+        for (int k = 0; k < 20; k++) {
+            int x = 2 + k % 5 * 2 + k % 5 / 3 * 2, z = k < 10 ? 2 + k / 5 * 2 : 10 + (k - 10) / 5 * 2;
+            all.add(t.spawn(Cotton.RACCOON.get(), new BlockPos(x, 2, z)));
+        }
+        t.onEachTick(() -> {
+            for (Raccoon one : all) {
+                if (one.act() == Raccoon.Act.WASH) washed.add(one);
+                if (one.act() == Raccoon.Act.EAT) ate.add(one);
+            }
+        });
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(all.getFirst().tickCount > 10, "They sleep"))
+            .thenExecute(() -> {
+                for (Raccoon one : all) level.addFreshEntity(new ItemEntity(level, one.getX(), one.getY() + 0.3, one.getZ(), new ItemStack(Cotton.CANDY.get(Flavor.PINK).get()), 0, 0, 0));
+            })
+            .thenWaitUntil(() -> t.assertTrue(washed.size() + ate.size() >= 18, washed.size() + " washed theirs and " + ate.size() + " ate it"))
+            .thenExecute(() -> {
+                t.assertTrue(washed.size() >= 6 && !ate.isEmpty(), washed.size() + " washed theirs and " + ate.size() + " ate it");
+                all.forEach(Raccoon::discard);
+                level.getEntitiesOfClass(ItemEntity.class, hall(t)).forEach(ItemEntity::discard);
             })
             .thenSucceed();
     }
@@ -91,15 +130,30 @@ final class CottonTests {
             .thenExecute(() -> {
                 t.assertTrue(raccoon.getHealth() >= 8, "It did no good: " + raccoon.getHealth());
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Cotton.RIPS.get(), 8));
+                raccoon.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_APPLE));
             })
             .thenWaitUntil(() -> t.assertTrue(raccoon.act() == Raccoon.Act.NONE, "It does not stop eating"))
             .thenExecute(() -> {
                 for (int k = 0; k < Raccoon.FRIENDS; k++) {
                     t.assertFalse(raccoon.knows(player), "Friends after " + k);
                     raccoon.mobInteract(player, InteractionHand.MAIN_HAND);
+                    t.assertTrue(raccoon.getMainHandItem().isEmpty(), "It will not let go of " + raccoon.getMainHandItem());
                 }
-                t.assertTrue(raccoon.knows(player), "No friends after " + Raccoon.FRIENDS);
+                t.assertTrue(level.getEntitiesOfClass(ItemEntity.class, hall(t), i -> i.getItem().is(Items.GOLDEN_APPLE)).size() == 1, "Nobody got the golden apple");
                 t.assertTrue(player.getMainHandItem().getCount() == 8 - Raccoon.FRIENDS, "It took " + (8 - player.getMainHandItem().getCount()));
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Cotton.CANDY.get(Flavor.LEMON).get(), 2));
+                raccoon.mobInteract(player, InteractionHand.MAIN_HAND);
+                t.assertTrue(raccoon.carried() == Flavor.LEMON && player.getMainHandItem().getCount() == 1, "It does not take a whole piece out of a hand");
+                int finders = 0, apples = 0;
+                for (int k = 0; k < 600; k++) {
+                    Raccoon one = Cotton.RACCOON.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+                    one.finalizeSpawn(level, level.getCurrentDifficultyAt(raccoon.blockPosition()), EntitySpawnReason.SPAWN_ITEM_USE, null);
+                    if (!one.getMainHandItem().isEmpty()) finders++;
+                    if (one.getMainHandItem().is(Items.GOLDEN_APPLE)) apples++;
+                }
+                t.assertTrue(finders > 100 && finders < 190 && apples > 5 && apples < 45, finders + " of 600 have found something, " + apples + " of them a golden apple");
+                level.getEntitiesOfClass(ItemEntity.class, hall(t)).forEach(ItemEntity::discard);
+                t.assertTrue(raccoon.knows(player), "No friends after " + Raccoon.FRIENDS);
                 raccoon.discard();
                 CitadelTests.leave(player);
             })
@@ -164,8 +218,8 @@ final class CottonTests {
     private static void weaver(GameTestHelper t) {
         floor(t, Blocks.STONE);
         for (int x = 5; x <= 9; x++) for (int z = 5; z <= 9; z++) t.setBlock(new BlockPos(x, 7, z), Cotton.CANDY.get(Flavor.LILAC).get());
-        RimeWeaver weaver = t.spawn(Cotton.RIME_WEAVER.get(), new BlockPos(7, 5, 7));
-        weaver.hang(true);
+        RimeWeaver weaver = t.spawn(Cotton.RIME_WEAVER.get(), new BlockPos(7, 2, 7));
+        t.assertTrue(weaver.climb(t.getLevel()) && weaver.isHanging() && weaver.getY() > t.absolutePos(BlockPos.ZERO).getY() + 4.9, "It does not climb: " + t.relativePos(weaver.blockPosition()).toShortString());
         ServerPlayer player = CitadelTests.fighter(t, Vec3.atBottomCenterOf(t.absolutePos(new BlockPos(7, 2, 9))));
         float whole = weaver.getMaxHealth();
         t.startSequence()

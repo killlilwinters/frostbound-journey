@@ -199,10 +199,10 @@ final class Orchard {
         return top;
     }
 
-    /** The brook and the meadow beside it: a pale bed under four blocks of lemonade in the middle, then a low shore, then the turf up to the first row. */
+    /** The brook and the meadow beside it: a pale bed under four blocks of lemonade in the middle, then a shore no higher than the lemonade, so that anybody can climb out of it and a raccoon can reach in, then the turf up to the first row. */
     private static void bank(WorldGenLevel level, int x, int z, int is, double brook) {
         boolean wet = brook < SHORE;
-        int y = wet ? CocoaValley.LEVEL - 1 - (int) Math.round(3 * Math.sqrt(1 - brook / SHORE)) : Math.min(67, 63 + (int) ((brook - SHORE) / 0.0056));
+        int y = wet ? CocoaValley.LEVEL - 1 - (int) Math.round(3 * Math.sqrt(1 - brook / SHORE)) : Math.min(67, CocoaValley.LEVEL + (int) ((brook - SHORE) / 0.0056));
         for (int h = Math.max(is, CocoaValley.LEVEL) + 1; h > y; h--) set(level, new BlockPos(x, h, z), wet && h <= CocoaValley.LEVEL ? SweetBlocks.PINK_LEMONADE.get().defaultBlockState() : Brush.AIR);
         BlockState bed = (luck(x >> 1, z >> 1, 7) < 420 ? Blocks.SNOW_BLOCK : Blocks.CALCITE).defaultBlockState();
         for (int h = Math.min(is, y - 3); h <= y; h++) set(level, new BlockPos(x, h, z), wet ? bed : h == y ? luck(x >> 2, z >> 2, 8) < 240 ? Blocks.GRASS_BLOCK.defaultBlockState() : SweetBlocks.MINT_SUGAR_GRASS.get().defaultBlockState() : Blocks.DIRT.defaultBlockState());
