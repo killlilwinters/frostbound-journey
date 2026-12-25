@@ -111,14 +111,14 @@ final class RangeTests {
         var pig = t.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(1, 2, 3));
         pig.setNoAi(true);
         pig.setNoGravity(true);
-        CandyCaneArrow arrow = new CandyCaneArrow(t.getLevel(), pig.getX(), pig.getY() + 0.5, pig.getZ() - 2, new ItemStack(RangeModule.CANDY_CANE_ARROW.get()));
-        arrow.shoot(0, 0, 1, 1.5F, 0);
-        t.getLevel().addFreshEntity(arrow);
-        t.runAfterDelay(10, () -> {
+        t.startSequence().thenIdle(25).thenExecute(() -> {                                                 // a new chunk needs a moment before anything in it can be hit
+            CandyCaneArrow arrow = new CandyCaneArrow(t.getLevel(), pig.getX(), pig.getY() + 0.5, pig.getZ() - 2, new ItemStack(RangeModule.CANDY_CANE_ARROW.get()));
+            arrow.shoot(0, 0, 1, 1.5F, 0);
+            t.getLevel().addFreshEntity(arrow);
+        }).thenIdle(10).thenExecute(() -> {
             t.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "It does not stick");
             t.assertTrue(pig.getHealth() < pig.getMaxHealth(), "It does not hurt");
-            t.succeed();
-        });
+        }).thenSucceed();
     }
 
     private RangeTests() {}

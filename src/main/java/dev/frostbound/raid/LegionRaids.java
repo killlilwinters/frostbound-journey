@@ -115,10 +115,17 @@ public final class LegionRaids extends SavedData {
         return null;
     }
 
-    /** The middle of the village somebody is in: its bell, or else the middle of all beds and workshops in use. Null where nobody lives. */
+    /** The middle of the village somebody is in: the bell with the most people round it, or else the middle of all beds and workshops in use. Null where nobody lives. */
     static @Nullable BlockPos village(ServerLevel level, BlockPos near) {
         PoiManager pois = level.getPoiManager();
-        BlockPos centre = pois.findClosest(t -> t.is(PoiTypeIds.MEETING), near, 64, PoiManager.Occupancy.ANY).orElse(null);
+        BlockPos centre = null;
+        int most = -1;
+        for (var r : pois.getInRange(t -> t.is(PoiTypeIds.MEETING), near, 96, PoiManager.Occupancy.ANY).toList()) {      // a lookout has a bell too, but nobody lives under it
+            int people = level.getEntitiesOfClass(Villager.class, new AABB(r.getPos()).inflate(28, 14, 28), LivingEntity::isAlive).size();
+            if (people < most || people == most && r.getPos().distSqr(near) >= centre.distSqr(near)) continue;
+            most = people;
+            centre = r.getPos();
+        }
         if (centre == null) {
             long x = 0, y = 0, z = 0, n = 0;
             for (var r : pois.getInRange(t -> t.is(PoiTypeTags.VILLAGE), near, 48, PoiManager.Occupancy.IS_OCCUPIED).toList()) {

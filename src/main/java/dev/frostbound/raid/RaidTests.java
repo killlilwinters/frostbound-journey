@@ -137,6 +137,13 @@ final class RaidTests {
             for (BlockPos p : BlockPos.betweenClosed(fence.offset(-1, -1, 0), fence.offset(1, 1, 0))) if (level.getBlockState(p).isAir()) gone++;
             t.assertTrue(gone == 1, "A lump takes " + gone + " planks out of a wall");
             t.assertTrue(level.getBlockState(stone).is(Blocks.STONE_BRICKS) && level.getBlockState(barrel).is(Blocks.BARREL), "It breaks more than wood and glass");
+            // left alone and sent to a village it throws at the houses by itself; there is no way round this one
+            for (BlockPos p : BlockPos.betweenClosed(YARD.offset(-22, 0, 15), YARD.offset(22, 5, 15))) level.setBlock(p, Blocks.SPRUCE_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+            lobber[0].setNoAi(false);
+        }).thenWaitUntil(() -> {
+            lobber[0].march(YARD.offset(0, 0, 20));
+            t.assertTrue(BlockPos.betweenClosedStream(YARD.offset(-22, 0, 15), YARD.offset(22, 5, 15)).anyMatch(p -> level.getBlockState(p).isAir()), "It does nothing to the houses from " + lobber[0].position());
+        }).thenExecute(() -> {
             lobber[0].discard();
             // the beast runs down whoever stands there, and when it does not know where it is, it is easier to hurt
             beast[0] = put(level, ModEntities.RIMEHORN.get(), YARD.offset(-12, 0, -8));

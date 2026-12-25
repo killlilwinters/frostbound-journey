@@ -54,7 +54,7 @@ Along the cliff behind the town, or beyond the gate where the canyon is widest. 
 
 ## Where the work stands (2026-12-25)
 
-Done in code, with game tests: steps 1, 2 and 3. Still to be looked at in the real client: all of Almond Gulch, the range, the longbow in hand, a candy cane arrow in flight. Then step 4.
+Finished: all five steps, with game tests, seen in the real client by day, at dusk and in a storm, and played once with a dedicated server and a client of its own.
 
 - **Places outside the town** (`GulchOutskirts`): ranch, lookout and range are looked for on a height map around both gates and written into the site's notes behind the ordinary spots, together with the rail for the riding figures and the
   posts of the targets. `GulchGrounds` builds them and everything new inside the town (square, stalls, people, horses, wreaths, lights).
@@ -62,3 +62,9 @@ Done in code, with game tests: steps 1, 2 and 3. Still to be looked at in the re
   coyotes for two seconds each (10). Only arrows of whoever rang count. Walking more than nine blocks away ends the round.
 - **Tests:** `gulch_houses` builds every lot on level ground and looks for floating blocks, empty chests, missing people and horses; `archery_range` shoots a round; `candy_cane_arrow`; the canyon clothes and trades are in `winter_villagers`.
 - **The story of the return** stands in `AM10_stories.md`, section 5.
+- **The raid** (package `dev.frostbound.raid`): `LegionRaids` notes who lives where and casts the dice once per stormy night, `WarRoute` looks for a way over the ground from 34 to 104 blocks away, `Warband` is one march (saved with the
+  world). The village is the bell with the most villagers round it, because a lookout has a bell too. `MarchGoal` walks along the route as long as there is nobody to fight. While it lasts the storm opens up from 32 to 96 blocks for the
+  players concerned (`UNDER_RAID`), and ordinary storm creatures stay away. Soldiers who sleep through the end in some far chunk vanish when that chunk wakes up.
+- **To try it:** stand in a village at night and use `/frostbound raid start`, then `hurry` (no waiting), `info`, `stop`. Such a raid needs neither storm nor night.
+- **In the config** (`blizzard`): `villageRaids`, `villageRaidChance` 0.2, `villageRaidStayDays` 1.0, `villageRaidGapDays` 5.
+- **Tests:** `village_raid` plays a whole night with four villagers and three waves, `raid_newcomers` checks what a lump of ice may break and what the Rimehorn does.

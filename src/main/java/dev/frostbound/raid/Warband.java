@@ -341,6 +341,7 @@ final class Warband {
         for (LegionMob m : here) {
             middle = middle.add(m.position());
             if (k++ % 3 == 0 && m.getTarget() == null) level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, true, true, m.getX(), m.getY() + m.getBbHeight() + 0.7, m.getZ(), 3, 0.12, 0.1, 0.12, 0.004);
+            level.sendParticles(ParticleTypes.CLOUD, true, true, m.getX(), m.getY() + 0.15, m.getZ(), m.getBbWidth() > 1.5F ? 9 : 4, 0.5 + m.getBbWidth() * 0.6, 0.12, 0.5 + m.getBbWidth() * 0.6, 0.012);      // the cold goes with them
             if (here.size() <= 2 && now - waveAt > 1200) m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0, false, false));
         }
         if (here.isEmpty()) return;
