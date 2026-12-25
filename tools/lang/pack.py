@@ -237,7 +237,7 @@ def wrap(text: str, room: int, cjk: bool) -> list[str] | None:
 def board(text: str, blank_first: bool, cjk: bool) -> tuple[list[str], str]:
     """The four lines of a sign, and what is wrong with them."""
     lines: list[str] = []
-    for part in re.split(r"\s*/\s*", text.strip()):
+    for part in re.split(r"\s+/\s*|\s*/\s+|^/|/$", text.strip()):  # 31/8 stays together
         made = wrap(part, SIGN, cjk) if part else [""]
         if made is None:
             word = max(re.split(r"[ ~]", part), key=letters.width)
