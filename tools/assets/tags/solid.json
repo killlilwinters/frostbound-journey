@@ -237,7 +237,12 @@
     "frostbound:mill_wheel",
     "frostbound:striped_rail_signal",
     "frostbound:rail_portal",
-    "frostbound:tempered_chocolate_bricks", "frostbound:gilded_chocolate_bricks", "frostbound:frost_lance", "frostbound:golden_truffle_crate", "frostbound:cocoa_crate", "frostbound:marshmallow_crate",
+    "frostbound:tempered_chocolate_bricks",
+    "frostbound:gilded_chocolate_bricks",
+    "frostbound:frost_lance",
+    "frostbound:golden_truffle_crate",
+    "frostbound:cocoa_crate",
+    "frostbound:marshmallow_crate",
     "frostbound:steam_shutter",
     "frostbound:vault_plate",
     "frostbound:vault_rib",
@@ -245,6 +250,7 @@
     "frostbound:pressure_valve",
     "frostbound:vault_lock",
     "frostbound:confectioner_treasury_chest",
-    "frostbound:porcelain_angel"
+    "frostbound:porcelain_angel",
+    "frostbound:range_target"
   ]
 }

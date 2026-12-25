@@ -77,7 +77,27 @@ final class WinterVillagerTests {
         checkJob(test, "firework_workbench", "pyrotechnician");
         checkJob(test, "croupier_podium", "fair_croupier");
         angel(test);
+        canyon(test);
         test.succeed();
+    }
+
+    /** In the canyon a saddler sells ropes and a saloon keeper caramel apples; nobody anywhere else does. */
+    private static void canyon(GameTestHelper test) {
+        var level = test.getLevel();
+        var types = level.registryAccess().lookupOrThrow(Registries.VILLAGER_TYPE);
+        for (var job : java.util.Map.of(net.minecraft.world.entity.npc.villager.VillagerProfession.BUTCHER, "caramel_apple",
+                net.minecraft.world.entity.npc.villager.VillagerProfession.LEATHERWORKER, "lead", net.minecraft.world.entity.npc.villager.VillagerProfession.LIBRARIAN, "written_book").entrySet()) {
+            var profession = BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(job.getKey());
+            for (var dress : java.util.List.of(VillageGuards.CANYON, VillagerType.SNOW)) {
+                int sold = 0;
+                for (int k = 0; k < 40; k++) {
+                    var villager = new Villager(EntityTypes.VILLAGER, level);
+                    villager.setVillagerData(villager.getVillagerData().withType(types.getOrThrow(dress)).withProfession(profession).withLevel(1));
+                    if (villager.getOffers().stream().anyMatch(o -> BuiltInRegistries.ITEM.getKey(o.getResult().getItem()).getPath().equals(job.getValue()))) sold++;
+                }
+                test.assertTrue(dress.equals(VillageGuards.CANYON) ? sold > 4 : sold == 0, sold + " of 40 in the clothes of " + dress.identifier() + " sell " + job.getValue());
+            }
+        }
     }
 
     /** Whoever sets the porcelain angel down is looked at, from wherever they stand, and most winter merchants have one to sell. */

@@ -71,4 +71,35 @@ def stocking(wool: list) -> Image.Image:
     return Image.fromarray(px, "RGBA").copy()
 
 
-BLOCKS = {"porcelain_angel": porcelain_angel, "evergreen_wreath": evergreen_wreath, "red_stocking": lambda: stocking(RIBBON), "green_stocking": lambda: stocking(pal("24402b 2f5236 3b6341 4a7450"))}
+# Boards of the archery range, sawn out and painted by somebody in Almond Gulch who has seen the Legion once and not looked long. House paint, thin where the grain shows.
+SAWN = pal("4a3826 5c4730 6e573b 7d6546")
+ICE_PAINT = pal("54727f 6b8b97 83a3ad 9cb8bf b3cacd")
+CHALK = pal("a9a498 bdb8ab cfcabd ddd9cd")
+SHADES = {
+    # a wolf that howls no more: ears, a long jaw, a chest with rings on it
+    "wolf": ("................", "...a........a...", "...aa......aa...", "...aaa....aaa...", "...aaaaaaaaaa...", "...aakaaaakaa...", "...aaaaaaaaaa...", "....aaaddaaa....",
+             "....aaakkaaa....", "....aayyyyaa....", "...aayrrrryaa...", "...ayrryyrrya...", "...ayryrryrya...", "...ayryrryrya...", "...ayrryyrrya...", "...aayrrrryaa..."),
+    # a raider with horns on the helmet
+    "raider": ("..c..........c..", "..cc........cc..", "...cccddddccc...", "....dddddddd....", "....dddddddd....", "....akkaakka....", "....aaaaaaaa....", "....aaakkaaa....",
+               ".....aaaaaa.....", "...dddyyyyddd...", "..dddyrrrryddd..", "..ddyrryyrrydd..", "..ddyryrryrydd..", "..ddyryrryrydd..", "..ddyrryyrrydd..", "..dddyrrrryddd.."),
+    # and a snow golem gone bad, which was the easiest to paint
+    "golem": (".....cccccc.....", ".....cccccc.....", "...cccccccccc...", "....wkkwwkkw....", "....wwkwwkww....", "....wwwwwwww....", "....wkwkkwkw....", "....wwkwwkww....",
+              "..wwwwwwwwwwww..", "..wwwwrrrrwwww..", "..wwwrryyrrwww..", "..wwwryrryrwww..", "..wwwryrryrwww..", "..wwwrryyrrwww..", "..wwwwrrrrwwww..", "...wwwwwwwwww..."),
+}
+
+
+def range_target(who: str) -> Image.Image:
+    """A figure on boards that stand side by side: every fourth column is a joint, the paint has gone into the grain."""
+    px, grain, worn = np.zeros((N, N, 4), np.uint8), noise("range_target", "v"), noise("range_target." + who, "d")
+    ramps = {"a": ICE_PAINT[:4], "d": pal("33454f 3f535e 4c616c 596f7a"), "w": CHALK, "y": pal("9a7c3f ad8d4b bd9d5a ccae6e"), "r": RIBBON, "c": SAWN, "k": pal("22282c 2a3136 323a40 3a434a")}
+    for y, row in enumerate(SHADES[who]):
+        for x, c in enumerate(row):
+            if c == ".":
+                continue
+            level = 1.7 + 0.75 * grain[y, x] + 0.35 * worn[y, x] - (0.8 if x % 4 == 3 else 0) - (0.4 if y == N - 1 else 0)
+            tones = SAWN if worn[y, x] > 1.55 and c != "k" else ramps[c]                                # flaked off
+            px[y, x] = tones[int(np.clip(round(level), 0, 3))]
+    return Image.fromarray(px, "RGBA").copy()
+
+
+BLOCKS = {**{f"range_target_{who}": lambda who=who: range_target(who) for who in SHADES}, "porcelain_angel": porcelain_angel, "evergreen_wreath": evergreen_wreath, "red_stocking": lambda: stocking(RIBBON), "green_stocking": lambda: stocking(pal("24402b 2f5236 3b6341 4a7450"))}

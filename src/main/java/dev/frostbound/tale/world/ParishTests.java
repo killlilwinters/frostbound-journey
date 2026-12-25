@@ -36,6 +36,7 @@ public final class ParishTests {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
         tests.register("parish_plan", () -> ParishTests::plan);
         tests.register("parish_ruins", () -> ParishTests::ruins);
+        tests.register("gulch_houses", () -> GulchTests::houses);
         tests.register(bus);
     }
 
@@ -104,7 +105,7 @@ public final class ParishTests {
     }
 
     /** Level ground, twelve blocks of it, put straight into the chunks: a million blocks would take the light of the world a minute. */
-    private static void plate(ServerLevel level, int x, int z) {
+    static void plate(ServerLevel level, int x, int z) {
         for (int cx = x - 24 >> 4; cx <= x + 24 >> 4; cx++) for (int cz = z - 24 >> 4; cz <= z + 24 >> 4; cz++) {
             LevelChunk chunk = level.getChunk(cx, cz);
             for (BlockPos p : List.copyOf(chunk.getBlockEntities().keySet())) level.removeBlockEntity(p);
@@ -117,12 +118,12 @@ public final class ParishTests {
         }
     }
 
-    private static void held(ServerLevel level, boolean awake) {
+    static void held(ServerLevel level, boolean awake) {
         for (int cx = 9000 - 24 >> 4; cx <= 9000 + 24 >> 4; cx++) for (int cz = 9000 - 24 >> 4; cz <= 9000 + 24 >> 4; cz++) level.setChunkForced(cx, cz, awake);
     }
 
     /** Nothing may hang in the air, stand where it could not, reach out of its place or be a chest without anything in it. Returns how many containers it holds. */
-    private static int look(ServerLevel level, int x, int z, String name, int half, List<String> faults) {
+    static int look(ServerLevel level, int x, int z, String name, int half, List<String> faults) {
         Set<BlockPos> left = new HashSet<>();
         TreeMap<String, Integer> wrong = new TreeMap<>();
         int stocked = 0, wide = 0;

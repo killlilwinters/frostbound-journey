@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "frostbound:crystalline_bow"
+    "frostbound:crystalline_bow",
+    "frostbound:gulch_longbow"
   ]
 }

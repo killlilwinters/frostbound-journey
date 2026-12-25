@@ -92,7 +92,8 @@
   ],
   "entity_type|minecraft:arrows": [
     "frostbound:frost_arrow",
-    "frostbound:frost_bolt"
+    "frostbound:frost_bolt",
+    "frostbound:candy_cane_arrow"
   ],
   "entity_type|minecraft:impact_projectiles": [
     "frostbound:packed_snowball",
@@ -120,14 +121,16 @@
     "frostbound:icicle_blade"
   ],
   "item|minecraft:enchantable/bow": [
-    "frostbound:crystalline_bow"
+    "frostbound:crystalline_bow",
+    "frostbound:gulch_longbow"
   ],
   "item|minecraft:enchantable/crossbow": [
     "frostbound:frost_repeater"
   ],
   "item|minecraft:enchantable/durability": [
     "frostbound:crystalline_bow",
-    "frostbound:frost_repeater"
+    "frostbound:frost_repeater",
+    "frostbound:gulch_longbow"
   ],
   "worldgen/biome|frostbound:legion_country": [
     "#frostbound:is_frostbound",

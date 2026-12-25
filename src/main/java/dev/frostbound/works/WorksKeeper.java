@@ -215,6 +215,9 @@ public final class WorksKeeper {
         if (FrostSpawns.garrison(level, who, at, yaw) instanceof Mob mob) mob.setHomeTo(at, 14);
     }
 
+    /** Whether both rooms with a foreman in them are here. */
+    static boolean awake(ServerLevel level, BlockPos c) { return awake(level, box(c, ConfectioneryWorks.BELTS)) && awake(level, box(c, ConfectioneryWorks.FROZEN)); }
+
     /** Whether every chunk of this room is here with its entities, so that nobody is called twice. */
     private static boolean awake(ServerLevel level, AABB room) {
         for (int x = SectionPos.blockToSectionCoord(room.minX); x <= SectionPos.blockToSectionCoord(room.maxX); x++)

@@ -54,25 +54,11 @@ Along the cliff behind the town, or beyond the gate where the canyon is widest. 
 
 ## Where the work stands (2026-12-25)
 
-Done: step 1. Begun: step 2. The wreath (`evergreen_wreath`) and the two stockings exist with recipes; no builder places them yet, and nothing of the town itself has changed.
+Done in code, with game tests: steps 1, 2 and 3. Still to be looked at in the real client: all of Almond Gulch, the range, the longbow in hand, a candy cane arrow in flight. Then step 4.
 
-**Next: a place for the ranch and the range.** `AlmondGulch.outskirts` looks at the ground outside both gates and writes the middle of the ranch and the firing line of the range into the site's notes (`RANCH`, `RANGE`; 0,0 = none).
-As it is now it asks for too much: of the eight towns looked at, two get a ranch and seven a range. The ranch needs 23 by 23 blocks that differ by five at most, and the canyon floor is long and narrow. To do: build the ranch as a strip
-along the road, about 30 long and 12 deep, stable and corral side by side, and cut it into the slope where necessary. The heights still have to be looked at before that is settled: a print of them through standard output never reached the
-log of `terrain_map.sh`; it shows lines with `[Map]` only.
-
-**Decided for the town, not built yet:**
-
-- *Square* (0, 9): half 8 instead of 5. Cobble well with garland, roof and the village bell in the middle, spruce tree with presents (one in three an angel), two stalls, a snowman in a hat, Dolores' pedestal moved aside with its sign.
-- *Saloon:* open to the roof; gallery over the bar and along the back wall, reaching the door to the outer balcony; chimney breast of brick on the right with two fires, garland and four stockings; brewing stand and bottles at the bar;
-  tables with benches and candles; rug in red, yellow and brown; tree with presents in the front right corner; the piano stays, under the gallery.
-- *Ranch:* long stable with open stalls and a gabled barn in the middle, corral, five or six horses, hay, cauldrons, wreaths, string lights. The livery and the llama stay in town.
-- *Lookout:* wood on cobble, ladder, roof, bell, lantern, a fire and blankets. Nobody in it.
-- *People:* about twelve villagers and two or three children of the type `canyon`, no profession given; one golem in the duster coat on the square; at least as many beds as villagers.
-- *Street:* wreaths on the fronts, garlands and lights across, lanterns lit, horses at the rails.
-- *Range:* posts for targets are set by several lots; the bell sorts out those it cannot see from the counter when a round begins.
-
-**The story of the return** (it has to agree with `works_board`, where Mrs. Bell counts them all in): after eleven days of climbing they found Dolores at home in a house on a cloud, where the roll is called at eight minutes to twelve. Mrs.
-Bell's train took them back. Christmas had waited and is now held every day. A light burns in the bank's yard every night, in case she looks down. Santa has not been, and somebody ought to go and look. To change: `gulch.people` ("214 and
-one llama", most of them at the range), `gulch.leaving` ("We did. Eleven days. The baths are better here."), `gulch.deputy`, `gulch.gazette_late`, `gulch.wanted`, `gulch.depot` ("Trains: ONE. It was on time."), `gulch.depot_delay` ("ask Mrs.
-Bell"), a new `gulch.light`, and the last page of the Gazette (page count in `LoreBooks.java`).
+- **Places outside the town** (`GulchOutskirts`): ranch, lookout and range are looked for on a height map around both gates and written into the site's notes behind the ordinary spots, together with the rail for the riding figures and the
+  posts of the targets. `GulchGrounds` builds them and everything new inside the town (square, stalls, people, horses, wreaths, lights).
+- **The range** (package `dev.frostbound.range`): the bell surveys the figures it can see within 64 blocks when a round begins, so a figure hidden by a rock never counts. Ten bells in 45 seconds (8 wins), ten on the rails (6), twelve
+  coyotes for two seconds each (10). Only arrows of whoever rang count. Walking more than nine blocks away ends the round.
+- **Tests:** `gulch_houses` builds every lot on level ground and looks for floating blocks, empty chests, missing people and horses; `archery_range` shoots a round; `candy_cane_arrow`; the canyon clothes and trades are in `winter_villagers`.
+- **The story of the return** stands in `AM10_stories.md`, section 5.

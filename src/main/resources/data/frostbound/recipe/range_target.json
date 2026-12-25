@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "HP",
+    "RP"
+  ],
+  "key": {
+    "H": "minecraft:white_dye",
+    "P": "#minecraft:planks",
+    "R": "minecraft:red_dye"
+  },
+  "result": {
+    "id": "frostbound:range_target",
+    "count": 3
+  }
+}

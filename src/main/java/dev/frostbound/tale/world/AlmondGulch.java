@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.equine.Llama;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -21,10 +22,10 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Almond Gulch, a town of diggers between the cliff and the caramel river. There is a hole in the wall of its bank, and all the bricks lie outside. docs/spec/AM10_stories.md has the story. */
 final class AlmondGulch {
-    static final int LEVEL = CocoaValley.LEVEL, SPOTS = 23, MIDDLE = SPOTS / 2, REACH = 112;
+    static final int LEVEL = CocoaValley.LEVEL, SPOTS = 23, MIDDLE = SPOTS / 2, REACH = 124;
     private static final int CELL = 400, BANK = 0, CLIFF = SPOTS;
-    /** Where in the notes on the lie of the land the middle of the ranch and the firing line of the range are written down, u and then v. */
-    static final int RANCH = 2 * SPOTS, RANGE = RANCH + 2, NOTES = RANGE + 2;
+
+    private static final java.util.Map<Settlement.Site, Town.Lot[]> PLANS = new java.util.concurrent.ConcurrentHashMap<>();
 
     private AlmondGulch() {}
 
@@ -47,70 +48,24 @@ final class AlmondGulch {
             if (bank == 0 || cliff - bank < (land.last() ? 26 : 32)) continue;
             int far = Math.min(bank + 17, (bank + cliff) / 2 + 2);
             BlockPos heart = mid.relative(away, far);
-            Settlement.Site s = new Settlement.Site(heart, away.getOpposite(), new int[NOTES], seed);
-            int good = 0;
+            Settlement.Site s = new Settlement.Site(heart, away.getOpposite(), new int[2 * SPOTS], seed);
+            int good = 0, river = 0;
             for (int k = 0; k < SPOTS; k++) {
                 int u = (k - MIDDLE) * 8, b = 0, c = 0;
                 for (; b < 30 && land.roughly(s.at(u, b, 0).getX(), LEVEL, s.at(u, b, 0).getZ()); b++);
                 for (; c < 34 && !land.roughly(s.at(u, -c, 0).getX(), 78, s.at(u, -c, 0).getZ()); c++);
+                if (b < 30 && Math.abs(u) <= 48) river++;
                 s.lie()[BANK + k] = b;
                 s.lie()[CLIFF + k] = -c;
                 if (b >= 8 && c >= 9 && land.is(s.at(u, 0, 0).getX(), s.at(u, 0, 0).getZ(), FrostboundBiomes.PRALINE_CARAMEL_BADLANDS)) good += Math.abs(u) <= 24 ? 100 : Math.abs(u) <= 48 ? 1 : 0;
             }
-            if (good < (land.last() ? 601 : 702)) continue;
+            if (good < (land.last() ? 601 : 702) || river < 3) continue;                                  // a town by the river has one
             int y = land.height(heart.getX(), heart.getZ());
             if (y <= LEVEL || y > LEVEL + 7) continue;
             s = new Settlement.Site(heart.atY(Math.max(y, LEVEL + 2)), s.front(), s.lie(), seed);
-            outskirts(land, s);
-            return s;
+            return new Settlement.Site(s.heart(), s.front(), GulchOutskirts.find(land, s).written(s.lie()), seed);
         }
         return null;
-    }
-
-    private static final int NEAR = 58, FAR = 106, UP = 34, DOWN = 30;
-
-    /** Looks at the ground outside both gates for a place level enough for the ranch, and for another one that is long enough for the range. */
-    private static void outskirts(Settlement.Land land, Settlement.Site s) {
-        int y0 = s.heart().getY();
-        int[][][] high = new int[2][FAR - NEAR + 1][UP + DOWN + 1];                                         // how much higher than the street, 99 for the cliff and -99 for the river
-        for (int side = 0; side < 2; side++) {
-            int sign = side == 0 ? -1 : 1;
-            Settlement.Ground ground = land.ground(s.at(sign * NEAR, -UP, LEVEL - 1), s.at(sign * FAR, DOWN, y0 + 14));
-            for (int u = 0; u <= FAR - NEAR; u++) for (int v = 0; v <= UP + DOWN; v++) {
-                int y = y0 + 14;
-                while (y >= LEVEL && !ground.solid(s.at(sign * (NEAR + u), v - UP, y))) y--;
-                high[side][u][v] = y == y0 + 14 ? 99 : y < LEVEL + 1 ? -99 : y - y0;
-            }
-        }
-        double best = Double.MAX_VALUE;
-        int[] lie = s.lie();
-        for (int ranch = 0; ranch < 2; ranch++) {
-            int[] a = level(high[ranch], 11, 11, 5), b = level(high[1 - ranch], 6, 5, 4);
-            double cost = (a == null ? 400 : a[2]) + (b == null ? 400 : b[2]);
-            if (cost >= best) continue;
-            best = cost;
-            lie[RANCH] = a == null ? 0 : (ranch == 0 ? -1 : 1) * (NEAR + a[0]);
-            lie[RANCH + 1] = a == null ? 0 : a[1] - UP;
-            lie[RANGE] = b == null ? 0 : (ranch == 0 ? 1 : -1) * (NEAR + b[0]);
-            lie[RANGE + 1] = b == null ? 0 : b[1] - UP;
-        }
-    }
-
-    /** The most level place for something that reaches this far from its middle, close to the gate and to the line of the street, and what is against it. */
-    private static int[] level(int[][] high, int hu, int hv, int most) {
-        int[] best = null;
-        for (int u = hu; u + hu < high.length; u += 2) for (int v = hv; v + hv < high[0].length; v += 2) {
-            int against = u + Math.abs(v - UP) / 2, bad = 0;
-            for (int x = -hu; x <= hu; x += 2) for (int z = -hv; z <= hv; z += 2) {
-                int h = Math.abs(high[u + x][v + z]);
-                if (h > most) bad++;
-                else against += h;
-            }
-            if (bad > (hu + 1) * (hv + 1) / 16) continue;
-            against += bad * 8;
-            if (best == null || against < best[2]) best = new int[] {u, v, against};
-        }
-        return best;
     }
 
     /** How far off the river is, {@code u} blocks along the street, and how far the cliff (a negative number). */
@@ -125,10 +80,30 @@ final class AlmondGulch {
     // ------------------------------------------------------------------------- what stands where
     /** The street runs along the canyon. With their backs to the cliff stand the saloon in the middle and the four offices, toward the river the shops, wherever the bank leaves room for them. */
     private static Town.Lot[] plan(Settlement.Site s) {
+        return PLANS.computeIfAbsent(s, at -> all(at).toArray(Town.Lot[]::new));
+    }
+
+    private static List<Town.Lot> all(Settlement.Site s) {
+        List<Town.Lot> lots = town(s);
+        GulchOutskirts out = GulchOutskirts.read(s.lie(), 2 * SPOTS);
+        for (int k = 0; k < out.lanes().size(); k++) lots.add(new Town.Lot(out.lanes().get(k)[0], out.lanes().get(k)[1], 2, GulchGrounds.lane(k)));
+        if (out.ranch() != null) lots.add(new Town.Lot(out.ranch().u(), out.ranch().v(), out.size() + 1, (p, b, at) -> GulchGrounds.ranch(p, b, out.ranch(), out.size()), true));
+        if (out.lookout() != null) lots.add(new Town.Lot(out.lookout().u(), out.lookout().v(), 5, (p, b, at) -> GulchGrounds.lookout(p, b, out.lookout()), true));
+        if (out.range() == null) return lots;
+        lots.add(new Town.Lot(out.range().u(), out.range().v(), 7, (p, b, at) -> GulchGrounds.range(p, b, out.range()), true));
+        if (out.rail() != null) lots.add(new Town.Lot(out.rail().u(), out.rail().v(), 6, (p, b, at) -> GulchGrounds.rail(p, b, out.rail()), true));
+        for (int k = 0; k < out.targets().size(); k++) {
+            int[] q = out.targets().get(k);
+            int figure = k;
+            lots.add(new Town.Lot(q[0], q[1], 1, (p, b, at) -> GulchGrounds.target(p, b, at, out.range(), q, figure), true));
+        }
+        return lots;
+    }
+
+    /** What stands within the gates. */
+    static List<Town.Lot> town(Settlement.Site s) {
         List<Town.Lot> lots = new ArrayList<>();
-        int west = -6, east = 6;
-        while (west < -2 && !dry(s, west * 8)) west++;
-        while (east > 2 && !dry(s, east * 8)) east--;
+        int west = end(s, -1) / 8, east = end(s, 1) / 8;
         for (int k = west; k <= east; k++) lots.add(new Town.Lot(k * 8, 0, 4, AlmondGulch::street, true));
         lots.add(new Town.Lot(west * 8 - 5, 0, 5, AlmondGulch::gate, true));
         lots.add(new Town.Lot(east * 8 + 5, 0, 5, AlmondGulch::gate, true));
@@ -155,14 +130,21 @@ final class AlmondGulch {
         if (yard(s, teeth)) lots.add(new Town.Lot(teeth, -10, 6, AlmondGulch::toothYard, true));
         if (hole(s, -teeth)) lots.add(new Town.Lot(-teeth, cliff(s, -teeth) + 3, 5, AlmondGulch::firstShaft, true));
         // toward the river
-        if (bank(s, 0) >= 13) lots.add(new Town.Lot(0, 9, 5, AlmondGulch::square, true));
+        if (bank(s, 0) >= 13) lots.add(new Town.Lot(0, 9, 8, GulchGrounds::square, true));
         List<Integer> shore = new ArrayList<>(List.of(-16, 16, -32, 32));
         shore.removeIf(u -> bank(s, u) < 17 || !dry(s, u));
         Town.Part[] shops = {AlmondGulch::store, AlmondGulch::livery, AlmondGulch::printer, AlmondGulch::rooms};
         for (int k = 0; k < shops.length && !shore.isEmpty(); k++) lots.add(new Town.Lot(shore.removeFirst(), 11, 7, shops[k], true));
         for (int side = -1; side <= 1; side += 2) if (bank(s, side * 48) >= 13 && dry(s, side * 48)) lots.add(new Town.Lot(side * 47, 10, 6, side < 0 ? AlmondGulch::tower : AlmondGulch::depot, true));
         for (int u : new int[] {0, -24, 24}) if (bank(s, u) >= 12 && bank(s, u) < 30) lots.add(new Town.Lot(u + (u == 0 ? 8 : 0), bank(s, u) - 1, 5, AlmondGulch::sluice));
-        return lots.toArray(Town.Lot[]::new);
+        return lots;
+    }
+
+    /** Where the street ends on this side, five blocks short of the gate. */
+    static int end(Settlement.Site s, int side) {
+        int k = 6;
+        while (k > 2 && !dry(s, side * k * 8)) k--;
+        return side * k * 8;
     }
 
     private static boolean yard(Settlement.Site s, int u) {
@@ -190,15 +172,15 @@ final class AlmondGulch {
         b -> Blocks.DIRT_PATH.defaultBlockState(), () -> Blocks.DARK_OAK_FENCE, () -> Blocks.LANTERN, AlmondGulch::plan).reaching(REACH);
 
     // ------------------------------------------------------------------------- how they build
-    private static final Supplier<Block> LOG = () -> Blocks.STRIPPED_DARK_OAK_LOG, BEAM = () -> Blocks.DARK_OAK_LOG, PLANKS = () -> Blocks.DARK_OAK_PLANKS, SLAB = () -> Blocks.DARK_OAK_SLAB, SEAT = () -> Blocks.DARK_OAK_STAIRS,
+    private static final Supplier<Block> LOG = () -> Blocks.STRIPPED_DARK_OAK_LOG, BEAM = () -> Blocks.DARK_OAK_LOG, PLANKS = () -> Blocks.DARK_OAK_PLANKS, SLAB = () -> Blocks.DARK_OAK_SLAB, SEAT = () -> Blocks.DARK_OAK_STAIRS, ROOF = () -> Blocks.SPRUCE_SLAB,
         FENCE = () -> Blocks.DARK_OAK_FENCE, LANTERN = () -> Blocks.LANTERN, BRICKS = () -> ModBlocks.CHOCOLATE_BRICKS.get();
 
-    private static House.Style style(Supplier<? extends Block> boards) {
+    static House.Style style(Supplier<? extends Block> boards) {
         return new House.Style(b -> Praline.MILK.get().defaultBlockState(), b -> boards.get().defaultBlockState(), LOG, () -> Blocks.SPRUCE_PLANKS, SEAT, SLAB, FENCE, () -> Blocks.SPRUCE_STAIRS, () -> Blocks.SPRUCE_SLAB, () -> Blocks.SPRUCE_PLANKS,
             () -> Blocks.DARK_OAK_DOOR, () -> Blocks.SPRUCE_TRAPDOOR, LANTERN, 0.0);
     }
 
-    private static BlockState facing(Block block, Direction d) {
+    static BlockState facing(Block block, Direction d) {
         return block.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, d);
     }
 
@@ -226,6 +208,7 @@ final class AlmondGulch {
             b.snow(p.at(u, v, top + 1));
         }
         if (board != null) for (int u = (int) Math.ceil(mid - half * 0.6); u <= mid + half * 0.6; u++) p.put(u, v, storeys * 4 + 2, board);
+        for (int side = -1; side <= 1; side += 2) GulchGrounds.wreath(b, p.at((int) Math.round(mid + side * (half * 0.6 + 1.4)), v + 1, storeys * 4 + 2), p.ahead);
     }
 
     /** The covered walk of boards in front of it. */
@@ -243,7 +226,9 @@ final class AlmondGulch {
             if (post) for (int y = 1; y <= 3; y++) p.put(u, v + 2, y, FENCE);
             else if (Math.abs(u - door) > 2 && b.chance(0.35)) p.put(u, v + 2, 1, FENCE);
         }
-        for (int u = u0 + 2; u < u1; u += 5) b.hang(p.at(u, v + 1, 3), 0, LANTERN);
+        for (int u = u0 + 2; u < u1; u += 5) GulchGrounds.lamp(b, p.at(u, v + 1, 3));
+        boolean coloured = b.chance(0.35);
+        for (int u = u0; u <= u1; u++) GulchGrounds.lights(b, p.at(u, v + 2, 3), p.ahead, coloured);
     }
 
     private static void board(Plan p, int u, int v, int y, String key) {
@@ -275,7 +260,8 @@ final class AlmondGulch {
         int k = Math.floorDiv(s.u(p.o.getX(), p.o.getZ()), 8), side = Math.floorMod(k, 2) == 0 ? 1 : -1;
         if (Math.floorMod(k * 7 + (int) s.seed(), 3) != 0) {
             for (int u = -1; u <= 2; u++) p.open(u, side * 3, 1, FENCE);
-            p.open(side * 3 > 0 ? -3 : 3, side * 3, 1, b.chance(0.5) ? Blocks.HAY_BLOCK : Blocks.CAULDRON);
+            p.open(side * 3 > 0 ? -3 : 3, side * 3, 1, b.chance(0.5) ? Blocks.HAY_BLOCK.defaultBlockState() : GulchGrounds.water(3));
+            if (Math.floorMod(k * 5 + (int) (s.seed() >> 8), 4) == 0) GulchGrounds.horse(b, p.at(1, side * 2, 1), p.at(1, side * 3, 1));
         } else if (b.chance(0.6)) p.open(b.in(-3, 2), side * 3, 1, b.chance(0.5) ? Clutter.barrel(Direction.UP) : Clutter.crate());
         if (Math.floorMod(k, 3) == 0) {
             p.open(-2, -side * 3, 1, FENCE);
@@ -303,14 +289,17 @@ final class AlmondGulch {
         Clutter.plaque(b, p.at(out, 2, 5), look, "gulch.people");
         Clutter.plaque(b, p.at(out, -2, 5), look, "gulch.rules");
         Clutter.plaque(b, p.at(-out, 0, 5), look.getOpposite(), "gulch.leaving");
-        for (int v = -3; v <= 3; v += 6) b.hang(p.at(0, v, 4), 0, LANTERN);
+        for (int v = -3; v <= 3; v += 6) GulchGrounds.lamp(b, p.at(0, v, 4));
+        for (int v = -4; v <= 4; v += 8) for (Direction d : new Direction[] {look, look.getOpposite()}) GulchGrounds.wreath(b, p.at(d == look ? out : -out, v, 3), d);
+        for (int v = -3; v <= 3; v += 6) GulchGrounds.garland(b, p.at(out, v, 5), look);
         p.open(out * 2, 4, 1, Clutter.barrel(Direction.UP));
     }
 
     // ------------------------------------------------------------------------- the saloon
+    /** One room from the floor to the roof, a gallery on two sides of it, and on a cold evening everybody is in here. */
     private static void saloon(Plan p, Brush b, Settlement.Site s) {
         Supplier<Block> red = () -> Blocks.MANGROVE_PLANKS;
-        House h = shop(p, -7, 7, -6, 6, 2, red).hearth(7, -2, true).ladder(-3, -6, 0).windows(1.0);
+        House h = shop(p, -7, 7, -6, 6, 2, red).ladder(-3, -6, 0).windows(1.0);
         face(p, -7, 7, 6, 2, 3, 1, red, () -> Blocks.ACACIA_PLANKS);
         walk(p, -7, 7, 6, 0);
         // the balcony over the walk, and the doors that swing
@@ -327,32 +316,91 @@ final class AlmondGulch {
             p.put(u, 6, 1, facing(Blocks.SPRUCE_FENCE_GATE, p.ahead));
             p.clear(u, 6, 2);
             p.put(u, 6, 3, Brush.pillar(LOG, p.right.getAxis()));
-            for (int v = 4; v <= 5; v++) h.keep(u, v, 1, Brush.AIR);
         }
+        // the gallery over the bar and along the back; the rest is open to the roof
+        for (int u = -6; u <= 6; u++) for (int v = -5; v <= 5; v++) {
+            boolean gallery = u <= -3 || v <= -3 && u <= 3, edge = u == -3 && v >= -3 || v == -3 && u >= -3 && u <= 3 || u == 3 && v < -3;
+            if (!gallery) p.clear(u, v, 4);
+            else if (!p.get(u, v, 4).is(Blocks.LADDER)) p.put(u, v, 4, edge ? Brush.pillar(LOG, u == -3 && v > -3 ? p.ahead.getAxis() : u == 3 ? p.ahead.getAxis() : p.right.getAxis()) : PLANKS.get().defaultBlockState());
+            if (edge) p.put(u, v, 5, FENCE);
+        }
+        for (int[] post : new int[][] {{-3, -3}, {3, -3}, {-3, 5}}) for (int y = 1; y <= 4; y++) p.put(post[0], post[1], y, Brush.pillar(BEAM, Direction.Axis.Y));
+        for (int v = -5; v <= 5; v++) for (int u = -3; u <= 3; u += 6) p.put(u, v, 8, Brush.pillar(BEAM, p.ahead.getAxis()));
+        for (int u = -6; u <= 6; u++) p.put(u, 0, 8, Brush.pillar(BEAM, p.right.getAxis()));
+        p.put(0, 0, 7, Brush.CHAIN);
+        p.put(0, 0, 6, net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(dev.frostbound.Frostbound.id("solstice_chandelier")));
+        // the chimney: two fires side by side, stockings above them, and it gets slimmer toward the roof
+        Supplier<Block> brick = () -> Blocks.BRICKS;
+        for (int v = -4; v <= 0; v++) {
+            for (int y = 0; y <= 3; y++) p.put(7, v, y, brick);
+            for (int y = 0; y <= 3; y++) p.put(6, v, y, brick);
+            p.put(5, v, 0, brick);
+        }
+        for (int y = 4; y <= 13; y++) for (int v = -3; v <= -1; v++) if (y <= 5 || v == -2) p.put(6, v, y, y == 13 ? () -> Blocks.BRICK_WALL : brick);
+        for (int v = -3; v <= -1; v += 2) p.put(6, v, 1, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, true).setValue(HorizontalDirectionalBlock.FACING, p.right.getOpposite()));
+        for (int v = -4; v <= 0; v++) {
+            GulchGrounds.garland(b, p.at(5, v, 3), p.right.getOpposite());
+            if (v != -2) GulchGrounds.hang(b, p.at(5, v, 2), p.right.getOpposite(), v == -4 || v == -1 ? ModBlocks.RED_STOCKING : ModBlocks.GREEN_STOCKING);
+        }
+        GulchGrounds.wreath(b, p.at(5, -2, 5), p.right.getOpposite());
+        p.open(6, -4, 4, LANTERN);
+        p.open(6, 0, 4, LANTERN);
+        for (int v = -3; v <= -1; v += 2) h.keep(3, v, 1, Brush.stairs(SEAT, p.right.getOpposite(), false));
+        p.open(3, -2, 1, Plan.slab(SLAB, true));
+        p.open(3, -2, 2, CocoaValley.mugs(b, true));
         // the bar: a counter down the left side, casks and bottles behind it
-        for (int v = -3; v <= 3; v++) {
-            h.keep(-4, v, 1, v == 3 || v == -3 ? Brush.pillar(LOG, Direction.Axis.Y) : Plan.slab(SLAB, true));
+        for (int v = -2; v <= 4; v++) {
+            h.keep(-4, v, 1, v == 4 || v == -2 ? Brush.pillar(LOG, Direction.Axis.Y) : Plan.slab(SLAB, true));
             h.keep(-5, v, 1, Brush.AIR);
-            h.keep(-6, v, 1, Clutter.barrel(p.right));
+            h.keep(-6, v, 1, v == 4 ? facing(Blocks.SMOKER, p.right) : Clutter.barrel(p.right));
             p.put(-6, v, 2, v % 2 == 0 ? Clutter.barrel(p.right) : Blocks.BOOKSHELF.defaultBlockState());
-            if (Math.abs(v) < 3 && b.chance(0.7)) p.open(-4, v, 2, CocoaValley.mugs(b, b.chance(0.4)));
-            if (v % 2 == 0) h.keep(-3, v, 1, Brush.stairs(SEAT, p.right, false));
+            if (v % 2 != 0) h.keep(-3, v, 1, Brush.stairs(SEAT, p.right, false));
         }
+        p.open(-4, 0, 2, Blocks.BREWING_STAND);
+        for (int v : new int[] {-1, 2, 3}) p.open(-4, v, 2, CocoaValley.mugs(b, b.chance(0.6)));
+        p.open(-4, 1, 2, Plan.candles(3));
         b.stock(p.at(-6, 0, 1), "gulch_saloon");
+        for (int v = -3; v <= 4; v += 3) GulchGrounds.lamp(b, p.at(-5, v + 1, 3));
+        GulchGrounds.lamp(b, p.at(1, -4, 3));
         // the piano, and the lid nobody dares to open
-        for (int u = 3; u <= 5; u++) {
+        for (int u = -1; u <= 1; u++) {
             h.keep(u, -5, 1, Blocks.NOTE_BLOCK.defaultBlockState());
             p.open(u, -5, 2, Plan.slab(SLAB, false));
         }
-        h.keep(4, -4, 1, Brush.stairs(SEAT, p.ahead, false));
+        h.keep(0, -4, 1, Brush.stairs(SEAT, p.ahead, false));
         Clutter.plaque(b, p.at(2, -5, 2), p.ahead, "gulch.piano");
-        h.furnish(House.Room.TAVERN, 0, -2, -4, 6, 4, null).furnish(House.Room.BUNKS, 1, -6, -5, -1, 5, "gulch_room").furnish(House.Room.BUNKS, 1, 1, -5, 6, 5, "gulch_room").weather();
+        // long tables with benches, bread and candles
+        for (int v : new int[] {-1, 3}) for (int u = 0; u <= 1; u++) {
+            int at = v == 3 ? u + 1 : u;
+            h.keep(at, v, 1, Plan.slab(ROOF, true));
+            h.keep(at, v - 1, 1, Brush.stairs(() -> Blocks.SPRUCE_STAIRS, p.ahead.getOpposite(), false));
+            h.keep(at, v + 1, 1, Brush.stairs(() -> Blocks.SPRUCE_STAIRS, p.ahead, false));
+            p.open(at, v, 2, u == 0 ? Plan.candles(b.in(2, 4)) : b.chance(0.5) ? CocoaValley.mugs(b, true) : Blocks.CAKE.defaultBlockState().setValue(net.minecraft.world.level.block.CakeBlock.BITES, b.in(0, 3)));
+        }
+        DyeColor[] rug = {DyeColor.RED, DyeColor.YELLOW, DyeColor.BROWN};
+        for (int u = -2; u <= -1; u++) for (int v = 1; v <= 4; v++) p.open(u, v, 1, Blocks.CARPET.pick(rug[Math.floorMod(u + v / 2, 3)]));
+        for (int u = 4; u <= 5; u++) for (int v = -3; v <= -1; v++) p.open(u, v, 1, Blocks.CARPET.pick(rug[Math.floorMod(u + v, 3)]));
+        GulchGrounds.tree(p, 5, 4, 1, 6, 1.5, 3);
+        for (int[] w : new int[][] {{-3, 5, 2}, {1, 5, 6}, {5, 5, 6}, {-3, 5, 6}}) GulchGrounds.wreath(b, p.at(w[0], w[1], w[2]), p.ahead.getOpposite());
+        // up on the gallery: a bed for whoever cannot find the way home
+        GulchGrounds.bed(h, -6, 1, 5, p.ahead, DyeColor.RED);
+        GulchGrounds.bed(h, -6, -2, 5, p.ahead.getOpposite(), DyeColor.GREEN);
+        p.open(-6, 0, 5, Clutter.barrel(Direction.UP));
+        p.open(-6, 0, 6, Plan.candles(2));
+        p.open(-6, 4, 5, Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, p.right));
+        b.stock(p.at(-6, 4, 5), "gulch_room");
+        p.open(2, -5, 5, Clutter.barrel(Direction.UP));
+        p.open(1, -5, 5, Brush.stairs(SEAT, p.ahead.getOpposite(), false));
+        h.weather();
+        GulchGrounds.resident(b, p.at(-5, 0, 1), VillagerProfession.BUTCHER);
+        GulchGrounds.resident(b, p.at(2, 1, 1), VillagerProfession.NONE);
         board(p, 0, 6, 10, "saloon");
         board(p, -2, 6, 2, "saloon_rules");
         board(p, 2, 6, 2, "saloon_tonight");
         for (int u : new int[] {3, 5}) p.open(u, 7, 1, Brush.stairs(SEAT, p.ahead.getOpposite(), false));
         p.open(4, 7, 1, Clutter.barrel(Direction.UP));
         p.open(4, 7, 2, CocoaValley.mugs(b, true));
+        GulchGrounds.snowman(b, p.at(6, 9, 1), p.ahead);
     }
 
     // ------------------------------------------------------------------------- the bank
@@ -406,6 +454,14 @@ final class AlmondGulch {
         }
         for (int u = -3; u <= 7; u += 2) p.open(u, -8, 1, FENCE);
         Clutter.sign(b, p.at(-2, -6, 1), p.ahead.getOpposite(), "gulch.evidence");
+        // a light that burns here every night, under the lowest of her holes
+        p.put(6, -7, 1, Praline.WHITE);
+        p.put(6, -7, 2, FENCE);
+        p.put(6, -7, 3, FENCE);
+        p.put(6, -7, 4, LANTERN);
+        p.open(5, -7, 1, Plan.candles(4));
+        p.open(6, -6, 1, Plan.candles(3));
+        Clutter.sign(b, p.at(4, -7, 1), p.ahead.getOpposite(), "gulch.light");
         h.furnish(House.Room.OFFICE, 0, -5, -3, -3, 1, "gulch_office").furnish(House.Room.PARLOUR, 0, -5, 3, 5, 5, null).weather();
         board(p, 0, 6, 6, "bank");
         board(p, -2, 6, 2, "bank_hours");
@@ -485,6 +541,8 @@ final class AlmondGulch {
         h.keep(-3, 0, 1, Brush.stairs(SEAT, p.right.getOpposite(), false));
         p.open(-2, -1, 2, Plan.candles(2));
         p.open(-2, 0, 2, CocoaValley.mugs(b, false));
+        h.keep(-1, -3, 1, Blocks.FLETCHING_TABLE.defaultBlockState());
+        GulchGrounds.resident(b, p.at(-3, 3, 1), VillagerProfession.FLETCHER);
         h.furnish(House.Room.OFFICE, 0, -5, -3, 0, 5, "gulch_office").weather();
         board(p, 0, 6, 6, "sheriff");
         board(p, 0, 6, 2, "wanted");
@@ -510,10 +568,13 @@ final class AlmondGulch {
         h.keep(-4, -3, 1, Blocks.BONE_BLOCK.defaultBlockState());
         h.keep(-3, -3, 1, Clutter.barrel(Direction.UP));
         b.stock(p.at(-3, -3, 1), "gulch_dentist");
-        b.hang(p.at(-3, -1, 3), 0, LANTERN);
+        GulchGrounds.lamp(b, p.at(-3, -1, 3));
         Clutter.plaque(b, p.at(-1, -3, 2), p.ahead, "gulch.chair");
         for (int v = 2; v <= 4; v++) h.keep(-4, v, 1, Brush.stairs(SEAT, p.right.getOpposite(), false));            // the waiting room; you can hear everything
         Clutter.plaque(b, p.at(-1, 5, 2), p.ahead.getOpposite(), "gulch.waiting");
+        h.keep(1, -3, 1, Blocks.BREWING_STAND.defaultBlockState());
+        GulchGrounds.bed(h, 3, -3, 1, p.right, DyeColor.LIGHT_GRAY);
+        GulchGrounds.resident(b, p.at(-1, 1, 1), VillagerProfession.CLERIC);
         h.furnish(House.Room.STUDY, 0, 0, -3, 4, 4, null).weather();
         board(p, 0, 6, 2, "dentist");
         board(p, -3, 6, 2, "dentist_price");
@@ -570,6 +631,8 @@ final class AlmondGulch {
         h.keep(4, -1, 1, Clutter.barrel(Direction.UP));
         b.stock(p.at(4, -1, 1), "gulch_assay");
         Clutter.plaque(b, p.at(4, 5, 2), p.ahead.getOpposite(), "gulch.assay_dolores");
+        GulchGrounds.bed(h, -4, 3, 1, p.ahead, DyeColor.BROWN);
+        GulchGrounds.resident(b, p.at(1, 0, 1), VillagerProfession.ARMORER);
         h.furnish(House.Room.STUDY, 0, -4, -3, 3, 5, null).weather();
         board(p, 0, 6, 2, "assay");
         board(p, 3, 6, 2, "assay_bite");
@@ -583,7 +646,7 @@ final class AlmondGulch {
         face(p, -6, 6, 5, 1, 4, 3, boards, () -> Blocks.BIRCH_PLANKS);
         walk(p, -6, 6, 5, 0);
         counter(p, h, -4, 1, -1);
-        p.open(-3, -1, 2, ModBlocks.SMALL_LOLLIPOPS.getFirst());
+        p.open(-3, -1, 2, b.chance(0.5) ? ModBlocks.PORCELAIN_ANGEL.get().looking(p.ahead) : CocoaValley.mugs(b, true));
         p.open(-1, -1, 2, Blocks.LANTERN);
         for (int u = -5; u <= 5; u++) if (u != 3) {                                                          // shelves up to the ceiling
             h.keep(u, -3, 1, b.any(Clutter.barrel(p.ahead), Clutter.crate(), Clutter.barrel(p.ahead)));
@@ -592,6 +655,9 @@ final class AlmondGulch {
         }
         b.stock(p.at(-4, -3, 1), "gulch_store");
         b.stock(p.at(4, -3, 1), "gulch_store");
+        GulchGrounds.bed(h, 4, 3, 1, p.right, DyeColor.GREEN);
+        h.keep(5, 0, 1, Blocks.LOOM.defaultBlockState());
+        GulchGrounds.resident(b, p.at(-1, -2, 1), VillagerProfession.SHEPHERD);
         h.furnish(House.Room.STORE, 0, -5, 1, 5, 4, null).weather();
         board(p, 0, 5, 6, "store");
         board(p, -2, 5, 2, "store_prices");
@@ -600,7 +666,7 @@ final class AlmondGulch {
         p.open(4, 6, 1, Clutter.crate());
     }
 
-    /** Four stalls and a llama. The horses know the way home and have taken it; he is the law now. */
+    /** Four stalls and a llama. He was the law while everybody was away, and sees no reason to stop. */
     private static void livery(Plan at, Brush b, Settlement.Site s) {
         Plan p = turned(at);
         Town.terrace(p, -7, -6, 7, 7);
@@ -617,7 +683,7 @@ final class AlmondGulch {
             if (v == -1) p.put(side * 5, v, 1, Blocks.CAULDRON);
         }
         for (int v = -4; v <= 3; v += 4) p.put(3, v, 2, FENCE);
-        b.hang(p.at(0, 0, 4), 0, LANTERN);
+        GulchGrounds.lamp(b, p.at(0, 0, 4));
         Clutter.goods(b, p.at(0, -3, 1), 3);
         p.open(1, -4, 1, Clutter.barrel(Direction.UP));
         b.stock(p.at(1, -4, 1), "gulch_store");
@@ -657,6 +723,8 @@ final class AlmondGulch {
         for (int v = 0; v <= 2; v++) h.keep(4, v, 1, v == 1 ? Clutter.barrel(Direction.UP) : Blocks.BOOKSHELF.defaultBlockState());
         b.stock(p.at(4, 1, 1), "gulch_office");
         Clutter.plaque(b, p.at(0, -3, 3), p.ahead, "gulch.letters");
+        GulchGrounds.bed(h, -4, 3, 1, p.ahead, DyeColor.RED);
+        GulchGrounds.resident(b, p.at(2, 1, 1), VillagerProfession.LIBRARIAN);
         h.furnish(House.Room.STUDY, 0, -4, -3, 4, 4, null).weather();
         board(p, 0, 5, 6, "gazette");
         board(p, -1, 5, 2, "gazette_late");
@@ -674,25 +742,10 @@ final class AlmondGulch {
         h.keep(2, -3, 1, Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState());
         Clutter.plaque(b, p.at(3, -3, 2), p.ahead, "gulch.bath");
         h.furnish(House.Room.PARLOUR, 0, -5, -3, 1, 4, null).furnish(House.Room.BUNKS, 1, -5, -3, 5, 4, "gulch_room").furnish(House.Room.KITCHEN, 0, 2, 0, 5, 4, null).weather();
+        GulchGrounds.resident(b, p.at(0, 2, 1), VillagerProfession.BUTCHER);
+        GulchGrounds.resident(b, p.at(0, 0, 5), VillagerProfession.NONE);
         board(p, 0, 5, 9, "rooms");
         board(p, 2, 5, 2, "rooms_rules");
-    }
-
-    /** Where Big Dolores stood on Sundays, on a cushion, for everybody to look at. */
-    private static void square(Plan p, Brush b, Settlement.Site s) {
-        Town.terrace(p, -5, -5, 5, 4);
-        for (int u = -5; u <= 5; u++) for (int v = -5; v <= 4; v++) if (Math.hypot(u, v) < 5.4 && b.chance(0.85)) p.put(u, v, 0, b.chance(0.6) ? Blocks.DIRT_PATH : Praline.MILK.get());
-        for (int u = -1; u <= 1; u++) for (int v = -1; v <= 1; v++) p.put(u, v, 1, u == 0 && v == 0 ? Praline.WHITE.get().defaultBlockState() : Brush.stairs(SEAT, v < 0 ? p.ahead : v > 0 ? p.ahead.getOpposite() : u < 0 ? p.right : p.right.getOpposite(), false));
-        p.put(0, 0, 2, Praline.WHITE);
-        p.put(0, 0, 3, Blocks.CARPET.pick(DyeColor.RED));
-        for (int u = -3; u <= 3; u += 6) for (int v = -3; v <= 3; v += 6) {
-            p.open(u, v, 1, FENCE);
-            p.open(u, v, 2, FENCE);
-            p.open(u, v, 3, LANTERN);
-        }
-        Clutter.sign(b, p.at(0, -3, 1), p.ahead.getOpposite(), "gulch.sunday");
-        for (int u = -4; u <= 4; u += 8) for (int v = -1; v <= 1; v++) p.open(u, v, 1, Brush.stairs(SEAT, u < 0 ? p.right.getOpposite() : p.right, false));
-        for (int k = 0; k < 3; k++) p.open(b.in(-3, 3), b.in(2, 4), 1, CocoaValley.mugs(b, false));
     }
 
     /** The town drinks caramel, or rather it used to until the dentist put a stop to it. */
@@ -739,7 +792,10 @@ final class AlmondGulch {
         p.open(4, 0, 2, Clutter.crate());
         p.open(-4, 0, 2, Clutter.barrel(Direction.UP));
         b.stock(p.at(-4, 0, 2), "stagecoach");
-        for (int u = -4; u <= 4; u += 4) b.hang(p.at(u, 1, 4), 0, LANTERN);
+        for (int u = -4; u <= 4; u += 4) {
+            p.put(u, 1, 5, PLANKS);
+            GulchGrounds.lamp(b, p.at(u, 1, 4));
+        }
         Clutter.sign(b, p.at(1, 2, 2), p.ahead, "gulch.depot");
         Clutter.sign(b, p.at(-1, 2, 2), p.ahead, "gulch.depot_delay");
     }

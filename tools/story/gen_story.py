@@ -44,6 +44,7 @@ STORY = {
     "dressed_for_it": ("root", "fur_lined_parka", "task", "Dressed for It", "Wear a fur-lined parka, trousers and boots", WARM),
     "village_lights": ("root", "winter_market_stall", "task", "Lights in the Snow", "Find a festive village", finds("festive_village")),
     "reindeer": ("village_lights", "snow_lichen", "task", "Not Just a Horse", "Win a reindeer's trust", about("tame_animal", "reindeer")),
+    "gulch_marksman": ("village_lights", "gulch_longbow", "goal", "Best Shot in the Gulch", "Shoot all three rounds at the archery range of Almond Gulch", None),
     "fallen_star": ("root", "raw_aurora_star", "task", "A Star Under Your Feet", "Dig up a raw Aurora Star", has("raw_aurora_star")),
     "outpost": ("fallen_star", "war_banner", "task", "Where the Smoke Rises", "Find a Frost Raider outpost", finds("frost_raider_outpost")),
     "warden": ("outpost", "vault_key", "goal", "The Key Was Never Lost", "Defeat the Labyrinth Warden", about("player_killed_entity", "labyrinth_warden")),

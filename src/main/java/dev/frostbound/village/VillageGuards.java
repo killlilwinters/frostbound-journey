@@ -53,7 +53,7 @@ public final class VillageGuards {
         } else dress(golem, people);
     }
 
-    static void dress(IronGolem golem, ResourceKey<VillagerType> people) {
+    public static void dress(IronGolem golem, ResourceKey<VillagerType> people) {
         if (people == CANYON) golem.setData(DUSTER, true);
     }
 

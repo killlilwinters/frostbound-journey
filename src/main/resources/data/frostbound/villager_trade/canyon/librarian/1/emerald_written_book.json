@@ -1,0 +1,61 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 1
+  },
+  "gives": {
+    "id": "minecraft:written_book",
+    "count": 1,
+    "components": {
+      "minecraft:written_book_content": {
+        "title": "The Gulch Gazette, Two Issues",
+        "author": "Edith Inkwell",
+        "generation": 1,
+        "pages": [
+          {
+            "translate": "book.frostbound.gulch_gazette.1"
+          },
+          {
+            "translate": "book.frostbound.gulch_gazette.2"
+          },
+          {
+            "translate": "book.frostbound.gulch_gazette.3"
+          },
+          {
+            "translate": "book.frostbound.gulch_gazette.4"
+          },
+          {
+            "translate": "book.frostbound.gulch_gazette.5"
+          },
+          {
+            "translate": "book.frostbound.gulch_gazette.6"
+          },
+          {
+            "translate": "book.frostbound.gulch_gazette.7"
+          },
+          {
+            "translate": "book.frostbound.gulch_gazette.8"
+          },
+          {
+            "translate": "book.frostbound.gulch_gazette.9"
+          },
+          {
+            "translate": "book.frostbound.gulch_gazette.10"
+          }
+        ]
+      }
+    }
+  },
+  "max_uses": 6,
+  "xp": 1,
+  "reputation_discount": 0.05,
+  "merchant_predicate": {
+    "type": "minecraft:entity_properties",
+    "entity": "this",
+    "predicate": {
+      "minecraft:predicates": {
+        "minecraft:villager/variant": "frostbound:canyon"
+      }
+    }
+  }
+}
