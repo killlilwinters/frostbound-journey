@@ -68,7 +68,7 @@ PLACES = {
     "halt": "Halfway, a railroad station in the mountains", "harbor": "the harbor and its customs house", "hollow": "Spindle Hollow, a town that spins cotton candy; the raccoon is guilty of everything",
     "landing": "Sweetwater Landing on the chocolate river, cocoa tasters and ferrymen", "light_rules": "in the lighthouse", "nine": "Valve Nine, the station of the pipe crews",
     "orchard": "the Cotton Candy Orchard. Raccoons wash the candy and it melts, every time", "parish": "the frozen parish around the great cathedral", "pass": "the mountain pass of the toy trains; the plan signs are written by goblins, badly",
-    "post": "the winter post office with its reindeer", "praline": "claims and shafts of the gold diggers; Hal again", "quilt": "the weavers' village", "reef": "the cloud reefs, up in the sky", "school": "the music school in the wood",
+    "post": "the winter post office with its reindeer", "praline": "claims and shafts of the gold diggers; Hal again", "quilt": "the weavers' village", "reef": "the cloud reefs, up in the sky (only the garden and the tally hang in the coral caverns under the pipe gorge: Tobin and his lollipops, the crew counting its steps down)", "school": "the music school in the wood",
     "scribe": "the sunken archives, librarians", "springs": "the peppermint geysers. B. Damp is shot into the sky on a chair and comes down somewhere", "survey": "the Geyser Survey: professors who measure the same thing every 13 seconds",
     "watch": "the observatory", "wax": "the candle makers, who keep a light for every lost ship", "works": "the Confectionery Works in the clouds",
 }

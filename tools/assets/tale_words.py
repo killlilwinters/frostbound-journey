@@ -6,7 +6,7 @@ SIGNS = {
     # 1. the winter post
     "post.office": ("WINTER POST", "Letters until", "four o'clock,", "love until five"),
     "post.parcels": ("PARCELS", "If it ticks,", "tell Hale.", ""),
-    "post.stall_1": ("Juniper", "bites hats", "", ""),
+    "post.stall_1": ("Truffle", "bites hats", "", ""),
     "post.stall_2": ("Old Duchess", "Out on the", "north route.", "Back Tuesday."),
     "post.stall_3": ("Pudding", "does not know", "he is a", "reindeer"),
     "post.foundry": ("BELLS CAST", "One for every", "driver who", "came home."),
@@ -129,11 +129,11 @@ LORE = {
         "Half the wedding is still in church. The Arch-Deacon preaches longer every year, and the soup will not wait. From the refectory I can see the west door. It is lit up blue. We never had blue glass there.",
         "They are running down the road now. They run well, and then they do not. I have filled a bowl for whoever gets as far as the table. If you read this, it is still warm in the middle, I am nearly sure of it. Sit down. You must be"]),
     "post": ("The Route Book", "Postmistress Finch", [
-        "20th. Thirty-eight invitations delivered, thirty-eight answers back. Thirty-seven say yes. The thirty-eighth says: \"I am not asked to things. I shall come and look.\" No name. The ink had frozen.",
-        "21st. Pudding has eaten Aunt Ida's reply. We are putting her down as a yes. Last sleigh out at two with the wedding presents, Duchess in front.",
-        "22nd. The sleigh is not back. The road is not where it was. Every bell in the wood rang once, at six, and I have hung out a lamp on each of them since. A post office does not close because of weather."]),
+        "24th. Thirty-eight invitations delivered, thirty-eight answers back. Thirty-seven say yes. The thirty-eighth says: \"I am not asked to things. I shall come and look.\" No name. The ink had frozen.",
+        "25th. Pudding has eaten Aunt Ida's reply. We are putting her down as a yes. Last sleigh out at two with the wedding presents, Duchess in front.",
+        "26th. The sleigh is not back. The road is not where it was. Every bell in the wood rang once, at six, and I have hung out a lamp on each of them since. A post office does not close because of weather."]),
     "feast": ("Seating Plan, Fourth Version", "Mother of the Bride", [
-        "Harbor folk far from the abbey table, on account of the songs. Abbey table far from the bees, on account of Brother Anselm. The Inspector and the Captain NOT together (they have asked to sit together).",
+        "Harbor folk far from the abbey table, on account of the songs. Abbey table far from the bees, on account of Brother Fenwick. The Inspector and the Captain NOT together (they have asked to sit together).",
         "One place at the end for whoever wrote number thirty-eight. Nobody ought to stand around and look. If he comes, he gets soup like everybody else.",
         "Six o'clock. All seated but the groom, and that is only Tobin being Tobin. The candles have just gone quite flat, as if somebody had opened a very large door."]),
     "guests": ("Guest Book of the Warm Inn", "Many Hands", [
@@ -150,7 +150,7 @@ LORE = {
         "Done but for the lid. On the inside of it goes: WIND ME WHEN HE IS LATE."]),
     "quilt": ("Minutes of the Quilting Circle", "Secretary: Ida", [
         "Present: eleven, and the cat. Resolved: every house gives one patch. The harbor sent a flag, the abbey a curtain, the astronomer a sock with stars on it. Washed twice.",
-        "A stranger stood at the window all evening in the snow. Nell asked him in. He said he had nothing to give. Nell said that was no hurry. He left a square of something blue and very cold on the sill.",
+        "A stranger stood at the window all evening in the snow. Berta asked him in. He said he had nothing to give. Berta said that was no hurry. He left a square of something blue and very cold on the sill.",
         "Missing now: only a piece of Tobin's old sail, for the middle. Resolved: the blue square goes in as well. One does not leave a person out of a quilt."]),
     "registry": ("The Register, Open Page", "The Registrar", [
         "MARRIAGES. Marigold, of the Meadow, beekeeper's daughter. Tobin, of the Harbor, first mate. Witnesses: the valley.",

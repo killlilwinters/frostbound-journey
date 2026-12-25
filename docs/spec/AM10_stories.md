@@ -49,7 +49,7 @@ The station in the middle of the line that runs from the lands to the Works abov
 trestle bridge over the valley between two tunnels. Smaller crossings along the pass have a line keeper's hut and a request stop.
 
 - **Hortensia Bell, stationmaster.** Never late; on two occasions the clock was early. Keeps the Station Book.
-- **Vera Points, signals.** Does not like to be talked to while the bell rings. At 11:52 all her signals went to amber by themselves.
+- **Vera Switch, signals.** Does not like to be talked to while the bell rings. At 11:52 all her signals went to amber by themselves.
 - **Casimir Puff and Little Ida (1.93 m), driver and stoker of No. 7.** Were on their way to the wedding in the meadow with the presents, the sugar flowers and the cake. They stopped on the bridge, as one
   should at amber, and got down to look at the sky. The fire went out, the brake lost its steam, and No. 7 rolled back, went through the railing and lay down in the deep snow, quite slowly. **Nobody was
   aboard.** The cake is unharmed and stands on a stump with a note. The engine shed is empty because its engine lies under the bridge: whoever wakes her, keeps her.
@@ -89,7 +89,7 @@ A town of diggers on the floor of the canyon: one street of false fronts between
 A research station that has turned into a seaside resort without a sea: benches in rows before a geyser, a timetable on a wall, a bath, a laboratory, a guest house, and a field full of mattresses.
 
 - **What everybody sees:** all the beds in the lodge are empty down to the slats, and the mattresses lie outside in heaps, the orange ones on top. The chair is gone from Vent No. 1. Its four chains are torn.
-- **Professor Ottoline Fizz** has timed 41 vents for 22 years: always 13 seconds, always 23 blocks. The Committee asks what she expects to find. The day on which it is different.
+- **Professor Octavia Fizz** has timed 41 vents for 22 years: always 13 seconds, always 23 blocks. The Committee asks what she expects to find. The day on which it is different.
 - **Mr. Bartholomew Damp, test person.** A stick falls over and a barrel breaks; he does neither. Has ridden the chair 4,112 times, calls out the marks on the pole, and asks for a cushion.
 - **The steam is not theirs.** It tastes of mint, comes in even strokes, and on still nights there is hammering in it. It is the breath of the Works, a long way above: every thirteen seconds something very large breathes out.
 - **The night.** At 11:52 all vents went at once and did not stop for a minute, as if a plug had been pulled out of the sky. The pole is 25 long. He passed the end of it at a good speed. **He waved.** Then nothing for an hour. Since
@@ -123,8 +123,8 @@ other stories of the lands can be seen at once, and the only place from which an
 
 - **What everybody sees:** crooked towers with a telescope and a line of flags, carts with presents that come round by themselves, and a still that has run dry.
 - **Why the towers are crooked:** they are not. It is the cloud that leans.
-- **Juniper Tock and Bramble Tock**, brother and sister in two towers next to each other, have played checkers by signal flags for 211 years, one move a night. Juniper's book says that he never saw her last flag.
-  Bramble's sign says "I am thinking." Neither has crossed over to ask. It is a walk of two minutes.
+- **Juniper Tock and Bramble Tock**, brother and sister in two towers next to each other, have played checkers by signal flags for 211 years, one move a night. Bramble's sign says that he is still waiting for her flag.
+  Juniper's says "I am thinking. Do not wave at me." Neither has crossed over to ask. It is a walk of two minutes.
 - **The night, from above.** 11:52: the great chimney breathed in, and did not breathe out. Then the lights below went, one land after the other, as if somebody walked through a house and turned them down. The train was the last.
 - **What the telescope has seen since:** a chair with a gentleman in it, who waved (Juniper waved back; this is the wave of the wish in the glade); thirty-one small lights in a row on the wafer hill (Camp Toastwood); a lantern on
   the railroad line (Hortensia Bell); people with ropes and a hamper on the red cliffs (Almond Gulch); an old man with a sack, taking his time (Anselm Still). None of them knows about the others. **They are all coming up here.**

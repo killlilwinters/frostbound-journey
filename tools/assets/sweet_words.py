@@ -396,7 +396,7 @@ SIGNS = {
     "pass.plan_1": ("BIG BOOM PLAN", "boom box: got", "red dust: got", "enough dust: no"),
     "pass.plan_2": ("GONE FOR DUST", "back soon", "not touch boom", "not tell train"),
     "pass.rest_1": ("Bench. Holds", "two people or", "one Mr. Lund.", ""),
-    "pass.rest_2": ("31 small boots", "were here, all", "in a row, and", "all singing."),
+    "pass.rest_2": ("31 pairs of", "small boots, all", "in a row and", "all singing."),
     "pass.rest_3": ("If the fire is", "out, light it.", "If it is lit,", "sit down."),
     "pass.shrine": ("For those who", "built the line", "and the one who", "held the lamp"),
     "pass.mile_1": ("HALFWAY 1", "THE MEADOW 9", "", ""),
@@ -504,7 +504,7 @@ LORE = {
         "Quite slowly, Casimir says, like somebody very tired. Nobody was aboard. The cake is unharmed.",
         "Half past one: singing. Thirty-one children on a rope, verse 88. Cocoa, counted, cocoa, counted again. No. 4 took them home. They sang verse 100 out of the window.",
         "Since then the trains run without an engineer, and to the minute. I would like to know who they are working for. I will take the next one to the end of the line and ask."]),
-    "survey_log": ("The Log of the Geyser Survey", "Ottoline Fizz", [
+    "survey_log": ("The Log of the Geyser Survey", "Octavia Fizz", [
         "DAY 8,035. Vent No. 1: 23 blocks, after 13 seconds. Vent No. 2: 23 blocks, after 13 seconds. The others the same. The Committee asks what I expect to find. I said: the day on which it is different.",
         "ON METHOD. A stick falls over. A barrel breaks. Mr. Bartholomew Damp does neither. He sits on a chair on Vent No. 1, hung on four chains, and calls out the marks as he passes them. He has been up 4,112 times and asks for a cushion.",
         "THE STEAM IS NOT OURS. It tastes of mint, it comes in even strokes, and on still nights one hears hammering in it. Something very large breathes out up there, every thirteen seconds, and we stand at the end of the pipe.",

@@ -82,9 +82,9 @@ LORE = {
         "We knew him. He was the king from the far north, whose own hall had grown so quiet. He asked us what the windows showed. We said: everybody who was ever welcome here. He looked for a long time and did not find himself.",
         "He did not go home. The Arch-Deacon sat down beside him, and they talked until the last bell. Then the candles leaned toward the altar and went out, all but those that stand on stone. Keep a shrine burning. He has never crossed a threshold that has one."]),
     "ledger": ("Customs Ledger, Volume IX", "Inspector Hale", [
-        "17th. One sled of blue glass for the abbey windows, no duty. One crate of brass for the observatory. Nine casks marked HERRING that ticked. Seized. They were clocks.",
-        "19th. Found star shards in a cheese. The cheese belongs to Captain Wrasse, who says it was a present for me. The raiders inland pay him well for them. What do they want with so many stars?",
-        "21st, the solstice. All hands off at noon for young Tobin's wedding. I have stamped his papers myself: ONE HEART, UNDECLARED, NO DUTY. Locking up at six. The water looks odd. It is not moving."]),
+        "21st. One sled of blue glass for the abbey windows, no duty. One crate of brass for the observatory. Nine casks marked HERRING that ticked. Seized. They were clocks.",
+        "23rd. Found star shards in a cheese. The cheese belongs to Captain Wrasse, who says it was a present for me. The raiders inland pay him well for them. What do they want with so many stars?",
+        "25th, the solstice. All hands off at noon for young Tobin's wedding. I have stamped his papers myself: ONE HEART, UNDECLARED, NO DUTY. Locking up at six. The water looks odd. It is not moving."]),
     "wrasse": ("To the Inspector, with Regards", "Captain Wrasse", [
         "My dear Hale, your men took my cheese. I enclose another. Kindly look inside before you slice it, the last fellow lost a tooth on a star.",
         "You ask what the raiders want with them. I never asked. They pay in old gold, and they do not blow on their hands in the cold. That last thing I do not like at all.",
