@@ -347,7 +347,7 @@ final class GiftTests {
                 ParishTests.plate(level, GX, Z);
                 var piece = new GiantGiftPiece(kind, seed * 7919, (int) (seed & 3), at);
                 piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(seed), piece.getBoundingBox(), ChunkPos.containing(at), at);
-                int stocked = ParishTests.look(level, GX, Z, name, kind.half, faults);
+                int stocked = ParishTests.look(level, GX, Z, name, kind.half, faults, true);
                 var gift = new GiantGift(kind, seed * 7919);
                 if (stocked < gift.chests.size()) faults.add(name + ": " + stocked + " of " + gift.chests.size() + " chests hold something");
                 for (var c : gift.chests) if (level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id(c.table()))) == LootTable.EMPTY) faults.add("there is no " + c.table());

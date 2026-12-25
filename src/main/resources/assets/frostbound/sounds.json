@@ -3049,5 +3049,21 @@
       "frostbound:block/potion_chime/clink2",
       "frostbound:block/potion_chime/clink3"
     ]
+  },
+  "entity.villager.hum_low": {
+    "subtitle": "subtitles.frostbound.entity.villager.hum",
+    "sounds": [
+      "frostbound:entity/villager/hum_low1",
+      "frostbound:entity/villager/hum_low2",
+      "frostbound:entity/villager/hum_low3"
+    ]
+  },
+  "entity.villager.hum_high": {
+    "subtitle": "subtitles.frostbound.entity.villager.hum",
+    "sounds": [
+      "frostbound:entity/villager/hum_high1",
+      "frostbound:entity/villager/hum_high2",
+      "frostbound:entity/villager/hum_high3"
+    ]
   }
 }

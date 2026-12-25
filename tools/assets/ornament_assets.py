@@ -12,7 +12,7 @@ HUNG = (("evergreen_wreath", "Evergreen Wreath"), ("red_stocking", "Red Stocking
 
 
 def blocks(B) -> list:
-    return [B("porcelain_angel", "Porcelain Angel", model="angel", tool=None), *(B(i, name, model="hung", tool=None) for i, name in HUNG)]
+    return [B("porcelain_angel", "Porcelain Angel", model="angel", tool=None), *(B(i, name, model="hung", tool=None, loot=f"filled:{NS}:gameplay/stocking" if i.endswith("stocking") else "self") for i, name in HUNG)]
 
 
 def part(frm, to, uv) -> dict:
@@ -96,6 +96,18 @@ def cut_out(name: str, picture) -> list:
     return out
 
 
+def goods(parcel: str) -> list:
+    """What looks out over the cuff of a stocking that has been filled: the crook of a candy cane, and the corner of a parcel."""
+    def of(sheet, frm, to, uv):
+        u0, v0 = uv
+        (x0, y0, z0), (x1, y1, z1) = frm, to
+        w, h, d = x1 - x0, y1 - y0, z1 - z0
+        size = {"north": (w, h), "south": (w, h), "east": (d, h), "west": (d, h), "up": (w, d), "down": (w, d)}
+        return {"from": list(frm), "to": list(to), "faces": {side: {"uv": [u0, v0, u0 + a, v0 + b], "texture": "#" + sheet} for side, (a, b) in size.items()}}
+    return [of("cane", (9.6, 13.5, 13.7), (10.6, 16.6, 14.7), (4, 2)), of("cane", (10.6, 15.6, 13.7), (12.4, 16.6, 14.7), (7, 5)), of("cane", (11.4, 14.6, 13.7), (12.4, 15.6, 14.7), (8, 8)),
+            of("parcel", (5.4, 13.5, 13.4), (8.4, 15.8, 15.3), (6.5, 6))]
+
+
 def model(b, g) -> str | None:
     if b.model == "hung":
         from PIL import Image
@@ -104,7 +116,14 @@ def model(b, g) -> str | None:
         with Image.open(os.path.join(g.ASSETS, "textures", "block", b.id + ".png")) as pic:
             boxes = cut_out(b.id, pic.convert("RGBA"))
         g.w(os.path.join(g.ASSETS, "models", "block", b.id + ".json"), {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {"particle": me, "sheet": me}, "elements": boxes})
-        g.w(os.path.join(g.ASSETS, "blockstates", b.id + ".json"), {"variants": {f"facing={d}": {"model": me} | ({"y": 90 * i} if i else {}) for i, d in enumerate(("north", "east", "south", "west"))}})
+        full = b.id.endswith("stocking")
+        if full:
+            parcel = "green" if b.id.startswith("red") else "red"
+            g.w(os.path.join(g.ASSETS, "models", "block", b.id + "_filled.json"), {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {
+                "particle": me, "sheet": me, "cane": f"{NS}:block/candy_cane_block", "parcel": f"{NS}:block/{parcel}_gift_block_side"}, "elements": boxes + goods(parcel)})
+        ways = [(d, {"y": 90 * i} if i else {}) for i, d in enumerate(("north", "east", "south", "west"))]
+        g.w(os.path.join(g.ASSETS, "blockstates", b.id + ".json"), {"variants": {f"facing={d},filled=true" if on else f"facing={d},filled=false" if full else f"facing={d}": {"model": me + "_filled" if on else me} | y
+                                                                                 for on in ((False, True) if full else (False,)) for d, y in ways}})
         return g.generated_item(b.id, me)
     if b.model != "angel":
         return None

@@ -462,6 +462,9 @@ def loot(b: B) -> None:
             *({"type": "minecraft:set_count", "add": True, "count": 1, "condition": {
                 "type": "minecraft:match_block", "blocks": me, "state": {d: "true"}}} for d in ("north", "east", "south", "west")),
             {"type": "minecraft:set_count", "add": True, "count": -1}, {"type": "minecraft:explosion_decay"}]}], "rolls": 1}]))
+    elif kind == "filled":                          # whatever somebody has put into it comes out too
+        w(path, table(me, [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1},
+                           {"condition": {"type": "minecraft:match_block", "blocks": me, "state": {"filled": "true"}}, "entries": [{"type": "minecraft:loot_table", "value": arg}], "rolls": 1}]))
     elif kind == "silk":
         w(path, table(me, [{"condition": "minecraft:tool/can_silk_touch",
                             "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1}]))

@@ -12,6 +12,22 @@
         }
       ],
       "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "frostbound:red_stocking",
+        "state": {
+          "filled": "true"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "frostbound:gameplay/stocking"
+        }
+      ],
+      "rolls": 1
     }
   ],
   "random_sequence": "frostbound:blocks/red_stocking"

@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Old tunes that everybody knows and nobody owns, for the notes a note block can play: F sharp 3 to F sharp 5. A note is a pitch and how many beats it lasts; two pitches with a plus sound together.
  */
-enum Carol {
+public enum Carol {
     JINGLE_BELLS(2.6, "E4-2 E4-2 E4-4 E4-2 E4-2 E4-4 E4-2 G4-2 C4-3 D4-1 E4-8 F4-2 F4-2 F4-3 F4-1 F4-2 E4-2 E4-2 E4-1 E4-1 G4-2 G4-2 F4-2 D4-2 C4+G4-8"),
     DECK_THE_HALLS(2.8, "G4-3 F4-1 E4-2 D4-2 C4-2 D4-2 E4-2 C4-2 D4-1 E4-1 F4-1 D4-1 E4-3 D4-1 C4-2 B3-2 C4-4 D4-3 E4-1 F4-2 D4-2 E4-3 F4-1 G4-2 D4-2 E4-1 F#4-1 G4-2 A4-1 B4-1 C5-2 B4-2 A4-2 G4+B4-6"),
     MERRY_CHRISTMAS(3.0, "D4-2 G4-2 G4-1 A4-1 G4-1 F#4-1 E4-2 E4-2 E4-2 A4-2 A4-1 B4-1 A4-1 G4-1 F#4-2 D4-2 D4-2 B4-2 B4-1 C5-1 B4-1 A4-1 G4-2 E4-2 D4-1 D4-1 E4-2 A4-2 F#4-2 G4+D4-6"),
@@ -34,14 +34,14 @@ enum Carol {
             SoundEvents.NOTE_BLOCK_IRON_XYLOPHONE, SoundEvents.NOTE_BLOCK_GUITAR, SoundEvents.NOTE_BLOCK_COW_BELL);
     private static final int LOWEST = 54, HIGHEST = 78;
 
-    record Note(int tick, int pitch) {
+    public record Note(int tick, int pitch) {
         /** As a note block is tuned. */
-        float speed() { return (float) Math.pow(2, (pitch - 66) / 12.0); }
+        public float speed() { return (float) Math.pow(2, (pitch - 66) / 12.0); }
     }
 
-    final List<Note> notes;
+    public final List<Note> notes;
     /** How long it takes, in ticks. */
-    final int length;
+    public final int length;
 
     Carol(double beat, String score) {
         List<Note> all = new ArrayList<>();

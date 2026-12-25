@@ -97,6 +97,8 @@ neoForge {
 
         gameTestServer {
             type = "gameTestServer"
+            // -Ptests=frostbound:gift_* runs only those
+            if (project.hasProperty("tests")) programArguments.addAll("--tests", project.property("tests").toString())
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 

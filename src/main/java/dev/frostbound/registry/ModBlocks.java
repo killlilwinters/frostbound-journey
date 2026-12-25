@@ -271,8 +271,12 @@ public final class ModBlocks {
         p -> p.mapColor(MapColor.TERRACOTTA_WHITE).strength(0.3f).sound(BlockSoundSets.DECORATED_POT).noOcclusion().pushReaction(PushReaction.POPPED));
 
     public static final DeferredBlock<dev.frostbound.block.WallDecorBlock> EVERGREEN_WREATH = hung("evergreen_wreath", MapColor.PLANT, BlockSoundSets.CHERRY_LEAVES, 1, 0, 15, 15, 3);
-    public static final DeferredBlock<dev.frostbound.block.WallDecorBlock> RED_STOCKING = hung("red_stocking", MapColor.COLOR_RED, BlockSoundSets.WOOL, 4, 1, 14, 16, 3);
-    public static final DeferredBlock<dev.frostbound.block.WallDecorBlock> GREEN_STOCKING = hung("green_stocking", MapColor.COLOR_GREEN, BlockSoundSets.WOOL, 4, 1, 14, 16, 3);
+    public static final DeferredBlock<dev.frostbound.block.StockingBlock> RED_STOCKING = stocking("red_stocking", MapColor.COLOR_RED);
+    public static final DeferredBlock<dev.frostbound.block.StockingBlock> GREEN_STOCKING = stocking("green_stocking", MapColor.COLOR_GREEN);
+
+    private static DeferredBlock<dev.frostbound.block.StockingBlock> stocking(String name, MapColor color) {
+        return register(name, p -> new dev.frostbound.block.StockingBlock(p, 4, 1, 14, 16, 3), p -> p.mapColor(color).noCollision().noOcclusion().instabreak().ignitedByLava().sound(BlockSoundSets.WOOL).pushReaction(PushReaction.POPPED));
+    }
 
     private static DeferredBlock<dev.frostbound.block.WallDecorBlock> hung(String name, MapColor color, net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.sounds.BlockSoundSet> sound, int x0, int y0, int x1, int y1, int out) {
         return register(name, p -> new dev.frostbound.block.WallDecorBlock(p, x0, y0, x1, y1, out), p -> p.mapColor(color).noCollision().noOcclusion().instabreak().ignitedByLava().sound(sound).pushReaction(PushReaction.POPPED));

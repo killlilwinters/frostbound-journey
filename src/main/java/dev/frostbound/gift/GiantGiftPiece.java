@@ -178,7 +178,9 @@ final class GiantGiftPiece extends StructurePiece {
     private static <T extends Entity> @Nullable T add(WorldGenLevel level, EntityType<T> type, BlockPos at, Direction look, Consumer<T> dress) {
         T entity = type.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (entity == null) return null;
-        entity.snapTo(at.getX() + 0.5, at.getY() + 0.02, at.getZ() + 0.5, look.toYRot(), 0);
+        var ground = level.getBlockState(at).getCollisionShape(level, at);                                   // snow lies deep in places
+        entity.snapTo(at.getX() + 0.5, at.getY() + 0.02 + (ground.isEmpty() ? 0 : ground.max(Direction.Axis.Y)), at.getZ() + 0.5, look.toYRot(), 0);
+        for (int k = 0; k < 6 && !level.noCollision(entity, entity.getBoundingBox().deflate(0.05)); k++) entity.setPos(entity.getX(), entity.getY() + 0.5, entity.getZ());
         if (entity instanceof Mob mob) {
             mob.setYHeadRot(look.toYRot());
             mob.setYBodyRot(look.toYRot());

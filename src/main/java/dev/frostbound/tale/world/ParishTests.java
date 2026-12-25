@@ -116,7 +116,7 @@ public final class ParishTests {
                 BlockState soil = (y > GROUND ? Blocks.AIR : y == GROUND ? Blocks.GRASS_BLOCK : y > GROUND - 4 ? Blocks.DIRT : Blocks.STONE).defaultBlockState();
                 for (int dx = 0; dx < 16; dx++) for (int dz = 0; dz < 16; dz++) section.setBlockState(dx, y & 15, dz, soil);
             }
-            Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG));
+            Heightmap.primeHeightmaps(chunk, EnumSet.allOf(Heightmap.Types.class));
         }
     }
 
@@ -125,7 +125,10 @@ public final class ParishTests {
     }
 
     /** Nothing may hang in the air, stand where it could not, reach out of its place or be a chest without anything in it. Returns how many containers it holds. */
-    public static int look(ServerLevel level, int x, int z, String name, int half, List<String> faults) {
+    static int look(ServerLevel level, int x, int z, String name, int half, List<String> faults) { return look(level, x, z, name, half, faults, false); }
+
+    /** With {@code corners} it is enough if blocks touch at an edge, as the loops of a bow do. */
+    public static int look(ServerLevel level, int x, int z, String name, int half, List<String> faults, boolean corners) {
         Set<BlockPos> left = new HashSet<>();
         TreeMap<String, Integer> wrong = new TreeMap<>();
         int stocked = 0, wide = 0;
@@ -155,6 +158,10 @@ public final class ParishTests {
             for (Direction d : Direction.values()) {
                 BlockPos next = at.relative(d);
                 if (left.remove(next)) open.add(next);
+            }
+            if (corners) for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+                BlockPos next = p.immutable();
+                if (next.distManhattan(at) == 2 && left.remove(next)) open.add(next);
             }
             // a roof of stairs holds together at its edges
             if (level.getBlockState(at).getBlock() instanceof StairBlock) for (Direction d : Direction.Plane.HORIZONTAL) for (int up = -1; up <= 1; up += 2) {

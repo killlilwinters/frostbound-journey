@@ -1,0 +1,33 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 22
+  },
+  "additional_wants": {
+    "id": "frostbound:ice_solstice_shard",
+    "count": 4
+  },
+  "gives": {
+    "id": "minecraft:iron_pickaxe",
+    "count": 1
+  },
+  "max_uses": 2,
+  "xp": 15,
+  "reputation_discount": 0.2,
+  "given_item_modifier": [
+    {
+      "type": "minecraft:set_enchantments",
+      "enchantments": {
+        "minecraft:silk_touch": 1,
+        "minecraft:unbreaking": 2
+      }
+    },
+    {
+      "type": "minecraft:set_name",
+      "name": {
+        "translate": "item.frostbound.crystal_cutters_pickaxe"
+      },
+      "target": "item_name"
+    }
+  ]
+}

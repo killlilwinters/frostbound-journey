@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 1
+  },
+  "gives": {
+    "id": "frostbound:red_ornament_glass",
+    "count": 4
+  },
+  "max_uses": 6,
+  "xp": 1,
+  "reputation_discount": 0.05
+}

@@ -1,0 +1,13 @@
+{
+  "values": {
+    "frostbound:winter_merchant": {
+      "loot_table": "frostbound:gameplay/hero_of_the_village/winter_merchant_gift"
+    },
+    "frostbound:pyrotechnician": {
+      "loot_table": "frostbound:gameplay/hero_of_the_village/pyrotechnician_gift"
+    },
+    "frostbound:fair_croupier": {
+      "loot_table": "frostbound:gameplay/hero_of_the_village/fair_croupier_gift"
+    }
+  }
+}

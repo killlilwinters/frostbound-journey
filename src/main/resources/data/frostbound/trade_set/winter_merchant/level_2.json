@@ -8,7 +8,9 @@
     "frostbound:winter_merchant/2/emerald_festive_scarf",
     "frostbound:winter_merchant/2/emerald_santa_hat",
     "frostbound:winter_merchant/2/emerald_elf_cap",
-    "frostbound:winter_merchant/2/emerald_woolen_ear_flap_hat"
+    "frostbound:winter_merchant/2/emerald_woolen_ear_flap_hat",
+    "frostbound:winter_merchant/2/small_pink_lollipop_emerald",
+    "frostbound:winter_merchant/2/small_green_lollipop_emerald"
   ],
   "random_sequence": "frostbound:trade_set/winter_merchant/level_2"
 }

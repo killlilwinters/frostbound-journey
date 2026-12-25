@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,filled=false": {
       "model": "frostbound:block/green_stocking"
     },
-    "facing=east": {
+    "facing=east,filled=false": {
       "model": "frostbound:block/green_stocking",
       "y": 90
     },
-    "facing=south": {
+    "facing=south,filled=false": {
       "model": "frostbound:block/green_stocking",
       "y": 180
     },
-    "facing=west": {
+    "facing=west,filled=false": {
       "model": "frostbound:block/green_stocking",
+      "y": 270
+    },
+    "facing=north,filled=true": {
+      "model": "frostbound:block/green_stocking_filled"
+    },
+    "facing=east,filled=true": {
+      "model": "frostbound:block/green_stocking_filled",
+      "y": 90
+    },
+    "facing=south,filled=true": {
+      "model": "frostbound:block/green_stocking_filled",
+      "y": 180
+    },
+    "facing=west,filled=true": {
+      "model": "frostbound:block/green_stocking_filled",
       "y": 270
     }
   }

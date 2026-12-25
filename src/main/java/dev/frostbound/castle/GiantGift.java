@@ -143,7 +143,7 @@ public final class GiantGift extends Canvas {
         String r = paper.ribbon;
         if (half < 4) {
             boolean across = chance(0.5);
-            for (int[] c : new int[][] {{0, 0}, {-1, 0}, {1, 0}, {0, 1}, {-2, 1}, {2, 1}, {-1, 2}, {1, 2}}) set(across ? 0 : c[0], y + c[1], across ? c[0] : 0, r);
+            for (int[] c : new int[][] {{0, 0}, {-1, 0}, {1, 0}, {0, 1}, {-1, 1}, {1, 1}, {-2, 1}, {2, 1}, {-1, 2}, {1, 2}}) set(across ? 0 : c[0], y + c[1], across ? c[0] : 0, r);
             if (half == 3) for (int s = -1; s <= 1; s += 2) set(across ? s : 0, y, across ? 0 : s, r);
             return;
         }
@@ -179,7 +179,7 @@ public final class GiantGift extends Canvas {
         int out = half > 3 ? 1 : 0;
         for (int x = -half - 4; x <= half + 4; x++) for (int z = -half - 4; z <= half + 4; z++) {
             int far = Math.max(Math.abs(x), Math.abs(z)) - half;
-            if (far < 1 || Math.abs(x) < 3 && z > 0) continue;
+            if (far < 1 || Math.abs(x) < 3 && z > 0 || !untouched(x, 0, z)) continue;
             double turn = Math.cos(Math.atan2(z, x) - from), high = (turn - 0.25) * (half > 3 ? 3.4 : 2.4) - (far - 1) * 0.9 + noise(x, z, 5, seed) * 0.8 - 0.2;
             for (int y = 0; y < high && y < tall - 1 - out; y++) soft(x, y, z, "snow_block");
             if (high > 0) leg(x, z, "snow_block");
@@ -247,7 +247,7 @@ public final class GiantGift extends Canvas {
     /** One good block, on velvet, between four candles. */
     private void cushion() {
         int s = sunk(0);
-        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) set(x, -s, z, carpet(paper.ribbon));
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) set(x, -sunk(x), z, carpet(paper.ribbon));
         set(0, -s, 0, paper.ribbon);
         set(0, 1 - s, 0, pick("gold_block", "gold_block", "emerald_block", "lapis_block", "amethyst_block", "frostbound:aurora_star_block", "frostbound:ice_solstice_crystal_block", "frostbound:gold_solstice_crystal_block", "diamond_block", "frostbound:celestial_star_crystal"));
         for (int x = -1; x <= 1; x += 2) for (int z = -1; z <= 1; z += 2) if (sunk(x) == s) set(x, -s, z, "white_candle candles=" + between(1, 3) + " lit=true");
@@ -256,7 +256,8 @@ public final class GiantGift extends Canvas {
     /** Snow to the lid, and somewhere at the bottom of it a chest. */
     private void powder() {
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) for (int y = 0; y < tall; y++) set(x, y - sunk(x), z, "powder_snow");
-        chest(between(-1, 1), -sunk(0), 0, "gifts/giant_small", S);
+        int deep = between(-1, 1);
+        chest(deep, -sunk(deep), 0, "gifts/giant_small", S);
         // it creeps out under the lid
         for (int d = 0; d < 4; d++) {
             frame(0, 0, 0, d);
@@ -311,7 +312,10 @@ public final class GiantGift extends Canvas {
     /** Somebody was quicker. */
     private void iou() {
         torn(0, 1.6, 3);
-        for (int k = 0; k < 4; k++) set(between(-1, 1), -sunk(0), between(-1, 1), carpet(chance(0.5) ? paper.base : paper.ribbon));
+        for (int k = 0; k < 4; k++) {
+            int x = between(-1, 1);
+            set(x, -sunk(x), between(-1, 1), carpet(chance(0.5) ? paper.base : paper.ribbon));
+        }
         note(0, 1 - sunk(0), 1 - half, "giant_gift.debt", S);
         stand(half + 3, 0, 2, "thief", W);
     }
@@ -349,7 +353,7 @@ public final class GiantGift extends Canvas {
         set(1, 1, 0, "spruce_pressure_plate");
         set(2, 0, 0, "spruce_stairs facing=east half=bottom");
         book(w, 0, 1, "box", W);
-        set(w, 0, w, "barrel facing=up");
+        set(w, 0, w, "loom facing=west");
         set(w, 1, w, "frostbound:cocoa_mugs full=true mugs=2");
         set(w - 1, 0, w, "potted_spruce_sapling");
         set(0, tall - 1, 1, LAMP);
@@ -492,21 +496,21 @@ public final class GiantGift extends Canvas {
         int w = half - 1;
         floor((x, y, z) -> (x + z & 1) == 0 ? "frostbound:white_candy_block" : "pink_wool");
         String[] stock = {"frostbound:marshmallow_crate", "frostbound:cocoa_crate", "frostbound:red_gumdrop_block", "frostbound:yellow_gumdrop_block", "frostbound:lime_gumdrop_block", "frostbound:purple_gumdrop_block", "frostbound:wafer_block",
-            "frostbound:marshmallow_block", "frostbound:pink_marshmallow_block", "frostbound:candy_cane_block axis=y", "frostbound:lollipop_pink_swirl", "frostbound:lollipop_yellow_swirl", "barrel facing=up"};
+            "frostbound:marshmallow_block", "frostbound:pink_marshmallow_block", "frostbound:candy_cane_block", "frostbound:lollipop_pink_swirl", "frostbound:lollipop_yellow_swirl"};
         for (int d = 0; d < 4; d++) {
             frame(0, 0, 0, d);
             for (int u = -w; u < w; u++) {
                 int high = d == 0 ? Math.abs(u) < 2 ? 0 : 1 : (int) (hash(u, d, seed) * 3.4);
                 String one = stock[(int) (hash(u, d + 9, seed) * stock.length)];
                 for (int y = 0; y < high; y++) set(u, y, w, y > 0 && hash(u, y, seed) < 0.3 ? stock[(int) (hash(u + 7, y + d, seed) * stock.length)] : one);
-                if (high == 1 && hash(d, u, seed) < 0.5) set(u, 1, w, "frostbound:small_" + pick("red", "orange", "yellow", "green", "pink", "purple") + "_lollipop");
+                if (high == 1 && !one.endsWith("crate") && hash(d, u, seed) < 0.6) set(u, 1, w, pick("cake", "cake bites=2", "pink_candle candles=3", "frostbound:cocoa_mugs full=false mugs=2", "frostbound:pink_rock_candy_cluster facing=up", "frostbound:white_rock_candy_cluster facing=up"));
             }
         }
         frame(0, 0, 0, 0);
         // the counter, with a scale on it
         for (int x = -1; x <= 1; x++) set(x, 0, 0, "frostbound:dark_chocolate_planks");
         set(0, 1, 0, "frostbound:cocoa_mugs full=true mugs=1");
-        set(1, 1, 0, "frostbound:small_red_lollipop");
+        set(1, 1, 0, "cake");
         chest(-1, 0, -1, "gifts/giant_sweets", N);
         set(0, tall - 1, 0, LAMP);
         for (int k = 0; k < 9; k++) {
