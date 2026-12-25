@@ -243,6 +243,7 @@ record GulchOutskirts(Place ranch, int size, Place lookout, Place range, Place r
                 q[0] &= ~1;
                 q[1] &= ~1;
                 int h = m.at(q[0], q[1]);
+                if (found < ring[2] / 2 && t < 700 && h < range.floor + 5) continue;                                   // half of them up on the ledges, if there are any
                 if (h == CLIFF || h == RIVER && random.nextInt(2) > 0 || m.taken(q[0], q[1], 3) || rail != null && Math.hypot(q[0] - rail.u, q[1] - rail.v) < 9) continue;
                 double top = Math.max(h, -4) + 1.5;
                 if (!m.sees(range.u, range.v, range.floor + 1.6, q[0], q[1], top)) continue;
@@ -254,6 +255,18 @@ record GulchOutskirts(Place ranch, int size, Place lookout, Place range, Place r
                 found++;
             }
         }
+    }
+
+    /** Posts on both sides of the line of fire that say how far it is, every ten paces: u, v, how far. */
+    List<int[]> marks() {
+        List<int[]> marks = new ArrayList<>();
+        for (int far = 10; far <= 40; far += 10) for (int side = -1; side <= 1; side += 2) {
+            int[] q = range.ahead(far, side * (4 + far * 2 / 5));
+            if (targets.stream().allMatch(o -> Math.hypot(o[0] - q[0], o[1] - q[1]) > 3) && (rail == null || Math.hypot(q[0] - rail.u, q[1] - rail.v) > 7)
+                && lanes.stream().allMatch(o -> Math.hypot(o[0] - q[0], o[1] - q[1]) > 2) && (ranch == null || Math.max(Math.abs(q[0] - ranch.u), Math.abs(q[1] - ranch.v)) > size + 3))
+                marks.add(new int[] {q[0], q[1], far});
+        }
+        return marks;
     }
 
     // ------------------------------------------------------------------------- the lanes

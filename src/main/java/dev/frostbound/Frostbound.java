@@ -91,6 +91,7 @@ public final class Frostbound {
         CitadelModule.init(modBus);
         WorksModule.init(modBus);
         dev.frostbound.range.RangeModule.init(modBus);
+        dev.frostbound.raid.RaidModule.init(modBus);
         PartyModule.init(modBus);
         SurvivalTests.init(modBus);
         MusicTests.init(modBus);

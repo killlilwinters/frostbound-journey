@@ -180,6 +180,8 @@ LOOT = {
     'glacial_foreman': [drop('golden_confectioner_key', 1, 1, 0), drop('minecraft:blue_ice', 1, 3), drop('minecraft:diamond', 1, 3, 0), drop('raw_aurora_star', 1, 2, 0), drop('cocoa_ingot', 3, 7, 0)],
     'frost_pillager': [drop('minecraft:arrow', 0, 3), drop('minecraft:iron_nugget', 0, 4), drop('minecraft:emerald', 0, 1, player=True)],
     'frost_brute': [drop('minecraft:packed_ice', 1, 3), drop('minecraft:iron_ingot', 0, 2), drop('raw_aurora_star', 1, 1, chance=0.15)],
+    'rimehorn': [drop('minecraft:beef', 2, 5), drop('minecraft:leather', 1, 4), drop('minecraft:blue_ice', 1, 2), drop('raw_aurora_star', 1, 1, chance=0.25)],
+    'lobber': [drop('minecraft:packed_ice', 1, 4), drop('minecraft:rotten_flesh', 0, 2), drop('ice_solstice_shard', 1, 1, chance=0.12)],
     'undead_iceman': [drop('minecraft:rotten_flesh', 0, 2), drop('minecraft:bone', 0, 1), drop('minecraft:iron_ingot', 1, 1, chance=0.04)],
     'undead_ice_archer': [drop('minecraft:arrow', 0, 2), drop('minecraft:bone', 0, 2)],
     'frost_king': [drop('ice_solstice_shard', 6, 12, 0), drop('ruby_solstice_shard', 4, 8, 0), drop('emerald_solstice_shard', 4, 8, 0),
@@ -261,7 +263,7 @@ def world():
         'type': 'neoforge:add_features', 'biomes': [FB + 'gift_tundra', FB + 'frosted_pine_valley', FB + 'aurora_glacier'],
         'features': FB + 'snow_lichen_patches', 'step': 'vegetal_decoration'})
     fear = dict(ice_walker=9, ice_archer=15, frost_wraith=12, snowball_goblin=6, frost_pillager=15, frost_brute=14, undead_iceman=8,
-                undead_ice_archer=15, goblin_foreman=8, glacial_foreman=14, labyrinth_warden=14, gilded_warden=14, tallow_mimic=6, weeping_frost_statue=10, fallen_arch_deacon=20)
+                undead_ice_archer=15, rimehorn=14, lobber=16, goblin_foreman=8, glacial_foreman=14, labyrinth_warden=14, gilded_warden=14, tallow_mimic=6, weeping_frost_statue=10, fallen_arch_deacon=20)
     write(f'{DATA}/neoforge/data_maps/entity_type/acceptable_villager_distances.json', {
         'values': {FB + mob: {'acceptable_villager_distance': float(d)} for mob, d in fear.items()}})
 
@@ -272,6 +274,7 @@ MOBS = {
     'nutcracker_golem': 'Nutcracker Golem', 'ice_walker': 'Ice Walker', 'ice_archer': 'Ice Archer', 'frost_wraith': 'Frost Wraith',
     'snowball_goblin': 'Snowball Goblin', 'frost_pillager': 'Frost-Sworn Pillager', 'frost_brute': 'Frost Brute',
     'goblin_foreman': 'Goblin Foreman', 'glacial_foreman': 'Glacial Foreman',
+    'rimehorn': 'Rimehorn', 'lobber': 'Lobber',
     'undead_iceman': 'Undead Ice Man', 'undead_ice_archer': 'Undead Ice Archer', 'labyrinth_warden': 'Labyrinth Warden',
     'gilded_warden': 'Gilded Frost Warden', 'tallow_mimic': 'Tallow Mimic', 'fallen_arch_deacon': 'Fallen Arch-Deacon', 'weeping_frost_statue': 'Weeping Frost Statue'}
 VOICE = {  # ambient, hurt, death
@@ -283,6 +286,7 @@ VOICE = {  # ambient, hurt, death
     'frost_brute': ('Frost Brute rumbles', 'Frost Brute hurts', 'Frost Brute collapses'),
     'goblin_foreman': ('Goblin Foreman gives orders', 'Goblin Foreman yelps', 'Goblin Foreman clocks off'),
     'glacial_foreman': ('Glacial Foreman rumbles', 'Glacial Foreman hurts', 'Glacial Foreman breaks apart'),
+    'rimehorn': ('Rimehorn snorts', 'Rimehorn hurts', 'Rimehorn collapses'), 'lobber': ('Lobber groans', 'Lobber hurts', 'Lobber shatters'),
     'undead_iceman': ('Something thaws', 'Undead Ice Man hurts', 'Undead Ice Man dies'),
     'undead_ice_archer': ('Frozen bones creak', 'Undead Ice Archer hurts', 'Undead Ice Archer dies'),
     'labyrinth_warden': ('Labyrinth Warden breathes', 'Labyrinth Warden is hit', 'Labyrinth Warden falls'),
@@ -292,7 +296,7 @@ SET_PIECES = {
     'goblin_foreman.whistle': 'Whistle blows', 'glacial_foreman.armour': 'Blow glances off ice', 'glacial_foreman.bare': 'Ice armour bursts', 'glacial_foreman.freeze': 'Ice armour grows back',
     'reindeer.bells': 'Sleigh bells jingle', 'frost_wraith.shriek': 'Frost Wraith shrieks', 'frost_pillager.horn': 'War horn sounds',
     'frost_pillager.shoot': 'Frost Bolt fired', 'frost_brute.slam': 'Ground cracks', 'frost_brute.swing': 'Something heavy swings',
-    'labyrinth_warden.roar': 'Labyrinth Warden roars', 'ice_chunk.shatter': 'Ice shatters', 'nutcracker_golem.wind': 'Clockwork winds',
+    'rimehorn.bellow': 'Rimehorn bellows', 'labyrinth_warden.roar': 'Labyrinth Warden roars', 'ice_chunk.shatter': 'Ice shatters', 'nutcracker_golem.wind': 'Clockwork winds',
     'sled.glide': 'Sled glides'}
 
 
@@ -300,7 +304,7 @@ def fragments():
     lang = {'entity.frostbound.' + k: v for k, v in MOBS.items()}
     lang.update({f'item.frostbound.{k}_spawn_egg': v + ' Spawn Egg' for k, v in MOBS.items()})
     lang.update({'entity.frostbound.' + k: v for k, v in {
-        'frost_arrow': 'Freezing Arrow', 'frost_bolt': 'Frost Bolt', 'packed_snowball': 'Packed Snowball', 'ice_chunk': 'Ice Boulder',
+        'frost_arrow': 'Freezing Arrow', 'frost_bolt': 'Frost Bolt', 'packed_snowball': 'Packed Snowball', 'ice_chunk': 'Ice Boulder', 'lobbed_ice': 'Lump of Ice',
         'snowball_grenade': 'Snowball Grenade', 'sled': 'Sled'}.items()})
     lang.update({'item.frostbound.' + k: v for k, v in {
         'icicle_blade': 'Icicle Blade', 'crystalline_bow': 'Crystalline Bow', 'frost_repeater': 'Frost Repeater',
@@ -316,10 +320,11 @@ def fragments():
         for kind, text in zip(('ambient', 'hurt', 'death'), lines):
             lang[f'subtitles.frostbound.entity.{mob}.{kind}'] = text
     lang.update({'subtitles.frostbound.entity.' + k: v for k, v in SET_PIECES.items()})
+    lang.update({'subtitles.frostbound.event.raid.horn': 'A horn, far off', 'subtitles.frostbound.event.raid.drums': 'Drums in the snow'})
     write(f'{ROOT}/tools/assets/lang/mobs.json', lang)
 
     people = [FB + m for m in ('frost_king', 'permafrost_pylon', 'santa_claus', 'workshop_elf')]
-    legion = [FB + m for m in ('ice_walker', 'ice_archer', 'frost_wraith', 'frost_pillager', 'frost_brute', 'glacial_foreman', 'undead_iceman',
+    legion = [FB + m for m in ('ice_walker', 'ice_archer', 'frost_wraith', 'frost_pillager', 'frost_brute', 'glacial_foreman', 'rimehorn', 'lobber', 'undead_iceman',
                                'undead_ice_archer', 'labyrinth_warden', 'weeping_frost_statue', 'fallen_arch_deacon')]
     everyone = [FB + m for m in MOBS] + people
     hats = [FB + h for h in ('red_pom_pom_beanie', 'santa_hat', 'fur_trapper_hat', 'elf_cap', 'woolen_ear_flap_hat')]
@@ -329,12 +334,12 @@ def fragments():
         'entity_type|frostbound:frost_legion': legion + [FB + 'frost_king'],
         'entity_type|frostbound:blizzard_spawns': [FB + 'ice_walker', FB + 'ice_archer', FB + 'frost_wraith'],
         'entity_type|minecraft:immune_to_freezing': everyone,
-        'entity_type|minecraft:powder_snow_walkable_mobs': [m for m in everyone if m not in (FB + 'frost_brute', FB + 'glacial_foreman', FB + 'frost_king', FB + 'weeping_frost_statue', FB + 'fallen_arch_deacon')],
-        'entity_type|minecraft:undead': [FB + m for m in ('ice_walker', 'ice_archer', 'frost_wraith', 'undead_iceman', 'undead_ice_archer', 'labyrinth_warden', 'gilded_warden')],
+        'entity_type|minecraft:powder_snow_walkable_mobs': [m for m in everyone if m not in (FB + 'frost_brute', FB + 'glacial_foreman', FB + 'rimehorn', FB + 'lobber', FB + 'frost_king', FB + 'weeping_frost_statue', FB + 'fallen_arch_deacon')],
+        'entity_type|minecraft:undead': [FB + m for m in ('ice_walker', 'ice_archer', 'frost_wraith', 'undead_iceman', 'undead_ice_archer', 'lobber', 'labyrinth_warden', 'gilded_warden')],
         'entity_type|minecraft:can_equip_saddle': [FB + 'reindeer'],
         'entity_type|minecraft:fall_damage_immune': [FB + 'fallen_arch_deacon', FB + 'weeping_frost_statue', FB + 'frost_king', FB + 'santa_claus', FB + 'frost_wraith', FB + 'nutcracker_golem', FB + 'festive_snow_golem'],
         'entity_type|minecraft:arrows': [FB + 'frost_arrow', FB + 'frost_bolt', FB + 'candy_cane_arrow'],
-        'entity_type|minecraft:impact_projectiles': [FB + 'packed_snowball', FB + 'snowball_grenade', FB + 'ice_chunk', FB + 'solstice_star'],
+        'entity_type|minecraft:impact_projectiles': [FB + 'packed_snowball', FB + 'snowball_grenade', FB + 'ice_chunk', FB + 'lobbed_ice', FB + 'solstice_star'],
         'item|frostbound:reindeer_food': [FB + 'snow_lichen', 'minecraft:carrot', 'minecraft:golden_carrot'],
         'item|frostbound:dresses_snow_golems': hats + [FB + 'festive_scarf'],
         'item|frostbound:repairs_ice_weapons': [FB + 'ice_solstice_shard'],

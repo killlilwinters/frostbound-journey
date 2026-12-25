@@ -379,7 +379,61 @@ def pea_whistle(seed):
     return reverb(np.concatenate(parts), 0.9, 0.25, seed, 4200)
 
 
-SYNTH = {'fallen_arch_deacon/chant': (chant, 3, 0.8), 'weeping_frost_statue/weep': (weep, 4, 0.6), 'reindeer/bells': (bells, 3, 0.7), 'frost_pillager/horn': (war_horn, 1, 0.95), 'frost_wraith/shriek': (shriek, 2, 0.8),
+def bellow(seed):
+    """A shaggy animal the size of a cart: the voice comes up from the chest, breaks in the middle and goes out in a snort."""
+    rng = np.random.default_rng(seed)
+    end = 2.0 + 0.2 * (seed % 3)
+    t = t_axis(end)
+    arc = np.sin(np.pi * np.clip(t / (end * 0.8), 0, 1)) ** 0.8
+    pitch = 58 + 52 * arc + 4 * rng.standard_normal(len(t)).cumsum() / 200
+    ph = 2 * np.pi * np.cumsum(pitch) / SR
+    rough = 1 + 0.35 * np.sin(0.5 * ph) * np.clip((t - 0.35 * end) / 0.3, 0, 1)                    # the octave below creeps in
+    voice = np.tanh(2.2 * sum(np.sin(k * ph) / k ** 0.85 for k in range(1, 30))) * rough
+    voice = filtered(voice, lambda f: 0.7 * band(110, 50)(f) + band(300, 100)(f) + 0.7 * band(640, 150)(f) + 0.3 * band(1350, 300)(f))
+    air = filtered(rng.standard_normal(len(t)), lambda f: band(700, 300)(f) + 0.4 * band(1900, 600)(f))
+    snort = np.where(t > end - 0.42, np.exp(-np.clip(t - end + 0.42, 0, 9) * 9), 0.0)
+    env = np.clip(t / 0.16, 0, 1) * np.clip((end - 0.3 - t) / 0.55, 0, 1)
+    return reverb(norm(voice) * env + 0.16 * norm(air) * env + 0.3 * norm(air) * snort, 1.7, 0.36, seed, 1900)
+
+
+def far_horn(seed):
+    """The horn that calls them together, beyond the next ridge: two long low tones, and what the snow leaves of them."""
+    rng = np.random.default_rng(seed)
+    end = 5.2
+    t = t_axis(end)
+    out = np.zeros(len(t))
+    for start, length, f0 in ((0.0, 1.9, 73.4), (2.0, 2.8, 98.0 if seed % 2 else 87.3)):
+        s = np.clip(t - start, 0, length)
+        on = (t >= start) & (t < start + length)
+        swell = np.clip(s / 0.5, 0, 1) ** 1.4 * np.clip((length - s) / 0.9, 0, 1) * on
+        pitch = f0 * (1 - 0.045 * np.exp(-s * 6)) * (1 + 0.005 * np.sin(2 * np.pi * 4.6 * s) * np.clip(s - 0.7, 0, 1))
+        ph = 2 * np.pi * np.cumsum(pitch) / SR
+        out += np.tanh(1.3 * sum(np.sin(k * ph + 0.3 * k) * k ** -(1.9 - 0.8 * swell) for k in range(1, 16))) * swell
+    wind = filtered(rng.standard_normal(len(t)), band(500, 260)) * np.sin(np.pi * t / end)
+    far = filtered(norm(out) + 0.05 * norm(wind), lambda f: 1 / (1 + (f / 850) ** 2))
+    return reverb(far, 3.0, 0.55, seed, 1100)
+
+
+def war_drums(seed):
+    """Large skins beaten slowly by people who have a long way to go. One hears the blow late and the ground first."""
+    rng = np.random.default_rng(seed)
+    end = 6.0
+    out = np.zeros(int((end + 1.2) * SR))
+    beats = ([0, 1.5, 2.0, 3.0, 4.5, 5.0], [0, 1.0, 1.5, 3.0, 4.0, 4.25, 4.5])[seed % 2]
+    for b in beats:
+        strong = b in (0, 3.0)
+        for man in range(3):                                                                                     # never quite together
+            t = t_axis(1.1)
+            f0 = (52, 61, 70)[man] * rng.uniform(0.985, 1.015)
+            skin = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.7 * np.exp(-t * 30))) / SR) * np.exp(-t * (4.2 + man)) + 0.35 * np.sin(2 * np.pi * f0 * 1.59 * t) * np.exp(-t * 9)
+            hit = filtered(rng.standard_normal(len(t)), band(420, 220)) * np.exp(-t * 60)
+            i = int((b + 0.02 + abs(rng.normal(0, 0.014))) * SR)
+            out[i:i + len(t)] += (np.tanh(1.6 * skin) + 0.12 * norm(hit)) * (1.0 if strong else 0.62) * (1 - 0.2 * man)
+    return reverb(filtered(out, lambda f: 1 / (1 + (f / 700) ** 2)), 1.8, 0.32, seed, 900)
+
+
+SYNTH = {'rimehorn/bellow': (bellow, 3, 0.95), 'raid/horn': (far_horn, 2, 0.9), 'raid/drums': (war_drums, 2, 0.9),
+         'fallen_arch_deacon/chant': (chant, 3, 0.8), 'weeping_frost_statue/weep': (weep, 4, 0.6), 'reindeer/bells': (bells, 3, 0.7), 'frost_pillager/horn': (war_horn, 1, 0.95), 'frost_wraith/shriek': (shriek, 2, 0.8),
          'frost_wraith/whisper': (whisper, 3, 0.6), 'snowball_goblin/cackle': (cackle, 4, 0.7), 'frost_brute/slam': (slam, 2, 0.95),
          'goblin_foreman/whistle': (pea_whistle, 2, 0.6), 'nutcracker_golem/clockwork': (clockwork, 2, 0.6), 'labyrinth_warden/roar': (roar, 2, 0.95), 'sled/glide': (glide, 2, 0.5),
          'frost_king/roar': (king_roar, 2, 0.95), 'frost_king/voice': (king_voice, 3, 0.85), 'frost_king/breath': (king_breath, 2, 0.6),
@@ -414,6 +468,9 @@ EVENTS = {
     'goblin_foreman.whistle': ours('goblin_foreman/whistle'),
     'glacial_foreman.ambient': vanilla('entity.ravager.ambient', 0.6), 'glacial_foreman.hurt': vanilla('entity.ravager.hurt', 0.62), 'glacial_foreman.death': vanilla('entity.ravager.death', 0.55) + vanilla('block.glass.break', 0.5),
     'glacial_foreman.armour': vanilla('block.packed_ice.hit', 0.55), 'glacial_foreman.bare': ours('permafrost_pylon/shatter'), 'glacial_foreman.freeze': vanilla('block.powder_snow.place', 0.5) + vanilla('block.packed_ice.place', 0.6),
+    'rimehorn.ambient': vanilla('entity.ravager.ambient', 0.66, 0.9), 'rimehorn.hurt': vanilla('entity.ravager.hurt', 0.68), 'rimehorn.death': vanilla('entity.ravager.death', 0.62) + ours('rimehorn/bellow', 0.9, 0.72),
+    'rimehorn.bellow': ours('rimehorn/bellow'),
+    'lobber.ambient': vanilla('entity.drowned.ambient', 0.6, 0.9), 'lobber.hurt': vanilla('entity.drowned.hurt', 0.65), 'lobber.death': vanilla('entity.drowned.death', 0.6) + vanilla('block.packed_ice.break', 0.6),
     'undead_iceman.ambient': vanilla('entity.husk.ambient', 0.62, 0.7), 'undead_iceman.hurt': vanilla('entity.husk.hurt', 0.7), 'undead_iceman.death': vanilla('entity.husk.death', 0.66),
     'undead_ice_archer.ambient': vanilla('entity.bogged.ambient', 0.75), 'undead_ice_archer.hurt': vanilla('entity.bogged.hurt', 0.8), 'undead_ice_archer.death': vanilla('entity.bogged.death', 0.75),
     'labyrinth_warden.ambient': vanilla('entity.piglin_brute.ambient', 0.5), 'labyrinth_warden.hurt': vanilla('entity.iron_golem.damage', 0.7, 0.8), 'labyrinth_warden.death': ours('labyrinth_warden/roar', 1.0, 0.75),
@@ -439,7 +496,7 @@ def main():
         for i in range(count):
             write(f'{name}{i + 1}', make(900 + 37 * i + len(name)), peak)
     fragment = {'entity.' + k: {'subtitle': 'subtitles.frostbound.entity.' + k, 'sounds': v} for k, v in EVENTS.items()}
-    for k, v in {'event.citadel.fanfare': ours('citadel/fanfare'), 'event.citadel.chimes': ours('citadel/chimes'), 'item.solstice_scepter.shoot': ours('solstice_star/shoot')}.items():
+    for k, v in {'event.raid.horn': ours('raid/horn'), 'event.raid.drums': ours('raid/drums'), 'event.citadel.fanfare': ours('citadel/fanfare'), 'event.citadel.chimes': ours('citadel/chimes'), 'item.solstice_scepter.shoot': ours('solstice_star/shoot')}.items():
         fragment[k] = {'subtitle': 'subtitles.frostbound.' + k, 'sounds': v}
     path = os.path.join(ROOT, 'tools/assets/sounds/mobs.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)

@@ -535,6 +535,113 @@
       }
     ]
   },
+  "entity.rimehorn.ambient": {
+    "subtitle": "subtitles.frostbound.entity.rimehorn.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.ambient",
+        "type": "event",
+        "pitch": 0.66,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.rimehorn.hurt": {
+    "subtitle": "subtitles.frostbound.entity.rimehorn.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.hurt",
+        "type": "event",
+        "pitch": 0.68,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.rimehorn.death": {
+    "subtitle": "subtitles.frostbound.entity.rimehorn.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.death",
+        "type": "event",
+        "pitch": 0.62,
+        "volume": 1.0
+      },
+      {
+        "name": "frostbound:entity/rimehorn/bellow1",
+        "volume": 0.9,
+        "pitch": 0.72
+      },
+      {
+        "name": "frostbound:entity/rimehorn/bellow2",
+        "volume": 0.9,
+        "pitch": 0.72
+      },
+      {
+        "name": "frostbound:entity/rimehorn/bellow3",
+        "volume": 0.9,
+        "pitch": 0.72
+      }
+    ]
+  },
+  "entity.rimehorn.bellow": {
+    "subtitle": "subtitles.frostbound.entity.rimehorn.bellow",
+    "sounds": [
+      {
+        "name": "frostbound:entity/rimehorn/bellow1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/rimehorn/bellow2",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/rimehorn/bellow3",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.lobber.ambient": {
+    "subtitle": "subtitles.frostbound.entity.lobber.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.drowned.ambient",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.lobber.hurt": {
+    "subtitle": "subtitles.frostbound.entity.lobber.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.drowned.hurt",
+        "type": "event",
+        "pitch": 0.65,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.lobber.death": {
+    "subtitle": "subtitles.frostbound.entity.lobber.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.drowned.death",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.packed_ice.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ]
+  },
   "entity.undead_iceman.ambient": {
     "subtitle": "subtitles.frostbound.entity.undead_iceman.ambient",
     "sounds": [
@@ -1091,6 +1198,36 @@
       },
       {
         "name": "frostbound:entity/sled/glide2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "event.raid.horn": {
+    "subtitle": "subtitles.frostbound.event.raid.horn",
+    "sounds": [
+      {
+        "name": "frostbound:entity/raid/horn1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/raid/horn2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "event.raid.drums": {
+    "subtitle": "subtitles.frostbound.event.raid.drums",
+    "sounds": [
+      {
+        "name": "frostbound:entity/raid/drums1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/raid/drums2",
         "volume": 1.0,
         "pitch": 1.0
       }

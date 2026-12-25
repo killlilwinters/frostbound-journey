@@ -38,10 +38,11 @@ final class GulchTests {
         GulchOutskirts.Place stand = new GulchOutskirts.Place(1, 1, 0, 0);
         lots.add(new Town.Lot(1, 1, 7, (p, b, at) -> GulchGrounds.range(p, b, stand), true));
         lots.add(new Town.Lot(1, 1, 6, (p, b, at) -> GulchGrounds.rail(p, b, stand), true));
-        for (int k = 0; k < 3; k++) {
+        for (int k = 0; k < 6; k++) {
             int figure = k;
-            lots.add(new Town.Lot(1, 1, 1, (p, b, at) -> GulchGrounds.target(p, b, at, new GulchOutskirts.Place(20, 5, 0, 0), new int[] {1, 1}, figure), true));
+            lots.add(new Town.Lot(1, 1, 2, (p, b, at) -> GulchGrounds.target(p, b, at, new GulchOutskirts.Place(20, 5, 0, 0), new int[] {1, 1}, figure), true));
         }
+        lots.add(new Town.Lot(1, 1, 2, (p, b, at) -> GulchGrounds.mark(p, b, stand, 20), true));
         int people = 0, horses = 0, stocked = 0, n = 0;
         lots.removeIf(lot -> lot.v() < -20);                                                              // the first shaft and the way up need a cliff
         for (Town.Lot lot : lots) {

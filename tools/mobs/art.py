@@ -483,6 +483,14 @@ EGGS = {
         '.w....w..w....w.', '.lw..wl..lw..wl.', '..l..l....l..l..', B, '...DDDDDDDDDD...', '....EE....EE....', B, '.....wkkkkw.....',
         '.....wkkkkw.....', B, '..IIIIIIIIIIII..', '..I.I.I..I.I.I..'],
         dict(w='#f2fdff', l='#a9def3', D='#28557c', E='#c5fbff', k='#132a42', I='#39434f'))),
+    'rimehorn': ('#858c8e', [('#6d7476', 7), ('#a2a8a8', 4)], ([
+        '.....l...l......', '....ll..lll.....', '...DDDDDDDDDD...', '.hh.DDDDDDDD.hh.', 'hHhhDDDDDDDDhhHh', 'hH.hDsssssssh.Hh', 'hH..DEDDDDED..Hh', '.Hh..DDDDDD..hH.',
+        '..HhkkkkkkkkhH..', '...hkNkkkkNkh...', '....tkkkkkkt....', '....t......t....'],
+        dict(l='#9fd2e6', D='#4a5459', h='#b6cccf', H='#8fa9b0', s='#c9cfcf', E='#6ff0ff', k='#343c42', N='#14181c', t='#e2e6e2'))),
+    'lobber': ('#35544a', [('#2a443c', 7), ('#456a5d', 4)], ([
+        '....BBBBBBBB....', '...BBBBBBBBBB...', '...bbBBBBBBbb...', '...wBwwBBwwBw...', B, '.lLl.EE..EE.....', '.LLL.eE..Ee.....', 'lLlLl...........',
+        'LLlLL.kkkkkk....', 'LlLLl...........', 'lLLlL.cccccccc..', 'LLlLL.cccccccc..', '.LLL...cccccc...'],
+        dict(B='#6a5145', b='#523d34', w='#dbeaf0', l='#c3e4f0', L='#86b6cc', E='#5ff4ff', e='#e8ffff', k='#1c2f29', c='#4a3a33'))),
     'undead_iceman': ('#5e6b72', [('#49545b', 7), ('#7d9a8c', 4)], ([
         '..w..........w..', '..lw........wl..', '...IIIIIIIIII...', '...IIIIIIIIII...', B, '....EE....EE....', B, '......kkkk......',
         '.....k.kk.k.....', B, '...IIIIIIIIII...', '...I.IIIIII.I...'],

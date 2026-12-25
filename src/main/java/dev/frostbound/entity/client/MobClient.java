@@ -9,7 +9,6 @@ import dev.frostbound.Frostbound;
 import dev.frostbound.entity.ModEntities;
 import dev.frostbound.entity.client.GeoRenderers.Walker;
 import dev.frostbound.entity.client.GeoRenderers.Walker.Gait;
-import dev.frostbound.entity.projectile.IceChunk;
 import dev.frostbound.entity.vehicle.Sled;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
@@ -22,6 +21,8 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -44,6 +45,8 @@ public final class MobClient {
         renderers.registerRenderer(ModEntities.FROST_BRUTE, c -> new Walker<>(c, ModEntities.FROST_BRUTE.get(), Gait.HEAVY, 0.9F, true, false));
         renderers.registerRenderer(ModEntities.GOBLIN_FOREMAN, c -> new GeoRenderers.GoblinRenderer<>(c, ModEntities.GOBLIN_FOREMAN.get()));
         renderers.registerRenderer(ModEntities.GLACIAL_FOREMAN, c -> new GeoRenderers.ForemanRenderer<>(c, ModEntities.GLACIAL_FOREMAN.get()));
+        renderers.registerRenderer(ModEntities.RIMEHORN, c -> new Walker<>(c, ModEntities.RIMEHORN.get(), Gait.QUADRUPED, 1.1F, true, false));
+        renderers.registerRenderer(ModEntities.LOBBER, c -> new Walker<>(c, ModEntities.LOBBER.get(), Gait.BIPED, 0.6F, true, false));
         renderers.registerRenderer(ModEntities.UNDEAD_ICEMAN, c -> new Walker<>(c, ModEntities.UNDEAD_ICEMAN.get(), Gait.BIPED, 0.5F, true, true));
         renderers.registerRenderer(ModEntities.UNDEAD_ICE_ARCHER, c -> new Walker<>(c, ModEntities.UNDEAD_ICE_ARCHER.get(), Gait.BIPED, 0.5F, true, true));
         renderers.registerRenderer(ModEntities.LABYRINTH_WARDEN, c -> new Walker<>(c, ModEntities.LABYRINTH_WARDEN.get(), Gait.HEAVY, 0.7F, true, false));
@@ -54,7 +57,8 @@ public final class MobClient {
         renderers.registerRenderer(ModEntities.FROST_BOLT, c -> new FrostArrowRenderer(c, "frost_bolt", true));
         renderers.registerRenderer(ModEntities.PACKED_SNOWBALL, ThrownItemRenderer::new);
         renderers.registerRenderer(ModEntities.SNOWBALL_GRENADE, c -> new ThrownItemRenderer<>(c, 1.2F, false));
-        renderers.registerRenderer(ModEntities.ICE_CHUNK, IceChunkRenderer::new);
+        renderers.registerRenderer(ModEntities.ICE_CHUNK, c -> new IceChunkRenderer<>(c, 1.0F));
+        renderers.registerRenderer(ModEntities.LOBBED_ICE, c -> new IceChunkRenderer<>(c, 0.55F));
         renderers.registerRenderer(ModEntities.SLED, c -> new SledRenderer<>(c));
         CitadelRenderers.register(renderers);
         KeeperRenderers.register(renderers);
@@ -88,19 +92,22 @@ public final class MobClient {
     }
 
     /** A tumbling block of ice instead of a camera-facing sprite. */
-    private static final class IceChunkRenderer extends ThrownItemRenderer<IceChunk> {
-        IceChunkRenderer(EntityRendererProvider.Context context) {
+    private static final class IceChunkRenderer<T extends Entity & ItemSupplier> extends ThrownItemRenderer<T> {
+        private final float size;
+
+        IceChunkRenderer(EntityRendererProvider.Context context, float size) {
             super(context);
-            shadowRadius = 0.5F;
+            this.size = size;
+            shadowRadius = 0.5F * size;
         }
 
         @Override
         public void submit(ThrownItemRenderState state, PoseStack pose, SubmitNodeCollector nodes, CameraRenderState camera) {
             pose.pushPose();
-            pose.translate(0.0F, 0.45F, 0.0F);
+            pose.translate(0.0F, 0.45F * size, 0.0F);
             pose.rotateDegrees(Axis.YP, state.ageInTicks * 9.0F);
             pose.rotateDegrees(Axis.XP, state.ageInTicks * 17.0F);
-            pose.scale(3.6F, 3.6F, 3.6F);
+            pose.scale(3.6F * size, 3.6F * size, 3.6F * size);
             pose.translate(0.0F, -0.1875F, 0.0F); // dropped-block items float above their origin
             state.item.submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             pose.popPose();

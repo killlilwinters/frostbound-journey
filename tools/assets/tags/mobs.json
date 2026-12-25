@@ -12,6 +12,8 @@
     "frostbound:frost_pillager",
     "frostbound:frost_brute",
     "frostbound:glacial_foreman",
+    "frostbound:rimehorn",
+    "frostbound:lobber",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
     "frostbound:labyrinth_warden",
@@ -37,6 +39,8 @@
     "frostbound:frost_brute",
     "frostbound:goblin_foreman",
     "frostbound:glacial_foreman",
+    "frostbound:rimehorn",
+    "frostbound:lobber",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
     "frostbound:labyrinth_warden",
@@ -75,6 +79,7 @@
     "frostbound:frost_wraith",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
+    "frostbound:lobber",
     "frostbound:labyrinth_warden",
     "frostbound:gilded_warden"
   ],
@@ -99,6 +104,7 @@
     "frostbound:packed_snowball",
     "frostbound:snowball_grenade",
     "frostbound:ice_chunk",
+    "frostbound:lobbed_ice",
     "frostbound:solstice_star"
   ],
   "item|frostbound:reindeer_food": [

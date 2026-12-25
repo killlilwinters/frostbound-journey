@@ -33,6 +33,10 @@ public final class FrostboundConfig {
         public final ModConfigSpec.DoubleValue liberatedBlizzardNightChance;
         public final ModConfigSpec.IntValue blizzardSpawnMaxLight;
         public final ModConfigSpec.BooleanValue daytimePatrolsAfterGrace;
+        public final ModConfigSpec.BooleanValue villageRaids;
+        public final ModConfigSpec.DoubleValue villageRaidChance;
+        public final ModConfigSpec.DoubleValue villageRaidStayDays;
+        public final ModConfigSpec.IntValue villageRaidGapDays;
         // Warmth (spec §7)
         public final ModConfigSpec.BooleanValue warmthEnabled;
         public final ModConfigSpec.DoubleValue warmthDrainMultiplier;
@@ -77,6 +81,14 @@ public final class FrostboundConfig {
                 .defineInRange("blizzardSpawnMaxLight", 11, 0, 15);
             daytimePatrolsAfterGrace = b.comment("Ice Legion patrols roam overcast days after the grace period.")
                 .define("daytimePatrolsAfterGrace", true);
+            villageRaids = b.comment("In some stormy nights the Legion marches on a village somebody has lived in for a while.")
+                .define("villageRaids", true);
+            villageRaidChance = b.comment("Chance of such a raid per stormy night, once a village is due for one.")
+                .defineInRange("villageRaidChance", 0.2, 0.0, 1.0);
+            villageRaidStayDays = b.comment("How many days somebody has to have spent in a village before it can be raided.")
+                .defineInRange("villageRaidStayDays", 1.0, 0.0, 100.0);
+            villageRaidGapDays = b.comment("Days between two raids on the same village.")
+                .defineInRange("villageRaidGapDays", 5, 0, 1000);
             b.pop();
 
             b.comment("Warmth & frostbite").push("warmth");

@@ -414,7 +414,7 @@ final class GulchGrounds {
         return new Plan(here.moved(o), o, look);
     }
 
-    /** A long counter under an awning, looking out at the cliffs. The bell stands in the middle of it. Behind it there is room for everybody who comes to watch. */
+    /** A long counter under an awning, looking out at the cliffs. The bell stands at one end of it, out of the way of the arrows. Behind it there is room for everybody who comes to watch. */
     static void range(Plan from, Brush here, GulchOutskirts.Place place) {
         Plan p = at(from, here, place);
         Brush b = p.b;
@@ -428,7 +428,8 @@ final class GulchGrounds {
         }
         // the counter: casks at its ends, boards between them, and a flap where one gets through
         for (int u = -5; u <= 5; u++) p.put(u, 2, 1, Math.abs(u) == 5 || u == 0 || Math.abs(u) == 2 ? Brush.pillar(POST, p.right.getAxis()) : Plan.slab(ROOF_SLAB, true));
-        for (int u = -6; u <= 6; u += 4) for (int v = -2; v <= 2; v += 4) for (int y = 1; y <= 3; y++) p.put(u, v, y, y == 1 || Math.abs(u) == 6 ? Brush.pillar(POST, Direction.Axis.Y) : FENCE.get().defaultBlockState());
+        for (int u = -6; u <= 6; u += 4) for (int v = -2; v <= 2; v += 4) for (int y = 1; y <= 3; y++) if (v < 0 || Math.abs(u) == 6) p.put(u, v, y,     // nothing between the archer and the cliffs
+            y == 1 || Math.abs(u) == 6 ? Brush.pillar(POST, Direction.Axis.Y) : FENCE.get().defaultBlockState());
         for (int u = -7; u <= 7; u++) for (int v = -3; v <= 3; v++) {                                          // a striped awning, higher at the back
             boolean rim = v == 3 || v == -3 || Math.abs(u) == 7;
             BlockState cloth = Blocks.WOOL.pick(Math.floorMod(u, 4) < 2 ? DyeColor.ORANGE : DyeColor.YELLOW).defaultBlockState();
@@ -438,10 +439,10 @@ final class GulchGrounds {
         }
         for (int u = -5; u <= 5; u++) lights(b, p.at(u, 2, 3), p.ahead, true);
         for (int u = -4; u <= 4; u += 4) lamp(b, p.at(u, 0, 3));
-        p.put(0, 2, 2, RangeModule.BELL.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, back));
-        Clutter.sign(b, p.at(2, 2, 2), back, "gulch.range_best");
-        Clutter.sign(b, p.at(-2, 2, 2), back, "gulch.range_rounds");
-        p.open(-3, 2, 2, CocoaValley.mugs(b, true));
+        p.put(-4, 2, 2, RangeModule.BELL.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, back));
+        Clutter.sign(b, p.at(-3, 2, 2), back, "gulch.range_best");
+        Clutter.sign(b, p.at(-5, 2, 2), back, "gulch.range_rounds");
+        p.open(5, 2, 2, CocoaValley.mugs(b, true));
         p.open(4, 2, 2, Plan.candles(3));
         // a wall of boards at one end: what one ought to know
         for (int v = -1; v <= 1; v++) for (int y = 1; y <= 3; y++) p.put(-6, v, y, y == 3 ? Brush.pillar(BEAM, p.ahead.getAxis()) : PLANKS.get().defaultBlockState());
@@ -468,10 +469,42 @@ final class GulchGrounds {
             p.put(-7, v, 2, v == -4 ? Blocks.TARGET.defaultBlockState() : Brush.pillar(() -> Blocks.HAY_BLOCK, p.ahead.getAxis()));
         }
         snowman(b, p.at(6, -4, 1), p.ahead);
-        for (int u = -4; u <= -3; u++) for (int y = 5; y <= 6; y++) p.put(u + 3, -2, y, y == 5 ? FENCE.get() : PLANKS.get());
-        for (int u = -2; u <= 1; u++) p.put(u, -2, 6, PLANKS);
-        Clutter.plaque(b, p.at(0, -3, 6), back, "gulch.range");
-        Clutter.plaque(b, p.at(-1, -3, 6), back, "gulch.range");
+        // a false front like those in the street, toward whoever comes from the town
+        for (int u = -5; u <= 5; u++) for (int y = 5; y <= (Math.abs(u) <= 2 ? 7 : 6); y++) {
+            boolean rim = Math.abs(u) == 5 || Math.abs(u) == 2 && y == 7;
+            p.put(u, -3, y, rim ? Brush.pillar(POST, Direction.Axis.Y) : PLANKS.get().defaultBlockState());
+        }
+        for (int u = -6; u <= 6; u++) {
+            int y = Math.abs(u) <= 3 ? 8 : 7;
+            if (Math.abs(u) == 3) continue;
+            if (Math.abs(u) != 6) p.put(u, -3, y, Plan.slab(ROOF_SLAB, false));
+            if (Math.abs(u) != 6) b.snow(p.at(u, -3, y));
+        }
+        p.put(0, -3, 6, Blocks.TARGET);
+        for (int side = -1; side <= 1; side += 2) {
+            Clutter.plaque(b, p.at(side, -4, 6), back, "gulch.range");
+            wreath(b, p.at(side * 3, -4, 6), back);
+        }
+    }
+
+    /** A post at the edge of the line of fire with a lamp on it that says how far it is, and a piece of the fence that keeps the cattle out. */
+    static void mark(Plan from, Brush b, GulchOutskirts.Place range, int paces) {
+        Direction look = from.ahead;
+        for (int k = 0; k < range.look(); k++) look = look.getClockWise();
+        BlockPos o = from.o;
+        int g = b.ground(o.getX(), o.getZ(), Settlement.NONE);
+        if (g == Settlement.NONE || !b.level().getFluidState(o.atY(g + 1)).isEmpty() || !b.isOpen(o.atY(g + 1))) return;
+        BlockPos foot = o.atY(g + 1);
+        b.force(foot, Brush.pillar(POST, Direction.Axis.Y));
+        b.force(foot.above(), Brush.pillar(POST, Direction.Axis.Y));
+        Clutter.plaque(b, foot.above().relative(look.getOpposite()), look.getOpposite(), "gulch.paces_" + paces);
+        b.force(foot.above(2), LANTERN.get().defaultBlockState());
+        for (int k = -2; k <= 2; k++) {
+            BlockPos at = o.relative(look, k);
+            int h = b.ground(at.getX(), at.getZ(), Settlement.NONE);
+            if (k == 0 || h == Settlement.NONE || Math.abs(h - g) > 1 || b.chance(0.25)) continue;
+            if (b.isOpen(at.atY(h + 1)) && b.level().getFluidState(at.atY(h + 1)).isEmpty()) b.force(at.atY(h + 1), FENCE.get().defaultBlockState());
+        }
     }
 
     /** Nine figures in a row on a beam between two posts. One of them stands at a time, and so it seems to run. */
@@ -509,11 +542,35 @@ final class GulchGrounds {
             foot = foot.above();
         }
         if (!b.isOpen(foot) || !b.isOpen(foot.above())) return;
-        if (foot.getY() == g + 1 && figure % 3 != 0) {
-            b.force(foot, figure % 3 == 1 ? Clutter.barrel(Direction.UP) : Brush.pillar(() -> Blocks.HAY_BLOCK, look.getAxis()));
-            foot = foot.above();
+        boolean dry = foot.getY() == g + 1;
+        int stand = dry ? figure % 6 : 0;
+        BlockState hay = Brush.pillar(() -> Blocks.HAY_BLOCK, look.getAxis());
+        switch (stand) {
+            case 1 -> b.force(foot, Clutter.barrel(Direction.UP));
+            case 2 -> b.force(foot, hay);
+            case 4 -> b.force(foot, Brush.pillar(() -> Blocks.SPRUCE_LOG, Direction.Axis.Y));
+            case 5 -> {                                                                                       // on a pole, where one does not look for it
+                b.force(foot, FENCE.get().defaultBlockState());
+                b.force(foot.above(), FENCE.get().defaultBlockState());
+                b.force(foot.above(2), PLANKS.get().defaultBlockState());
+            }
+            default -> {}
         }
+        if (stand != 0 && stand != 3) foot = foot.above(stand == 5 ? 3 : 1);
         b.force(foot, RangeModule.TARGET.get().looking(look, figure));
+        for (Direction side : new Direction[] {look.getClockWise(), look.getCounterClockWise()}) {             // what it hides between, never in front of it
+            BlockPos q = at.relative(side);
+            int h = b.ground(q.getX(), q.getZ(), Settlement.NONE);
+            if (!dry || h != g || !b.isOpen(q.atY(h + 1)) || !b.chance(0.7)) continue;
+            BlockState thing = switch (stand) {
+                case 0 -> FENCE.get().defaultBlockState();
+                case 2 -> hay;
+                case 3 -> b.chance(0.5) ? Clutter.crate() : Clutter.barrel(Direction.UP);
+                case 4 -> Brush.pillar(() -> Blocks.SPRUCE_LOG, look.getAxis());
+                default -> null;
+            };
+            if (thing != null) b.force(q.atY(h + 1), thing);
+        }
         if (!b.get(foot.above()).isAir()) b.force(foot.above(), Brush.AIR);
     }
 }

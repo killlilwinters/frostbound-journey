@@ -95,8 +95,9 @@ final class AlmondGulch {
         for (int k = 0; k < out.targets().size(); k++) {
             int[] q = out.targets().get(k);
             int figure = k;
-            lots.add(new Town.Lot(q[0], q[1], 1, (p, b, at) -> GulchGrounds.target(p, b, at, out.range(), q, figure), true));
+            lots.add(new Town.Lot(q[0], q[1], 2, (p, b, at) -> GulchGrounds.target(p, b, at, out.range(), q, figure), true));
         }
+        for (int[] q : out.marks()) lots.add(new Town.Lot(q[0], q[1], 2, (p, b, at) -> GulchGrounds.mark(p, b, out.range(), q[2]), true));
         return lots;
     }
 

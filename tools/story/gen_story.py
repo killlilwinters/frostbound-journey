@@ -45,6 +45,7 @@ STORY = {
     "village_lights": ("root", "winter_market_stall", "task", "Lights in the Snow", "Find a festive village", finds("festive_village")),
     "reindeer": ("village_lights", "snow_lichen", "task", "Not Just a Horse", "Win a reindeer's trust", about("tame_animal", "reindeer")),
     "gulch_marksman": ("village_lights", "gulch_longbow", "goal", "Best Shot in the Gulch", "Shoot all three rounds at the archery range of Almond Gulch", None),
+    "village_held": ("village_lights", "minecraft:shield", "challenge", "Not Tonight", "Hold a village against the march of the Frost Legion", None),
     "fallen_star": ("root", "raw_aurora_star", "task", "A Star Under Your Feet", "Dig up a raw Aurora Star", has("raw_aurora_star")),
     "outpost": ("fallen_star", "war_banner", "task", "Where the Smoke Rises", "Find a Frost Raider outpost", finds("frost_raider_outpost")),
     "warden": ("outpost", "vault_key", "goal", "The Key Was Never Lost", "Defeat the Labyrinth Warden", about("player_killed_entity", "labyrinth_warden")),
@@ -77,7 +78,7 @@ def main():
         key = f"advancement.frostbound.{name}"
         lang[key] = title
         lang[key + ".description"] = text
-        display = {"icon": {"id": FB + icon}, "title": {"translate": key}, "description": {"translate": key + ".description"}, "frame": frame}
+        display = {"icon": {"id": icon if ":" in icon else FB + icon}, "title": {"translate": key}, "description": {"translate": key + ".description"}, "frame": frame}
         if parent is None:
             display |= {"background": MC + "block/packed_ice", "show_toast": False, "announce_to_chat": False}
         entry = {"display": display, "criteria": {"done": criterion or {"trigger": MC + "impossible"}}}
