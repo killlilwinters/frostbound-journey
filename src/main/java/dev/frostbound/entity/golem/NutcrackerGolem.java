@@ -12,6 +12,7 @@ import dev.frostbound.entity.MobSounds;
 import dev.frostbound.entity.ai.HeavyAttackGoal;
 import dev.frostbound.entity.ai.HeavyAttacks;
 import dev.frostbound.registry.ModItems;
+import dev.frostbound.village.VillageGuards;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -102,6 +103,7 @@ public class NutcrackerGolem extends IronGolem implements GeoEntity {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (tickCount % 200 == 7) VillageGuards.showUp(level, this);
         if (tickCount % 20 != 0 || tickCount < nextSalute || getTarget() != null) return;
         Player friend = level.getNearestPlayer(this, 6.0);
         if (friend != null && !friend.isSpectator() && getSensing().hasLineOfSight(friend)) salute();

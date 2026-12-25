@@ -33,6 +33,7 @@ final class Town {
     private final Supplier<? extends Block> post, lamp;
     private final int steep;
     private final Function<Settlement.Site, Lot[]> plan;
+    private int reach;
 
     /** @param steep how much higher or lower than the heart a lot may lie */
     Town(Settlement.Kind kind, int steep, Function<Brush, BlockState> lane, Supplier<? extends Block> post, Supplier<? extends Block> lamp, Lot... lots) {
@@ -47,6 +48,13 @@ final class Town {
         this.post = post;
         this.lamp = lamp;
         this.plan = plan;
+        this.reach = kind.radius();
+    }
+
+    /** For a place that has something outside its gates. Where it stands does not change by this. */
+    Town reaching(int far) {
+        reach = far;
+        return this;
     }
 
     /** Ground that does not differ by more than {@code even} within {@code reach} blocks. */
@@ -75,7 +83,7 @@ final class Town {
     }
 
     private Settlement.Site near(Brush b) {
-        return Settlement.near(b.level(), kind, b.at().getX(), b.at().getZ());
+        return Settlement.near(b.level(), kind, b.at().getX(), b.at().getZ(), reach);
     }
 
     boolean covers(Brush b, int margin) {
@@ -104,7 +112,7 @@ final class Town {
 
     boolean lanes(Brush b) {
         int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
-        Settlement.Site s = Settlement.near(b.level(), kind, x0 + 8, z0 + 8);
+        Settlement.Site s = Settlement.near(b.level(), kind, x0 + 8, z0 + 8, reach);
         if (s == null) return false;
         Lot[] lots = plan.apply(s);
         for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) {
@@ -128,7 +136,7 @@ final class Town {
     }
 
     boolean parts(Brush b) {
-        Settlement.Site s = Settlement.near(b.level(), kind, (b.at().getX() & ~15) + 8, (b.at().getZ() & ~15) + 8);
+        Settlement.Site s = Settlement.near(b.level(), kind, (b.at().getX() & ~15) + 8, (b.at().getZ() & ~15) + 8, reach);
         return s != null && parts(b, s);
     }
 

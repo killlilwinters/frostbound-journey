@@ -13,9 +13,12 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / "assets"))
 sys.path.insert(0, str(HERE.parent / "textures"))
+sys.path.insert(0, str(HERE))
+import canyon  # noqa: E402
 import soft  # noqa: E402
 import surfaces  # noqa: E402
 from boxmodel import brick as box, used  # noqa: E402
+from sweet_words import LORE  # noqa: E402
 
 RES = ROOT / "src/main/resources"
 ASSETS = RES / "assets/frostbound"
@@ -62,6 +65,13 @@ def names_and_tags():
         "minecraft:mineable/axe": ["frostbound:" + name for name in BLOCKS],
         "point_of_interest_type|minecraft:acquirable_job_site": ["frostbound:" + name for name in JOBS],
     })
+
+
+def lands():
+    """Which clothes people wear in which land. Whoever is born or cured there is dressed that way, and the golem they call as well."""
+    values = {"frostbound:" + path.stem: "minecraft:snow" for path in sorted((DATA / "worldgen/biome").glob("*.json"))}
+    values["frostbound:praline_caramel_badlands"] = "frostbound:canyon"
+    write(RES / "data/neoforge/data_maps/worldgen/biome/villager_types.json", {"values": {land: {"villager_type": people} for land, people in values.items()}})
 
 
 def recipes_and_loot():
@@ -192,6 +202,44 @@ def trades():
                 "amount": min(4 if (job, level) == ("winter_merchant", 1) else 3, len(keys)), "trades": keys, "random_sequence": f"frostbound:trade_set/{job}/level_{level}",
             })
 
+
+
+def canyon_trades():
+    """What only the people of the badlands deal in. The offers join the lists of the game and are kept to that dress by the merchant's looks,
+    the way the game keeps an acacia boat to the savanna."""
+    gazette = stack("minecraft:written_book")
+    title, author, pages = LORE["gulch_gazette"]
+    gazette["components"] = {"minecraft:written_book_content": {"title": title, "author": author, "generation": 1,
+                                                              "pages": [{"translate": f"book.frostbound.gulch_gazette.{i + 1}"} for i in range(len(pages))]}}
+    n = "frostbound:"
+    offers = {
+        "butcher": {1: [sell(n + "caramel_apple", 1, 3), sell(n + "hot_cocoa_mug", 1, 2)], 2: [sell("minecraft:cooked_beef", 1, 4), sell("minecraft:pumpkin_pie", 1, 4)],
+                    3: [buy(n + "caramel_bucket", 1), buy("minecraft:sugar", 24)], 4: [sell(n + "peppermint_bark", 2, 6)], 5: [sell(n + "golden_truffle", 9, uses=4)]},
+        "leatherworker": {1: [sell("minecraft:lead", 1, 2), buy("minecraft:hay_block", 5)], 2: [sell("minecraft:saddle", 6, uses=4), buy("minecraft:apple", 12)],
+                          3: [sell("minecraft:copper_horse_armor", 5, uses=4), buy("minecraft:golden_carrot", 6)], 4: [sell("minecraft:iron_horse_armor", 9, uses=4)],
+                          5: [sell("minecraft:golden_horse_armor", 14, uses=3)]},
+        "shepherd": {1: [sell(n + "cocoa_ingot", 1, 3), sell("minecraft:lantern", 1, 1)], 2: [sell(n + "chocolate_bricks", 1, 16), sell(n + "white_chocolate_strata", 1, 16)],
+                     3: [sell(n + "toasted_almond_rock", 1, 8), sell(n + "festive_scarf", 2, uses=6)], 4: [sell(n + "gilded_chocolate_bricks", 2, 8)], 5: [sell(n + "caramel_bucket", 3)]},
+        "fletcher": {1: [sell("minecraft:arrow", 1, 16)], 2: [sell("minecraft:lead", 1, 2)], 3: [sell("minecraft:spectral_arrow", 2, 8), sell("minecraft:target", 2, 3)], 4: [sell("minecraft:spyglass", 5, uses=4)], 5: [sell(n + "candy_cane_arrow", 3, 4)]},
+        "cleric": {1: [sell(n + "peppermint_essence", 1, 2), buy("minecraft:sugar", 24)], 2: [sell("minecraft:bone_meal", 1, 8), sell("minecraft:honey_bottle", 1, 2)], 3: [buy(n + "peppermint_essence", 9)],
+                   4: [sell("minecraft:golden_carrot", 2, 5)]},
+        "armorer": {1: [buy(n + "truffle_shard", 9), buy("minecraft:raw_gold", 5)], 2: [buy(n + "crystallized_sugar_shard", 8), buy("minecraft:raw_copper", 14)], 3: [sell(n + "truffle_shard", 2, 3), buy(n + "golden_truffle", 1, 5)],
+                    4: [sell("minecraft:gold_ingot", 2, 3)]},
+        "librarian": {1: [(stack(EMERALD), gazette, 6)], 2: [buy("minecraft:ink_sac", 5)], 4: [sell("minecraft:map", 1, 1)]},
+    }
+    for job, levels in offers.items():
+        for level, listed in levels.items():
+            keys = []
+            for wants, gives, uses in listed:
+                buying = gives["id"] == EMERALD
+                key = f"canyon/{job}/{level}/" + wants["id"].split(":")[1] + "_" + gives["id"].split(":")[1]
+                write(DATA / f"villager_trade/{key}.json", {
+                    "wants": wants, "gives": gives, "max_uses": uses, "xp": ((2, 10, 20, 30, 30) if buying else (1, 5, 10, 15, 30))[level - 1], "reputation_discount": 0.05,
+                    "merchant_predicate": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:predicates": {"minecraft:villager/variant": "frostbound:canyon"}}},
+                })
+                keys.append("frostbound:" + key)
+            assert len(keys) == len(set(keys))
+            write(RES / f"data/minecraft/tags/villager_trade/{job}/level_{level}.json", {"values": keys})
 
 
 # Three-shade ramps shared by the awning, the clothing, the token stacks and the items.
@@ -459,12 +507,19 @@ def outfits():
                 path = root / f"textures/entity/{mob}/{name}.png"
                 save(im, path)
                 write(path.with_suffix(".png.mcmeta"), {"villager": {"hat": "full"}})
+    for mob, undead in (("villager", False), ("zombie_villager", True)):
+        for kind, im in (("type", canyon.adult(undead)), ("baby", canyon.child(undead))):
+            path = ASSETS / f"textures/entity/{mob}/{kind}/canyon.png"
+            save(im, path)
+            write(path.with_suffix(".png.mcmeta"), {"villager": {"hat": "full"}})
 
 
 if __name__ == "__main__":
     names_and_tags()
+    lands()
     recipes_and_loot()
     trades()
+    canyon_trades()
     icons()
     workstations()
     outfits()

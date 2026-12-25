@@ -839,7 +839,7 @@
               "type": "minecraft:set_components",
               "components": {
                 "minecraft:written_book_content": {
-                  "title": "The Gulch Gazette, Last Issue",
+                  "title": "The Gulch Gazette, Two Issues",
                   "author": "Edith Inkwell",
                   "generation": 1,
                   "pages": [
@@ -860,6 +860,18 @@
                     },
                     {
                       "translate": "book.frostbound.gulch_gazette.6"
+                    },
+                    {
+                      "translate": "book.frostbound.gulch_gazette.7"
+                    },
+                    {
+                      "translate": "book.frostbound.gulch_gazette.8"
+                    },
+                    {
+                      "translate": "book.frostbound.gulch_gazette.9"
+                    },
+                    {
+                      "translate": "book.frostbound.gulch_gazette.10"
                     }
                   ]
                 }

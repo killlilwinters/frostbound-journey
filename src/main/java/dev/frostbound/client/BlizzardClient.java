@@ -1,8 +1,9 @@
 package dev.frostbound.client;
 
-import dev.frostbound.client.sound.WindLoopSound;
 import dev.frostbound.citadel.Whiteout;
+import dev.frostbound.client.sound.WindLoopSound;
 import dev.frostbound.config.FrostboundConfig;
+import dev.frostbound.raid.RaidModule;
 import dev.frostbound.registry.ModParticles;
 import dev.frostbound.registry.ModSounds;
 import dev.frostbound.survival.Exposure;
@@ -33,6 +34,8 @@ public final class BlizzardClient {
     private static float intensity;
     /** 0..1, how exposed the camera player is (eased). */
     private static float exposure;
+    /** While the Legion marches on a village the storm lets one see a little further. */
+    private static float clearing;
     /** The Frost King's storm: the same weather, but under a roof. */
     private static boolean whiteout;
     private static WindLoopSound outdoorLoop;
@@ -69,6 +72,7 @@ public final class BlizzardClient {
         boolean on = whiteout || ClientFrostState.blizzard() && level.dimension() == Level.OVERWORLD;
         float full = !whiteout && level.getBiome(player.blockPosition()).is(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE) ? 0.25F : 1.0F;       // it hardly reaches into a solstice glade
         intensity = approach(intensity, on ? full : 0.0F, whiteout || level.dimension() != Level.OVERWORLD ? 1.0F / 40.0F : 1.0F / 160.0F);
+        clearing = approach(clearing, player.getData(RaidModule.UNDER_RAID) ? 1.0F : 0.0F, 1.0F / 200.0F);
         exposure = approach(exposure, whiteout ? 1.0F : Exposure.of(level, player), 0.06F);
         if (intensity <= 0.001F) return;
 
@@ -145,7 +149,7 @@ public final class BlizzardClient {
         float scale = FrostboundConfig.CLIENT.blizzardFogIntensity.get().floatValue();
         // Indoors you still see the whiteout through the windows, just less of it.
         float strength = intensity * (0.55F + 0.45F * exposure) * Math.min(1.0F, scale);
-        float targetFar = 32.0F / Math.max(0.1F, scale);
+        float targetFar = Mth.lerp(clearing, 32.0F, 96.0F) / Math.max(0.1F, scale);
         var fog = event.getFogData();
         float far = Mth.lerp(strength, fog.environmentalEnd, Math.min(fog.environmentalEnd, targetFar));
         fog.environmentalEnd = far;

@@ -104,6 +104,8 @@ public final class MobItems {
         egg("frost_brute", ModEntities.FROST_BRUTE);
         egg("goblin_foreman", ModEntities.GOBLIN_FOREMAN);
         egg("glacial_foreman", ModEntities.GLACIAL_FOREMAN);
+        egg("rimehorn", ModEntities.RIMEHORN);
+        egg("lobber", ModEntities.LOBBER);
         egg("undead_iceman", ModEntities.UNDEAD_ICEMAN);
         egg("undead_ice_archer", ModEntities.UNDEAD_ICE_ARCHER);
         egg("labyrinth_warden", ModEntities.LABYRINTH_WARDEN);

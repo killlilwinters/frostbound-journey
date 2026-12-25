@@ -309,7 +309,7 @@ def calm(img: Image.Image, name: str, grain: float = 3.4, loud: float = 0.52) ->
 def finish(img: Image.Image, name: str) -> Image.Image:
     if name in PAINT:
         return PAINT[name]()
-    if any(part in name for part in LEAVE) or img.width not in (16, 32, 48) or img.width != img.height:
+    if name == "porcelain_angel" or any(part in name for part in LEAVE) or img.width not in (16, 32, 48) or img.width != img.height:
         return img
     plant = (np.asarray(img.convert("RGBA"))[..., 3] < 250).mean() > 0.02
     seed = re.sub(r"_\d+$", "", name)

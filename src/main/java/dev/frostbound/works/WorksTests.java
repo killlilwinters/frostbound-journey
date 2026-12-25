@@ -79,8 +79,14 @@ final class WorksTests {
                 t.assertTrue(count(level, c, ConfectioneryWorks.SHUTTER_BOX, s -> s.is(WorksModule.SHUTTER)) == 0, "The shutter is still down");
                 t.assertTrue(count(level, c, ConfectioneryWorks.BOILERS, s -> s.getBlock() instanceof CopperBulbBlock && !s.getValue(CopperBulbBlock.LIT)) == 0, "A lamp in the boiler house is dark");
                 for (int[] tap : ConfectioneryWorks.STEAM_TAPS) t.assertTrue(PipeNet.contents(see(level, c, tap[0], 3, tap[1])) == PipeContents.STEAM, "No steam over the tap at " + tap[0] + " " + tap[1] + ": " + see(level, c, tap[0], 3, tap[1]));
-                WorksKeeper.keep(level, c);
             })
+            .thenWaitUntil(() -> {
+                boolean here = WorksKeeper.awake(level, c);
+                // A test server with nothing else to do runs hundreds of ticks a second. The disk does not get any faster for that, so these ticks take as long as ordinary ones.
+                if (!here) java.util.concurrent.locks.LockSupport.parkNanos(50_000_000L);
+                t.assertTrue(here, "The creatures of the rooms have not been loaded");
+            })
+            .thenExecute(() -> WorksKeeper.keep(level, c))
             .thenExecuteAfter(3, () -> {
                 var goblins = level.getEntitiesOfClass(GoblinForeman.class, new AABB(c).inflate(60));
                 var giants = level.getEntitiesOfClass(GlacialForeman.class, new AABB(c).inflate(60));

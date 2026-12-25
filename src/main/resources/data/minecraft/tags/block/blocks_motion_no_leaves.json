@@ -251,6 +251,7 @@
     "frostbound:pressure_valve",
     "frostbound:vault_lock",
     "frostbound:confectioner_treasury_chest",
-    "frostbound:porcelain_angel"
+    "frostbound:porcelain_angel",
+    "frostbound:range_target"
   ]
 }

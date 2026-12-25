@@ -24,6 +24,12 @@
     "frostbound:undead_ice_archer": {
       "acceptable_villager_distance": 15.0
     },
+    "frostbound:rimehorn": {
+      "acceptable_villager_distance": 14.0
+    },
+    "frostbound:lobber": {
+      "acceptable_villager_distance": 16.0
+    },
     "frostbound:goblin_foreman": {
       "acceptable_villager_distance": 8.0
     },

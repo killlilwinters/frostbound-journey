@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LGL",
+    " N ",
+    "SSS"
+  ],
+  "key": {
+    "L": "minecraft:stick",
+    "G": "minecraft:gold_ingot",
+    "N": "minecraft:note_block",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "result": {
+    "id": "frostbound:range_bell",
+    "count": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "frostbound:item/gulch_longbow",
+  "textures": {
+    "layer0": "frostbound:item/gulch_longbow_pulling_2"
+  }
+}

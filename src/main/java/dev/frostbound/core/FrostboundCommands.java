@@ -7,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.context.CommandContext;
 import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.network.FrostboundNetworking;
+import dev.frostbound.raid.LegionRaids;
 import dev.frostbound.survival.BlizzardManager;
 import dev.frostbound.survival.Exposure;
 import dev.frostbound.survival.WarmthManager;
@@ -32,6 +33,7 @@ public final class FrostboundCommands {
                 .then(Commands.literal("cursed").executes(c -> setState(c, WorldState.CURSED_WINTER)))
                 .then(Commands.literal("liberated").executes(c -> setState(c, WorldState.LIBERATED_NEW_YEAR))))
             .then(works())
+            .then(raid())
             .then(Commands.literal("blizzard")
                 .then(Commands.literal("start").executes(c -> setBlizzard(c, true)))
                 .then(Commands.literal("stop").executes(c -> setBlizzard(c, false))))
@@ -49,6 +51,20 @@ public final class FrostboundCommands {
             return 1;
         }));
         return works;
+    }
+
+    /** The march on the village one stands in, without waiting for a storm. */
+    private static LiteralArgumentBuilder<CommandSourceStack> raid() {
+        return Commands.literal("raid")
+            .then(Commands.literal("start").executes(c -> say(c, LegionRaids.start(c.getSource().getPlayerOrException()))))
+            .then(Commands.literal("hurry").executes(c -> say(c, LegionRaids.hurry(c.getSource().getPlayerOrException()))))
+            .then(Commands.literal("info").executes(c -> say(c, LegionRaids.info(c.getSource().getPlayerOrException()))))
+            .then(Commands.literal("stop").executes(c -> say(c, LegionRaids.stop(c.getSource().getServer().overworld()))));
+    }
+
+    private static int say(CommandContext<CommandSourceStack> ctx, Component what) {
+        ctx.getSource().sendSuccess(() -> what, true);
+        return 1;
     }
 
     private static int info(CommandContext<CommandSourceStack> ctx) {

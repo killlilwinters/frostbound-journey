@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SW ",
+    " W ",
+    " WW"
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "W": "minecraft:green_wool"
+  },
+  "result": {
+    "id": "frostbound:green_stocking",
+    "count": 2
+  }
+}

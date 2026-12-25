@@ -1,6 +1,7 @@
 package dev.frostbound.realm;
 
 import com.mojang.serialization.MapCodec;
+import dev.frostbound.block.WallDecorBlock;
 import dev.frostbound.Frostbound;
 import dev.frostbound.registry.ModItems;
 import net.minecraft.core.registries.Registries;
@@ -27,8 +28,8 @@ public final class RealmModule {
                     .noLootTable().pushReaction(PushReaction.IMMOVEABLE));
     static final DeferredBlock<Block> CRATE = BLOCKS.registerSimpleBlock("elf_gift_crate",
             p -> p.strength(1).sound(BlockSoundSets.WOOD));
-    static final DeferredBlock<GarlandBlock> GARLAND = BLOCKS.registerBlock("festive_garland",
-            GarlandBlock::new, p -> p.noCollision().noOcclusion().instabreak().lightLevel(s -> 6)
+    static final DeferredBlock<WallDecorBlock> GARLAND = BLOCKS.registerBlock("festive_garland",
+            p -> new WallDecorBlock(p, 0, 2, 16, 16, 2), p -> p.noCollision().noOcclusion().instabreak().lightLevel(s -> 6)
                     .sound(BlockSoundSets.GRASS).pushReaction(PushReaction.POPPED));
     static final DeferredBlock<FrostTuft> TUFT = BLOCKS.registerBlock("frost_tuft", FrostTuft::new,
             p -> p.noCollision().noOcclusion().instabreak().replaceable().randomTicks().sound(BlockSoundSets.GRASS));

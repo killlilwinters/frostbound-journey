@@ -64,6 +64,7 @@ public final class WinterVillagers {
         STRUCTURES.register(modBus);
         ENTITIES.register(modBus);
         FlareBurns.init(modBus);
+        VillageGuards.init(modBus);
         WinterVillagerTests.init(modBus);
         NeoForge.EVENT_BUS.addListener(WinterVillagers::onInteract);
         WorldStart.install(NeoForge.EVENT_BUS);

@@ -1,0 +1,103 @@
+{
+  "values": {
+    "frostbound:apothecary_greenhouse_bog": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:astral_observatory_peaks": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:aurora_glacier": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:bellflower_ice_meadow": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:candlelit_waxwood": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:candy_cane_canyon": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:chocolate_river_valley": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:clockwork_frostwood_gorge": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:frost_coral_caverns": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:frosted_pine_valley": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:frozen_lantern_fjord": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:frozen_toybox_valley": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:gift_tundra": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:gingerbread_canyon": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:glass_pipe_caramel_gorge": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:heaven_touched_solstice_glade": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:hushed_parish": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:marshmallow_snowdrifts": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:midnight_astral_snowfield": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:music_box_glade": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:patchwork_downs": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:peppermint_geyser_springs": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:praline_caramel_badlands": {
+      "villager_type": "frostbound:canyon"
+    },
+    "frostbound:santas_realm": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:shattered_ornament_peaks": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:sleigh_bell_woods": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:snowglobe_terraces": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:solstice_crystal_caverns": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:spun_sugar_cloud_reefs": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:stained_glass_cathedral_glade": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:starlight_tinsel_canopy": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:sunken_frost_archives": {
+      "villager_type": "minecraft:snow"
+    },
+    "frostbound:toy_train_alpine_pass": {
+      "villager_type": "minecraft:snow"
+    }
+  }
+}

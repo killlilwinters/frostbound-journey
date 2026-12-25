@@ -63,6 +63,8 @@ public final class LegionSpawns {
         event.register(ModEntities.SNOWBALL_GOBLIN.get(), ground, surface, LegionSpawns::ambusher, replace);
         event.register(ModEntities.FROST_PILLAGER.get(), ground, surface, Monster::checkMonsterSpawnRules, replace);
         event.register(ModEntities.FROST_BRUTE.get(), ground, surface, Monster::checkMonsterSpawnRules, replace);
+        event.register(ModEntities.RIMEHORN.get(), ground, surface, Monster::checkMonsterSpawnRules, replace);
+        event.register(ModEntities.LOBBER.get(), ground, surface, Monster::checkMonsterSpawnRules, replace);
         event.register(ModEntities.UNDEAD_ICEMAN.get(), ground, surface, Monster::checkMonsterSpawnRules, replace);
         event.register(ModEntities.UNDEAD_ICE_ARCHER.get(), ground, surface, Monster::checkMonsterSpawnRules, replace);
         event.register(ModEntities.LABYRINTH_WARDEN.get(), ground, surface, Monster::checkMonsterSpawnRules, replace);

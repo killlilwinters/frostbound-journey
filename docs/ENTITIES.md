@@ -25,3 +25,11 @@ garrison never needs the entity classes.
 | `santa_claus` | Cannot be hurt. Captive, then host and royal shop | 0.8 × 2.1 | M7 |
 | `workshop_elf` | Hints and a daily treat, trades after the liberation. Three coats | 0.5 × 1.25 | M7 |
 | `solstice_star` | Bolt of the Scepter of the Solstice | 0.4 × 0.4 | M7 |
+| `fallen_arch_deacon` | Boss of the great cathedral | see `KeeperModule` | AM9b |
+| `weeping_frost_statue` | Moves only while nobody looks | see `KeeperModule` | AM9b |
+| `gilded_warden` | Keeps the crypt beneath the abbey | 0.9 × 2.6 | AM9 |
+| `tallow_mimic` | Lies among the candles of the waxwood | 1.0 × 1.2 | AM9 |
+| `goblin_foreman`, `glacial_foreman` | The two who give the orders in the Confectionery Works | 0.5 × 1.15, 1.5 × 3.0 | AM10 |
+| `rimehorn` | Walks in front when the Legion marches on a village: paws, charges, is dazed by a wall | 2.1 × 2.4 | AM10b |
+| `lobber` | Throws ice in a high arc, at people and at wooden houses | 0.95 × 2.0 | AM10b |
+| `lobbed_ice` | What it throws. Breaks one block of `raid_fragile` | 0.5 × 0.5 | AM10b |

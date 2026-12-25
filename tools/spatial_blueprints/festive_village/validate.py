@@ -181,7 +181,7 @@ class Validator:
         residents = set()
         for e in root["entities"]:
             x, y, z = e["blockPos"]
-            check((e["nbt"] == dict(id=FB+"reindeer") or e["nbt"]["id"] == MC+"villager" and
+            check((e["nbt"] in (dict(id=FB+"reindeer"), dict(id=FB+"nutcracker_golem")) or e["nbt"]["id"] == MC+"villager" and
                    e["nbt"]["VillagerData"] == dict(type=MC+"snow", profession=MC+"none", level=1))
                   and e["pos"] == [x+0.5, y, z+0.5] and all(type(v) is float for v in e["pos"]),
                   name, "villager data", e)

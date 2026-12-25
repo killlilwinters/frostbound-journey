@@ -12,7 +12,9 @@ import dev.frostbound.citadel.WorkshopFolk;
 import dev.frostbound.core.FrostboundWorldData;
 import dev.frostbound.entity.MobSounds;
 import dev.frostbound.entity.MobTags;
+import dev.frostbound.entity.ai.MarchGoal;
 import dev.frostbound.keeper.KeeperModule;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -46,6 +48,8 @@ public abstract class LegionMob extends Monster implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int nextRally;
+    private @Nullable BlockPos orders;
+    private int ordersUntil;
 
     protected LegionMob(EntityType<? extends LegionMob> type, Level level) {
         super(type, level);
@@ -56,6 +60,7 @@ public abstract class LegionMob extends Monster implements GeoEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(5, new MarchGoal(this));
         addIdleGoals();
         targetSelector.addGoal(1, new HurtByTargetGoal(this, LegionMob.class).setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (t, l) -> notices(t)));
@@ -68,6 +73,16 @@ public abstract class LegionMob extends Monster implements GeoEntity {
         goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 10.0F));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+    }
+
+    /** Where a warband sends it. The order has to be repeated, or it is forgotten after a few seconds. */
+    public void march(@Nullable BlockPos to) {
+        orders = to;
+        ordersUntil = tickCount + 100;
+    }
+
+    public @Nullable BlockPos orders() {
+        return tickCount < ordersUntil ? orders : null;
     }
 
     /** Whether this mob is alert enough to pick a fight with someone it can see. */

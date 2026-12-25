@@ -6,6 +6,7 @@ import dev.frostbound.core.FrostboundServerEvents;
 import dev.frostbound.core.FrostboundWorldData;
 import dev.frostbound.entity.LegionSpawns;
 import dev.frostbound.network.FrostboundNetworking;
+import dev.frostbound.raid.LegionRaids;
 import dev.frostbound.registry.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
@@ -176,6 +177,7 @@ public final class BlizzardManager {
     /** Send a few cold mobs at a player caught outdoors. Lit yards are no protection below the configured light level. */
     private static void trySpawnWave(ServerLevel level, ServerPlayer player) {
         if (player.isSpectator() || player.isCreative() || !Exposure.isOutdoors(level, player)) return;
+        if (LegionRaids.near(level, player.blockPosition())) return;                                                   // the stage belongs to the warband
         int nearby = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(player.blockPosition()).inflate(40),
             m -> m instanceof Enemy).size();
         if (nearby >= 10) return;

@@ -24,6 +24,9 @@ import dev.frostbound.entity.projectile.IceChunk;
 import dev.frostbound.entity.projectile.PackedSnowball;
 import dev.frostbound.entity.projectile.SnowballGrenade;
 import dev.frostbound.entity.vehicle.Sled;
+import dev.frostbound.raid.LobbedIce;
+import dev.frostbound.raid.Lobber;
+import dev.frostbound.raid.Rimehorn;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.Entity;
@@ -79,6 +82,12 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<GlacialForeman>> GLACIAL_FOREMAN = ENTITIES.registerEntityType(
         "glacial_foreman", GlacialForeman::new, MobCategory.MONSTER, b -> b.sized(1.5F, 3.0F).eyeHeight(2.5F).notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(10));
 
+    /** The two who come only when the Legion marches on a village: the beast in front and the one who throws. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Rimehorn>> RIMEHORN = ENTITIES.registerEntityType("rimehorn",
+        Rimehorn::new, MobCategory.MONSTER, b -> b.sized(2.1F, 2.4F).eyeHeight(1.75F).notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(10));
+    public static final DeferredHolder<EntityType<?>, EntityType<Lobber>> LOBBER = ENTITIES.registerEntityType("lobber",
+        Lobber::new, MobCategory.MONSTER, b -> b.sized(0.95F, 2.0F).eyeHeight(1.7F).notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(10));
+
     /** Keeps the crypt beneath the abbey. */
     public static final DeferredHolder<EntityType<?>, EntityType<GildedWarden>> GILDED_WARDEN = ENTITIES.registerEntityType(
         "gilded_warden", GildedWarden::new, MobCategory.MONSTER, b -> b.sized(0.9F, 2.6F).eyeHeight(2.3F).notInPeaceful().canSpawnFarFromPlayer().clientTrackingRange(10));
@@ -95,6 +104,8 @@ public final class ModEntities {
         PackedSnowball::new, MobCategory.MISC, b -> b.noLootTable().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
     public static final DeferredHolder<EntityType<?>, EntityType<IceChunk>> ICE_CHUNK = ENTITIES.registerEntityType("ice_chunk",
         IceChunk::new, MobCategory.MISC, b -> b.noLootTable().sized(0.9F, 0.9F).clientTrackingRange(6).updateInterval(4));
+    public static final DeferredHolder<EntityType<?>, EntityType<LobbedIce>> LOBBED_ICE = ENTITIES.registerEntityType("lobbed_ice",
+        LobbedIce::new, MobCategory.MISC, b -> b.noLootTable().sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(4));
     public static final DeferredHolder<EntityType<?>, EntityType<SnowballGrenade>> SNOWBALL_GRENADE = ENTITIES.registerEntityType("snowball_grenade",
         SnowballGrenade::new, MobCategory.MISC, b -> b.noLootTable().sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(10));
     public static final DeferredHolder<EntityType<?>, EntityType<Sled>> SLED = ENTITIES.registerEntityType("sled",
@@ -128,6 +139,8 @@ public final class ModEntities {
         event.put(UNDEAD_ICEMAN.get(), UndeadIceman.createAttributes().build());
         event.put(UNDEAD_ICE_ARCHER.get(), UndeadIceArcher.createAttributes().build());
         event.put(LABYRINTH_WARDEN.get(), LabyrinthWarden.createAttributes().build());
+        event.put(RIMEHORN.get(), Rimehorn.createAttributes().build());
+        event.put(LOBBER.get(), Lobber.createAttributes().build());
         event.put(GILDED_WARDEN.get(), GildedWarden.createAttributes().build());
         event.put(TALLOW_MIMIC.get(), TallowMimic.createAttributes().build());
     }

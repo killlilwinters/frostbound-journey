@@ -1,0 +1,23 @@
+{
+  "parent": "frostbound:story/village_lights",
+  "display": {
+    "icon": {
+      "id": "minecraft:shield"
+    },
+    "title": {
+      "translate": "advancement.frostbound.village_held"
+    },
+    "description": {
+      "translate": "advancement.frostbound.village_held.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

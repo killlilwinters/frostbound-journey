@@ -1,0 +1,22 @@
+{
+  "wants": {
+    "id": "minecraft:sugar",
+    "count": 24
+  },
+  "gives": {
+    "id": "minecraft:emerald",
+    "count": 1
+  },
+  "max_uses": 16,
+  "xp": 20,
+  "reputation_discount": 0.05,
+  "merchant_predicate": {
+    "type": "minecraft:entity_properties",
+    "entity": "this",
+    "predicate": {
+      "minecraft:predicates": {
+        "minecraft:villager/variant": "frostbound:canyon"
+      }
+    }
+  }
+}

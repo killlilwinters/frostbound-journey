@@ -12,6 +12,8 @@
     "frostbound:frost_pillager",
     "frostbound:frost_brute",
     "frostbound:glacial_foreman",
+    "frostbound:rimehorn",
+    "frostbound:lobber",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
     "frostbound:labyrinth_warden",
@@ -37,6 +39,8 @@
     "frostbound:frost_brute",
     "frostbound:goblin_foreman",
     "frostbound:glacial_foreman",
+    "frostbound:rimehorn",
+    "frostbound:lobber",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
     "frostbound:labyrinth_warden",
@@ -75,6 +79,7 @@
     "frostbound:frost_wraith",
     "frostbound:undead_iceman",
     "frostbound:undead_ice_archer",
+    "frostbound:lobber",
     "frostbound:labyrinth_warden",
     "frostbound:gilded_warden"
   ],
@@ -92,12 +97,14 @@
   ],
   "entity_type|minecraft:arrows": [
     "frostbound:frost_arrow",
-    "frostbound:frost_bolt"
+    "frostbound:frost_bolt",
+    "frostbound:candy_cane_arrow"
   ],
   "entity_type|minecraft:impact_projectiles": [
     "frostbound:packed_snowball",
     "frostbound:snowball_grenade",
     "frostbound:ice_chunk",
+    "frostbound:lobbed_ice",
     "frostbound:solstice_star"
   ],
   "item|frostbound:reindeer_food": [
@@ -120,14 +127,16 @@
     "frostbound:icicle_blade"
   ],
   "item|minecraft:enchantable/bow": [
-    "frostbound:crystalline_bow"
+    "frostbound:crystalline_bow",
+    "frostbound:gulch_longbow"
   ],
   "item|minecraft:enchantable/crossbow": [
     "frostbound:frost_repeater"
   ],
   "item|minecraft:enchantable/durability": [
     "frostbound:crystalline_bow",
-    "frostbound:frost_repeater"
+    "frostbound:frost_repeater",
+    "frostbound:gulch_longbow"
   ],
   "worldgen/biome|frostbound:legion_country": [
     "#frostbound:is_frostbound",

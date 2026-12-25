@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "down=false,facing=north,figure=0": {
+      "model": "frostbound:block/range_target_wolf"
+    },
+    "down=false,facing=east,figure=0": {
+      "model": "frostbound:block/range_target_wolf",
+      "y": 90
+    },
+    "down=false,facing=south,figure=0": {
+      "model": "frostbound:block/range_target_wolf",
+      "y": 180
+    },
+    "down=false,facing=west,figure=0": {
+      "model": "frostbound:block/range_target_wolf",
+      "y": 270
+    },
+    "down=true,facing=north,figure=0": {
+      "model": "frostbound:block/range_target_wolf_down"
+    },
+    "down=true,facing=east,figure=0": {
+      "model": "frostbound:block/range_target_wolf_down",
+      "y": 90
+    },
+    "down=true,facing=south,figure=0": {
+      "model": "frostbound:block/range_target_wolf_down",
+      "y": 180
+    },
+    "down=true,facing=west,figure=0": {
+      "model": "frostbound:block/range_target_wolf_down",
+      "y": 270
+    },
+    "down=false,facing=north,figure=1": {
+      "model": "frostbound:block/range_target_raider"
+    },
+    "down=false,facing=east,figure=1": {
+      "model": "frostbound:block/range_target_raider",
+      "y": 90
+    },
+    "down=false,facing=south,figure=1": {
+      "model": "frostbound:block/range_target_raider",
+      "y": 180
+    },
+    "down=false,facing=west,figure=1": {
+      "model": "frostbound:block/range_target_raider",
+      "y": 270
+    },
+    "down=true,facing=north,figure=1": {
+      "model": "frostbound:block/range_target_raider_down"
+    },
+    "down=true,facing=east,figure=1": {
+      "model": "frostbound:block/range_target_raider_down",
+      "y": 90
+    },
+    "down=true,facing=south,figure=1": {
+      "model": "frostbound:block/range_target_raider_down",
+      "y": 180
+    },
+    "down=true,facing=west,figure=1": {
+      "model": "frostbound:block/range_target_raider_down",
+      "y": 270
+    },
+    "down=false,facing=north,figure=2": {
+      "model": "frostbound:block/range_target_golem"
+    },
+    "down=false,facing=east,figure=2": {
+      "model": "frostbound:block/range_target_golem",
+      "y": 90
+    },
+    "down=false,facing=south,figure=2": {
+      "model": "frostbound:block/range_target_golem",
+      "y": 180
+    },
+    "down=false,facing=west,figure=2": {
+      "model": "frostbound:block/range_target_golem",
+      "y": 270
+    },
+    "down=true,facing=north,figure=2": {
+      "model": "frostbound:block/range_target_golem_down"
+    },
+    "down=true,facing=east,figure=2": {
+      "model": "frostbound:block/range_target_golem_down",
+      "y": 90
+    },
+    "down=true,facing=south,figure=2": {
+      "model": "frostbound:block/range_target_golem_down",
+      "y": 180
+    },
+    "down=true,facing=west,figure=2": {
+      "model": "frostbound:block/range_target_golem_down",
+      "y": 270
+    }
+  }
+}

@@ -16,5 +16,11 @@ public final class Advances {
         }
     }
 
+    /** Whether somebody has done this before. */
+    public static boolean has(ServerPlayer player, String name) {
+        var advancement = player.level().getServer().getAdvancements().get(Frostbound.id("story/" + name));
+        return advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone();
+    }
+
     private Advances() {}
 }

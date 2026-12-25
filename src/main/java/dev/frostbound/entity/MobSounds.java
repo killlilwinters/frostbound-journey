@@ -20,7 +20,7 @@ public final class MobSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Frostbound.MODID);
     /** Mobs with their own ambient, hurt and death events. */
     public static final List<String> VOICED = List.of("reindeer", "nutcracker_golem", "ice_walker", "ice_archer", "frost_wraith",
-        "snowball_goblin", "goblin_foreman", "frost_pillager", "frost_brute", "glacial_foreman", "undead_iceman", "undead_ice_archer", "labyrinth_warden", "gilded_warden", "tallow_mimic",
+        "snowball_goblin", "goblin_foreman", "frost_pillager", "frost_brute", "glacial_foreman", "rimehorn", "lobber", "undead_iceman", "undead_ice_archer", "labyrinth_warden", "gilded_warden", "tallow_mimic",
         "frost_king", "santa_claus", "workshop_elf", "fallen_arch_deacon", "weeping_frost_statue");
 
     private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> VOICES = new HashMap<>();
@@ -45,6 +45,10 @@ public final class MobSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> FOREMAN_FREEZE = sound("entity.glacial_foreman.freeze");
     public static final DeferredHolder<SoundEvent, SoundEvent> WARDEN_ROAR = sound("entity.labyrinth_warden.roar");
     public static final DeferredHolder<SoundEvent, SoundEvent> ICE_SHATTER = sound("entity.ice_chunk.shatter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RIMEHORN_BELLOW = sound("entity.rimehorn.bellow");
+    /** Heard from far away: the call before a march on a village, and the drums of those who are on their way. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> FAR_HORN = sound("event.raid.horn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WAR_DRUMS = sound("event.raid.drums");
     public static final DeferredHolder<SoundEvent, SoundEvent> CLOCKWORK_WIND = sound("entity.nutcracker_golem.wind");
     public static final DeferredHolder<SoundEvent, SoundEvent> SLED_GLIDE = sound("entity.sled.glide");
 

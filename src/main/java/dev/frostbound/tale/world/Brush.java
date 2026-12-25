@@ -173,6 +173,7 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
 
     /** Hangs a lamp or a bell on {@code links} links of chain under a holder. {@code top} is the first block in the air. */
     boolean hang(BlockPos top, int links, Supplier<? extends Block> what) {
+        if (!Block.canSupportCenter(level, top.above(), Direction.DOWN)) return false;
         for (int k = 0; k <= links + 1; k++) if (!get(top.below(k)).isAir() || !reach(top.below(k))) return false;
         for (int k = 0; k < links; k++) FeatureUtil.set(level, top.below(k), CHAIN);
         BlockState state = what.get().defaultBlockState();

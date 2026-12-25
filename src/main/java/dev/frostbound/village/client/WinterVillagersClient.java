@@ -14,5 +14,6 @@ public final class WinterVillagersClient {
         var renderers = DependentDeferredRegister.createEntityRenderers(Frostbound.MODID);
         renderers.registerRenderer(WinterVillagers.FLARE_ENTITY, ctx -> new ThrownItemRenderer<>(ctx, 1.0F, true));
         renderers.register(modBus);
+        DusterCoat.init(modBus);
     }
 }

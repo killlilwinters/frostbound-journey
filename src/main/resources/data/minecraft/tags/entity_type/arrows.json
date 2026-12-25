@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "frostbound:frost_arrow",
-    "frostbound:frost_bolt"
+    "frostbound:frost_bolt",
+    "frostbound:candy_cane_arrow"
   ]
 }

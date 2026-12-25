@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/village_lights",
+  "display": {
+    "icon": {
+      "id": "frostbound:gulch_longbow"
+    },
+    "title": {
+      "translate": "advancement.frostbound.gulch_marksman"
+    },
+    "description": {
+      "translate": "advancement.frostbound.gulch_marksman.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
