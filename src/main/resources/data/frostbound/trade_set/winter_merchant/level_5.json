@@ -4,7 +4,9 @@
     "frostbound:winter_merchant/5/emerald_starlight_fruit",
     "frostbound:winter_merchant/5/emerald_roast_goose",
     "frostbound:winter_merchant/5/gold_solstice_shard_emerald",
-    "frostbound:winter_merchant/5/frost_raider_explorer_map"
+    "frostbound:winter_merchant/5/frost_raider_explorer_map",
+    "frostbound:winter_merchant/5/emerald_silk_touch_book",
+    "frostbound:winter_merchant/5/emerald_blue_gift_block"
   ],
   "random_sequence": "frostbound:trade_set/winter_merchant/level_5"
 }

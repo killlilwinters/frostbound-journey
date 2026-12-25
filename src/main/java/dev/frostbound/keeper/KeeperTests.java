@@ -265,11 +265,13 @@ public final class KeeperTests {
     /** Frozen in the middle of a step: it does not walk, slides when it is pushed, gives its meat to a player who breaks it, and wakes only when the keeper has gone. People cannot be broken. */
     private static void bound(GameTestHelper t) {
         ServerLevel level = t.getLevel();
-        BlockPos floor = t.absolutePos(new BlockPos(0, 1, 0));
+        BlockPos floor = t.absolutePos(new BlockPos(4, 1, 5));                                                                       // well inside the arena, whose chunks are all awake
         for (BlockPos p : BlockPos.betweenClosed(floor.offset(-1, 0, -1), floor.offset(7, 0, 3))) set(level, p, Blocks.PACKED_ICE);
         Vec3 spot = Vec3.atBottomCenterOf(floor.above());
         Cow cow = IceBound.place(level, EntityTypes.COW, spot, 90, level.getRandom(), c -> {});
         t.assertTrue(cow != null && IceBound.holds(cow), "Nothing froze");
+        Cow[] frozen = {null};
+        ServerPlayer[] hunters = {null};
         t.startSequence()
             .thenExecuteAfter(40, () -> {
                 t.assertTrue(cow.position().distanceTo(spot) < 0.1, "It walks: " + cow.position().distanceTo(spot));
@@ -286,7 +288,7 @@ public final class KeeperTests {
             })
             .thenExecuteAfter(3, () -> t.assertTrue(cow.isRemoved(), "Killed ice lies about"))
             .thenExecute(() -> {
-                ServerPlayer hunter = CitadelTests.fighter(t, new Vec3(1.5, 2, 1.5));
+                ServerPlayer hunter = hunters[0] = CitadelTests.fighter(t, new Vec3(1.5, 2, 1.5));
                 hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_SWORD));
                 Cow meat = IceBound.place(level, EntityTypes.COW, spot.add(2, 0, 2), 90, level.getRandom(), c -> {});
                 Villager guest = IceBound.place(level, EntityTypes.VILLAGER, spot.add(4, 0, 2), 90, level.getRandom(), c -> {});
@@ -297,9 +299,11 @@ public final class KeeperTests {
                 t.assertTrue(guest.isAlive() && guest.getHealth() == guest.getMaxHealth(), "A guest can be broken");
                 t.assertTrue(meat.isAlive() && meat.getHealth() < meat.getMaxHealth(), "A player cannot hurt a frozen cow, or two blows at once count twice");
                 CitadelTests.leave(hunter);
-                t.runAfterDelay(12, () -> meat.hurtServer(level, level.damageSources().playerAttack(hunter), 6));
+                frozen[0] = meat;
             })
-            .thenExecuteAfter(16, () -> {
+            .thenWaitUntil(() -> t.assertTrue(frozen[0].damageCooldownTime == 0, "The first blow is not over"))
+            .thenExecute(() -> frozen[0].hurtServer(level, level.damageSources().playerAttack(hunters[0]), 6))
+            .thenExecuteAfter(4, () -> {
                 t.assertTrue(level.getEntitiesOfClass(Cow.class, new AABB(floor).inflate(8)).isEmpty(), "The frozen cow is still whole");
                 t.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(floor).inflate(8), i -> i.getItem().is(Items.BEEF)).size() > 0, "There is no meat in it");
             })

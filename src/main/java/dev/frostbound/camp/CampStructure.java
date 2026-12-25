@@ -47,13 +47,13 @@ public final class CampStructure extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         RandomSource random = context.random();
         int x0 = context.chunkPos().getMiddleBlockX(), z0 = context.chunkPos().getMiddleBlockZ();
-        if (!below && (Math.hypot(x0, z0) < PEACE || crowded(context))) return Optional.empty();
+        if (!below && (Math.hypot(x0, z0) < PEACE || crowded(context, 9, NEIGHBOURS))) return Optional.empty();
         for (int t = 0; t < (below ? 10 : TRIES); t++) {
             int reach = below ? 32 : Math.min(REACH, 12 + t * 4);
             int x = x0 + (t == 0 ? 0 : random.nextInt(2 * reach + 1) - reach), z = z0 + (t == 0 ? 0 : random.nextInt(2 * reach + 1) - reach);
             int y = below ? cavern(context, x, z, random) : land(context, x, z);
             if (y == Integer.MIN_VALUE || !below && !context.isValidBiome(new GenerationStub(new BlockPos(x, y, z), builder -> {}))) continue;
-            if (!below && (Minster.distance(context.seed(), x, z) < Minster.KEEP_AWAY || settled(x, z))) return Optional.empty();
+            if (!below && (Minster.distance(context.seed(), x, z) < Minster.KEEP_AWAY || settled(x, z, 28))) return Optional.empty();
             BlockPos heart = new BlockPos(x, y, z);
             LegionCamps.Kind kind = below ? LegionCamps.Kind.BELOW : kind(random);
             long camp = random.nextLong();
@@ -101,8 +101,8 @@ public final class CampStructure extends Structure {
                 continue;
             }
             int x = at.getMiddleBlockX(), z = at.getMiddleBlockZ(), y = c.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, source.randomState());
-            String reason = Math.hypot(x, z) < PEACE ? "peace" : crowded(c) ? "crowded" : !camp.biomes().contains(c.noiseBiomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z))) ? "biome"
-                    : Minster.distance(level.getSeed(), x, z) < Minster.KEEP_AWAY ? "cathedral" : settled(x, z) ? "town" : y < generator.getSeaLevel() ? "water" : "steep";
+            String reason = Math.hypot(x, z) < PEACE ? "peace" : crowded(c, 9, NEIGHBOURS) ? "crowded" : !camp.biomes().contains(c.noiseBiomeResolver().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z))) ? "biome"
+                    : Minster.distance(level.getSeed(), x, z) < Minster.KEEP_AWAY ? "cathedral" : settled(x, z, 28) ? "town" : y < generator.getSeaLevel() ? "water" : "steep";
             why.merge(reason, 1, Integer::sum);
         }
         double[] far = new double[400];
@@ -165,15 +165,15 @@ public final class CampStructure extends Structure {
         return true;
     }
 
-    /** Whether a village or an outpost stands within reach, as far as the lie of the land can tell: a place in its grid, in a biome it is built in. */
-    private static boolean crowded(GenerationContext c) {
+    /** Whether one of these structures stands within so many chunks, as far as the lie of the land can tell: a place in its grid, in a biome it is built in. */
+    public static boolean crowded(GenerationContext c, int chunks, String... names) {
         var sets = c.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
-        for (String name : NEIGHBOURS) {
+        for (String name : names) {
             var set = sets.get(ResourceKey.create(Registries.STRUCTURE_SET, Frostbound.id(name)));
             if (set.isEmpty() || !(set.get().value().placement() instanceof RandomSpreadStructurePlacement spread)) continue;
             for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
                 ChunkPos p = spread.getPotentialStructureChunk(c.seed(), c.chunkPos().x() + dx * spread.spacing(), c.chunkPos().z() + dz * spread.spacing());
-                if (Math.max(Math.abs(p.x() - c.chunkPos().x()), Math.abs(p.z() - c.chunkPos().z())) < 9 && builtHere(c, set.get().value(), p)) return true;
+                if (Math.max(Math.abs(p.x() - c.chunkPos().x()), Math.abs(p.z() - c.chunkPos().z())) < chunks && builtHere(c, set.get().value(), p)) return true;
             }
         }
         return false;
@@ -186,9 +186,9 @@ public final class CampStructure extends Structure {
     }
 
     /** The towns of the land are not structures. They have to be asked in the world itself. */
-    private static boolean settled(int x, int z) {
+    public static boolean settled(int x, int z, int margin) {
         var server = ServerLifecycleHooks.getCurrentServer();
         var level = server == null ? null : server.getLevel(Level.OVERWORLD);
-        return level != null && LegionCamps.settled(level, x, z, 28);
+        return level != null && LegionCamps.settled(level, x, z, margin);
     }
 }

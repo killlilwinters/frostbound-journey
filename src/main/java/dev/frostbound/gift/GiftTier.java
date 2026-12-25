@@ -32,6 +32,16 @@ public enum GiftTier {
         this.hostileScale = hostile;
     }
 
+    /** The present itself, wrapped like this. */
+    public net.minecraft.world.level.block.Block block() {
+        return (switch (this) {
+            case RED -> dev.frostbound.registry.ModBlocks.RED_GIFT_BLOCK;
+            case GREEN -> dev.frostbound.registry.ModBlocks.GREEN_GIFT_BLOCK;
+            case BLUE -> dev.frostbound.registry.ModBlocks.BLUE_GIFT_BLOCK;
+            case GOLD -> dev.frostbound.registry.ModBlocks.GOLD_GIFT_BLOCK;
+        }).get();
+    }
+
     public ResourceKey<LootTable> lootTable(String kind) {
         return ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id("gifts/" + id + "_" + kind));
     }

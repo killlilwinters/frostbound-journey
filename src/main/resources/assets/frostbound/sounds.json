@@ -976,6 +976,51 @@
       }
     ]
   },
+  "entity.gift_mimic.ambient": {
+    "subtitle": "subtitles.frostbound.entity.gift_mimic.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.vex.ambient",
+        "type": "event",
+        "pitch": 0.45,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block.packed_ice.hit",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.gift_mimic.hurt": {
+    "subtitle": "subtitles.frostbound.entity.gift_mimic.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.packed_ice.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.gift_mimic.death": {
+    "subtitle": "subtitles.frostbound.entity.gift_mimic.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.packed_ice.break",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.wool.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0
+      }
+    ]
+  },
   "entity.tallow_mimic.ambient": {
     "subtitle": "subtitles.frostbound.entity.tallow_mimic.ambient",
     "sounds": [
@@ -3003,6 +3048,22 @@
       "frostbound:block/potion_chime/clink1",
       "frostbound:block/potion_chime/clink2",
       "frostbound:block/potion_chime/clink3"
+    ]
+  },
+  "entity.villager.hum_low": {
+    "subtitle": "subtitles.frostbound.entity.villager.hum",
+    "sounds": [
+      "frostbound:entity/villager/hum_low1",
+      "frostbound:entity/villager/hum_low2",
+      "frostbound:entity/villager/hum_low3"
+    ]
+  },
+  "entity.villager.hum_high": {
+    "subtitle": "subtitles.frostbound.entity.villager.hum",
+    "sounds": [
+      "frostbound:entity/villager/hum_high1",
+      "frostbound:entity/villager/hum_high2",
+      "frostbound:entity/villager/hum_high3"
     ]
   }
 }

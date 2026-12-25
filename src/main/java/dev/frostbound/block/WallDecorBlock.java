@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Something flat that people hang on a wall for the holidays: a garland, a wreath, a stocking. It falls when the wall goes. */
-public final class WallDecorBlock extends HorizontalDirectionalBlock {
+/** Something flat that people hang on a wall for the holidays: a garland, a wreath, a {@link StockingBlock}. It falls when the wall goes. */
+public class WallDecorBlock extends HorizontalDirectionalBlock {
     private final Map<Direction, VoxelShape> shapes;
 
     /** The corners of what is seen of it by somebody standing before it, in pixels from the lower left, and how far it stands out. */

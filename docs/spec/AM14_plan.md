@@ -2,7 +2,7 @@
 
 The user's words (2026-12-25): "We're going to have to translate this mod, and the default language is always going to be English. But then you're also going to make a translation for Ukrainian and prioritize that. By the way, make sure you translate into every language, fully. … just double check."
 
-It comes after AM13, when no text changes any more, and before the shader pictures and the README.
+It comes after AM13 and AM13b, when no text changes any more, and before the shader pictures and the README.
 
 ## Languages
 

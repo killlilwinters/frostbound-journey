@@ -61,3 +61,12 @@ No new screens. Ordinary trades, and behaviour one finds out by watching.
 ## Order of work
 
 1. Memory and engine, tests that count repeats. 2. Gift Mimic. 3. The events, in three batches, each tried in the client. 4. Giant gifts: the outside against each other, then the insides. 5. Trades. 6. Children, carols, presents, stockings. 7. All tests, server with a client, tag.
+
+## How it turned out (2026-12-25)
+
+- **Gifts:** 60 surprises with their variations, a memory per player that friends share, Gift Mimic, runaway parcels, little houses.
+- **Giant gifts:** 15 kinds in `castle/GiantGift`, spacing 13, separation 6. In 2800 by 2800 blocks there are 34 of them, a third with company; from anywhere, half the time one stands within 210 blocks.
+- **Villagers:** the trades of section 3 and `village/VillageLife` (children, carols, thrown presents), `block/StockingBlock`, stockings on the chimneys of the festive villages.
+  The singers look for the tree with lights on it first, and stand in one bow on even ground.
+- **Three advancements:** Sweet Talk, Hung with Care, It's the Thought That Counts.
+- **For operators:** `/frostbound gift <what>`, `/frostbound village carols|present|stocking`, `/place structure frostbound:giant_gift`, and the survey `bash tools/worldgen/terrain_map.sh gifts1400`.

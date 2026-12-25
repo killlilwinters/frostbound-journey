@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/village_lights",
+  "display": {
+    "icon": {
+      "id": "frostbound:red_stocking"
+    },
+    "title": {
+      "translate": "advancement.frostbound.hung_with_care"
+    },
+    "description": {
+      "translate": "advancement.frostbound.hung_with_care.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

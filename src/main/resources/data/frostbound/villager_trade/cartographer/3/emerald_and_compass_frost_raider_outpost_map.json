@@ -1,0 +1,37 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 14
+  },
+  "additional_wants": {
+    "id": "minecraft:compass",
+    "count": 1
+  },
+  "gives": {
+    "id": "frostbound:frost_raider_explorer_map",
+    "count": 1
+  },
+  "max_uses": 12,
+  "xp": 10,
+  "reputation_discount": 0.2,
+  "given_item_modifier": [
+    {
+      "type": "minecraft:exploration_map",
+      "destination": "#frostbound:on_frost_raider_maps",
+      "decoration": "frostbound:frost_raider_outpost",
+      "search_radius": 6,
+      "zoom": 2
+    },
+    {
+      "type": "minecraft:filtered",
+      "item_filter": {
+        "predicates": {
+          "minecraft:map_id": {}
+        }
+      },
+      "on_fail": {
+        "type": "minecraft:discard"
+      }
+    }
+  ]
+}

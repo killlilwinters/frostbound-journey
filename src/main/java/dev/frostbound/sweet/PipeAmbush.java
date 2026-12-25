@@ -56,7 +56,7 @@ final class PipeAmbush {
         if (perch == null) return 0;
         List<BlockPos> places = new ArrayList<>(List.of(perch));
         int wanted = 2 + random.nextInt(3);
-        for (int t = 0; t < 160 && places.size() < wanted; t++) {
+        for (int t = 0; t < 600 && places.size() < wanted; t++) {
             BlockPos p = perch.offset(random.nextInt(13) - 6, random.nextInt(5) - 2, random.nextInt(13) - 6);
             if (perch(level, p, rails) && places.stream().noneMatch(q -> q.closerThan(p, 1.8))) places.add(p);
         }

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:gifts",
+  "function": "frostbound:life_evening",
+  "structure": "minecraft:empty",
+  "max_ticks": 3600,
+  "setup_ticks": 1,
+  "required": true
+}

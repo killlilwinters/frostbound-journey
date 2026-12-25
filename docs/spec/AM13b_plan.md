@@ -1,0 +1,58 @@
+# AM13b: the cotton candy land
+
+Comes after AM13 (gifts and villagers) and before AM14 (translations), so that every name in it gets translated with the rest.
+
+## The brief, word for word (2026-12-25)
+
+> I want you to add. I want you to add cotton candy trees. They're gonna look like wool. When you break it with your hand or whatever, honestly, you're gonna be able to get this cotton candy block. That you're gonna be able to put in one of the slots in your crafting inventory. You're gonna be able to then craft. Cotton Candy Bite or Cotton Cotton Candy Rip is going to be a good name for it, and you're going to be able to eat it, and it will restore as much hunger as the lollipop, so almost none, right? But it's going to be fun. It's going to be very fun. So you either make a cotton candy biome all by yourself. I think at this point you know the drill, and you do awesome job. With the style of the game, I just love it. I'm I'm on I'm honest with you. Keep up the good work. You're keeping everything Minecraft native, but also very interesting and very innovative. This is what I like to see. So you either build a whole new biome and you append it as a add-on milestone, or you just add cotton, candy trees into, the lollipop land or whatever that biome is. Honestly, the choice is yours. I think either one is going to be amazing.
+
+## Decided
+
+A biome of its own, and a few stray trees of it in the lollipop land (Chocolate River & Lollipop Valley).
+
+**What was asked for, exactly:**
+- Cotton candy trees whose crowns look like wool: soft, muted, no outlines.
+- The crown breaks by hand, at once like wool or leaves, and drops the **cotton candy block** itself. No tool needed.
+- One block in the 2×2 grid of the inventory gives **Cotton Candy Rips**.
+- A rip is eaten and restores as much as a small lollipop: half a drumstick. Eaten also when full, like the lollipop, because it is fun.
+
+**Still to design, by the golden rules:**
+- Colors: pink, and two or three others (pale blue, lilac, mint). Never white, blue and red in a row, nor pink standing in for red between white and blue.
+- How the block behaves: compare with wool, then find the one thing that makes it cotton candy (falls soft like hay; melts in water and leaves the water colored for a moment; rain and snow).
+- Trunk: a paper cone or a twisted stick, from what the game already has if possible.
+- The land around it: a settlement with a story, things to find, a lead-up, its own music in four versions, creatures, a place in the climate next to the other sweet lands.
+- Compare with the Marshmallow Basin (puff trees) and the Spun-Sugar Cloud Reefs of the realm, so that the three do not look like one another.
+
+## The Cotton Candy Orchard (design, 2026-12-25)
+
+**Id** `cotton_candy_orchard`, town **Spindle Hollow**. The seventh land where the heavens spill over, between the lollipop valley and the marshmallow basin.
+
+**The law of the place.** Everywhere else the sugar comes down through the aurora as rivers. Above these hills the air is colder, and what drips down hot turns into threads before it lands.
+The threads caught on the paper cones people had stuck into the snow to mark their fields. The next year the cones had grown.
+
+**The picture.** Soft hills in long low steps, like combed wool. The trees stand in rows that follow the steps, as vines do, with lanes for the carts between them: tall pale stems of rolled paper, and on
+top of each a crown like a cloud on a stick, one color to a row. Loose floss drifts over the lanes and catches on fences, signposts and the pines at the edge. Colors: pink, lilac, lemon, on mint grass and snow.
+**No blue anywhere in this land**, so that no flag can happen by accident.
+
+**The people.** Pickers with ladders and baskets, cone rollers, spinners, one weigher who does not trust any of them. In the middle of the hollow stands **Old Dizzy**, a copper drum as big as a house,
+which spins what the trees do not give. On the night the furnaces went out it was still running. It got no more sugar, and there was frost in it. What it spun then had legs.
+
+**Blocks.** Cotton candy in three colors (soft to land on, breaks at once by hand and drops itself, dissolves in water), thin floss as a carpet, floss strands that hang from crowns, the paper stem (two sheets of paper
+from one), the **cotton candy cone** (three paper and one candy: it is the sapling, and it looks like what one buys at a fair), and the **sugar spinner**, a small Old Dizzy for the home: sugar in, candy out.
+
+**Food.** One block in the 2×2 grid gives Cotton Candy Rips. Half a drumstick each, eaten at any time, quickly.
+
+**Creatures.**
+- The **raccoon**. It picks up any cotton candy left lying about, carries it to the nearest water and washes it. It is gone. The raccoon looks at its paws. It never learns. Whoever hands it a rip straight into
+  the paws, more than once, has a friend, and a friend brings things that shine.
+- The **rime weaver**: a spider of ice with a spindle for a body. It sits in the crowns after dark and lets itself down on a thread behind whoever walks below. What it spits is spun ice, which holds like a cobweb
+  and is gone when the sun gets to it. Empty eyes, no jokes.
+
+**Things to find.** Signs that say "please do not wash", the children's book about the raccoon, the weigher's ledger (the same bale weighs less every evening), picnic blankets, a kite of floss in a tree,
+a stall that sells cones, the ladder that is still leaning, and Old Dizzy from the inside.
+
+**Lead-up.** 400 blocks out a thread on a pine. Then fences with floss in them, then a cart that lost its load, then the first row.
+
+**Music.** One theme in four versions, thin and turning: glass, harp, a music box that slows down and is wound up again. The rules of the timetable apply.
+
+**Also:** a few of the trees in the lollipop valley, rips among the things village children like, a cone in some gifts and stockings.

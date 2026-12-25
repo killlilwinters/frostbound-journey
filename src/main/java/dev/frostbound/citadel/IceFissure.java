@@ -69,6 +69,14 @@ public class IceFissure extends Entity implements GeoEntity {
         }
     }
 
+    /** A single one that belongs to nobody. */
+    public static void crack(ServerLevel level, Vec3 at, float yaw, float damage) {
+        IceFissure crack = new IceFissure(CitadelModule.ICE_FISSURE.get(), level);
+        crack.damage = damage;
+        crack.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+        level.addFreshEntity(crack);
+    }
+
     /** The top of the floor near this height, or NaN over a drop. */
     private static double floor(ServerLevel level, double x, double y, double z) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

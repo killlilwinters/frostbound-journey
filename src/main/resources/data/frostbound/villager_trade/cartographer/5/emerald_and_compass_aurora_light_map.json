@@ -1,0 +1,37 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 18
+  },
+  "additional_wants": {
+    "id": "minecraft:compass",
+    "count": 1
+  },
+  "gives": {
+    "id": "frostbound:aurora_light_chart",
+    "count": 1
+  },
+  "max_uses": 12,
+  "xp": 30,
+  "reputation_discount": 0.2,
+  "given_item_modifier": [
+    {
+      "type": "minecraft:exploration_map",
+      "destination": "#frostbound:aurora_lighthouses",
+      "decoration": "frostbound:aurora_light",
+      "search_radius": 8,
+      "zoom": 3
+    },
+    {
+      "type": "minecraft:filtered",
+      "item_filter": {
+        "predicates": {
+          "minecraft:map_id": {}
+        }
+      },
+      "on_fail": {
+        "type": "minecraft:discard"
+      }
+    }
+  ]
+}

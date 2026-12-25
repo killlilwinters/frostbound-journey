@@ -47,6 +47,9 @@ public final class AssetTests {
 
     private static boolean there(String file) { return AssetTests.class.getResource(ASSETS + file) != null; }
 
+    /** What there is in the language file. */
+    public static java.util.Set<String> texts() { return read("lang/en_us.json").keySet(); }
+
     private static JsonObject read(String file) {
         try (InputStream in = AssetTests.class.getResourceAsStream(ASSETS + file)) {
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();

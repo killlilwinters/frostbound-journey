@@ -23,5 +23,9 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> BLESSED = ATTACHMENTS.register("blessed",
         () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("blessed")).copyOnDeath().build());
 
+    /** What was in the last few presents somebody opened or saw opened. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<dev.frostbound.gift.GiftMemory>> GIFT_MEMORY = ATTACHMENTS.register("gift_memory",
+        () -> AttachmentType.builder(() -> dev.frostbound.gift.GiftMemory.NONE).serialize(dev.frostbound.gift.GiftMemory.CODEC).copyOnDeath().build());
+
     private ModAttachments() {}
 }

@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 1
+  },
+  "gives": {
+    "id": "frostbound:candy_cane_sprout",
+    "count": 1
+  },
+  "max_uses": 8,
+  "xp": 1,
+  "reputation_discount": 0.05
+}

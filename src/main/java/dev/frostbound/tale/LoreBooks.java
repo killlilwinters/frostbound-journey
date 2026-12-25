@@ -72,6 +72,7 @@ public final class LoreBooks {
             new Tale("works_ledger", "The Ledger of Sweets", "Penny Ganache", 2),
             new Tale("works_board", "The Board by the Ovens", "Nettie Nougat", 4),
             new Tale("works_clock", "Care of the Great Clock", "Tobias Tick", 2),
+            new Tale("box", "The Winter I Lived in a Box", "A Lodger", 3),
             new Tale("march_orders", "Orders of the Third Band", "Captain Rusk", 3),
             new Tale("dig_tally", "Tally of a Hole", "Digger Moll", 3),
             new Tale("last_watch", "Whoever Finds This Camp", "The Second Band", 3),

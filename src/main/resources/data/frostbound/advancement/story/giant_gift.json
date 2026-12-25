@@ -1,0 +1,31 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:red_gift_block"
+    },
+    "title": {
+      "translate": "advancement.frostbound.giant_gift"
+    },
+    "description": {
+      "translate": "advancement.frostbound.giant_gift.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "frostbound:giant_gift"
+            }
+          }
+        }
+      }
+    }
+  }
+}

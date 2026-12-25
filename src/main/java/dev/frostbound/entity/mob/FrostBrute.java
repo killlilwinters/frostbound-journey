@@ -1,28 +1,43 @@
 package dev.frostbound.entity.mob;
 
 import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
 import dev.frostbound.effect.ChilledEffect;
 import dev.frostbound.entity.MobSounds;
 import dev.frostbound.entity.ai.HeavyAttackGoal;
 import dev.frostbound.entity.ai.HeavyAttacks;
 import dev.frostbound.entity.projectile.IceChunk;
+import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** Frost Brute: a glacial juggernaut. Hammer sweeps up close, a shield-breaking ground slam, boulders at range. */
 public class FrostBrute extends LegionMob {
+    private static final EntityDataAccessor<Boolean> ASLEEP = SynchedEntityData.defineId(FrostBrute.class, EntityDataSerializers.BOOLEAN);
+    private static final RawAnimation SLEEP = looping("misc.sleep");
     private static final float SWING_DAMAGE = 11.0F;
     private static final float SLAM_DAMAGE = 10.0F;
 
@@ -45,8 +60,87 @@ public class FrostBrute extends LegionMob {
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        goalSelector.addGoal(0, new SleepGoal());
         goalSelector.addGoal(3, new HeavyAttackGoal<>(this, 1.1, moves()));
     }
+
+    // ------------------------------------------------------------------------------------------------------------ sleep
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder data) {
+        super.defineSynchedData(data);
+        data.define(ASLEEP, false);
+    }
+
+    /** It sits down and snores. Whoever creeps gets past it; steps, blows and bumping into it wake it up. */
+    public void sleep() { entityData.set(ASLEEP, true); }
+
+    public boolean isAsleep() { return entityData.get(ASLEEP); }
+
+    void wake(@Nullable LivingEntity by) {
+        if (!isAsleep()) return;
+        entityData.set(ASLEEP, false);
+        playSound(SoundEvents.RAVAGER_ROAR, 1.2F, 0.8F);
+        if (by != null && canAttack(by)) setTarget(by);
+    }
+
+    @Override protected boolean notices(LivingEntity target) { return !isAsleep() && super.notices(target); }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) { if (target == null || !isAsleep()) super.setTarget(target); }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        wake(source.getEntity() instanceof LivingEntity by ? by : null);
+        return super.hurtServer(level, source, damage);
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (!isAsleep()) return;
+        if (tickCount % 80 == 0) {
+            playSound(SoundEvents.RAVAGER_AMBIENT, 0.7F, 0.45F);
+            Vec3 mouth = position().add(getLookAngle().multiply(1, 0, 1).normalize().scale(1.1)).add(0, 1.5, 0);
+            level.sendParticles(ParticleTypes.SNOWFLAKE, mouth.x, mouth.y, mouth.z, 7, 0.15, 0.1, 0.15, 0.03);
+        }
+        if (tickCount % 4 != 0) return;
+        for (Player player : level.players()) {
+            if (player.isSpectator() || player.isCreative()) continue;
+            double far = distanceTo(player), heard = player.isSteppingCarefully() ? 1.6 : player.isSprinting() ? 9 : player.getKnownMovement().horizontalDistanceSqr() > 1.0E-4 ? 5.5 : 2;
+            if (far < heard) {
+                wake(player);
+                return;
+            }
+        }
+    }
+
+    @Override public boolean isPushable() { return !isAsleep() && super.isPushable(); }
+
+    @Override protected @Nullable SoundEvent getAmbientSound() { return isAsleep() ? null : super.getAmbientSound(); }
+
+    @Override protected RawAnimation loop() { return isAsleep() ? SLEEP : super.loop(); }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("asleep", isAsleep());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        entityData.set(ASLEEP, input.getBooleanOr("asleep", false));
+    }
+
+    private class SleepGoal extends Goal {
+        SleepGoal() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP)); }
+
+        @Override public boolean canUse() { return isAsleep(); }
+
+        @Override public void start() { getNavigation().stop(); }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------ the hammer
 
     /** What it can do with that hammer. Asked for once, while it is still being made. */
     protected List<HeavyAttackGoal.Move> moves() {

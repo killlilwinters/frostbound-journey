@@ -5,7 +5,8 @@
     "frostbound:winter_merchant/4/emerald_powder_snow_bucket",
     "frostbound:winter_merchant/4/emerald_crystal_berries",
     "frostbound:winter_merchant/4/emerald_gingerbread_cookie",
-    "frostbound:winter_merchant/4/emerald_solstice_shard_emerald"
+    "frostbound:winter_merchant/4/emerald_solstice_shard_emerald",
+    "frostbound:winter_merchant/4/emerald_crystal_cutters_pickaxe"
   ],
   "random_sequence": "frostbound:trade_set/winter_merchant/level_4"
 }

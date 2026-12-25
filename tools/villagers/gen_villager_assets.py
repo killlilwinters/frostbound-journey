@@ -101,10 +101,10 @@ def recipes_and_loot():
                        "entries": [{"type": "minecraft:item", "name": "frostbound:" + name}], "rolls": 1}],
             "random_sequence": "frostbound:blocks/" + name,
         })
-    for test, ticks in (("winter_villagers", 20), ("flare_burn", 1240), ("village_piers", 20)):
+    for test, ticks in (("winter_villagers", 20), ("flare_burn", 1240), ("village_piers", 20), ("life_children", 1500), ("life_stockings", 60), ("life_goods", 60), ("life_evening", 3600)):
         write(DATA / f"test_instance/{test}.json", {
-            "type": "minecraft:function", "environment": "minecraft:default", "function": "frostbound:" + test,
-            "structure": "minecraft:empty", "max_ticks": ticks, "setup_ticks": 1, "required": True,
+            "type": "minecraft:function", "environment": "frostbound:gifts" if test == "life_evening" else "minecraft:default", "function": "frostbound:" + test,
+            "structure": "frostbound:test/arena" if test in ("life_children", "life_stockings") else "minecraft:empty", "max_ticks": ticks, "setup_ticks": 1, "required": True,
         })
 
 
@@ -202,6 +202,66 @@ def trades():
                 "amount": min(4 if (job, level) == ("winter_merchant", 1) else 3, len(keys)), "trades": keys, "random_sequence": f"frostbound:trade_set/{job}/level_{level}",
             })
 
+
+
+def life():
+    """What makes trading worth a second look: the pickaxe crystals can be cut with, maps to places far off, somebody who takes lollipops, and what people give away for nothing."""
+    n = "frostbound:"
+    enchant = lambda **levels: {"type": "minecraft:set_enchantments", "enchantments": {f"minecraft:{k}": v for k, v in levels.items()}}  # noqa: E731
+    named = lambda key: {"type": "minecraft:set_name", "name": {"translate": key}, "target": "item_name"}  # noqa: E731
+
+    def chart(destination, decoration, radius, zoom=2):
+        return [{"type": "minecraft:exploration_map", "destination": destination, "decoration": decoration, "search_radius": radius, "zoom": zoom},
+                {"type": "minecraft:filtered", "item_filter": {"predicates": {"minecraft:map_id": {}}}, "on_fail": {"type": "minecraft:discard"}}]
+
+    def offer(key, wants, gives, uses, xp, also=None, modifier=None, discount=0.05):
+        write(DATA / f"villager_trade/{key}.json", {"wants": wants, **({"additional_wants": also} if also else {}), "gives": gives, "max_uses": uses, "xp": xp, "reputation_discount": discount,
+                                                    **({"given_item_modifier": modifier} if modifier else {})})
+        return n + key
+
+    merchant = {
+        2: [offer("winter_merchant/2/small_pink_lollipop_emerald", stack(n + "small_pink_lollipop", 8), stack(EMERALD), 16, 10), offer("winter_merchant/2/small_green_lollipop_emerald", stack(n + "small_green_lollipop", 8), stack(EMERALD), 16, 10)],
+        4: [offer("winter_merchant/4/emerald_crystal_cutters_pickaxe", stack(EMERALD, 22), stack("minecraft:iron_pickaxe"), 2, 15, stack(n + "ice_solstice_shard", 4), [enchant(silk_touch=1, unbreaking=2), named("item.frostbound.crystal_cutters_pickaxe")], 0.2)],
+        5: [offer("winter_merchant/5/emerald_silk_touch_book", stack(EMERALD, 30), stack("minecraft:enchanted_book"), 2, 30, stack("minecraft:book"), [enchant(silk_touch=1)], 0.2),
+            offer("winter_merchant/5/emerald_blue_gift_block", stack(EMERALD, 9), stack(n + "blue_gift_block"), 3, 30)],
+    }
+    for level, keys in merchant.items():
+        path = DATA / f"trade_set/winter_merchant/level_{level}.json"
+        old = json.loads(path.read_text(encoding="utf8"))
+        write(path, old | {"trades": old["trades"] + keys})
+    everywhere = {
+        "farmer/level_2": [offer("farmer/2/small_red_lollipop_emerald", stack(n + "small_red_lollipop", 8), stack(EMERALD), 12, 10), offer("farmer/2/small_yellow_lollipop_emerald", stack(n + "small_yellow_lollipop", 8), stack(EMERALD), 12, 10)],
+        "cartographer/level_3": [offer("cartographer/3/emerald_and_compass_frost_raider_outpost_map", stack(EMERALD, 14), stack(n + "frost_raider_explorer_map"), 12, 10, stack("minecraft:compass"), chart("#frostbound:on_frost_raider_maps", "frostbound:frost_raider_outpost", 6), 0.2)],
+        "cartographer/level_5": [offer("cartographer/5/emerald_and_compass_aurora_light_map", stack(EMERALD, 18), stack(n + "aurora_light_chart"), 12, 30, stack("minecraft:compass"), chart("#frostbound:aurora_lighthouses", "frostbound:aurora_light", 8, 3), 0.2)],
+        "wandering_trader/common": [offer(f"wandering_trader/emerald_{i}", stack(EMERALD, price), stack(n + i, count), uses, 1) for i, price, count, uses in (
+            ("candy_cane_sprout", 1, 1, 8), ("snow_lichen", 1, 2, 8), ("small_purple_lollipop", 1, 2, 8), ("crystal_berries", 1, 3, 6), ("marshmallow", 1, 6, 6), ("starlight_fruit", 3, 1, 4), ("frostbell", 1, 1, 8), ("taper_candle_sapling", 5, 1, 4))],
+        "wandering_trader/uncommon": [offer(f"wandering_trader/emerald_{i}", stack(EMERALD, price), stack(n + i, count), uses, 1) for i, price, count, uses in (
+            ("red_ornament_glass", 1, 4, 6), ("gold_ornament_glass", 1, 4, 6), ("porcelain_angel", 5, 1, 2), ("music_box_cylinder", 6, 1, 2))],
+    }
+    for tag, keys in everywhere.items():
+        write(RES / f"data/minecraft/tags/villager_trade/{tag}.json", {"values": keys})
+
+    def thing(name, weight=1, lo=1, hi=1, key=None):
+        mods = ([{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi} if hi > lo else lo}] if hi > 1 else []) + ([named(key)] if key else [])
+        return {"type": "minecraft:item", "name": name if ":" in name else "minecraft:" + name, "weight": weight, **({"modifier": mods} if mods else {})}
+
+    def gift(path, pools, kind="gift"):
+        write(DATA / f"loot_table/gameplay/{path}.json", {"type": "minecraft:" + kind, "pools": [{"entries": e, "rolls": {"type": "minecraft:uniform", "min": r[0], "max": r[1]} if isinstance(r, tuple) else r} for r, e in pools],
+                                                          "random_sequence": f"frostbound:gameplay/{path}"})
+
+    gift("childs_thanks", [(1, [thing("paper", 5, key="item.frostbound.childs_drawing"), thing("stick", 4, key="item.frostbound.very_good_stick"), thing("snowball", 3, key="item.frostbound.best_snowball"), thing("poppy", 2), thing("cornflower", 2),
+                                thing(n + "crystal_berries", 2, 1, 2), thing("feather", 2), thing(n + "small_blue_lollipop", 2), thing(n + "toy_block_a", 1), thing("gold_nugget", 2, 1, 3), thing("emerald", 1)])])
+    gift("village_present", [(1, [thing(n + "gingerbread_cookie", 5, 2, 4), thing(n + "marshmallow", 4, 2, 4), thing(n + "peppermint_bark", 4, 1, 3), thing(n + "hot_cocoa_mug", 3), thing("baked_potato", 3, 2, 4), thing(n + "string_lights", 2, 2, 4),
+                                  thing(n + "thermal_knit_yarn", 2, 1, 2), thing("candle", 2, 1, 3), thing(n + "red_gift_block", 2), thing(n + "green_gift_block", 2), thing("emerald", 1, 1, 2), thing(n + "festive_scarf", 1), thing(n + "snowman_plushie", 1)])])
+    gift("stocking", [((2, 3), [thing(n + "gingerbread_cookie", 5, 2, 4), thing(n + "small_red_lollipop", 4, 1, 3), thing(n + "small_green_lollipop", 4, 1, 3), thing("apple", 4, 1, 2), thing(n + "marshmallow", 4, 2, 5), thing(n + "toy_block_b", 3),
+                                thing(n + "toy_block_d", 3), thing("gold_nugget", 3, 2, 6), thing("coal", 2)]),
+                      (1, [{"type": "minecraft:loot_table", "value": "frostbound:gifts/treasure", "weight": 5}, thing("emerald", 5, 1, 3), thing(n + "party_popper", 4, 1, 2), thing(n + "sparkler", 4, 1, 3), thing(n + "raw_aurora_star", 1), thing("golden_carrot", 4, 1, 3),
+                           thing("experience_bottle", 4, 1, 3), thing("name_tag", 1)])], "chest")
+    heroes = {"winter_merchant": [thing(n + "roast_goose"), thing(n + "festive_scarf"), thing(n + "hot_cocoa_mug", 1, 2, 2)], "pyrotechnician": [thing("firework_rocket", 1, 2, 4), thing(n + "party_popper", 1, 2, 4), thing(n + "sparkler", 1, 2, 4)],
+              "fair_croupier": [thing(n + "festive_fair_token", 1, 4, 10), thing(n + "caramel_apple", 1, 1, 2), thing(n + "red_gift_block")]}
+    for job, things in heroes.items():
+        gift(f"hero_of_the_village/{job}_gift", [(1, things)])
+    write(RES / "data/neoforge/data_maps/villager_profession/raid_hero_gifts.json", {"values": {n + job: {"loot_table": f"{n}gameplay/hero_of_the_village/{job}_gift"} for job in heroes}})
 
 
 def canyon_trades():
@@ -519,6 +579,7 @@ if __name__ == "__main__":
     lands()
     recipes_and_loot()
     trades()
+    life()
     canyon_trades()
     icons()
     workstations()

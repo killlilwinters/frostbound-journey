@@ -135,8 +135,8 @@ final class SweetTests {
         int[] came = {0};
         t.startSequence()
             .thenExecuteAfter(12, () -> came[0] = PipeAmbush.lay(level, walker, 6, 12, false))
-            .thenWaitUntil(() -> t.assertTrue(came[0] == 0 || !level.getEntitiesOfClass(LegionMob.class, new AABB(from).inflate(20)).isEmpty(), came[0] + " came, none is there"))
-            .thenExecuteAfter(2, () -> {
+            .thenWaitUntil(() -> t.assertTrue(level.getEntitiesOfClass(LegionMob.class, new AABB(from).inflate(20)).size() >= came[0], came[0] + " came, not all are there"))          // some chunks wake later than others
+            .thenExecute(() -> {
                 var raiders = level.getEntitiesOfClass(LegionMob.class, new AABB(from).inflate(20));
                 t.assertTrue(came[0] >= 2 && raiders.size() == came[0], came[0] + " came, " + raiders.size() + " are there");
                 for (LegionMob raider : raiders) t.assertTrue(level.getBlockState(raider.getOnPos()).is(SweetBlocks.COPPER_PIPE_JOINT), "One stands on " + level.getBlockState(raider.getOnPos()));
@@ -146,7 +146,8 @@ final class SweetTests {
                 t.assertTrue(came[0] == 0, "They take snow for a pipe");
                 came[0] = PipeAmbush.lay(level, walker, 6, 12, true);
             })
-            .thenExecuteAfter(2, () -> {                                                                  // in the pass a ledge will do
+            .thenWaitUntil(() -> t.assertTrue(level.getEntitiesOfClass(LegionMob.class, new AABB(from).inflate(20)).size() >= came[0], came[0] + " came to the ledge, not all are there"))
+            .thenExecute(() -> {                                                                          // in the pass a ledge will do
                 var raiders = level.getEntitiesOfClass(LegionMob.class, new AABB(from).inflate(20));
                 t.assertTrue(came[0] >= 2 && raiders.size() == came[0], came[0] + " came to the ledge, " + raiders.size() + " are there");
                 for (LegionMob raider : raiders) t.assertTrue(level.getBlockState(raider.getOnPos()).is(Blocks.SNOW_BLOCK), "One stands on " + level.getBlockState(raider.getOnPos()));

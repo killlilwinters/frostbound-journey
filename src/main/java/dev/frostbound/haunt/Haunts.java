@@ -146,6 +146,12 @@ public final class Haunts {
         return one;
     }
 
+    /** Somebody has sent for one of them. False when there is no ground to come out of, or when they are switched off. */
+    public static boolean visit(ServerPlayer player) {
+        BlockPos spot = FrostboundConfig.SERVER.buriedEnabled.get() ? behind(player) : null;
+        return spot != null && rise(player.level(), spot, player, player.getRandom().nextBoolean() ? BuriedOne.Way.SCREAM : BuriedOne.Way.BELLS) != null;
+    }
+
     /** For operators, and for whoever wants to frighten a friend. */
     public static Component call(ServerPlayer player, boolean screams) {
         BlockPos spot = behind(player);

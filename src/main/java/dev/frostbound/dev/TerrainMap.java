@@ -41,6 +41,7 @@ final class TerrainMap {
     static void draw(MinecraftServer server, String specs) {
         if (specs.startsWith("cathedrals")) dev.frostbound.tale.world.Minster.survey(server.overworld(), Integer.parseInt(specs.substring(10)));
         else if (specs.startsWith("camps")) dev.frostbound.camp.CampStructure.survey(server.overworld(), Integer.parseInt(specs.substring(5))).forEach(line -> Frostbound.LOGGER.info("[Map] {}", line));
+        else if (specs.startsWith("gifts")) dev.frostbound.gift.GiantGiftStructure.survey(server.overworld(), Integer.parseInt(specs.substring(5))).forEach(line -> Frostbound.LOGGER.info("[Map] {}", line));
         else if (specs.equals("ruins")) dev.frostbound.tale.world.Sites.list(server.overworld()).forEach(line -> Frostbound.LOGGER.info("[Map] {}", line));
         else for (String spec : specs.split("/")) if (spec.startsWith("town_")) {         // town_landing_608_248_2: the places of this kind in the cells round there
             String[] a = spec.split("_");
