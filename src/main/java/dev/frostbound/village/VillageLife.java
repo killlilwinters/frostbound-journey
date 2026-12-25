@@ -2,6 +2,7 @@ package dev.frostbound.village;
 
 import dev.frostbound.Frostbound;
 import dev.frostbound.citadel.Advances;
+import dev.frostbound.core.FrostboundCommands;
 import dev.frostbound.core.ServerTasks;
 import dev.frostbound.gift.Carol;
 import dev.frostbound.survival.BlizzardManager;
@@ -210,10 +211,10 @@ public final class VillageLife {
     /** For operators who do not want to wait for the evening. */
     public static Component now(ServerPlayer player, boolean carols) {
         ServerLevel level = player.level();
-        if (!carols) return Component.literal(present(level, player, -2) ? "Somebody is on the way" : "Nobody here thinks well enough of you");
+        if (!carols) return FrostboundCommands.text(present(level, player, -2) ? "present.start" : "present.none");
         BlockPos bell = level.getPoiManager().findClosest(kind -> kind.is(PoiTypes.MEETING), player.blockPosition(), 48, PoiManager.Occupancy.ANY).orElse(null);
-        if (bell == null) return Component.literal("There is no village bell here");
-        return Component.literal(gather(level, bell, player) != null ? "They are gathering" : "Too few people are up");
+        if (bell == null) return FrostboundCommands.text("carols.none");
+        return FrostboundCommands.text(gather(level, bell, player) != null ? "carols.start" : "carols.few");
     }
 
     /** One day in so many, and always the same ones. */

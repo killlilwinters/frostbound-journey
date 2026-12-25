@@ -2,6 +2,7 @@ package dev.frostbound.haunt;
 
 import dev.frostbound.Frostbound;
 import dev.frostbound.config.FrostboundConfig;
+import dev.frostbound.core.FrostboundCommands;
 import dev.frostbound.entity.ModEntities;
 import dev.frostbound.network.MusicCue;
 import dev.frostbound.outpost.OutpostModule;
@@ -155,8 +156,8 @@ public final class Haunts {
     /** For operators, and for whoever wants to frighten a friend. */
     public static Component call(ServerPlayer player, boolean screams) {
         BlockPos spot = behind(player);
-        if (spot == null) return Component.literal("There is no ground behind you that could be crawled out of");
+        if (spot == null) return FrostboundCommands.text("buried.none");
         rise(player.level(), spot, player, screams ? BuriedOne.Way.SCREAM : BuriedOne.Way.BELLS);
-        return Component.literal("Do not turn round");
+        return FrostboundCommands.text("buried.called");
     }
 }

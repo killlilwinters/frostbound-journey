@@ -403,7 +403,7 @@ def kiosk_slots():
     b.box(3, 1, 6, 5, 1, 6, LAMP)
     b.set(1, 2, 5, "jukebox")
     b.set(7, 2, 5, "jukebox")
-    b.sign(4, 2, 6, "AURORA SLOTS", "an emerald, a", "diamond or a", "fair token")
+    b.sign(4, 2, 6, *(dict(translate=f"sign.frostbound.fair.slots.{i}") for i in range(1, 5)))
     # At the back, cocoa for those who only watch.
     b.set(4, 2, 1, "cocoa_cauldron")
     b.shelf(3, 3, 1, ("empty_mug", "empty_mug", "hot_cocoa_mug"), "north")

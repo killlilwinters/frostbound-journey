@@ -204,9 +204,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.dig_tally.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.dig_tally.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Tally of a Hole",
-                  "author": "Digger Moll",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {

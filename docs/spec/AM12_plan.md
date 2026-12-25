@@ -12,7 +12,7 @@ Every part of a camp stands on its own piece of ground, so a camp follows the la
 
 | Kind | What the band is doing | Who |
 |---|---|---|
-| March | resting: ridge tents round the fire, banner, racks | walkers, archer, pillager |
+| March | resting: ridge tents around the fire, banner, racks | walkers, archer, pillager |
 | Dig | looking for the vein: a pit with a hoist, spoil heaps, a tent for the tools | walkers, brute |
 | Caravan | on the way home with the takings: sleds in a half circle | walkers, goblins |
 | Hunters | lean-tos, hides on frames, meat over the fire, an animal in a cage | archers, walker |
@@ -24,7 +24,7 @@ Every part of a camp stands on its own piece of ground, so a camp follows the la
 - Number, size, place and turn of everything is drawn from the seed. Weapons, cages, trophies, wood and hides vary.
 - **The haul:** a heap of the blocks of the land they are in (candy, gears, ornaments, books, reef, wax ...) with a crate or two beside it. Loot table by biome: things of the land, a little food, now and then a raw star. Good, not great.
 - Whoever is caged can be let out.
-- The monsters wander round the camp and go home again. They stay after the liberation, like garrisons do.
+- The monsters wander around the camp and go home again. They stay after the liberation, like garrisons do.
 
 ## 2. The Buried
 
@@ -47,7 +47,7 @@ Structure `frostbound:aurora_lighthouse`: rare (1400 to 2200 blocks apart), deep
 - **Lamp:** an `aurora_star_block` on a pedestal. While the captain lives a ward keeps it. The beams can be seen from very far, also beyond the loaded land. Taking the block puts the light out for good; a new block on the pedestal lights it again.
 - **Ship:** three decks of glowing pale timber, see-through sails, cabin and hold with loot, gangplank to the pier.
 - **Crew:** corsairs with cutlass or crossbow, the captain in the lamp room (sweep, fog dash, whistle at half health, ice along the floor). The user wants to think about a monster of their own for the ship: leave room for it.
-- **Prizes:** the block, Glacial Cutlass, the captain's tricorn, sea loot. A chart in the harbour towns and the fjord's lighthouses can lead there.
+- **Prizes:** the block, Glacial Cutlass, the captain's tricorn, sea loot. A chart in the harbor towns and the fjord's lighthouses can lead there.
 - **Sound:** fog horn from afar, timbers, bells; the raid music of the outposts.
 - It stays guarded after the liberation.
 

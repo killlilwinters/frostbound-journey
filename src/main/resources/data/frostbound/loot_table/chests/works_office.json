@@ -135,9 +135,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.works_shift.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.works_shift.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Rules of the Night Shift",
-                  "author": "Nettie Nougat",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -163,9 +188,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.works_ledger.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.works_ledger.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Ledger of Sweets",
-                  "author": "Penny Ganache",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {

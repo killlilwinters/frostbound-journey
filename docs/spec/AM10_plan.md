@@ -13,10 +13,10 @@ It joins the wedding that waited (AM9): the presents, the sugar flowers and the 
 
 | Land | Who lived there | What lies there now |
 | --- | --- | --- |
-| Chocolate River Valley | ferrymen, coopers and cocoa millers of Sweetwater Landing | the ferry half way over, a mill that still turns, tasting docks with full mugs |
+| Chocolate River Valley | ferrymen, coopers and cocoa millers of Sweetwater Landing | the ferry halfway over, a mill that still turns, tasting docks with full mugs |
 | Glass-Pipe Gorge | the pipefitters of Valve Nine | pump houses with ledgers, an inspector's report that gets shorter every day |
 | Marshmallow Basin | Camp Toastwood, a winter camp for children | tents, a flag, a contest of marshmallow sculptures nobody judged |
-| Toy-Train Pass | the railwaymen of Halfway Station | the waiting room with luggage, the signal box, train No. 7 |
+| Toy-Train Pass | the railroadmen of Halfway Station | the waiting room with luggage, the signal box, train No. 7 |
 | Praline Badlands | the diggers of Almond Gulch, a frontier town | saloon, assay office, bank with a hole in the wall, quarry shafts |
 | Peppermint Springs | the Geyser Survey | a timetable of eruptions, warning signs with boot marks on them, a chair on a spring |
 | Solstice Glade | nobody. People come, leave a letter and go | letters on the ribbon vines, a hermit's hut with two chairs |
@@ -40,7 +40,7 @@ It joins the wedding that waited (AM9): the presents, the sugar flowers and the 
 
 ## Systems
 
-- **Fluids** `liquid_chocolate`, `liquid_caramel`, `berry_syrup`, `peppermint_spring_water`: own `FluidType` each (viscosity, no quick drowning, warmth, fog colour), bucket, dispenser, cauldron.
+- **Fluids** `liquid_chocolate`, `liquid_caramel`, `berry_syrup`, `peppermint_spring_water`: own `FluidType` each (viscosity, no quick drowning, warmth, fog color), bucket, dispenser, cauldron.
   Caramel holds monsters fast. Chocolate thaws ice it touches.
 - **Pipes** `glass_fluid_pipe` + `copper_pipe_joint`, `copper_pipe_valve`, `copper_pump_joint`, `steam_exhaust_vent`: state `contents` (empty, chocolate, caramel, berry_syrup, rainbow_nectar, steam)
   and six arms. Full cubes as in the pictures, so that a span can be walked on. A bucket or a pump fills the whole connected net, at most 512 blocks, spread over ticks. The core inside is an animated texture;

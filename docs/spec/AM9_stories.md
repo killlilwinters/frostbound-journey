@@ -9,7 +9,7 @@ screen: signs, letters, ledgers, laid tables and unfinished work tell it. Each l
 ## The thread: the wedding that waited
 
 On the day of the winter solstice Marigold, the beekeeper's daughter of the bellflower meadow, was to marry Tobin, first mate of the *Cormorant*. The whole
-valley had a part in it. That night the Frost King left the cathedral, the harbour froze between two strokes of the bell, and the ice pulled the fleet down.
+valley had a part in it. That night the Frost King left the cathedral, the harbor froze between two strokes of the bell, and the ice pulled the fleet down.
 
 | Land | Their part in the wedding | What lies there now |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ valley had a part in it. That night the Frost King left the cathedral, the harbo
 | 6 Patchwork Downs | the quilters sewed the wedding quilt | the quilt on its frame, one patch missing |
 | 7 Sunken Archives | the registry with their names | the page is open, the line for the date is empty |
 | 8 Greenhouse Bog | the apothecary cured the bride's cold in time | a bill marked "paid in honey" |
-| 9 Lantern Fjord | the groom's ship; the *Marigold* carries the bride's name | the harbour, with every lamp still lit for them |
+| 9 Lantern Fjord | the groom's ship; the *Marigold* carries the bride's name | the harbor, with every lamp still lit for them |
 | 10 Coral Caverns | the crew came down alive | their camp, and Tobin's letters |
 | 11 Cathedral Glade | where they were to be married | the banns on the door, the flowers on the altar |
 | 12 Observatory Peaks | the astronomer picked the night for its stars | the entry in which the stars go wrong |
@@ -32,19 +32,19 @@ There is no quest and no reward screen. Reading along is its own reward, and in 
 
 Sizes from a whole village down to a mitten on a fence. The aim for a walker: something to look at every few steps, somewhere to go in every minute.
 
-1. **Sleigh-Bell Woods, the winter post.** Post house with stables, sorting room and a stove; bell foundry with its mould pit; woodcutters' yard; charcoal kiln;
+1. **Sleigh-Bell Woods, the winter post.** Post house with stables, sorting room and a stove; bell foundry with its mold pit; woodcutters' yard; charcoal kiln;
    overturned sleighs with their parcels; milestones; hunting blinds; drivers' shrine (stands already).
-2. **Bellflower Meadow, the feast.** Long tables, dance floor, bandstand, arch of honour, guests' wagons; the beekeeper's farm with hives; a mill on the frozen
+2. **Bellflower Meadow, the feast.** Long tables, dance floor, bandstand, arch of honor, guests' wagons; the beekeeper's farm with hives; a mill on the frozen
    brook; footbridges; sheepfolds (stand already).
 3. **Snowglobe Terraces, the baths.** An inn on the ledges, bathing cabins, tea pavilions, a nursery for bonsai pines, stairs with lamps, a shrine for each spring.
-4. **Candlelit Waxwood, the chandlers.** Guild house with vats and moulds, straw skeps, drying lofts, the pilgrims' vigil with names, watchmen's huts, the tallow mimic.
+4. **Candlelit Waxwood, the chandlers.** Guild house with vats and molds, straw skeps, drying lofts, the pilgrims' vigil with names, watchmen's huts, the tallow mimic.
 5. **Music-Box Glade, the toymaker's school.** Workshop, stage with rows of chairs, practice huts, a caravan of players, a giant winding key, a tuner's garden.
-6. **Patchwork Downs, the quilters.** Hamlets round a green: weaving shed, dye works with coloured vats, market stalls, pens, washing lines, snowmen in scarves.
+6. **Patchwork Downs, the quilters.** Hamlets round a green: weaving shed, dye works with colored vats, market stalls, pens, washing lines, snowmen in scarves.
 7. **Sunken Archives, the librarians.** Bindery with its press, the registrar's office, scholars' tents, a cart of rescued books, reading pavilions.
 8. **Greenhouse Bog, the apothecary.** House on stilts with a ward, punts and landings, herb racks, peat cutters' camp, mushroom garden, "The Remedy", a shop.
-9. **Lantern Fjord, the harbour and the cove.** Under the cliffs a town on stilts: customs house, the tavern "The Drowned Bell", chandlery, sailmaker's loft,
-   warehouse with a crane, fish racks, net poles, a slip with a half-built hull, the harbour master's office with a barrier; rowing boats in the ice, sledges
-   between the ships. Round the corner the free traders: a cove with a palisade, a gibbet cage used as a lamp, tents of black sail, contraband (star shards for
+9. **Lantern Fjord, the harbor and the cove.** Under the cliffs a town on stilts: customs house, the tavern "The Drowned Bell", chandlery, sailmaker's loft,
+   warehouse with a crane, fish racks, net poles, a slip with a half-built hull, the harbor master's office with a barrier; rowing boats in the ice, sleds
+   between the ships. Around the corner the free traders: a cove with a palisade, a gibbet cage used as a lamp, tents of black sail, contraband (star shards for
    the raiders), a hidden cellar, a map. The customs men and the smugglers wrote letters to each other. Most of them are funny.
 10. **Coral Caverns, the crew below.** Camps of sailcloth beside the wrecks, hammocks, a table made of a hatch, tally marks, a garden of coral, a stair begun
     toward the light and given up, a diving bell, the skeleton of a whale in clear ice, the captain's cache.

@@ -38,9 +38,9 @@ EPITAPHS = [
     "Widow Ansel. They took her roof for the north tower. She never asked for it back.", "Wat Slater, fell from the south spire. The spire was finished on time.",
     "Greta Bell, first ringer. She said the great one hummed when nobody touched it.", "Old Pell. Told everybody it would snow.", "Here lies the baker. The oven is still warm on quiet nights. (It is not.)",
     "Nan Fuller. Counted the mourners. Counted again.", "Three masons, one stone. They argued about the lettering.", "Father Lorne, who kept the door open. Nobody asked him to stop until the new one came.",
-    "Tamsin Reed, aged nine. She has the best view of the bells.", "Edmund Glazier. There is no blue in the west window. He said so to the end.", "Unknown traveller. He had a present with him. We kept it for him.",
+    "Tamsin Reed, age nine. She has the best view of the bells.", "Edmund Glazier. There is no blue in the west window. He said so to the end.", "Unknown traveler. He had a present with him. We kept it for him.",
     "Marta Oake. She left a candle in the window every night for forty years. It was seen.", "Jory. He was cold.", "Here lies nobody. The stone was paid for in advance.",
-    "Bess the Carthorse. Eleven hundred loads of stone.", "The last sexton but one. Dig deep, he used to say, the frost remembers.", "Alder and Ash, twins. One of them owes the other a shilling.",
+    "Bess the Carthorse. Eleven hundred loads of stone.", "The last sexton but one. Dig deep, he used to say, the frost remembers.", "Alder and Ash, twins. One of them owes the other a nickel.",
     "Prudence Weir. The fountain was her idea.", "Simon Weir. The bill for the fountain was his.", "A Bishop. He came for the wine and stayed for good.", "Lena, who danced. The floor in the old parish church still creaks in three.",
     "Whoever reads this: go home before dusk."]
 
@@ -51,7 +51,7 @@ LANG = {
     "item.frostbound.solstice_spark.desc": "Opens the way between the house above the clouds and the world. It is not used up, and it is not lost",
     "item.frostbound.arch_deacons_bell_staff": "Arch-Deacon's Bell Staff",
     "item.frostbound.arch_deacons_bell_staff.desc": "Use it to toll: a ring of frost runs out over the floor",
-    "item.frostbound.cursed_mitre": "Cursed Mitre",
+    "item.frostbound.cursed_mitre": "Cursed Miter",
     "item.frostbound.cursed_mitre.desc": "The Legion takes its wearer for one of its own, from a few steps away",
     "item.frostbound.eye_of_the_solstice.desc": "Throw it and follow: it looks for the light that is locked away",
     "item.frostbound.eye_of_the_solstice.lost": "The eye turns and finds nothing. The light it looks for is not in this world",

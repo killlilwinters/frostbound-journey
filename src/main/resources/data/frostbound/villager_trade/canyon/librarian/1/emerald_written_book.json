@@ -7,9 +7,34 @@
     "id": "minecraft:written_book",
     "count": 1,
     "components": {
+      "minecraft:item_name": {
+        "translate": "book.frostbound.gulch_gazette.title"
+      },
+      "minecraft:lore": [
+        {
+          "translate": "book.byAuthor",
+          "color": "gray",
+          "italic": false,
+          "with": [
+            {
+              "translate": "book.frostbound.gulch_gazette.author"
+            }
+          ]
+        },
+        {
+          "translate": "book.generation.1",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:tooltip_display": {
+        "hidden_components": [
+          "minecraft:written_book_content"
+        ]
+      },
       "minecraft:written_book_content": {
-        "title": "The Gulch Gazette, Two Issues",
-        "author": "Edith Inkwell",
+        "title": "",
+        "author": "",
         "generation": 1,
         "pages": [
           {

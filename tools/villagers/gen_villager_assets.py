@@ -18,6 +18,7 @@ import canyon  # noqa: E402
 import soft  # noqa: E402
 import surfaces  # noqa: E402
 from boxmodel import brick as box, used  # noqa: E402
+from books import book  # noqa: E402
 from sweet_words import LORE  # noqa: E402
 
 RES = ROOT / "src/main/resources"
@@ -268,9 +269,7 @@ def canyon_trades():
     """What only the people of the badlands deal in. The offers join the lists of the game and are kept to that dress by the merchant's looks,
     the way the game keeps an acacia boat to the savanna."""
     gazette = stack("minecraft:written_book")
-    title, author, pages = LORE["gulch_gazette"]
-    gazette["components"] = {"minecraft:written_book_content": {"title": title, "author": author, "generation": 1,
-                                                              "pages": [{"translate": f"book.frostbound.gulch_gazette.{i + 1}"} for i in range(len(pages))]}}
+    gazette["components"] = book("gulch_gazette", len(LORE["gulch_gazette"][2]))
     n = "frostbound:"
     offers = {
         "butcher": {1: [sell(n + "caramel_apple", 1, 3), sell(n + "hot_cocoa_mug", 1, 2)], 2: [sell("minecraft:cooked_beef", 1, 4), sell("minecraft:pumpkin_pie", 1, 4)],

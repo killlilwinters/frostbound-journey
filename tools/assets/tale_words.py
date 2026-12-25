@@ -12,10 +12,10 @@ SIGNS = {
     "post.foundry": ("BELLS CAST", "One for every", "driver who", "came home."),
     "post.sleigh": ("North route.", "38 invitations", "Handle as if", "made of sugar."),
     "post.kiln": ("Nine days.", "Do not open.", "Do not even", "look at it."),
-    "post.milestone": ("HARBOUR  9", "MEADOW  4", "ABBEY  7", "HOME  0"),
+    "post.milestone": ("HARBOR  9", "MEADOW  4", "ABBEY  7", "HOME  0"),
     "post.box": ("LETTERS", "Emptied daily", "since the", "great freeze: no"),
     # 2. the feast
-    "feast.table_1": ("TABLE ONE", "Harbour folk.", "Far from the", "abbey table."),
+    "feast.table_1": ("TABLE ONE", "Harbor folk.", "Far from the", "abbey table."),
     "feast.table_2": ("TABLE TWO", "The families,", "and Aunt Ida", "near the cake"),
     "feast.table_3": ("TABLE THREE", "The abbey.", "Goose for the", "Brothers."),
     "feast.band": ("First dance:", "the Clockwork", "Waltz. Wait for", "the bride."),
@@ -25,7 +25,7 @@ SIGNS = {
     "feast.arch": ("Marigold", "&", "Tobin", "this way"),
     "feast.hive": ("Tell the bees", "first. They", "hate to hear it", "from others."),
     # 3. the baths
-    "baths.inn": ("THE WARM INN", "Booked out", "for the", "solstice"),
+    "baths.inn": ("THE WARM INN", "Booked up", "for the", "solstice"),
     "baths.rule_1": ("No boots.", "No bells.", "No business.", ""),
     "baths.rule_2": ("Hot.", "Hotter to the", "left. Ask Pell", "how he knows."),
     "baths.rule_3": ("Reserved for", "the groom", "until he stops", "shaking."),
@@ -54,7 +54,7 @@ SIGNS = {
     "school.workshop": ("TOYMAKER", "Mended: dolls,", "drums, hearts", "(two weeks)"),
     "school.stage": ("SOLSTICE EVE", "dress rehearsal", "of the Waltz.", "Free gloves."),
     "school.hut_1": ("Organ.", "Not after nine.", "Not before", "either, Bram."),
-    "school.hut_2": ("Percussion", "We apologise.", "", ""),
+    "school.hut_2": ("Percussion", "We apologize.", "", ""),
     "school.hut_3": ("Glass & chimes", "Whisper.", "They answer.", ""),
     "school.players": ("TONIGHT:", "The King Who", "Laughed. With", "a real goose."),
     "school.key": ("Do not wind.", "", "(It was wound", "once.)"),
@@ -104,7 +104,7 @@ LORE = {
     # ---- the abbey: what became of the Spark, in the words of those who were there
     "eye": ("How to Find What Is Lost", "The Night Astronomer", [
         "Every star that falls remembers the fire it was lit from. Take a raw one, and rub it with the powder of a blaze that burns cold, such as one finds in the frozen furnaces under the world. It opens. I do not like to say like an eye.",
-        "Throw it. It rises, looks about, and hurries off toward the Solstice Spark, and leaves a track of all colours behind it. Mine went over the hills to the great abbey, sank into the ground there and would not come up. I should like to know what it saw."]),
+        "Throw it. It rises, looks about, and hurries off toward the Solstice Spark, and leaves a track of all colors behind it. Mine went over the hills to the great abbey, sank into the ground there and would not come up. I would like to know what it saw."]),
     "corvin_1": ("Sermons for the Longest Night", "Arch-Deacon Corvin", [
         "First year. At dusk the house above lent us its Spark, as it has every longest night since the abbey stood. I carried it up the nave in my bare hands. Every door in the valley opened at once, and people I had never met wished me a good winter.",
         "Twelfth year. Four thousand candles were lit from it tonight. I stood by and counted, and it did not so much as flicker. But I ask you, brothers: has anyone ever seen a purse that was open to everybody and stayed full?",
@@ -119,12 +119,12 @@ LORE = {
         "The door is open. I hear them coming down the stairs of the sky, thousands of them, and it is so quiet in here. The candles have stopped, every one. Nobody is leaving. He has kept his word. He has kept every word of it."]),
     "sexton": ("The Sexton's Diary", "The Last Sexton", [
         "I was outside the wall for firewood, or I would be standing there with the rest. The bell struck once. Something white came out of the west door as fast as a dog runs, and it did not stop at anybody.",
-        "I have spoken to them all: the cows, the pedlar, the little ones on the road. They are not dead. They are only very cold, and they are waiting. My fire does not reach them. No fire will, as long as that thing over the altar is locked up.",
-        "Two chains hold it, one from each tower, and each grows out of a heart of ice where a bell should hang. He kneels before it and does not know that he is cold. If you go in, mind the stone mourners. I dusted them for thirty years. There are more of them now."]),
+        "I have spoken to them all: the cows, the peddler, the little ones on the road. They are not dead. They are only very cold, and they are waiting. My fire does not reach them. No fire will, as long as that thing over the altar is locked up.",
+        "Two chains hold it, one from each tower, and each grows out of a heart of ice where a bell should hang. He kneels before it and does not know that he is cold. If you go in, watch out for the stone mourners. I dusted them for thirty years. There are more of them now."]),
     "stone": ("Day Book of the Masons' Lodge", "Osric Mason", [
         "Monday: the tannery, eleven cartloads. Tuesday: the school, nineteen, and the bell of it for nothing. He pays well and never bargains. He says the light deserves a taller house. We say yes, sir.",
         "Took down Widow Ansel's today. Six loads. She stood by with her soup pot and gave us each a bowl. She asked where the hearthstone would go. North tower, I said, high up, with a fine view. She said that was nice for the stone.",
-        "There is nobody left to buy from. The towers are done, and one can see them from the sea. I walked home through the town tonight and did not meet a wall. I should like to put one back. Only one. I have kept a doorstep behind the shed."]),
+        "There is nobody left to buy from. The towers are done, and one can see them from the sea. I walked home through the town tonight and did not meet a wall. I would like to put one back. Only one. I have kept a doorstep behind the shed."]),
     "emberly": ("Solstice, After Supper", "Sister Emberly", [
         "Half the wedding is still in church. The Arch-Deacon preaches longer every year, and the soup will not wait. From the refectory I can see the west door. It is lit up blue. We never had blue glass there.",
         "They are running down the road now. They run well, and then they do not. I have filled a bowl for whoever gets as far as the table. If you read this, it is still warm in the middle, I am nearly sure of it. Sit down. You must be"]),
@@ -133,27 +133,27 @@ LORE = {
         "21st. Pudding has eaten Aunt Ida's reply. We are putting her down as a yes. Last sleigh out at two with the wedding presents, Duchess in front.",
         "22nd. The sleigh is not back. The road is not where it was. Every bell in the wood rang once, at six, and I have hung out a lamp on each of them since. A post office does not close because of weather."]),
     "feast": ("Seating Plan, Fourth Version", "Mother of the Bride", [
-        "Harbour folk far from the abbey table, on account of the songs. Abbey table far from the bees, on account of Brother Anselm. The Inspector and the Captain NOT together (they have asked to sit together).",
-        "One place at the end for whoever wrote number thirty-eight. Nobody ought to stand about and look. If he comes, he gets soup like everybody else.",
+        "Harbor folk far from the abbey table, on account of the songs. Abbey table far from the bees, on account of Brother Anselm. The Inspector and the Captain NOT together (they have asked to sit together).",
+        "One place at the end for whoever wrote number thirty-eight. Nobody ought to stand around and look. If he comes, he gets soup like everybody else.",
         "Six o'clock. All seated but the groom, and that is only Tobin being Tobin. The candles have just gone quite flat, as if somebody had opened a very large door."]),
     "guests": ("Guest Book of the Warm Inn", "Many Hands", [
         "\"Splendid water.\" \"My knees say thank you.\" \"Whoever took my hat: I took yours.\" \"Slept like a stone in a warm river. M. & T. will be happy, the kettle sang.\"",
         "Solstice eve: \"One night, one person. The bath grew cold when I got in. The landlady put another blanket on my bed and did not ask why it froze.\" No signature. A thumbprint, burned into the paper by frost.",
         "Under it, in the landlady's hand: \"He left before light. He had folded the blanket.\""]),
     "candles": ("Order Book of the Guild", "Master Tallow", [
-        "For the abbey: two hundred white, one gold for the bride to carry. For the harbour: nothing, they burn fish oil and are proud of it.",
-        "Later, in another ink: For the harbour: nine great ones, to stand in a ring. No charge. Never a charge. We take turns with the matches, day and night.",
+        "For the abbey: two hundred white, one gold for the bride to carry. For the harbor: nothing, they burn fish oil and are proud of it.",
+        "Later, in another ink: For the harbor: nine great ones, to stand in a ring. No charge. Never a charge. We take turns with the matches, day and night.",
         "The thing with wax is that it goes on being warm for a while after the flame. We have decided to believe that about ships as well."]),
     "waltz": ("Notes on a Music Box", "Bram, Toymaker", [
         "Commissioned by the whole valley for M. & T. Walnut, brass, forty-one teeth. It is to play their waltz, the one he hums when he thinks nobody hears.",
         "Tooth nineteen will not stay in tune. It always comes out a little sad. The children say to leave it, it sounds as if somebody were waiting for the next note.",
         "Done but for the lid. On the inside of it goes: WIND ME WHEN HE IS LATE."]),
     "quilt": ("Minutes of the Quilting Circle", "Secretary: Ida", [
-        "Present: eleven, and the cat. Resolved: every house gives one patch. The harbour sent a flag, the abbey a curtain, the astronomer a sock with stars on it. Washed twice.",
+        "Present: eleven, and the cat. Resolved: every house gives one patch. The harbor sent a flag, the abbey a curtain, the astronomer a sock with stars on it. Washed twice.",
         "A stranger stood at the window all evening in the snow. Nell asked him in. He said he had nothing to give. Nell said that was no hurry. He left a square of something blue and very cold on the sill.",
         "Missing now: only a piece of Tobin's old sail, for the middle. Resolved: the blue square goes in as well. One does not leave a person out of a quilt."]),
     "registry": ("The Register, Open Page", "The Registrar", [
-        "MARRIAGES. Marigold, of the Meadow, beekeeper's daughter. Tobin, of the Harbour, first mate. Witnesses: the valley.",
+        "MARRIAGES. Marigold, of the Meadow, beekeeper's daughter. Tobin, of the Harbor, first mate. Witnesses: the valley.",
         "Date:",
         "(The rest of the line is empty. The pen lies in the fold. Somebody has written, very small, at the foot of the page: \"We are keeping it open.\")"]),
     "bills": ("Bills, Paid and Otherwise", "The Apothecary", [

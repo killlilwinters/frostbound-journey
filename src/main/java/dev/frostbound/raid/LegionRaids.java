@@ -1,5 +1,6 @@
 package dev.frostbound.raid;
 
+import dev.frostbound.core.FrostboundCommands;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.frostbound.Frostbound;
@@ -12,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -208,19 +210,19 @@ public final class LegionRaids extends SavedData {
     public static Component start(ServerPlayer player) {
         ServerLevel level = player.level();
         BlockPos centre = village(level, player.blockPosition());
-        if (centre == null) return Component.literal("No village with at least three villagers here");
+        if (centre == null) return FrostboundCommands.text("raid.no_village");
         LegionRaids raids = get(level.getServer());
-        if (!raids.begin(level, centre, true)) return Component.literal("They find no way to " + centre.toShortString());
+        if (!raids.begin(level, centre, true)) return FrostboundCommands.text("raid.no_way", centre.toShortString());
         Warband w = raids.at(centre);
-        return Component.literal("The Legion gathers at " + (w == null ? "?" : w.muster().toShortString()) + " and marches on " + centre.toShortString());
+        return FrostboundCommands.text("raid.start", w == null ? "?" : w.muster().toShortString(), centre.toShortString());
     }
 
     public static Component hurry(ServerPlayer player) {
         ServerLevel level = player.level();
         Warband w = get(level.getServer()).at(player.blockPosition());
-        if (w == null) return Component.literal("No raid here");
+        if (w == null) return FrostboundCommands.text("raid.none");
         w.hurry(level);
-        return Component.literal("They come at once");
+        return FrostboundCommands.text("raid.hurry");
     }
 
     public static Component stop(ServerLevel level) {
@@ -229,7 +231,7 @@ public final class LegionRaids extends SavedData {
         for (Warband w : raids.warbands) w.stop(level);
         raids.warbands.clear();
         raids.setDirty();
-        return Component.literal(n + " raids called off");
+        return FrostboundCommands.text("raid.stop", n);
     }
 
     public static Component info(ServerPlayer player) {
@@ -238,7 +240,8 @@ public final class LegionRaids extends SavedData {
         BlockPos centre = village(level, player.blockPosition());
         Haunt h = centre == null ? null : raids.haunt(centre);
         Warband w = raids.at(player.blockPosition());
-        return Component.literal((centre == null ? "No village here" : "Village at " + centre.toShortString() + ", lived in for " + (h == null ? 0 : h.stayed / 240) / 100.0 + " days, last raid on day " + (h == null || h.last < 0 ? "never" : h.last))
-            + (w == null ? "" : ". Wave " + w.wave() + " of " + w.waves() + ", " + w.left() + " left"));
+        MutableComponent said = centre == null ? FrostboundCommands.text("raid.info.none") : FrostboundCommands.text("raid.info", centre.toShortString(), Double.toString((h == null ? 0 : h.stayed / 240) / 100.0),
+            h == null || h.last < 0 ? FrostboundCommands.text("raid.never") : Component.literal(Long.toString(h.last)));
+        return w == null ? said : said.append("\n").append(FrostboundCommands.text("raid.info.wave", w.wave(), w.waves(), w.left()));
     }
 }

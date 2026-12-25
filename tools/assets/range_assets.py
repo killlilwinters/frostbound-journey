@@ -29,7 +29,7 @@ LANG = {
     f"range.{NS}.points": "%s points",
     f"range.{NS}.busy": "Somebody is shooting. Wait for the bell.",
     f"range.{NS}.few": "There is not enough to shoot at. The bell needs four targets that can be seen from here.",
-    f"range.{NS}.given_up": "The bell rings the round off.",
+    f"range.{NS}.given_up": "The bell ends the round.",
     f"range.{NS}.away": "Nobody at the counter. The round is over.",
     f"range.{NS}.failed": "%s: %s hit out of %s. It takes %s. Ring again when your arm has rested.",
     f"range.{NS}.won": "%s has shot the whole course at the range, with %s points!",

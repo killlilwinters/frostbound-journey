@@ -298,7 +298,7 @@ VOICE = {  # ambient, hurt, death
     'snowball_goblin': ('Snowball Goblin cackles', 'Snowball Goblin yelps', 'Snowball Goblin dies'),
     'frost_pillager': ('Frost-Sworn Pillager mutters', 'Frost-Sworn Pillager hurts', 'Frost-Sworn Pillager dies'),
     'frost_brute': ('Frost Brute rumbles', 'Frost Brute hurts', 'Frost Brute collapses'),
-    'goblin_foreman': ('Goblin Foreman gives orders', 'Goblin Foreman yelps', 'Goblin Foreman clocks off'),
+    'goblin_foreman': ('Goblin Foreman gives orders', 'Goblin Foreman yelps', 'Goblin Foreman clocks out'),
     'glacial_foreman': ('Glacial Foreman rumbles', 'Glacial Foreman hurts', 'Glacial Foreman breaks apart'),
     'rimehorn': ('Rimehorn snorts', 'Rimehorn hurts', 'Rimehorn collapses'), 'lobber': ('Lobber groans', 'Lobber hurts', 'Lobber shatters'),
     'frost_corsair': ('Frost Corsair mutters', 'Frost Corsair hurts', 'Frost Corsair goes down'),
@@ -306,10 +306,10 @@ VOICE = {  # ambient, hurt, death
     'undead_iceman': ('Something thaws', 'Undead Ice Man hurts', 'Undead Ice Man dies'),
     'undead_ice_archer': ('Frozen bones creak', 'Undead Ice Archer hurts', 'Undead Ice Archer dies'),
     'labyrinth_warden': ('Labyrinth Warden breathes', 'Labyrinth Warden is hit', 'Labyrinth Warden falls'),
-    'gilded_warden': ('Old armour settles', 'Gilded Warden is hit', 'Gilded Warden kneels down'), 'raccoon': ('Raccoon chitters', 'Raccoon hurts', 'Raccoon dies'), 'rime_weaver': ('Rime Weaver clicks', 'Rime Weaver hurts', 'Rime Weaver breaks apart'), 'gift_mimic': ('Paper rustles', 'Gift Mimic cracks', 'Gift Mimic falls to pieces'), 'tallow_mimic': ('Wax bubbles', 'Tallow Mimic squelches', 'Tallow Mimic melts'),
+    'gilded_warden': ('Old armor settles', 'Gilded Warden is hit', 'Gilded Warden kneels down'), 'raccoon': ('Raccoon chitters', 'Raccoon hurts', 'Raccoon dies'), 'rime_weaver': ('Rime Weaver clicks', 'Rime Weaver hurts', 'Rime Weaver breaks apart'), 'gift_mimic': ('Paper rustles', 'Gift Mimic cracks', 'Gift Mimic falls to pieces'), 'tallow_mimic': ('Wax bubbles', 'Tallow Mimic squelches', 'Tallow Mimic melts'),
     'fallen_arch_deacon': ('Somebody chants alone', 'Arch-Deacon is hit', 'A last bell dies away'), 'weeping_frost_statue': ('Somebody weeps', 'Statue chips', 'Statue shatters')}
 SET_PIECES = {
-    'goblin_foreman.whistle': 'Whistle blows', 'glacial_foreman.armour': 'Blow glances off ice', 'glacial_foreman.bare': 'Ice armour bursts', 'glacial_foreman.freeze': 'Ice armour grows back',
+    'goblin_foreman.whistle': 'Whistle blows', 'glacial_foreman.armour': 'Blow glances off ice', 'glacial_foreman.bare': 'Ice armor bursts', 'glacial_foreman.freeze': 'Ice armor grows back',
     'reindeer.bells': 'Sleigh bells jingle', 'frost_wraith.shriek': 'Frost Wraith shrieks', 'frost_pillager.horn': 'War horn sounds',
     'frost_pillager.shoot': 'Frost Bolt fired', 'frost_brute.slam': 'Ground cracks', 'frost_brute.swing': 'Something heavy swings',
     'rimehorn.bellow': 'Rimehorn bellows', 'labyrinth_warden.roar': 'Labyrinth Warden roars', 'ice_chunk.shatter': 'Ice shatters', 'nutcracker_golem.wind': 'Clockwork winds',

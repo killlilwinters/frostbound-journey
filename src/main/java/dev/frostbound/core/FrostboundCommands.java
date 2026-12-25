@@ -26,7 +26,9 @@ import java.util.Locale;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -50,10 +52,10 @@ public final class FrostboundCommands {
             .then(Commands.literal("village")
                 .then(Commands.literal("carols").executes(c -> say(c, VillageLife.now(c.getSource().getPlayerOrException(), true))))
                 .then(Commands.literal("present").executes(c -> say(c, VillageLife.now(c.getSource().getPlayerOrException(), false))))
-                .then(Commands.literal("supper").executes(c -> say(c, Component.literal(Raccoon.supper(c.getSource().getLevel(), c.getSource().getPosition())))))
+                .then(Commands.literal("supper").executes(c -> say(c, Raccoon.supper(c.getSource().getLevel(), c.getSource().getPosition()))))
                 .then(Commands.literal("stocking").executes(c -> {
                     ServerPlayer player = c.getSource().getPlayerOrException();
-                    return say(c, Component.literal(StockingBlock.visit(player.level(), player, player.blockPosition()) ? "Somebody was here" : "No empty stocking near a fire"));
+                    return say(c, text(StockingBlock.visit(player.level(), player, player.blockPosition()) ? "stocking.start" : "stocking.none"));
                 })))
             .then(Commands.literal("gift").then(Commands.argument("what", StringArgument.word())
                 .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, all) -> offer(LuckyGifts.names(), all))).executes(c -> gift(c, "red"))
@@ -74,7 +76,7 @@ public final class FrostboundCommands {
 
     /** One particular surprise, two steps in front of whoever asks for it. */
     private static int gift(CommandContext<CommandSourceStack> c, String wrapping) throws CommandSyntaxException {
-        return LuckyGifts.demand(c.getSource().getPlayerOrException(), StringArgument.getString(c, "what"), wrapping) ? 1 : say(c, Component.literal("That cannot happen here"));
+        return LuckyGifts.demand(c.getSource().getPlayerOrException(), StringArgument.getString(c, "what"), wrapping) ? 1 : say(c, text("gift.none"));
     }
 
     /** One word for every step of the Confectionery Works, and one to begin again. */
@@ -82,7 +84,7 @@ public final class FrostboundCommands {
         var works = Commands.literal("works").then(Commands.literal("forget").executes(c -> { WorksKeeper.skip(c.getSource().getServer(), null); return 1; }));
         for (WorksData.Step step : WorksData.Step.values()) works.then(Commands.literal(step.name().toLowerCase(Locale.ROOT)).executes(c -> {
             WorksKeeper.skip(c.getSource().getServer(), step);
-            c.getSource().sendSuccess(() -> Component.literal("Confectionery Works: " + step), true);
+            c.getSource().sendSuccess(() -> text("works", step.name().toLowerCase(Locale.ROOT)), true);
             return 1;
         }));
         return works;
@@ -93,17 +95,17 @@ public final class FrostboundCommands {
         return Commands.literal("skills")
             .executes(c -> {
                 ServerPlayer player = c.getSource().getPlayerOrException();
-                StringBuilder known = new StringBuilder("Winter skills:");
-                for (WinterSkill skill : WinterSkill.values()) known.append(' ').append(skill.getSerializedName()).append(' ').append(Skills.rank(player, skill)).append('/').append(skill.ranks());
-                return say(c, Component.literal(known.toString()));
+                MutableComponent known = text("skills");
+                for (WinterSkill skill : WinterSkill.values()) known.append("\n").append(Component.translatable("skill.frostbound." + skill.getSerializedName())).append(" " + Skills.rank(player, skill) + "/" + skill.ranks());
+                return say(c, known);
             })
             .then(Commands.literal("all").executes(c -> {
                 for (WinterSkill skill : WinterSkill.values()) Skills.set(c.getSource().getPlayerOrException(), skill, skill.ranks());
-                return say(c, Component.literal("Every winter skill learned"));
+                return say(c, text("skills.all"));
             }))
             .then(Commands.literal("forget").executes(c -> {
                 for (WinterSkill skill : WinterSkill.values()) Skills.set(c.getSource().getPlayerOrException(), skill, 0);
-                return say(c, Component.literal("Every winter skill forgotten"));
+                return say(c, text("skills.forget"));
             }));
     }
 
@@ -116,6 +118,13 @@ public final class FrostboundCommands {
             .then(Commands.literal("stop").executes(c -> say(c, LegionRaids.stop(c.getSource().getServer().overworld()))));
     }
 
+    /** What this command and its relatives answer, in the language of whoever asked. */
+    public static MutableComponent text(String key, Object... with) { return Component.translatable("command.frostbound." + key, with); }
+
+    private static Component state(WorldState state) { return text("state." + state.getSerializedName()); }
+
+    private static Component yes(boolean so) { return so ? CommonComponents.GUI_YES : CommonComponents.GUI_NO; }
+
     private static int say(CommandContext<CommandSourceStack> ctx, Component what) {
         ctx.getSource().sendSuccess(() -> what, true);
         return 1;
@@ -125,12 +134,7 @@ public final class FrostboundCommands {
         MinecraftServer server = ctx.getSource().getServer();
         FrostboundWorldData d = FrostboundWorldData.get(server);
         long day = FrostboundServerEvents.currentDay(server);
-        ctx.getSource().sendSuccess(() -> Component.literal(
-            "Frostbound: state=" + d.state().getSerializedName()
-                + ", day=" + day
-                + ", grace=" + (day <= FrostboundConfig.SERVER.graceDays.get())
-                + ", blizzard=" + d.blizzardActive()
-                + ", celebrationNightsLeft=" + d.celebrationNightsLeft()), false);
+        ctx.getSource().sendSuccess(() -> text("info", state(d.state()), day, yes(day <= FrostboundConfig.SERVER.graceDays.get()), yes(d.blizzardActive()), d.celebrationNightsLeft()), false);
         return 1;
     }
 
@@ -144,7 +148,7 @@ public final class FrostboundCommands {
             d.setCelebrationNightsLeft(0);
         }
         FrostboundNetworking.syncWorldState(server);
-        ctx.getSource().sendSuccess(() -> Component.literal("World state set to " + state.getSerializedName()), true);
+        ctx.getSource().sendSuccess(() -> text("state", state(state)), true);
         return 1;
     }
 
@@ -152,7 +156,7 @@ public final class FrostboundCommands {
         MinecraftServer server = ctx.getSource().getServer();
         if (active) BlizzardManager.start(server);
         else BlizzardManager.stop(server, true);
-        ctx.getSource().sendSuccess(() -> Component.literal(active ? "Blizzard started" : "Blizzard stopped"), true);
+        ctx.getSource().sendSuccess(() -> text(active ? "blizzard.start" : "blizzard.stop"), true);
         return 1;
     }
 
@@ -160,8 +164,8 @@ public final class FrostboundCommands {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         float warmth = WarmthManager.get(player);
         float insulation = WarmthManager.insulation(player);
-        ctx.getSource().sendSuccess(() -> Component.literal(String.format(java.util.Locale.ROOT,
-            "Warmth %.1f / 100, insulation %.0f%%, exposure %.2f", warmth, insulation * 100, Exposure.of(player.level(), player))), false);
+        ctx.getSource().sendSuccess(() -> text("warmth", String.format(Locale.ROOT, "%.1f", warmth), String.format(Locale.ROOT, "%.0f", insulation * 100),
+            String.format(Locale.ROOT, "%.2f", Exposure.of(player.level(), player))), false);
         return Math.round(warmth);
     }
 
@@ -169,7 +173,7 @@ public final class FrostboundCommands {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         float value = FloatArgument.getFloat(ctx, "value");
         WarmthManager.set(player, value);
-        ctx.getSource().sendSuccess(() -> Component.literal("Warmth set to " + value), true);
+        ctx.getSource().sendSuccess(() -> text("warmth.set", Float.toString(value)), true);
         return 1;
     }
 }
