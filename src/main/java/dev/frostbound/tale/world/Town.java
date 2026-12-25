@@ -13,6 +13,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** A place on dry land with several buildings, the lanes between them, and lamps along the lanes. Which building stands where is written down once; each chunk builds its own share. */
@@ -140,7 +142,7 @@ final class Town {
     /** Whether a house of the next chunk stands here already. No lane runs through a parlor. */
     private static boolean built(Brush b, BlockPos ground) {
         BlockState s = b.get(ground);
-        if (s.is(BlockTags.PLANKS) || s.is(BlockTags.STAIRS) || s.is(BlockTags.SLABS)) return true;
+        if (s.is(BlockTags.PLANKS) || s.is(BlockTags.STAIRS) || s.is(BlockTags.SLABS) || b.get(ground.above()).getBlock() instanceof FenceBlock) return true;
         for (int y = 2; y <= 9; y++) {
             BlockState over = b.get(ground.above(y));
             if (over.canOcclude() && !FeatureUtil.isFoliage(over) && !over.is(BlockTags.LOGS)) return true;
@@ -180,7 +182,8 @@ final class Town {
             BlockState cover = b.get(q.atY(g));
             for (int y = Math.max(g, q.getY()) + 9; y > q.getY(); y--) {
                 BlockState s = b.get(q.atY(y));
-                if (!s.isAir() && (y <= g + 1 || FeatureUtil.isFoliage(s) || s.is(BlockTags.LOGS) || s.canBeReplaced())) b.force(q.atY(y), Brush.AIR);
+                boolean post = s.getBlock() instanceof FenceBlock || s.getBlock() instanceof LanternBlock;                   // of a lane that an earlier chunk has laid
+                if (!s.isAir() && (y <= g + 1 || post || FeatureUtil.isFoliage(s) || s.is(BlockTags.LOGS) || s.canBeReplaced())) b.force(q.atY(y), Brush.AIR);
             }
             for (int y = g; y < q.getY(); y++) b.force(q.atY(y), Blocks.DIRT.defaultBlockState());
             if (g != q.getY()) b.force(q, cover);

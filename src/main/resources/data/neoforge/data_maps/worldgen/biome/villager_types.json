@@ -24,6 +24,9 @@
     "frostbound:clockwork_frostwood_gorge": {
       "villager_type": "minecraft:snow"
     },
+    "frostbound:cotton_candy_orchard": {
+      "villager_type": "minecraft:snow"
+    },
     "frostbound:frost_coral_caverns": {
       "villager_type": "minecraft:snow"
     },

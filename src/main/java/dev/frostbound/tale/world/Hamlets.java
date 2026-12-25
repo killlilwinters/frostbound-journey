@@ -329,9 +329,9 @@ final class Hamlets {
                 p.put(u0 + u, v0 + v, 2, Blocks.SPRUCE_PLANKS);
                 if (u != 1) p.put(u0 + u, v0 + v, 3, Blocks.WOOL.pick(cloth[k]).defaultBlockState());
                 if (u != 1 || v == 0) p.put(u0 + u, v0 + v, 4, Blocks.WOOL.pick(cloth[k]).defaultBlockState());
-                p.put(u0 + 1, v0 + v, 5, Blocks.CARPET.pick(cloth[k]).defaultBlockState());
-                p.put(u0 + 1, v0 + v, 4, v == 2 ? Plan.hung(BLUE_LAMP).setValue(LanternBlock.HANGING, true) : Brush.AIR);
-                if (u == 1) p.put(u0 + 1, v0 + v, 5, Plan.slab(Blocks.SPRUCE_SLAB, false));
+                if (u == 1) p.put(u0 + 1, v0 + v, 5, Blocks.CARPET.pick(cloth[k]).defaultBlockState());
+                if (u == 1 && v > 0) p.put(u0 + 1, v0 + v, 4, Brush.pillar(() -> Blocks.STRIPPED_SPRUCE_LOG, p.ahead.getAxis()));          // the pole the cloth lies on
+                if (u == 1 && v == 2) p.put(u0 + 1, v0 + v, 3, Plan.hung(BLUE_LAMP));
             }
             for (int side = 0; side <= 1; side++) for (int v = 0; v <= 4; v += 4) p.put(side == 0 ? u0 - 1 : u0 + 3, v0 + v, 1, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, true)
                 .setValue(HorizontalDirectionalBlock.FACING, side == 0 ? p.right.getOpposite() : p.right));

@@ -1,5 +1,6 @@
 package dev.frostbound.tale.world;
 
+import dev.frostbound.cotton.FlossBlock;
 import dev.frostbound.Frostbound;
 import dev.frostbound.tale.CandleBlocks;
 import dev.frostbound.nether.EverfrostIcicleBlock;
@@ -17,12 +18,20 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.AbstractCandleBlock;
+import net.minecraft.world.level.block.BasePressurePlateBlock;
+import net.minecraft.world.level.block.BaseTorchBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.CakeBlock;
+import net.minecraft.world.level.block.CarpetBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -30,7 +39,8 @@ import net.minecraft.world.level.block.state.properties.Half;
 
 /**
  * What the builders of the fairy-tale landmarks work with. {@code at} is the ground block they stand on. Nothing is written or read out of reach. Whatever joins its
- * neighbours (fences, panes, walls, nets, corner stairs) is remembered in {@code joints} and joined by {@link #finish}, which every feature calls at its end.
+ * neighbours (fences, panes, walls, nets, corner stairs) is remembered in {@code joints} and joined by {@link #finish}, which every feature calls at its end. So is whatever only
+ * hangs from or lies on something: if in the end there is nothing there to carry it, it goes again.
  */
 record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos> joints) {
     Brush(WorldGenLevel level, RandomSource random, BlockPos at) {
@@ -125,7 +135,7 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
     }
 
     private boolean noted(BlockPos p, BlockState s) {
-        if (joins(s)) joints.add(p.immutable());
+        if (joins(s) || light(s)) joints.add(p.immutable());
         // nobody opens a barrel for nothing: whatever is not filled by its builder holds the odds and ends of a household
         if (s.is(Blocks.BARREL) || s.is(CandleBlocks.WAX_SEALED_CRATE.get())) FeatureUtil.stockContainer(level, p, HOUSEHOLD, p.asLong());
         return true;
@@ -135,11 +145,21 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
         return s.getBlock() instanceof CrossCollisionBlock || s.getBlock() instanceof WallBlock || s.getBlock() instanceof StairBlock || s.getBlock() instanceof HangingNetBlock;
     }
 
+    private static boolean light(BlockState s) {
+        Block block = s.getBlock();
+        return block instanceof LanternBlock || block instanceof CarpetBlock || block instanceof BasePressurePlateBlock || block instanceof VegetationBlock || block instanceof FlossBlock || block instanceof AbstractCandleBlock
+            || block instanceof SignBlock || block instanceof ButtonBlock || block instanceof BaseTorchBlock || block instanceof CakeBlock;
+    }
+
     /** Joins what was placed to its neighbours, and the neighbours that an earlier chunk has placed to it. */
     void finish() {
         Set<BlockPos> all = new LinkedHashSet<>(joints);
         for (BlockPos p : joints) for (Direction d : Direction.Plane.HORIZONTAL) all.add(p.relative(d));
         joints.clear();
+        for (BlockPos p : all) {
+            BlockState s = get(p);
+            if (light(s) && !s.canSurvive(level, p)) FeatureUtil.setForce(level, p, AIR);
+        }
         for (BlockPos p : all) {
             BlockState s = get(p);
             if (!joins(s) || !CanyonWalls.reach(at, p.getX(), p.getZ(), 1)) continue;

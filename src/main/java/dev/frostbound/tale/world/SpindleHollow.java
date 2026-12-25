@@ -101,7 +101,15 @@ final class SpindleHollow {
         return lie;
     }
 
-    private static Town.Lot[] plan(Settlement.Site s) {
+    /** The town as it was drawn, before any brook had a say in it. */
+    static Settlement.Site pattern(BlockPos heart, Direction front) {
+        int[] lie = new int[1 + 2 * WISHES.length];
+        lie[BROOK] = 44;
+        for (int k = 0; k < WISHES.length; k++) System.arraycopy(WISHES[k].places, 0, lie, 1 + 2 * k, 2);
+        return new Settlement.Site(heart, front, lie, 4711);
+    }
+
+    static Town.Lot[] plan(Settlement.Site s) {
         List<Town.Lot> lots = new ArrayList<>();
         lots.add(new Town.Lot(0, -2, 10, SpindleHollow::dizzy));
         lots.add(new Town.Lot(0, s.lie()[BROOK] - 9, 7, SpindleHollow::washHouse));
@@ -293,7 +301,6 @@ final class SpindleHollow {
     }
 
     private static void machineRoom(Plan p, Brush b) {
-        BlockState web = Cotton.SPUN_ICE.get().defaultBlockState();
         BlockState door = Blocks.COPPER_DOOR.waxed().exposed().defaultBlockState().setValue(DoorBlock.FACING, p.ahead.getOpposite());
         p.put(0, 6, 1, door);
         p.put(0, 6, 2, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
@@ -301,17 +308,19 @@ final class SpindleHollow {
         for (int u = -2; u <= 2; u++) for (int y = 1; y <= 4; y++) {
             boolean through = Math.hypot(u, (y - 1.6) * 1.1) < 1.9;
             for (int v = -7; v <= -5; v++) if (through) p.clear(u, v, y);
-            if (through && b.chance(0.45)) p.put(u, -6, y, web);
         }
+        for (int y = 1; y <= 4; y++) for (int u = -2; u <= 2; u++) if (Math.hypot(u, (y - 1.6) * 1.1) < 1.9 && b.chance(0.5)) web(p, b, u, -6, y);
         for (int k = 0; k < 9; k++) {
             int u = b.in(-3, 3), v = b.in(-10, -7);
-            if (b.get(p.at(u, v, 0)).canOcclude()) p.open(u, v, 1, b.chance(0.5) ? web : Plan.drift(b.in(1, 3)));
+            if (!b.get(p.at(u, v, 0)).canOcclude()) continue;
+            if (b.chance(0.5)) web(p, b, u, v, 1);
+            else p.open(u, v, 1, Plan.drift(b.in(1, 3)));
         }
         for (int u = -5; u <= 5; u++) for (int v = -5; v <= 1; v++) {
             double d = Math.hypot(u, v);
             if (d > 5.6 || d < 1.6) continue;
-            if (b.chance(d > 4 ? 0.34 : 0.12)) p.open(u, v, 5, web);
-            if (d > 4 && b.chance(0.16)) p.open(u, v, b.in(2, 4), web);
+            if (b.chance(d > 4 ? 0.34 : 0.12)) web(p, b, u, v, 5);
+            if (d > 4 && b.chance(0.16)) web(p, b, u, v, b.in(2, 4));
         }
         p.put(0, -4, 1, Blocks.SPAWNER);
         if (b.level().getBlockEntity(p.at(0, -4, 1)) instanceof SpawnerBlockEntity spawner) spawner.setEntityId(Cotton.RIME_WEAVER.get(), b.random());
@@ -331,6 +340,15 @@ final class SpindleHollow {
         for (int[] q : new int[][] {{-4, 3}, {-3, 4}, {-3, 3}}) p.open(q[0], q[1], 1, Clutter.crate());
         for (int u = -3; u <= 3; u += 6) b.hang(p.at(u, 2, 5), 0, LANTERN);
         Clutter.plaque(b, p.at(-1, 5, 2), p.ahead.getOpposite(), "hollow.dizzy_fires");
+    }
+
+    /** Spun ice, but only where it has something to hold on to. */
+    private static void web(Plan p, Brush b, int u, int v, int y) {
+        BlockPos at = p.at(u, v, y);
+        for (Direction side : Direction.values()) if (!b.isOpen(at.relative(side))) {
+            p.open(u, v, y, Cotton.SPUN_ICE.get().defaultBlockState());
+            return;
+        }
     }
 
     /** The frame, the cone on it, and the cloud round the cone. */
@@ -397,7 +415,7 @@ final class SpindleHollow {
         for (int side = -1; side <= 1; side += 2) {
             int u = side * 5, pan = side < 0 ? 2 : 4;
             for (int y = pan + 1; y < (side < 0 ? 6 : 7); y++) p.put(u, 5, y, Brush.CHAIN);
-            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) p.put(u + x, 5 + z, pan, Plan.slab(() -> Blocks.CUT_COPPER_SLAB.waxed().exposed(), false));
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) p.put(u + x, 5 + z, pan, Plan.slab(() -> Blocks.CUT_COPPER_SLAB.waxed().exposed(), true));
         }
         p.put(-6, 5, 3, Blocks.CHIPPED_ANVIL);
         p.put(-4, 6, 3, Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE);
@@ -421,7 +439,8 @@ final class SpindleHollow {
             h.keep(u, -3, 1, Plan.slab(SLAB, true));
             if (u != -3) p.open(u, -3, 2, cloth(DyeColor.WHITE));
         }
-        p.put(-3, -3, 2, Cotton.CONES.get(Flavor.PINK).get().defaultBlockState());
+        p.put(-3, -3, 2, Brush.pillar(PAPER, Direction.Axis.Y));
+        p.put(-3, -3, 3, candy(Flavor.PINK));
         for (int u = -5; u <= -1; u += 2) h.keep(u, -2, 1, Brush.stairs(SEAT, p.ahead, false));
         h.keep(-7, -5, 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
         Clutter.plaque(b, p.at(-7, -5, 3), p.ahead, "hollow.glue");
@@ -589,7 +608,9 @@ final class SpindleHollow {
             p.put(u, v, 0, bed ? SweetBlocks.MINT_SUGAR_GRASS.get() : Blocks.DIRT_PATH);
             if (!bed || Math.floorMod(u, 2) != 0) continue;
             if (b.chance(0.86)) p.open(u, v, 1, Cotton.CONES.get(Flavor.values()[Math.floorMod(v, 3)]).get().defaultBlockState());
-            if (b.chance(0.4)) p.open(u, v - 1, 1, Cotton.FLOSS.get(b.any(Flavor.values())).get().defaultBlockState());
+            if (!b.chance(0.4)) continue;
+            p.put(u, v - 1, 0, Blocks.COARSE_DIRT);
+            p.open(u, v - 1, 1, Cotton.FLOSS.get(b.any(Flavor.values())).get().defaultBlockState());
         }
         Clutter.sign(b, p.at(1, 6, 1), p.ahead, "hollow.nursery");
         p.open(-2, 6, 1, Blocks.CAULDRON);

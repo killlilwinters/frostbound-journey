@@ -40,6 +40,7 @@ public final class ParishTests {
         tests.register("parish_ruins", () -> ParishTests::ruins);
         tests.register("gulch_houses", () -> GulchTests::houses);
         tests.register("camp_parts", () -> CampTests::parts);
+        tests.register("hollow_town", () -> HollowTests::town);
         tests.register(bus);
     }
 

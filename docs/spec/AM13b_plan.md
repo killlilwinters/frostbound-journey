@@ -38,7 +38,7 @@ top of each a crown like a cloud on a stick, one color to a row. Loose floss dri
 which spins what the trees do not give. On the night the furnaces went out it was still running. It got no more sugar, and there was frost in it. What it spun then had legs.
 
 **Blocks.** Cotton candy in three colors (soft to land on, breaks at once by hand and drops itself, dissolves in water), thin floss as a carpet, floss strands that hang from crowns, the paper stem (two sheets of paper
-from one), the **cotton candy cone** (three paper and one candy: it is the sapling, and it looks like what one buys at a fair), and the **sugar spinner**, a small Old Dizzy for the home: sugar in, candy out.
+from one), the **cotton candy cone** (one paper and one candy: it is the sapling, and it looks like what one buys at a fair), and the **sugar spinner**, a small Old Dizzy for the home: sugar in, candy out.
 
 **Food.** One block in the 2×2 grid gives Cotton Candy Rips. Half a drumstick each, eaten at any time, quickly.
 
@@ -66,9 +66,10 @@ and is gone, the water takes its color for a moment, the raccoon feels about for
 
 ### Settled while building
 
-**Climate.** The warm-and-snowy band of the sweet lands, on its wet side: dry is the marshmallow basin, middling the lollipop valley, wet the orchard.
+**Climate.** The warm-and-snowy band of the sweet lands, on its wet side: dry is the marshmallow basin, middling the lollipop valley, wet the orchard (humidity above 0.22).
 
-**Ground.** Long low steps, two blocks high and about ten wide, that follow the `terraces` noise from y 66 to y 98, with a brook along the `gorge` noise. The water is tinted lilac-rose, the grass mint.
+**Ground.** Long low steps, two blocks high and about ten wide, that follow the `terraces` noise from y 66 to y 98, with a brook along the `gorge` noise. The water has the color of pink lemonade, the grass is mint.
+The terrain is worked out in cells eight blocks high, so steps this low cannot come from the density: a feature (`Orchard.steps`) cuts them afterwards.
 
 **Rows.** Trees stand on the contour lines of the same noise, one color to a row, about five blocks apart. Every few rows a cart lane runs between them.
 
@@ -79,3 +80,16 @@ hanging from it; three sizes. The sapling grows by the same builder.
 clouds of the realm, so those give rips too.
 
 **Food.** Four rips to a block, each one half a drumstick, always edible, eaten fast.
+
+**Spindle Hollow.** A town of sixteen lots on a brook: Old Dizzy (a copper drum with the winder on top and the machine room below, where something came out through the wall), the market with a pink and a lemon stall,
+the balance, the cone rollers, the picking lodge, barn, bunkhouse, nursery with the mother tree, wash-house, the raccoons' den, the lookout, a snow raccoon with a cone in its paw, parked carts. Raccoons live in the barn,
+the den and the wash-house. All candy blocks, signs and books are those of the land; the books are "The Weigher's Ledger", "The Raccoon Who Washed His Food" and "Old Dizzy's log".
+
+**Lots and chunks.** All features of one chunk run before those of the next. So whatever shapes the ground leaves out columns that belong to a lot whose middle lies in another chunk, and the lot shapes them itself before
+anything is built on it.
+
+**Nothing hangs in the air.** Signs, lamps, carpets, plates, candles and plants are remembered while a building goes up and are taken away at the end if they have nothing to hold on to. A lamp beside a door brings its own
+beam when no eave reaches over it. A sign on a wall needs a whole block behind it, a signpost firm ground below it, and spun ice only grows from something solid. This holds for every town in the mod.
+
+**Music.** "Wind Me a Cloud", in D major with five beats to the bar, so that it keeps turning and never quite comes round. By day glass, harp and music box; in the morning it is being wound up; in the evening it runs down;
+at night there is only the spring and a few notes.
