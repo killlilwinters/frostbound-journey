@@ -507,19 +507,27 @@ def gilded(k: int) -> Image.Image:
 BRASS = [hx("8a6526"), hx("a97f33"), hx("c49a45"), hx("d6ae58"), hx("e8c777")]
 
 
-def lens() -> Image.Image:
-    """Ground glass with a breath of blue in it. One arc of light runs from corner to corner."""
+def lens(beside: bool = False, above: bool = False, corner: bool = False) -> Image.Image:
+    """Ground glass with a breath of blue in it. However many blocks a lens is made of, it is one piece (see JoinedGlassModel): a rim runs round all of it, an arc of light lies in its upper corner, and
+    nothing divides the blocks but the faintest seam."""
     img = new(hx("9fdbe6", 84))
     px = img.load()
     for y in range(N):
         for x in range(N):
             r = math.hypot(x + 6, y + 6)
-            if 14.5 < r < 16 or 20 < r < 20.8:
+            rim = not beside and x in (0, 15) or not above and y in (0, 15) or corner and x in (0, 15) and y in (0, 15)
+            if rim:
+                px[x, y] = hx("78b8c8", 170)
+            elif not beside and not above and x < 8 and y < 8 and 14.5 < r < 16:
                 px[x, y] = hx("e9fbff", 170)
-            elif 16 <= r < 17.4:
+            elif not beside and not above and x < 8 and y < 8 and 16 <= r < 17.4:
                 px[x, y] = hx("c2ecf4", 120)
-            if min(x, y) == 0 or max(x, y) == 15:
-                px[x, y] = hx("78b8c8", 150)
+            elif not beside and x in (1, 14) or not above and y in (1, 14):
+                px[x, y] = hx("90cedb", 112)
+            elif x == 0 or y == 0:
+                px[x, y] = hx("a9e0ea", 104)
+            elif (x + y) % 16 in (3, 4):
+                px[x, y] = hx("b4e6ef", 100)
     return img
 
 
@@ -605,7 +613,9 @@ def draw(blocks: dict[str, Image.Image]) -> None:
         blocks[f"star_chart_tile_{part}"], blocks[f"star_chart_lines_{part}"] = ground.crop((x, y, x + N, y + N)), light.crop((x, y, x + N, y + N))
     blocks["star_chart_side"] = strewn("star_chart_tile", NIGHT, 40, 3)
     four(blocks, "gilded_constellation_tile", gilded)
-    blocks["observatory_lens_glass"], blocks["telescope_eyepiece"] = lens(), tube_end()
+    blocks["telescope_eyepiece"] = tube_end()
+    for name, sides in (("", (0, 0, 0)), ("_beside", (1, 0, 0)), ("_above", (0, 1, 0)), ("_corner", (1, 1, 1)), ("_open", (1, 1, 0))):
+        blocks["observatory_lens_glass" + name] = lens(*map(bool, sides))
     blocks["copper_observatory_lamp"] = lantern_sheet("a85f3c", "ffc06a", "fff1cc")
     save(lantern_item("a85f3c", "ffc06a", "fff1cc"), "item", "copper_observatory_lamp")
     blocks["celestial_star_crystal"] = crystal_cluster("celestial_star_crystal", "ecc772")

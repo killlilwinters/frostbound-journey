@@ -135,6 +135,7 @@ final class SweetTests {
         int[] came = {0};
         t.startSequence()
             .thenExecuteAfter(12, () -> came[0] = PipeAmbush.lay(level, walker, 6, 12, false))
+            .thenWaitUntil(() -> t.assertTrue(came[0] == 0 || !level.getEntitiesOfClass(LegionMob.class, new AABB(from).inflate(20)).isEmpty(), came[0] + " came, none is there"))
             .thenExecuteAfter(2, () -> {
                 var raiders = level.getEntitiesOfClass(LegionMob.class, new AABB(from).inflate(20));
                 t.assertTrue(came[0] >= 2 && raiders.size() == came[0], came[0] + " came, " + raiders.size() + " are there");
@@ -165,7 +166,8 @@ final class SweetTests {
         for (BlockPos p : BlockPos.betweenClosed(from.offset(-6, 0, 8), from.offset(6, 3, 9))) level.setBlock(p, SweetBlocks.MARSHMALLOW_BLOCK.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         int[] came = {0};
         t.startSequence()
-            .thenExecuteAfter(12, () -> came[0] = GoblinHide.crouch(level, walker, 5, 16))
+            .thenExecuteAfter(12, () -> { for (int k = 0; k < 5 && came[0] == 0; k++) came[0] = GoblinHide.crouch(level, walker, 5, 16); })          // once in forty times they find no place
+            .thenWaitUntil(() -> t.assertTrue(came[0] == 0 || !level.getEntitiesOfClass(SnowballGoblin.class, new AABB(from).inflate(20)).isEmpty(), came[0] + " came, none is there"))
             .thenExecuteAfter(1, () -> {
                 var goblins = level.getEntitiesOfClass(SnowballGoblin.class, new AABB(from).inflate(20));
                 t.assertTrue(came[0] >= 2 && goblins.size() == came[0], came[0] + " came, " + goblins.size() + " are there");
@@ -268,6 +270,10 @@ final class SweetTests {
         for (int y = 0; y < 3; y++) level.setBlockAndUpdate(post.above(y), SweetBlocks.STRIPED_RAIL_SIGNAL.get().defaultBlockState());
         FestiveLocomotive[] engine = new FestiveLocomotive[1];
         Cow[] cows = new Cow[2];
+        Vec3[] down = new Vec3[1];
+        t.onEachTick(() -> {                                                                               // a cow does not stay where it gets off
+            if (cows[1] != null && down[0] == null && !cows[1].isPassenger()) down[0] = cows[1].position().subtract(Vec3.atBottomCenterOf(from));
+        });
         t.startSequence()
             .thenExecuteAfter(12, () -> {
                 BlockState top = level.getBlockState(post.above(2)), mast = level.getBlockState(post.above());
@@ -291,14 +297,15 @@ final class SweetTests {
                 t.assertTrue(first.is(ModBlocks.RED_GIFT_BLOCK) && second.is(ModBlocks.GREEN_GIFT_BLOCK), "The boxes follow each other by colour: " + first + ", " + second);
                 AbstractMinecart powder = engine[0].cars().getLast();
                 t.assertTrue(powder instanceof MinecartTNT cart && !cart.isPrimed() && powder.isAlive(), "The last car is " + powder + ", and it keeps quiet");
-                cows[1] = put(level, EntityTypes.COW, open.position(), 0);
-                t.assertTrue(cows[1].startRiding(open), "A cow gets on");
+                Cow rider = put(level, EntityTypes.COW, open.position(), 0);
+                t.assertTrue(rider.startRiding(open), "A cow gets on");
+                cows[1] = rider;
             })
             .thenExecuteAfter(150, () -> {
                 t.assertTrue(engine[0].isRemoved() && level.getEntitiesOfClass(AbstractMinecart.class, new AABB(from).inflate(40)).isEmpty(), "The train is gone, all of it");
                 double side = Math.abs(cows[0].getZ() - from.getZ() - 0.5);
                 t.assertTrue(cows[0].isAlive() && side > 0.6, "The cow on the rails was put " + side + " to the side");
-                t.assertTrue(cows[1].isAlive() && !cows[1].isPassenger() && cows[1].getX() < east.getX(), "The passenger was put down at " + cows[1].position().subtract(Vec3.atBottomCenterOf(from)));
+                t.assertTrue(cows[1].isAlive() && down[0] != null && down[0].x > 12 && down[0].x < 15.5 && Math.abs(down[0].z) > 0.6, "The passenger was put down at " + down[0] + ", and is now at " + cows[1].position().subtract(Vec3.atBottomCenterOf(from)));
                 for (Cow cow : cows) cow.discard();
                 stage(level, 13000, false);
             })

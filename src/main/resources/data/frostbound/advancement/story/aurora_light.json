@@ -1,0 +1,31 @@
+{
+  "parent": "frostbound:story/fallen_star",
+  "display": {
+    "icon": {
+      "id": "frostbound:spectral_lantern"
+    },
+    "title": {
+      "translate": "advancement.frostbound.aurora_light"
+    },
+    "description": {
+      "translate": "advancement.frostbound.aurora_light.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "frostbound:aurora_lighthouse"
+            }
+          }
+        }
+      }
+    }
+  }
+}

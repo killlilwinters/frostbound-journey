@@ -1,0 +1,23 @@
+{
+  "parent": "frostbound:story/aurora_light",
+  "display": {
+    "icon": {
+      "id": "frostbound:captain_tricorn"
+    },
+    "title": {
+      "translate": "advancement.frostbound.last_watch"
+    },
+    "description": {
+      "translate": "advancement.frostbound.last_watch.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "rewards": {
+    "experience": 100
+  }
+}

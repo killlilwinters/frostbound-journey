@@ -15,10 +15,10 @@ import net.minecraft.world.phys.AABB;
 
 /** Every house of Almond Gulch, built once on level ground and gone over piece by piece. */
 final class GulchTests {
-    private static final int X = 9000, Z = 9000, GROUND = 100;
+    private static final int X = 9000, Z = 9200, GROUND = 100;
 
     static void houses(GameTestHelper t) {
-        ParishTests.held(t.getLevel(), true);
+        ParishTests.held(t.getLevel(), X, Z, true);
         t.runAfterDelay(20, () -> build(t));                                                               // until then nobody could be seen there
     }
 
@@ -63,7 +63,7 @@ final class GulchTests {
             faults.removeIf(f -> f.contains("nothing was built"));                                       // not on every stretch of the street
         }
         ParishTests.plate(level, X, Z);
-        ParishTests.held(level, false);
+        ParishTests.held(level, X, Z, false);
         com.mojang.logging.LogUtils.getLogger().info("Almond Gulch on level ground: {} lots, {} people, {} horses, {} chests; {}", n, people, horses, stocked, String.join("; ", faults));
         t.assertTrue(faults.isEmpty(), String.join("; ", faults));
         t.assertTrue(people >= 10 && horses >= 4 && stocked >= 15, people + " people, " + horses + " horses, " + stocked + " chests");

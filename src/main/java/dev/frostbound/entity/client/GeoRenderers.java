@@ -3,6 +3,7 @@ package dev.frostbound.entity.client;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.frostbound.haunt.BuriedOne;
 import dev.frostbound.keeper.client.IceSkins;
 import com.geckolib.model.DefaultedEntityGeoModel;
 import com.geckolib.model.GeoModel;
@@ -21,12 +22,14 @@ import dev.frostbound.entity.mob.FrostWraith;
 import dev.frostbound.entity.mob.GlacialForeman;
 import dev.frostbound.entity.mob.LegionMob;
 import dev.frostbound.entity.mob.SnowballGoblin;
+import dev.frostbound.entity.mob.Spectre;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -170,6 +173,55 @@ final class GeoRenderers {
             float drift = Math.min(1.0F, pass.renderState().walkAnimationSpeed) * 0.35F; // rags stream behind it
             turn(bones, "skirt", drift, 0, 0);
             turn(bones, "tail", drift, 0, 0);
+        }
+    }
+
+    /** The crew of the ghost ship: they thin out towards the ground, and all of them when they turn to fog. They shine a little by themselves, as their ship does. */
+    static final class SpectreRenderer<T extends Spectre, R extends LivingEntityRenderState & GeoRenderState> extends Walker<T, R> {
+        private static final int PALE = 6;
+
+        SpectreRenderer(EntityRendererProvider.Context context, EntityType<? extends T> type) {
+            super(context, type, Gait.BIPED, 0.3F, true, true);
+        }
+
+        @Override
+        public void extractRenderState(T mob, R state, float partialTick) {
+            super.extractRenderState(mob, state, partialTick);
+            state.lightCoords = LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, PALE);
+        }
+
+        @Override
+        public int getRenderColor(T mob, @Nullable Void related, float partialTick) {
+            int colour = super.getRenderColor(mob, related, partialTick);
+            return mob.isFog() ? net.minecraft.util.ARGB.color(80, colour) : colour;
+        }
+
+        @Override
+        public @Nullable RenderType getRenderType(R state, Identifier texture) {
+            return state.isInvisible ? super.getRenderType(state, texture) : RenderTypes.entityTranslucent(texture);
+        }
+    }
+
+    /** Comes up behind people's backs, and has to be on time when they turn round: so it is reckoned with even while nobody looks. */
+    static final class BuriedRenderer<R extends LivingEntityRenderState & GeoRenderState> extends Walker<BuriedOne, R> {
+        private static final int PALE = 5;
+
+        BuriedRenderer(EntityRendererProvider.Context context, EntityType<? extends BuriedOne> type) {
+            super(context, type, Gait.NONE, 0.0F, false, false);
+        }
+
+        @Override protected boolean affectedByCulling(BuriedOne one) { return false; }
+
+        @Override
+        public void extractRenderState(BuriedOne one, R state, float partialTick) {
+            super.extractRenderState(one, state, partialTick);
+            state.lightCoords = LightCoordsUtil.lightCoordsWithEmission(state.lightCoords, PALE);
+            state.xRot = state.yRot = 0;
+        }
+
+        @Override
+        public @Nullable RenderType getRenderType(R state, Identifier texture) {
+            return state.isInvisible ? super.getRenderType(state, texture) : RenderTypes.entityTranslucent(texture);
         }
     }
 

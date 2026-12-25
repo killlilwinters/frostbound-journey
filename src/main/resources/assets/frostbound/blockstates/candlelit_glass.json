@@ -1,7 +1,9 @@
 {
   "variants": {
     "": {
-      "model": "frostbound:block/candlelit_glass"
+      "type": "frostbound:joined_glass",
+      "texture": "frostbound:block/candlelit_glass",
+      "light": 11
     }
   }
 }

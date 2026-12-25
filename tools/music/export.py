@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RECORDS = ROOT / "src/main/resources/assets/frostbound/sounds/records"
 SONGS = ("midnight_aurora", "peppermint_waltz", "clockwork_toybox")
 LANDS = {"dies_irae_in_frost": "stained_glass_cathedral_glade", "the_infinite_cold": "astral_observatory_peaks", "waltz_of_the_clockwork_pines": "clockwork_pines",
-         "the_keeper_of_the_seal": "boss_arch_deacon", "symphony_of_cocoa_and_brass": "confectionery_works"}
+         "the_keeper_of_the_seal": "boss_arch_deacon", "eight_bells_under_ice": "boss_captain", "symphony_of_cocoa_and_brass": "confectionery_works"}
 PARTING = 7                                                              # seconds a loop takes to end on a record
 
 

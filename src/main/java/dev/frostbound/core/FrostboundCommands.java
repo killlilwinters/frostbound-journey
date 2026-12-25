@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.context.CommandContext;
 import dev.frostbound.config.FrostboundConfig;
+import dev.frostbound.haunt.Haunts;
 import dev.frostbound.network.FrostboundNetworking;
 import dev.frostbound.raid.LegionRaids;
 import dev.frostbound.skill.Skills;
@@ -37,6 +38,9 @@ public final class FrostboundCommands {
             .then(works())
             .then(raid())
             .then(skills())
+            .then(Commands.literal("buried")
+                .then(Commands.literal("bells").executes(c -> say(c, Haunts.call(c.getSource().getPlayerOrException(), false))))
+                .then(Commands.literal("scream").executes(c -> say(c, Haunts.call(c.getSource().getPlayerOrException(), true)))))
             .then(Commands.literal("blizzard")
                 .then(Commands.literal("start").executes(c -> setBlizzard(c, true)))
                 .then(Commands.literal("stop").executes(c -> setBlizzard(c, false))))

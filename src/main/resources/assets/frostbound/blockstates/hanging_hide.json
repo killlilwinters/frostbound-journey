@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "axis=x,tip=false": {
+      "model": "frostbound:block/hanging_hide"
+    },
+    "axis=x,tip=true": {
+      "model": "frostbound:block/hanging_hide_end"
+    },
+    "axis=z,tip=false": {
+      "model": "frostbound:block/hanging_hide",
+      "y": 90
+    },
+    "axis=z,tip=true": {
+      "model": "frostbound:block/hanging_hide_end",
+      "y": 90
+    }
+  }
+}

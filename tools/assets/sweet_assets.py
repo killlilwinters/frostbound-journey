@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import os
 
+import camp_assets
+import ghost_assets
 import ornament_assets
 import range_assets
 import sweet_words
@@ -83,6 +85,8 @@ def blocks(B, family) -> list:
         *works_assets.blocks(B),
         *ornament_assets.blocks(B),
         *range_assets.blocks(B),
+        *camp_assets.blocks(B),
+        *ghost_assets.blocks(B),
     ]
 
 
@@ -106,6 +110,7 @@ LANG = {f"item.{NS}.{i}": name for i, name in BUCKETS + TOOLS} | works_assets.LA
     "subtitles.frostbound.entity.train.whistle": "Train whistles",
     "subtitles.frostbound.entity.train.bell": "Train bell rings",
     "entity.frostbound.festive_locomotive": "Festive Locomotive",
+    "entity.frostbound.gift_minecart": "Gift Minecart",
     "message.frostbound.train.coupled": "Coupled. Cars on this train: %s",
     "message.frostbound.train.full": "This engine pulls no more than eight.",
     "message.frostbound.train.no_cart": "No cart stands close enough behind the train.",
@@ -120,10 +125,10 @@ LANG = {f"item.{NS}.{i}": name for i, name in BUCKETS + TOOLS} | works_assets.LA
     "biome.frostbound.spun_sugar_cloud_reefs": "Spun-Sugar Cloud Reefs",
 }
 
-MODELS = (*works_assets.MODELS, *ornament_assets.MODELS, *range_assets.MODELS, "signal", "mugs", "axle", "pebbles", "river_frost", "full_cauldron", "tunnel_crystal", "bright_cross", "turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom", "unseen")
+MODELS = (*works_assets.MODELS, *ornament_assets.MODELS, *range_assets.MODELS, *ghost_assets.MODELS, "signal", "mugs", "axle", "pebbles", "river_frost", "full_cauldron", "tunnel_crystal", "bright_cross", "turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom", "unseen")
 
 # What stays bare when it snows
-BARE = ["pressure_valve", "sweet_conveyor", "steam_shutter", "vault_lock", "dispatch_lever", "mint_sugar_grass", "glass_fluid_pipe", "copper_pipe_valve", "mint_rock_candy", "white_rock_candy", "pink_rock_candy", "golden_ribbon_block", "hanging_star_bell",
+BARE = [*ghost_assets.BARE, "pressure_valve", "sweet_conveyor", "steam_shutter", "vault_lock", "dispatch_lever", "mint_sugar_grass", "glass_fluid_pipe", "copper_pipe_valve", "mint_rock_candy", "white_rock_candy", "pink_rock_candy", "golden_ribbon_block", "hanging_star_bell",
         "cotton_candy_cloud_pink", "cotton_candy_cloud_cyan", "marshmallow_block", "pink_marshmallow_block", "toasted_marshmallow_block", "geyser_vent_block",
         "peppermint_stone", "peppermint_stone_stairs", "peppermint_stone_slab"]                    # the hot springs keep it warm
 
@@ -150,6 +155,8 @@ def model(b, g) -> str | None:
         return ornament_assets.model(b, g)
     if b.model in range_assets.MODELS:
         return range_assets.model(b, g)
+    if b.model in ghost_assets.MODELS:
+        return ghost_assets.model(b, g)
     if b.model in works_assets.MODELS:
         return works_assets.model(b, g, put, bs, me, t, turned)
     if b.model == "turf":
@@ -404,6 +411,8 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     shapeless("steam_exhaust_vent", [n("copper_pipe_joint"), "minecraft:iron_bars"], n("steam_exhaust_vent"))
     works_assets.recipes(shaped, shapeless)
     range_assets.recipes(shaped)
+    camp_assets.recipes(shaped)
+    ghost_assets.recipes(shaped)
     # railway
     shaped("trestle_spruce_beam", [" N ", "NLN", " N "], {"N": "minecraft:iron_nugget", "L": "minecraft:spruce_log"}, n("trestle_spruce_beam"), 2)
     shaped("garland_railing", ["LLL", "#S#", "#S#"], {"L": n("fairy_light_spruce_leaves"), "#": "minecraft:spruce_planks", "S": "minecraft:stick"}, n("garland_railing"), 3)
@@ -424,7 +433,7 @@ def chests(e, lore) -> dict[str, list]:
     """What the sweet lands keep in their barrels; the form is that of tale_assets_10_12.chests."""
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     lollies = [e(n(f"small_{c}_lollipop"), 3, 1, 4) for c in ("red", "pink", "yellow", "orange")]
-    return works_assets.chests(e, lore) | {
+    return works_assets.chests(e, lore) | camp_assets.chests(e, lore) | ghost_assets.chests(e, lore) | {
         "tasting_dock": [(2, 4, [e(n("hot_cocoa_mug"), 12, 1, 3), e("minecraft:cocoa_beans", 11, 3, 10), e("minecraft:sugar", 10, 2, 8), e(n("marshmallow"), 9, 2, 6), e(n("chocolate_bucket"), 2), e("minecraft:bucket", 3),
                                  e("minecraft:gold_nugget", 5, 1, 5), e(n("peppermint_bark"), 5, 1, 3)])],
         "sweetwater_store": [(3, 5, [e("minecraft:cocoa_beans", 12, 6, 20), e("minecraft:sugar", 10, 4, 14), e(n("cocoa_ingot"), 6, 1, 4), e(n("crystallized_sugar_shard"), 7, 1, 5), e(n("peppermint_essence"), 5, 1, 3), e(n("marshmallow"), 8, 2, 8),

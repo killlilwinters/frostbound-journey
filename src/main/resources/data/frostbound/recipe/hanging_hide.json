@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "S",
+    "H"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "H": "frostbound:rimed_hide"
+  },
+  "result": {
+    "id": "frostbound:hanging_hide",
+    "count": 2
+  }
+}

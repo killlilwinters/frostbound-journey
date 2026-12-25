@@ -71,14 +71,21 @@ public final class LoreBooks {
             new Tale("works_post", "Post, In and Out", "Quillon Stamp", 2),
             new Tale("works_ledger", "The Ledger of Sweets", "Penny Ganache", 2),
             new Tale("works_board", "The Board by the Ovens", "Nettie Nougat", 4),
-            new Tale("works_clock", "Care of the Great Clock", "Tobias Tick", 2));
+            new Tale("works_clock", "Care of the Great Clock", "Tobias Tick", 2),
+            new Tale("march_orders", "Orders of the Third Band", "Captain Rusk", 3),
+            new Tale("dig_tally", "Tally of a Hole", "Digger Moll", 3),
+            new Tale("last_watch", "Whoever Finds This Camp", "The Second Band", 3),
+            new Tale("keepers_log", "Log of the Aurora Light", "Keeper Halvard Moe", 4),
+            new Tale("keepers_last_page", "The Last Page", "Keeper Halvard Moe", 3),
+            new Tale("frostbeards_log", "Ship's Log", "Captain Frostbeard", 4));
 
     public static ItemStack of(String id) {
         return ALL.stream().filter(tale -> tale.id().equals(id)).findFirst().orElseThrow().book();
     }
 
     /** These lie open in one place only: whoever wants to read them has to go there. */
-    private static final Set<String> AT_THE_ABBEY = Set.of("corvin_1", "corvin_2", "corvin_3", "sexton", "stone", "emberly");
+    private static final Set<String> AT_THE_ABBEY = Set.of("corvin_1", "corvin_2", "corvin_3", "sexton", "stone", "emberly", "march_orders", "dig_tally", "last_watch",
+            "keepers_log", "keepers_last_page", "frostbeards_log");
     private static final List<Tale> ELSEWHERE = ALL.stream().filter(tale -> !AT_THE_ABBEY.contains(tale.id())).toList();
 
     public static ItemStack any(RandomSource random) {

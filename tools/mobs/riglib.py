@@ -322,7 +322,7 @@ class Rig:
                 j['rotation'] = _nums(b.rot)
             cs = []
             for c in b.cubes:
-                k = {'origin': _nums(c.origin), 'size': _nums(c.size), 'uv': list(c.uv)}
+                k = {'origin': _nums(c.origin), 'size': _nums(c.size), 'uv': _sheet_uv(c) if 0 in c.size and not c.inflate else list(c.uv)}
                 if c.inflate:
                     k['inflate'] = c.inflate
                 if c.mirror:
@@ -350,9 +350,28 @@ class Rig:
         return {'format_version': '1.8.0', 'animations': {a.name: a.json() for a in self.anims.values()}}
 
     # -- output ----------------------------------------------------------------------------------------------------
+    def settle(self, step=0.08):
+        """Where two boxes share a plane the smaller one grows by a hair until nothing flickers. Leaves flat sheets as they are: those have to be moved by hand."""
+        import fights
+        by_name = {b.name: b for b in self.bones}
+        for _ in range(12):
+            grown = set()
+            for f, g, _size in fights.pairs(fights.rig_faces(self.geometry(), self.texture)):
+                a, b = (by_name[n].cubes[k] for n, k in (f.cube, g.cube))
+                least = min((c for c in (a, b) if 0 not in c.size), key=lambda c: np.prod(c.size), default=None)
+                if least is None:
+                    raise ValueError(f'{self.name}: {f.who} and {g.who} are sheets in one plane')
+                if id(least) not in grown:
+                    grown.add(id(least))
+                    least.inflate = round(least.inflate + step, 3)
+            if not grown:
+                return self
+        raise ValueError(f'{self.name}: the boxes do not come to rest')
+
     def export(self, assets, kind='entity', variants=None):
         if self.texture is None:
             self.bake()
+        self.settle()
         _dump(f'{assets}/geckolib/models/{kind}/{self.name}.geo.json', self.geometry())
         _dump(f'{assets}/geckolib/animations/{kind}/{self.name}.animation.json', self.animation_json())
         tdir = f'{assets}/textures/{kind}'
@@ -512,6 +531,7 @@ class Anim:
 
     def __init__(self, rig, name, length, loop):
         self.rig, self.name, self.length, self.loop, self.tracks = rig, name, length, loop, {}
+        self.dense = False                                                              # so many keys that easing between two of them would only make it stutter
 
     def _track(self, bone, channel, keys):
         if bone not in self.rig.by_name:
@@ -542,7 +562,7 @@ class Anim:
         for b, ch in self.tracks.items():
             bones[b] = {}
             for name, keys in ch.items():
-                bones[b][name] = {_num_key(t): {'vector': _nums(v), 'easing': 'linear' if self.loop is True else 'easeInOutSine'}
+                bones[b][name] = {_num_key(t): {'vector': _nums(v), 'easing': 'linear' if self.loop is True or self.dense else 'easeInOutSine'}
                                   for t, v in keys}
         j = {'animation_length': self.length, 'bones': bones}
         if self.loop is True:
@@ -577,6 +597,18 @@ def _sample(keys, t):
     return keys[-1][1]
 
 
+def _sheet_uv(c):
+    """A flat sheet gets one face, the one that looks away from the middle of the body. It is seen from both sides anyway; two faces in one plane would fight for the same place and flicker."""
+    (x, y, z), (w, h, d), (u, v) = c.origin, c.size, c.uv
+    if h == 0 and c.mirror:
+        raise ValueError('a level sheet cannot be mirrored: GeckoLib turns it over')
+    if d == 0:
+        return {'south': {'uv': [u + 2 * d + w, v + d], 'uv_size': [w, h]}} if z > 0 else {'north': {'uv': [u + d, v + d], 'uv_size': [w, h]}}
+    if w == 0:
+        return {'west': {'uv': [u + d + w, v + d], 'uv_size': [d, h]}} if x > 0 else {'east': {'uv': [u, v + d], 'uv_size': [d, h]}}
+    return {'up': {'uv': [u + d, v], 'uv_size': [w, d]}}
+
+
 def _cube_quads(c):
     (x0, y0, z0), (w, h, d), i = c.origin, c.size, c.inflate
     x1, y1, z1 = x0 + w + i, y0 + h + i, z0 + d + i
@@ -596,6 +628,8 @@ def _cube_quads(c):
         q = {k: q[k] for k in ('top', 'bottom')}
     elif d == 0:
         q = {k: q[k] for k in ('front', 'back')}
+    if 0 in c.size and not c.inflate:                                                # one face, as _sheet_uv writes it
+        q = {k: q[k] for k in [dict(south='back', north='front', west='left', east='right', up='top')[f] for f in _sheet_uv(c)]}
     return [(np.array(v, float), k) for k, v in q.items()]
 
 

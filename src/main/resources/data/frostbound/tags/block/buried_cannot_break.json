@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:planks",
+    "#minecraft:logs",
+    "#minecraft:wool",
+    "#minecraft:leaves",
+    "#c:glass_blocks",
+    "#minecraft:beds",
+    "minecraft:bedrock",
+    "minecraft:obsidian"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/spectral_planks"
+      },
+      {
+        "model": "frostbound:block/spectral_planks_1"
+      },
+      {
+        "model": "frostbound:block/spectral_planks_2"
+      },
+      {
+        "model": "frostbound:block/spectral_planks_3"
+      }
+    ]
+  }
+}

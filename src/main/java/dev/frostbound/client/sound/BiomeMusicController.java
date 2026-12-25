@@ -6,6 +6,7 @@ import dev.frostbound.Frostbound;
 import dev.frostbound.citadel.FrostKing;
 import dev.frostbound.client.BlizzardClient;
 import dev.frostbound.core.MusicTimetable;
+import dev.frostbound.entity.mob.FrostPirateCaptain;
 import dev.frostbound.keeper.FallenArchDeacon;
 import dev.frostbound.network.MusicCue;
 import dev.frostbound.realm.RealmModule;
@@ -198,7 +199,8 @@ public final class BiomeMusicController {
         if (boss) {
             if (time % 10 == 0 || voice == null || !voice.track.startsWith("boss")) {
                 var near = player.getBoundingBox().inflate(96.0);
-                battle = !level.getEntitiesOfClass(FrostKing.class, near).isEmpty() ? "boss_frost_king" : !level.getEntitiesOfClass(FallenArchDeacon.class, near).isEmpty() ? "boss_arch_deacon" : "boss_beast";
+                battle = !level.getEntitiesOfClass(FrostKing.class, near).isEmpty() ? "boss_frost_king" : !level.getEntitiesOfClass(FallenArchDeacon.class, near).isEmpty() ? "boss_arch_deacon"
+                    : !level.getEntitiesOfClass(FrostPirateCaptain.class, near).isEmpty() ? "boss_captain" : "boss_beast";
             }
             return battle;
         }

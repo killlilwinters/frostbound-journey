@@ -1,0 +1,8 @@
+{
+  "type": "frostbound:legion_camp",
+  "below": true,
+  "biomes": "#frostbound:has_structure/legion_camp_below",
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

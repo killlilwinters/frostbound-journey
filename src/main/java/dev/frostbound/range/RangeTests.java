@@ -111,7 +111,7 @@ final class RangeTests {
         var pig = t.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(1, 2, 3));
         pig.setNoAi(true);
         pig.setNoGravity(true);
-        t.startSequence().thenIdle(25).thenExecute(() -> {                                                 // a new chunk needs a moment before anything in it can be hit
+        t.startSequence().thenWaitUntil(() -> t.assertTrue(pig.tickCount > 5, "The chunk is still asleep")).thenExecute(() -> {      // nothing in a new chunk can be hit before the chunk itself is awake
             CandyCaneArrow arrow = new CandyCaneArrow(t.getLevel(), pig.getX(), pig.getY() + 0.5, pig.getZ() - 2, new ItemStack(RangeModule.CANDY_CANE_ARROW.get()));
             arrow.shoot(0, 0, 1, 1.5F, 0);
             t.getLevel().addFreshEntity(arrow);

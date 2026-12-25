@@ -18,6 +18,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,6 +38,7 @@ public final class ParishTests {
         tests.register("parish_plan", () -> ParishTests::plan);
         tests.register("parish_ruins", () -> ParishTests::ruins);
         tests.register("gulch_houses", () -> GulchTests::houses);
+        tests.register("camp_parts", () -> CampTests::parts);
         tests.register(bus);
     }
 
@@ -78,7 +80,7 @@ public final class ParishTests {
         ServerLevel level = t.getLevel();
         List<String> faults = new ArrayList<>();
         int row = 0;
-        held(level, true);
+        held(level, 9000, 9000, true);
         for (Parish.Kind kind : Parish.Kind.values()) {
             int stocked = 0, column = 0;
             for (double whole : new double[] {0.3, 0.9}) {
@@ -99,7 +101,7 @@ public final class ParishTests {
             if (chest && stocked == 0) faults.add(kind + ": nothing to find in it");
             row++;
         }
-        held(level, false);
+        held(level, 9000, 9000, false);
         t.assertTrue(faults.isEmpty(), String.join("; ", faults));
         t.succeed();
     }
@@ -118,8 +120,8 @@ public final class ParishTests {
         }
     }
 
-    static void held(ServerLevel level, boolean awake) {
-        for (int cx = 9000 - 24 >> 4; cx <= 9000 + 24 >> 4; cx++) for (int cz = 9000 - 24 >> 4; cz <= 9000 + 24 >> 4; cz++) level.setChunkForced(cx, cz, awake);
+    static void held(ServerLevel level, int x, int z, boolean awake) {
+        for (int cx = x - 24 >> 4; cx <= x + 24 >> 4; cx++) for (int cz = z - 24 >> 4; cz <= z + 24 >> 4; cz++) level.setChunkForced(cx, cz, awake);
     }
 
     /** Nothing may hang in the air, stand where it could not, reach out of its place or be a chest without anything in it. Returns how many containers it holds. */
@@ -152,6 +154,11 @@ public final class ParishTests {
             BlockPos at = open.remove();
             for (Direction d : Direction.values()) {
                 BlockPos next = at.relative(d);
+                if (left.remove(next)) open.add(next);
+            }
+            // a roof of stairs holds together at its edges
+            if (level.getBlockState(at).getBlock() instanceof StairBlock) for (Direction d : Direction.Plane.HORIZONTAL) for (int up = -1; up <= 1; up += 2) {
+                BlockPos next = at.relative(d).above(up);
                 if (left.remove(next)) open.add(next);
             }
         }

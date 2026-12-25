@@ -438,7 +438,7 @@ public class Canvas {
         return true;
     }
 
-    private static final String[] THIN = {"_fence", "_wall", "_bars", "_chain", "icicle", "_trapdoor", "_slab", "_stairs", "lantern",
+    private static final String[] THIN = {"_fence", "_wall", "_bars", "_pane", "_hide_slab", "hanging_hide", "_net", "porcelain_angel", "_headstone", "stocking", "water", "_chain", "icicle", "_trapdoor", "_slab", "_stairs", "lantern",
             "campfire", "ladder", "lever", "_skull", "_bed", "snow", "_carpet", "cobweb", "_door", "torch", "_crystal", "pointed_dripstone",
             "_fence_gate", "anvil", "_button", "_rod", "string_lights", "rail", "_railing", "_sign", "lectern", "_lollipop", "_tuft", "_sprout", "_cluster", "telescope", "_mugs", "_plate", "hot_cocoa", "_banner"};
     private static final String PIPE = "frostbound:glass_fluid_pipe", FITTING = "frostbound:copper_p";
@@ -466,7 +466,7 @@ public class Canvas {
                 if (piped(cell(x, y + 1, z))) arms.append(" up=true");
                 if (piped(cell(x, y - 1, z))) arms.append(" down=true");
                 set(x, y, z, arms.toString());
-            } else if (spec.endsWith("_fence") || spec.endsWith("_railing") || spec.endsWith("_bars") || spec.endsWith("_wall")) {
+            } else if (spec.endsWith("_fence") || spec.endsWith("_railing") || spec.endsWith("_bars") || spec.endsWith("_wall") || spec.endsWith("_pane")) {
                 var arms = new StringBuilder(spec);
                 boolean wall = spec.endsWith("_wall");
                 int count = 0, mask = 0;

@@ -30,6 +30,12 @@
     "frostbound:lobber": {
       "acceptable_villager_distance": 16.0
     },
+    "frostbound:frost_corsair": {
+      "acceptable_villager_distance": 12.0
+    },
+    "frostbound:frost_pirate_captain": {
+      "acceptable_villager_distance": 16.0
+    },
     "frostbound:goblin_foreman": {
       "acceptable_villager_distance": 8.0
     },

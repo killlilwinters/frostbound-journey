@@ -47,7 +47,7 @@ public final class PartyModule {
     public static final DeferredHolder<SoundEvent, SoundEvent> POP = sound("item.party_popper.pop");
 
     public static final List<String> SONGS = List.of("midnight_aurora", "peppermint_waltz", "clockwork_toybox", "dies_irae_in_frost", "the_infinite_cold",
-        "waltz_of_the_clockwork_pines", "the_keeper_of_the_seal", "symphony_of_cocoa_and_brass");
+        "waltz_of_the_clockwork_pines", "the_keeper_of_the_seal", "eight_bells_under_ice", "symphony_of_cocoa_and_brass");
 
     static { SONGS.forEach(PartyModule::disc); }
 

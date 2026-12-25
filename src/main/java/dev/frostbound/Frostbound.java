@@ -92,10 +92,14 @@ public final class Frostbound {
         WorksModule.init(modBus);
         dev.frostbound.range.RangeModule.init(modBus);
         dev.frostbound.raid.RaidModule.init(modBus);
+        dev.frostbound.camp.CampModule.init(modBus);
+        dev.frostbound.haunt.HauntModule.init(modBus);
+        dev.frostbound.isle.IsleModule.init(modBus);
         dev.frostbound.skill.Skills.init(modBus);
         PartyModule.init(modBus);
         SurvivalTests.init(modBus);
         MusicTests.init(modBus);
+        dev.frostbound.core.AssetTests.init(modBus);
         ParishTests.init(modBus);
         NorthStarTargets.setOverworldLocator(OutpostTracker::nearestUnconquered);
         FrostboundServerEvents.install(NeoForge.EVENT_BUS);

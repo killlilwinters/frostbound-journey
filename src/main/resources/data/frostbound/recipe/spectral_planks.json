@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "L"
+  ],
+  "key": {
+    "L": "frostbound:spectral_log"
+  },
+  "result": {
+    "id": "frostbound:spectral_planks",
+    "count": 4
+  }
+}

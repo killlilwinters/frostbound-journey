@@ -30,7 +30,7 @@ def blocks(B, family, LEAF) -> list:
         # ---- Apothecary Greenhouse Bog
         B("verdigris_greenhouse_frame", "Verdigris Greenhouse Frame"),
         *family(B, "verdigris_greenhouse", "Verdigris Greenhouse", "verdigris_greenhouse_frame", "sl"),
-        B("frosted_greenhouse_glass", "Frosted Greenhouse Glass", tool=None, loot="silk:"),
+        B("frosted_greenhouse_glass", "Frosted Greenhouse Glass", model="joined", tool=None, loot="silk:"),
         B("frosted_greenhouse_pane", "Frosted Greenhouse Pane", model="pane", tool=None, loot="silk:", tex={"pane": "frosted_greenhouse_glass", "edge": "frosted_greenhouse_pane_edge"}),
         *(B(herb, title(herb), model="cross", tool=None, tags=[f"{NS}:mild_warmth_sources"] if herb != "glacier_mint" else []) for herb in HERBS),
         *(B(f"{herb}_bush", f"Overgrown {title(herb)}", tool="hoe", loot=f"silk:{NS}:{herb}", tags=["minecraft:leaves", f"{NS}:mild_warmth_sources"], item_tags=["minecraft:leaves"]) for herb in HERBS[:2]),
@@ -96,7 +96,7 @@ LORE = {
 }
 
 # These lie open in one place only. Whoever wants to read them has to go there. LoreBooks.any() leaves them out as well.
-AT_THE_ABBEY = {"corvin_1", "corvin_2", "corvin_3", "sexton", "stone", "emberly"}
+AT_THE_ABBEY = {"corvin_1", "corvin_2", "corvin_3", "sexton", "stone", "emberly", "march_orders", "dig_tally", "last_watch", "keepers_log", "keepers_last_page", "frostbeards_log"}
 
 NARROW = {**dict.fromkeys("!',.:;i|", 2), **dict.fromkeys("`l", 3), **dict.fromkeys(' "()*I[]t{}', 4), **dict.fromkeys("<>fk", 5), **dict.fromkeys("@~", 7)}
 
@@ -340,11 +340,15 @@ def chests(e, chest, ench) -> dict[str, list]:
                        (1, 1, [e("minecraft:buried_treasure_map", 5, extra=[
                            {"type": "minecraft:exploration_map", "decoration": "minecraft:red_x", "destination": "#minecraft:on_treasure_maps", "skip_existing_chunks": False, "zoom": 1},
                            {"type": "minecraft:filtered", "item_filter": {"predicates": {"minecraft:map_id": {}}}, "on_fail": {"type": "minecraft:discard"}}]),
+                               e(n("aurora_light_chart"), 5, extra=[{"type": "minecraft:exploration_map", "decoration": n("aurora_light"), "destination": "#frostbound:aurora_lighthouses", "search_radius": 8, "skip_existing_chunks": False, "zoom": 3},
+                           {"type": "minecraft:filtered", "item_filter": {"predicates": {"minecraft:map_id": {}}}, "on_fail": {"type": "minecraft:discard"}}]),
                                e("minecraft:heart_of_the_sea", 1), e("minecraft:golden_apple", 2)])],
         "ship_hold": [(4, 7, [e("minecraft:cod", 10, 4, 12), e("minecraft:cooked_salmon", 10, 3, 8), e("minecraft:dried_kelp", 6, 4, 10), e("minecraft:string", 8, 3, 8), e("minecraft:spruce_planks", 6, 6, 16),
                               e("minecraft:coal", 9, 3, 10), e(n("mulled_cider"), 7, 1, 3), e(n("hanging_fishing_net"), 6, 2, 5), e("minecraft:arrow", 6, 4, 14), e("minecraft:iron_nugget", 8, 5, 15),
                               e("minecraft:gunpowder", 5, 2, 6)])],
         "lighthouse_keeper": [(3, 5, [e(n("harbor_storm_lantern"), 9, 1, 3), e("minecraft:spyglass", 5), e("minecraft:copper_ingot", 8, 3, 9), e("minecraft:glass", 6, 3, 8), e("minecraft:prismarine_crystals", 6, 2, 5),
                                       e("minecraft:bread", 8, 2, 5), e(n("hot_cocoa_mug"), 8), e("minecraft:honeycomb", 5, 2, 5), e("minecraft:gold_ingot", 6, 1, 4)]),
-                              (0, 1, [e(n("music_disc_midnight_aurora"), 2), e("minecraft:golden_apple", 2), e("minecraft:crossbow", 5, extra=ench), e("minecraft:trident", 1)])],
+                              (0, 1, [e(n("music_disc_midnight_aurora"), 2), e("minecraft:golden_apple", 2), e("minecraft:crossbow", 5, extra=ench), e("minecraft:trident", 1)]),
+                              (1, 1, [e(n("aurora_light_chart"), 3, extra=[{"type": "minecraft:exploration_map", "decoration": n("aurora_light"), "destination": "#frostbound:aurora_lighthouses", "search_radius": 8, "skip_existing_chunks": False, "zoom": 3},
+                           {"type": "minecraft:filtered", "item_filter": {"predicates": {"minecraft:map_id": {}}}, "on_fail": {"type": "minecraft:discard"}}]), e("minecraft:paper", 2, 1, 3)])],
     }

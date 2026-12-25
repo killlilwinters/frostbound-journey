@@ -172,13 +172,17 @@ final class MobGameTests {
     private static void pillagerSquad(GameTestHelper test) {
         LivingEntity victim = sturdyTarget(test, EAST);
         FrostPillager pillager = fighter(test, ModEntities.FROST_PILLAGER, WEST);
+        // They may climb out beyond the arena walls, where nobody is counted before the land is awake.
+        var here = pillager.blockPosition();
+        for (int cx = here.getX() - 14 >> 4; cx <= here.getX() + 14 >> 4; cx++) for (int cz = here.getZ() - 14 >> 4; cz <= here.getZ() + 14 >> 4; cz++) test.getLevel().setChunkForced(cx, cz, true);
         test.startSequence()
             .thenWaitUntil(() -> test.assertTrue(victim.getHealth() < victim.getMaxHealth(), "No Frost Bolt has struck"))
             .thenExecute(() -> {
                 int came = LegionSpawns.muster( // tests run side by side, so the crowd limit would count the neighbours
                     test.getLevel(), pillager, victim, 2);
                 test.assertTrue(came == 2, "Expected two reinforcements, got " + came);
-                // They may climb out beyond the arena walls: count them there, and do not let them wander into other tests.
+            })
+            .thenWaitUntil(() -> {                                                                        // and do not let them wander into other tests
                 var walkers = test.getLevel().getEntities(ModEntities.ICE_WALKER.get(), pillager.getBoundingBox().inflate(14.0), w -> w.getTarget() == victim);
                 test.assertTrue(walkers.size() >= 2, "Only " + walkers.size() + " reinforcements answer the horn");
                 walkers.forEach(Mob::discard);

@@ -663,7 +663,7 @@ INSULATION = {
     "frostbound:red_pom_pom_beanie": 4, "frostbound:santa_hat": 5, "frostbound:fur_trapper_hat": 6,
     "frostbound:elf_cap": 3, "frostbound:woolen_ear_flap_hat": 5,
     "frostbound:fur_lined_parka": 7, "frostbound:fur_lined_trousers": 4, "frostbound:fur_lined_boots": 3,
-    "frostbound:snowshoes": 2,
+    "frostbound:snowshoes": 2, "frostbound:captain_tricorn": 6,
     "frostbound:aurora_infused_helmet": 5, "frostbound:aurora_infused_chestplate": 7,
     "frostbound:aurora_infused_leggings": 5, "frostbound:aurora_infused_boots": 3,
 }

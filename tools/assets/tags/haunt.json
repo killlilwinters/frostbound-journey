@@ -1,0 +1,18 @@
+{
+  "worldgen/biome|frostbound:haunted": [
+    "frostbound:hushed_parish"
+  ],
+  "worldgen/structure|frostbound:haunted": [
+    "#frostbound:legion_camps"
+  ],
+  "frostbound:buried_cannot_break": [
+    "#minecraft:planks",
+    "#minecraft:logs",
+    "#minecraft:wool",
+    "#minecraft:leaves",
+    "#c:glass_blocks",
+    "#minecraft:beds",
+    "minecraft:bedrock",
+    "minecraft:obsidian"
+  ]
+}

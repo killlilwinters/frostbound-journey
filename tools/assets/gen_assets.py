@@ -246,6 +246,9 @@ def block_models(b: B) -> None:
         w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_bottom_top", "textures": {
             "top": tex(b.id + "_top"), "bottom": tex(b.id + "_bottom"), "side": tex(b.id + "_side")}})
         w(bs, single(b))
+    elif b.model == "joined":                                                # glass that becomes one window with the glass beside it: JoinedGlassModel, and five textures
+        w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": tex(b.id)}})
+        w(bs, {"variants": {"": {"type": f"{NS}:joined_glass", "texture": tex(b.id)}}})
     elif b.model == "icing":
         w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cube_bottom_top", "textures": {
             "top": tex("icing_snow"), "bottom": tex("gingerbread_stone"), "side": tex("icing_snow_side")}})
@@ -606,6 +609,7 @@ def chest_loot() -> None:
     tales.third.enchantments(sys.modules[__name__])
     tales.fourth.extras(sys.modules[__name__])
     tales.fifth.extras(sys.modules[__name__])
+    __import__("ghost_assets").extras(sys.modules[__name__])
     for name, contents in tales.chests(item_entry, chest, ENCH).items():
         w(os.path.join(d, name + ".json"), contents)
 
@@ -889,6 +893,8 @@ def main() -> None:
     lang()
     sounds()
     print(f"generated assets for {len(BLOCKS)} blocks and {len(ITEMS)} items")
+    # No two faces of a model may lie in one plane: they would flicker.
+    subprocess.run([sys.executable, "-W", "ignore", os.path.join(ROOT, "tools", "mobs", "fights.py"), "--mend"], check=True)
     # No block may show its seams or have strokes that run every way: this fails if one does.
     sys.exit(subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "textures", "check_tiles.py")]).returncode)
 

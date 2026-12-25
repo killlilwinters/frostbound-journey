@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import os
 
+import camp_words
+import ghost_words
 import sweet_words
 import tale_words
 from boxmodel import box
@@ -48,7 +50,7 @@ def blocks(B, family, LEAF) -> list:
         B("gilded_constellation_tile", "Gilded Constellation Tile", model="varied", tags=[f"{NS}:star_mosaic"], item_tags=[f"{NS}:star_mosaic"]),
         B("weathered_brass_block", "Weathered Brass Block"),
         *family(B, "weathered_brass", "Weathered Brass", "weathered_brass_block", "sl"),
-        B("observatory_lens_glass", "Observatory Lens Glass", tool=None, loot="silk:"),
+        B("observatory_lens_glass", "Observatory Lens Glass", model="joined", tool=None, loot="silk:"),
         B("copper_observatory_lamp", "Copper Observatory Lamp", model="lantern", tags=warm),
         B("celestial_star_crystal", "Celestial Star Crystal", model="cluster", loot="star"),
         B("brass_telescope", "Brass Telescope", model="telescope"),
@@ -69,6 +71,8 @@ BARE = [*(f"frost_coral_{h}" for h in HUES), "luminous_kelp_pillar", "star_chart
 LORE = {
     **tale_words.LORE,
     **sweet_words.LORE,
+    **camp_words.LORE,
+    **ghost_words.LORE,
     "reef": ("Log of the Cormorant", "Her First Mate", [
         "The solstice bell had not finished ringing when the harbour froze, all of it, between one stroke and the next. Nine ships. We heard the ice take hold of the keels like a hand.",
         "Then it pulled. The Marigold was near the cliff and stayed. We went down through the dark, upright, sails and all, and nobody was so much as wet. It set us on the floor of a place with no sky.",
@@ -104,6 +108,7 @@ LORE = {
 
 SIGNS = {
     **tale_words.SIGNS,
+    **ghost_words.SIGNS,
     "harbor.customs": ("HARBOUR", "CUSTOMS", "Declare wool,", "glass & stars"),
     "harbor.seized": ("SEIZED GOODS", "", "(also: the", "broom closet)"),
     "harbor.barrier": ("HALT!", "Pay first.", "Complain", "afterwards."),

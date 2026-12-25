@@ -110,9 +110,23 @@ public final class OutpostModule {
         }
         for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(40, 24, 40), m -> m.getTarget() instanceof Player)) {
             var home = here != null ? here : level.structureManager().getStructureAt(mob.blockPosition(), structure);
-            if (home != null && !OutpostTracker.isConquered(level, home.getChunkPos())) return MusicCue.RAID;
+            if (home != null && !OutpostTracker.isConquered(level, home.getChunkPos()) || dev.frostbound.isle.IsleModule.near(level, mob.blockPosition())) return MusicCue.RAID;
         }
         return MusicCue.NONE;
+    }
+
+    public static net.minecraft.world.level.block.state.BlockState ballista(net.minecraft.core.Direction look) {
+        return BALLISTA.get().defaultBlockState().setValue(FixtureBlock.FACING, look);
+    }
+
+    /** The cloth of the Legion, for whoever else pitches a tent. */
+    public static net.minecraft.world.level.block.state.BlockState warBanner(net.minecraft.core.Direction look) {
+        return BANNER.get().defaultBlockState().setValue(FixtureBlock.FACING, look);
+    }
+
+    /** A stocked weapon rack. */
+    public static void rack(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction look) {
+        RackBlock.place(level, pos, look, false);
     }
 
     /** For the screenshot tool: the middle of the courtyard and the yaw that looks out of the gate, or null for other pieces. */

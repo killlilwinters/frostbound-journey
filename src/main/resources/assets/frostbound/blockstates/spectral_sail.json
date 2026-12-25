@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/spectral_sail"
+      },
+      {
+        "model": "frostbound:block/spectral_sail_1"
+      },
+      {
+        "model": "frostbound:block/spectral_sail_2"
+      },
+      {
+        "model": "frostbound:block/spectral_sail_3"
+      }
+    ]
+  }
+}

@@ -19,6 +19,7 @@ from typing import Callable, Iterable
 
 from PIL import Image
 
+import effects
 import surfaces
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -1646,6 +1647,10 @@ def main() -> None:
     blocks |= {name: draw() for name, draw in surfaces.PAINT.items() if name not in surfaces.ELSEWHERE}
     import sweets
     sweets.draw(blocks, save, OUT, VANILLA)
+    import camps
+    import ghost
+    camps.draw(blocks)
+    ghost.draw(blocks)
 
     for name, img in blocks.items():
         save(img, "block", name)
@@ -1672,12 +1677,16 @@ def main() -> None:
         "hot_cocoa_bucket": hot_cocoa_bucket(),
         "ice_lantern": lantern_item("86b4d6", "bfe6f2", "f4fcff"),
         "star_lantern": lantern_item("b88f42", "f6d58c", "fff3cf"),
+        "spectral_lantern": lantern_item("7d9f9b", "a4ece0", "f0fffa"),
+        "aurora_light_chart": ghost.chart(),
         "festive_fair_token": fair_token(),
         "empty_mug": mug(False),
         "hot_cocoa_mug": mug(True),
     }
     for name, img in items.items():
         save(img, "item", name)
+    for name, img in effects.icons().items():
+        img.save(os.path.join(OUT, "mob_effect", name + ".png"))
     print(f"wrote {len(blocks) + 2} block textures + {len(items)} item textures to {OUT}")
 
 

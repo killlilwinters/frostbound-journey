@@ -12,6 +12,7 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HalfTransparentBlock;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.material.PushReaction;
@@ -41,8 +42,9 @@ public final class CitadelModule {
                     .sound(BlockSoundSets.GLASS).isSuffocating((s, l, pos) -> false).isViewBlocking((s, l, pos, eye) -> false));
     public static final DeferredBlock<WaystoneBellBlock> BELL = BLOCKS.registerBlock("waystone_bell", WaystoneBellBlock::new,
             p -> p.strength(3, 1200).noOcclusion().sound(BlockSoundSets.ANVIL));
-    public static final DeferredBlock<Block> CANDLELIT_GLASS = BLOCKS.registerSimpleBlock("candlelit_glass",
-            p -> p.strength(.4F).sound(BlockSoundSets.GLASS).lightLevel(s -> 10));
+    public static final DeferredBlock<TransparentBlock> CANDLELIT_GLASS = BLOCKS.registerBlock("candlelit_glass", TransparentBlock::new,
+            p -> p.strength(.4F).sound(BlockSoundSets.GLASS).noOcclusion().lightLevel(s -> 10).isValidSpawn((s, l, pos, type) -> false).isRedstoneConductor((s, l, pos) -> false)
+                    .isSuffocating((s, l, pos) -> false).isViewBlocking((s, l, pos, eye) -> false));
     public static final DeferredBlock<HangingLampBlock> CHANDELIER = BLOCKS.registerBlock("solstice_chandelier", HangingLampBlock::new,
             p -> p.strength(1.5F, 4).noOcclusion().sound(BlockSoundSets.LANTERN).lightLevel(s -> 15).pushReaction(PushReaction.POPPED));
     static final DeferredBlock<FrostCrackBlock> FROST_CRACK = BLOCKS.registerBlock("frost_crack", FrostCrackBlock::new,

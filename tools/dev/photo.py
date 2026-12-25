@@ -178,7 +178,7 @@ class State:
             exact = [value for want, value in variants if all(told(short, props, k) == v for k, v in want.items())]
             found += exact[:1] or [value for want, value in variants if all(want.get(k, v) == v for k, v in props.items())][:1]            # a default nobody told us of: the first that does not contradict
         found += [p["apply"] for p in data.get("multipart", []) if meets(p.get("when", {}), short, props)]
-        found = [f["winter"] if isinstance(f, dict) and f.get("type", "").endswith("by_year") and "share" not in f else f for f in found]
+        found = [{"model": f["texture"]} if isinstance(f, dict) and f.get("type", "").endswith("joined_glass") else f["winter"] if isinstance(f, dict) and f.get("type", "").endswith("by_year") and "share" not in f else f for f in found]
         found = [f[0] if isinstance(f, list) else f for f in found]
         return [f for f in found if "model" in f and assets.model(f["model"])["elements"]]
 

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NNN",
+    "NDN",
+    "NNN"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "D": "frostbound:aurora_dust"
+  },
+  "result": {
+    "id": "frostbound:spectral_lantern",
+    "count": 1
+  }
+}

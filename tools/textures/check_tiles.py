@@ -59,7 +59,7 @@ def main() -> int:
         name = os.path.basename(path)[:-5]
         for key, var in json.load(open(path, encoding="utf8")).get("variants", {}).items():
             many = var if isinstance(var, list) else [var]
-            faces = [cube_textures(v["model"]) for v in many]
+            faces = [cube_textures(v["model"]) if "model" in v else [] for v in many]                 # models of our own (joined glass, by year) are looked at elsewhere
             if not all(faces):
                 continue
             turned = len({(v.get("x", 0), v.get("y", 0)) for v in many}) > 1

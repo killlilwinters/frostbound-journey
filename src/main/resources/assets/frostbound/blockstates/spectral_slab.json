@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "frostbound:block/spectral_slab"
+    },
+    "type=top": {
+      "model": "frostbound:block/spectral_slab_top"
+    },
+    "type=double": {
+      "model": "frostbound:block/spectral_planks"
+    }
+  }
+}

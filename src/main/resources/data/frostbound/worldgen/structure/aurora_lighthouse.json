@@ -1,0 +1,7 @@
+{
+  "type": "frostbound:aurora_lighthouse",
+  "biomes": "#frostbound:has_structure/aurora_lighthouse",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

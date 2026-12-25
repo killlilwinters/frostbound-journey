@@ -70,27 +70,35 @@ def embers():
     return im
 
 
-def candlelit():
-    """Old glass in lead, with a warm room behind it. Dim at the edges of every pane, so the light seems to come from inside."""
+LEAD = [(74, 57, 43), (82, 63, 47), (67, 52, 40)]
+GLASS = (222, 178, 112), (232, 192, 126)                                               # at the bottom of a pane and at the top of it
+
+
+def candlelit(beside, above, corner=False):
+    """Old glass in lead, amber you can look through, thicker near the lead, with one soft streak as vanilla glass has it. A frame of two pixels where the window ends, a thin bar towards the block
+    to the left and the one above where it goes on: the block there draws the next one. The five textures of JoinedGlassModel are this glass with and without neighbours."""
     rng = Random(21)
+    lead = [[rng.choice(LEAD) for _ in range(16)] for _ in range(16)]
+    grain = [[rng.uniform(-.025, .025) for _ in range(16)] for _ in range(16)]
     im = Image.new("RGBA", (16, 16))
-    base = [(222, 178, 112), (232, 192, 126), (214, 169, 102), (227, 185, 118)]
+    left, right = (0, 16) if beside else (1, 14)                                                                        # the last pixel of the bar before the pane, the first one behind it
+    top, bottom = (0, 16) if above else (1, 14)
     for x in range(16):
         for y in range(16):
-            if x % 8 == 0 or y % 8 == 0:
-                c = rng.choice([(74, 57, 43), (82, 63, 47), (67, 52, 40)])
-            else:
-                px, py = x % 8, y % 8
-                c = base[x // 8 + y // 8 * 2]
-                near = min(px - 1, py - 1, 7 - px, 7 - py)
-                k = (.86, .97, 1.05, 1.09)[near] + rng.uniform(-.035, .035)
-                c = tuple(min(255, int(v * k)) for v in c)
-            im.putpixel((x, y), (*c, 255))
+            if x <= left or x >= right or y <= top or y >= bottom or corner and min(x, 15 - x) < 2 and min(y, 15 - y) < 2:
+                im.putpixel((x, y), (*lead[x][y], 255))
+                continue
+            near = min(x - left - 1, right - 1 - x, y - top - 1, bottom - 1 - y, 3)
+            c = [a + (b - a) * (15 - y) / 15 for a, b in zip(*GLASS)]
+            k = (.9, .98, 1.03, 1.05)[near] + grain[x][y]
+            streak = (x - y) % 16 in (3, 4) or (x - y) % 16 == 7
+            im.putpixel((x, y), (min(255, int(c[0] * k * 1.12)), min(255, int(c[1] * k * .97)), min(255, int(c[2] * k * .66)), (142, 116, 104, 100)[near] + (18 if streak else 0)))
     return im
 
 
 def blocks(out):
-    surfaces.soften(candlelit(), "candlelit_glass", 2.4).save(out / "candlelit_glass.png")
+    for name, beside, above, corner in (("", 0, 0, 0), ("_beside", 1, 0, 0), ("_above", 0, 1, 0), ("_corner", 1, 1, 1), ("_open", 1, 1, 0)):
+        candlelit(beside, above, corner).save(out / f"candlelit_glass{name}.png")
     belt().save(out / "conveyor_belt.png")
     (out / "conveyor_belt.png.mcmeta").write_text(json.dumps({"animation": {"frametime": 2}}) + "\n", encoding="utf-8")
     for i in (None, 0, 1, 2):

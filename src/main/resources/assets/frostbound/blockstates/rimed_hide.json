@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "frostbound:block/rimed_hide"
+      },
+      {
+        "model": "frostbound:block/rimed_hide_1"
+      },
+      {
+        "model": "frostbound:block/rimed_hide_2"
+      },
+      {
+        "model": "frostbound:block/rimed_hide_3"
+      }
+    ]
+  }
+}

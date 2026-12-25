@@ -1,0 +1,31 @@
+{
+  "entity.buried_one.bells": {
+    "subtitle": "subtitles.frostbound.entity.buried_one.bells",
+    "sounds": [
+      {
+        "name": "frostbound:entity/buried_one/bells",
+        "preload": true
+      }
+    ]
+  },
+  "entity.buried_one.scream": {
+    "subtitle": "subtitles.frostbound.entity.buried_one.scream",
+    "sounds": [
+      {
+        "name": "frostbound:entity/buried_one/scream",
+        "preload": true
+      }
+    ]
+  },
+  "entity.buried_one.struck": {
+    "subtitle": "subtitles.frostbound.entity.buried_one.struck",
+    "sounds": [
+      {
+        "name": "minecraft:entity.skeleton.death",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.9
+      }
+    ]
+  }
+}
