@@ -120,12 +120,13 @@ def tricorn() -> list[dict]:
         side = dict(x=0.0, y=25.0 * sx, z=-9.0 * sx)
         out += [part("felt", (sx * 6.2 - .5, -.4, -9.2), (1, 4.4, 15), side, (sx * 6.2, 0, 5)), part("gold", (sx * 6.2 - .6, 4.0, -9.3), (1.2, .8, 15.2), side, (sx * 6.2, 0, 5))]
     quill = dict(x=34.0, y=0.0, z=-12.0)
-    out += [part("snow", (3.6, 2, -1), (.8, 8, 3.2), quill, (3.8, 2, 0)), part("ice", (3.7, 10, -.4), (.6, 1.6, 2.0), quill, (3.8, 2, 0))]
+    out += [part("snow", (3.6, 2, -1), (.8, 6.8, 3.2), quill, (3.8, 2, 0)), part("ice", (3.7, 8.8, -.4), (.6, 1.5, 2.0), quill, (3.8, 2, 0))]
     return out
 
 
 def extras(g) -> None:
-    g.generated_item("aurora_light_chart", f"{NS}:item/aurora_light_chart")
+    chart = g.generated_item("aurora_light_chart", f"{NS}:item/aurora_light_chart")
+    g.w(os.path.join(g.ASSETS, "items", "aurora_light_chart.json"), {"model": {"type": "minecraft:model", "model": chart}})
     import sys
     sys.path.insert(0, os.path.join(g.ROOT, "tools", "textures"))
     import ghost

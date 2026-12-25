@@ -43,6 +43,7 @@ public final class FrostboundClient {
         dev.frostbound.realm.client.PortalVeil.init();
         BlizzardClient.install(NeoForge.EVENT_BUS);
         dev.frostbound.isle.client.AuroraBeams.install(NeoForge.EVENT_BUS);
+        modBus.addListener(dev.frostbound.isle.client.AuroraBeams::pipelines);
         BiomeMusicController.install(NeoForge.EVENT_BUS);
         dev.frostbound.tale.client.TaleClient.install(NeoForge.EVENT_BUS);
         WarmthHud.install(modBus, NeoForge.EVENT_BUS);

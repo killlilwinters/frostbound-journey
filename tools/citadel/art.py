@@ -89,8 +89,21 @@ def candlelit():
     return im
 
 
+def clear(im):
+    """The same panes as real glass: amber you can look through, thicker near the lead, one soft streak a pane as vanilla glass has."""
+    for x in range(16):
+        for y in range(16):
+            px, py = x % 8, y % 8
+            if not px or not py:
+                continue
+            r, g, b, _ = im.getpixel((x, y))
+            a = (142, 112, 100, 96)[min(px - 1, py - 1, 7 - px, 7 - py)] + (22 if px - py in (2, 3) and 1 < px < 7 else 0)
+            im.putpixel((x, y), (min(255, int(r * 1.12)), int(g * .97), int(b * .66), a))
+    return im
+
+
 def blocks(out):
-    surfaces.soften(candlelit(), "candlelit_glass", 2.4).save(out / "candlelit_glass.png")
+    clear(surfaces.soften(candlelit(), "candlelit_glass", 2.4).convert("RGBA")).save(out / "candlelit_glass.png")
     belt().save(out / "conveyor_belt.png")
     (out / "conveyor_belt.png.mcmeta").write_text(json.dumps({"animation": {"frametime": 2}}) + "\n", encoding="utf-8")
     for i in (None, 0, 1, 2):

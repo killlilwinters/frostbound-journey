@@ -110,6 +110,7 @@ LANG = {f"item.{NS}.{i}": name for i, name in BUCKETS + TOOLS} | works_assets.LA
     "subtitles.frostbound.entity.train.whistle": "Train whistles",
     "subtitles.frostbound.entity.train.bell": "Train bell rings",
     "entity.frostbound.festive_locomotive": "Festive Locomotive",
+    "entity.frostbound.gift_minecart": "Gift Minecart",
     "message.frostbound.train.coupled": "Coupled. Cars on this train: %s",
     "message.frostbound.train.full": "This engine pulls no more than eight.",
     "message.frostbound.train.no_cart": "No cart stands close enough behind the train.",

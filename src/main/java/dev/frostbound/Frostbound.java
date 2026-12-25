@@ -99,6 +99,7 @@ public final class Frostbound {
         PartyModule.init(modBus);
         SurvivalTests.init(modBus);
         MusicTests.init(modBus);
+        dev.frostbound.core.AssetTests.init(modBus);
         ParishTests.init(modBus);
         NorthStarTargets.setOverworldLocator(OutpostTracker::nearestUnconquered);
         FrostboundServerEvents.install(NeoForge.EVENT_BUS);

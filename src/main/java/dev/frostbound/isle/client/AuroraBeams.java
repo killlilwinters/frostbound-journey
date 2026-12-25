@@ -1,18 +1,33 @@
 package dev.frostbound.isle.client;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import dev.frostbound.Frostbound;
 import dev.frostbound.client.ClientFrostState;
 import dev.frostbound.network.AuroraLightsPayload;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -28,12 +43,24 @@ public final class AuroraBeams {
     /** The colours of the aurora from one side of a sheaf to the other. */
     private static final int[] COLOURS = {0x4FE0C8, 0x7CF0A0, 0xC8F6D0, 0xE6A6E8, 0xB07CF0};
     private static @Nullable AuroraLightsPayload lights;
+    private static final Map<Optional<OitStage>, RenderPipeline> PIPELINES = new ConcurrentHashMap<>();
+    /** Like the light of a lightning bolt, but it hides nothing: neither the star it comes from nor the shafts behind it. */
+    private static final RenderType LIGHT = RenderType.create("aurora_light", RenderSetup.builder(AuroraBeams::pipeline).sortOnUpload().createRenderSetup());
 
     private AuroraBeams() {}
 
     public static void accept(AuroraLightsPayload payload) { lights = payload; }
 
     public static void install(IEventBus bus) { bus.addListener(AuroraBeams::draw); }
+
+    public static void pipelines(RegisterRenderPipelinesEvent event) { event.registerDynamicPipelines((registrar, context) -> registrar.registerOit(AuroraBeams::pipeline)); }
+
+    private static RenderPipeline pipeline(@Nullable OitStage stage) {
+        return PIPELINES.computeIfAbsent(Optional.ofNullable(stage), s -> RenderPipelines.finishDynamicPipeline(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+                .withVertexShader("core/rendertype_lightning").withFragmentShader("core/rendertype_lightning").withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+                .withPrimitiveTopology(PrimitiveTopology.QUADS).withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)),
+            Frostbound.id("aurora_light"), true, stage, plain -> plain.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING)), layered -> layered.withShaderDefine("OIT_ADDITIVE"), null, (String) null));
+    }
 
     private static void draw(SubmitCustomGeometryEvent event) {
         var mc = Minecraft.getInstance();
@@ -54,7 +81,7 @@ public final class AuroraBeams {
             pose.scale(drawn, drawn, drawn);
             Vector3f toEye = new Vector3f((float) -way.x, (float) -way.y, (float) -way.z);
             float turn = (float) ((time + Math.floorMod(star.getX() * 31L + star.getZ() * 17L, ROUND)) % ROUND) / ROUND * Mth.TWO_PI;
-            event.getSubmitNodeCollector().submitCustomGeometry(pose, RenderTypes.lightning(), (at, out) -> lamp(at, out, toEye, turn, (float) time, strength));
+            event.getSubmitNodeCollector().submitCustomGeometry(pose, LIGHT, (at, out) -> lamp(at, out, toEye, turn, (float) time, strength));
             pose.popPose();
         }
     }
@@ -69,7 +96,7 @@ public final class AuroraBeams {
         }
         // how nearly one of the sheaves points at the eye
         float bearing = (float) Math.atan2(eye.z, eye.x) - turn, off = Math.abs(Mth.sin(bearing)), flash = Mth.square(Math.clamp(1 - off / 0.2F, 0F, 1F));
-        float size = Math.max(3.2F, far * 0.0085F);
+        float size = Math.max(3.2F, far * 0.0085F) * Math.clamp(far / 16F, 0.45F, 1F);                       // in the lamp room it is the star that one looks at
         glow(at, out, eye, size * (1.7F + 2.2F * flash), 0x57D8C6, (70 + 90 * flash) * strength);
         glow(at, out, eye, size * (0.7F + 0.8F * flash), 0xD8FFF0, (120 + 110 * flash) * strength);
     }

@@ -2814,6 +2814,14 @@
       }
     ]
   },
+  "music_disc.eight_bells_under_ice": {
+    "sounds": [
+      {
+        "name": "frostbound:records/eight_bells_under_ice",
+        "stream": true
+      }
+    ]
+  },
   "block.deep_snow.step": {
     "subtitle": "subtitles.frostbound.block.deep_snow.step",
     "sounds": [

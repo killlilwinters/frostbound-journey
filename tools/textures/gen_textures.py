@@ -19,6 +19,7 @@ from typing import Callable, Iterable
 
 from PIL import Image
 
+import effects
 import surfaces
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -1684,6 +1685,8 @@ def main() -> None:
     }
     for name, img in items.items():
         save(img, "item", name)
+    for name, img in effects.icons().items():
+        img.save(os.path.join(OUT, "mob_effect", name + ".png"))
     print(f"wrote {len(blocks) + 2} block textures + {len(items)} item textures to {OUT}")
 
 

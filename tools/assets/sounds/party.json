@@ -90,5 +90,13 @@
         "stream": true
       }
     ]
+  },
+  "music_disc.eight_bells_under_ice": {
+    "sounds": [
+      {
+        "name": "frostbound:records/eight_bells_under_ice",
+        "stream": true
+      }
+    ]
   }
 }

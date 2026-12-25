@@ -76,7 +76,7 @@ def pop(seed):
     return reverb(norm(bang) + 0.28 * norm(rustle) * np.exp(-t * 2.5), 0.5, 0.18, seed)
 
 
-SONGS = ('midnight_aurora', 'peppermint_waltz', 'clockwork_toybox', 'dies_irae_in_frost', 'the_infinite_cold', 'waltz_of_the_clockwork_pines', 'the_keeper_of_the_seal', 'symphony_of_cocoa_and_brass')
+SONGS = tuple(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'songs.json'), encoding='utf8')))
 
 
 def main():
