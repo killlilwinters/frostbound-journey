@@ -64,6 +64,24 @@ Run `gen_assets.py` after the other generators: it merges their lang and tag fra
 
 ---
 
+## 🌍 Languages
+
+The whole mod can be played in 22 languages: every block and creature, every skill, sign, letter, book and bad pun.
+
+| | |
+|---|---|
+| **The Americas** | English (United States), Spanish (Latin America) |
+| **Eastern and Central Europe** | Ukrainian, Polish, Czech, Slovak, Belarusian |
+| **Western and Southern Europe** | German, French, Dutch, Italian, Spanish (Spain), Portuguese |
+| **The North** | Swedish, Norwegian, Estonian, Latvian, Lithuanian |
+| **Asia** | Chinese (Simplified), Japanese, Korean, Kazakh, Turkish |
+
+Close relatives such as Austrian German or Canadian French get the text of their nearest neighbor instead of English. All of it is
+written and read a second time by Claude, not by native speakers. If something sounds wrong in your language, corrections are very
+welcome: [`tools/lang/README.md`](tools/lang/README.md) tells how the texts are kept.
+
+---
+
 ## 🧰 Building and running
 
 You need **JDK 25**. Everything else (Minecraft, NeoForge, libraries) is fetched by Gradle.

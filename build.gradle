@@ -211,6 +211,33 @@ sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
 
+// The game never looks from one variant of a language to another: a player who has chosen "Deutsch (Österreich)" would read
+// English. So the near relatives get the text of the one that is written out.
+var nearRelatives = [
+        de_de: ['de_at', 'de_ch'],
+        fr_fr: ['fr_ca', 'fr_ch'],
+        es_mx: ['es_ar', 'es_cl', 'es_ec', 'es_uy', 'es_ve'],
+        pt_pt: ['pt_br'],
+        no_no: ['nn_no'],
+        nl_nl: ['nl_be'],
+]
+var generateNearRelatives = tasks.register("generateNearRelatives", Sync) {
+    filteringCharset = 'UTF-8'
+    nearRelatives.each { written, relatives ->
+        relatives.each { relative ->
+            from("src/main/resources/assets/${mod_id}/lang/${written}.json") {
+                into "assets/${mod_id}/lang"
+                rename { "${relative}.json".toString() }
+                // Switzerland has no sharp s
+                if (relative == 'de_ch') filter { String line -> line.replace('\u00df', 'ss') }
+            }
+        }
+    }
+    into "build/generated/nearRelatives"
+}
+sourceSets.main.resources.srcDir generateNearRelatives
+neoForge.ideSyncTask generateNearRelatives
+
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
     publications {

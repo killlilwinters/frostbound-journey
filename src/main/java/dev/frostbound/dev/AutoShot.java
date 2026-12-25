@@ -62,6 +62,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  *   press Start        # push the button with this label on the open screen; "press" alone closes the screen
  *   inventory          # open the survival inventory
  *   focus Start        # go to the widget with this label as with the tab key, which shows its tooltip
+ *   lang uk_ua         # read everything in this language from now on. Buttons then answer to their keys: press gui.done
+ *   read taster 2      # open this lore book at this page
+ *   advancements       # open the advancements at the mod's own tab
  *   quit               # close the game
  * </pre>
  */
@@ -162,12 +165,28 @@ public final class AutoShot {
                     // as if somebody had come to it with the tab key: that shows its tooltip without a mouse
                     mc.setLastInputType(net.minecraft.client.InputType.KEYBOARD_TAB);
                     if (mc.gui.screen() != null) for (var child : mc.gui.screen().children())
-                        if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget && widget.getMessage().getString().equals(arg)) mc.gui.screen().setFocused(widget);
+                        if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget && called(widget, arg)) mc.gui.screen().setFocused(widget);
                 }
                 // "music" says what is playing; "music 10" turns the music to a tenth first
                 case "music" -> {
                     if (!arg.isBlank()) mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(Integer.parseInt(arg) / 100.0);
                     Frostbound.LOGGER.info("[AutoShot] {}", dev.frostbound.client.sound.BiomeMusicController.report());
+                }
+                // only the texts are loaded anew, not the pictures and sounds as from the language menu: that takes a minute here
+                case "lang" -> {
+                    mc.getLanguageManager().setSelected(arg);
+                    mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
+                }
+                case "read" -> {
+                    String[] a = arg.split(" ");
+                    var book = new net.minecraft.client.gui.screens.inventory.BookViewScreen(net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess.fromItem(dev.frostbound.tale.LoreBooks.of(a[0])));
+                    mc.gui.setScreen(book);
+                    if (a.length > 1) book.setPage(Integer.parseInt(a[1]) - 1);
+                }
+                case "advancements" -> {
+                    var all = mc.player.connection.getAdvancements();
+                    all.setSelectedTab(all.get(Frostbound.id("story/root")), false);
+                    mc.gui.setScreen(new net.minecraft.client.gui.screens.advancements.AdvancementsScreen(all));
                 }
                 case "mods" -> mc.gui.setScreen(net.neoforged.neoforge.client.gui.modlist.ModListScreen.create(null));
                 case "quit" -> { Frostbound.LOGGER.info("[AutoShot] done"); mc.stop(); return; }
@@ -305,12 +324,18 @@ public final class AutoShot {
         if (screen == null) { Frostbound.LOGGER.warn("[AutoShot] no screen to press {} on", label); return; }
         if (label.isEmpty() || label.equals("press")) { screen.onClose(); return; }
         for (var child : screen.children()) {
-            if (child instanceof net.minecraft.client.gui.components.Button button && button.active && button.getMessage().getString().equals(label)) {
+            if (child instanceof net.minecraft.client.gui.components.Button button && button.active && called(button, label)) {
                 button.onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0, false));
                 return;
             }
         }
         Frostbound.LOGGER.warn("[AutoShot] no button {} on this screen", label);
+    }
+
+    /** By the label itself, or by its key, which is the same in every language. */
+    private static boolean called(net.minecraft.client.gui.components.AbstractWidget widget, String name) {
+        String label = widget.getMessage().getString();
+        return label.equals(name) || label.equals(net.minecraft.network.chat.Component.translatable(name).getString());
     }
 
     private static void holdKeys(Minecraft mc, java.util.List<String> keys) {

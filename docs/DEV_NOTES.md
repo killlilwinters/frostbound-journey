@@ -199,6 +199,17 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
 - Vanilla's music is switched off in the Overworld and Santa's realm through `SelectMusicEvent`. Without the mod's controller the biomes still name our pieces.
 - In an AutoShot scene `music` logs what is playing and `music 6` sets the volume first (`run/options.txt` has it at 0).
 
+## Texts and languages
+- **American English** in everything a player or reader sees: *color, gray, armor, harbor*. The test `texts_american` knows the usual slips. Ids keep their names.
+- **Every text has a key**, operator commands and lore books included. Change a text where it is written (`tools/assets/lang/*.json`, `tools/assets/*_words.py`, `*_assets.py`, `tools/mobs/gen_mobs.py`,
+  `tools/citadel/folk.py`, `tools/story/gen_story.py`), then run `gen_assets.py`, and then see to it that the other languages say it too: `texts_translated` only finds missing keys and gaps, never old wording.
+- **The bench:** `tools/lang/pack.py export <folder>` writes all texts as numbered lists with notes on who speaks and where; `build <code> <folder>` makes a language file of the translated lists and names every
+  fault (missing texts, other gaps, letters the font lacks, signs and buttons that are too narrow). `check` goes over finished files. `game_words.py <code> <pattern>` shows how Minecraft itself says something.
+  Tone, limits and the names of things are in `tools/lang/README.md`.
+- A sign's four lines are one text for the translator, with `/` where a line has to end; the bench breaks it to 90 pixels. So a language may need fewer lines than English, but never more than four.
+- **Near relatives** (`de_at`, `fr_ca`, `es_ar`, `pt_br` …) are copied by the Gradle task `generateNearRelatives`, because the game goes from a missing variant straight to English. Never write them by hand.
+- In an AutoShot scene `lang uk_ua` switches the texts at once; buttons then answer to their keys (`press gui.done`). `read taster 2` opens a book, `advancements` the mod's own tab.
+
 ## New Year's Eve and the server
 - `party/` holds the countdown clock, the firework racks, sparklers and poppers; its data comes from `tools/party/gen_party.py`. The clock keeps the
   time zone of the player who set it, so a rented server on another continent still strikes at *their* midnight. The year comes from the calendar
