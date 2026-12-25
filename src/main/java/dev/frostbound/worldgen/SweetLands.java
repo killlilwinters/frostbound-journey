@@ -12,22 +12,26 @@ import net.minecraft.world.level.biome.Climate;
 
 /**
  * Where the heavens spill over. The noise frostbound:spill cuts these lands out of both halves of the world; there tools/worldgen/gen_terrain.py makes the temperature eight higher than any real one.
- * Three bands of temperature and two of humidity make six lands. Their rivers, their shores and their mountains are their own, only the sea stays the sea. The bands here and in gen_terrain.py have to agree.
+ * Three bands of temperature and two of humidity make six lands, and the wettest part of the middle band is a seventh. Their rivers, their shores and their mountains are their own, only the sea stays the sea. The bands here and in gen_terrain.py have to agree.
  */
 final class SweetLands {
     static final float SHIFT = 8;
     private static final float[] HEAT = {-1, -0.13F, 0.21F, 1};
-    private static final List<List<ResourceKey<Biome>>> LANDS = List.of(
-        List.of(TOY_TRAIN_ALPINE_PASS, GLASS_PIPE_CARAMEL_GORGE),
-        List.of(MARSHMALLOW_SNOWDRIFTS, CHOCOLATE_RIVER_VALLEY),
-        List.of(PRALINE_CARAMEL_BADLANDS, PEPPERMINT_GEYSER_SPRINGS));
+    private static final float DAMP = 0.22F;
+
+    private record Land(int heat, Climate.Parameter wet, ResourceKey<Biome> biome) {}
+
+    private static final List<Land> LANDS = List.of(
+        new Land(0, TaleLands.DRY, TOY_TRAIN_ALPINE_PASS), new Land(0, TaleLands.WET, GLASS_PIPE_CARAMEL_GORGE),
+        new Land(1, TaleLands.DRY, MARSHMALLOW_SNOWDRIFTS), new Land(1, Climate.Parameter.span(0, DAMP), CHOCOLATE_RIVER_VALLEY), new Land(1, Climate.Parameter.span(DAMP, 1), COTTON_CANDY_ORCHARD),
+        new Land(2, TaleLands.DRY, PRALINE_CARAMEL_BADLANDS), new Land(2, TaleLands.WET, PEPPERMINT_GEYSER_SPRINGS));
 
     private SweetLands() {}
 
     static void addTo(TaleLands lies, Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> mapper) {
-        for (int heat = 0; heat < LANDS.size(); heat++) for (int wet = 0; wet < 2; wet++) {
-            ResourceKey<Biome> land = LANDS.get(heat).get(wet);
-            Climate.Parameter warm = heat(heat), damp = wet == 0 ? TaleLands.DRY : TaleLands.WET;
+        for (Land one : LANDS) {
+            ResourceKey<Biome> land = one.biome();
+            Climate.Parameter warm = heat(one.heat()), damp = one.wet();
             lies.each((lie, kind) -> {
                 ResourceKey<Biome> here = switch (kind) {
                     case LAND, PEAK, BEACH, RIVER -> land;

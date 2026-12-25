@@ -29,7 +29,8 @@ final class SweetWaters {
     static BlockState of(Holder<Biome> land) {
         Block fluid = land.is(FrostboundBiomes.CHOCOLATE_RIVER_VALLEY) || land.is(FrostboundBiomes.MARSHMALLOW_SNOWDRIFTS) ? SweetBlocks.LIQUID_CHOCOLATE.get()
             : land.is(FrostboundBiomes.GLASS_PIPE_CARAMEL_GORGE) || land.is(FrostboundBiomes.PRALINE_CARAMEL_BADLANDS) ? SweetBlocks.LIQUID_CARAMEL.get()
-            : land.is(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS) ? SweetBlocks.PEPPERMINT_SPRING_WATER.get() : null;
+            : land.is(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS) ? SweetBlocks.PEPPERMINT_SPRING_WATER.get()
+            : land.is(FrostboundBiomes.COTTON_CANDY_ORCHARD) ? SweetBlocks.PINK_LEMONADE.get() : null;
         return fluid == null ? null : fluid.defaultBlockState();
     }
 
@@ -100,7 +101,8 @@ final class SweetWaters {
     /** What holds a pool together where a cave has eaten its side. */
     private static BlockState wall(Holder<Biome> land) {
         return land.is(FrostboundBiomes.MARSHMALLOW_SNOWDRIFTS) ? SweetBlocks.GRAHAM_WAFER_STONE.get().defaultBlockState()
-            : land.is(FrostboundBiomes.CHOCOLATE_RIVER_VALLEY) ? Blocks.PACKED_MUD.defaultBlockState() : Blocks.STONE.defaultBlockState();
+            : land.is(FrostboundBiomes.CHOCOLATE_RIVER_VALLEY) ? Blocks.PACKED_MUD.defaultBlockState()
+            : land.is(FrostboundBiomes.COTTON_CANDY_ORCHARD) ? Blocks.CALCITE.defaultBlockState() : Blocks.STONE.defaultBlockState();
     }
 
     /** A cave that opens in the bed would swallow the river as soon as anybody stirs it. Its mouth is filled like the rest, on a floor of mud, and wherever the river meets a hole in its side there is mud too. */

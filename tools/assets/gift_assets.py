@@ -171,7 +171,7 @@ GIANTS = {
     "train": [nest("treasure"), some(4, 6, "powered_rail 6-14", "rail 16-32", "minecart", "f:clockwork_scrap 3-7", "f:clockwork_gear 1-2", "redstone 6-14", "f:toy_block_b 2-5", "coal 6-14", "f:snowman_plushie"),
               some(1, 1, "chest_minecart @6", "f:clockwork_heart @2", "tnt_minecart @4", "f:music_disc_clockwork_toybox @3")],
     "village": [nest("treasure"), some(4, 6, "spruce_log 12-24", "f:string_lights 6-12", "lantern 2-5", "f:gingerbread_bricks 12-24", "f:quilted_turf_green 8-16", "glowstone 2-6", "f:evergreen_wreath 1-3", "white_wool 6-12", "brush", "emerald 2-6")],
-    "sweets": [nest("sack"), some(5, 7, "f:small_red_lollipop 2-4", "f:small_pink_lollipop 2-4", "f:small_purple_lollipop 2-4", "f:marshmallow 5-12", "f:peppermint_bark 4-9", "f:gingerbread_cookie 5-12", "f:caramel_apple 1-4", "cake", "f:dark_chocolate_planks 12-24"),
+    "sweets": [nest("sack"), some(5, 7, "f:small_red_lollipop 2-4", "f:small_pink_lollipop 2-4", "f:small_purple_lollipop 2-4", "f:pink_cotton_candy_cone 1-2", "f:cotton_candy_rips 4-9", "f:marshmallow 5-12", "f:peppermint_bark 4-9", "f:gingerbread_cookie 5-12", "f:caramel_apple 1-4", "cake", "f:dark_chocolate_planks 12-24"),
                some(1, 1, "f:golden_truffle 1-3 @8", "f:sugar_rush_elixir @6", "f:mint_rush_tonic @6", "f:rainbow_nectar 1-2 @5")],
     "sentries": [nest("treasure_rare"), nest("treasure"), some(3, 4, "iron_ingot 5-12", "f:clockwork_scrap 3-7", "f:clockwork_gear 1-3", "gold_ingot 3-7", "iron_block 1-2", "emerald 4-9")],
     "mimic": [nest("treasure_rare"), some(3, 5, "f:ice_solstice_shard 3-7", "paper 4-12", "bone 4-9", "gold_ingot 3-7", "emerald 4-9", "blue_ice 2-5")],

@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/please_do_not_wash",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_apple"
+    },
+    "title": {
+      "translate": "advancement.frostbound.fair_trade"
+    },
+    "description": {
+      "translate": "advancement.frostbound.fair_trade.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

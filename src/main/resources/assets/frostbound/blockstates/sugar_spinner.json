@@ -1,0 +1,79 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "frostbound:block/sugar_spinner"
+      }
+    },
+    {
+      "when": {
+        "stage": "1"
+      },
+      "apply": {
+        "model": "frostbound:block/sugar_spinner_sugar_1"
+      }
+    },
+    {
+      "when": {
+        "stage": "2"
+      },
+      "apply": {
+        "model": "frostbound:block/sugar_spinner_sugar_2"
+      }
+    },
+    {
+      "when": {
+        "stage": "3",
+        "flavor": "pink"
+      },
+      "apply": {
+        "model": "frostbound:block/sugar_spinner_pink_turning"
+      }
+    },
+    {
+      "when": {
+        "stage": "4",
+        "flavor": "pink"
+      },
+      "apply": {
+        "model": "frostbound:block/sugar_spinner_pink_done"
+      }
+    },
+    {
+      "when": {
+        "stage": "3",
+        "flavor": "lilac"
+      },
+      "apply": {
+        "model": "frostbound:block/sugar_spinner_lilac_turning"
+      }
+    },
+    {
+      "when": {
+        "stage": "4",
+        "flavor": "lilac"
+      },
+      "apply": {
+        "model": "frostbound:block/sugar_spinner_lilac_done"
+      }
+    },
+    {
+      "when": {
+        "stage": "3",
+        "flavor": "lemon"
+      },
+      "apply": {
+        "model": "frostbound:block/sugar_spinner_lemon_turning"
+      }
+    },
+    {
+      "when": {
+        "stage": "4",
+        "flavor": "lemon"
+      },
+      "apply": {
+        "model": "frostbound:block/sugar_spinner_lemon_done"
+      }
+    }
+  ]
+}

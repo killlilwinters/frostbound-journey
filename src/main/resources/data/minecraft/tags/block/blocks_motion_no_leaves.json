@@ -264,6 +264,8 @@
     "frostbound:range_target",
     "frostbound:rimed_hide",
     "frostbound:rimed_hide_stairs",
-    "frostbound:rimed_hide_slab"
+    "frostbound:rimed_hide_slab",
+    "frostbound:paper_stem",
+    "frostbound:sugar_spinner"
   ]
 }

@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 
 import camp_assets
+import cotton_assets
 import ghost_assets
 import ornament_assets
 import range_assets
@@ -20,7 +21,7 @@ STRATA = (("dark_fudge_terracotta", "Dark Fudge Terracotta"), ("milk_chocolate_s
           ("white_chocolate_strata", "White Chocolate Strata"), ("toasted_almond_rock", "Toasted Almond Rock"))
 CONTENTS = ("empty", "chocolate", "caramel", "berry_syrup", "rainbow_nectar", "steam")
 SMALL_LOLLIPOPS = [f"{NS}:small_{c}_lollipop" for c in ("red", "orange", "yellow", "green", "blue", "purple", "pink")]
-FLUIDS = (("liquid_chocolate", "Liquid Chocolate"), ("liquid_caramel", "Liquid Golden Caramel"), ("berry_syrup", "Luminous Berry Syrup"), ("peppermint_spring_water", "Peppermint Spring Water"))
+FLUIDS = (("liquid_chocolate", "Liquid Chocolate"), ("liquid_caramel", "Liquid Golden Caramel"), ("berry_syrup", "Luminous Berry Syrup"), ("peppermint_spring_water", "Peppermint Spring Water"), ("pink_lemonade", "Pink Lemonade"))
 
 
 def blocks(B, family) -> list:
@@ -31,7 +32,7 @@ def blocks(B, family) -> list:
         B("sugar_berry_tuft", "Sugar Berry Tuft", model="cross", tool=None, loot="sugar_berries"),
         B("chocolate_pebbles", "Chocolate Pebbles", model="pebbles", tool=None),
         B("river_frost", "River Frost", model="river_frost", tool=None, loot="none", item=False),
-        *(B(i, name, model="fluid", tool=None, loot="none", item=False, tags=[f"{NS}:warmth_sources"]) for i, name in FLUIDS),
+        *(B(i, name, model="fluid", tool=None, loot="none", item=False, tags=[f"{NS}:warmth_sources"] if i != "pink_lemonade" else []) for i, name in FLUIDS),
         *(B(f"{i.removeprefix('liquid_')}_cauldron", f"{name.removeprefix('Liquid ')} Cauldron", model="full_cauldron", loot="cauldron", item=False, tex={"particle": i}, tags=["minecraft:cauldrons"]) for i, name in FLUIDS),
         *family(B, "candy_cane", "Candy Cane", "candy_cane_block", "f", "axe"),
         B("cocoa_mugs", "Mugs of Cocoa", model="mugs", tool=None, loot="none", item=False),
@@ -78,8 +79,8 @@ def blocks(B, family) -> list:
         B("star_blossom_leaves", "Star Blossom Leaves", model="blossom", tool="hoe", loot="leaves", tags=["minecraft:leaves"], item_tags=["minecraft:leaves"]),
         B("celestial_light_beam", "Light of the Solstice", model="unseen", tex={"particle": "golden_ribbon_block"}, tool=None, loot="none", item=False),
         # ---- Spun-Sugar Cloud Reefs
-        B("cotton_candy_cloud_pink", "Pink Cotton Candy Cloud", tool="shovel", tags=GROUND),
-        B("cotton_candy_cloud_cyan", "Cyan Cotton Candy Cloud", tool="shovel", tags=GROUND),
+        B("cotton_candy_cloud_pink", "Pink Cotton Candy Cloud", tool="shovel", tags=GROUND, item_tags=[f"{NS}:cotton_candy"]),
+        B("cotton_candy_cloud_cyan", "Cyan Cotton Candy Cloud", tool="shovel", tags=GROUND, item_tags=[f"{NS}:cotton_candy"]),
         B("hanging_star_bell", "Hanging Star Bell", model="gold_glow"),
         # ---- The Solstice Confectionery Works
         *works_assets.blocks(B),
@@ -87,6 +88,7 @@ def blocks(B, family) -> list:
         *range_assets.blocks(B),
         *camp_assets.blocks(B),
         *ghost_assets.blocks(B),
+        *cotton_assets.blocks(B),
     ]
 
 
@@ -96,11 +98,12 @@ ITEMS = [
     ("marshmallow", "Marshmallow"), ("graham_wafer", "Graham Wafer"), ("marshmallow_skewer", "Marshmallow Skewer"), ("toasted_marshmallow_skewer", "Toasted Marshmallow Skewer"),
     ("campfire_smore", "Campfire S'more"), ("caramel_apple", "Caramel Apple"), ("golden_truffle", "Golden Truffle"),
     ("gift_minecart", "Gift Minecart"), ("festive_locomotive", "Festive Locomotive"), ("rainbow_nectar", "Rainbow Nectar"), ("sugar_rush_elixir", "Sugar Rush Elixir"), ("mint_rush_tonic", "Mint Rush Tonic"),
+    *cotton_assets.ITEMS,
 ]
-BUCKETS = [("chocolate_bucket", "Bucket of Chocolate"), ("caramel_bucket", "Bucket of Caramel"), ("syrup_bucket", "Bucket of Berry Syrup"), ("peppermint_spring_bucket", "Bucket of Peppermint Water")]
+BUCKETS = [("chocolate_bucket", "Bucket of Chocolate"), ("caramel_bucket", "Bucket of Caramel"), ("syrup_bucket", "Bucket of Berry Syrup"), ("peppermint_spring_bucket", "Bucket of Peppermint Water"), ("pink_lemonade_bucket", "Bucket of Pink Lemonade")]
 TOOLS = [("candy_cane_battleaxe", "Candy Cane Battleaxe"), ("candy_cane_pickaxe", "Candy Cane Pickaxe")]
 
-LANG = {f"item.{NS}.{i}": name for i, name in BUCKETS + TOOLS} | works_assets.LANG | range_assets.LANG | {
+LANG = {f"item.{NS}.{i}": name for i, name in BUCKETS + TOOLS} | works_assets.LANG | range_assets.LANG | cotton_assets.LANG | {
     **sweet_words.lang(),
     f"entity.{NS}.deputy": "Deputy",
     "subtitles.frostbound.block.pipe.thrum": "Pump thrums",
@@ -125,10 +128,10 @@ LANG = {f"item.{NS}.{i}": name for i, name in BUCKETS + TOOLS} | works_assets.LA
     "biome.frostbound.spun_sugar_cloud_reefs": "Spun-Sugar Cloud Reefs",
 }
 
-MODELS = (*works_assets.MODELS, *ornament_assets.MODELS, *range_assets.MODELS, *ghost_assets.MODELS, "signal", "mugs", "axle", "pebbles", "river_frost", "full_cauldron", "tunnel_crystal", "bright_cross", "turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom", "unseen")
+MODELS = (*works_assets.MODELS, *ornament_assets.MODELS, *range_assets.MODELS, *ghost_assets.MODELS, *cotton_assets.MODELS, "signal", "mugs", "axle", "pebbles", "river_frost", "full_cauldron", "tunnel_crystal", "bright_cross", "turf", "hanging_icing", "glass_pipe", "valve", "garland", "sugar_rock", "gold_glow", "blossom", "unseen")
 
 # What stays bare when it snows
-BARE = [*ghost_assets.BARE, "pressure_valve", "sweet_conveyor", "steam_shutter", "vault_lock", "dispatch_lever", "mint_sugar_grass", "glass_fluid_pipe", "copper_pipe_valve", "mint_rock_candy", "white_rock_candy", "pink_rock_candy", "golden_ribbon_block", "hanging_star_bell",
+BARE = [*ghost_assets.BARE, *cotton_assets.BARE, "pressure_valve", "sweet_conveyor", "steam_shutter", "vault_lock", "dispatch_lever", "mint_sugar_grass", "glass_fluid_pipe", "copper_pipe_valve", "mint_rock_candy", "white_rock_candy", "pink_rock_candy", "golden_ribbon_block", "hanging_star_bell",
         "cotton_candy_cloud_pink", "cotton_candy_cloud_cyan", "marshmallow_block", "pink_marshmallow_block", "toasted_marshmallow_block", "geyser_vent_block",
         "peppermint_stone", "peppermint_stone_stairs", "peppermint_stone_slab"]                    # the hot springs keep it warm
 
@@ -157,6 +160,8 @@ def model(b, g) -> str | None:
         return range_assets.model(b, g)
     if b.model in ghost_assets.MODELS:
         return ghost_assets.model(b, g)
+    if b.model in cotton_assets.MODELS:
+        return cotton_assets.model(b, g)
     if b.model in works_assets.MODELS:
         return works_assets.model(b, g, put, bs, me, t, turned)
     if b.model == "turf":
@@ -413,6 +418,7 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     range_assets.recipes(shaped)
     camp_assets.recipes(shaped)
     ghost_assets.recipes(shaped)
+    cotton_assets.recipes(shaped, shapeless)
     # railway
     shaped("trestle_spruce_beam", [" N ", "NLN", " N "], {"N": "minecraft:iron_nugget", "L": "minecraft:spruce_log"}, n("trestle_spruce_beam"), 2)
     shaped("garland_railing", ["LLL", "#S#", "#S#"], {"L": n("fairy_light_spruce_leaves"), "#": "minecraft:spruce_planks", "S": "minecraft:stick"}, n("garland_railing"), 3)
@@ -433,7 +439,7 @@ def chests(e, lore) -> dict[str, list]:
     """What the sweet lands keep in their barrels; the form is that of tale_assets_10_12.chests."""
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     lollies = [e(n(f"small_{c}_lollipop"), 3, 1, 4) for c in ("red", "pink", "yellow", "orange")]
-    return works_assets.chests(e, lore) | camp_assets.chests(e, lore) | ghost_assets.chests(e, lore) | {
+    return works_assets.chests(e, lore) | camp_assets.chests(e, lore) | ghost_assets.chests(e, lore) | cotton_assets.chests(e, lore) | {
         "tasting_dock": [(2, 4, [e(n("hot_cocoa_mug"), 12, 1, 3), e("minecraft:cocoa_beans", 11, 3, 10), e("minecraft:sugar", 10, 2, 8), e(n("marshmallow"), 9, 2, 6), e(n("chocolate_bucket"), 2), e("minecraft:bucket", 3),
                                  e("minecraft:gold_nugget", 5, 1, 5), e(n("peppermint_bark"), 5, 1, 3)])],
         "sweetwater_store": [(3, 5, [e("minecraft:cocoa_beans", 12, 6, 20), e("minecraft:sugar", 10, 4, 14), e(n("cocoa_ingot"), 6, 1, 4), e(n("crystallized_sugar_shard"), 7, 1, 5), e(n("peppermint_essence"), 5, 1, 3), e(n("marshmallow"), 8, 2, 8),

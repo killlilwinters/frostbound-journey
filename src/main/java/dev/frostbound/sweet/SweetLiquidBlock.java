@@ -6,6 +6,7 @@ import dev.frostbound.registry.ModParticles;
 import dev.frostbound.survival.WarmthManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -29,13 +30,14 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
-/** The four warm liquids. All of them take the frost out of whoever wades in; each has a manner of its own besides. */
+/** The liquids of the sweet lands. Four of them are warm and take the frost out of whoever wades in; each has a manner of its own besides. */
 public class SweetLiquidBlock extends LiquidBlock {
     public enum Manner {
         /** Heats quickly, is slow to drown in, and thaws the ice it touches. */ CHOCOLATE(2.0F),
         /** Holds monsters fast. */ CARAMEL(1.2F),
         SYRUP(0.6F),
-        /** Hot spring: heats at once. */ MINT(4.0F);
+        /** Hot spring: heats at once. */ MINT(4.0F),
+        /** Cold, and it prickles. Whatever is made of sugar goes to pieces in it as it does in water. */ LEMONADE(0);
 
         final float warmth;
         Manner(float warmth) { this.warmth = warmth; }
@@ -46,11 +48,15 @@ public class SweetLiquidBlock extends LiquidBlock {
                 case CARAMEL -> SweetFluids.CARAMEL.get();
                 case SYRUP -> SweetFluids.SYRUP.get();
                 case MINT -> SweetFluids.PEPPERMINT.get();
+                case LEMONADE -> SweetFluids.LEMONADE.get();
             };
         }
     }
 
     private final Manner manner;
+
+    /** Whether it is mostly water. */
+    public boolean washes() { return manner == Manner.LEMONADE || manner == Manner.MINT || manner == Manner.CHOCOLATE; }
 
     public SweetLiquidBlock(FlowingFluid fluid, Manner manner, Properties properties) {
         super(fluid, properties);
@@ -65,7 +71,7 @@ public class SweetLiquidBlock extends LiquidBlock {
     }
 
     static void warm(Manner manner, Level level, Entity entity) {
-        if (!(entity instanceof LivingEntity living)) return;
+        if (manner == Manner.LEMONADE || !(entity instanceof LivingEntity living)) return;
         living.removeEffect(ModEffects.CHILLED);
         living.setTicksFrozen(Math.max(0, living.getTicksFrozen() - 4));
         if (manner == Manner.MINT) living.removeEffect(ModEffects.FLASH_FREEZE);
@@ -118,6 +124,10 @@ public class SweetLiquidBlock extends LiquidBlock {
     }
 
     static void steam(Manner manner, Level level, BlockPos pos, RandomSource random) {
+        if (manner == Manner.LEMONADE) {                                       // it does not steam, it fizzes
+            if (random.nextInt(14) == 0 && level.getBlockState(pos.above()).isAir()) level.addParticle(new net.minecraft.core.particles.DustParticleOptions(0xFFE6EC, 0.45F), pos.getX() + random.nextDouble(), pos.getY() + 0.92, pos.getZ() + random.nextDouble(), 0, 0.01, 0);
+            return;
+        }
         if (random.nextInt(manner == Manner.SYRUP ? 24 : 9) == 0 && level.getBlockState(pos.above()).isAir()) {
             level.addParticle(ModParticles.STEAM.get(), pos.getX() + random.nextDouble(), pos.getY() + 0.95, pos.getZ() + random.nextDouble(), 0.0, 0.02 + random.nextDouble() * 0.03, 0.0);
         }

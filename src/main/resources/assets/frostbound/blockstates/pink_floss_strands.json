@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "tip=false": {
+      "model": "frostbound:block/pink_floss_strands"
+    },
+    "tip=true": {
+      "model": "frostbound:block/pink_floss_strands_end"
+    }
+  }
+}

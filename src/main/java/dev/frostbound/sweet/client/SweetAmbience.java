@@ -7,6 +7,7 @@ import dev.frostbound.sweet.GlassPipeBlock;
 import dev.frostbound.sweet.PipeContents;
 import dev.frostbound.sweet.SweetBlocks;
 import dev.frostbound.sweet.SweetFluids;
+import dev.frostbound.tale.StrandBlock;
 import dev.frostbound.worldgen.FrostboundBiomes;
 import java.util.List;
 import java.util.function.Predicate;
@@ -75,6 +76,10 @@ final class SweetAmbience {
         new Voice(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS, s -> s.getFluidState().is(SweetFluids.PEPPERMINT.get()), ModSounds.STEAM_HISS, 120, 0.4F, 14, 0.4F, 0.8F, 1.1F),
         new Voice(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS, s -> SweetBlocks.ROCK_CANDY.values().stream().anyMatch(s::is), () -> SoundEvents.AMETHYST_BLOCK_CHIME, 85, 0.5F, 16, 0.6F, 1.1F, 1.7F),
         new Voice(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS, s -> s.is(Blocks.LANTERN), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 150, 0.4F, 12, 0.3F, 0.5F, 0.72F),
+        new Voice(FrostboundBiomes.COTTON_CANDY_ORCHARD, s -> s.getFluidState().is(SweetFluids.LEMONADE.get()), ModSounds.PIPE_GURGLE, 40, 0.7F, 12, 0.45F, 1.0F, 1.35F),
+        new Voice(FrostboundBiomes.COTTON_CANDY_ORCHARD, s -> s.getBlock() instanceof StrandBlock, () -> SoundEvents.WOOL.stepSound().orElseThrow().value(), 52, 0.5F, 12, 0.30F, 0.5F, 0.75F),
+        new Voice(FrostboundBiomes.COTTON_CANDY_ORCHARD, s -> s.is(Blocks.COPPER_GRATE.waxed().unaffected()), ModSounds.TRESTLE_CREAK, 95, 0.6F, 24, 0.9F, 0.45F, 0.6F),
+        new Voice(FrostboundBiomes.COTTON_CANDY_ORCHARD, s -> s.is(Blocks.LANTERN), () -> SoundEvents.CHAIN.stepSound().orElseThrow().value(), 150, 0.4F, 12, 0.3F, 0.5F, 0.72F),
         new Voice(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE, s -> s.is(SweetBlocks.CELESTIAL_LIGHT_BEAM), () -> SoundEvents.BEACON_AMBIENT, 80, 1.0F, 24, 0.5F, 1.5F, 1.6F),
         new Voice(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE, s -> s.is(SweetBlocks.STAR_BLOSSOM_LEAVES), () -> SoundEvents.AMETHYST_BLOCK_CHIME, 70, 0.55F, 18, 0.6F, 1.3F, 2.0F),
         new Voice(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE, s -> s.is(SweetBlocks.GOLDEN_RIBBON_BLOCK), ModSounds.SLEIGH_BELL, 210, 0.4F, 20, 0.35F, 1.2F, 1.5F),

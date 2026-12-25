@@ -1664,6 +1664,7 @@ def main() -> None:
     import ghost
     camps.draw(blocks)
     ghost.draw(blocks)
+    __import__("cotton").draw(blocks, save, VANILLA, OUT)
 
     for name, img in blocks.items():
         save(img, "block", name)

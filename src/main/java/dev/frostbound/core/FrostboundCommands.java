@@ -1,5 +1,6 @@
 package dev.frostbound.core;
 
+import dev.frostbound.cotton.Raccoon;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.FloatArgument;
@@ -49,6 +50,7 @@ public final class FrostboundCommands {
             .then(Commands.literal("village")
                 .then(Commands.literal("carols").executes(c -> say(c, VillageLife.now(c.getSource().getPlayerOrException(), true))))
                 .then(Commands.literal("present").executes(c -> say(c, VillageLife.now(c.getSource().getPlayerOrException(), false))))
+                .then(Commands.literal("supper").executes(c -> say(c, Component.literal(Raccoon.supper(c.getSource().getLevel(), c.getSource().getPosition())))))
                 .then(Commands.literal("stocking").executes(c -> {
                     ServerPlayer player = c.getSource().getPlayerOrException();
                     return say(c, Component.literal(StockingBlock.visit(player.level(), player, player.blockPosition()) ? "Somebody was here" : "No empty stocking near a fire"));

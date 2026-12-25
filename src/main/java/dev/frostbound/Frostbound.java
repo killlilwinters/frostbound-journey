@@ -66,6 +66,7 @@ public final class Frostbound {
         dev.frostbound.keeper.KeeperBlocks.load();                 // before the first item: that is when the list of blocks with items is read
         SweetModule.load();
         TaleItems.load();
+        dev.frostbound.cotton.Cotton.load();
         SweetModule.init(modBus);
         KeeperModule.init(modBus);
         ModBlocks.BLOCKS.register(modBus);
@@ -92,6 +93,7 @@ public final class Frostbound {
         WorksModule.init(modBus);
         dev.frostbound.range.RangeModule.init(modBus);
         dev.frostbound.gift.GiftModule.init(modBus);
+        dev.frostbound.cotton.Cotton.init(modBus);
         dev.frostbound.raid.RaidModule.init(modBus);
         dev.frostbound.camp.CampModule.init(modBus);
         dev.frostbound.haunt.HauntModule.init(modBus);

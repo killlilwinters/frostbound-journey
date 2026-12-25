@@ -8,21 +8,42 @@
         "type": "minecraft:mul",
         "left": {
           "type": "minecraft:mul",
-          "left": "frostbound:sweets",
+          "left": {
+            "type": "minecraft:mul",
+            "left": "frostbound:sweets",
+            "right": {
+              "type": "minecraft:spline",
+              "spline": {
+                "coordinate": "frostbound:warmth",
+                "points": [
+                  {
+                    "location": -0.16,
+                    "derivative": 0.0,
+                    "value": 0.0
+                  },
+                  {
+                    "location": -0.1,
+                    "derivative": 0.0,
+                    "value": 1.0
+                  }
+                ]
+              }
+            }
+          },
           "right": {
             "type": "minecraft:spline",
             "spline": {
               "coordinate": "frostbound:warmth",
               "points": [
                 {
-                  "location": -0.16,
-                  "derivative": 0.0,
-                  "value": 0.0
-                },
-                {
-                  "location": -0.1,
+                  "location": 0.18,
                   "derivative": 0.0,
                   "value": 1.0
+                },
+                {
+                  "location": 0.24,
+                  "derivative": 0.0,
+                  "value": 0.0
                 }
               ]
             }
@@ -31,17 +52,17 @@
         "right": {
           "type": "minecraft:spline",
           "spline": {
-            "coordinate": "frostbound:warmth",
+            "coordinate": "minecraft:overworld/vegetation",
             "points": [
               {
-                "location": 0.18,
-                "derivative": 0.0,
-                "value": 1.0
-              },
-              {
-                "location": 0.24,
+                "location": -0.03,
                 "derivative": 0.0,
                 "value": 0.0
+              },
+              {
+                "location": 0.03,
+                "derivative": 0.0,
+                "value": 1.0
               }
             ]
           }
@@ -53,14 +74,14 @@
           "coordinate": "minecraft:overworld/vegetation",
           "points": [
             {
-              "location": -0.03,
-              "derivative": 0.0,
-              "value": 0.0
-            },
-            {
-              "location": 0.03,
+              "location": 0.19,
               "derivative": 0.0,
               "value": 1.0
+            },
+            {
+              "location": 0.25,
+              "derivative": 0.0,
+              "value": 0.0
             }
           ]
         }

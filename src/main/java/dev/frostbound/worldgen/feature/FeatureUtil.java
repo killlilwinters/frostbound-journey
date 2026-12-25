@@ -1,5 +1,6 @@
 package dev.frostbound.worldgen.feature;
 
+import dev.frostbound.cotton.CottonCandyBlock;
 import dev.frostbound.nether.EverfrostIcicleBlock;
 import dev.frostbound.nether.NetherModule;
 import dev.frostbound.block.DecorLeavesBlock;
@@ -50,7 +51,7 @@ public final class FeatureUtil {
     }
 
     public static boolean isFoliage(BlockState s) {
-        return s.is(BlockTags.LEAVES) || s.getBlock() instanceof DecorLeavesBlock;
+        return s.is(BlockTags.LEAVES) || s.getBlock() instanceof DecorLeavesBlock || s.getBlock() instanceof CottonCandyBlock;
     }
 
     /** Natural ground: solid, not foliage, logs, plants or fluid. */

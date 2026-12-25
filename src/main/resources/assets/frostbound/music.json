@@ -134,6 +134,10 @@
     "spun_sugar_cloud_reefs_morning": 58,
     "spun_sugar_cloud_reefs_evening": 67,
     "spun_sugar_cloud_reefs_night": 125,
+    "cotton_candy_orchard": 131,
+    "cotton_candy_orchard_morning": 69,
+    "cotton_candy_orchard_evening": 81,
+    "cotton_candy_orchard_night": 150,
     "confectionery_works": 133,
     "confectionery_works_frozen": 147
   },
@@ -292,6 +296,11 @@
       "morning": "spun_sugar_cloud_reefs_morning",
       "evening": "spun_sugar_cloud_reefs_evening",
       "night": "spun_sugar_cloud_reefs_night"
+    },
+    "cotton_candy_orchard": {
+      "morning": "cotton_candy_orchard_morning",
+      "evening": "cotton_candy_orchard_evening",
+      "night": "cotton_candy_orchard_night"
     }
   }
 }

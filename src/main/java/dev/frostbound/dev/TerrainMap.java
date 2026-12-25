@@ -33,7 +33,7 @@ final class TerrainMap {
         Map.entry("candlelit_waxwood", 0xf0d890), Map.entry("music_box_glade", 0xb08a30), Map.entry("patchwork_downs", 0xd05048),
         Map.entry("sunken_frost_archives", 0x6a5a8a), Map.entry("apothecary_greenhouse_bog", 0x4a8a5a), Map.entry("frozen_lantern_fjord", 0x34506a),
         Map.entry("frost_coral_caverns", 0xf070c0), Map.entry("stained_glass_cathedral_glade", 0x9a3a8a), Map.entry("astral_observatory_peaks", 0xf0f0a0),
-        Map.entry("chocolate_river_valley", 0x7a4426), Map.entry("glass_pipe_caramel_gorge", 0xd98a30), Map.entry("marshmallow_snowdrifts", 0xf4dfe4), Map.entry("toy_train_alpine_pass", 0x3a7a50),
+        Map.entry("chocolate_river_valley", 0x7a4426), Map.entry("cotton_candy_orchard", 0xf0a0d0), Map.entry("glass_pipe_caramel_gorge", 0xd98a30), Map.entry("marshmallow_snowdrifts", 0xf4dfe4), Map.entry("toy_train_alpine_pass", 0x3a7a50),
         Map.entry("praline_caramel_badlands", 0xc06a3a), Map.entry("peppermint_geyser_springs", 0x90f0c0));
 
     private TerrainMap() {}
@@ -42,11 +42,27 @@ final class TerrainMap {
         if (specs.startsWith("cathedrals")) dev.frostbound.tale.world.Minster.survey(server.overworld(), Integer.parseInt(specs.substring(10)));
         else if (specs.startsWith("camps")) dev.frostbound.camp.CampStructure.survey(server.overworld(), Integer.parseInt(specs.substring(5))).forEach(line -> Frostbound.LOGGER.info("[Map] {}", line));
         else if (specs.startsWith("gifts")) dev.frostbound.gift.GiantGiftStructure.survey(server.overworld(), Integer.parseInt(specs.substring(5))).forEach(line -> Frostbound.LOGGER.info("[Map] {}", line));
+        else if (specs.startsWith("steps_")) steps(server, specs.split("_"));
         else if (specs.equals("ruins")) dev.frostbound.tale.world.Sites.list(server.overworld()).forEach(line -> Frostbound.LOGGER.info("[Map] {}", line));
         else for (String spec : specs.split("/")) if (spec.startsWith("town_")) {         // town_landing_608_248_2: the places of this kind in the cells round there
             String[] a = spec.split("_");
             dev.frostbound.tale.world.Sites.towns(server.overworld(), a[1], Integer.parseInt(a[2]), Integer.parseInt(a[3]), Integer.parseInt(a[4])).forEach(line -> Frostbound.LOGGER.info("[Map] {}", line));
         } else drawOne(server, spec);
+    }
+
+    /** steps_720_160_300: how high each step of the orchard really came out, against what gen_terrain.py asked for. */
+    private static void steps(MinecraftServer server, String[] a) {
+        ServerLevel level = server.overworld();
+        RandomState random = level.getChunkSource().randomState();
+        Noise rows = random.getOrCreateNoise(ResourceKey.create(Registries.NOISE, Frostbound.id("terraces"))), line = random.getOrCreateNoise(ResourceKey.create(Registries.NOISE, Frostbound.id("gorge")));
+        Map<Integer, Map<Integer, Integer>> found = new TreeMap<>();
+        int cx = Integer.parseInt(a[1]), cz = Integer.parseInt(a[2]), r = Integer.parseInt(a[3]);
+        for (int x = cx - r; x <= cx + r; x += 9) for (int z = cz - r; z <= cz + r; z += 9) {
+            double g = Math.abs(line.get(x, 0, z)), s = (Math.min(rows.get(x, 0, z), 1.4 * g - 0.356) + 0.300) / 0.0375, part = s - Math.floor(s);
+            if (g < 0.06 || part < 0.45 || part > 0.85) continue;
+            found.computeIfAbsent((int) Math.floor(s), k -> new TreeMap<>()).merge(level.getChunkSource().getGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, random), 1, Integer::sum);
+        }
+        found.forEach((k, heights) -> Frostbound.LOGGER.info("[Map] step {} {}", String.format("%3d", k), heights));
     }
 
     private static void drawOne(MinecraftServer server, String spec) {

@@ -25,6 +25,7 @@ H, C, E, R = (MC + n for n in ("vegetation", "continents", "erosion", "ridges"))
 HEAT = (-0.29, -0.06, 0.15, 0.38)  # TaleLands.HEAT: between the five bands of the fairy-tale lands; dry and wet part at 0
 SPILL = 0.20        # where frostbound:spill is higher than this lie the sweet lands: about a quarter of the world
 SWEET_HEAT = (-0.13, 0.21)         # SweetLands.HEAT: between their three bands; dry and wet part at 0
+SWEET_DAMP = 0.22                 # in the middle band: drier than this the lollipop valley, wetter the cotton candy orchard (SweetLands.java)
 FLOOR = 67          # the canyon floors: the finished ground lies a block or two lower, still above the sea
 
 
@@ -138,11 +139,13 @@ def main(jar: str) -> None:
     wax = tale("candlelit_waxwood", 4, True, inland)
 
     # The sweet lands, in the order of SweetLands.LANDS. Rivers, beaches and peaks inside of them are theirs as well
-    def candy(name: str, heat: int, wet: bool) -> str:
+    def candy(name: str, heat: int, wet: bool, *among) -> str:
+        """among: what else has to hold where three lands share one band of heat."""
         bands = ([rise(T, SWEET_HEAT[heat - 1] - 0.03, SWEET_HEAT[heat - 1] + 0.03)] if heat else []) + ([fall(T, SWEET_HEAT[heat] - 0.03, SWEET_HEAT[heat] + 0.03)] if heat < 2 else [])
-        return func("shape/" + name, once(mul(sweets, *bands, rise(H, -0.03, 0.03) if wet else fall(H, -0.03, 0.03), rise(C, -0.21, -0.13))))
+        return func("shape/" + name, once(mul(sweets, *bands, rise(H, -0.03, 0.03) if wet else fall(H, -0.03, 0.03), *among, rise(C, -0.21, -0.13))))
     railway, pipes = candy("toy_train_pass", 0, False), candy("glass_pipe_gorge", 0, True)
-    drifts, cocoa = candy("marshmallow_basin", 1, False), candy("chocolate_valley", 1, True)
+    drifts, cocoa = candy("marshmallow_basin", 1, False), candy("chocolate_valley", 1, True, fall(H, SWEET_DAMP - 0.03, SWEET_DAMP + 0.03))
+    orchard = candy("cotton_candy_orchard", 1, True, rise(H, SWEET_DAMP - 0.03, SWEET_DAMP + 0.03))
     mesas, geysers = candy("praline_badlands", 2, False), candy("peppermint_springs", 2, True)
 
     # ---------------------------------------------------------------- the profiles, from the middle line outwards
@@ -220,7 +223,11 @@ def main(jar: str) -> None:
     tables = mix(slot, tables, height(70))
     # Peppermint springs: a caldera of low steps, with a ring of slopes about it
     caldera = add(lay(0.10, n, *((-0.270 + k * 0.075 + d, 65 + 3 * (k + (d > 0))) for k in range(7) for d in (0.0, 0.014))), mul(rise(g, 0.24, 0.46), 26 / 128))
-    for where, form in ((cocoa, banks_of_mint), (pipes, chute), (drifts, basin), (railway, vale), (mesas, tables), (geysers, caldera)):
+    # Cotton candy orchard: an even slope down to the brook. Orchard.java cuts it into steps of two blocks, which is less than this machinery can draw: it thinks in cells of eight
+    comb = func("orchard_steps", once(low(n, add(mul(1.4, g), -0.356))))
+    rows = low(lay(0.0, comb, (-0.360, 63.5), (0.450, 90.5)),
+               lay(0.0, g, (0.010, 57), (0.022, 59), (0.036, 63), (0.050, 66), (0.080, 150)))
+    for where, form in ((orchard, rows), (cocoa, banks_of_mint), (pipes, chute), (drifts, basin), (railway, vale), (mesas, tables), (geysers, caldera)):
         own = mix(where, own, form)
     shaped = mix(ice, mix(crags, mix(gorge, mix(warm, mix(plains, own, open_snow), canyon), ravine), valley), chasm)
     offset = vanilla["offset"]
@@ -246,8 +253,8 @@ def main(jar: str) -> None:
     # A high factor makes the land follow the profile closely (flat ledges, sheer walls); a low one lets it wander.
     firm = curve(g, (0.020, 40.0), (0.034, 14.0), (0.200, 12.0), (0.300, 7.0))
     shelf = add(18.0, mul(railway, rise(g, 0.080, 0.100), fall(g, 0.150, 0.166), 42.0))                 # the shelves of the train pass are built upon, so they lie nearly level
-    write("minecraft", "density_function/overworld/factor", once(mix(low(add(cocoa, pipes, drifts, railway, mesas, geysers), 1.0), mix(
-        low(add(terraces, fjord, archives), 1.0), mix(low(add(warm, gorge, crags), 1.0), mix(low(add(plains, meadow, birches, cathedral, organ, downs, bog, wax), 1.0), factor, 9.0), firm), 18.0), shelf)))
+    write("minecraft", "density_function/overworld/factor", once(mix(orchard, mix(low(add(cocoa, orchard, pipes, drifts, railway, mesas, geysers), 1.0), mix(
+        low(add(terraces, fjord, archives), 1.0), mix(low(add(warm, gorge, crags), 1.0), mix(low(add(plains, meadow, birches, cathedral, organ, downs, bog, wax), 1.0), factor, 9.0), firm), 18.0), shelf), 6.5)))
     write("minecraft", "density_function/overworld/jaggedness", once(mul(jagged, sub(1.0, low(add(warm, gorge, crags, plains, tales, sweets), 1.0)))))
 
     # The Overworld itself: vanilla's dimension with our night sky (realm/client/AuroraSky.java)

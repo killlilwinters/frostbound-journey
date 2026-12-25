@@ -883,6 +883,101 @@
       }
     ]
   },
+  "entity.raccoon.ambient": {
+    "subtitle": "subtitles.frostbound.entity.raccoon.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.ambient",
+        "type": "event",
+        "pitch": 0.78,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:entity.fox.sniff",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.raccoon.hurt": {
+    "subtitle": "subtitles.frostbound.entity.raccoon.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.hurt",
+        "type": "event",
+        "pitch": 0.82,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.raccoon.death": {
+    "subtitle": "subtitles.frostbound.entity.raccoon.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.death",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.raccoon.sad": {
+    "subtitle": "subtitles.frostbound.entity.raccoon.sad",
+    "sounds": [
+      {
+        "name": "minecraft:entity.panda.worried_ambient",
+        "type": "event",
+        "pitch": 1.45,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.rime_weaver.ambient": {
+    "subtitle": "subtitles.frostbound.entity.rime_weaver.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.ambient",
+        "type": "event",
+        "pitch": 1.25,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.packed_ice.hit",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.rime_weaver.hurt": {
+    "subtitle": "subtitles.frostbound.entity.rime_weaver.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.hurt",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.rime_weaver.death": {
+    "subtitle": "subtitles.frostbound.entity.rime_weaver.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.death",
+        "type": "event",
+        "pitch": 1.15,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.7
+      }
+    ]
+  },
   "entity.gift_mimic.ambient": {
     "subtitle": "subtitles.frostbound.entity.gift_mimic.ambient",
     "sounds": [

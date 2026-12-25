@@ -839,6 +839,108 @@
               "type": "minecraft:set_components",
               "components": {
                 "minecraft:written_book_content": {
+                  "title": "Old Dizzy, Running Log",
+                  "author": "Dorrit Whorl",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.dizzy_log.1"
+                    },
+                    {
+                      "translate": "book.frostbound.dizzy_log.2"
+                    },
+                    {
+                      "translate": "book.frostbound.dizzy_log.3"
+                    },
+                    {
+                      "translate": "book.frostbound.dizzy_log.4"
+                    },
+                    {
+                      "translate": "book.frostbound.dizzy_log.5"
+                    },
+                    {
+                      "translate": "book.frostbound.dizzy_log.6"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Weigher's Ledger",
+                  "author": "Ambrose Scruple",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.scruple_ledger.1"
+                    },
+                    {
+                      "translate": "book.frostbound.scruple_ledger.2"
+                    },
+                    {
+                      "translate": "book.frostbound.scruple_ledger.3"
+                    },
+                    {
+                      "translate": "book.frostbound.scruple_ledger.4"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Raccoon Who Washed His Food",
+                  "author": "Pip Wisp, aged eight",
+                  "generation": 1,
+                  "pages": [
+                    {
+                      "translate": "book.frostbound.washed_supper.1"
+                    },
+                    {
+                      "translate": "book.frostbound.washed_supper.2"
+                    },
+                    {
+                      "translate": "book.frostbound.washed_supper.3"
+                    },
+                    {
+                      "translate": "book.frostbound.washed_supper.4"
+                    },
+                    {
+                      "translate": "book.frostbound.washed_supper.5"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
                   "title": "The Gulch Gazette, Two Issues",
                   "author": "Edith Inkwell",
                   "generation": 1,

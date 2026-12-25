@@ -1,0 +1,111 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "frostbound:block/lemon_cotton_candy",
+    "thread": "frostbound:block/lemon_floss_turning"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        9.6,
+        3
+      ],
+      "to": [
+        13,
+        9.6,
+        13
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#thread",
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            3,
+            13,
+            13,
+            3
+          ],
+          "texture": "#thread",
+          "rotation": 0
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        10.8,
+        3
+      ],
+      "to": [
+        13,
+        10.8,
+        13
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#thread",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            3,
+            13,
+            13,
+            3
+          ],
+          "texture": "#thread",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        12,
+        3
+      ],
+      "to": [
+        13,
+        12,
+        13
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#thread",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            3,
+            13,
+            13,
+            3
+          ],
+          "texture": "#thread",
+          "rotation": 180
+        }
+      }
+    }
+  ]
+}

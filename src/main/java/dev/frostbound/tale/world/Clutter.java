@@ -9,6 +9,8 @@ import dev.frostbound.tale.LoreSigns;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.BarrelBlock;
@@ -17,10 +19,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.GrindstoneBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
+import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
@@ -40,15 +44,26 @@ final class Clutter {
         if (b.level().getBlockEntity(at) instanceof SignBlockEntity sign) LoreSigns.write(sign, key);
     }
 
-    /** Against a wall, looking {@code out}. */
+    /** Against a wall, looking {@code out}. The wall has to be one: the board is as deep as a finger, and on a fence post it would hang in front of it in the air. So the post gets a log to carry it. */
     static void plaque(Brush b, BlockPos at, Direction out, String key) {
-        if (!b.isOpen(at) || !b.get(at.relative(out.getOpposite())).canOcclude()) return;
+        BlockPos wall = at.relative(out.getOpposite());
+        if (!b.isOpen(at)) return;
+        if (b.get(wall).getBlock() instanceof FenceBlock) b.force(wall, log(b.get(wall)));
+        if (!b.get(wall).isFaceSturdy(b.level(), wall, out)) return;
         b.force(at, Blocks.SPRUCE_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, out));
         write(b, at, key);
     }
 
+    /** The log a fence was made from, if there is one. */
+    private static BlockState log(BlockState fence) {
+        Identifier id = BuiltInRegistries.BLOCK.getKey(fence.getBlock());
+        return BuiltInRegistries.BLOCK.getOptional(id.withPath(p -> p.replace("_fence", "_log"))).orElse(Blocks.STRIPPED_SPRUCE_LOG).defaultBlockState();
+    }
+
     static void sign(Brush b, BlockPos at, Direction out, String key) {
-        if (!b.isOpen(at) || !b.get(at.below()).canOcclude()) return;
+        if (!b.isOpen(at)) return;
+        if (b.get(at.below()).is(Blocks.DIRT_PATH)) b.force(at.below(), Blocks.COARSE_DIRT.defaultBlockState());          // a trodden path lies a finger lower than the foot of a post
+        if (!b.get(at.below()).isFaceSturdy(b.level(), at.below(), Direction.UP, SupportType.CENTER)) return;
         int turn = switch (out) {
             case SOUTH -> 0;
             case WEST -> 4;

@@ -126,6 +126,9 @@ public final class SweetBlocks {
     public static final DeferredBlock<GeyserVentBlock> GEYSER_VENT_BLOCK = register("geyser_vent_block", GeyserVentBlock::new, PEPPERMINT);
     public static final DeferredBlock<SweetLiquidBlock> PEPPERMINT_SPRING_WATER = liquid("peppermint_spring_water", SweetFluids.PEPPERMINT, SweetLiquidBlock.Manner.MINT, MapColor.COLOR_CYAN, 9);
 
+    // ---- Cotton Candy Orchard: only its brook. Everything else is in cotton/Cotton.java ----------
+    public static final DeferredBlock<SweetLiquidBlock> PINK_LEMONADE = liquid("pink_lemonade", SweetFluids.LEMONADE, SweetLiquidBlock.Manner.LEMONADE, MapColor.COLOR_PINK, 0);
+
     // ---- Heaven-Touched Solstice Glade ---------------------------------------------------------
     public static final DeferredBlock<Block> GOLDEN_RIBBON_BLOCK = simple("golden_ribbon_block", p -> p.mapColor(MapColor.GOLD).strength(1.5f, 6.0f).sound(BlockSoundSets.WOOL).lightLevel(s -> 10));
     public static final DeferredBlock<RibbonVineBlock> RIBBON_VINE = register("ribbon_vine", RibbonVineBlock::new, p -> p.mapColor(MapColor.GOLD).noCollision().strength(0.2f).sound(BlockSoundSets.VINE)
@@ -151,6 +154,7 @@ public final class SweetBlocks {
         cauldron("caramel_cauldron", SweetLiquidBlock.Manner.CARAMEL, 11);
         cauldron("berry_syrup_cauldron", SweetLiquidBlock.Manner.SYRUP, 7);
         cauldron("peppermint_spring_water_cauldron", SweetLiquidBlock.Manner.MINT, 9);
+        cauldron("pink_lemonade_cauldron", SweetLiquidBlock.Manner.LEMONADE, 0);
     }
 
     private static void cauldron(String name, SweetLiquidBlock.Manner manner, int light) {

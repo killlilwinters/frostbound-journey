@@ -668,7 +668,7 @@ def biome_json(bid: str, d: dict, feats: list[str]) -> dict:
             "minecraft:visual/sky_color": d["sky"],
             "minecraft:visual/water_fog_color": d["water_fog"],
         },
-        "carvers": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"],
+        "carvers": ["minecraft:cave", "minecraft:cave_extra_underground"] + ([] if d.get("tended", False) else ["minecraft:canyon"]),
         "downfall": d["down"],
         "effects": {"water_color": d["water"], "grass_color": d["grass"], "foliage_color": d["foliage"]},
         "features": steps,
@@ -891,7 +891,7 @@ def tags() -> None:
     tag("minecraft", "spawns_cold_variants_underground", caves)
     tag("minecraft", "is_cave", caves)
     tag("minecraft", "is_taiga", ["frosted_pine_valley", "starlight_tinsel_canopy", "clockwork_frostwood_gorge"])
-    tag("minecraft", "is_forest", ["frozen_toybox_valley", "sleigh_bell_woods", "candlelit_waxwood", "music_box_glade", "stained_glass_cathedral_glade", "chocolate_river_valley"])
+    tag("minecraft", "is_forest", ["frozen_toybox_valley", "sleigh_bell_woods", "candlelit_waxwood", "music_box_glade", "stained_glass_cathedral_glade", "chocolate_river_valley", "cotton_candy_orchard"])
     tag("minecraft", "is_mountain", ["shattered_ornament_peaks", "aurora_glacier", "snowglobe_terraces", "astral_observatory_peaks", "toy_train_alpine_pass", "glass_pipe_caramel_gorge"])
     tag("minecraft", "is_badlands", ["candy_cane_canyon", "praline_caramel_badlands"])
     tag("minecraft", "is_savanna", [])

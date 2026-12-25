@@ -1,0 +1,8 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "step": "vegetal_decoration",
+  "features": [
+    "frostbound:stray_floss"
+  ]
+}

@@ -1,4 +1,4 @@
-"""The music of the eight sweet lands and of the Confectionery Works, every land at every hour.
+"""The music of the nine sweet lands and of the Confectionery Works, every land at every hour.
 
 One tune runs through all of them as well: the one the night shift of the Works whistles (docs/spec/AM10_stories.md). It has eight bars, a sour note in the seventh that
 everybody waits for, and begins with four notes that sound like a wheel being turned: G E G C. The Works play it with everything they have. Each land remembers only the
@@ -969,6 +969,131 @@ def _(m):
     m.hold("soft", 44, SUGAR[8:], .7)
     m.low("harp", 44, SUGAR[8:], .5)
     m.tune("glock", 51, lift(WHEEL, -4), .4, 12, .3, stretch=1.5)
+
+
+# =========================================================================== 9  the cotton candy orchard: D major, five beats to the bar, a waltz that was built a little crooked
+SPIN = [(0, 1, "A4"), (1, .5, "F#4"), (1.5, .5, "A4"), (2, 1, "D5"), (3, 1, "E5"), (4, 1, "F#5"), (5, 1.5, "D5"), (6.5, .5, "E5"), (7, 1, "F#5"), (8, 1, "B4"), (9, 1, "D5"),
+        (10, 1, "B4"), (11, .5, "A4"), (11.5, .5, "B4"), (12, 1, "D5"), (13, 1, "F#5"), (14, 1, "G5"), (15, 3, "E5"), (18, 1, "C#5"), (19, 1, "A4"),
+        (20, 1, "A4"), (21, .5, "F#4"), (21.5, .5, "A4"), (22, 1, "D5"), (23, 1, "F#5"), (24, 1, "A5"), (25, 1.5, "G#5"), (26.5, .5, "F#5"), (27, 1, "E5"), (28, 1, "D5"), (29, 1, "B4"),
+        (30, 2, "Bb4"), (32, 1, "D5"), (33, 1, "E5"), (34, 1, "G5"), (35, 2, "F#5"), (37, 1, "E5"), (38, 2, "C#5"),
+        (40, 1, "D5"), (41, 1, "B4"), (42, 1, "D5"), (43, 2, "G5"), (45, 1, "F#5"), (46, 1, "C#5"), (47, 1, "E5"), (48, 2, "A4"),
+        (50, 1, "G4"), (51, .5, "B4"), (51.5, .5, "D5"), (52, 1, "E5"), (53, 1, "G5"), (54, 1, "F#5"), (55, 3, "E5"), (58, 1, "C#5"), (59, 1, "E5"),
+        (60, 2, "F#5"), (62, 1, "E5"), (63, 1, "C#5"), (64, 1, "A#4"), (65, 2, "B4"), (67, 1, "D5"), (68, 2, "F#5"),
+        (70, 1, "G5"), (71, .5, "F#5"), (71.5, .5, "E5"), (72, 1, "D5"), (73, 2, "Bb4"), (75, 1, "A4"), (76, .5, "F#4"), (76.5, .5, "A4"), (77, 3, "D5")]
+FLOSS = bars("D3 | A3 D4 F#4, B2 | A3 D4 F#4, G2 | B3 D4 F#4, A2 | A3 C#4 E4, D3 | A3 D4 F#4, G#2 | B3 D4 E4, G2 | Bb3 D4 E4, A2 | G3 C#4 E4, "
+             "G2 | B3 D4 F#4, F#2 | A3 C#4 E4, E2 | G3 B3 D4, A2 | G3 C#4 E4, A#2 | F#3 C#4 E4, B2 | F#3 B3 D4, Bb2 | G3 D4 E4, D3 | F#3 A3 D4")
+# out along the thread and back, three beats and then two
+_CLOUD, _WHIRL, _THIN, _STEP = "Wind Me a Cloud", (0, 1, 2, 3, 2, 1, 0, 2, 3, 2), (0, None, 1, None, 2, None, 3, None, 2, None), ((0, 0), (3, 5))
+
+
+def _key(m, beat, turns=3, x=1.0, pan=.25):
+    """Somebody winds the box: a handful of clicks, the hand takes a new hold, and the spring gets stiffer each time."""
+    for k in range(turns):
+        for j in range(7 - k):
+            m.play(synth.tick, 60, beat + k * 1.9 + j * (.13 + .03 * k), .2, .10 * x * (1 - .06 * j), .6, pan, "hall", tone=1500 + 130 * k + 25 * j)
+
+
+def _run_down(tune, beats, over):
+    """A spring that is nearly done: what takes `beats` as written takes `over` more, and most of that at the end."""
+    def late(b):
+        return b + over * (b / beats) ** 3
+    return [(late(b), late(b + d) - late(b), p) for b, d, p in tune]
+
+
+@at("cotton_candy_orchard", _CLOUD, None, 56, 5, 128, (2.6, .24, 5.6), (.58, .72), air=(.009, 420, 2600))
+def _(m):
+    _key(m, .5)
+    m.hold("glass", 1, [FLOSS[0]] * 3, .7)
+    m.roll("box", 2, [FLOSS[0]] * 2, _THIN, .5, .7, 12)
+    # the box alone, and somebody humming along on a glass
+    m.tune("box", 4, SPIN, 1.0, 12, .15)
+    m.low("harp", 4, FLOSS, .75, _STEP)
+    m.roll("harp", 8, FLOSS[4:], _THIN, .5, .6)
+    m.hold("glass", 8, FLOSS[4:], .55)
+    m.stars("glock", 12, FLOSS[8:], .6, .7)
+    # now the great one turns as well
+    m.roll("harp", 20, FLOSS, _WHIRL, .5, .85)
+    m.low("pizz", 20, FLOSS, .9, ((0, 0), (2, 5), (3, 0)))
+    m.tune("flute", 20, SPIN, 1.0, 0, .2)
+    m.hold("soft", 20, FLOSS, .7)
+    m.roll("celesta", 20, FLOSS, (None, None, None, 5, 4, None, None, None, 4, 5), .5, .55, 12, pan=-.35, bus="far")
+    m.tune("box", 28, part(SPIN, 40, 80), .6, 12, -.2, "far")
+    m.tune("clarinet", 28, part(SPIN, 40, 80), .5, -12, -.3)
+    m.pulse("shaker", 20, 16, ((0, .5), (2, .3), (3, .45)), .7, -.4, "far")
+    run(m, "harp", 138, FLOSS[7], .1, .5)
+    run(m, "harp", 178, FLOSS[15], .1, .5)
+    # and the spring runs down
+    m.tune("box", 36, _run_down(part(SPIN, 0, 20), 20, 11), .9, 12, .1)
+    m.hold("glass", 36, [FLOSS[0], FLOSS[1], FLOSS[2], FLOSS[2], FLOSS[3], FLOSS[3]], .55)
+    _key(m, 213.5)
+    m.hold("glass", 42, [FLOSS[7]] * 2, .7)
+    # it goes again, better than before
+    m.tune("box", 44, part(SPIN, 40, 80), .95, 12, .15)
+    m.tune("violin", 44, part(SPIN, 40, 80), .6, 0, -.2, "far")
+    m.roll("harp", 44, FLOSS[8:], _WHIRL, .5, .8)
+    m.low("harp", 44, FLOSS[8:], .75, _STEP)
+    m.hold("soft", 44, FLOSS[8:], .75)
+    m.roll("celesta", 52, [FLOSS[0], FLOSS[2], FLOSS[0], FLOSS[0]], _THIN, .5, .5, 12, bus="far")
+    m.hold("glass", 52, [FLOSS[0], FLOSS[2], FLOSS[0], FLOSS[0]], .6)
+    m.tune("glock", 54, lift(WHEEL, 2), .5, 12, .3, stretch=1.5)
+
+
+@at("cotton_candy_orchard", _CLOUD, "morning", 28, 5, 122, (2.5, .2, 5.4), (.58, .72), air=(.010, 480, 3200))
+def _(m):
+    # the dew is still on it: everything is thin, and a little sticky
+    m.hold("glass", 0, [FLOSS[0], FLOSS[2]], .7, 12, long=2)
+    m.roll("celesta", 1, [FLOSS[0]] * 3, _THIN, .5, .6, 12, bus="far")
+    m.tune("celesta", 4, part(SPIN, 0, 40), .75, 0, .1)
+    m.roll("harp", 4, FLOSS[:8], _THIN, .5, .65)
+    m.low("harp", 4, FLOSS, .65, _STEP)
+    m.hold("glass", 8, FLOSS[4:8], .5)
+    m.tune("flute", 12, part(SPIN, 40, 80), .85, 0, .25)
+    m.roll("harp", 12, FLOSS[8:], _WHIRL, .5, .7)
+    m.hold("soft", 12, FLOSS[8:], .6)
+    m.stars("glock", 12, FLOSS[8:], .8, .7)
+    m.tune("box", 20, part(SPIN, 0, 20), .7, 12, -.1)
+    m.roll("harp", 20, FLOSS[:4], _THIN, .5, .6)
+    m.hold("glass", 24, [FLOSS[2], FLOSS[7]], .6, long=2)
+    _key(m, 131, 2, .8)
+
+
+@at("cotton_candy_orchard", _CLOUD, "evening", 28, 5, 104, (2.8, .32, 6.0), (.62, .68), air=(.010, 340, 2000))
+def _(m):
+    # Old Dizzy is let go cold, and the threads settle
+    m.hold("soft", 0, [FLOSS[8], FLOSS[15]], .7, long=2)
+    m.roll("harp", 1, [FLOSS[8], FLOSS[15], FLOSS[15]], (3, None, 2, None, 1, None, 0, None, None, None), .5, .6)
+    m.tune("clarinet", 4, part(SPIN, 0, 40), .7, -12, -.15)
+    m.roll("harp", 4, FLOSS, _THIN, .5, .65)
+    m.low("harp", 4, FLOSS, .7, _STEP)
+    m.hold("soft", 4, FLOSS, .75)
+    m.tune("violin", 12, part(SPIN, 40, 80), .75, 0, -.1)
+    m.roll("celesta", 12, FLOSS[8:], (None, None, None, 4, None, None, 3, None, None, None), .5, .45, 12, bus="far")
+    m.tune("box", 20, _run_down(part(SPIN, 0, 20), 20, 12), .75, 12, .15)
+    m.hold("glass", 20, [FLOSS[0], FLOSS[1], FLOSS[2], FLOSS[2], FLOSS[3], FLOSS[3], FLOSS[0]], .6)
+
+
+@at("cotton_candy_orchard", _CLOUD, "night", 42, 5, 84, (3.4, .3, 7.0), (.66, .62), air=(.013, 320, 1800))
+def _(m):
+    # nobody turns the handle: the wind does, now and then
+    m.hold("pad", 0, [FLOSS[0], FLOSS[2]], .8, long=2)
+    m.stars("glass", 0, [FLOSS[0], FLOSS[0], FLOSS[2], FLOSS[2]], 1, .55, 12)
+    m.tune("glass", 4, part(SPIN, 0, 40), .95, 0, .05)
+    m.hold("pad", 4, FLOSS[:8:2], .7, long=2)
+    m.low("harp", 4, FLOSS, .6)
+    m.roll("harp", 4, FLOSS, (None, None, 1, None, None, None, 2, None, None, None), .5, .5)
+    m.tune("box", 12, part(SPIN, 40, 80), .6, 12, .2, "far")
+    m.hold("ooh", 12, FLOSS[8:], .5)
+    m.hold("soft", 12, FLOSS[8:], .6)
+    m.stars("glock", 20, [FLOSS[0], FLOSS[2]], .8, .6)
+    m.hold("pad", 20, [FLOSS[0], FLOSS[2]], .7, long=1)
+    m.tune("felt", 22, part(SPIN, 0, 40), .7, 0, -.1)
+    m.roll("harp", 22, FLOSS[:8], (0, None, None, 2, None, None, 1, None, None, None), .5, .55)
+    m.hold("glass", 22, FLOSS[:8], .5)
+    m.low("sub", 22, FLOSS[:8], .5)
+    m.tune("box", 30, _run_down(part(SPIN, 40, 60), 20, 14), .5, 12, .15, "far")
+    m.hold("pad", 30, [FLOSS[8], FLOSS[9], FLOSS[10], FLOSS[10], FLOSS[11], FLOSS[11], FLOSS[11]], .7)
+    m.hold("glass", 38, [FLOSS[7], FLOSS[7], FLOSS[0], FLOSS[0]], .55)
+    m.tune("glock", 40, lift(WHEEL, 2), .35, 12, .3, stretch=1.5)
 
 
 # =========================================================================== the Works: the tune itself

@@ -57,6 +57,9 @@
     "frostbound:tin_sentry": {
       "acceptable_villager_distance": 8.0
     },
+    "frostbound:rime_weaver": {
+      "acceptable_villager_distance": 8.0
+    },
     "frostbound:weeping_frost_statue": {
       "acceptable_villager_distance": 10.0
     },

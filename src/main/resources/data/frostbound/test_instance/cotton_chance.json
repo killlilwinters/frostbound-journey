@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:orchard",
+  "function": "frostbound:cotton_chance",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 1600,
+  "setup_ticks": 1,
+  "required": true
+}
