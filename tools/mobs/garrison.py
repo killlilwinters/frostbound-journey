@@ -230,6 +230,13 @@ def brute(boss):
     a.wave('torso', (1.8, 0, 0), base=(4, 0, 0)).wave('head', (-1.5, 0, 0), base=(-4, 0, 0), phase=.1)
     a.wave('arm_l', (2, 0, 1), base=(-6, 0, -8)).wave('arm_r', (1.5, 0, 0), base=(10, 0, 6), phase=.2)
     a.rot('hammer', (0, (14, 0, 0)), (3.6, (14, 0, 0)))
+    a = r.anim('misc.sleep', 4.0, True)                             # he has sat down where he stood, and the hammer lies beside him
+    a.pos('root', (0, (0, -11.5, 0)), (4, (0, -11.5, 0)))
+    a.rot('leg_l', (0, (-85, -14, 0)), (4, (-85, -14, 0))).rot('leg_r', (0, (-85, 14, 0)), (4, (-85, 14, 0)))
+    a.wave('torso', (2.2, 0, 0), base=(24, 0, 0)).wave('head', (2.5, 0, 0), base=(26, 0, 7), phase=.12)
+    a.wave('arm_l', (-2.2, 0, 0), base=(-39, 0, -5)).wave('arm_r', (-2.2, 0, 0), base=(-39, 0, 5))
+    a.rot('fore_l', (0, (-50, 0, 0)), (4, (-50, 0, 0))).rot('fore_r', (0, (-50, 0, 0)), (4, (-50, 0, 0)))
+    a.rot('hammer', (0, (61, 0, 0)), (4, (61, 0, 0)))
     a = r.anim('attack.swing', .9)
     a.rot('torso', (0, (4, 0, 0)), (.35, (-4, 46, 0)), (.52, (16, -50, 0)), (.9, (4, 0, 0)))
     a.rot('arm_r', (0, (10, 0, 6)), (.35, (-40, 50, 62)), (.52, (-70, -40, 10)), (.9, (10, 0, 6)))

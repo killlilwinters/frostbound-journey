@@ -31,6 +31,7 @@ VIEWS = {'far': (32, 165, 16, 44, 25), 'front': (5, 150, 8, 44, 25), 'high': (-3
          'rail_start': ((104, 14, -13), (50, 2, -24), 75), 'rail_far': ((30, 24, 62), (-14, -8, -8), 75), 'rail_half': ((-26, 3, 24), (-41, 0, 5), 85), 'rail_half2': ((-58, 0, -4), (-36, -1, 10), 80),
          'rail_halt': ((-121, -6, 36), (-104, -12, 28), 88), 'rail_halt2': ((-97, -7, 37), (-113, -12, 26), 88), 'rail_ride': ((60, 11, -19), (20, 0, -19), 85), 'rail_box': ((74, 4, -22), (60, 3, -33), 80),
          'hall_gate': (180, 32, 7, 78, 17),
+         'little': (205, 16, 8, 50, 2.4), 'little_back': (35, 16, 9, 50, 2.4), 'little_top': (170, 9, 15, 62, 0), 'gift': (205, 24, 9, 50, 4.5), 'gift_back': (30, 24, 12, 50, 4.5), 'gift_top': (150, 13, 24, 60, 3),
          'light': ((-20, 8, -84), (-6, 27, 0), 78), 'light_left': ((62, 14, -66), (0, 24, 0), 74), 'light_right': ((-88, 22, -30), (0, 24, 0), 74), 'light_back': ((-40, 30, 88), (4, 22, 4), 74),
          'light_high': ((-46, 78, -74), (-6, 8, -4), 70), 'light_sea': ((-6, 5, -56), (3, 16, -8), 80), 'light_ship': ((-56, 14, -48), (-30, 13, -16), 80), 'light_ship2': ((-2, 20, -34), (-34, 12, -16), 80),
          'light_top': ((16, 70, -10), (0, 60, 6), 75), 'light_terrace': ((36, 28, -18), (14, 18, 2), 85), 'light_deck': ((-52, 17, -19), (-20, 9, -17), 85),
@@ -162,6 +163,12 @@ def boxes(spec):
         return [(.25, 0, .25, .75, .5, .75)]
     if name.endswith('_bed'):
         return [(0, 0, 0, 1, .55, 1)]
+    if name.endswith('_carpet') or name.endswith('rail'):
+        return [(0, 0, 0, 1, .07, 1)]
+    if name == 'snow':
+        return [(0, 0, 0, 1, int(p.get('layers', 1)) / 8, 1)]
+    if name.endswith(('_mugs', '_plushie', 'candle', '_lollipop', 'potted_fern', 'flower_pot', 'cake', '_lantern', 'lantern')):
+        return [(.25, 0, .25, .75, .6, .75)]
     return None
 
 
@@ -184,6 +191,9 @@ def scene(path):
     if facing == 200:       # an island in the sea
         names.append('sea')
         earth, facing = np.where(np.broadcast_to(ys <= 0, (cells.shape[0], cells.shape[1], cells.shape[2])), len(names) - 1, 0), 0
+    small = facing == 300
+    if small:               # something little on flat snow
+        earth, facing = np.where(np.broadcast_to(ys < 0, cells.shape), snow, 0), 0
     if facing == 100:       # a cloud island; the map of low ground carries its outline
         rim, facing = low[:, None, :] / 1000, 0
         earth = np.where((ys <= 0) & (rim < 1) & (1 - rim ** 2 > (ys / (13.0 if 'ANNEX' in path else 34.0)) ** 2), snow, 0)
@@ -200,7 +210,7 @@ def scene(path):
     glow = np.array([any(k in n for k in GLOWING) for n in names])
     padded = np.pad(solid, 1)
     covered = np.flip(np.maximum.accumulate(np.flip(cells > 1, 1), 1), 1)
-    night = low.max() > 1000 and low.min() >= 0
+    night = small or low.max() > 1000 and low.min() >= 0
     sky = ~np.concatenate([covered[:, 1:], np.zeros_like(covered[:, :1])], 1) & ~np.array(['ice' in n.split(':')[-1].split('_') or n in ('sea', 'water') or 'spectral' in n for n in names])[cells]
     quads, colours = [], []
     rng = np.random.default_rng(1)

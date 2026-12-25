@@ -1,11 +1,13 @@
 package dev.frostbound.core;
 
 import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.FloatArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.context.CommandContext;
 import dev.frostbound.config.FrostboundConfig;
+import dev.frostbound.gift.LuckyGifts;
 import dev.frostbound.haunt.Haunts;
 import dev.frostbound.network.FrostboundNetworking;
 import dev.frostbound.raid.LegionRaids;
@@ -16,6 +18,7 @@ import dev.frostbound.survival.Exposure;
 import dev.frostbound.survival.WarmthManager;
 import dev.frostbound.works.WorksData;
 import dev.frostbound.works.WorksKeeper;
+import java.util.List;
 import java.util.Locale;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
@@ -41,12 +44,26 @@ public final class FrostboundCommands {
             .then(Commands.literal("buried")
                 .then(Commands.literal("bells").executes(c -> say(c, Haunts.call(c.getSource().getPlayerOrException(), false))))
                 .then(Commands.literal("scream").executes(c -> say(c, Haunts.call(c.getSource().getPlayerOrException(), true)))))
+            .then(Commands.literal("gift").then(Commands.argument("what", StringArgument.word())
+                .suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, all) -> offer(LuckyGifts.names(), all))).executes(c -> gift(c, "red"))
+                .then(Commands.argument("wrapping", StringArgument.word()).suggests(net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, all) -> offer(List.of("red", "green", "blue", "gold"), all)))
+                    .executes(c -> gift(c, StringArgument.getString(c, "wrapping"))))))
             .then(Commands.literal("blizzard")
                 .then(Commands.literal("start").executes(c -> setBlizzard(c, true)))
                 .then(Commands.literal("stop").executes(c -> setBlizzard(c, false))))
             .then(Commands.literal("warmth")
                 .executes(FrostboundCommands::showWarmth)
                 .then(Commands.argument("value", FloatArgument.floatArg(0.0F, 100.0F)).executes(FrostboundCommands::setWarmth))));
+    }
+
+    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> offer(List<String> names, com.mojang.brigadier.suggestion.SuggestionsBuilder all) {
+        for (String name : names) if (name.startsWith(all.getRemainingLowerCase())) all.suggest(name);
+        return all.buildFuture();
+    }
+
+    /** One particular surprise, two steps in front of whoever asks for it. */
+    private static int gift(CommandContext<CommandSourceStack> c, String wrapping) throws CommandSyntaxException {
+        return LuckyGifts.demand(c.getSource().getPlayerOrException(), StringArgument.getString(c, "what"), wrapping) ? 1 : say(c, Component.literal("That cannot happen here"));
     }
 
     /** One word for every step of the Confectionery Works, and one to begin again. */

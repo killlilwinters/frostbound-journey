@@ -63,6 +63,7 @@ public final class MobClient {
         renderers.registerRenderer(ModEntities.ICE_CHUNK, c -> new IceChunkRenderer<>(c, 1.0F));
         renderers.registerRenderer(ModEntities.LOBBED_ICE, c -> new IceChunkRenderer<>(c, 0.55F));
         renderers.registerRenderer(ModEntities.SLED, c -> new SledRenderer<>(c));
+        PresentRenderers.register(renderers);
         CitadelRenderers.register(renderers);
         KeeperRenderers.register(renderers);
         renderers.register(bus);

@@ -61,3 +61,20 @@ No new screens. Ordinary trades, and behaviour one finds out by watching.
 ## Order of work
 
 1. Memory and engine, tests that count repeats. 2. Gift Mimic. 3. The events, in three batches, each tried in the client. 4. Giant gifts: the outside against each other, then the insides. 5. Trades. 6. Children, carols, presents, stockings. 7. All tests, server with a client, tag.
+
+## Where it stands (2026-12-25, evening)
+
+**Done and tested:** the gift engine with its memory, 60 surprises, Gift Mimic, runaway parcels, little houses. The last full run (99 of 99) was before the giant gifts went in.
+
+**Written, compiles, but not yet tested or seen in the game:** the giant gifts.
+- `castle/GiantGift` (15 kinds), `gift/GiantGiftPiece`, `gift/GiantGiftStructure` (spacing 15, separation 7), `worldgen/structure/giant_gift.json` and its set and tag.
+- `gift/TinSentry`: empty armor that steps down when somebody touches the barrel it watches.
+- The Frost Brute sleeps (`misc.sleep`); creeping gets one past it. Pose seen in the offline preview only.
+- Loot `gifts/giant_*`, the tags on the presents, the book "The Winter I Lived in a Box".
+
+**Next, in this order:**
+1. All game tests, with the new `gift_giants` and `gift_sleeper`. They were stopped before they had a result.
+2. How often they turn up: `bash tools/worldgen/terrain_map.sh gifts1400` (new), and adjust the spacing.
+3. Grow a new world (world92) and take pictures in the client.
+4. Trades, then children, carols, thrown presents and stockings (section 3).
+5. Server with a client, README row, merge, tag `AM13`, push, tidy.

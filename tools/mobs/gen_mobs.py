@@ -199,6 +199,8 @@ LOOT = {
     'fallen_arch_deacon': [drop('arch_deacons_bell_staff', 1, 1, 0), drop('cursed_mitre', 1, 1, 0), drop('music_disc_the_keeper_of_the_seal', 1, 1, 0), drop('raw_aurora_star', 3, 5, 0), drop('gilded_relic', 1, 2, 0),
                            drop('ice_solstice_shard', 4, 8, 0), drop('gold_solstice_shard', 3, 6, 0), drop('minecraft:diamond', 2, 5, 0), drop('minecraft:gold_ingot', 5, 12, 0)],
     'weeping_frost_statue': [drop('minecraft:packed_ice', 0, 2), drop('ice_solstice_shard', 0, 1), drop('minecraft:ghast_tear', 1, 1, chance=0.08)],
+    'tin_sentry': [drop('minecraft:iron_nugget', 2, 6), drop('clockwork_scrap', 0, 1)],
+    'gift_mimic': [drop('minecraft:paper', 1, 3), drop('minecraft:packed_ice', 0, 2), drop('golden_ribbon_block', 1, 1, chance=0.25), drop('ice_solstice_shard', 1, 1, chance=0.2)],
     'tallow_mimic': [drop('enchanted_beeswax', 1, 4), drop('minecraft:honeycomb', 0, 3), drop('minecraft:candle', 1, 3), drop('stormproof_wax_lantern', 1, 1, chance=0.15)],
 }
 
@@ -254,6 +256,7 @@ def world():
     spawns('reindeer_strays', [FB + 'aurora_glacier', FB + 'midnight_astral_snowfield', FB + 'starlight_tinsel_canopy', FB + 'music_box_glade', FB + 'patchwork_downs',
                                'minecraft:snowy_plains', 'minecraft:snowy_taiga'], ('reindeer', 4, 2, 4))
     spawns('frost_legion', '#frostbound:legion_country', ('ice_walker', 200, 2, 4), ('ice_archer', 100, 1, 2), ('frost_wraith', 30, 1, 1))
+    spawns('gift_mimics', [FB + 'gift_tundra', FB + 'frozen_toybox_valley', FB + 'frosted_pine_valley', FB + 'sleigh_bell_woods', FB + 'candy_cane_canyon', FB + 'patchwork_downs'], ('gift_mimic', 12, 1, 1))
     spawns('snowball_goblins', '#frostbound:goblin_haunts', ('snowball_goblin', 30, 1, 3))
     write(f'{DATA}/frostbound/worldgen/feature/snow_lichen.json', {'type': 'minecraft:simple_block', 'to_place': {'id': FB + 'snow_lichen'}})
     offset = {axis: {'type': 'minecraft:trapezoid', 'min': -r, 'max': r, 'plateau': 0} for axis, r in (('x', 6), ('y', 2), ('z', 6))}
@@ -269,7 +272,7 @@ def world():
         'type': 'neoforge:add_features', 'biomes': [FB + 'gift_tundra', FB + 'frosted_pine_valley', FB + 'aurora_glacier'],
         'features': FB + 'snow_lichen_patches', 'step': 'vegetal_decoration'})
     fear = dict(ice_walker=9, ice_archer=15, frost_wraith=12, snowball_goblin=6, frost_pillager=15, frost_brute=14, undead_iceman=8,
-                undead_ice_archer=15, rimehorn=14, lobber=16, frost_corsair=12, frost_pirate_captain=16, goblin_foreman=8, glacial_foreman=14, labyrinth_warden=14, gilded_warden=14, tallow_mimic=6, weeping_frost_statue=10, fallen_arch_deacon=20)
+                undead_ice_archer=15, rimehorn=14, lobber=16, frost_corsair=12, frost_pirate_captain=16, goblin_foreman=8, glacial_foreman=14, labyrinth_warden=14, gilded_warden=14, tallow_mimic=6, gift_mimic=6, tin_sentry=8, weeping_frost_statue=10, fallen_arch_deacon=20)
     write(f'{DATA}/neoforge/data_maps/entity_type/acceptable_villager_distances.json', {
         'values': {FB + mob: {'acceptable_villager_distance': float(d)} for mob, d in fear.items()}})
 
@@ -283,7 +286,7 @@ MOBS = {
     'rimehorn': 'Rimehorn', 'lobber': 'Lobber', 'buried_one': 'Buried One',
     'frost_corsair': 'Frost Corsair', 'frost_pirate_captain': 'Captain Frostbeard',
     'undead_iceman': 'Undead Ice Man', 'undead_ice_archer': 'Undead Ice Archer', 'labyrinth_warden': 'Labyrinth Warden',
-    'gilded_warden': 'Gilded Frost Warden', 'tallow_mimic': 'Tallow Mimic', 'fallen_arch_deacon': 'Fallen Arch-Deacon', 'weeping_frost_statue': 'Weeping Frost Statue'}
+    'gilded_warden': 'Gilded Frost Warden', 'tallow_mimic': 'Tallow Mimic', 'gift_mimic': 'Gift Mimic', 'runaway_parcel': 'Runaway Parcel', 'tin_sentry': 'Tin Sentry', 'fallen_arch_deacon': 'Fallen Arch-Deacon', 'weeping_frost_statue': 'Weeping Frost Statue'}
 VOICE = {  # ambient, hurt, death
     'reindeer': ('Reindeer grunts', 'Reindeer hurts', 'Reindeer dies'), 'nutcracker_golem': ('Nutcracker ticks', 'Nutcracker cracks', 'Nutcracker winds down'),
     'ice_walker': ('Ice Walker groans', 'Ice Walker hurts', 'Ice Walker shatters'), 'ice_archer': ('Ice Archer rattles', 'Ice Archer hurts', 'Ice Archer shatters'),
@@ -299,7 +302,7 @@ VOICE = {  # ambient, hurt, death
     'undead_iceman': ('Something thaws', 'Undead Ice Man hurts', 'Undead Ice Man dies'),
     'undead_ice_archer': ('Frozen bones creak', 'Undead Ice Archer hurts', 'Undead Ice Archer dies'),
     'labyrinth_warden': ('Labyrinth Warden breathes', 'Labyrinth Warden is hit', 'Labyrinth Warden falls'),
-    'gilded_warden': ('Old armour settles', 'Gilded Warden is hit', 'Gilded Warden kneels down'), 'tallow_mimic': ('Wax bubbles', 'Tallow Mimic squelches', 'Tallow Mimic melts'),
+    'gilded_warden': ('Old armour settles', 'Gilded Warden is hit', 'Gilded Warden kneels down'), 'gift_mimic': ('Paper rustles', 'Gift Mimic cracks', 'Gift Mimic falls to pieces'), 'tallow_mimic': ('Wax bubbles', 'Tallow Mimic squelches', 'Tallow Mimic melts'),
     'fallen_arch_deacon': ('Somebody chants alone', 'Arch-Deacon is hit', 'A last bell dies away'), 'weeping_frost_statue': ('Somebody weeps', 'Statue chips', 'Statue shatters')}
 SET_PIECES = {
     'goblin_foreman.whistle': 'Whistle blows', 'glacial_foreman.armour': 'Blow glances off ice', 'glacial_foreman.bare': 'Ice armour bursts', 'glacial_foreman.freeze': 'Ice armour grows back',
@@ -397,6 +400,13 @@ def main():
         make().bake().export(ASSETS)
     for coat, colour in ((1, 'red'), (2, 'blue'), (3, 'brown')):      # the elf's other coats are only textures
         png(Image.fromarray(rigs()['workshop_elf'](coat).bake().texture), 'entity', 'workshop_elf_' + colour)
+    import presents
+    for wrap in presents.WRAPS:                                       # the presents in all four papers; the plain name is the red one
+        for make in presents.ALL:
+            rig = make(wrap).bake()
+            png(Image.fromarray(rig.texture), 'entity', f'{rig.name}_{wrap}')
+            if rig.glow.any():
+                png(Image.fromarray(rig.glow), 'entity', f'{rig.name}_{wrap}_glowmask')
     items()
     blocks()
     loot()

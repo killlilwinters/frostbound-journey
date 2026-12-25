@@ -15,6 +15,7 @@ public final class ServerTasks {
     private static final List<Task> TASKS = new ArrayList<>();
     private static final List<Task> PENDING = new ArrayList<>();
     private static long now;
+    private static int failures;
 
     private ServerTasks() {}
 
@@ -28,6 +29,9 @@ public final class ServerTasks {
             PENDING.add(new Task(now + Math.max(1, delayTicks), action));
         }
     }
+
+    /** How many tasks have thrown something since the server came up. For tests. */
+    public static int failures() { return failures; }
 
     private static void tick(MinecraftServer server) {
         now++;
@@ -48,6 +52,7 @@ public final class ServerTasks {
             try {
                 t.action().run();
             } catch (RuntimeException ex) {
+                failures++;
                 dev.frostbound.Frostbound.LOGGER.error("Scheduled Frostbound task failed", ex);
             }
         }

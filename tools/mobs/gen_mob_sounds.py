@@ -480,6 +480,7 @@ EVENTS = {
     'labyrinth_warden.ambient': vanilla('entity.piglin_brute.ambient', 0.5), 'labyrinth_warden.hurt': vanilla('entity.iron_golem.damage', 0.7, 0.8), 'labyrinth_warden.death': ours('labyrinth_warden/roar', 1.0, 0.75),
     'labyrinth_warden.roar': ours('labyrinth_warden/roar'),
     'gilded_warden.ambient': vanilla('block.chain.step', 0.5, 0.6), 'gilded_warden.hurt': vanilla('entity.iron_golem.damage', 0.9, 0.8), 'gilded_warden.death': vanilla('block.bell.use', 0.5, 1.0),
+    'gift_mimic.ambient': vanilla('entity.vex.ambient', 0.45, 0.6) + vanilla('block.packed_ice.hit', 0.5, 0.7), 'gift_mimic.hurt': vanilla('block.packed_ice.break', 0.8, 0.9), 'gift_mimic.death': vanilla('block.packed_ice.break', 0.55, 1.0) + vanilla('block.wool.break', 0.6, 1.0),
     'tallow_mimic.ambient': vanilla('block.honey_block.slide', 0.6, 0.7), 'tallow_mimic.hurt': vanilla('block.honey_block.break', 0.7), 'tallow_mimic.death': vanilla('block.honey_block.break', 0.5),
     'frost_king.ambient': ours('frost_king/breath'), 'frost_king.hurt': vanilla('block.packed_ice.break', 0.6, 1.0) + ours('frost_king/voice', 0.6, 1.25),
     'frost_king.death': ours('frost_king/roar', 1.0, 0.75), 'frost_king.warn': ours('frost_king/strain'), 'frost_king.roar': ours('frost_king/roar'),

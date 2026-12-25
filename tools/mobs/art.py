@@ -578,6 +578,18 @@ EGGS = {
         B, B, '.....hhhhhh.....', '....hkkkkkkh....', '....hkaaaakh....', '....hEaaaaEh....', '....hTaaaaTh....', '....hTaaaaTh....', '....hTakkaTh....', '.....h.aa.h.....',
         '....h......h....'],
         dict(h='#4f6f8c', k='#20344a', a='#a5c2d4', E='#8df2ff', T='#def4fb'))),
+    'gift_mimic': ('#8c2229', [('#a5313a', 7), ('#6f1a22', 5)], ([
+        '..rrrrgyrrrrrr..', '..rrrrgyrrrrrr..', '..RRRRGYRRRRRR..', '..kikkikkikkik..', '..kikkkkkkkkik..', '..keekkkkkkeek..', '..kkeekkkkeekk..', '..rrrrgyrrrrrr..', '..rrrrgyrrrrrr..',
+        '..rrrrgyrrrrrr..', '.i....gy......i.', '.i.i..g.....i.i.'],
+        dict(r='#a92c34', R='#74191f', g='#c79a3c', y='#e0bd5c', G='#9a7430', Y='#b08b3a', k='#0f1828', i='#b4d8e4', e='#a5eef6'))),
+    'tin_sentry': ('#8b9198', [('#a5abb1', 7), ('#6f757c', 6)], ([
+        B, B, '....IIIIIIII....', '...IIiiiiiiII...', '...IiIIIIIIiI...', '...IIIIIIIIII...', '...IkkkIIkkkI...', '...IkkkIIkkkI...', '...IIIkIIkIII...',
+        '...IIIkkkkIII...', '...III.kk.III...', '...II......II...'],
+        dict(I='#c3c8cc', i='#e2e6e8', k='#15181c'))),
+    'runaway_parcel': ('#2f6b2f', [('#3f8040', 7), ('#245525', 5)], ([
+        B, '...rrrgyrrrrr...', '...rrrgyrrrrr...', '...RRRGYRRRRR...', '...rrrgyrrrrr...', '...rrrgyrrrrr...', '...rrrgyrrrrr...', '...rrrgyrrrrr...', '.....s....s.....', '.....s....s.....',
+        '...bbb..bbb.....', '...bbb..bbb.....'],
+        dict(r='#a92c34', R='#74191f', g='#c79a3c', y='#e0bd5c', G='#9a7430', Y='#b08b3a', s='#c9c0ac', b='#5a4030'))),
     'tallow_mimic': ('#cdac74', [('#e0c591', 7), ('#a88552', 5)], ([
         '....o...o.......', '....w...w..o....', '....w...w..w....', '...wwwwwwwwww...', '..wwwwwwwwwwww..', '..wkkwwwwwwkkw..', '..kook.ww.kook..',
         '..wkkwwwwwwkkw..', '..wwwwwwwwwwww..', '..wwwkkkkkkwww..', '..w.wk....kw.w..', '..w..w.ww.w..w..'],

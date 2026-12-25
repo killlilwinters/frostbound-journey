@@ -537,16 +537,35 @@ def gift_loot() -> None:
         item_entry("minecraft:coal", 12, 6, 16), item_entry("minecraft:iron_ingot", 10, 3, 8),
         item_entry("minecraft:gold_ingot", 6, 2, 6), item_entry("minecraft:snowball", 8, 8, 16),
         item_entry("minecraft:arrow", 8, 8, 24), item_entry("minecraft:campfire", 6, 1, 2),
-        item_entry(f"{NS}:crystal_berries", 8, 3, 8),
+        item_entry(f"{NS}:crystal_berries", 8, 3, 8), item_entry(f"{NS}:gingerbread_cookie", 12, 3, 9),
+        item_entry(f"{NS}:marshmallow", 9, 3, 9), item_entry(f"{NS}:hot_cocoa_mug", 9), item_entry(f"{NS}:mulled_cider", 5),
+        item_entry(f"{NS}:toasted_marshmallow_skewer", 7, 1, 4), item_entry(f"{NS}:caramel_apple", 6, 1, 3),
+        item_entry(f"{NS}:candy_cane_arrow", 6, 4, 12), item_entry(f"{NS}:thermal_knit_yarn", 6, 2, 5),
+        item_entry(f"{NS}:snowball_grenade", 5, 2, 5), item_entry(f"{NS}:string_lights", 5, 3, 8),
+        item_entry(f"{NS}:gingerbread_bricks", 5, 12, 24), item_entry(f"{NS}:clockwork_scrap", 5, 2, 5),
+        item_entry("minecraft:cooked_salmon", 8, 2, 6), item_entry("minecraft:baked_potato", 8, 3, 8),
+        item_entry("minecraft:leather", 7, 2, 6), item_entry("minecraft:string", 6, 3, 9),
+        item_entry("minecraft:spruce_log", 7, 8, 20), item_entry("minecraft:lantern", 6, 1, 4),
+        item_entry("minecraft:redstone", 6, 6, 14), item_entry("minecraft:lapis_lazuli", 6, 4, 10),
+        item_entry("minecraft:firework_rocket", 5, 3, 9), item_entry("minecraft:sweet_berries", 7, 4, 10),
     ]
     rich = [
         item_entry("minecraft:diamond", 8, 1, 3), item_entry("minecraft:emerald", 10, 3, 9),
         item_entry(f"{NS}:raw_aurora_star", 3), item_entry("minecraft:golden_apple", 6, 1, 2),
         item_entry("minecraft:experience_bottle", 8, 4, 10), item_entry("minecraft:name_tag", 3),
         item_entry("minecraft:saddle", 3), item_entry("minecraft:ender_pearl", 5, 2, 4),
+        item_entry(f"{NS}:golden_truffle", 5, 1, 2), item_entry(f"{NS}:solstice_star", 4), item_entry(f"{NS}:gilded_relic", 3),
+        item_entry(f"{NS}:celestial_star_crystal", 4, 1, 3), item_entry(f"{NS}:starlight_fruit", 5, 2, 4),
+        item_entry(f"{NS}:snowshoes", 3), item_entry(f"{NS}:festive_scarf", 3), item_entry(f"{NS}:winter_charm", 2),
+        item_entry("minecraft:golden_carrot", 5, 4, 9), item_entry("minecraft:amethyst_shard", 5, 4, 10),
+        item_entry("minecraft:gold_ingot", 6, 5, 10), item_entry("minecraft:clock", 2), item_entry("minecraft:spyglass", 3),
     ]
     records = [item_entry(f"{NS}:music_disc_{song}", 2) for song in ("midnight_aurora", "peppermint_waltz", "clockwork_toybox")]
     gear = [
+        item_entry(f"{NS}:icicle_blade", 8, extra=ENCH), item_entry(f"{NS}:crystalline_bow", 8, extra=ENCH),
+        item_entry(f"{NS}:candy_cane_pickaxe", 7, extra=ENCH), item_entry(f"{NS}:rimed_cutlass", 6, extra=ENCH),
+        item_entry(f"{NS}:gulch_longbow", 6, extra=ENCH), item_entry(f"{NS}:fur_lined_boots", 6), item_entry(f"{NS}:fur_lined_parka", 4),
+        item_entry(f"{NS}:snowshoes", 5), item_entry("minecraft:copper_spear", 5, extra=ENCH), item_entry("minecraft:fishing_rod", 5, extra=ENCH),
         item_entry("minecraft:iron_sword", 12, extra=ENCH), item_entry("minecraft:iron_pickaxe", 12, extra=ENCH),
         item_entry("minecraft:iron_axe", 8, extra=ENCH), item_entry("minecraft:bow", 10, extra=ENCH),
         item_entry("minecraft:crossbow", 6, extra=ENCH), item_entry("minecraft:iron_helmet", 8, extra=ENCH),
@@ -558,6 +577,9 @@ def gift_loot() -> None:
         item_entry("minecraft:diamond_sword", 10, extra=ENCH_HI), item_entry("minecraft:diamond_pickaxe", 10, extra=ENCH_HI),
         item_entry("minecraft:diamond_chestplate", 6, extra=ENCH_HI), item_entry("minecraft:diamond_boots", 6, extra=ENCH_HI),
         item_entry("minecraft:trident", 2, extra=ENCH_HI), item_entry("minecraft:totem_of_undying", 2),
+        item_entry(f"{NS}:frost_piercing_crossbow", 6, extra=ENCH), item_entry(f"{NS}:hearthfire_blade", 5, extra=ENCH),
+        item_entry(f"{NS}:frost_repeater", 5, extra=ENCH), item_entry("minecraft:diamond_axe", 6, extra=ENCH_HI),
+        item_entry("minecraft:diamond_helmet", 6, extra=ENCH_HI), item_entry("minecraft:diamond_leggings", 5, extra=ENCH_HI),
     ]
     tiers = {
         # tier: (common rolls, rich rolls, gear pool, gear rolls)
@@ -569,6 +591,9 @@ def gift_loot() -> None:
     for t, (c, r, g, gr) in tiers.items():
         w(os.path.join(d, f"{t}_good.json"), chest(f"{NS}:gifts/{t}_good", [(c[0], c[1], common), (r[0], r[1], rich + (records if t == "gold" else []))]))
         w(os.path.join(d, f"{t}_gear.json"), chest(f"{NS}:gifts/{t}_gear", [(gr[0], gr[1], g)]))
+    import gift_assets
+    for name, pools in gift_assets.tables().items():
+        w(os.path.join(d, f"{name}.json"), chest(f"{NS}:gifts/{name}", pools))
 
 
 def chest_loot() -> None:

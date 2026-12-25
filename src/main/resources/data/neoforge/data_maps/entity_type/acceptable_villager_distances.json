@@ -51,6 +51,12 @@
     "frostbound:tallow_mimic": {
       "acceptable_villager_distance": 6.0
     },
+    "frostbound:gift_mimic": {
+      "acceptable_villager_distance": 6.0
+    },
+    "frostbound:tin_sentry": {
+      "acceptable_villager_distance": 8.0
+    },
     "frostbound:weeping_frost_statue": {
       "acceptable_villager_distance": 10.0
     },

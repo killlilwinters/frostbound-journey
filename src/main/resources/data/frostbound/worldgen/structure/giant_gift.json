@@ -1,0 +1,7 @@
+{
+  "type": "frostbound:giant_gift",
+  "biomes": "#frostbound:has_structure/giant_gift",
+  "step": "top_layer_modification",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

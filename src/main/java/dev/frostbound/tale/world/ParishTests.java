@@ -31,7 +31,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** The way up to the cathedral: laid out alike by every chunk, thicker with every step, and every ruin built once on level ground and gone over stone by stone. */
 public final class ParishTests {
-    private static final int GROUND = 100;
+    public static final int GROUND = 100;
 
     public static void init(IEventBus bus) {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
@@ -107,7 +107,7 @@ public final class ParishTests {
     }
 
     /** Level ground, twelve blocks of it, put straight into the chunks: a million blocks would take the light of the world a minute. */
-    static void plate(ServerLevel level, int x, int z) {
+    public static void plate(ServerLevel level, int x, int z) {
         for (int cx = x - 24 >> 4; cx <= x + 24 >> 4; cx++) for (int cz = z - 24 >> 4; cz <= z + 24 >> 4; cz++) {
             LevelChunk chunk = level.getChunk(cx, cz);
             for (BlockPos p : List.copyOf(chunk.getBlockEntities().keySet())) level.removeBlockEntity(p);
@@ -120,12 +120,12 @@ public final class ParishTests {
         }
     }
 
-    static void held(ServerLevel level, int x, int z, boolean awake) {
+    public static void held(ServerLevel level, int x, int z, boolean awake) {
         for (int cx = x - 24 >> 4; cx <= x + 24 >> 4; cx++) for (int cz = z - 24 >> 4; cz <= z + 24 >> 4; cz++) level.setChunkForced(cx, cz, awake);
     }
 
     /** Nothing may hang in the air, stand where it could not, reach out of its place or be a chest without anything in it. Returns how many containers it holds. */
-    static int look(ServerLevel level, int x, int z, String name, int half, List<String> faults) {
+    public static int look(ServerLevel level, int x, int z, String name, int half, List<String> faults) {
         Set<BlockPos> left = new HashSet<>();
         TreeMap<String, Integer> wrong = new TreeMap<>();
         int stocked = 0, wide = 0;
