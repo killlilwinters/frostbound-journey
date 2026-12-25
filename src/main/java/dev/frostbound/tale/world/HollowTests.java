@@ -18,8 +18,12 @@ final class HollowTests {
     private HollowTests() {}
 
     static void town(GameTestHelper t) {
-        ParishTests.held(t.getLevel(), X, Z, true);
-        t.runAfterDelay(20, () -> build(t));
+        ServerLevel level = t.getLevel();
+        ParishTests.held(level, X, Z, true);
+        // before the land is awake nobody can be counted who walks about in it
+        t.startSequence().thenWaitUntil(() -> {
+            for (int x = -24; x <= 24; x += 16) for (int z = -24; z <= 24; z += 16) t.assertTrue(level.isPositionEntityTicking(new BlockPos(X + x, GROUND, Z + z)), "The land sleeps at " + x + ", " + z);
+        }).thenExecute(() -> build(t)).thenSucceed();
     }
 
     private static void build(GameTestHelper t) {
@@ -49,6 +53,5 @@ final class HollowTests {
         com.mojang.logging.LogUtils.getLogger().info("Spindle Hollow on level ground: {} lots, {} raccoons, {} chests; {}", n, raccoons, stocked, String.join("; ", faults));
         t.assertTrue(faults.isEmpty(), String.join("; ", faults));
         t.assertTrue(n >= 16 && raccoons >= 3 && stocked >= 10, n + " lots, " + raccoons + " raccoons, " + stocked + " chests");
-        t.succeed();
     }
 }

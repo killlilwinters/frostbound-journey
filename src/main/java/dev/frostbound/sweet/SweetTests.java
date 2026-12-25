@@ -83,6 +83,11 @@ final class SweetTests {
         return new BlockPos(x, 101, 4000);
     }
 
+    /** A stage lies far from everything else, and it takes the server a while before anything moves there. */
+    private static void awake(GameTestHelper t, ServerLevel level, BlockPos from) {
+        for (int x = -20; x <= 20; x += 10) for (int z = -20; z <= 20; z += 10) t.assertTrue(level.isPositionEntityTicking(from.offset(x, 0, z)), "The stage sleeps at " + x + ", " + z);
+    }
+
     /** The line from the Works to the Citadel is one line, its pipeline is one pipe, and the Express finds its way home on it. */
     private static void skyrail(GameTestHelper t) {
         ServerLevel level = t.getLevel();
@@ -134,6 +139,7 @@ final class SweetTests {
         for (int x = -14; x <= 14; x++) for (int z = 6; z <= 9; z++) level.setBlock(from.offset(x, 8, z), SweetBlocks.COPPER_PIPE_JOINT.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         int[] came = {0};
         t.startSequence()
+            .thenWaitUntil(() -> awake(t, level, from))
             .thenExecuteAfter(12, () -> came[0] = PipeAmbush.lay(level, walker, 6, 12, false))
             .thenWaitUntil(() -> t.assertTrue(level.getEntitiesOfClass(LegionMob.class, new AABB(from).inflate(20)).size() >= came[0], came[0] + " came, not all are there"))          // some chunks wake later than others
             .thenExecute(() -> {
@@ -167,6 +173,7 @@ final class SweetTests {
         for (BlockPos p : BlockPos.betweenClosed(from.offset(-6, 0, 8), from.offset(6, 3, 9))) level.setBlock(p, SweetBlocks.MARSHMALLOW_BLOCK.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         int[] came = {0};
         t.startSequence()
+            .thenWaitUntil(() -> awake(t, level, from))
             .thenExecuteAfter(12, () -> { for (int k = 0; k < 5 && came[0] == 0; k++) came[0] = GoblinHide.crouch(level, walker, 5, 16); })          // once in forty times they find no place
             .thenWaitUntil(() -> t.assertTrue(came[0] == 0 || !level.getEntitiesOfClass(SnowballGoblin.class, new AABB(from).inflate(20)).isEmpty(), came[0] + " came, none is there"))
             .thenExecuteAfter(1, () -> {
@@ -230,6 +237,7 @@ final class SweetTests {
         AbstractMinecart[] carts = new AbstractMinecart[2];
         Cow[] passenger = new Cow[1];
         t.startSequence()
+            .thenWaitUntil(() -> awake(t, level, from))
             .thenExecuteAfter(8, () -> {
                 engine[0] = put(level, SweetModule.FESTIVE_LOCOMOTIVE_TYPE.get(), start.add(-6, 0.0625, 0), -90);
                 carts[0] = put(level, SweetModule.GIFT_MINECART_TYPE.get(), start.add(-8.3, 0.0625, 0), 0);
@@ -272,10 +280,13 @@ final class SweetTests {
         FestiveLocomotive[] engine = new FestiveLocomotive[1];
         Cow[] cows = new Cow[2];
         Vec3[] down = new Vec3[1];
+        double[] near = {9};
         t.onEachTick(() -> {                                                                               // a cow does not stay where it gets off
+            if (cows[0] != null && engine[0] != null && !engine[0].isRemoved()) for (AbstractMinecart car : engine[0].cars()) near[0] = Math.min(near[0], car.position().subtract(cows[0].position()).horizontalDistance());
             if (cows[1] != null && down[0] == null && !cows[1].isPassenger()) down[0] = cows[1].position().subtract(Vec3.atBottomCenterOf(from));
         });
         t.startSequence()
+            .thenWaitUntil(() -> awake(t, level, from))
             .thenExecuteAfter(12, () -> {
                 BlockState top = level.getBlockState(post.above(2)), mast = level.getBlockState(post.above());
                 t.assertTrue(top.getValue(RailSignalBlock.LAMP) && !top.getValue(RailSignalBlock.GREEN) && !mast.getValue(RailSignalBlock.LAMP), "Only the top has a lamp, and it is amber: " + top + ", " + mast);
@@ -287,7 +298,7 @@ final class SweetTests {
                 t.assertTrue(engine[0] != null && engine[0].cars().size() >= 4, "The train sets out");
                 t.assertTrue(RailPortalBlock.send(level, east, Direction.WEST) == null, "None the other way while it is on the line");
                 cows[0] = put(level, EntityTypes.COW, Vec3.atBottomCenterOf(from.offset(6, 0, 0)), 0);
-                cows[0].setNoAi(false);
+                cows[0].goalSelector.removeAllGoals(g -> true);                                             // it would stroll back onto the rails behind the train
             })
             .thenExecuteAfter(70, () -> {
                 double x = engine[0].getX() - from.getX() - 0.5;
@@ -306,6 +317,7 @@ final class SweetTests {
                 t.assertTrue(engine[0].isRemoved() && level.getEntitiesOfClass(AbstractMinecart.class, new AABB(from).inflate(40)).isEmpty(), "The train is gone, all of it");
                 double side = Math.abs(cows[0].getZ() - from.getZ() - 0.5);
                 t.assertTrue(cows[0].isAlive() && side > 0.6, "The cow on the rails was put " + side + " to the side");
+                t.assertTrue(near[0] > 0.6 && near[0] < 5, "The cars went by the cow at a distance of " + near[0]);
                 t.assertTrue(cows[1].isAlive() && down[0] != null && down[0].x > 12 && down[0].x < 15.5 && Math.abs(down[0].z) > 0.6, "The passenger was put down at " + down[0] + ", and is now at " + cows[1].position().subtract(Vec3.atBottomCenterOf(from)));
                 for (Cow cow : cows) cow.discard();
                 stage(level, 13000, false);
@@ -330,6 +342,7 @@ final class SweetTests {
         t.assertTrue(PipeNet.contents(level.getBlockState(from.offset(12, 0, 0))) == PipeContents.EMPTY, "It is there before it has run");
         ServerPlayer smith = CitadelTests.fighter(t, Vec3.atBottomCenterOf(from.offset(12, 0, 3)));
         t.startSequence()
+            .thenWaitUntil(() -> awake(t, level, from))
             .thenExecuteAfter(12, () -> {
                 for (int k = 1; k <= 12; k++) t.assertTrue(PipeNet.contents(level.getBlockState(from.offset(k, 0, 0))) == PipeContents.CHOCOLATE, "Pipe " + k + " is " + level.getBlockState(from.offset(k, 0, 0)));
                 t.assertTrue(PipeNet.contents(level.getBlockState(from.offset(6, 0, 2))) == PipeContents.CHOCOLATE, "It does not go through the joint");

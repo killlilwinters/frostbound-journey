@@ -93,3 +93,17 @@ beam when no eave reaches over it. A sign on a wall needs a whole block behind i
 
 **Music.** "Wind Me a Cloud", in D major with five beats to the bar, so that it keeps turning and never quite comes round. By day glass, harp and music box; in the morning it is being wound up; in the evening it runs down;
 at night there is only the spring and a few notes.
+
+**The bank.** The turf beside the brook lies level with the lemonade, so that players can climb out and a raccoon can reach in. Splashes and bubbles have the color of what they come from.
+
+**What a raccoon has in its mouth** (asked for on 2026-12-25: "Can you add a chance of raccoon having something valuable in its mouth, a golden apple, perhaps, huh?"). One in four has found something: a golden apple,
+an emerald, amethyst, a gold ingot, a shard, a clock, a spyglass, a name tag, rarely a diamond, and sometimes an empty bottle that it is just as proud of. As with foxes it hangs from the mouth for everybody to see. It has only one mouth: for
+cotton candy, out of a hand or off the ground, it lets go of the find, and whoever offered the candy may keep it (advancement "Fair Trade"). Hunting it for the find seldom works, just as with foxes. A friend that brings a present now
+carries it in its mouth all the way.
+
+**The rime weaver** looks for a crown close by that leaves room for its legs, and takes a little more thread where the crown is lumpy.
+
+**For operators.** `/frostbound village supper` sends the nearest raccoon to wash a piece of candy.
+
+**Checked.** Tests `cotton_wash`, `cotton_chance` (twenty raccoons, most of them wash), `cotton_supper` (feeding, trading, how often they have something), `cotton_sugar`, `cotton_weaver`, `cotton_tree`, `hollow_town`; the town and the wild rows in the real
+game by day, at dusk and at night; trade, spinner, planting and the spider on a real server with a client.

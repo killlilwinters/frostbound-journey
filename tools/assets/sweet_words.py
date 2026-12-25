@@ -186,7 +186,7 @@ SIGNS = {
     "hollow.rollers": ("REAM & QUIRE", "Cones rolled", "while you wait.", "Please wait."),
     "hollow.rollers_sizes": ("Sizes: small,", "large, and", "Old Dizzy", "(by order)"),
     "hollow.glue": ("GLUE.", "Not soup.", "", "Not soup, Ream."),
-    "hollow.lodge": ("The Loose Thread", "Mrs. Skein", "Do not pull", "at it."),
+    "hollow.lodge": ("Mrs. Skein's", "Loose Thread", "Do not pull", "at it."),
     "hollow.lodge_rules": ("Candy is not", "supper. We have", "talked about", "this."),
     "hollow.barn": ("THE BALES", "In: 40", "Out: 37", "Raccoons: 1"),
     "hollow.barn_count": ("Counted again.", "Still 37. The", "raccoon has", "grown."),

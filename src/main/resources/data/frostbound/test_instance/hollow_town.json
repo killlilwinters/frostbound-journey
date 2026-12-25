@@ -3,7 +3,7 @@
   "environment": "frostbound:orchard",
   "function": "frostbound:hollow_town",
   "structure": "minecraft:empty",
-  "max_ticks": 100,
+  "max_ticks": 24000,
   "setup_ticks": 1,
   "required": true
 }
