@@ -110,3 +110,7 @@ if __name__ == "__main__":
     mine.drift()
     from art import paint
     paint(ART, BLOCKS, WEAPONS, TABLETS, write)
+    import subprocess
+    import sys
+    from pathlib import Path
+    subprocess.run([sys.executable, "-W", "ignore", str(Path(__file__).resolve().parents[1] / "mobs/fights.py"), "--mend"], check=True)              # no two faces in one plane

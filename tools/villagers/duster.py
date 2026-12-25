@@ -195,7 +195,7 @@ def coat(golem=None):
 
 def export():
     res = HERE.parents[1] / "src/main/resources/assets/frostbound"
-    r = coat()
+    r = coat().settle()
     (res / "rigs/duster_coat.json").write_text(json.dumps(r.geometry(), separators=(",", ":")) + "\n", encoding="utf8", newline="\n")
     path = res / "textures/entity/iron_golem/duster_coat.png"
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -5,10 +5,11 @@ import numpy as np
 
 from riglib import C, Rig, _around, _sample, mix, ramp
 
-SKIN = ramp('#363f43', '#56636a', '#7b898c', '#a3adac', n=6)
+SKIN = ramp('#2f3e48', '#4c6472', '#738f9d', '#a3bac3', n=6)                                    # what the cold leaves of a face
 RAG = ramp('#2c2a2c', '#454143', '#5f5956', n=5)
-HAIR = ramp('#565f64', '#87918f', '#b6bdba', n=5)
-RIME = ramp('#8f9b9d', '#bac4c4', n=4)
+HAIR = ramp('#57656d', '#8998a0', '#bcc9ce', n=5)
+RIME = ramp('#9db4bf', '#cadbe2', n=4)
+ICE = ramp('#5b8fab', '#8dbdd3', '#c6e2ec', n=5)
 PIT = '#0b0c0e'
 
 
@@ -78,6 +79,10 @@ def buried_one():
             f.tatter(depth)
             for face in f.sides():
                 h = face.shape[0]
+                for x in range(face.shape[1]):                                                       # the wet hem froze first
+                    there = np.nonzero(face[:, x, 3])[0]
+                    for y in there[max(0, len(there) - int(f.rng.integers(0, 4))):]:
+                        face[y, x, :3] = f.pick(RIME[:3])[:3]
                 for y in range(h):
                     k = a - fade * max(0, y / max(1, h - 1) - .2) / .8
                     face[y, :, 3] = np.where(face[y, :, 3] > 0, int(max(0, k)), 0)
@@ -112,7 +117,7 @@ def buried_one():
     torso.cube((-4.5, 9, -2.5), (9, 10, 5), ribs)
     for k in range(4):
         torso.cube((-.5, 9.5 + 2.4 * k, 2.2), (1, 1, 1), lambda f: f.flat(SKIN[4]).material(SKIN[3:], grain=.3), share='spine')
-    torso.cube((-7, 17.4, -1.8), (14, 2, 4), lambda f: f.material(SKIN[1:5], grain=.6, fall=.4))
+    torso.cube((-7, 17.4, -1.8), (14, 2, 4), lambda f: f.material(SKIN[1:5], grain=.6, fall=.4).frost(RIME, .45, depth=2))
     torso.cube((-5, 6, -3), (10, 14, 6), lambda f: scarf(f), inflate=.15)                          # what is left of a coat, over one shoulder
     neck = torso.bone('neck', (0, 19, -.5))
     neck.cube((-1.5, 18.5, -1.6), (3, 5, 3), lambda f: f.material(SKIN[:4], grain=.6, streak=.6))
@@ -124,21 +129,46 @@ def buried_one():
                 {'k': PIT, 's': mix(SKIN[1], SKIN[0], .6)})
         for side in (f.right, f.left):
             side[4:7, 2:5] = mix(SKIN[1], SKIN[0], .6)
-        f.bottom[:] = C(PIT)
+        f.bottom[:] = C(mix(SKIN[0], PIT, .7))                                                       # the roof of the mouth, and the upper teeth round it
+        f.bottom[6] = [C(mix(SKIN[-1], SKIN[-2], .5)) if x % 2 else C(mix(SKIN[1], SKIN[0], .6)) for x in range(7)]
+        f.bottom[1:6:2, 0] = f.bottom[1:6:2, 6] = C(SKIN[-2])
     head.cube((-3.5, 23, -5), (7, 8, 7), skull)
     jaw = head.bone('jaw', (0, 25, -.5))
 
     def chin(f):
-        f.material(SKIN[:5], grain=.5, fall=.6)
-        f.front[0] = [C(mix(SKIN[1], SKIN[0], .5))] * 6
-        f.top[:] = C(PIT)
+        """Bone like the skull's. Open, one looks down on it from above: a rim of gum and worn teeth round the hollow under the tongue, never a black slab."""
+        f.material(SKIN[1:], grain=.5, fall=.8)
+        gum, tooth, gap = C(mix(SKIN[2], SKIN[0], .35)), C(mix(SKIN[-1], SKIN[-2], .5)), C(mix(SKIN[1], SKIN[0], .6))
+        for side in (f.front, f.right, f.left):
+            side[0] = [gap if x % 2 else tooth for x in range(side.shape[1])]                      # the teeth, from outside
+        f.front[2, 2:4] = SKIN[2]                                                                   # the cleft of the chin
+        f.top[:] = gum
+        rows = f.top.shape[0]                                                                       # the last row lies at the front
+        f.top[rows - 1] = [tooth, gap, tooth, tooth, gap, tooth]
+        for y in range(rows - 1):
+            f.top[y, 0] = f.top[y, 5] = tooth if y % 2 else gap
+        f.top[1:rows - 2, 2:4] = C(mix(SKIN[1], SKIN[0], .75))                                      # what is left of a tongue
+        f.top[0, 1:5] = C(PIT)
     jaw.cube((-3, 20.6, -4.9), (6, 3, 5), chin)
-    jaw.cube((-2.5, 22.6, -4.4), (5, 5, 4), lambda f: f.flat(PIT))                                 # the throat: lies in the skull until the jaw comes down
+
+    def sinew(f):
+        f.material(SKIN[:4], grain=.7, fall=.5, streak=1.0)
+        f.front[2:, 0] = f.back[2:, 0] = SKIN[1]
+    for side in (-1, 1):                                                                            # what still holds it: lies in the skull until the jaw comes down
+        jaw.cube((side * 2.4 - .5, 22.4, -2.6), (1, 5, 2), sinew, mirror=side > 0, share='sinew')
+    for x, z, long in ((-2, -4.7, 3), (1.1, -4.8, 2), (2, -3.2, 2)):                                 # what ran down the chin is ice now
+        jaw.cube((x, 20.8 - long, z), (1, long, 1), icicle, share=f'icicle{long}')
+    head.cube((-2.5, 20.7, -1.9), (5, 4, 2), lambda f: f.material([mix(SKIN[0], PIT, k) for k in (.75, .5, .3)], grain=.6, fall=.8))      # the throat, seen only when it screams
 
     def hair(depth, gaps=()):
         def paint(f):
             f.material(HAIR, grain=.7, fall=1.0, streak=1.4)
-            f.tatter(depth, edge=HAIR[3:])
+            f.tatter(depth, edge=ICE[3:])
+            for a in f.sides():                                                                      # the ends are frozen together
+                for x in range(a.shape[1]):
+                    there = np.nonzero(a[:, x, 3])[0]
+                    for k, y in enumerate(there[::-1][:int(f.rng.integers(2, 6))]):
+                        a[y, x, :3] = mix([int(v) for v in a[y, x]], ICE[3], .75 - .14 * k)[:3]
             for a in f.sides():
                 for x in gaps:
                     if x < a.shape[1]:
@@ -171,8 +201,45 @@ def buried_one():
         for k, (dx, long, lean) in enumerate(((-1.5, 5, -7), (-.5, 6, 0), (.5, 5, 7))):
             fingers.cube((sx * at + dx, low - 2.5 - long, -.5), (1, long, 1), lambda f: talon(f), mirror=m, share=f'finger{long}', rot=(0, 0, lean), pivot=(sx * at + dx + .5, low - 2.5, 0))
         hand.cube((sx * (at - 1.9) - .5, low - 4.6, -1), (1, 3, 1), lambda f: talon(f), mirror=m, share='thumb', rot=(0, 0, sx * 24), pivot=(sx * (at - 1.5), low - 1.8, 0))
+    # Last of all, so that the body is seen through it: the ice it lay in. A lump over one shoulder, one at the hip, one round a wrist, and what grew out of its back
+    lumps = torso.bone('ice_torso', TORSO)
+    lumps.cube((2.6, 13.5, -3.4), (6, 5, 6), clear, rot=(7, 14, -11), pivot=(5.6, 16, -.4))
+    lumps.cube((-5.4, 5, -2.8), (4, 6, 5), clear, rot=(-6, 9, 8), pivot=(-3.4, 8, -.3))
+    for x, y, wide, long, pitch, lean in ((3.2, 15.6, 2, 6, 38, -20), (.6, 13.2, 2, 5, 58, -5), (-2.6, 15.8, 2, 5, 46, 17), (5.6, 14.6, 1, 4, 24, -38), (-.8, 9.6, 1, 4, 74, 6)):
+        lumps.cube((x - wide / 2, y, 1.6), (wide, long, wide), shard, rot=(-pitch, 0, lean), pivot=(x, y, 2.2), share=f'shard{wide}{long}')
+        if wide > 1:
+            lumps.cube((x - .5, y + long - .3, 2.1), (1, 3, 1), shard, rot=(-pitch, 0, lean), pivot=(x, y, 2.2), share='tip')
+    wrist = r.by_name['fore_r'].bone('ice_fore', (-SHOULDER[0], SHOULDER[1] - UPPER, 0))
+    wrist.cube((-SHOULDER[0] - 1.5, SHOULDER[1] - UPPER - 9, -1.5), (3, 5, 3), clear, rot=(0, 24, 5), pivot=(-SHOULDER[0], SHOULDER[1] - UPPER - 6.5, 0))
     act(r)
     return r
+
+
+def clear(f):
+    """Ice one can look into: thin in the middle, lighter where it broke, with one crack."""
+    f.material(ICE[1:4], grain=.5, fall=.4)
+    for a in (*f.sides(), f.top, f.bottom):
+        h, w = a.shape[:2]
+        a[..., 3] = 128
+        for y in range(h):
+            for x in range(w):
+                if min(x, y, w - 1 - x, h - 1 - y) == 0 and f.rng.random() < .8:
+                    a[y, x] = (*C(ICE[4])[:3], 176)
+        x = int(f.rng.integers(1, max(2, w - 1)))
+        for y in range(1, h - 1):
+            a[y, min(w - 1, max(0, x))] = (*C(RIME[-1])[:3], 170)
+            x += int(f.rng.integers(-1, 2))
+
+
+def shard(f):
+    f.material(ICE, grain=.4, fall=-.9, streak=.5)
+    f.alpha(214)
+    f.top[..., :3] = C(ICE[4])[:3]
+
+
+def icicle(f):
+    f.material(ICE[2:], grain=.3, fall=-.5)
+    f.alpha(222)
 
 
 def strands(f):
@@ -184,9 +251,13 @@ def strands(f):
 
 
 def talon(f):
+    """A finger that ends in a claw of ice."""
     f.material(SKIN[2:], grain=.4, fall=.5)
     for a in f.sides():
-        a[-2:] = C(mix(SKIN[0], PIT, .3))
+        n = min(3, a.shape[0] - 1)
+        for k in range(n):
+            a[-1 - k] = (*mix(ICE[3], ICE[1], k / 3)[:3], 226)
+    f.bottom[:] = C(ICE[4])
 
 
 def scarf(f):
@@ -231,8 +302,8 @@ def act(r):
             keys.setdefault(('neck', 'rot'), []).append((t, tuple(turned * .35)))
             keys.setdefault(('head', 'rot'), []).append((t, tuple(turned * .65)))
             drop = float(track(jaw, t)[0])
-            keys.setdefault(('jaw', 'rot'), []).append((t, (drop, 0, 0)))
-            keys.setdefault(('jaw', 'pos'), []).append((t, (0, -drop * .055, 0)))
+            keys.setdefault(('jaw', 'rot'), []).append((t, (drop * .5, 0, 0)))                       # it comes off its hinge: down and forward more than round, or it would sink into the chest
+            keys.setdefault(('jaw', 'pos'), []).append((t, (0, -drop * .05, -drop * .03)))
             m = _around(TORSO, tilt)
             m[:3, 3] += up
             for s, sx in (('r', -1), ('l', 1)):

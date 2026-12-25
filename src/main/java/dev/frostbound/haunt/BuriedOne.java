@@ -32,6 +32,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -102,8 +103,12 @@ public class BuriedOne extends Mob implements Enemy, GeoEntity {
         setDeltaMovement(Vec3.ZERO);
         yBodyRot = yBodyRotO = yHeadRot = yHeadRotO = getYRot();
         if (level().isClientSide()) {
-            if (struck() && struckAt < 0) struckAt = tickCount;
+            if (struck() && struckAt < 0) {
+                struckAt = tickCount;
+                splinter(26, 1.3);
+            }
             crumble();
+            breathe();
         } else if (level() instanceof ServerLevel level) {
             if (tickCount == way().blow && !struck()) frighten(level, 9.0F, 50);
             if (tickCount == way().scream && !struck()) frighten(level, 5.0F, 40);
@@ -132,8 +137,27 @@ public class BuriedOne extends Mob implements Enemy, GeoEntity {
             Vec3 at = position().add(new Vec3(-side, 0, k == 2 ? 0.2 : 0.35).yRot(-getYRot() * (float) (Math.PI / 180)));
             burst(ground, at, 12, 0.16);
         }
+        if (age == way.blow) splinter(18, 0.4);
         if (age >= way.blow && age < way.blow + 3) burst(ground, position(), 46, 0.5);
         else if (age < way.blow && random.nextInt(3) == 0 || age >= under && age < under + 22) burst(ground, position(), 5, 0.42);
+    }
+
+    /** It lay in ice, and some of that is still on it. */
+    private void splinter(int n, double high) {
+        var ice = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState());
+        for (int k = 0; k < n; k++) level().addParticle(ice, getX() + random.nextGaussian() * 0.3, getY() + high + random.nextDouble() * 0.7, getZ() + random.nextGaussian() * 0.3,
+            random.nextGaussian() * 0.14, 0.1 + 0.2 * random.nextDouble(), random.nextGaussian() * 0.14);
+    }
+
+    /** What comes out of its mouth when it screams is colder than the air. */
+    private void breathe() {
+        Way way = way();
+        if (struck() || way.scream < 0 || tickCount < way.scream || tickCount >= way.scream + 17) return;
+        Vec3 ahead = Vec3.directionFromRotation(18, getYRot()), mouth = position().add(0, 1.5, 0).add(ahead.scale(0.7));
+        for (int side = -1; side <= 1; side += 2) {                                                             // to both sides and down, so that one still sees what is screaming
+            Vec3 flies = ahead.yRot(side * (0.35F + 0.5F * random.nextFloat())).scale(0.14 + 0.16 * random.nextDouble());
+            level().addParticle(ParticleTypes.SNOWFLAKE, mouth.x, mouth.y, mouth.z, flies.x, flies.y, flies.z);
+        }
     }
 
     private void burst(BlockState ground, Vec3 at, int n, double wide) {

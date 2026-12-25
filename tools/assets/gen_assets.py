@@ -893,6 +893,8 @@ def main() -> None:
     lang()
     sounds()
     print(f"generated assets for {len(BLOCKS)} blocks and {len(ITEMS)} items")
+    # No two faces of a model may lie in one plane: they would flicker.
+    subprocess.run([sys.executable, "-W", "ignore", os.path.join(ROOT, "tools", "mobs", "fights.py"), "--mend"], check=True)
     # No block may show its seams or have strokes that run every way: this fails if one does.
     sys.exit(subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "textures", "check_tiles.py")]).returncode)
 

@@ -168,7 +168,7 @@ def chest(name="glacial_war_chest", seed=8, more=None):
 
 def export(assets, rig=None):
     """Geometry for client/RigMesh.java, and the texture."""
-    rig = rig or chest()
+    rig = (rig or chest()).settle()
     _dump(f"{assets}/rigs/{rig.name}.json", rig.geometry())
     Image.fromarray(rig.texture).save(f"{assets}/textures/entity/{rig.name}.png")
 

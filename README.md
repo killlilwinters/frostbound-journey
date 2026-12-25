@@ -45,10 +45,12 @@ Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the c
 | ✅ | **M8** New Year's Eve: the countdown clock and firework racks, party toys, three music discs, a layered soundscape and dedicated-server testing | [`m8-new-year`](../../tree/m8-new-year) |
 | ✅ | **AM9** 12 fairy-tale biomes, and an original soundtrack with a theme for every biome in the mod | [`AM9`](../../tree/AM9) |
 | ✅ | **AM9b** One lonely cathedral on a dead black hill, its keeper, and the only spark that can open the way up. Every land's theme now has a morning, day, evening and night version | [`AM9b`](../../tree/AM9b) |
-| 🎁 | **AM10** Santa's realm grows into the Heavens: the Chocolate Factory, gift trains and 8 confectionery biomes | |
-| 🎁 | **AM11** RPG character upgrades: spend your normal XP in a new inventory tab and learn to withstand the winter | |
+| ✅ | **AM10** Santa's realm grows into the Heavens: the Chocolate Factory, gift trains and 8 confectionery biomes | [`AM10`](../../tree/AM10) |
+| ✅ | **AM10b** Living villages: the cowboy town of Almond Gulch, an archery range, dressed-up golems and raids out of the cold | [`AM10b`](../../tree/AM10b) |
+| ✅ | **AM11** RPG character upgrades: spend your normal XP in a new inventory tab and learn to withstand the winter | [`AM11`](../../tree/AM11) |
 | 🎁 | **AM12** Monster camps scattered through the biomes, and something that crawls out of the ground behind you | |
 | 🎁 | **AM13** Many more surprises in the Lucky Gifts, so you almost never unwrap the same thing twice, giant gifts in the land to break into, and livelier villagers | |
+| 🎁 | **AM14** The whole mod in many languages, starting with Ukrainian | |
 
 \* **M** is a milestone, **AM** is an add-on milestone: it joined the plan later, so it is built after M1 to M8. The split only
 describes the order of work. In the game there is none: it is all one mod. 🎄
