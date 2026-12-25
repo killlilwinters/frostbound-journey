@@ -223,9 +223,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.stars.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.stars.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Notes from the Upper Terrace",
-                  "author": "The Night Astronomer",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {

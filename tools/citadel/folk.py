@@ -99,7 +99,7 @@ PLEAS = [  # Santa in the ice, %s: the player
     "My elves are hiding all over the Citadel. Be kind to them. They have been brave in very small shoes.",
 ]
 GREETINGS = [
-    "Good to see you, %s! Mind the conveyor, it bites mittens.",
+    "Good to see you, %s! Watch out for the conveyor, it bites mittens.",
     "%s! Come in, come in, you are letting the clouds in.",
     "There you are, %s. I checked the list twice. You are fine.",
     "Warm hands, %s? Good. That is all I ever wanted for anybody.",
@@ -134,7 +134,7 @@ CHEERS = [
     "He is out! He is really out! I cried into the glue pot.",
     "We are back to three shifts, and nobody has complained once.",
     "The conveyor sings again. Can you hear it? It is mostly screws.",
-    "I kept a biscuit for whoever broke that ice. Then I ate it. I am sorry.",
+    "I saved a cookie for whoever broke that ice. Then I ate it. I am sorry.",
     "Santa laughed this morning and the windows shook. We had missed that.",
     "Tell them down there: the lights in the clouds are ours.",
 ]

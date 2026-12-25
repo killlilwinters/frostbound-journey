@@ -1,0 +1,34 @@
+# Ordlista, svenska (sv_se). Tilltal: du. Citattecken: ”…”. Tankstreck: – . Klockslag: 11.52. Fyrsiffriga tal utan mellanrum: 4112.
+Aurora Star = norrskensstjärna; Ingot = norrskenstacka; Ore = norrskensmalm; Block = norrskensblock; Aurora-Infused = norrskens- (norrskensharnesk)
+aurora = norrsken; the Aurora Light = Norrskensfyren
+North Star Compass / Portal = polstjärnekompass / polstjärneportal
+solstice = (vinter)solståndet; Solstice Spark = Solståndsgnistan, kort Gnistan; Eye of the Solstice = solståndsöga; Solstice Crystal = solståndskristall
+Frost King = Frostkungen
+Arch-Deacon Corvin = ärkediakon Corvin; Keeper of the Seal = Sigillbevararen; the seal = sigillet
+Legion, Frost Legion = Legionen, Frostlegionen; Frost Raiders = froströvare; Frost-Sworn Pillager = frostsvuren plundrare; outpost = utpost; stockade = palissad
+Labyrinth Warden = labyrintväktare; vault key = valvnyckel; Reinforced Glacial War Chest = förstärkt iskrigskista
+Citadel = Citadellet; Great Hall = Stora salen; Santa = tomten; Santa's Cloud Realm = tomtens molnrike; elf = nisse; Workshop Elf = verkstadsnisse
+Confectionery Works, the Works = Konfektyrfabriken, Fabriken; Sky-Rail = Himmelsbanan; foreman/forewoman = förman; vault = valvet; belts = banden; tempering wing = tempereringen; boiler house = pannhuset
+Almond Gulch, the Gulch = Mandelravinen, Ravinen; Hal / Nettie Nougat = Hal / Nettie Nougat; Constance Brittle = Constance Krokant; Abel Almond = Abel Mandel; Quill Carat = Quill Karat; Lou Marzipan = Lou Marsipan; Edith Inkwell = Edith Bläckhorn; Dr. Crown = dr Krona; Big Dolores = Stora Dolores; Sticky Spur = Klibbiga sporren
+Spindle Hollow = Sländhult; Old Dizzy = Gamla Snurran; Dorrit Whorl = Dorrit Trissa; Ream & Quire = Ris & Bok; Mrs. Skein = fru Härva; Ambrose Scruple = Ambrosius Skrupel; Pip Wisp = Pip Tuss; Professor = Professorn
+Sweetwater Landing = Sötviksbryggan, Bryggan; Great Mug = Stora muggen; Tam Stave = Tam Stav
+Halfway = Halvvägs; Hortensia Bell = Hortensia Klang; Vera Points/Switch = Vera Växel; Casimir Puff = Casimir Puff; Little Ida = Lilla Ida
+Valve Nine = Ventil Nio; rören: Ettan, Tvåan, Trean, Fyran, Femman, Sexan, Sjuan, Åttan, Nian; Gus Tappet = Gus Kolv; Nell Gasket = Nell Packning; Ferrule = Hylsa
+Camp Toastwood = lägret Knaperskog; Captain Biscuit = Kapten Kex; Marlow Crumb = Marlow Smula; Mister Puff = Herr Fluff
+Geyser Survey = Gejserinstitutet; vent = gejser; Octavia Fizz = Octavia Brus; Ottoline Fenn = Ottoline Fenn (provsmakaren); Bartholomew Damp = Bartholomeus Blöt; Misses Plum = fröknarna Plommon; C. (Camilla) Towel = C. Frotté; Otto Drizzle = Otto Dugg
+Solstice Glade = solståndsgläntan; Anselm Still = Anselm Stilla
+Reefs: Juniper / Bramble Tock (oförändrade); Works: Tobias Tick, Penny Ganache, Quillon Stämpel
+Marigold (bruden och skeppet) = Marigold; Tobin; Cormorant = Skarven; Inspector Hale = inspektör Hale; Captain Wrasse = kapten Gylta; Mother Bream = Mor Braxen; Drowned Bell = Drunknade klockan; Oake = Ek; Finch = Fink
+Warm Inn = Varma värdshuset; Osric Mason = Osric Murare; Widow Ansel = änkan Ansel; Weir = Fors
+Captain Frostbeard = Kapten Frostskägg; Captain Rusk = kapten Skorpa
+raccoon = tvättbjörn; goblin = vätte; Snowball Goblin = snöbollsvätte; Goblin Foreman = vätteförman; Glacial Foreman = isförman
+Buried One = den begravda, de begravda; Lobber = iskastare; Rime Weaver = rimfrostvävare; Rimehorn = frosthorn; Tin Sentry = tennsoldat; Nutcracker Golem = nötknäppargolem; Gift / Tallow Mimic = presenthärmare / talghärmare; Runaway Parcel = rymmarpaket
+Frost Bolt = frostskäkta; Frost Repeater = frostrepeterarmborst; Flash Bolt = blixtfrysskott
+Rimed Husk = isskorpa; Frosted = frostad; Rimed = nedisad; Snow-Dusted = snöpudrad; Frost- = frost-; Glacial = is-/glaciär-
+caramel, toffee = kola; Hard Candy = karamell; Candy Cane = polkagris; Rock Candy = kandisocker; Gumdrop = gelégodis; Marshmallow = marshmallow; S'more = s'more; Graham Wafer = grahamskex; Praline = pralin; Truffle = tryffel; Lollipop = klubba
+Cotton Candy = sockervadd; Floss = sockertråd; Cone = strut; Rips = tussar
+Ornament = julkula; Lucky Gift = lyckopresent; Gift Block = presentblock
+Winter Skills = vinterfärdigheter; Warmth = värme; range = skjutbanan
+Hearthfire = härdeld; Crisp Air = klar luft; Thaw = tö; Frost-Sight = frostseende
+Confectioner's Brass Wrench = konditorns skiftnyckel av mässing; Party Popper = partysmällare; paper cracker = smällkaramell
+Epitafier: Matthew Broom = Matthew Kvast; Agnes Wick = Agnes Veke; Robin Slate = Robin Griffel; Cooper = Tunnbindare; Alder & Ash = Al och Ask. Renen Truffle = Tryffel. Brother Fenwick = broder Fenwick; Berta = Berta. Tricorn = trikorn

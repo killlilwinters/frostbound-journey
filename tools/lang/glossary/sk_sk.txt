@@ -1,0 +1,31 @@
+# Slovak (sk_sk). The player is addressed informally (ty), as in the game; no past tense in the 2nd person (it would tell man from woman). Straight quotation marks, as in the game.
+The Frostbound Journey = Cesta v zajatí mrazu
+Aurora Star = žiarohviezda (hruda žiarohviezdy, žiarohviezdna ruda / tehlička / topánky); "hviezda", keď sa o nej hovorí zďaleka
+aurora = polárna žiara; the Aurora Light = maják Žiara; Midnight Aurora = Polnočná žiara
+North Star = Severka (Kompas Severky, Portál Severky)
+solstice = slnovrat; Solstice Spark = Iskra slnovratu, krátko Iskra; Eye of the Solstice = Oko slnovratu; Solstice Crystal = slnovratový kryštál
+Frost King = Mrazivý kráľ (oslovenie a rozprávanie: Kráľ)
+Arch-Deacon Corvin = arcidiakon Corvin; Fallen Arch-Deacon = Padlý arcidiakon; Keeper of the Seal = Strážca pečate; seal = pečať
+Legion = Légia, Mrazivá légia; Frost Raiders = mraziví nájazdníci; Frost-Sworn Pillager = Zaprisahaný zbojník
+outpost = základňa; stockade = palisáda; vault (outpost) = pokladnica; Vault Key = Kľúč od pokladnice; Labyrinth Warden = Strážca labyrintu; Gilded Frost Warden = Pozlátený mrazivý strážca
+Citadel = Citadela; Great Hall = Veľká sieň; Santa's Cloud Realm = Santovo oblačné kráľovstvo; Workshop = Dielňa
+Confectionery Works = továreň na sladkosti, Továreň; Sky-Rail = nebeská železnica; Sky-Rail Express = Nebeský expres; foreman = majster; forewoman Nettie Nougat = majsterka Nettie Nugátová; vault, treasury = trezor; boiler house = kotolňa; tempering wing = temperovacie krídlo; belts = pásy; wheel, valve = koleso, ventil; ovens = pece; mail room = poštová miestnosť; counting house = účtáreň; shutter = roleta
+Almond Gulch, the Gulch = Mandľová roklina, Roklina; Hal Nougat = Hal Nugát; Constance Brittle = Konštancia Grilážová; Brittle & Son = Grilážová a syn; Abel Almond = Ábel Mandľa; Quill Carat = Kvido Karát; Lou Marzipan = Lou Marcipánová; Edith Inkwell = Edita Kalamárová; Dr. Philippa Crown = dr. Filipa Korunková; Big Dolores = Veľká Dolores (hľuzovka); Sticky Spur = Lepkavá ostroha; Deputy = Zástupca (lama)
+Spindle Hollow = Vretienkovo; Old Dizzy = Stará Motanica; Dorrit Whorl = Dorrit Praslenová; Ream & Quire = Rys a Hárok; Mrs. Skein = pani Pradienková; Loose Thread = U voľnej nitky; Ambrose Scruple = Ambróz Škrupuľa; Professor = Profesor; Pip Wisp = Pip Chumáčik
+Sweetwater Landing = Sladké prístavisko, Prístavisko; Great Mug = Veľký hrnček; mug = hrnček; Ottoline Fenn = Ottília Fennová; Jory, Bru, Wick, Olle, Pim; Tam Stave = Tom Duha
+Halfway = stanica Polcesta; Hortensia Bell = Hortenzia Zvonová; Casimir Puff = Kazimír Bafko; Little Ida = Malá Ida; Vera Switch = Viera Výhybková; Mr. Lund = pán Lund
+Valve Nine = Deviaty ventil; the pipes = Jednotka, Dvojka, Trojka, Štvorka, Päťka, Šestka, Sedmička, Osmička, Deviatka; Gus Tappet = Gusto Ťuk; Ferrule = starý Nákružok; Nell Gasket = Nela Tesnová; Pip = Pip; pump house = pumpáreň
+Camp Toastwood = tábor Opekačka; Marlow Crumb = Marlow Omrvinka; Captain Biscuit = kapitán Piškóta; Mister Puff = pán Pufík; patrols = Sovy, Líšky, Zajace, Jazvece, Krtkovia
+Geyser Survey = Gejzírový ústav; vent = gejzír, na tabuľkách GEJZÍR Č. 1; Geyser Vent (block) = gejzírový prieduch; Bartholomew Damp = Bartolomej Vlhký; Octavia Fizz = Oktávia Šumivá; the Misses Plum = slečny Slivkové; Camilla Towel = Kamila Osušková; Otto Drizzle = Otto Mrholec; Committee = Komisia; Warm Foot = Teplá noha
+Solstice Glade = čistina; Anselm Still = Anzelm Tichý
+Juniper Tock, Bramble Tock, Tobias Tick = Juniper Tak, Bramble Tak, Tobiáš Tik; Quillon Stamp = Quillon Pečiatka; Penny Ganache = Penny Ganášová
+Marigold, Tobin zostávajú (loď Marigold); Cormorant = Kormorán; Inspector Hale = inšpektor Hale; Captain Wrasse = kapitán Pyskáč; Mother Bream = matka Pražma; Drowned Bell = Utopený zvon; Harbormaster Oake = prístavný Dub, Marta Oake = Marta Dubová
+Warm Inn = Teplý hostinec; Brother Anselm = brat Anzelm; Sister Emberly = sestra Emberly; Sister Maud = sestra Maud; Osric Mason = Osrik Murár; Widow Ansel = vdova Anselová; Postmistress Finch = poštmajsterka Penkavová; Master Tallow = majster Loj; Prudence / Simon Weir = Prudencia / Šimon Hať, House of Reed = Trstinovci
+Captain Frostbeard = kapitán Mrazobrad; Captain Rusk = kapitán Suchár; Aurora Light keeper = strážca majáka Halvard Moe
+raccoon = medvedík čistotný, krátko medvedík; blizzard = fujavica; marshmallow = marshmallow; s'more = táborový sendvič; cotton candy = cukrová vata; floss = cukrové nitky; cone = kornút; rips = zdrapy; gumdrop = želé; rock candy = kryštálový cukor; candy cane = cukrová palička; gingerbread = medovník; graham wafer = grahamová oblátka; truffle = hľuzovka; fudge = fondán; toffee = karamelka
+goblin = goblin; elf = škriatok; Buried One = Zahrabanec; Lobber = Metač; Rime Weaver = Srieňový tkáč; Rimehorn = Srieňoroh; Tin Sentry = Cínový strážca; Nutcracker = Luskáčik; Gift Mimic = Darčekový mimik; Tallow Mimic = Voskový mimik; Runaway Parcel = Balík na úteku
+Frost Bolt = Mrazivá šípka; Frost Repeater = Mrazivá opakovačka; Flash Bolt = Ľadový blesk; Frost Lance = Mrazivá kopija; Rimed Husk = Zľadovatená škrupina
+Frosted = osrienený; Rimed = zľadovatený; Snow-Dusted = posnežený; Frost- = mrazivý; Ice = ľadový; Glacial = ľadovcový
+Hearthfire = kozubový oheň; Crisp Air = svieži vzduch; Thaw = odmäk; Frost-Sight = mrazivý zrak; Frost Resistance = mrazuvzdornosť; Hearth Sage = kozubová šalvia; Ember Thyme = žeravý tymian; Glacier Mint = ľadovcová mäta
+Winter Skills = zimné schopnosti; range = strelnica; Lucky Gift = Darček šťastia; Clockwork Waltz = Valčík na kľúčik; Frostcap = mrazohlávka; the wax guild = cech sviečkarov
+Brother Fenwick = brat Fenwick; Berta (prešívačka) = Berta; Truffle (sob, čo hryzie čiapky) = Hľuzovka; Wendel = Wendel; Simeon = starý Simeon

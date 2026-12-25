@@ -179,9 +179,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.pact.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.pact.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "What I Saw at the Gate",
-                  "author": "A Scribe in Hiding",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -207,9 +232,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.vaults.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.vaults.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Under the Stockades",
-                  "author": "Prisoner No. 9",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -235,9 +285,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.clouds.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.clouds.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The House Above the Weather",
-                  "author": "Old Tale, Copied Thrice",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -263,9 +338,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.warmth.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.warmth.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "On Keeping Warm",
-                  "author": "Sister Emberly",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -291,9 +391,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.king.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.king.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The King Who Was Cold",
-                  "author": "Unsigned",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -319,9 +444,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.herbs.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.herbs.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Three Herbs of the Mire",
-                  "author": "The Apothecary",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -347,9 +497,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.harbor.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.harbor.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Log of the Marigold",
-                  "author": "Her Last Captain",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -375,9 +550,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.elegy.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.elegy.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Last Reader",
-                  "author": "The Librarian",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -400,9 +600,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.eye.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.eye.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "How to Find What Is Lost",
-                  "author": "The Night Astronomer",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -425,9 +650,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.post.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.post.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Route Book",
-                  "author": "Postmistress Finch",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -453,9 +703,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.feast.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.feast.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Seating Plan, Fourth Version",
-                  "author": "Mother of the Bride",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -481,9 +756,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.guests.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.guests.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Guest Book of the Warm Inn",
-                  "author": "Many Hands",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -509,9 +809,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.candles.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.candles.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Order Book of the Guild",
-                  "author": "Master Tallow",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -537,9 +862,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.waltz.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.waltz.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Notes on a Music Box",
-                  "author": "Bram, Toymaker",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -565,9 +915,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.quilt.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.quilt.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Minutes of the Quilting Circle",
-                  "author": "Secretary: Ida",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -593,9 +968,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.registry.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.registry.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Register, Open Page",
-                  "author": "The Registrar",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -621,9 +1021,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.bills.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.bills.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Bills, Paid and Otherwise",
-                  "author": "The Apothecary",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -649,9 +1074,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.taster.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.taster.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Taster's Notebook",
-                  "author": "Ottoline Fenn",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -677,9 +1127,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.valve_log.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.valve_log.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Valve Log",
-                  "author": "Gus Tappet",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -711,9 +1186,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.roll_call.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.roll_call.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Roll of Camp Toastwood",
-                  "author": "Marlow Crumb",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -739,9 +1239,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.halfway_log.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.halfway_log.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Station Book of Halfway",
-                  "author": "Hortensia Bell",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -776,9 +1301,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.survey_log.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.survey_log.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Log of the Geyser Survey",
-                  "author": "Ottoline Fizz",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -813,9 +1363,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.dizzy_log.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.dizzy_log.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Old Dizzy, Running Log",
-                  "author": "Dorrit Whorl",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -850,9 +1425,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.scruple_ledger.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.scruple_ledger.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Weigher's Ledger",
-                  "author": "Ambrose Scruple",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -881,9 +1481,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.washed_supper.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.washed_supper.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Raccoon Who Washed His Food",
-                  "author": "Pip Wisp, aged eight",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -915,9 +1540,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.gulch_gazette.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.gulch_gazette.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Gulch Gazette, Two Issues",
-                  "author": "Edith Inkwell",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -964,9 +1614,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.glade_book.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.glade_book.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "To Whoever Sits Down",
-                  "author": "Anselm Still",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1001,9 +1676,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.reef_log.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.reef_log.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Log of Lookout No. 7",
-                  "author": "Juniper Tock",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1038,9 +1738,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.damp_count.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.damp_count.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Further Observations",
-                  "author": "Bartholomew Damp",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1066,9 +1791,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.works_shift.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.works_shift.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Rules of the Night Shift",
-                  "author": "Nettie Nougat",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1094,9 +1844,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.works_post.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.works_post.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Post, In and Out",
-                  "author": "Quillon Stamp",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1119,9 +1894,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.works_ledger.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.works_ledger.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Ledger of Sweets",
-                  "author": "Penny Ganache",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1144,9 +1944,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.works_board.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.works_board.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Board by the Ovens",
-                  "author": "Nettie Nougat",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1175,9 +2000,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.works_clock.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.works_clock.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Care of the Great Clock",
-                  "author": "Tobias Tick",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1200,9 +2050,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.reef.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.reef.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Log of the Cormorant",
-                  "author": "Her First Mate",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1228,9 +2103,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.solstice.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.solstice.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Tablet from Beneath the Altar",
-                  "author": "The Last Sexton",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1256,9 +2156,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.ledger.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.ledger.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Customs Ledger, Volume IX",
-                  "author": "Inspector Hale",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1284,9 +2209,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.wrasse.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.wrasse.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "To the Inspector, with Regards",
-                  "author": "Captain Wrasse",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1312,9 +2262,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.slate.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.slate.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Slate of the Drowned Bell",
-                  "author": "Mother Bream",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1337,9 +2312,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.tides.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.tides.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Harbour Master's Book",
-                  "author": "Harbour Master Oake",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1365,9 +2365,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.tobin.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.tobin.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Letters to Marigold",
-                  "author": "Tobin",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -1393,9 +2418,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.stars.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.stars.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "Notes from the Upper Terrace",
-                  "author": "The Night Astronomer",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {

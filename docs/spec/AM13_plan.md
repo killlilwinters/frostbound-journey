@@ -38,7 +38,7 @@ Today: 19 events from a flat list, and the mimic has no body of its own (silverf
 
 Structure `frostbound:giant_gift`: presents of 5 to 11 blocks, standing in the snow of most lands, alone or two or three together.
 
-- **Outside:** wrapping of wool, yarn, terracotta or paper stripes in a dozen pairs of colours (never white, blue and red in a row), ribbon of `golden_ribbon_block` or wool on all four sides, a bow on top, a tag that says who it is for.
+- **Outside:** wrapping of wool, yarn, terracotta or paper stripes in a dozen pairs of colors (never white, blue and red in a row), ribbon of `golden_ribbon_block` or wool on all four sides, a bow on top, a tag that says who it is for.
   Some sunk to one side, some half under the snow, some torn open by somebody with claws.
 - **Inside**, drawn by size, and every one gives a small hint outside for those who look closely:
   - *small:* a present in a present in a present; one good block on a cushion; powder snow to the lid; a dog, a cat or a fox in a basket (air holes in the wrapping); a jack-in-the-box; coal, with one diamond in it; moths in the wool.
@@ -48,7 +48,7 @@ Structure `frostbound:giant_gift`: presents of 5 to 11 blocks, standing in the s
 
 ## 3. Villagers
 
-No new screens. Ordinary trades, and behaviour one finds out by watching.
+No new screens. Ordinary trades, and behavior one finds out by watching.
 
 - **Winter Merchant:** Crystal-Cutter's Pickaxe (Silk Touch, level 4, by chance), a Silk Touch book (level 5, by chance), a wrapped Lucky Gift (level 5), and during a blizzard a trade that exists only then.
 - **Others:** the cartographer sells the way to the next outpost and to the light at sea; a trader takes picked lollipops, as the farmer takes melons; the wandering trader brings things from far lands.

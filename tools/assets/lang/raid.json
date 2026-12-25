@@ -7,11 +7,11 @@
   "raid.frostbound.gone": "They Turn Back into the Storm",
   "raid.frostbound.horn": "A horn sounds from %s",
   "raid.frostbound.way.0": "the north",
-  "raid.frostbound.way.1": "the north-east",
+  "raid.frostbound.way.1": "the northeast",
   "raid.frostbound.way.2": "the east",
-  "raid.frostbound.way.3": "the south-east",
+  "raid.frostbound.way.3": "the southeast",
   "raid.frostbound.way.4": "the south",
-  "raid.frostbound.way.5": "the south-west",
+  "raid.frostbound.way.5": "the southwest",
   "raid.frostbound.way.6": "the west",
-  "raid.frostbound.way.7": "the north-west"
+  "raid.frostbound.way.7": "the northwest"
 }

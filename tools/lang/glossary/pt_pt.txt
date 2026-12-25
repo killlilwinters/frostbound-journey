@@ -1,0 +1,51 @@
+# Glossário pt_pt. Tratamento: tu. Maiúsculas como no jogo: blocos, itens e criaturas com maiúsculas em todas as palavras cheias, biomas só na primeira. Aspas "retas". 4113 sem espaço.
+Aurora Star = Estrela da Aurora (Lingote de, Bloco de, Minério de; Estrela da Aurora Bruta)
+Aurora-infused = Imbuído de Aurora
+The Aurora Light = o Farol da Aurora
+North Star Compass / Portal = Bússola / Portal da Estrela Polar
+solstice = solstício; Solstice Spark = Centelha do Solstício (a Centelha); Eye of the Solstice = Olho do Solstício; Solstice Crystal = Cristal do Solstício
+Santa Claus = Pai Natal; elf = elfo; goblin = trasgo (o duende travesso da tradição transmontana; "duendes" confundir-se-iam com os do Pai Natal)
+gift, present = prenda; Lucky Gift = Prenda da Sorte; Gift Block = Bloco de Prenda (Caos, Sorte Grande, Mantimentos, Equilibrada); parcel = encomenda
+Frost King = Rei da Geada
+Arch-Deacon Corvin = arcediago Corvin; Keeper of the Seal = Guardião do Selo; Fallen Arch-Deacon = Arcediago Caído
+Legion = a Legião (da Geada); Frost Raiders = Invasores da Geada; Frost-Sworn Pillager = Saqueador Juramentado
+outpost = posto avançado; stockade = paliçada
+Citadel = a Cidadela; Great Hall = o Grande Salão
+Confectionery Works = a Fábrica (Fábrica de Doces); Foreman = capataz; Nettie = encarregada; Vault = casa-forte; Treasury = tesouraria; Counting House = contabilidade; Tempering = têmpera
+Sky-Rail = Linha Celeste; Sky-Rail Express = Expresso Celeste
+Almond Gulch = Barranco da Amêndoa (o Barranco)
+Spindle Hollow = Vale do Fuso; cotton candy = algodão-doce; Floss = fiapos; Cone = cone; Rips = farrapos; bale = fardo
+Sweetwater Landing = Cais de Água Doce (o Cais); Valve Nine = Válvula Nove; Camp Toastwood = Campo Tostalenha; Halfway = Meio-Caminho; Geyser Survey = Missão dos Géiseres
+Buried One, the Buried = Enterrado, os Enterrados
+Lobber = Arremessador; Rime Weaver = Tecedeira de Sincelo; Rimehorn = Auroque de Sincelo
+Tin Sentry = Sentinela de Lata; Nutcracker Golem = Golem Quebra-Nozes
+Gift Mimic = Mímico de Prenda; Tallow Mimic = Mímico de Sebo; Runaway Parcel = Encomenda Fugitiva
+Frost Bolt = Virote de Geada; Frost Repeater = Besta de Repetição da Geada; Flash Bolt = Raio Congelante; Flash Freeze = Congelação Súbita
+Labyrinth Warden = Carcereiro do Labirinto; Gilded Frost Warden = Guardião Dourado
+Frosted = com Geada; Rimed = com Sincelo (rime = sincelo); Snow-Dusted = com Neve; Frost- = da Geada / de Geada; Rimed Husk = Casca de Sincelo
+Ornament = enfeite; tinsel = ouropel; stocking = Meia de Natal; garland = festão
+Marshmallow = marshmallow (é assim que se diz em Portugal); S'more = bolacha da fogueira; Graham Wafer = Bolacha Maria; Wafer = barquilho; Gumdrop = goma; Rock Candy = açúcar-cande; Hard Candy = rebuçado; lollipop = chupa-chupa; candy cane = bengala doce; toffee = caramelo; fudge = fondant; nougat = nogado
+Hot Cocoa = chocolate quente; cocoa (matéria) = cacau; mug = caneca
+Winter Skills = Habilidades de Inverno; Warmth = Calor
+range = carreira de tiro; bells, rails, coyotes = sinos, carris, coiotes
+Bellflower = campânula; bog = brejo; Waystone Bell = Sino-Guia; quilt = manta de retalhos
+Hearth Sage = Salva da Lareira; Ember Thyme = Tomilho-Brasa; Glacier Mint = Hortelã Glaciar
+Elixir of Thaw = Elixir do Degelo; Tonic of Hearthfire = Tónico do Fogo da Lareira; Draft of Crisp Air = Trago de Ar Fresco
+railroad sleepers (ties) = travessas; switch, points = agulha (só nos caminhos de ferro em terra; a "switch" do telhado da Fábrica = alavanca); spruce = abeto (como no jogo); sandwich = sanduíche (não "sandes")
+# Pessoas
+Marigold, Tobin, Corvin, Jory, Bru, Wick, Olle, Pim, Pip, Finn, Tilda, Lund, Hale, Pell, Bram, Ada, Tess, Benno, Ottoline Fenn, Penny Ganache: iguais
+Hal / Nettie Nougat = Hal / Nettie Nogado; Constance Brittle = Constança Crocante; Dr. Philippa Crown = Dra. Filipa Coroa; Quill Carat = Quill Quilate
+Edith Inkwell = Edite Tinteiro; Lou Marzipan = Lou Maçapão; Abel Almond = Abel Amêndoa; Big Dolores = a Grande Dolores; The Sticky Spur = A Espora Pegajosa
+Tam Stave = Tam Aduela; Gus Tappet = Gus Tarraxa; Nell Gasket = Nell Anilha; Ferrule = Virola
+Marlow Crumb = Marlow Migalha; Captain Biscuit = Capitão Biscoito
+Hortensia Bell = Hortênsia Sineta; Vera Points / Switch = Vera Agulhas; Casimir Puff = Casimiro Fumaça; Little Ida = a Pequena Ida
+Octavia Fizz = Octávia Gasosa; Bartholomew Damp = Bartolomeu Húmido; the Misses Plum = as meninas Ameixa; Camilla Towel = Camila Toalha; Otto Drizzle = Otto Chuvisco
+Anselm Still = Anselmo Quieto; Brother Anselm = Irmão Anselmo (abadia); Brother Fenwick = Irmão Fenwick; Berta = Berta; Truffle (rena) = Trufa; Juniper Tock = Giesta Toque; Bramble Tock = Cardo Toque (irmã e irmão)
+Tobias Tick = Tobias Tique; Quillon Stamp = Quillon Selo
+Dorrit Whorl = Dorrit Roca; Old Dizzy = a Velha Zonza; Ream & Quire = Resma e Caderno; Mrs. Skein = Sra. Meada (O Fio Solto); Ambrose Scruple = Ambrósio Escrúpulo; Pip Wisp = Pip Fiapo
+Captain Wrasse = capitão Bodião; Mother Bream = Mãe Dourada; Postmistress Finch = Tentilhão; Oake = Carvalho; Osric Mason = Osric Pedreiro; Master Tallow = Mestre Sebo; Weir = Fontes; Reed = Canas; Little Wren = Pequena Carriça
+Captain Frostbeard = Capitão Barba de Geada
+Cormorant = o Corvo-Marinho; o Marigold (barco)
+The Warm Inn = a Estalagem Quente; The Warm Foot = O Pé Quente; The Drowned Bell = O Sino Afogado; The Remedy = O Remédio; The Honest Den = O Covil Honesto
+G. Oblin = T. Rasgo
+Tobin's Ring = Aliança do Tobin; nos Pines (música) = no Pinhal; Bucket of (líquidos) = Balde de

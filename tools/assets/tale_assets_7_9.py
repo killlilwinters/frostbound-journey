@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 
 from boxmodel import box
+from books import book
 import tale_assets_10_12 as later
 from tale_assets_4_6 import GROUND, SIDES, plane
 
@@ -71,8 +72,8 @@ LORE = {
         "The key hangs with the Warden. He does not sleep, but he is slow to turn. Bring a shield, bring a friend, and count the turnings on your way in."]),
     "clouds": ("The House Above the Weather", "Old Tale, Copied Thrice", [
         "Where the snow ends, upward, there is a house. Its windows are never dark. Whoever saw it said the same: it smelled of oranges and new wood.",
-        "One door leads there from our side, framed in fallen stars, taller than a man on a horse. One stockade does not hold enough of them. Two may. Three will. But stars alone stay dark. Only the Spark of the house itself can light them, and then it opens like a rose of all colours.",
-        "Every winter the house lends its Spark to the great abbey, for one night. This time it did not come home, and nor has anybody with a present. The lights up there still burn. But who lit them?"]),
+        "One door leads there from our side, framed in fallen stars, taller than a man on a horse. One stockade does not hold enough of them. Two may. Three will. But stars alone stay dark. Only the Spark of the house itself can light them, and then it opens like a rose of all colors.",
+        "Every winter the house lends its Spark to the great abbey, for one night. This time it did not come home, and neither has anybody with a present. The lights up there still burn. But who lit them?"]),
     "warmth": ("On Keeping Warm", "Sister Emberly", [
         "Wool before leather, and fur over both. Wet feet undo all of it. A hot drink thaws what fire cannot reach in time.",
         "Read by candlelight. I have measured it: beside an open book and a flame the mind holds on to a good deal more, and the fingers stop aching.",
@@ -84,11 +85,11 @@ LORE = {
     "herbs": ("Three Herbs of the Mire", "The Apothecary", [
         "Take the water of the green pools. It needs no wart, the roots have seen to that. Fill it into glass while it steams.",
         "Hearth sage makes the Elixir of Thaw: it breaks any ice on you at once and keeps the frost out for a while. Ember thyme makes the Tonic of Hearthfire, which puts heat into a blow.",
-        "Glacier mint makes the Draught of Crisp Air. One runs, one leaps, and no ice will trip one. My greenhouse is open. Please close the door behind you, the sage dislikes a draught."]),
+        "Glacier mint makes the Draft of Crisp Air. One runs, one leaps, and no ice will trip one. My greenhouse is open. Please close the door behind you, the sage dislikes a draft."]),
     "harbor": ("Log of the Marigold", "Her Last Captain", [
-        "Third day in the ice. The Marigold leans on her neighbour like a tired horse. We have laid planks from deck to deck, and hung out every lantern we own.",
-        "The cook swears there is light under us. I went to see. There is a crack beside the keel, and at the bottom of it colours move, rose and green, as if a reef were dreaming.",
-        "We shall let down a rope tomorrow. There is no other way in; the cliffs are whole. If the lantern at the lighthouse still turns, somebody has remembered us."]),
+        "Third day in the ice. The Marigold leans on her neighbor like a tired horse. We have laid planks from deck to deck, and hung out every lantern we own.",
+        "The cook swears there is light under us. I went to see. There is a crack beside the keel, and at the bottom of it colors move, rose and green, as if a reef were dreaming.",
+        "We will let down a rope tomorrow. There is no other way in; the cliffs are whole. If the lantern at the lighthouse still turns, somebody has remembered us."]),
     "elegy": ("The Last Reader", "The Librarian", [
         "They asked me to save the books, so I carried them out into the wood, where fire would not follow. I did not think of the snow. It reads slowly, and it never gives anything back.",
         "Now the spruces hold up the shelves, and pages rise at dusk like moths. Take what you can carry. A book in a warm pocket is a library that got away."]),
@@ -120,6 +121,7 @@ for _name, (_, _, _pages) in LORE.items():
         assert lines(_page) <= 14, f"{_name}, page {_k + 1}: {lines(_page)} lines, a book shows 14"
 
 LANG = {
+    **{f"book.frostbound.{name}.{part}": said for name, (heading, author, _) in LORE.items() for part, said in (("title", heading), ("author", author))},
     **{f"book.frostbound.{name}.{k + 1}": page for name, (_, _, pages) in LORE.items() for k, page in enumerate(pages)},
     "fluid_type.frostbound.cauldron_spring_water": "Cauldron Spring Water",
     "effect.frostbound.focused_mind": "Focused Mind",
@@ -129,7 +131,7 @@ LANG = {
     "enchantment.frostbound.frost_ward": "Frost-Ward",
     "enchantment.frostbound.hearthfire": "Hearthfire",
     **{f"item.minecraft.{container}.effect.{potion}": prefix + name for potion, name in (
-        ("thaw", "Elixir of Thaw"), ("hearthfire", "Tonic of Hearthfire"), ("crisp_air", "Draught of Crisp Air"))
+        ("thaw", "Elixir of Thaw"), ("hearthfire", "Tonic of Hearthfire"), ("crisp_air", "Draft of Crisp Air"))
         for container, prefix in (("potion", ""), ("splash_potion", "Splash "), ("lingering_potion", "Lingering "))},
     "item.minecraft.tipped_arrow.effect.thaw": "Arrow of Thaw",
     "item.minecraft.tipped_arrow.effect.hearthfire": "Arrow of Hearthfire",
@@ -309,9 +311,7 @@ def enchantments(g) -> None:
 
 # --------------------------------------------------------------------------- chests
 def volume(e, name: str) -> dict:
-    heading, author, pages = LORE[name]
-    return e("minecraft:written_book", 1, extra=[{"type": "minecraft:set_components", "components": {"minecraft:written_book_content": {
-        "title": heading, "author": author, "generation": 1, "pages": [{"translate": f"book.frostbound.{name}.{k + 1}"} for k in range(len(pages))]}}}])
+    return e("minecraft:written_book", 1, extra=[{"type": "minecraft:set_components", "components": book(name, len(LORE[name][2]))}])
 
 
 def chests(e, chest, ench) -> dict[str, list]:

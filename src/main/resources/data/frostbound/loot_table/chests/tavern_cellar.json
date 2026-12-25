@@ -16,9 +16,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.slate.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.slate.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Slate of the Drowned Bell",
-                  "author": "Mother Bream",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {
@@ -41,9 +66,34 @@
             {
               "type": "minecraft:set_components",
               "components": {
+                "minecraft:item_name": {
+                  "translate": "book.frostbound.tides.title"
+                },
+                "minecraft:lore": [
+                  {
+                    "translate": "book.byAuthor",
+                    "color": "gray",
+                    "italic": false,
+                    "with": [
+                      {
+                        "translate": "book.frostbound.tides.author"
+                      }
+                    ]
+                  },
+                  {
+                    "translate": "book.generation.1",
+                    "color": "gray",
+                    "italic": false
+                  }
+                ],
+                "minecraft:tooltip_display": {
+                  "hidden_components": [
+                    "minecraft:written_book_content"
+                  ]
+                },
                 "minecraft:written_book_content": {
-                  "title": "The Harbour Master's Book",
-                  "author": "Harbour Master Oake",
+                  "title": "",
+                  "author": "",
                   "generation": 1,
                   "pages": [
                     {

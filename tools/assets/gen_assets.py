@@ -103,7 +103,7 @@ BLOCKS: list[B] = [
     B("brass_block", "Brass Block", tier="needs_stone_tool"),
     B("brass_pipe", "Brass Pipe", model="pipe", tier="needs_stone_tool"),
     B("steam_vent", "Steam Vent", model="vent", tier="needs_stone_tool", tags=[f"{NS}:warmth_sources"]),
-    B("fairy_light_spruce_leaves", "Fairy-Light Spruce Leaves", tool="hoe", loot="leaves", tags=["minecraft:leaves"],
+    B("fairy_light_spruce_leaves", "Twinkle-Light Spruce Leaves", tool="hoe", loot="leaves", tags=["minecraft:leaves"],
       item_tags=["minecraft:leaves"]),
     # ---- Starlight Tinsel Canopy
     B("gold_tinsel_vine", "Gold Tinsel Vine", model="cross", tool=None, tags=["minecraft:climbable"]),
@@ -170,7 +170,7 @@ ITEMS: list[tuple[str, str]] = [
     ("elf_cap", "Elf Cap"),
     ("woolen_ear_flap_hat", "Woolen Ear-Flap Hat"),
     ("fur_lined_parka", "Fur-Lined Parka"),
-    ("fur_lined_trousers", "Fur-Lined Trousers"),
+    ("fur_lined_trousers", "Fur-Lined Pants"),
     ("fur_lined_boots", "Fur-Lined Boots"),
     ("snowshoes", "Snowshoes"),
     ("aurora_upgrade_smithing_template", "Aurora Upgrade Smithing Template"),

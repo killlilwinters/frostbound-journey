@@ -1,5 +1,6 @@
 package dev.frostbound.cotton;
 
+import dev.frostbound.core.FrostboundCommands;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
@@ -191,11 +193,11 @@ public class Raccoon extends Animal implements GeoEntity {
     }
 
     /** For whoever wants to see it: the nearest one gets a piece, and washes it if there is anywhere to wash it. */
-    public static String supper(ServerLevel level, Vec3 near) {
+    public static Component supper(ServerLevel level, Vec3 near) {
         Raccoon one = level.getEntitiesOfClass(Raccoon.class, AABB.ofSize(near, 48, 24, 48), r -> !r.isBaby() && r.carried() == null && r.act() == Act.NONE).stream().min(java.util.Comparator.comparingDouble(r -> r.distanceToSqr(near))).orElse(null);
-        if (one == null) return "No raccoon near here with nothing in its paws";
+        if (one == null) return FrostboundCommands.text("supper.none");
         one.take(Flavor.values()[level.getRandom().nextInt(3)], true);
-        return one.water == null ? "It has it, but there is no water it could reach" : "It is going to wash it at " + one.water.toShortString();
+        return one.water == null ? FrostboundCommands.text("supper.dry") : FrostboundCommands.text("supper.start", one.water.toShortString());
     }
 
     /** The nearest water with a dry place beside it, or null. */

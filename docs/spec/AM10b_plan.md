@@ -14,7 +14,7 @@ villagers never fight, shoot or rebuild, no revolver.
 - Clothes by NeoForge's data map `villager_types`, so whoever is born, cured or placed in the canyon wears the hat. They stay plain villagers with vanilla jobs. The hat belongs to the type and gives way to a job's own hat.
 - Work: the jobs follow from the workstations in the houses (livery: leatherworker, printer: librarian, dentist: cleric, range: fletcher, saloon kitchen: butcher, depot: cartographer). The store sells what the canyon
   gives, on the market of the square and over the counter.
-- Trades are vanilla's plus a few of the land's own, by the predicate on the type: pralines, almonds, chocolate bricks, saddles, lead ropes, a horse's armour, arrows. Never a complete second economy.
+- Trades are vanilla's plus a few of the land's own, by the predicate on the type: pralines, almonds, chocolate bricks, saddles, lead ropes, a horse's armor, arrows. Never a complete second economy.
 
 ## Almond Gulch comes home
 

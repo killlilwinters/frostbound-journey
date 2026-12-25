@@ -29,7 +29,7 @@
 - There is no `ParticleTypes.ITEM_SNOWBALL`; use `new ItemParticleOption(ParticleTypes.ITEM, Items.SNOWBALL)`.
 - Crafting remainders: override `getCraftingRemainder(ItemInstance)`, returning an `ItemStackTemplate`.
 - No `Block.codec()` / `simpleCodec`.
-- Block models: `"shade": false` is gone and is ignored without a word. Write `"shade_direction_override": "up"` for a face that keeps its own colour on every side.
+- Block models: `"shade": false` is gone and is ignored without a word. Write `"shade_direction_override": "up"` for a face that keeps its own color on every side.
 
 ### Entities
 - Renderers are a client registry: `DependentDeferredRegister.createEntityRenderers(modid)`, `registerRenderer(holder,
@@ -74,19 +74,19 @@
 - The Observatory Peaks are lifted after all other shapes (`frostbound:shape/observatory_heights`), because river valleys cut through them down to the sea otherwise.
   Median height is y 110, the tops reach y 170 and more.
 - **Looking for a place before its chunks exist** (`tale/world/Settlement`): `getFirstOccupiedHeight` works out a whole column of noise, and sampling the final density point by
-  point repeats all the large noises each time. The harbour's search did that some 75,000 times per cell; it froze a server for 40 seconds and threw the player out. Now `Land.roughly`
+  point repeats all the large noises each time. The harbor's search did that some 75,000 times per cell; it froze a server for 40 seconds and threw the player out. Now `Land.roughly`
   (one value of `depth`) rules out most spots, `Land.ground` computes the box of the few that are left in one go, and each cell is searched by one thread while the others wait for it.
   To see such a thing, profile a dedicated server in a new world (`jcmd <pid> JFR.start settings=profile`), and compare with another biome, not with a number of seconds.
 - `tools/worldgen/terrain_map.sh 16384,64` draws a relief map without making chunks (about a minute), with the share of each biome and a good place in it.
 - Judge the land only on untouched chunks: copy `run/clean_save_frostbound2026` (only `level.dat` and `data` of a save) into a new folder under `run/saves`, then `tools/autoshot/scenes/{land,gate_biomes,gate_places}.py`.
 - Snow layers stay off blocks in `#minecraft:cannot_support_snow_layer`, so the syrup and mirror ice rivers keep showing.
-- Environment attributes work per biome and blend at the borders: `visual/ambient_light_color` gives the caverns and the midnight snowfield their colour in the dark,
+- Environment attributes work per biome and blend at the borders: `visual/ambient_light_color` gives the caverns and the midnight snowfield their color in the dark,
   and `neoforge:custom_skybox` (dimension type) hands the night sky to `AuroraSky`.
 - A new world begins about 90 blocks outside the festive village nearest to where vanilla would have started (`village/WorldStart`).
   `tools/worldgen/new_world.sh <seed>` makes a world as a server does and prints that place (under a minute).
 - The photo saves copied from `frostbound_gate` carry `spawn_mobs = false`. Turn it on before the chunks are made, or the land has no animals.
-- `frostbound:pale_moonlight` is a timeline that adds to vanilla's night light colour, so snow at night is pale and not loud blue.
-- Villages draw their centre (three), their fair (six) and every stall, game and sight in them from pools: `tools/spatial_blueprints/festive_village/market.py`
+- `frostbound:pale_moonlight` is a timeline that adds to vanilla's night light color, so snow at night is pale and not loud blue.
+- Villages draw their center (three), their fair (six) and every stall, game and sight in them from pools: `tools/spatial_blueprints/festive_village/market.py`
   and its README. `build.sh` there rebuilds and checks them in 15 seconds, `look.py` draws a piece without the game. `struct` in AutoShot logs what a village got.
 - **Balance is measured, not felt.** `tools/balance/stars.py` reads the real loot tables and the real mine, and plays 10,000 groups of friends. The smallest
   portal takes 90 raw stars plus one for the eye that finds the cathedral, and an outpost yields 41 (no Fortune) to 57 (Fortune III): two or three outposts, never one. Gifts, the
@@ -106,21 +106,21 @@
 
 ## Looking like Minecraft
 The rule for every texture and model, set by the user on 2026-12-22 after the first vault chest looked "like a Mario game":
-- **Mute it.** Vanilla blocks have few colours of nearly the same brightness. Measure it: the standard deviation of a texture's luminance
+- **Mute it.** Vanilla blocks have few colors of nearly the same brightness. Measure it: the standard deviation of a texture's luminance
   should be close to the vanilla block it stands beside (usually 10 to 22). `settle()` and the `CALM` table in
   `tools/textures/gen_textures.py` do this when a texture is saved.
-- **No flat patches.** What still looked "8-bit" after that was measured on 2026-12-23: vanilla has no areas of one colour larger than about 16 pixels, ours had 47
+- **No flat patches.** What still looked "8-bit" after that was measured on 2026-12-23: vanilla has no areas of one color larger than about 16 pixels, ours had 47
   to 134. `tools/textures/check_soft.py <client jar>` measures it. `surfaces.py` paints every large surface with the brushes of `soft.py` and softens the rest when it
-  is saved (`finish()` for blocks, `calm()` for items and hats), so a new block texture needs nothing. Snow and moss change the colour of a stone and hardly its
+  is saved (`finish()` for blocks, `calm()` for items and hats), so a new block texture needs nothing. Snow and moss change the color of a stone and hardly its
   brightness: white lines in the joints are what makes paving look like a cartoon.
-- **Items may have a rim**, but of their own colour, as vanilla's do: `relief()` in `tools/realm/generate.py` shades any shape that way.
+- **Items may have a rim**, but of their own color, as vanilla's do: `relief()` in `tools/realm/generate.py` shades any shape that way.
 - **Blocks must join.** The first mirror ice was turned at random, so its glints ran every way, and each block had its own light and dark side. Wide
   grounds come from `strewn()` or `ice_grain()`; where one texture would show a grid, `four()` makes four that share their ground (block model
   `varied`). Never turn a texture that has a direction. `tools/textures/check_tiles.py` measures every seam and runs at the end of `gen_assets.py`;
   with a file prefix it draws all blocks laid out as they lie in the world.
 - **Solstice crystals are solid and full of stars**: white four-pointed ones with bright arms, like little pyramids from above (`solstice_crystal()`). Round flecks
   look like gravel, and see-through crystal only looks right with a glass texture, which is what the baubles have.
-- **The spiral North Star Portal stays as it is.** It is the user's favourite texture.
+- **The spiral North Star Portal stays as it is.** It is the user's favorite texture.
 - **No ink outlines, no painted highlights, no pupils in skulls.** Form comes from two or three shades and noise.
 - **One texture pixel is one model pixel.** `tools/assets/boxmodel.py` keeps UVs on the pixel grid. Use vanilla textures where they fit:
   the Holiday Fair and the villagers' workstations are spruce, brass, wool, copper and redstone lamps, named in a `MATERIALS` table.
@@ -141,7 +141,7 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
 - The stairwell never turns with the castle, because the labyrinth below does not. `outpost_castle` checks that a squad can walk from the
   bridge to it, and to every chest, for all keep and gate combinations.
 - Vanilla 26.4 icicles stand up as well as hang (`vertical_direction=up`). `Canvas.finish()` works out their thickness, and the arms of
-  fences, walls and bars, because the blocks are placed without neighbour updates.
+  fences, walls and bars, because the blocks are placed without neighbor updates.
 - `tools/autoshot/scenes/m5_castles.py far,gate x,z ...` photographs natural outposts from the same side, whatever way the gate faces.
 
 ## The Cloud Realm and the Citadel
@@ -175,7 +175,7 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
   bastions included, and swaps the blaze cages. A world made before M6 keeps its old chunks; only the mobs and textures change there.
 - Vanilla mobs that join the Nether are replaced one tick later by `NetherMobs.freeze`, which keeps names, gear and age.
 - Vanilla icicles longer than one block fall near a lamp and anywhere water evaporates. Use `frostbound:everfrost_icicle`.
-- Fog on screen is about 15% darker than the colour in the biome file. Night Vision turns it bright blue, so clear effects before a photo.
+- Fog on screen is about 15% darker than the color in the biome file. Night Vision turns it bright blue, so clear effects before a photo.
 - `tools/dev/region.py` reads a saved world without starting the game: `pieces x z` lists a structure's pieces with their boxes, `map` prints
   a layer of blocks. That is how `tools/autoshot/scenes/m6_mobs.py` got its camera spots.
 
@@ -198,6 +198,17 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
   seconds later.
 - Vanilla's music is switched off in the Overworld and Santa's realm through `SelectMusicEvent`. Without the mod's controller the biomes still name our pieces.
 - In an AutoShot scene `music` logs what is playing and `music 6` sets the volume first (`run/options.txt` has it at 0).
+
+## Texts and languages
+- **American English** in everything a player or reader sees: *color, gray, armor, harbor*. The test `texts_american` knows the usual slips. Ids keep their names.
+- **Every text has a key**, operator commands and lore books included. Change a text where it is written (`tools/assets/lang/*.json`, `tools/assets/*_words.py`, `*_assets.py`, `tools/mobs/gen_mobs.py`,
+  `tools/citadel/folk.py`, `tools/story/gen_story.py`), then run `gen_assets.py`, and then see to it that the other languages say it too: `texts_translated` only finds missing keys and gaps, never old wording.
+- **The bench:** `tools/lang/pack.py export <folder>` writes all texts as numbered lists with notes on who speaks and where; `build <code> <folder>` makes a language file of the translated lists and names every
+  fault (missing texts, other gaps, letters the font lacks, signs and buttons that are too narrow). `check` goes over finished files. `game_words.py <code> <pattern>` shows how Minecraft itself says something.
+  Tone, limits and the names of things are in `tools/lang/README.md`.
+- A sign's four lines are one text for the translator, with `/` where a line has to end; the bench breaks it to 90 pixels. So a language may need fewer lines than English, but never more than four.
+- **Near relatives** (`de_at`, `fr_ca`, `es_ar`, `pt_br` …) are copied by the Gradle task `generateNearRelatives`, because the game goes from a missing variant straight to English. Never write them by hand.
+- In an AutoShot scene `lang uk_ua` switches the texts at once; buttons then answer to their keys (`press gui.done`). `read taster 2` opens a book, `advancements` the mod's own tab.
 
 ## New Year's Eve and the server
 - `party/` holds the countdown clock, the firework racks, sparklers and poppers; its data comes from `tools/party/gen_party.py`. The clock keeps the

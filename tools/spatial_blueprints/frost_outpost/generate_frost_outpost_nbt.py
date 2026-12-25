@@ -815,7 +815,7 @@ def validate(f,s,v,route):
     for x,y,z,d in route:
         if d:
             dx,dz=DIR[d]
-            # The higher neighbour is flat at this Y or another stair one
+            # The higher neighbor is flat at this Y or another stair one
             # block up. The lower neighbour must always be at Y - 1.
             check(((x+dx,y,z+dz) in levels and levels[x+dx,y,z+dz] is None)
                   or levels.get((x+dx,y+1,z+dz))==d,"high transition",x,y,z)

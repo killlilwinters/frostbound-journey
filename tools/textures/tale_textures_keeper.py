@@ -224,7 +224,7 @@ def slate_cloth() -> Image.Image:
 
 
 def eye() -> Image.Image:
-    """The Eye of the Solstice: a ring of every colour in the sky over that church, and a dark blue star that looks out of it."""
+    """The Eye of the Solstice: a ring of every color in the sky over that church, and a dark blue star that looks out of it."""
     rng = np.random.default_rng(5)
     out = np.zeros((N, N, 4), np.uint8)
     for y in range(N):
