@@ -124,6 +124,17 @@ public final class SurvivalTests {
             float huddled = WarmthManager.perSecondDelta(player);
             t.assertTrue(Math.abs(huddled / thick - 0.9F) < 0.01F, "Beside a cow " + thick + " becomes " + huddled);
             cow.discard();
+            // a friend who has never heard of it is warmed as well, and stops being warmed when the one who knows it leaves
+            ServerPlayer friend = CitadelTests.fighter(t, Vec3.atBottomCenterOf(here).add(0.8, 0, 0));
+            try {
+                float together = WarmthManager.perSecondDelta(friend);
+                t.assertTrue(Math.abs(WarmthManager.perSecondDelta(player) / thick - 0.9F) < 0.01F, "A friend does not count");
+                Skills.set(player, WinterSkill.HUDDLE, 0);
+                float apart = WarmthManager.perSecondDelta(friend);
+                t.assertTrue(Math.abs(together / apart - 0.9F) < 0.01F, "A friend feels " + together + " with the skill beside them and " + apart + " without");
+            } finally {
+                CitadelTests.leave(friend);
+            }
 
             Skills.set(player, WinterSkill.LONG_EMBER, 1);
             t.assertTrue(WarmthManager.perSecondDelta(player) < 0.0F, "There is an ember without a fire");

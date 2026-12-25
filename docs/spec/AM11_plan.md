@@ -41,18 +41,16 @@ the experience bar at the bottom. No new widgets.
 
 ## Status
 
-Begun 2026-12-25. Paused the same day, not merged or tagged yet (branch `wip/am11`).
+Finished 2026-12-25, merged into `main`, tag `AM11`.
 
 **Done:** all sixteen skills with their effects, the two tabs, the window (`tools/skills/gen_skills.py` paints it), prices, config, commands,
-three advancements, experience from Aurora Star ore. Four new game tests (`SkillTests`, `hardened` in `SurvivalTests`); all 87 tests passed
-twice. Seen in the real client: tabs, learning by click, tooltips,
-locked skills, extra hearts, the last candle, a blizzard with and without Storm Eyes.
+three advancements, experience from Aurora Star ore. Four new game tests (`SkillTests`, `hardened` in `SurvivalTests`); all 87 tests pass.
 
-**Changed after those test runs, seen in the client but not tested again:** the window darkens the world like the inventory (it blurred it), and the numeral of a
-finished skill is green (gold on gold could not be read).
+**Seen in the real client:** tabs, learning by click, tooltips, locked skills, extra hearts, the last candle, a blizzard with and without Storm Eyes.
 
-**Still to do:**
-- A dedicated server with a real client: learning over the network, and Huddle with two players if possible.
-- Run all tests again, merge into `main`, tag `AM11`.
+**Seen on a dedicated server with a real client:** learning over the network, a purchase refused for want of levels, and skills and hearts that outlast leaving, coming
+back and dying.
+
+**Not seen:** Huddle with two real clients. The game test does it with two players on one server.
 
 The scenes are `tools/skills/skills1.txt` and `skills2.txt`. Use a fresh copy of `run/qa/world83` (an old save has Ice Walkers left from the last storm, which kill the player).
