@@ -40,6 +40,9 @@ place in the world, and this one has to come from behind.
 | `ding_boom_mono.ogg` | 5.2 s | three dings at 0.1, 0.5 and 0.9 s, the boom at **1.3 s**, then a long rumble |
 | `ding_boom_scream_mono.ogg` | 5.5 s | quicker dings at 0.1, 0.3 and 0.5 s, the boom at **0.7 s**, a shrill violin from about 1.7 to 2.6 s (no voice, whatever the file name says: the user listened) |
 
+**Since 2026-12-26 the scream is a sound of its own** (the user's idea, so that the moment of the face can move without the files being lost). Of four takes the user chose
+"The Woman", "the most terrifying". Everything about it is in [`tools/haunt/README.md`](../../tools/haunt/README.md).
+
 ## Notes for whoever builds it (Claude's ideas, not decided)
 
 - The dings are the warning and the boom is the arrival: hands break the ground on the dings, the body is out on the boom, the scream belongs to

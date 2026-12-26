@@ -176,7 +176,8 @@ scene with one of `tools/autoshot/scenes/*.py`, then run `./gradlew runAutoshot 
   [TerraBlender](https://github.com/Glitchfiend/TerraBlender) for biomes and [GeckoLib](https://github.com/bernie-g/geckolib) for animated mobs
 - Idea, design and art direction (and the New Year's Eve deadline) by Maksym ✨
 - The bells, the drum and the shrill violin you may hear right behind you: arranged by Claude in a chat with Maksym, from recordings of the free orchestra library
-  [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (public domain, CC0). Thank you for giving it away! 🎻
+  [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (public domain, CC0). The voice that may come after them is
+  ["Demonic Woman Scream"](https://freesound.org/people/nick121087/sounds/333832/) by nick121087 (CC0), sent down a frozen hall. Thank you for giving them away! 🎻
 
 ## 🤖 The AI models that helped
 

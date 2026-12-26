@@ -8,6 +8,15 @@
       }
     ]
   },
+  "entity.buried_one.quick_bells": {
+    "subtitle": "subtitles.frostbound.entity.buried_one.bells",
+    "sounds": [
+      {
+        "name": "frostbound:entity/buried_one/quick_bells",
+        "preload": true
+      }
+    ]
+  },
   "entity.buried_one.scream": {
     "subtitle": "subtitles.frostbound.entity.buried_one.scream",
     "sounds": [

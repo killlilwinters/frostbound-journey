@@ -109,6 +109,8 @@ public class BuriedOne extends Mob implements Enemy, GeoEntity {
             }
             crumble();
             breathe();
+            // here and not on the server, so that it always falls together with the face, whatever the connection does
+            if (tickCount == way().scream && !struck()) level().playLocalSound(getX(), getY() + 1.5, getZ(), HauntModule.SCREAM.get(), SoundSource.HOSTILE, 1.0F, 1.0F, false);
         } else if (level() instanceof ServerLevel level) {
             if (tickCount == way().blow && !struck()) frighten(level, 9.0F, 50);
             if (tickCount == way().scream && !struck()) frighten(level, 5.0F, 40);
@@ -152,7 +154,7 @@ public class BuriedOne extends Mob implements Enemy, GeoEntity {
     /** What comes out of its mouth when it screams is colder than the air. */
     private void breathe() {
         Way way = way();
-        if (struck() || way.scream < 0 || tickCount < way.scream || tickCount >= way.scream + 17) return;
+        if (struck() || way.scream < 0 || tickCount < way.scream || tickCount >= way.sinks - 3) return;
         Vec3 ahead = Vec3.directionFromRotation(18, getYRot()), mouth = position().add(0, 1.5, 0).add(ahead.scale(0.7));
         for (int side = -1; side <= 1; side += 2) {                                                             // to both sides and down, so that one still sees what is screaming
             Vec3 flies = ahead.yRot(side * (0.35F + 0.5F * random.nextFloat())).scale(0.14 + 0.16 * random.nextDouble());
@@ -175,8 +177,7 @@ public class BuriedOne extends Mob implements Enemy, GeoEntity {
         if (!(source.getEntity() instanceof ServerPlayer player) || struckAt >= 0 || tickCount < way().knocks[0]) return false;
         struckAt = tickCount;
         entityData.set(STRUCK, true);
-        var hush = new ClientboundStopSoundPacket(HauntModule.sound(way()).location(), SoundSource.HOSTILE);
-        for (ServerPlayer near : level.players()) if (near.distanceToSqr(this) < 32 * 32) near.connection.send(hush);
+        for (ServerPlayer near : level.players()) if (near.distanceToSqr(this) < 32 * 32) for (var sound : List.of(HauntModule.sound(way()), HauntModule.SCREAM.get())) near.connection.send(new ClientboundStopSoundPacket(sound.location(), SoundSource.HOSTILE));
         playSound(HauntModule.STRUCK.get(), 1.0F, 1.0F);
         level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 1.3, getZ(), 30, 0.4, 0.6, 0.4, 0.12);
         ExperienceOrb.award(level, position().add(0, 0.5, 0), xpReward);

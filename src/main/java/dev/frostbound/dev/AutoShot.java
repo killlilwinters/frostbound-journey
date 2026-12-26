@@ -161,7 +161,7 @@ public final class AutoShot {
                 });
                 case "hold" -> holdKeys(mc, List.of(arg.split(" ")));
                 case "press" -> press(mc, arg);
-                case "key" -> net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard." + arg));
+                case "key" -> net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey(arg.startsWith("mouse.") ? "key." + arg : "key.keyboard." + arg));
                 case "inventory" -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
                 case "focus" -> {
                     // as if somebody had come to it with the tab key: that shows its tooltip without a mouse
