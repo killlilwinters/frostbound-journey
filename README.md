@@ -12,7 +12,7 @@
 ![Java 25](https://img.shields.io/badge/Java-25-5382a1?style=flat-square)
 ![Milestones](https://img.shields.io/badge/milestones-17%20of%2017-3a9e5c?style=flat-square)
 
-![The Starlight Tinsel Canopy at dusk](docs/devlog/m2/starlight_tinsel_canopy.jpg)
+![A black cathedral at midnight, seen from below, with the full moon between its two towers and the aurora behind it](docs/pictures/cathedral.jpg)
 
 </div>
 
@@ -30,6 +30,59 @@ a portal forged from **Aurora Star Ore**, and the Legion has built Frost Raider 
 only spark that can light it hangs in chains over the altar of a cathedral that nobody has come back from. ⛪
 
 Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the clock strikes midnight. 🕛
+
+## 📸 A look around
+
+Just a few places, so that there is something left for you to find.
+
+![A striped lighthouse on a rock among icebergs, its beam crossing the aurora, with a pale green ship at its pier](docs/pictures/lighthouse.jpg)
+
+*Somebody still lights the lamp out there. Whose ship that is, better ask in daylight.* 🌊
+
+![A snowy village with a Christmas tree and striped market stalls, in the last light of the day](docs/pictures/village.jpg)
+
+*Get your shopping done before dark. And mind the two towers on the horizon.* 🎪
+
+![Tall pines wrapped in strings of lights around a clearing, under the aurora](docs/pictures/glade.jpg)
+
+*Nobody remembers hanging up all these lights.* ✨
+
+All four pictures, the one at the top included, were taken with shaders and a long view. The next chapter tells how to get the same.
+
+---
+
+## 🌟 For the best experience
+
+You **need** these two, or the game will not start with the mod:
+
+| Mod | Version | What for |
+|---|---|---|
+| [GeckoLib](https://modrinth.com/mod/geckolib) | 5.6 or newer | Moves the creatures |
+| [TerraBlender](https://modrinth.com/mod/terrablender) | 26.3.0.0.10 or newer | Puts the winter lands into the world |
+
+And these make it **as pretty as in the pictures**. The mod works fine without them, but it knows them: with them, the aurora and the lighthouse
+keep shining, the ghost ship gets its green glow, and the ice stays ice as far as you can see.
+
+| | Version we used | What it does |
+|---|---|---|
+| ⚡ [Sodium](https://modrinth.com/mod/sodium) | 0.9.4 | Makes the game run faster. Iris needs it |
+| 🌈 [Iris](https://modrinth.com/mod/iris) | 1.12.5 | Lets the game use shaders |
+| 🌅 [Sildur's Vibrant Shaders](https://sildurs-shaders.github.io/) | 2.03 Extreme-VL | Sunlight, long shadows, glowing lanterns, water like a mirror |
+| 🏔️ [Distant Horizons](https://modrinth.com/mod/distanthorizons) | 3.5.0 | Shows the land far beyond the usual edge, so the cathedral can stare at you from the village |
+
+**Our settings, if you want exactly the same look:**
+
+- **Sildur's:** *Shadows Render Distance* 300, *Shadows Resolution* 4096, *Moonlight* 0.006, and for the light of lamps red 1.2, green 0.7, blue 0.4.
+- **Distant Horizons:** *Vertical Quality* High (with Medium, bridges and towers look smeared from far away) and a render distance of 48 chunks.
+
+**Good to know:**
+
+- Extreme-VL is the heaviest edition of Sildur's and wants a strong graphics card. If the game stutters, take a lighter one, such as High.
+- Distant Horizons fills in the far land little by little, so give it some time in a new world.
+- Playing with friends? Everyone needs the mod itself, GeckoLib and TerraBlender. The four pretty ones are up to each player. With Distant
+  Horizons on the server as well, it sends the far land to everyone who has it.
+
+---
 
 ## 🗺️ Roadmap
 
@@ -55,8 +108,6 @@ Grab a mug of cocoa ☕, gather your friends, and go get Santa back before the c
 
 \* **M** is a milestone, **AM** is an add-on milestone: it joined the plan later, so it is built after M1 to M8. The split only
 describes the order of work. In the game there is none: it is all one mod. 🎄
-
-🎬 **And last of all:** a few new screenshots, with and without shaders.
 
 The full design lives in [`docs/spec/`](docs/spec) (with the original concept art in
 [`docs/reference_art/`](docs/reference_art)); [`docs/SPEC.md`](docs/SPEC.md) indexes it and tracks progress.

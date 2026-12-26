@@ -127,6 +127,9 @@ Twitter. The mod must never depend on shaders.
 whole mod, and three or four take their place: cool, but giving little away. Take each one with and without shaders, show both to the user,
 and let the user choose. Old pictures stay until then.
 
+**Done (2026-12-26).** The user chose the glade, the lighthouse, the cathedral and the village, and only the versions with shaders. They are in
+`docs/pictures/`, taken with `tools/autoshot/scenes/readme_pictures.txt`. The dev log pictures are gone.
+
 ## Credits in the README (user, 2026-12-22)
 
 Also at the very end: the README names **every skill** used to build the mod (the Minecraft skills and the music skills) and carries a
