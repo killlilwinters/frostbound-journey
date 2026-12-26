@@ -1,0 +1,114 @@
+wait 60
+cmd gamemode spectator @a
+cmd frostbound state cursed
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd gamerule spawn_mobs false
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+hud off
+music 0
+cmd time set 12000
+site abbey 10 145 26 0 53 36
+wait 1500
+site abbey 10 145 26 0 53 36
+cmd time set 700
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_front_700
+site abbey 10 145 26 0 53 36
+cmd time set 1800
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_front_1800
+site abbey 10 145 26 0 53 36
+cmd time set 9500
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_front_9500
+site abbey 10 145 26 0 53 36
+cmd time set 11200
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_front_11200
+site abbey 10 145 26 0 53 36
+cmd time set 12000
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_front_12000
+site abbey 10 145 26 0 53 36
+cmd time set 12450
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_front_12450
+site abbey 10 145 26 0 53 36
+cmd time set 15500
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_front_15500
+site abbey 10 145 26 0 53 36
+cmd time set 20500
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_front_20500
+site abbey -75 95 12 0 40 34
+wait 300
+site abbey -75 95 12 0 40 34
+cmd time set 1200
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_left_1200
+site abbey -75 95 12 0 40 34
+cmd time set 10500
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_left_10500
+site abbey -75 95 12 0 40 34
+cmd time set 11800
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_left_11800
+site abbey -75 95 12 0 40 34
+cmd time set 12400
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_left_12400
+site abbey 75 95 12 0 40 34
+wait 300
+site abbey 75 95 12 0 40 34
+cmd time set 800
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_right_800
+site abbey 75 95 12 0 40 34
+cmd time set 2200
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_right_2200
+site abbey 75 95 12 0 40 34
+cmd time set 11800
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_right_11800
+site abbey 75 95 12 0 40 34
+cmd time set 20500
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 70
+shot e1_right_20500
+quit

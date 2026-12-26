@@ -1,0 +1,99 @@
+wait 60
+cmd gamemode spectator @a
+cmd frostbound state cursed
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd gamerule spawn_mobs false
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+hud off
+music 0
+cmd time set 18000
+cmd tp @a 1288.5 81 1364.5 facing 1288.5 124 1438
+wait 1300
+fov 70
+cmd time set 18000
+cmd tp @a 1288.5 81 1364.5 facing 1288.5 124 1438
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 90
+shot f1_far
+fov 75
+cmd time set 18300
+cmd tp @a 1292.5 83 1376.5 facing 1288.5 126 1436
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 90
+shot f1_ruin
+fov 85
+cmd time set 18000
+cmd tp @a 1286.5 79 1384.5 facing 1288.5 122 1436
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 90
+shot f1_mid
+fov 85
+cmd time set 18000
+cmd tp @a 1274.5 78 1384.5 facing 1290.5 126 1436
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 90
+shot f1_left
+fov 85
+cmd time set 19000
+cmd tp @a 1306.5 78 1388.5 facing 1286.5 126 1438
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 90
+shot f1_right
+fov 75
+cmd time set 20500
+cmd tp @a 1338.5 77 1386.5 facing 1290.5 128 1444
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 90
+shot f1_east
+fov 75
+cmd time set 19500
+cmd tp @a 1338.5 77 1386.5 facing 1290.5 128 1444
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 90
+shot f1_east2
+fov 75
+cmd time set 16000
+cmd tp @a 1238.5 77 1386.5 facing 1287.5 128 1444
+cmd frostbound blizzard stop
+cmd weather clear 1000000
+wait 90
+shot f1_west
+fov 85
+cmd time set 18000
+cmd tp @a 1286.5 79 1384.5 facing 1288.5 122 1436
+cmd frostbound blizzard stop
+cmd weather thunder 1000000
+wait 160
+cmd summon lightning_bolt 1262 80 1520
+wait 1
+shot f1_storm_mid
+wait 60
+cmd summon lightning_bolt 1262 80 1520
+wait 2
+shot f1_storm_midb
+fov 75
+cmd time set 18000
+cmd tp @a 1338.5 77 1386.5 facing 1290.5 128 1444
+cmd frostbound blizzard stop
+cmd weather thunder 1000000
+wait 160
+cmd summon lightning_bolt 1250 80 1500
+wait 1
+shot f1_storm_east
+wait 60
+cmd summon lightning_bolt 1250 80 1500
+wait 2
+shot f1_storm_eastb
+cmd weather clear 1000000
+fov 70
+wait 5
+quit

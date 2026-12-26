@@ -225,3 +225,13 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
 - Hosting: a new 26.4 server starts with its **whitelist on** (`white-list=true`), so add everyone with `whitelist add <name>` or turn it off.
   With `online-mode=false`, `op <name>` before the player's first visit picks the account of that name at Mojang, not the one that will join.
 - Starting the game without Gradle needs `-Dfml.modFolders=...`. Without it the game runs, but as plain Minecraft, and says nothing.
+
+## Shader packs and Distant Horizons
+
+- The mod is made for plain rendering and depends on none of these. `client/ShaderPacks` talks to Iris by reflection, `client/FarLand` to the Distant Horizons API (`compileOnly`).
+- A shader pack draws only pipelines it knows. Every light of our own has to be given to Iris by name (`ShaderPacks.light`), or it is missing without a word.
+- Far blocks one can see through are left unlit by Sildur's when only sky is behind them, so frozen woods glowed at night. `FarLand` makes ice solid there. The transparency
+  setting of Distant Horizons cannot do it: beside Iris it is always "complete".
+- Distant Horizons: vertical quality "Medium" smears the top block down thin pillars. "High" does not.
+- Sildur's tilts the path of sun and moon by 40 degrees. The moon stands between the cathedral's towers only with this pack.
+- Tried together: Iris 1.12.5, Sodium 0.9.4, Sildur's 2.03 Extreme-VL, Distant Horizons 3.5.0, in the Overworld and in Santa's realm. Not yet in the Nether.

@@ -148,6 +148,8 @@ configurations {
 dependencies {
     implementation "maven.modrinth:geckolib:${geckolib_version_id}"
     implementation "maven.modrinth:terrablender:${terrablender_version_id}"
+    // Only its API, to say how our blocks look from far away. The mod runs without it.
+    compileOnly "maven.modrinth:distanthorizons:${distanthorizons_version_id}"
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime

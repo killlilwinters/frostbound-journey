@@ -5,6 +5,8 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
@@ -12,6 +14,9 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import dev.frostbound.Frostbound;
 import dev.frostbound.client.ClientFrostState;
+import dev.frostbound.client.ShaderPacks;
+import dev.frostbound.isle.client.AuroraBeams;
+import dev.frostbound.realm.RealmModule;
 import dev.frostbound.worldgen.FrostboundBiomes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -27,6 +32,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.CustomSkyboxRenderer;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.lifecycle.ClientStoppingEvent;
 import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
@@ -58,6 +64,7 @@ public final class AuroraSky implements CustomSkyboxRenderer {
     private final Matrix4f transform = new Matrix4f();
     private final Vector4f tint = new Vector4f();
     private GpuBuffer curtains;
+    private Line[][] lines;
     private boolean disabled;
     private float strength;
     private long lastFrame;
@@ -77,6 +84,7 @@ public final class AuroraSky implements CustomSkyboxRenderer {
             e.setGreen(e.getGreen() + NIGHT_BLUE.y() * blue * .8F);
             e.setBlue(e.getBlue() + NIGHT_BLUE.z() * blue * .8F);
         });
+        NeoForge.EVENT_BUS.addListener(this::overPack);
         NeoForge.EVENT_BUS.addListener((ClientStoppingEvent e) -> {
             if (curtains != null) curtains.close();
         });
@@ -87,52 +95,82 @@ public final class AuroraSky implements CustomSkyboxRenderer {
         return .5 * Math.sin(a * 2 + layer * 2.3) + .32 * Math.sin(a * 5 - layer * 1.1) + .18 * Math.sin(a * 9 + layer * 4.7);
     }
 
+    /** One upright line of a curtain: where it stands, and how high and in which color it goes from below its hem up to the tips of its rays. */
+    private record Line(float x, float z, float[] high, int[] color) {}
+
     // Each curtain is a green hem that fades below, runs through teal into violet and ends in rays of uneven height. The highest is all violet.
     // It is torn into a few long ribbons, with dark sky between them.
+    private static Line line(int layer, int i) {
+        double a = Math.TAU * i / SEGMENTS;
+        double fold = Math.sin(a * 5 + layer) + .5 * Math.sin(a * 11 - layer);
+        double radius = 78 - 13 * layer + fold * 6;
+        float hem = (float) (15 + 11 * layer + 7 * Math.sin(a * 3 + layer) + 3 * fold);
+        double ribbon = Math.clamp(wave(a, layer) * 1.9 + .5, 0, 1);
+        ribbon *= ribbon * (3 - 2 * ribbon);
+        int j = i % SEGMENTS;       // rays, the same at both ends of the circle
+        double ray = .62 + .38 * Math.sin(j * 2.399 + layer) * Math.sin(j * .73);
+        float tall = (float) (15 + 13 * ray + 5 * wave(a, layer + 3));
+        int bright = (int) ((layer == 3 ? 120 : 205) * ribbon * (.45 + .55 * ray)), middle = (int) (bright * .55), upper = (int) (bright * .42);
+        int low = layer == 3 ? 0x6d62c9 : 0x52dc9c, mid = layer == 3 ? 0x8a5ccb : 0x3f9fb4;
+        return new Line((float) (radius * Math.cos(a)), (float) (radius * Math.sin(a)), new float[] {hem - 4, hem, hem + tall * .4F, hem + tall * .85F, hem + tall * 1.7F},
+            new int[] {low, bright << 24 | low, middle << 24 | mid, upper << 24 | 0x8a5ccb, 0x7a4fb8});
+    }
+
     private static GpuBuffer build() {
         var format = DefaultVertexFormat.POSITION_COLOR;
         try (var bytes = ByteBufferBuilder.exactlySized(format.getVertexSize() * VERTICES * LAYERS * BANDS)) {
             var builder = new BufferBuilder(bytes, PrimitiveTopology.TRIANGLE_STRIP, format);
-            for (int layer = 0; layer < LAYERS; layer++) {
-                for (int band = 0; band < BANDS; band++) {
-                    for (int i = 0; i <= SEGMENTS; i++) {
-                        double a = Math.TAU * i / SEGMENTS;
-                        double fold = Math.sin(a * 5 + layer) + .5 * Math.sin(a * 11 - layer);
-                        double radius = 78 - 13 * layer + fold * 6;
-                        float x = (float) (radius * Math.cos(a)), z = (float) (radius * Math.sin(a));
-                        float hem = (float) (15 + 11 * layer + 7 * Math.sin(a * 3 + layer) + 3 * fold);
-                        double ribbon = Math.clamp(wave(a, layer) * 1.9 + .5, 0, 1);
-                        ribbon *= ribbon * (3 - 2 * ribbon);
-                        int j = i % SEGMENTS;       // rays, the same at both ends of the circle
-                        double ray = .62 + .38 * Math.sin(j * 2.399 + layer) * Math.sin(j * .73);
-                        float tall = (float) (15 + 13 * ray + 5 * wave(a, layer + 3));
-                        int bright = (int) ((layer == 3 ? 120 : 205) * ribbon * (.45 + .55 * ray)), middle = (int) (bright * .55), upper = (int) (bright * .42);
-                        int low = layer == 3 ? 0x6d62c9 : 0x52dc9c, mid = layer == 3 ? 0x8a5ccb : 0x3f9fb4;
-                        switch (band) {
-                            case 0 -> {
-                                builder.addVertex(x, hem, z).setColor(bright << 24 | low);
-                                builder.addVertex(x, hem - 4, z).setColor(low);
-                            }
-                            case 1 -> {
-                                builder.addVertex(x, hem, z).setColor(bright << 24 | low);
-                                builder.addVertex(x, hem + tall * .4F, z).setColor(middle << 24 | mid);
-                            }
-                            case 2 -> {
-                                builder.addVertex(x, hem + tall * .4F, z).setColor(middle << 24 | mid);
-                                builder.addVertex(x, hem + tall * .85F, z).setColor(upper << 24 | 0x8a5ccb);
-                            }
-                            default -> {
-                                builder.addVertex(x, hem + tall * .85F, z).setColor(upper << 24 | 0x8a5ccb);
-                                builder.addVertex(x, hem + tall * 1.7F, z).setColor(0x7a4fb8);
-                            }
-                        }
-                    }
-                }
+            for (int layer = 0; layer < LAYERS; layer++) for (int band = 0; band < BANDS; band++) for (int i = 0; i <= SEGMENTS; i++) {
+                Line l = line(layer, i);
+                builder.addVertex(l.x, l.high[band], l.z).setColor(l.color[band]);
+                builder.addVertex(l.x, l.high[band + 1], l.z).setColor(l.color[band + 1]);
             }
             try (var mesh = builder.buildOrThrow()) {
                 return RenderSystem.getDevice().createBuffer(() -> "Frostbound aurora", 32, mesh.vertexBuffer());
             }
         }
+    }
+
+    /** A shader pack paints a sky of its own over ours. So there the curtains hang in the world, behind all the land that is drawn. */
+    private void overPack(SubmitCustomGeometryEvent event) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || !ShaderPacks.on()) return;
+        boolean overworld = level.dimension() == Level.OVERWORLD;
+        if (!overworld && level.dimension() != RealmModule.REALM || overworld && underground(level)) return;
+        float power = overworld ? overBiome(level) * Math.clamp(event.getLevelRenderState().skyRenderState.starBrightness * 2.2F - .1F, 0, 1) : 1;
+        float seen = (1 - dev.frostbound.client.BlizzardClient.whiteout()) * power, high = overworld ? 1.25F : 1;
+        if (seen < .02F) return;
+        if (lines == null) {
+            lines = new Line[LAYERS][SEGMENTS + 1];
+            for (int layer = 0; layer < LAYERS; layer++) for (int i = 0; i <= SEGMENTS; i++) lines[layer][i] = line(layer, i);
+        }
+        double time = (level.getGameTime() + (double) event.getLevelRenderState().worldPartialTicks) / 20;
+        float far = Minecraft.getInstance().options.getEffectiveRenderDistance() * .5F;
+        var pose = event.getPoseStack();
+        for (int layer = 0; layer < LAYERS; layer++) {
+            Line[] curtain = lines[layer];
+            float wave = (float) Math.sin(time * .13 + layer * 2.1), alpha = Math.min(1, (.79F + .16F * wave) * seen);
+            pose.pushPose();
+            pose.rotate(com.mojang.math.Axis.YP, (float) (time * (layer == 1 ? -.009 : .006 + .002 * layer)));
+            pose.scale(far, far * high * (1 + .10F * wave), far);
+            event.getSubmitNodeCollector().submitCustomGeometry(pose, AuroraBeams.CURTAIN, (at, out) -> {
+                for (int i = 0; i < SEGMENTS; i++) {
+                    Line a = curtain[i], b = curtain[i + 1];
+                    if ((a.color[1] | b.color[1]) >>> 24 == 0) continue;                 // the dark sky between two ribbons
+                    for (int band = 0; band < BANDS; band++) {
+                        put(at, out, a, band, alpha);                                    // the side that is seen from below
+                        put(at, out, b, band, alpha);
+                        put(at, out, b, band + 1, alpha);
+                        put(at, out, a, band + 1, alpha);
+                    }
+                }
+            });
+            pose.popPose();
+        }
+    }
+
+    private static void put(PoseStack.Pose at, VertexConsumer out, Line l, int k, float alpha) {
+        out.addVertex(at, l.x, l.high[k], l.z).setColor((int) ((l.color[k] >>> 24) * alpha) << 24 | l.color[k] & 0xFFFFFF);
     }
 
     /** How strong the Overworld's aurora is here; it swells and fades over a few seconds when the traveller crosses into another biome. */
@@ -167,6 +205,7 @@ public final class AuroraSky implements CustomSkyboxRenderer {
         if (power < .02F) return false;
         if (overworld) sky.skyColor = new Vector3f(NIGHT_BLUE).mul(power).add(sky.skyColor);
         vanilla.render(sky, pass, level.cameraRenderState.fogData.color);
+        if (ShaderPacks.on()) return true;                           // see overPack
         try {
             if (curtains == null) curtains = build();
             pass.setPipeline(RenderSystem.getCompiledPipeline(CURTAIN, pass.activeSubpass()));

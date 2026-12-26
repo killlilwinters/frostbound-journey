@@ -109,6 +109,7 @@ public final class AutoShot {
             }
             switch (op) {
                 case "wait" -> waitTicks = Integer.parseInt(arg);
+                case "fov" -> mc.options.fov().set(Integer.parseInt(arg));
                 case "cmd" -> {
                     // On somebody else's server the player has to type it; the answer comes back as chat.
                     if (server == null) mc.player.connection.sendCommand(arg);

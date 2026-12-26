@@ -11,6 +11,7 @@ import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import dev.frostbound.Frostbound;
 import dev.frostbound.client.ClientFrostState;
+import dev.frostbound.client.ShaderPacks;
 import dev.frostbound.network.AuroraLightsPayload;
 import java.util.Map;
 import java.util.Optional;
@@ -47,6 +48,9 @@ public final class AuroraBeams {
     /** Like the light of a lightning bolt, but it hides nothing: neither the star it comes from nor the shafts behind it. */
     private static final RenderType LIGHT = RenderType.create("aurora_light", RenderSetup.builder(AuroraBeams::pipeline).sortOnUpload().createRenderSetup());
 
+    /** The same light, for the curtains in the sky and the ghost ship. */
+    public static final RenderType CURTAIN = RenderType.create("aurora_curtain", RenderSetup.builder(AuroraBeams::pipeline).createRenderSetup());
+
     private AuroraBeams() {}
 
     public static void accept(AuroraLightsPayload payload) { lights = payload; }
@@ -56,10 +60,16 @@ public final class AuroraBeams {
     public static void pipelines(RegisterRenderPipelinesEvent event) { event.registerDynamicPipelines((registrar, context) -> registrar.registerOit(AuroraBeams::pipeline)); }
 
     private static RenderPipeline pipeline(@Nullable OitStage stage) {
-        return PIPELINES.computeIfAbsent(Optional.ofNullable(stage), s -> RenderPipelines.finishDynamicPipeline(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+        return PIPELINES.computeIfAbsent(Optional.ofNullable(stage), s -> ShaderPacks.light(RenderPipelines.finishDynamicPipeline(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
                 .withVertexShader(Frostbound.id("core/aurora_light")).withFragmentShader("core/rendertype_lightning").withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS).withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)),
-            Frostbound.id("aurora_light"), true, stage, plain -> plain.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING)), layered -> layered.withShaderDefine("OIT_ADDITIVE"), null, (String) null));
+            Frostbound.id("aurora_light"), true, stage, plain -> plain.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING)), layered -> layered.withShaderDefine("OIT_ADDITIVE"), null, (String) null)));
+    }
+
+    /** By day the sky is brighter than any lamp, and a blizzard takes some of their light. */
+    static float night(ClientLevel level, Vec3 eye) {
+        float sun = level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, eye), night = 0.42F + 0.58F * Math.clamp(0.5F - 2.2F * Mth.cos(sun * Mth.DEG_TO_RAD), 0F, 1F);
+        return ClientFrostState.blizzard() ? night * 0.6F : night;
     }
 
     private static void draw(SubmitCustomGeometryEvent event) {
@@ -68,15 +78,16 @@ public final class AuroraBeams {
         if (level == null || lights == null || lights.stars().isEmpty() || !lights.dimension().equals(level.dimension())) return;
         Vec3 eye = event.getLevelRenderState().cameraRenderState.pos;
         double time = level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        // by day the sky is brighter than any lamp
-        float sun = level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, eye), night = 0.42F + 0.58F * Math.clamp(0.5F - 2.2F * Mth.cos(sun * Mth.DEG_TO_RAD), 0F, 1F);
-        if (ClientFrostState.blizzard()) night *= 0.6F;
+        float night = night(level, eye);
         for (BlockPos star : lights.stars()) {
             Vec3 way = Vec3.atCenterOf(star).subtract(eye);
             float strength = night;
             var pose = event.getPoseStack();
             pose.pushPose();
-            pose.translate(way.x, way.y, way.z);
+            // A shader pack cuts off what stands too far away. There it comes nearer and is smaller by as much, but stays behind all the land that is drawn.
+            float near = ShaderPacks.on() ? (float) Math.min(1, mc.options.getEffectiveRenderDistance() * 48 / way.length()) : 1;
+            pose.translate(way.x * near, way.y * near, way.z * near);
+            pose.scale(near, near, near);
             Vector3f toEye = new Vector3f((float) -way.x, (float) -way.y, (float) -way.z);
             float turn = (float) ((time + Math.floorMod(star.getX() * 31L + star.getZ() * 17L, ROUND)) % ROUND) / ROUND * Mth.TWO_PI;
             event.getSubmitNodeCollector().submitCustomGeometry(pose, LIGHT, (at, out) -> lamp(at, out, toEye, turn, (float) time, strength));
@@ -114,7 +125,7 @@ public final class AuroraBeams {
         }
     }
 
-    private static void glow(PoseStack.Pose at, VertexConsumer out, Vector3f eye, float size, int colour, float full) {
+    static void glow(PoseStack.Pose at, VertexConsumer out, Vector3f eye, float size, int colour, float full) {
         Vector3f way = new Vector3f(eye).normalize(), right = new Vector3f(0, 1, 0).cross(way);
         if (right.lengthSquared() < 1e-4F) right.set(1, 0, 0);
         right.normalize();
