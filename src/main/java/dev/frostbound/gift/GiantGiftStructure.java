@@ -45,7 +45,7 @@ public final class GiantGiftStructure extends Structure {
             int reach = t * 2, x = x0 + (t == 0 ? 0 : dice.nextInt(2 * reach + 1) - reach), z = z0 + (t == 0 ? 0 : dice.nextInt(2 * reach + 1) - reach);
             int y = land(context, x, z, kind.half);
             if (y == Integer.MIN_VALUE || !context.isValidBiome(new GenerationStub(new BlockPos(x, y, z), builder -> {}))) continue;
-            if (Minster.distance(context.seed(), x, z) < 60 || CampStructure.settled(x, z, 24)) return Optional.empty();
+            if (Minster.distance(context.seed(), x, z) < Minster.KEEP_AWAY || CampStructure.settled(x, z, 24)) return Optional.empty();
             BlockPos at = new BlockPos(x, y + 1 - sunk(kind, dice), z);
             long design = dice.nextLong();
             int turn = dice.nextInt(4);

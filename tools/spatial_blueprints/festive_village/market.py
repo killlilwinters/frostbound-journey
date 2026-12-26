@@ -241,7 +241,7 @@ STALLS = dict(
            ("candle candles=2 lit=true", "cocoa_cauldron", "chocolate_bricks"), False),
     chestnuts=("food", "yellow", ("roast_goose", "baked_potato", "bread", "roast_goose", "cooked_salmon", "baked_potato"),
                ("barrel facing=up", FIRE, "barrel facing=up"), True),
-    toys=("gifts", "blue", ("reindeer_plushie", "sled", "snowman_plushie", "toy_block_a", "clockwork_gear", "toy_block_b"),
+    toys=("gifts", "yellow", ("reindeer_plushie", "sled", "snowman_plushie", "toy_block_a", "clockwork_gear", "toy_block_b"),
           ("reindeer_plushie facing=south", "toy_block_c", "snowman_plushie facing=south"), True),
     baubles=("gifts", "green", ("red_ornament_glass", "gold_ornament_glass", "blue_ornament_glass", "solstice_star", "porcelain_angel", "purple_ornament_glass"),
              ("red_ornament_glass", "porcelain_angel rotation=0", "gold_ornament_glass"), True),
@@ -251,7 +251,7 @@ STALLS = dict(
               ("red_gift_block", "gold_gift_block", "blue_gift_block"), False),
     candles=("craft", "purple", ("candle", "red_candle", "white_candle", "lantern", "ice_lantern", "lantern"),
              ("candle candles=4 lit=true", "red_candle candles=3 lit=true", "white_candle candles=4 lit=true"), False),
-    rockets=("craft", "light_blue", ("firework_rocket", "firework_star", "flare", "firework_rocket", "flare_gun", "firework_rocket"),
+    rockets=("craft", "magenta", ("firework_rocket", "firework_star", "flare", "firework_rocket", "flare_gun", "firework_rocket"),
              ("firework_rack", "barrel facing=up", "tnt"), True),
     greenery=("craft", "green", ("holly_bush", "spruce_sapling", "frost_poinsettia", "festive_garland", "holly_bush", "spruce_sapling"),
               ("potted_spruce_sapling", BOUGH, "potted_spruce_sapling"), False),
@@ -494,7 +494,7 @@ def gallery():
         b.box(x, 2, 6, x, 5, 6, "spruce_fence")
         b.set(x, 6, 6, "ice_lantern")
     for x in range(0, 11):
-        cloth = ("blue" if x % 2 else "white") + "_wool"
+        cloth = ("green" if x % 2 else "white") + "_wool"
         b.set(x, 7, 0, cloth + "_slab type=bottom")
         b.set(x, 6, 1, cloth + "_stairs facing=north")
         b.set(x, 6, 2, cloth + "_slab type=bottom")
@@ -639,7 +639,7 @@ def fort():
         b.box(x, 2, 6, x, 2, 6, "snow_bricks")
     for x in (1, 9):
         b.box(x, 6, 0, x, 7, 0, "spruce_fence")
-        b.set(x, 8, 0, ("red" if x == 1 else "blue") + "_wool_slab type=bottom")
+        b.set(x, 8, 0, ("red" if x == 1 else "green") + "_wool_slab type=bottom")
         b.set(x, 6, 6, "ice_lantern")
     b.set(3, 2, 2, "festive_snowman facing=south")
     b.set(7, 2, 2, "festive_snowman facing=south")

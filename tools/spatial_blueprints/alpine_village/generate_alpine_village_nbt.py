@@ -554,14 +554,14 @@ def workshop():
     b.pendant(4, 4, 6, "star_lantern")
     b.put(4, 3, 2, "lantern")
     # Festival rocket rack: striped charges, brass bands and coloured tips.
-    for x, z, color, h in ((6, 10, "blue", 7), (7, 10, "red", 9), (8, 10, "green", 8)):
+    for x, z, color, h in ((6, 10, "purple", 7), (7, 10, "red", 9), (8, 10, "green", 8)):
         b.box(x, 2, z, x, 3, z, "dark_oak_log")
         for y in range(4, h):
             b.put(x, y, z, color+"_wool" if y % 2 else "white_wool")
         b.put(x, h, z, "brass_block")
         b.put(x, h+1, z, color+"_ornament_glass")
     b.box(6, 2, 7, 8, 2, 7, "spruce_slab type=top")
-    for x, color in enumerate(("blue", "red", "green"), 6):
+    for x, color in enumerate(("purple", "red", "green"), 6):
         b.put(x, 3, 7, color+"_candle candles=3")
     return b
 
@@ -788,7 +788,7 @@ PAINT = {
     "ochre_froglight":"fff4ac", "lantern":"ffb541", "star_lantern":"ffe266",
     "ice_lantern":"8deeff", "icing_drip":"bce4ff", "iron_chain":"465472",
     "red_wool":"ce2443", "green_wool":"19704b", "white_wool":"fff2dc",
-    "red_wool_slab":"d42d4c", "blue_wool":"306bbd", "holly_bush":"23754c",
+    "red_wool_slab":"d42d4c", "purple_wool":"7a3fa8", "holly_bush":"23754c",
     LIGHTS:"1b7559", BOUGHS:"114c41", "chest":"b26d32", "barrel":"97512e",
     "brass_block":"df9a41", "candy_cane_block":"ee3751", "campfire":"f27531",
     "packed_ice":"7dbde4", "blue_ice":"4596d4", "chocolate_bricks":"683b36",
@@ -799,7 +799,7 @@ PAINT = {
     "cartography_table":"966243", "smithing_table":"4b3f48", "smoker":"755048",
     "composter":"905534", "hay_block":"e8b043", "iron_trapdoor":"8899a9",
 }
-for dye, color in zip(("red","green","blue","gold"), ("ea354c","28a365","4395f4","ffbe35")):
+for dye, color in zip(("red","green","blue","gold","purple"), ("ea354c","28a365","4395f4","ffbe35","8a4fd0")):
     for suffix in ("_ornament_glass", "_gift_block", "_bed", "_candle"):
         PAINT[dye+suffix] = color
 

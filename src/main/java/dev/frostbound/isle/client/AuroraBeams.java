@@ -33,8 +33,8 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The light of the aurora lamps. Two sheaves of coloured shafts go round from each of them, and whoever stands in their way sees the lamp flash. A lamp beyond the land that is drawn is moved in to where it can still be
- * seen and made smaller by as much, so that nothing about it changes on the way there.
+ * The light of the aurora lamps. Two sheaves of coloured shafts go round from each of them, and whoever stands in their way sees the lamp flash. A lamp can be seen from far beyond the
+ * land that is drawn: the haze there does not reach it (aurora_light.vsh), but a hill or a church in front of it hides it.
  */
 public final class AuroraBeams {
     /** Once round, in ticks. */
@@ -57,7 +57,7 @@ public final class AuroraBeams {
 
     private static RenderPipeline pipeline(@Nullable OitStage stage) {
         return PIPELINES.computeIfAbsent(Optional.ofNullable(stage), s -> RenderPipelines.finishDynamicPipeline(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-                .withVertexShader("core/rendertype_lightning").withFragmentShader("core/rendertype_lightning").withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+                .withVertexShader(Frostbound.id("core/aurora_light")).withFragmentShader("core/rendertype_lightning").withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
                 .withPrimitiveTopology(PrimitiveTopology.QUADS).withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false)),
             Frostbound.id("aurora_light"), true, stage, plain -> plain.withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING)), layered -> layered.withShaderDefine("OIT_ADDITIVE"), null, (String) null));
     }
@@ -67,18 +67,16 @@ public final class AuroraBeams {
         ClientLevel level = mc.level;
         if (level == null || lights == null || lights.stars().isEmpty() || !lights.dimension().equals(level.dimension())) return;
         Vec3 eye = event.getLevelRenderState().cameraRenderState.pos;
-        double time = level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), edge = mc.options.getEffectiveRenderDistance() * 16 * 0.8;
+        double time = level.getGameTime() + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         // by day the sky is brighter than any lamp
         float sun = level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, eye), night = 0.42F + 0.58F * Math.clamp(0.5F - 2.2F * Mth.cos(sun * Mth.DEG_TO_RAD), 0F, 1F);
         if (ClientFrostState.blizzard()) night *= 0.6F;
         for (BlockPos star : lights.stars()) {
             Vec3 way = Vec3.atCenterOf(star).subtract(eye);
-            double far = way.length();
-            float drawn = far > edge ? (float) (edge / far) : 1, strength = night;
+            float strength = night;
             var pose = event.getPoseStack();
             pose.pushPose();
-            pose.translate(way.x * drawn, way.y * drawn, way.z * drawn);
-            pose.scale(drawn, drawn, drawn);
+            pose.translate(way.x, way.y, way.z);
             Vector3f toEye = new Vector3f((float) -way.x, (float) -way.y, (float) -way.z);
             float turn = (float) ((time + Math.floorMod(star.getX() * 31L + star.getZ() * 17L, ROUND)) % ROUND) / ROUND * Mth.TWO_PI;
             event.getSubmitNodeCollector().submitCustomGeometry(pose, LIGHT, (at, out) -> lamp(at, out, toEye, turn, (float) time, strength));

@@ -9,6 +9,8 @@ import dev.frostbound.nether.EverfrostIcicleBlock;
 import dev.frostbound.nether.NetherModule;
 import dev.frostbound.tale.ArchiveBlocks;
 import dev.frostbound.tale.CandleShrineBlock;
+import dev.frostbound.tale.SleighBellBlock;
+import dev.frostbound.tale.TaleBlocks;
 import dev.frostbound.worldgen.FrostboundBiomes;
 import dev.frostbound.worldgen.feature.FeatureUtil;
 import java.util.ArrayList;
@@ -28,6 +30,7 @@ import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -191,16 +194,17 @@ final class DeadZone {
                 if (!Abbey.bare(s, s.u(x, z), s.v(x, z)) ) continue;
                 BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, 0, z);
                 int top = b.level().getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-                for (int y = top; y > top - 60 && y > b.level().getMinY() + 1; y--) {
+                for (int y = top; y > Math.min(top - 60, s.heart().getY() - 2) && y > b.level().getMinY() + 1; y--) {      // also under the roof of the church, which is higher than that
                     BlockState now = b.get(p.setY(y));
                     if (soil(now)) break;
-                    if (FeatureUtil.isFoliage(now) || now.is(BlockTags.LOGS) && grown(p)) gone.add(p.immutable());
+                    if (FeatureUtil.isFoliage(now) || petal(now) || now.is(TaleBlocks.GIANT_BELLFLOWER_STEM.get()) || now.is(BlockTags.LOGS) && grown(p)) gone.add(p.immutable());
                 }
             }
             for (BlockPos p : gone) {
                 set(p, AIR);
                 if (b.get(p.above()).getBlock() instanceof SnowLayerBlock) set(p.above(), AIR);
             }
+            for (BlockPos p : gone) for (BlockPos q = p.below(); hangs(b.get(q)); q = q.below()) set(q, AIR);          // and whatever it had on its branches
         }
 
         /** Everything in one column, from the top down to a few blocks below the ground. */
@@ -340,7 +344,9 @@ final class DeadZone {
         /** What the frost makes of one thing that grew, burned or stood here. The same thing if it leaves it alone. */
         private BlockState frozen(BlockPos p, BlockState now, double share, boolean glazed, boolean warm, boolean open) {
             Block block = now.getBlock();
-            if (FeatureUtil.isFoliage(now)) return !glazed ? now : KeeperBlocks.ICE_BOUND_LEAVES.get().defaultBlockState();
+            if (hangs(now) && b.get(p.above()).isAir()) return AIR;                                          // what it hung from has fallen in
+            if (FeatureUtil.isFoliage(now) || petal(now)) return !glazed ? now : block instanceof SlabBlock ? AIR : KeeperBlocks.ICE_BOUND_LEAVES.get().defaultBlockState();
+            if (now.is(TaleBlocks.GIANT_BELLFLOWER_STEM.get())) return !glazed ? now : KeeperBlocks.ICE_BOUND_LOG.get().withPropertiesOf(now);
             if (now.is(BlockTags.LOGS)) return glazed && grown(p) ? KeeperBlocks.ICE_BOUND_LOG.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, now.getOptionalValue(RotatedPillarBlock.AXIS).orElse(Direction.Axis.Y)) : now;
             if (now.is(Blocks.WATER)) return open && now.getFluidState().isSource() && field(s.seed(), p.getX() / 31.0, p.getZ() / 31.0, 58) < share * 1.5 ? Blocks.ICE.defaultBlockState() : now;
             if (now.is(Blocks.LAVA)) return share < 1 ? now : Blocks.OBSIDIAN.defaultBlockState();
@@ -368,8 +374,20 @@ final class DeadZone {
             return field(s.seed(), x * 0.13, z * 0.13, 57) > 0.6;
         }
 
-        /** Whether this log is part of a tree: up along it, or right beside it, there are leaves. */
+        /** Whether this log is part of a tree: there are leaves on it, or it is a branch of one that has some. */
         private boolean grown(BlockPos p) {
+            if (leafy(p)) return true;
+            Direction.Axis lies = b.get(p).getOptionalValue(RotatedPillarBlock.AXIS).orElse(Direction.Axis.Y);
+            if (lies == Direction.Axis.Y) return false;
+            for (Direction d : new Direction[]{Direction.fromAxisAndDirection(lies, Direction.AxisDirection.POSITIVE), Direction.fromAxisAndDirection(lies, Direction.AxisDirection.NEGATIVE)}) {
+                BlockPos q = p.relative(d);
+                for (int k = 0; k < 8 && b.reach(q.relative(d)) && (b.get(q).is(b.get(p).getBlock()) || b.get(q).is(KeeperBlocks.ICE_BOUND_LOG.get())); k++, q = q.relative(d)) if (leafy(q)) return true;
+            }
+            return false;
+        }
+
+        /** Whether there are leaves up along this log, or right beside it. */
+        private boolean leafy(BlockPos p) {
             BlockPos.MutableBlockPos q = p.mutable();
             for (int k = 0; k < 28; k++) {
                 for (Direction d : Direction.Plane.HORIZONTAL) {
@@ -388,6 +406,16 @@ final class DeadZone {
         void caught(int x0, int z0) {
             Caught.place(b, s, dom, x0, z0);
         }
+    }
+
+    /** The great bells of the ice meadow glow like lamps, and nothing does that here. */
+    private static boolean petal(BlockState now) {
+        return now.is(TaleBlocks.BELLFLOWER_PETAL_BLOCK.get()) || now.is(TaleBlocks.CRYSTAL_BELLFLOWER_BLOSSOM.get()) || now.is(TaleBlocks.BELLFLOWER_PETAL_STAIRS.get()) || now.is(TaleBlocks.BELLFLOWER_PETAL_SLAB.get());
+    }
+
+    /** What trees carry on their branches: a chain, a bell, a lantern. */
+    private static boolean hangs(BlockState now) {
+        return now.is(Blocks.IRON_CHAIN) && now.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y || now.getBlock() instanceof SleighBellBlock || now.getBlock() instanceof LanternBlock && now.getValue(LanternBlock.HANGING);
     }
 
     private static boolean growth(BlockState now) {

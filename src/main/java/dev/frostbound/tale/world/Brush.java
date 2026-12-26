@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
 
 /**
@@ -151,6 +152,11 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
             || block instanceof SignBlock || block instanceof ButtonBlock || block instanceof BaseTorchBlock || block instanceof CakeBlock;
     }
 
+    /** Whether it is fixed to a wall that is out of reach, and so not one of ours. */
+    private boolean leansOut(BlockPos p, BlockState s) {
+        return s.hasProperty(BlockStateProperties.HORIZONTAL_FACING) && !reach(p.relative(s.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite()));
+    }
+
     /** Joins what was placed to its neighbours, and the neighbours that an earlier chunk has placed to it. */
     void finish() {
         Set<BlockPos> all = new LinkedHashSet<>(joints);
@@ -158,7 +164,7 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
         joints.clear();
         for (BlockPos p : all) {
             BlockState s = get(p);
-            if (light(s) && !s.canSurvive(level, p)) FeatureUtil.setForce(level, p, AIR);
+            if (light(s) && (leansOut(p, s) || !s.canSurvive(level, p))) FeatureUtil.setForce(level, p, AIR);
         }
         for (BlockPos p : all) {
             BlockState s = get(p);
@@ -193,7 +199,7 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
 
     /** Hangs a lamp or a bell on {@code links} links of chain under a holder. {@code top} is the first block in the air. */
     boolean hang(BlockPos top, int links, Supplier<? extends Block> what) {
-        if (!Block.canSupportCenter(level, top.above(), Direction.DOWN)) return false;
+        if (!reach(top) || !Block.canSupportCenter(level, top.above(), Direction.DOWN)) return false;
         for (int k = 0; k <= links + 1; k++) if (!get(top.below(k)).isAir() || !reach(top.below(k))) return false;
         for (int k = 0; k < links; k++) FeatureUtil.set(level, top.below(k), CHAIN);
         BlockState state = what.get().defaultBlockState();

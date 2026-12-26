@@ -355,10 +355,10 @@ def gallery(b):
             h = 7 + min(2, z-1, 10-z)
             if h > 7:
                 b.put(x, h-1, z, "spruce_planks")
-            b.put(x, h, z, "blue_wool" if x % 2 == 0 else "white_wool")
+            b.put(x, h, z, "green_wool" if x % 2 == 0 else "white_wool")
         b.put(x, 6, 9, "dark_oak_log axis=x")
         if x % 2 == 0:
-            b.put(x, 6, 10, "blue_wool")
+            b.put(x, 6, 10, "green_wool")
     for i, x in enumerate(range(24, 37, 3)):
         y = 3 + i % 2
         b.put(x, y, 3, "air")
@@ -380,7 +380,7 @@ def gallery(b):
             if abs(x)+abs(y) < 4:
                 b.put(30+x, 10+y, 10, "red_candy_block" if r != 1 else "white_candy_block")
     for x in (26, 34):
-        b.put(x, 8, 10, "blue_banner")
+        b.put(x, 8, 10, "green_banner")
 
 
 def stall(b, x, z, facing, color, stock):
@@ -406,7 +406,7 @@ def stall(b, x, z, facing, color, stock):
             continue
         for v in span(0, 3):
             put(u, 1, v, "spruce_planks")
-        put(u, 2, 0, color + "_toy_planks" if u % 2 else "cream_toy_planks")
+        put(u, 2, 0, ("yellow" if color == "green" else color) + "_toy_planks" if u % 2 else "cream_toy_planks")
         put(u, 2, 3, "peppermint_planks")
         put(u, 5, 3, "spruce_planks")
         if u % 2 == 0:
@@ -472,8 +472,8 @@ def fair():
     gallery(b)
     stall(b, 6, 15, "east", "red", ("gold_gift_block", "brass_block", GOLD))
     stall(b, 34, 15, "west", "red", ("red_gift_block", "blue_gift_block", "green_gift_block"))
-    stall(b, 6, 25, "east", "blue", ("toy_block_a", "toy_block_b", "toy_block_c"))
-    stall(b, 34, 25, "west", "blue", ("gold_ornament_glass", "ice_lantern", "red_ornament_glass"))
+    stall(b, 6, 25, "east", "yellow", ("toy_block_a", "toy_block_b", "toy_block_c"))
+    stall(b, 34, 25, "west", "green", ("gold_ornament_glass", "ice_lantern", "red_ornament_glass"))
     stall(b, 10, 34, "north", "red", ("candy_cane_block", "red_gumdrop_block", "icing_snow"))
     stall(b, 30, 34, "north", "red", ("holly_bush", "green_gift_block", "star_lantern"))
     hearth(b)
@@ -596,9 +596,9 @@ PAINT = {
     SNOW:"e4f2ff", "snow":"ffffff", "stone_bricks":"70859b", "stone_brick_slab":"9db0bd",
     "packed_ice":"80c9f6", "spruce_planks":"aa7249", "spruce_log":"744129",
     "spruce_fence":"935633", "spruce_stairs":"ae7046", "dark_oak_log":"4e3040",
-    "dark_oak_planks":"633e37", "dark_oak_slab":"6e4531", "blue_wool":"2650cd",
+    "dark_oak_planks":"633e37", "dark_oak_slab":"6e4531", "green_wool":"2f7a3c", "yellow_wool":"f2c23a",
     "white_wool":"fff5de", "red_wool":"cc203d", "blue_toy_planks":"265599",
-    "cream_toy_planks":"ffe1a6", "red_toy_planks":"b32338", "peppermint_planks":"ffada8",
+    "cream_toy_planks":"ffe1a6", "red_toy_planks":"b32338", "yellow_toy_planks":"e0ae3c", "peppermint_planks":"ffada8",
     "red_candy_block":"ed3242", "white_candy_block":"fff6ee", "candy_cane_block":"ef425b",
     "brass_block":"d99536", GOLD:"ffcd36", "iron_chain":"495b78", "lantern":"ffb541",
     "star_lantern":"ffe266", "ice_lantern":"7cefff", "sea_lantern":"c2ffff",
@@ -608,7 +608,7 @@ PAINT = {
     "chocolate_bricks":"5f3122", "barrel":"a1653b", "campfire":"ff691e",
     "polished_blackstone_slab":"333744", "holly_bush":"228160", "water_cauldron":"5f3831",
     LIGHTS:"197552", BOUGHS:"0b5646", "silver_tinsel_vine":"e4f6ff", "gold_tinsel_vine":"ffcb42",
-    "red_banner":"e43142", "blue_banner":"3059db", "ornament_cap":"c69851", "glass":"b2edef",
+    "red_banner":"e43142", "green_banner":"2f7a3c", "yellow_banner":"f2c23a", "ornament_cap":"c69851", "glass":"b2edef",
     "bell":"ffb031", "lever":"76869c", "target":"ff8762", "aurora_star_block":"63fff5",
     "red_gumdrop_block":"e23655", "white_icing_block":"fff6f0", "icing_snow":"fff4da",
     "porcelain_angel":"ecebe7", "toy_block_a":"eb9857", "toy_block_b":"55c5b9", "toy_block_c":"ef6557",

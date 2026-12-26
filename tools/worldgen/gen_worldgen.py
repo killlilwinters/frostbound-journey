@@ -571,6 +571,8 @@ def keep_clear() -> None:
     for name, cfg in PLACED.items():
         if step_of(fb(name)) in (2, 4) or name in ("lollipops", "giant_lollipops", "peppermint_trees", "holly_thickets"):
             cfg["placement"].append({"type": f"{NS}:clear_of_structures"})
+        elif name in ("great_silver_birches", "slender_silver_birches", "giant_bellflowers", "canopy_trees"):   # at the cathedral the frost gets them
+            cfg["placement"].append({"type": f"{NS}:clear_of_structures", "cathedral": False})
 
 
 def step_of(placed_id: str) -> int:

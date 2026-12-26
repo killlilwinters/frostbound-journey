@@ -1,5 +1,6 @@
 package dev.frostbound.worldgen.feature;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import dev.frostbound.Frostbound;
 import dev.frostbound.tale.world.Minster;
@@ -12,9 +13,12 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 
-/** Keeps the big scenery off our villages, our outposts and the land round the cathedral: no toy train in a living room, no lollipop through a castle wall. */
-public record ClearOfStructuresFilter() implements PlacementFilter {
-    public static final MapCodec<ClearOfStructuresFilter> CODEC = MapCodec.unit(new ClearOfStructuresFilter());
+/**
+ * Keeps the big scenery off our villages, our outposts and the land round the cathedral: no toy train in a living room, no lollipop through a castle wall.
+ * Great trees are kept off the villages only: at the {@code cathedral} they may grow, and the frost makes ice of them.
+ */
+public record ClearOfStructuresFilter(boolean cathedral) implements PlacementFilter {
+    public static final MapCodec<ClearOfStructuresFilter> CODEC = Codec.BOOL.optionalFieldOf("cathedral", true).xmap(ClearOfStructuresFilter::new, ClearOfStructuresFilter::cathedral);
     private static final int MARGIN = 8;
 
     @Override
@@ -25,8 +29,8 @@ public record ClearOfStructuresFilter() implements PlacementFilter {
         return true;
     }
 
-    private static boolean taken(WorldGenLevel level, int x, int z) {
-        if (Minster.touches(level, x, z, 0)) return true;
+    private boolean taken(WorldGenLevel level, int x, int z) {
+        if (cathedral && Minster.touches(level, x, z, 0)) return true;
         var chunk = level.getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z), ChunkStatus.STRUCTURE_REFERENCES, false);
         if (chunk == null) return false;
         var names = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);

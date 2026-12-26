@@ -26,6 +26,10 @@
           0
         ]
       }
+    },
+    {
+      "type": "frostbound:clear_of_structures",
+      "cathedral": false
     }
   ]
 }
