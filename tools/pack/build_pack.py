@@ -32,10 +32,6 @@ FILES = [
     ("XjCc6uJn", "shaderpacks", "required", "unsupported", None),  # Sildur's 2.03 Extreme-VL
 ]
 
-# Joining a friend's world through Steam. Repaired by us, see e4steam_fix/README.md, so it cannot be fetched from its author.
-E4STEAM = OUT / "e4steam" / "e4steam-neoforge-mc26.4-26.4.1-v0.3.10-frostbound.jar"
-E4STEAM_LICENSE = "Apache 2.0, https://github.com/Kamilhik/e4steam (changed by us, see META-INF/CHANGED-BY-FROSTBOUND.txt inside)"
-
 
 def properties():
     text = (ROOT / "gradle.properties").read_text(encoding="utf-8")
@@ -75,9 +71,8 @@ def main():
     props = properties()
     version = props["mod_version"]
     jar = ROOT / "build" / "libs" / f"{props['mod_id']}-{version}.jar"
-    for needed in (jar, E4STEAM):
-        if not needed.exists():
-            raise SystemExit(f"{needed} is missing, see tools/pack/README.md")
+    if not jar.exists():
+        raise SystemExit(f"{jar} is missing, see tools/pack/README.md")
 
     listed, carried, credits = [], [], []
     for name, folder, client, server, license_text in FILES:
@@ -93,9 +88,8 @@ def main():
             carried.append((f"{folder}/{file['filename']}", download(file)))
             credits.append(f"{file['filename']}\n    {license_text}\n")
         print(f"{file['size'] / 1e6:6.1f} MB  {listed[-1]['path']}")
-    credits.append(f"{E4STEAM.name}\n    {E4STEAM_LICENSE}\n")
 
-    own = [(f"mods/{jar.name}", jar), (f"mods/{E4STEAM.name}", E4STEAM)]
+    own = [(f"mods/{jar.name}", jar)]
     settings = [(p.relative_to(HERE / "overrides").as_posix(), p) for p in sorted((HERE / "overrides").rglob("*")) if p.is_file()]
 
     index = {

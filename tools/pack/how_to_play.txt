@@ -1,7 +1,8 @@
 THE FROSTBOUND JOURNEY - HOW TO PLAY
 with the normal Minecraft launcher, no other launcher needed
 
-You need: a Microsoft account that owns Minecraft: Java Edition, and Steam.
+You need: a Microsoft account that owns Minecraft: Java Edition, and Radmin VPN
+(free, it puts your computers into one network).
 
 
 ONE TIME ONLY
@@ -35,22 +36,29 @@ ONE TIME ONLY
      the front, with a space after it.
    Press Save.
 
+7. Install Radmin VPN.
+   https://www.radmin-vpn.com
+   One of you: Network, Create Network, choose a name and a password.
+   Everybody else: Network, Join Network, the same name and password.
+
 
 EVERY TIME YOU PLAY
 
-1. Start Steam and sign in. Your friends will see you playing "Spacewar".
-   That is normal, it is how the game connects.
+1. Open Radmin VPN and check that it is switched on and shows your friends.
 2. In the Minecraft Launcher, pick "neoforge" and press Play.
-   Do not start the launcher through Steam.
-3. Accept the Steam invite of the friend who opened the world.
-   Or: Multiplayer, Direct Connection, and paste the green address they send you.
+3. When your friend has opened the world: Multiplayer, Direct Connection, and type
+   the friend's Radmin address with :25565 behind it, like 26.12.34.56:25565
 
 
 OPENING THE WORLD (only one of you, the one with the strongest PC)
 
-1. Open your world, press Esc, then "Open to LAN". Pick "Steam friends".
-2. Press "Invite Steam friends" in the chat, or send them the green address.
-3. The world is only open while you are in it.
+1. Open your world, press Esc, then "World Options...".
+2. Under "Multiplayer", switch LAN to ON and type 25565 as the port number.
+   Then press "Apply Changes".
+3. If Windows asks about the firewall, allow both private and public networks.
+4. Send your friends your address. It is the number that starts with 26. at the
+   top of Radmin VPN. Send it only to them.
+5. The world is only open while you are in it.
 
 
 IF SOMETHING IS WRONG
@@ -60,4 +68,5 @@ IF SOMETHING IS WRONG
 - It stutters: press K to switch the shaders off. Set the render distance to 8
   or 10 in Options, Video Settings. The far land stays visible anyway.
 - It crashes at the start: send the file C:\Frostbound\logs\latest.log
-- You cannot join: everyone needs exactly the same files from this folder.
+- You cannot join: everyone needs exactly the same files from this folder. Then check
+  that Radmin VPN shows the friend who opened the world as online.

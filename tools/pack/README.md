@@ -19,18 +19,13 @@ This makes two files in `build/pack/`, with exactly the same mods and settings:
 - **Settings:** Sildur's High is on from the start (Extreme-VL only in the `.mrpack`, for strong graphics cards), warm lamps, brighter moonlight, `minlight=0.020` so that the
   Nether is not black, and Distant Horizons with 48 chunks and vertical quality "High".
 
-## e4steam, repaired
+## Playing together
 
-[e4steam](https://github.com/Kamilhik/e4steam) lets friends join through Steam. Its release 0.3.10 for NeoForge keeps **every** world from opening on Minecraft 26.4.1:
-the game accepts only its own kind of permission check on a command, and e4steam puts another one on `/e4steam`, `/ban`, `/banlist` and `/pardon`.
+Minecraft 26.4.1 can only open a world on the local network, so everybody installs [Radmin VPN](https://www.radmin-vpn.com) and joins the same network there.
+No mod is needed for it. `how_to_play.txt` has the steps.
 
-`e4steam_fix/neoforge.patch` and `e4steam_fix/make.py` repair that. To build the file again:
+The pack used to carry e4steam (joining through Steam), repaired for NeoForge 26.4.1. If it is ever wanted again: commit `d54f73c`, `tools/pack/e4steam_fix`.
 
-1. Clone e4steam at `v0.3.10`, apply `neoforge.patch`.
-2. Compile `CommandPermissionCompat.java` and `E4steamClient.java` from `common/src/minecraft26.4/java` against the released jar, the patched Minecraft jar and the
-   NeoForge jar (`javac --release 25`).
-3. `python tools/pack/e4steam_fix/make.py <released jar> <class folder> build/pack/e4steam/e4steam-neoforge-mc26.4-26.4.1-v0.3.10-frostbound.jar`
-
-As soon as there is an official version that works, use that one instead.
+## Good to know
 
 Sodium warns at every start that NeoForge "replaces terrain shaders". That is NeoForge's own `terrain.vsh`, not ours, and it does no harm.
