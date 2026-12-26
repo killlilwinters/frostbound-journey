@@ -73,6 +73,8 @@ keep shining, the ghost ship gets its green glow, and the ice stays ice as far a
 **Our settings, if you want exactly the same look:**
 
 - **Sildur's:** *Shadows Render Distance* 300, *Shadows Resolution* 4096, *Moonlight* 0.006, and for the light of lamps red 1.2, green 0.7, blue 0.4.
+- **Sildur's, before you go to the Nether:** *Minimum Light* 0.020 (Advanced Settings, Emissive Light). Out of the box, the pack leaves the Nether almost
+  black. This also brightens caves and nights a little, so turn it back to 0.003 afterwards if you like them dark.
 - **Distant Horizons:** *Vertical Quality* High (with Medium, bridges and towers look smeared from far away) and a render distance of 48 chunks.
 
 **Good to know:**

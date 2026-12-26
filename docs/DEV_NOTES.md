@@ -234,4 +234,6 @@ The rule for every texture and model, set by the user on 2026-12-22 after the fi
   setting of Distant Horizons cannot do it: beside Iris it is always "complete".
 - Distant Horizons: vertical quality "Medium" smears the top block down thin pillars. "High" does not.
 - Sildur's tilts the path of sun and moon by 40 degrees. The moon stands between the cathedral's towers only with this pack.
-- Tried together: Iris 1.12.5, Sodium 0.9.4, Sildur's 2.03 Extreme-VL, Distant Horizons 3.5.0, in the Overworld and in Santa's realm. Not yet in the Nether.
+- Sildur's gives no Nether any light of its own beyond its option `minlight`. At the default 0.003 ours is close to black, at 0.020 one sees the way.
+- Tried together: Iris 1.12.5, Sodium 0.9.4, Sildur's 2.03 (Extreme-VL and High) and Distant Horizons 3.5.0, in the Overworld, the Nether and Santa's realm.
+- For AutoShot: `key k` twice loads a changed shader option. `key r`, meant for that, did nothing.
