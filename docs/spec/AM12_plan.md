@@ -57,5 +57,5 @@ Structure `frostbound:aurora_lighthouse`: rare (1400 to 2200 blocks apart), deep
 
 ## Open, for the user
 
-- Where the two sounds come from, before the mod is published anywhere.
+- Where the two sounds come from. Settled on 2026-12-26: made by Claude for the user from CC0 recordings, see `addon4_camps_and_screamers.md`.
 - Their own idea for a monster on the ship.

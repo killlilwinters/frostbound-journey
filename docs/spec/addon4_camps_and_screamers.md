@@ -50,4 +50,5 @@ place in the world, and this one has to come from behind.
 - It has to be scary, not funny: muted, soulless, no pupils, no cartoon contrast (see the native look rules in `docs/DEV_NOTES.md`).
 - Exists already: Frost Wraiths, `OutpostStructure` and `castle/RaiderCastle` (variation by seed), the Frost Legion, the "Aurora Star" ore, loot
   generators. Camps are small, so they can be built by the same code-drawn canvas: silhouette first, never a box to fill.
-- Rights: ask the user where the two sounds come from before the mod is published anywhere.
+- Rights, settled (user, 2026-12-26): Claude made both sounds for the user in another chat, out of violin and drum recordings of the VSCO 2 Community Edition. That library is
+  CC0 (public domain; license looked up at https://github.com/sgossner/VSCO-2-CE), so they may be published with the mod, and no credit is needed. The README gives one anyway.

@@ -175,6 +175,8 @@ scene with one of `tools/autoshot/scenes/*.py`, then run `./gradlew runAutoshot 
 - [NeoForge](https://neoforged.net/) 26.4.1 on Minecraft 26.4.1, with
   [TerraBlender](https://github.com/Glitchfiend/TerraBlender) for biomes and [GeckoLib](https://github.com/bernie-g/geckolib) for animated mobs
 - Idea, design and art direction (and the New Year's Eve deadline) by Maksym ✨
+- The bells and the scream of the thing that crawls out of the ground: arranged by Claude in a chat with Maksym, from recordings of the free orchestra library
+  [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (public domain, CC0). Thank you for giving it away! 🎻
 
 ## 🤖 The AI models that helped
 
