@@ -1,0 +1,63 @@
+THE FROSTBOUND JOURNEY - HOW TO PLAY
+with the normal Minecraft launcher, no other launcher needed
+
+You need: a Microsoft account that owns Minecraft: Java Edition, and Steam.
+
+
+ONE TIME ONLY
+
+1. Install Java 25.
+   https://adoptium.net/temurin/releases/?version=25
+   Pick Windows, x64, the .msi file. Keep pressing Next.
+
+2. Install the Minecraft Launcher and sign in.
+   https://www.minecraft.net/download
+   Open it once, then close it.
+
+3. Install NeoForge.
+   https://maven.neoforged.net/releases/net/neoforged/neoforge/{neoforge}/neoforge-{neoforge}-installer.jar
+   Double-click the file, leave "Install client" selected, press OK.
+   Take exactly this version ({neoforge}).
+
+4. Unzip our file, and move the folder "Frostbound" to C:\
+   so that you have C:\Frostbound with "mods" and "config" in it.
+
+5. Get the shaders (the pretty light).
+   https://modrinth.com/shader/sildurs-vibrant-shaders/version/ZQJe6Mwe
+   Press Download, and put the file into C:\Frostbound\shaderpacks
+   Do NOT unzip it, and do not rename it.
+
+6. Open the Minecraft Launcher, go to "Installations", and find "neoforge".
+   Press the three dots, then Edit:
+   - Game Directory: Browse, pick C:\Frostbound
+   - More Options, JVM Arguments: change -Xmx2G to -Xmx6G if your PC has 16 GB
+     of memory, or to -Xmx4G if it has 8 GB. If there is no -Xmx2G, type it at
+     the front, with a space after it.
+   Press Save.
+
+
+EVERY TIME YOU PLAY
+
+1. Start Steam and sign in. Your friends will see you playing "Spacewar".
+   That is normal, it is how the game connects.
+2. In the Minecraft Launcher, pick "neoforge" and press Play.
+   Do not start the launcher through Steam.
+3. Accept the Steam invite of the friend who opened the world.
+   Or: Multiplayer, Direct Connection, and paste the green address they send you.
+
+
+OPENING THE WORLD (only one of you, the one with the strongest PC)
+
+1. Open your world, press Esc, then "Open to LAN". Pick "Steam friends".
+2. Press "Invite Steam friends" in the chat, or send them the green address.
+3. The world is only open while you are in it.
+
+
+IF SOMETHING IS WRONG
+
+- "Sodium" warns at the start about NeoForge and an incompatible resource pack:
+  ignore it. It means a file of NeoForge itself, and the game works fine.
+- It stutters: press K to switch the shaders off. Set the render distance to 8
+  or 10 in Options, Video Settings. The far land stays visible anyway.
+- It crashes at the start: send the file C:\Frostbound\logs\latest.log
+- You cannot join: everyone needs exactly the same files from this folder.

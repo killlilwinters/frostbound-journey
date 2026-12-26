@@ -1,0 +1,5 @@
+Moonlight=0.006
+emissive_B=0.4
+emissive_G=0.7
+emissive_R=1.2
+minlight=0.020
