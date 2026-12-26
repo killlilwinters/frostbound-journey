@@ -38,7 +38,7 @@ place in the world, and this one has to come from behind.
 | File | Length | What happens when (measured) |
 |---|---|---|
 | `ding_boom_mono.ogg` | 5.2 s | three dings at 0.1, 0.5 and 0.9 s, the boom at **1.3 s**, then a long rumble |
-| `ding_boom_scream_mono.ogg` | 5.5 s | quicker dings at 0.1, 0.3 and 0.5 s, the boom at **0.7 s**, a scream from about 1.7 to 2.6 s |
+| `ding_boom_scream_mono.ogg` | 5.5 s | quicker dings at 0.1, 0.3 and 0.5 s, the boom at **0.7 s**, a shrill violin from about 1.7 to 2.6 s (no voice, whatever the file name says: the user listened) |
 
 ## Notes for whoever builds it (Claude's ideas, not decided)
 
