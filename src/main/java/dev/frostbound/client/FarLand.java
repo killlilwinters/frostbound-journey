@@ -2,7 +2,9 @@ package dev.frostbound.client;
 
 import com.seibel.distanthorizons.api.DhApi;
 import com.seibel.distanthorizons.api.enums.rendering.EDhApiTerrainRenderPass;
+import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBeforeFogRenderEvent;
 import com.seibel.distanthorizons.api.methods.events.abstractEvents.DhApiBlockStateWrapperCreatedEvent;
+import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiCancelableEventParam;
 import com.seibel.distanthorizons.api.methods.events.sharedParameterObjects.DhApiEventParam;
 import dev.frostbound.Frostbound;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,6 +15,7 @@ import net.neoforged.fml.ModList;
 /**
  * The land beyond the drawn chunks, for players who have Distant Horizons. Shader packs do not darken far blocks that can be seen through when there is only sky behind them,
  * so by night our frozen woods would glow along the whole horizon. From that far away nobody looks through a tree of ice, so there it is as solid as any other.
+ * And the far land has a fog of its own, which knows nothing of our blizzards: without a word from us the hills would shine right through the storm.
  * The mod does not need Distant Horizons, and without it nothing here is ever loaded.
  */
 public final class FarLand {
@@ -24,6 +27,24 @@ public final class FarLand {
             Solid.bind();
         } catch (LinkageError | RuntimeException e) {
             Frostbound.LOGGER.warn("This Distant Horizons is not the one we know, so our ice may glow from far away", e);
+        }
+        try {
+            Storm.bind();
+        } catch (LinkageError | RuntimeException e) {
+            Frostbound.LOGGER.warn("This Distant Horizons is not the one we know, so far hills may shine through a blizzard", e);
+        }
+    }
+
+    private static final class Storm extends DhApiBeforeFogRenderEvent {
+        private static void bind() { DhApi.events.bind(DhApiBeforeFogRenderEvent.class, new Storm()); }
+
+        @Override
+        public void beforeRender(DhApiCancelableEventParam<EventParam> event) {
+            float storm = BlizzardClient.beyond();
+            if (storm <= 0.0F) return;
+            var fog = event.value.getFogRenderParam();
+            fog.setFarFogMinThickness(Math.max(fog.getFarFogMinThickness(), storm));
+            fog.setFarFogMaxThickness(Math.max(fog.getFarFogMaxThickness(), storm));
         }
     }
 

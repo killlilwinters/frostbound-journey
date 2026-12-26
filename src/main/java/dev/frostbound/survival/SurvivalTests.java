@@ -65,7 +65,30 @@ public final class SurvivalTests {
         tests.register("lollipops", () -> SurvivalTests::lollipops);
         tests.register("string_lights", () -> SurvivalTests::stringLights);
         tests.register("solid_blocks", () -> SurvivalTests::solidBlocks);
+        tests.register("sight_in_a_blizzard", () -> SurvivalTests::sightInABlizzard);
         tests.register(bus);
+    }
+
+    /** In the thick of a storm one sees what is close and nothing far away, whoever has changed the fog before us. */
+    private static void sightInABlizzard(GameTestHelper t) {
+        float edge = 192.0F;
+        float[][] skies = {{0.0F, 1024.0F}, {-160.0F, 768.0F}, {4.206942E14F, 4.206942E19F}, {Float.MAX_VALUE, Float.MAX_VALUE}};       // clear, rain, Distant Horizons, anything worse
+        for (float[] sky : skies) {
+            String name = " under a sky of " + sky[0] + ".." + sky[1];
+            StormFog full = StormFog.of(1.0F, sky[0], sky[1], 32.0F, edge);
+            t.assertTrue(full.over(5.0F) == 0.0F, "A blizzard hides what is right in front of you" + name);
+            t.assertTrue(full.over(20.0F) > 0.3F && full.over(20.0F) < 0.7F, "Twenty blocks away is not half gone" + name);
+            t.assertTrue(full.over(33.0F) == 1.0F, "One sees through a blizzard" + name);
+            float before = -1.0F;
+            for (int i = 0; i <= 100; i++) {
+                StormFog fog = StormFog.of(i / 100.0F, sky[0], sky[1], 32.0F, edge);
+                t.assertTrue(Float.isFinite(fog.start()) && fog.end() > fog.start(), "Broken fog at strength " + i + name);
+                t.assertTrue(fog.over(edge) >= before - 0.001F, "The storm gets thinner while it grows, at strength " + i + name);
+                before = fog.over(edge);
+            }
+            t.assertTrue(before == 1.0F, "The far hills shine through" + name);
+        }
+        t.succeed();
     }
 
     private static void snowSteps(GameTestHelper t) {

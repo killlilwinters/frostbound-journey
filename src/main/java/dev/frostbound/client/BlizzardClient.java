@@ -8,6 +8,7 @@ import dev.frostbound.registry.ModParticles;
 import dev.frostbound.registry.ModSounds;
 import dev.frostbound.skill.Skills;
 import dev.frostbound.skill.WinterSkill;
+import dev.frostbound.survival.StormFog;
 import dev.frostbound.survival.Exposure;
 import dev.frostbound.worldgen.FrostboundBiomes;
 import net.minecraft.client.Minecraft;
@@ -43,13 +44,14 @@ public final class BlizzardClient {
     private static WindLoopSound outdoorLoop;
     private static WindLoopSound indoorLoop;
     private static int gustCooldown = 200;
-    /** Blocks around the camera that stay crisp in a whiteout: enough to fight in. */
-    private static final float NEAR_CLEAR = 7.0F;
+    /** 0..1, how much of the storm lies over the last drawn chunks, and so over all the land behind them. */
+    private static float beyond;
 
     private BlizzardClient() {}
 
     public static float intensity() { return intensity; }
     public static float exposure() { return exposure; }
+    public static float beyond() { return beyond; }
     /** How thick the Frost King's own storm is around the camera; it hides the sky even indoors. */
     public static float whiteout() { return whiteout ? intensity : 0.0F; }
 
@@ -146,6 +148,7 @@ public final class BlizzardClient {
     }
 
     private static void onRenderFog(ViewportEvent.RenderFog event) {
+        beyond = 0.0F;
         if (intensity <= 0.001F) return;
         if (event.getType() != FogType.ATMOSPHERIC && event.getType() != FogType.NONE) return;
         float scale = FrostboundConfig.CLIENT.blizzardFogIntensity.get().floatValue();
@@ -154,10 +157,13 @@ public final class BlizzardClient {
         float targetFar = Mth.lerp(clearing, 32.0F, 96.0F) / Math.max(0.1F, scale);
         if (Minecraft.getInstance().player != null && Skills.has(Minecraft.getInstance().player, WinterSkill.STORM_EYES)) targetFar *= 2.0F;
         var fog = event.getFogData();
-        float far = Mth.lerp(strength, fog.environmentalEnd, Math.min(fog.environmentalEnd, targetFar));
+        float edge = Minecraft.getInstance().options.getEffectiveRenderDistance() * 16.0F;
+        // Vanilla's rain fog starts 160 blocks behind the camera, which would gray out even the walker in your face.
+        StormFog storm = StormFog.of(strength, fog.environmentalStart, fog.environmentalEnd, targetFar, edge);
+        float far = storm.end();
+        fog.environmentalStart = storm.start();
         fog.environmentalEnd = far;
-        // Vanilla's rain fog starts 160 blocks behind the camera, which would grey out even the walker in your face.
-        fog.environmentalStart = Mth.lerp(strength, fog.environmentalStart, NEAR_CLEAR);
+        beyond = storm.over(edge);
         fog.skyEnd = Math.min(fog.skyEnd, Mth.lerp(strength, fog.skyEnd, far));
         fog.cloudEnd = Math.min(fog.cloudEnd, Mth.lerp(strength, fog.cloudEnd, far));
     }
