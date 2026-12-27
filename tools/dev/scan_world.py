@@ -18,7 +18,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from region import chunk  # noqa: E402
 
 DIRS = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
-BACK = {"north": "south", "south": "north", "west": "east", "east": "west"}
+# a block in its default state is saved as a bare name, so what is missing has to be filled in
+DEFAULTS = [(re.compile(r"(_pane|bars|_fence)$"), dict.fromkeys(DIRS, "false")), (re.compile(r"_stairs$"), {"facing": "north", "half": "bottom"}), (re.compile(r"_door$"), {"facing": "north", "half": "lower"}),
+            (re.compile(r"(chest|furnace|smoker|barrel|lectern|loom|stonecutter|bookshelf|dispenser|dropper)$"), {"facing": "north"}), (re.compile(r"_bed$"), {"facing": "north", "part": "foot"}),
+            (re.compile(r"lantern$"), {"hanging": "false"}), (re.compile(r"^snow$"), {"layers": "1"}), (re.compile(r"wall_(torch|sign|banner|fan|head|skull)$"), {"facing": "north"}),
+            (re.compile(r"leaves$"), {"persistent": "false", "distance": "7"})]
 SOLID = re.compile(r"planks$|bricks$|_log$|_wood$|^stone$|cobblestone$|deepslate$|_tiles$|polished_|smooth_|plaster|ashlar$|_glass$|^glass$|timber$|sandstone$|terracotta$|concrete$")
 AIR = {"air", "cave_air", "void_air", "structure_void", "light"}
 # things a player walks through or that take no room; everything else that is not listed as thin counts as solid
@@ -44,7 +48,7 @@ class World:
         if key not in self.ids:
             self.ids[key] = len(self.names)
             self.names.append(name.split(":")[1])
-            self.props.append(props)
+            self.props.append({k: v for rule, values in DEFAULTS if rule.search(name) and not (name.startswith("frostbound:") and name.endswith("leaves")) for k, v in values.items()} | props)
         return self.ids[key]
 
     def column(self, cx, cz):
@@ -195,7 +199,7 @@ def main():
             o = w.at(x + dx * side, y, z + dz * side)
             if o is not None and not name(o).endswith("_bed"):
                 add("half a bed", x, y, z, f"{n} {q['part']} next to {name(o)}")
-        elif n.endswith("lantern") and "hanging" in q:
+        elif n.endswith("lantern") and n not in ("sea_lantern", "jack_o_lantern", "floating_lantern"):
             o = w.at(x, y + 1 if q["hanging"] == "true" else y - 1, z)
             if air(o):
                 add("lantern holds on to nothing", x, y, z, f"{n} hanging={q['hanging']}")
