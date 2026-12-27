@@ -75,6 +75,10 @@ def tag(value):
     return 10, bytes(data) + b"\x00"
 
 
+# what a bar does not hold on to, beside everything that is not a whole block by its name
+OPEN = {"air","structure_block","cobweb","stone_pressure_plate","chest","barrel","snow","soul_campfire","campfire","candle","iron_door","lectern","anvil","brewing_stand","cauldron","decorated_pot","skeleton_skull"}
+
+
 class Piece:
     def __init__(self, name, size, floor, offset, **notes):
         self.name, self.size, self.cells = "outpost_" + name, size, {}
@@ -119,7 +123,17 @@ class Piece:
             self.put(x,y-i,z,CHAIN)
         self.put(x,y-length-1,z,LIGHT)
 
+    def join_bars(self):
+        """The template keeps the arms of its bars, and nothing looks at them again when it is placed. So they reach for what is really beside them, and never into a gap."""
+        def holds(s):
+            return s is not None and s.split()[0].split(":")[-1] not in OPEN and not any(k in s for k in ("torch","lantern","stairs","slab","fence","ladder","chain","trapdoor","carpet"))
+        for (x,y,z),s in list(self.cells.items()):
+            if s.startswith("iron_bars"):
+                arms = [d for d,(dx,dz) in DIR.items() if holds(self.get(x+dx,y,z+dz))]
+                self.cells[x,y,z] = " ".join(["iron_bars",*(d+"=true" for d in sorted(arms))])
+
     def encode(self):
+        self.join_bars()
         palette = sorted(set(self.cells.values()))
         indices = {s:i for i,s in enumerate(palette)}
         blocks = []
@@ -578,6 +592,85 @@ def descent(f):
     return b,route
 
 
+TURN = 22       # one turn of the switchback. OutpostLayout puts one or two of these on top of the shaft where the land falls away
+
+
+def deeper():
+    """One more turn of the same stairs, so that the labyrinth can lie deeper. It begins and ends the way the top of the shaft does."""
+    b = Piece("keep_shaft_turn",(15,TURN,17),0,(SHAFT[0],-TURN,SHAFT[2]),placement="underground",
+              suggested_terrain_adaptation="none", vertical_drop=TURN,
+              notes="Between the skirt and keep_shaft, which then moves down by as much.")
+    top = TURN-1
+    b.box(0,0,0,14,top,16,BRICK)
+    b.box(1,0,1,13,top,15,AIR)
+    for x in (0,14):
+        for z in (1,5,9,13,15):
+            b.box(x,0,z,x,top,z,POST)
+            for y in (4,10,16):
+                b.put(x,y,z,CARVE)
+    for y in (5,11,17):
+        for z in (0,16):
+            b.box(1,y,z,13,y,z,XLOG)
+        for x in (0,14):
+            b.box(x,y,1,x,y,15,ZLOG)
+        for z in (3,14):
+            b.put(1,y,z,"soul_wall_torch facing=east")
+    b.box(8,0,5,8,top,11,BARS_Z)
+    for z in (5,8,11):
+        b.box(8,0,z,8,top,z,POST)
+        for y in (4,10,16):
+            b.put(9,y,z,"soul_wall_torch facing=east")
+    for z in (5,11):
+        b.box(10,0,z,10,top,z,POST)
+    b.box(2,0,9,2,top,9,POST)
+    b.box(3,0,9,3,top,9,"ladder facing=east")
+    route = []
+
+    def step(x,y,z,direction=None):
+        y += bool(direction)
+        route.append((x,y,z,direction))
+        if not 0 <= y+TURN <= top:
+            return                                  # the skirt or the shaft below has this one
+        wood = direction in (E,W,S)
+        b.put(x-SHAFT[0],y+TURN,z-SHAFT[2],(("spruce_stairs" if wood else "deepslate_brick_stairs") + " facing=" + direction) if direction else PLANK)
+        if y+TURN > 0:
+            b.put(x-SHAFT[0],y+TURN-1,z-SHAFT[2],(ZLOG if direction in (E,W) else XLOG) if wood else TILE)
+
+    for x in span(25,27):
+        for z in span(37,39):
+            step(x,24-x,z,W)
+            step(x,24-x-TURN,z,W)
+        for z in span(26,28):
+            step(x,x-39,z,E)
+    for x in span(28,30):
+        for z in span(37,39):
+            step(x,-3,z)
+        for z in span(29,36):
+            step(x,z-40,z,S)
+        for z in span(26,28):
+            step(x,-11,z)
+    for x in span(22,24):
+        for z in span(26,28):
+            step(x,-14,z)
+        for z in span(29,36):
+            step(x,14-z,z,N)
+        for z in span(37,39):
+            step(x,-TURN,z)
+    for x,z,y in ((30,39,-3),(30,26,-11),(22,26,-14)):      # posts in the corners, as far down as they are in nobody's way
+        for h in range(max(y-TURN+6,-TURN),y-1):
+            b.put(x-SHAFT[0],h+TURN,z-SHAFT[2],POST if h%5 else CARVE)
+    # Four blocks of air over every tread, across both seams as well.
+    treads = {}
+    for x,y,z,_ in route:
+        treads.setdefault((x-SHAFT[0],z-SHAFT[2]),set()).add(y+TURN)
+    for (x,z),levels in treads.items():
+        for y in levels | {l-TURN for l in levels} | {l+TURN for l in levels}:
+            for h in span(y+1,y+4):
+                if 0 <= h <= top:
+                    check(b.get(x,h,z)==AIR,"head room",x,h,z,b.get(x,h,z))
+    return b
+
+
 def knight(b,cx,d):
     # Mirrored sentinels. A long downward-pointing sword rests against
     # each outside pauldron. The face is recessed below a raised visor.
@@ -938,7 +1031,7 @@ def main():
     s,route = descent(f)
     v = vault()
     validate(f,s,v,route)
-    pieces = [f,s,v]
+    pieces = [f,s,v,deeper()]
     encoded = [b.encode() for b in pieces]
     OUT.mkdir(parents=True,exist_ok=True)
     for b,data in zip(pieces,encoded):

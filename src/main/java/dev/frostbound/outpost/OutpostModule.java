@@ -40,6 +40,7 @@ public final class OutpostModule {
     static final Supplier<StructureType<OutpostStructure>> STRUCTURE = TYPES.register(ID, () -> () -> OutpostStructure.CODEC);
     static final Supplier<StructurePieceType> PART = PARTS.register("outpost_part", () -> OutpostStructure.Part::new);
     static final Supplier<StructurePieceType> CASTLE = PARTS.register("outpost_castle", () -> CastlePiece::new);
+    static final Supplier<StructurePieceType> COVER = PARTS.register("outpost_cover", () -> CoverPiece::new);
 
     static final DeferredBlock<VaultBlock> VAULT = BLOCKS.registerBlock("outpost_vault_chest", VaultBlock::new,
             p -> p.strength(5, 3600000).noOcclusion().pushReaction(PushReaction.IMMOVEABLE).sound(BlockSoundSets.METAL).noLootTable());
@@ -53,7 +54,10 @@ public final class OutpostModule {
             p -> p.noCollision().noLootTable().noOcclusion().strength(-1, 3600000));
     static final DeferredBlock<FixtureBlock> DART = fixture("ice_dart_trap");
     static final DeferredBlock<FixtureBlock> SPIKE = fixture("frost_spike_trap");
-    static final DeferredBlock<FixtureBlock> BALLISTA = fixture("ice_ballista");
+    static final DeferredBlock<BallistaBlock> BALLISTA = BLOCKS.registerBlock("ice_ballista", BallistaBlock::new,
+            p -> p.strength(2.5F).noOcclusion().sound(BlockSoundSets.METAL));
+    static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BallistaEntity>> BALLISTA_ENTITY = ENTITIES.register("ice_ballista",
+            () -> new BlockEntityType<>(BallistaEntity::new, BALLISTA.get()));
     static final DeferredBlock<FixtureBlock> BANNER = fixture("war_banner");
     static final DeferredBlock<RackBlock> RACK = BLOCKS.registerBlock("weapon_rack", RackBlock::new,
             p -> p.strength(2).noOcclusion().sound(BlockSoundSets.WOOD));
@@ -87,6 +91,7 @@ public final class OutpostModule {
         PARTS.register(modBus);
         ENTITIES.register(modBus);
         OutpostTests.init(modBus);
+        dev.frostbound.castle.CanvasTests.init(modBus);
     }
 
     /** True where an outpost stands or will stand. Tall landmarks stay away, or the castle would cut them in half when it clears its approach. */
@@ -128,6 +133,9 @@ public final class OutpostModule {
     public static void rack(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.core.BlockPos pos, net.minecraft.core.Direction look) {
         RackBlock.place(level, pos, look, false);
     }
+
+    /** For the terrain map, see {@link OutpostStructure#survey}. */
+    public static java.util.List<String> survey(net.minecraft.server.level.ServerLevel level, int reach) { return OutpostStructure.survey(level, reach); }
 
     /** For the screenshot tool: the middle of the courtyard and the yaw that looks out of the gate, or null for other pieces. */
     public static double[] castleView(net.minecraft.world.level.levelgen.structure.StructurePiece piece) {

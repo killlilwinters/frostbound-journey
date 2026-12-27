@@ -374,7 +374,16 @@ public final class RaiderCastle extends Canvas {
         switch (crown) {
             case "ballista" -> {
                 giantBallista(cx, top + 1, cz, out);
-                mark(cx - DX[out] * (o - 1), top + 1, cz - DZ[out] * (o - 1), "ice_ballista", SIDES[out]);
+                // It stands on a post, so that it can be worked at eye level and shoots over the parapet, which is a plain breastwork there.
+                // (The parapet has had its draws above, it is only changed here.)
+                for (int k = -2; k <= 2; k++) {
+                    int px = cx - DX[out] * o + DZ[out] * k, pz = cz - DZ[out] * o + DX[out] * k;
+                    set(px, top + 1, pz, POST);
+                    fill(px, top + 2, pz, px, top + 6, pz, AIR);
+                }
+                int bx = cx - DX[out] * (o - 1), bz = cz - DZ[out] * (o - 1);
+                set(bx, top + 1, bz, POST);
+                mark(bx, top + 2, bz, "ice_ballista", SIDES[out]);
             }
             case "spire" -> {
                 for (int k = 0; k < 4; k++) fill(cx + (k % 2 == 0 ? half : -half), top + 1, cz + (k < 2 ? half : -half), cx + (k % 2 == 0 ? half : -half), top + 6, cz + (k < 2 ? half : -half), POST);
@@ -432,16 +441,23 @@ public final class RaiderCastle extends Canvas {
         mass(plan, cx, cz, base - 9, top, y -> r + Math.max(0, (base + 5 - y) * 0.32), brush);
         mass(plan, cx, cz, base - 9, base, y -> r + Math.max(0, (base + 5 - y) * 0.32), foot);
         for (int y = base + 7; y < top - 3; y += between(6, 8)) for (int[] c : ring(plan, cx, cz, r)) set(c[0], y, c[1], "polished_deepslate");
+        int wall = 0, climb = inward(cx, cz) ^ 2, last = base;
         if (r >= 3.5) {
             mass(plan, cx, cz, base + 1, top - 1, y -> r - 1.7, (x, y, z) -> AIR);
-            for (int y = base + 7; y < top; y += 7) mass(plan, cx, cz, y, y, v -> r - 1.7, (x, h, z) -> PLANK);
-            int in = inward(cx, cz), climb = in ^ 2, wall = 0;
+            for (int y = base + 7; y < top - 4; last = y, y += 7) mass(plan, cx, cz, y, y, v -> r - 1.7, (x, h, z) -> PLANK);
+            int in = climb ^ 2;
             while (get(cx + DX[climb] * (wall + 1), base + 2, cz + DZ[climb] * (wall + 1)).equals(AIR)) wall++;
-            for (int y = base + 1; y <= top; y++) set(cx + DX[climb] * wall, y, cz + DZ[climb] * wall, "ladder facing=" + SIDES[in]);
+            // under a pointed roof there is nothing above the last floor
+            for (int y = base + 1; y <= (crown.equals("needle") ? last : top); y++) set(cx + DX[climb] * wall, y, cz + DZ[climb] * wall, "ladder facing=" + SIDES[in]);
             for (int k = 1; k < 9 && !untouched(cx + DX[in] * k, base + 2, cz + DZ[in] * k); k++) fill(cx + DX[in] * k, base + 1, cz + DZ[in] * k, cx + DX[in] * k, base + 2, cz + DZ[in] * k, AIR);
             for (int y = base + 4; y < top - 3; y += 6) for (int d = 0; d < 4; d++) if (d != climb && !(d == in && y < base + 6)) slit(cx, y, cz, d);
         }
         crown(plan, cx, cz, top, r, crown, brush);
+        if (r >= 3.5 && !crown.equals("needle")) {                                                           // out through the lid, onto the fighting deck
+            int x = cx + DX[climb] * wall, z = cz + DZ[climb] * wall;
+            for (int y = top - 1; y <= top; y++) set(x, y, z, "ladder facing=" + SIDES[climb ^ 2]);
+            for (int y = top + 1; y <= top + 3; y++) set(x, y, z, AIR);
+        }
     }
 
     /** Cuts an arrow slit from the inside out, with cold light behind the bars. */
@@ -491,6 +507,8 @@ public final class RaiderCastle extends Canvas {
         }
     }
 
+    private Brush besideLadders(String spec) { return (x, y, z) -> get(x, y, z).startsWith("ladder") ? null : spec; }
+
     // ---- gate and bridge ----
 
     private void drawGate(List<int[]> decks) {
@@ -509,9 +527,10 @@ public final class RaiderCastle extends Canvas {
             case TIMBER -> {
                 decks.addFirst(new int[]{gateX, timberTower(gateX, z, 0, 4, right, "beacon", 2), z});
                 decks.addLast(new int[]{-gateX, timberTower(-gateX, z, 0, 4, left, "ballista", 2), z});
-                fill(-5, 10, z - 3, 5, 10, z + 3, PLANK);
-                for (int k : new int[]{-3, 3}) fill(-6, 10, z + k, 6, 10, z + k, XLOG);
-                for (int x = -6; x <= 6; x += 4) for (int k = -3; k <= 3; k++) set(x, 9, z + k, ZLOG);
+                // all of it round the ladders of the two towers
+                fill(-5, 10, z - 3, 5, 10, z + 3, besideLadders(PLANK));
+                for (int k : new int[]{-3, 3}) fill(-6, 10, z + k, 6, 10, z + k, besideLadders(XLOG));
+                for (int x = -6; x <= 6; x += 4) fill(x, 9, z - 3, x, 9, z + 3, besideLadders(ZLOG));
                 for (int x = -4; x <= 4; x++) {
                     boolean merlon = x % 2 == 0;
                     set(x, 11, z - 3, merlon ? dark.at(x, 11, z) : "spruce_fence");
@@ -971,7 +990,7 @@ public final class RaiderCastle extends Canvas {
         // Barracks: a table with benches, one lamp, and a pelt to stand on.
         for (int x = -2; x <= 2; x++) {
             set(x, 9, 1, Math.abs(x) == 2 ? "spruce_fence" : AIR);
-            set(x, 10, 1, "spruce_slab type=bottom");
+            set(x, 10, 1, "spruce_slab type=top");
             set(x, 9, -1, "spruce_stairs facing=north");
             set(x, 9, 2, "spruce_stairs facing=south");
         }
@@ -1048,7 +1067,7 @@ public final class RaiderCastle extends Canvas {
             switch (what) {
                 case 0, 1, 2 -> { tent(x, g, z, between(3, 4)); tents++; }
                 case 3 -> {
-                    for (int[] c : ring(Plan.ROUND, x, z, 2.4)) if (chance(0.7)) set(c[0], floorAt(c[0], c[1]) + 1, c[1], pick("cobblestone_slab type=bottom", "cobbled_deepslate_wall", "spruce_stairs facing=north"));
+                    for (int[] c : ring(Plan.ROUND, x, z, 2.4)) if (chance(0.7)) soft(c[0], floorAt(c[0], c[1]) + 1, c[1], pick("cobblestone_slab type=bottom", "cobbled_deepslate_wall", "spruce_stairs facing=north"));
                     set(x, g, z, "soul_soil");
                     set(x, g + 1, z, "soul_campfire");
                 }

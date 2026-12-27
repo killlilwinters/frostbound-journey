@@ -380,7 +380,8 @@ public class Canvas {
                 if (hung == null) continue;
                 int length = hung.startsWith("icicle") ? 0 : between(1, 3);
                 for (int k = 1; k <= length; k++) soft(x, y - k, z, "iron_chain axis=y");
-                for (int k = 1; k <= (length == 0 ? 2 : 1); k++) soft(x, y - length - k, z, hung);
+                for (int k = 1; k <= (length == 0 ? 2 : 1); k++)                                             // unless the chain went through something here
+                    if (get(x, y - length - k + 1, z).startsWith(k == 1 ? "iron_chain" : hung)) soft(x, y - length - k, z, hung);
             }
         }
     }

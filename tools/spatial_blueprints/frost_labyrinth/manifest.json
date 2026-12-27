@@ -54,7 +54,7 @@
     "suggested_pool_weight": 10,
     "loot_tables": [],
     "blocks": 486,
-    "palette_size": 16
+    "palette_size": 20
   },
   {
     "id": "frostbound:frost_labyrinth/corridor_straight_b",
@@ -111,7 +111,7 @@
     "suggested_pool_weight": 10,
     "loot_tables": [],
     "blocks": 486,
-    "palette_size": 17
+    "palette_size": 18
   },
   {
     "id": "frostbound:frost_labyrinth/corridor_straight_c",
@@ -300,7 +300,7 @@
     "suggested_pool_weight": 12,
     "loot_tables": [],
     "blocks": 486,
-    "palette_size": 20
+    "palette_size": 21
   },
   {
     "id": "frostbound:frost_labyrinth/corridor_cross",
@@ -593,7 +593,7 @@
       "frostbound:chests/labyrinth_cell"
     ],
     "blocks": 486,
-    "palette_size": 23
+    "palette_size": 25
   },
   {
     "id": "frostbound:frost_labyrinth/trap_corridor_darts",
@@ -1057,6 +1057,6 @@
     "notes": "Reserve one objective terminus. The lifted portcullis leaves a 3 x 4 passage.",
     "loot_tables": [],
     "blocks": 8748,
-    "palette_size": 26
+    "palette_size": 34
   }
 ]

@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -19,7 +18,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -34,10 +32,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-final class FixtureBlock extends HorizontalDirectionalBlock {
+class FixtureBlock extends HorizontalDirectionalBlock {
     static final IntegerProperty PHASE = IntegerProperty.create("phase", 0, 3);
     // 0 ready, 1 spikes extended / ballista winding, 2 cooldown, 3 captured
     FixtureBlock(Properties p) {
@@ -71,7 +68,7 @@ final class FixtureBlock extends HorizontalDirectionalBlock {
                 || this == OutpostModule.BALLISTA.get())) level.scheduleTick(pos, this, 4);
     }
 
-    private void change(ServerLevel level, BlockPos pos, BlockState state, int phase, int delay) {
+    final void change(ServerLevel level, BlockPos pos, BlockState state, int phase, int delay) {
         level.setBlock(pos, state.setValue(PHASE, phase), 2);
         level.scheduleTick(pos, this, delay);
     }
@@ -83,10 +80,6 @@ final class FixtureBlock extends HorizontalDirectionalBlock {
 
     @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int phase = state.getValue(PHASE);
-        if (this == OutpostModule.BALLISTA.get()) {
-            aim(level, pos, state, phase);
-            return;
-        }
         if (phase == 1) {
             change(level, pos, state, 2, FrostboundConfig.SERVER.trapCooldown.get() - 8);
             return;
@@ -111,41 +104,7 @@ final class FixtureBlock extends HorizontalDirectionalBlock {
         } else level.scheduleTick(pos, this, 4);
     }
 
-    private void aim(ServerLevel level, BlockPos pos, BlockState state, int phase) {
-        if (phase == 3) return;
-        if (phase == 2) {
-            change(level, pos, state, 0, 10);
-            return;
-        }
-        Vec3 muzzle = Vec3.atCenterOf(pos).add(0, 3.5, 0);
-        double nearest = FrostboundConfig.SERVER.ballistaRange.get();
-        ServerPlayer target = null;
-        for (ServerPlayer player : level.players()) {
-            double distance = muzzle.distanceTo(player.getEyePosition());
-            if (player.isCreative() || player.isSpectator() || !player.isAlive() || distance > nearest
-                    || player.getY() < pos.getY() - 24 || !level.canSeeSky(player.blockPosition().above())) continue;
-            if (level.clip(new ClipContext(muzzle, player.getEyePosition(), ClipContext.Block.COLLIDER,
-                    ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS) {
-                nearest = distance;
-                target = player;
-            }
-        }
-        if (target == null) change(level, pos, state, 0, 20);
-        else if (phase == 0) {
-            level.playSound(null, pos, SoundEvents.CROSSBOW_LOADING_END, SoundSource.BLOCKS, 3, 0.55F);
-            Vec3 direction = target.getEyePosition().subtract(muzzle).normalize();
-            for (int i = 0; i < nearest; i += 2) {
-                Vec3 v = muzzle.add(direction.scale(i));
-                level.sendParticles(ParticleTypes.SNOWFLAKE, v.x, v.y, v.z, 2, .08, .08, .08, .01);
-            }
-            change(level, pos, state, 1, 26);
-        } else {
-            shoot(level, muzzle, target.getEyePosition().subtract(muzzle), true, null);
-            change(level, pos, state, 2, 90);
-        }
-    }
-
-    private static void shoot(ServerLevel level, Vec3 origin, Vec3 direction, boolean heavy, Player owner) {
+    static void shoot(ServerLevel level, Vec3 origin, Vec3 direction, boolean heavy, Player owner) {
         var tip = PotionContents.createItemStack(Items.TIPPED_ARROW, Potions.SLOWNESS);
         Arrow bolt = new Arrow(level, origin.x, origin.y, origin.z, tip, null);
         if (owner != null) bolt.setOwner(owner);
@@ -162,12 +121,6 @@ final class FixtureBlock extends HorizontalDirectionalBlock {
             if (level instanceof ServerLevel && level.getBlockState(pos).is(this)) {
                 level.setBlockAndUpdate(pos, Blocks.SOUL_LANTERN.defaultBlockState());
                 player.getInventory().placeItemBackInInventory(new ItemStack(OutpostModule.KEY.get()), net.minecraft.util.Prediction.SERVER_ONLY);
-            }
-        } else if (this == OutpostModule.BALLISTA.get()) {
-            if (level instanceof ServerLevel server && !player.getCooldowns().isOnCooldown(new ItemStack(asItem()))) {
-                level.setBlock(pos, state.setValue(PHASE, 3), 2);
-                shoot(server, Vec3.atCenterOf(pos).add(0, 1, 0), player.getLookAngle(), true, player);
-                player.getCooldowns().addCooldown(new ItemStack(asItem()), 45);
             }
         } else return InteractionResult.PASS;
         return InteractionResult.SUCCESS;

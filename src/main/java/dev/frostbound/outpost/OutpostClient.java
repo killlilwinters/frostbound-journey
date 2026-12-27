@@ -13,9 +13,11 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -32,6 +34,7 @@ public final class OutpostClient {
         var renderers = DependentDeferredRegister.createBlockEntityRenderers(Frostbound.MODID);
         renderers.registerRenderer(OutpostModule.VAULT_ENTITY, context -> new WarChestRenderer());
         renderers.registerRenderer(OutpostModule.RACK_ENTITY, RackRenderer::new);
+        renderers.registerRenderer(OutpostModule.BALLISTA_ENTITY, BallistaRenderer::new);
         renderers.register(bus);
     }
 
@@ -75,6 +78,61 @@ public final class OutpostClient {
             float t = Math.max(0, stage - 1) / (float)(VaultBlock.OPEN - 1);
             root.getChild("lid").xRot = -1.35F * t * t * (3 - 2*t);
             root.getChild("lock").visible = stage == 0;
+        }
+    }
+
+    private static final class BallistaState extends BlockEntityRenderState {
+        final ItemStackRenderState mount = new ItemStackRenderState(), bow = new ItemStackRenderState();
+        float yaw, pitch;
+    }
+
+    /** The foot is an ordinary block model. The fork on it turns, and the bow in the fork tilts. */
+    private static final class BallistaRenderer implements BlockEntityRenderer<BallistaEntity, BallistaState> {
+        private final ItemModelResolver resolver;
+        /** Made when the first ballista is drawn: this renderer is built while resources load, and items have no components yet then. */
+        private ItemStack mount, bow;
+
+        BallistaRenderer(BlockEntityRendererProvider.Context context) { resolver = context.itemModelResolver(); }
+
+        private static ItemStack part(String name) {
+            var stack = new ItemStack(OutpostModule.BALLISTA.get());
+            stack.set(DataComponents.ITEM_MODEL, Frostbound.id("ice_ballista_" + name));
+            return stack;
+        }
+
+        @Override public AABB getRenderBoundingBox(BallistaEntity entity) { return new AABB(entity.getBlockPos()).inflate(1.5); }
+
+        /** As far as the towers it stands on are looked at. */
+        @Override public int getViewDistance() { return 192; }
+
+        @Override public BallistaState createRenderState() { return new BallistaState(); }
+
+        @Override public void extractRenderState(BallistaEntity ballista, BallistaState state, float partialTicks,
+                                                 Vec3 camera, ModelFeatureRenderer.CrumblingOverlay breaking) {
+            BlockEntityRenderer.super.extractRenderState(ballista, state, partialTicks, camera, breaking);
+            if (mount == null) {
+                mount = part("mount");
+                bow = part("bow");
+            }
+            state.yaw = ballista.shownYaw(partialTicks);
+            state.pitch = ballista.shownPitch(partialTicks);
+            resolver.updateForTopItem(state.mount, mount, ItemDisplayContext.NONE, ballista.getLevel(), null, 0);
+            resolver.updateForTopItem(state.bow, bow, ItemDisplayContext.NONE, ballista.getLevel(), null, 0);
+        }
+
+        @Override public void submit(BallistaState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+            float down = 0.5F - (float)BallistaEntity.PIVOT;
+            pose.pushPose();
+            pose.translate(0.5F, (float)BallistaEntity.PIVOT, 0.5F);
+            pose.rotateDegrees(Axis.YP, 180 - state.yaw);                    // the models look north
+            pose.pushPose();
+            pose.translate(0, down, 0);
+            state.mount.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            pose.popPose();
+            pose.rotateDegrees(Axis.XP, -state.pitch);
+            pose.translate(0, down, 0);
+            state.bow.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            pose.popPose();
         }
     }
 

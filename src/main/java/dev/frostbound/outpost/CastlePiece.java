@@ -74,6 +74,8 @@ final class CastlePiece extends StructurePiece implements PieceBeardifierModifie
         yard = new BlockPos(boundingBox.minX() + Canvas.R, boundingBox.minY() + Canvas.DOWN, boundingBox.minZ() + Canvas.R);
     }
 
+    BlockPos yard() { return yard; }
+
     double[] view() {
         var castle = Plan.of(design).castle;
         Frostbound.LOGGER.info("Castle {} at {}: {} keep, {} gate", design.seed, yard.toShortString(), castle.keep, castle.gate);

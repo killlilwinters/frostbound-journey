@@ -46,6 +46,8 @@ final class OutpostTests {
         tests.register("outpost_loot", () -> OutpostTests::loot);
         tests.register("outpost_vault", () -> OutpostTests::vault);
         tests.register("outpost_traps", () -> OutpostTests::traps);
+        tests.register("outpost_ballista", () -> OutpostTests::ballista);
+        tests.register("outpost_bars", () -> OutpostTests::bars);
         tests.register(bus);
     }
 
@@ -98,9 +100,11 @@ final class OutpostTests {
     private static void layout(GameTestHelper test) {
         var manager = test.getLevel().getServer().getStructureTemplateManager();
         var seen = new HashSet<String>();
-        for (int seed = 0; seed < 256; seed++) {
-            var plan = OutpostLayout.generate(seed);
-            test.assertTrue(plan.equals(OutpostLayout.generate(seed)), "Non-repeatable seed " + seed);
+        for (int run = 0; run < 256 + 64; run++) {
+            // the later ones lie one or two turns of the stairs deeper
+            int seed = run % 256, turns = run < 256 ? 0 : 1 + run % 2, deep = turns * OutpostLayout.TURN;
+            var plan = OutpostLayout.generate(seed, turns);
+            test.assertTrue(plan.equals(OutpostLayout.generate(seed, turns)), "Non-repeatable seed " + seed);
             var boxes = new ArrayList<BoundingBox>();
             var doors = new HashMap<BlockPos, Door>();
             int tiles = 0, wardens = 0, vaults = 0, mines = 0;
@@ -138,8 +142,16 @@ final class OutpostTests {
             test.assertTrue(tiles >= 18 && tiles <= 30 && wardens == 1 && vaults == 1 && mines == 1, "Counts " + seed);
             // Check the breach and mine seams, then traverse actual rotated template ports at matching Y.
             var graph = new HashMap<Integer, Set<Integer>>();
-            join(test, boxes, graph, 5, 6, new BlockPos(9,-18,89), Direction.SOUTH);
-            join(test, boxes, graph, 6, 7, new BlockPos(9,-37,90), Direction.NORTH);
+            join(test, boxes, graph, 5, 6, new BlockPos(9,-18-deep,89), Direction.SOUTH);
+            join(test, boxes, graph, 6, 7, new BlockPos(9,-37-deep,90), Direction.NORTH);
+            // the stairs go down without a gap, however often they turn
+            for (int i = plan.size() - turns, up = -1; i <= plan.size(); up = i++) {
+                int now = i < plan.size() ? i : 0, under = up < 0 ? 0 : boxes.get(up).minY();
+                if (turns == 0) break;
+                test.assertTrue(boxes.get(now).maxY() == under - 1 && boxes.get(now).minX() == boxes.get(0).minX() && boxes.get(now).minZ() == boxes.get(0).minZ(), "Gap in the stairs " + seed + " under " + under);
+                if (up >= 0) graph.computeIfAbsent(now, k -> new HashSet<>()).add(up);
+                if (up >= 0) graph.computeIfAbsent(up, k -> new HashSet<>()).add(now);
+            }
             for (var entry : doors.entrySet()) {
                 Door a = entry.getValue(), b = doors.get(entry.getKey().relative(a.facing));
                 test.assertTrue(b != null && a.facing == b.facing.getOpposite(), "Open port " + seed + " " + entry.getKey());
@@ -153,7 +165,7 @@ final class OutpostTests {
             }
             test.assertTrue(reached.size() == plan.size(), "Unreachable room " + seed);
         }
-        test.assertTrue(seen.size() == 19, "Templates covered " + seen);
+        test.assertTrue(seen.size() == 20, "Templates covered " + seen);
         test.succeed();
     }
 
@@ -229,7 +241,7 @@ final class OutpostTests {
         BlockPos p = test.absolutePos(new BlockPos(1,1,1));
         var block = OutpostModule.VAULT.get();
         var context = StructurePieceSerializationContext.fromLevel(level);
-        var vault = OutpostLayout.generate(42).stream().filter(v -> v.path().endsWith("vault_chamber")).findFirst().orElseThrow();
+        var vault = OutpostLayout.generate(42, 0).stream().filter(v -> v.path().endsWith("vault_chamber")).findFirst().orElseThrow();
         var original = new OutpostStructure.Part(context.structureTemplateManager(),
                 p.subtract(vault.origin()).offset(-11,-5,-21), vault);
         var loaded = OutpostModule.PART.get().load(context, original.createTag(context));
@@ -271,6 +283,63 @@ final class OutpostTests {
                     && !block.unlock(level, p, keys), "Vault save/load");
             test.succeed();
         });
+    }
+
+    /** Whichever way it was put down and wherever its gunner looks: the bow turns there, and the bolt leaves from its point and flies that way. */
+    private static void ballista(GameTestHelper test) {
+        var level = test.getLevel();
+        var player = dev.frostbound.citadel.CitadelTests.fighter(test, Vec3.atBottomCenterOf(test.absolutePos(new BlockPos(1, 3, 3))));
+        BlockPos at = test.absolutePos(new BlockPos(1, 3, 1));
+        for (Direction front : Direction.Plane.HORIZONTAL) for (int turn = 0; turn < 360; turn += 45) for (int pitch : new int[] {-50, -10, 0, 30}) {
+            level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(at, OutpostModule.ballista(front));
+            var bow = (BallistaEntity)level.getBlockEntity(at);
+            test.assertTrue(bow.direction().distanceTo(Vec3.atLowerCornerOf(front.getUnitVec3i())) < 0.01, "It does not begin where it was put down to look");
+            player.setYRot(turn);
+            player.setXRot(pitch);
+            player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(new ItemStack(OutpostModule.BALLISTA.get())));
+            level.getBlockState(at).useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+            var bolts = level.getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.Arrow.class, new net.minecraft.world.phys.AABB(at).inflate(3));
+            Vec3 look = player.getLookAngle();
+            test.assertTrue(bolts.size() == 1, bolts.size() + " bolts");
+            var bolt = bolts.getFirst();
+            test.assertTrue(bolt.position().distanceTo(bow.pivot().add(look.scale(BallistaEntity.REACH))) < 0.1, "The bolt starts at " + bolt.position().subtract(bow.pivot()) + " and not at the bow");
+            test.assertTrue(bolt.getDeltaMovement().normalize().distanceTo(look) < 0.02 && bow.direction().distanceTo(look) < 0.02, "Looked " + look + ", bow " + bow.direction() + ", bolt " + bolt.getDeltaMovement());
+            bolt.discard();
+            var copy = (BallistaEntity)BlockEntity.loadStatic(at, level.getBlockState(at), bow.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
+            test.assertTrue(copy.direction().distanceTo(look) < 0.02 && copy.shownYaw(1) == copy.shownYaw(0), "It forgets where it looked");
+        }
+        // left to itself it keeps an eye on somebody who walks about
+        var bow = (BallistaEntity)level.getBlockEntity(at);
+        level.setBlock(at, level.getBlockState(at).setValue(FixtureBlock.PHASE, 2), 2);
+        bow.follow(player);
+        player.snapTo(at.getX() + 4.5, at.getY() + 2, at.getZ() - 5.5, 0, 0);
+        test.runAfterDelay(4, () -> {
+            Vec3 to = player.getEyePosition().subtract(bow.pivot()).normalize();
+            boolean on = bow.direction().distanceTo(to) < 0.1;
+            level.getServer().getPlayerList().remove(player);
+            test.assertTrue(on, "It looks " + bow.direction() + " and not " + to);
+            test.succeed();
+        });
+    }
+
+    /** The arms of the bars are kept in the templates, so none of them may reach into a gap. */
+    private static void bars(GameTestHelper test) {
+        var manager = test.getLevel().getServer().getStructureTemplateManager();
+        var seen = new HashSet<String>();
+        int count = 0;
+        for (int seed = 0; seed < 64; seed++) for (var piece : OutpostLayout.generate(seed, 1)) {
+            if (!seen.add(piece.path())) continue;
+            var template = manager.get(Frostbound.id(piece.path())).orElseThrow();
+            var air = new HashSet<BlockPos>();
+            for (var cell : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.AIR)) air.add(cell.pos());
+            for (var cell : template.filterBlocks(BlockPos.ZERO, new StructurePlaceSettings(), Blocks.IRON_BARS)) for (Direction d : Direction.Plane.HORIZONTAL) {
+                count++;
+                test.assertTrue(!cell.state().getValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(d)) || !air.contains(cell.pos().relative(d)), "Bars into a gap in " + piece.path() + " at " + cell.pos().toShortString());
+            }
+        }
+        test.assertTrue(count > 100, "Only " + count + " bars");
+        test.succeed();
     }
 
     private static void traps(GameTestHelper test) {

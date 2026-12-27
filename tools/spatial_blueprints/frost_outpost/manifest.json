@@ -384,7 +384,7 @@
       "frostbound:chests/outpost_keep"
     ],
     "blocks": 94612,
-    "palette_size": 56
+    "palette_size": 61
   },
   {
     "id": "frostbound:frost_outpost/outpost_keep_shaft",
@@ -418,7 +418,7 @@
     "notes": "Place directly under the skirt. The top six steps and hatch are part of the fortress.",
     "loot_tables": [],
     "blocks": 4845,
-    "palette_size": 18
+    "palette_size": 19
   },
   {
     "id": "frostbound:frost_outpost/outpost_vault_chamber",
@@ -581,5 +581,29 @@
     ],
     "blocks": 8694,
     "palette_size": 22
+  },
+  {
+    "id": "frostbound:frost_outpost/outpost_keep_shaft_turn",
+    "size": [
+      15,
+      22,
+      17
+    ],
+    "ground_y": 0,
+    "ground_y_definition": "top supporting block, feet at ground_y + 1",
+    "offset_from_fortress": [
+      17,
+      -22,
+      25
+    ],
+    "markers": [],
+    "loot": [],
+    "placement": "underground",
+    "suggested_terrain_adaptation": "none",
+    "vertical_drop": 22,
+    "notes": "Between the skirt and keep_shaft, which then moves down by as much.",
+    "loot_tables": [],
+    "blocks": 5610,
+    "palette_size": 16
   }
 ]
