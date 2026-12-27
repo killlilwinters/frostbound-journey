@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:heaven_touched_solstice_glade",
+  "spawners": [
+    {
+      "type": "frostbound:the_unanswered",
+      "weight": 55,
+      "count": 1
+    }
+  ]
+}

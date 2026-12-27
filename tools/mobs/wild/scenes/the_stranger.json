@@ -1,0 +1,32 @@
+{
+  "duration": 12.2,
+  "blocks": [
+    {"block": "packed_mud", "at": [-7, -1, -2], "size": [12, 1, 6]}
+  ],
+  "actors": [
+    {"mob": "the_stranger", "at": [-4, 0, 0], "yaw": -90,
+     "keys": [{"t": 0, "animation": "attack.challenge"},
+              {"t": 3, "animation": "attack.count"},
+              {"t": 8, "animation": "attack.draw"},
+              {"t": 8.7, "animation": "misc.beaten"}]},
+    {"mob": "stranger_noon", "at": [-5.4, 0, 2.2], "yaw": -72,
+     "keys": [{"t": 0, "scale": 0.001},
+              {"t": 0.79, "scale": 0.001},
+              {"t": 0.8, "animation": "misc.come", "scale": 1},
+              {"t": 3, "animation": "misc.beat_0"},
+              {"t": 3.5, "animation": "misc.beat_1"},
+              {"t": 4.0, "animation": "misc.beat_2"},
+              {"t": 4.5, "animation": "misc.beat_3"},
+              {"t": 5.0, "animation": "misc.beat_4"},
+              {"t": 5.5, "animation": "misc.beat_5"},
+              {"t": 6.0, "animation": "misc.stuck_5"},
+              {"t": 7.0, "animation": "misc.beat_6"},
+              {"t": 7.5, "animation": "misc.beat_7"},
+              {"t": 8.0, "animation": "misc.noon"},
+              {"t": 9.9, "animation": "misc.go"},
+              {"t": 10.9, "scale": 1},
+              {"t": 10.95, "scale": 0.001}]},
+    {"mob": "workshop_elf", "at": [3.5, 0, 0], "yaw": 90,
+     "keys": [{"t": 0, "at": [3.5, 0, 0]}]}
+  ]
+}

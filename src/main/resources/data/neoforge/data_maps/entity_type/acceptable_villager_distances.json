@@ -149,6 +149,12 @@
     },
     "frostbound:the_switchman": {
       "acceptable_villager_distance": 12.0
+    },
+    "frostbound:the_unanswered": {
+      "acceptable_villager_distance": 8.0
+    },
+    "frostbound:the_stranger": {
+      "acceptable_villager_distance": 8.0
     }
   }
 }

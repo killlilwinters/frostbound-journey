@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:stopped_watch"
+    },
+    "title": {
+      "translate": "advancement.frostbound.high_noon"
+    },
+    "description": {
+      "translate": "advancement.frostbound.high_noon.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

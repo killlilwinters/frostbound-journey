@@ -1,0 +1,13 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:wish_hart",
+    "frostbound:the_unanswered"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:wish_hart",
+    "frostbound:the_unanswered"
+  ],
+  "entity_type|frostbound:frost_legion": [
+    "frostbound:the_unanswered"
+  ]
+}

@@ -118,6 +118,9 @@ public class TobogganPenguin extends WildAnimal {
 
         SingleFile() { setFlags(EnumSet.of(Flag.MOVE)); }
 
+        /** Its steps are counted in the penguin's own ticks: without this every other penguin would never look for its way again. */
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+
         @Override
         public boolean canUse() {
             if (isBaby() || party != null || random.nextInt(reducedTickDelay(12)) != 0) return false;

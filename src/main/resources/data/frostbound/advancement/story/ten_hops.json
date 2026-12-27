@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:jackalope_antler"
+    },
+    "title": {
+      "translate": "advancement.frostbound.ten_hops"
+    },
+    "description": {
+      "translate": "advancement.frostbound.ten_hops.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

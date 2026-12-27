@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:unanswered_letter"
+    },
+    "title": {
+      "translate": "advancement.frostbound.read_aloud"
+    },
+    "description": {
+      "translate": "advancement.frostbound.read_aloud.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

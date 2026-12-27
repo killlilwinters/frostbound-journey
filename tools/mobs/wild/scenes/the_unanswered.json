@@ -1,0 +1,19 @@
+{
+  "duration": 15.5,
+  "blocks": [
+    {"block": "snow_block", "at": [-7, -1, -2], "size": [12, 1, 6]}
+  ],
+  "actors": [
+    {"mob": "the_unanswered", "at": [-3.5, 0, 0], "yaw": -90,
+     "keys": [{"t": 0, "animation": "attack.gather", "at": [-3.5, 0, 0]},
+              {"t": 1.4, "animation": "attack.rush", "at": [-3.5, 0, 0]},
+              {"t": 1.9, "animation": "attack.snatch", "at": [1.7, 0, 0]},
+              {"t": 2.7, "animation": "misc.idle", "at": [1.7, 0, 0], "yaw": -90},
+              {"t": 4.4, "animation": "misc.open", "at": [-2.2, 0, 0.6], "yaw": -90},
+              {"t": 6.0, "animation": "misc.idle", "at": [-2.2, 0, 0.6]},
+              {"t": 6.5, "animation": "misc.listen", "at": [-2.2, 0, 0.6]},
+              {"t": 10.5, "animation": "misc.answered", "at": [-2.2, 0, 0.6]}]},
+    {"mob": "workshop_elf", "at": [3, 0, 0], "yaw": 90,
+     "keys": [{"t": 0, "at": [3, 0, 0]}]}
+  ]
+}
