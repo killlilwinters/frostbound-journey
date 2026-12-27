@@ -26,6 +26,9 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+// Dev only and never in the jar: a second little mod that makes pieces of world and writes down who placed which block (tools/worldlab)
+sourceSets { lab }
+
 repositories {
     // Modrinth maven: GeckoLib + TerraBlender builds for 26.4
     exclusiveContent {
@@ -44,9 +47,22 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 neoForge {
     // Specify the version of NeoForge to use.
     version = project.neo_version
+    addModdingDependenciesTo(sourceSets.lab)
 
     // This line is optional. Access Transformers are automatically detected
     // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
+
+    mods {
+        // define mod <-> source bindings
+        // these are used to tell the game which sources are for which mod
+        // multi mod projects should define one per mod
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+        frostboundlab {
+            sourceSet(sourceSets.lab)
+        }
+    }
 
     // Default run configurations.
     // These can be tweaked, removed, or duplicated as needed.
@@ -95,6 +111,14 @@ neoForge {
             systemProperty 'frostbound.autoshot', project.file('tools/autoshot/current.txt').absolutePath
         }
 
+        // Dev: a server without players for tools/worldlab, started by tools/worldlab/lab.sh
+        labserver {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run/lab')
+            systemProperty 'frostbound.lab', project.file('run/lab/order.txt').absolutePath
+        }
+
         gameTestServer {
             type = "gameTestServer"
             // -Ptests=frostbound:gift_* runs only those
@@ -124,15 +148,7 @@ neoForge {
             // You can set various levels here.
             // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
             logLevel = org.slf4j.event.Level.INFO
-        }
-    }
-
-    mods {
-        // define mod <-> source bindings
-        // these are used to tell the game which sources are for which mod
-        // multi mod projects should define one per mod
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
+            if (name != 'labserver') loadedMods = [mods.getByName(project.mod_id)]
         }
     }
 }
@@ -144,6 +160,8 @@ neoForge {
 configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
+
+sourceSets.lab.compileClasspath += sourceSets.main.output
 
 dependencies {
     implementation "maven.modrinth:geckolib:${geckolib_version_id}"
@@ -177,9 +195,9 @@ dependencies {
 // Dev: what it takes to start the server and a client by hand, side by side and without Gradle in memory (tools/dev/two_sides.sh).
 tasks.register("devLaunchFiles") {
     notCompatibleWithConfigurationCache("reads other tasks")
-    dependsOn "classes", "prepareServerRun", "prepareAutoshotRun"
+    dependsOn "classes", "labClasses", "prepareServerRun", "prepareAutoshotRun", "prepareLabserverRun"
     doLast {
-        ["server", "autoshot"].each { side ->
+        ["server", "autoshot", "labserver"].each { side ->
             def run = tasks.named("run" + side.capitalize()).get()
             file("build/moddev/${side}Classpath.txt").text = run.classpathProvider.asPath
 // Among these is -Dfml.modFolders. Without it the game starts, but as plain Minecraft.
