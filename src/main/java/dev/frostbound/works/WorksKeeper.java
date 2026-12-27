@@ -55,6 +55,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -108,6 +109,7 @@ public final class WorksKeeper {
     private static int waiting;
 
     static void init(IEventBus gameBus) {
+        gameBus.addListener((ServerStoppedEvent e) -> busy = 0);                                             // the next world has a clock of its own
         gameBus.addListener((LevelTickEvent.Post e) -> {
             if (e.getLevel() instanceof ServerLevel level && level.dimension() == RealmModule.REALM && level.getGameTime() % 20 == 7) keep(level, WorksSite.CENTRE);
         });
