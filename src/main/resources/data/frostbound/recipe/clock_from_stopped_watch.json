@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "frostbound:stopped_watch",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "minecraft:clock",
+    "count": 1
+  }
+}

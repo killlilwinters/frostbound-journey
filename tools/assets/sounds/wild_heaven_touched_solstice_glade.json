@@ -1,0 +1,390 @@
+{
+  "entity.wish_hart.ambient": {
+    "subtitle": "subtitles.frostbound.entity.wish_hart.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.horse.breathe",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.25
+      }
+    ]
+  },
+  "entity.wish_hart.hurt": {
+    "subtitle": "subtitles.frostbound.entity.wish_hart.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:entity.horse.breathe",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.wish_hart.death": {
+    "subtitle": "subtitles.frostbound.entity.wish_hart.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.wish_hart.pick": {
+    "subtitle": "subtitles.frostbound.entity.wish_hart.pick",
+    "sounds": [
+      {
+        "name": "minecraft:block.powder_snow.step",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.wish_hart.take": {
+    "subtitle": "subtitles.frostbound.entity.wish_hart.take",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.wish_hart.refuse": {
+    "subtitle": "subtitles.frostbound.entity.wish_hart.refuse",
+    "sounds": [
+      {
+        "name": "minecraft:entity.horse.breathe",
+        "type": "event",
+        "pitch": 0.85,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.wish_hart.tread": {
+    "subtitle": "subtitles.frostbound.entity.wish_hart.tread",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.step",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.18
+      }
+    ]
+  },
+  "entity.wish_hart.offer": {
+    "subtitle": "subtitles.frostbound.entity.wish_hart.offer",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:item.elytra.flying",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.02
+      }
+    ]
+  },
+  "entity.wish_hart.heard": {
+    "subtitle": "subtitles.frostbound.entity.wish_hart.heard",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.resonate",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.wish_hart.receive": {
+    "subtitle": "subtitles.frostbound.entity.wish_hart.receive",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.wish_hart.lay": {
+    "subtitle": "subtitles.frostbound.entity.wish_hart.lay",
+    "sounds": [
+      {
+        "name": "minecraft:block.powder_snow.place",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.wish_hart.dim": {
+    "subtitle": "subtitles.frostbound.entity.wish_hart.dim",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.wish_hart.kindle": {
+    "subtitle": "subtitles.frostbound.entity.wish_hart.kindle",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.the_unanswered.ambient": {
+    "subtitle": "subtitles.frostbound.entity.the_unanswered.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.the_unanswered.hurt": {
+    "subtitle": "subtitles.frostbound.entity.the_unanswered.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.wool.break",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_unanswered.death": {
+    "subtitle": "subtitles.frostbound.entity.the_unanswered.death",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.put",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.azalea_leaves.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.the_unanswered.gather": {
+    "subtitle": "subtitles.frostbound.entity.the_unanswered.gather",
+    "sounds": [
+      {
+        "name": "minecraft:item.elytra.flying",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.06
+      },
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_unanswered.rush": {
+    "subtitle": "subtitles.frostbound.entity.the_unanswered.rush",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.slide",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_unanswered.snatch": {
+    "subtitle": "subtitles.frostbound.entity.the_unanswered.snatch",
+    "sounds": [
+      {
+        "name": "minecraft:entity.item.pickup",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_unanswered.cut": {
+    "subtitle": "subtitles.frostbound.entity.the_unanswered.cut",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.shear",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_unanswered.open": {
+    "subtitle": "subtitles.frostbound.entity.the_unanswered.open",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.the_unanswered.give": {
+    "subtitle": "subtitles.frostbound.entity.the_unanswered.give",
+    "sounds": [
+      {
+        "name": "minecraft:entity.item.pickup",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_unanswered.read": {
+    "subtitle": "subtitles.frostbound.entity.the_unanswered.read",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_unanswered.listen": {
+    "subtitle": "subtitles.frostbound.entity.the_unanswered.listen",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.the_unanswered.go": {
+    "subtitle": "subtitles.frostbound.entity.the_unanswered.go",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_unanswered.answered": {
+    "subtitle": "subtitles.frostbound.entity.the_unanswered.answered",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.resonate",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:item.book.put",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.8
+      }
+    ]
+  }
+}

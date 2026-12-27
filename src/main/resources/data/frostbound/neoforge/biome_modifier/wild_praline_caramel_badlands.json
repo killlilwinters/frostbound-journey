@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:praline_caramel_badlands",
+  "spawners": [
+    {
+      "type": "frostbound:the_stranger",
+      "weight": 45,
+      "count": 1
+    }
+  ]
+}

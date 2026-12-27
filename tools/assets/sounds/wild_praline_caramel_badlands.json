@@ -1,0 +1,392 @@
+{
+  "entity.jackalope.ambient": {
+    "subtitle": "subtitles.frostbound.entity.jackalope.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.ambient",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.jackalope.hurt": {
+    "subtitle": "subtitles.frostbound.entity.jackalope.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.hurt",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.jackalope.death": {
+    "subtitle": "subtitles.frostbound.entity.jackalope.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.death",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.jackalope.bow": {
+    "subtitle": "subtitles.frostbound.entity.jackalope.bow",
+    "sounds": [
+      {
+        "name": "minecraft:entity.goat.horn_break",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.jackalope.hop": {
+    "subtitle": "subtitles.frostbound.entity.jackalope.hop",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.jump",
+        "type": "event",
+        "pitch": 0.85,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.note_block.hat",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.jackalope.whirl": {
+    "subtitle": "subtitles.frostbound.entity.jackalope.whirl",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.jump",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.jackalope.stamp": {
+    "subtitle": "subtitles.frostbound.entity.jackalope.stamp",
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.fall",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.note_block.basedrum",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.jackalope.gasp": {
+    "subtitle": "subtitles.frostbound.entity.jackalope.gasp",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.hurt",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.jackalope.thud": {
+    "subtitle": "subtitles.frostbound.entity.jackalope.thud",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.small_fall",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.jackalope.sigh": {
+    "subtitle": "subtitles.frostbound.entity.jackalope.sigh",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.sleep",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.jackalope.aghast": {
+    "subtitle": "subtitles.frostbound.entity.jackalope.aghast",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.attack",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.jackalope.fan": {
+    "subtitle": "subtitles.frostbound.entity.jackalope.fan",
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.flap",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.jackalope.well": {
+    "subtitle": "subtitles.frostbound.entity.jackalope.well",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.ambient",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.the_stranger.ambient": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.the_stranger.hurt": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.honey_block.hit",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_stranger.death": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:block.bell.resonate",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.the_stranger.challenge": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.challenge",
+    "sounds": [
+      {
+        "name": "minecraft:item.flintandsteel.use",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block.note_block.chime",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_stranger.rise": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.rise",
+    "sounds": [
+      {
+        "name": "minecraft:block.powder_snow.place",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.2
+      },
+      {
+        "name": "minecraft:block.glass.step",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_stranger.tick": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.tick",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.hat",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.2
+      },
+      {
+        "name": "minecraft:block.note_block.bell",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.the_stranger.stuck": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.stuck",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_stranger.noon": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.noon",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 2.0
+      },
+      {
+        "name": "minecraft:block.bell.resonate",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.the_stranger.crack": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.crack",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_stranger.throw": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.throw",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.throw",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.the_stranger.foul": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.foul",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.didgeridoo",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_stranger.hit": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.hit",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.honey_block.break",
+        "type": "event",
+        "pitch": 1,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_stranger.beaten": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.beaten",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.1
+      },
+      {
+        "name": "minecraft:block.note_block.bell",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_stranger.tip": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.tip",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_leather",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_stranger.shut": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.shut",
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.close",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.the_stranger.cuff": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.cuff",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.weak",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_stranger.settled": {
+    "subtitle": "subtitles.frostbound.entity.the_stranger.settled",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.7
+      }
+    ]
+  }
+}

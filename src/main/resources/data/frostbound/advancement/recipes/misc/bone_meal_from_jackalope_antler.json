@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:bone_meal_from_jackalope_antler"
+      }
+    },
+    "has_jackalope_antler": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:jackalope_antler"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_jackalope_antler"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:bone_meal_from_jackalope_antler"
+    ]
+  }
+}
