@@ -331,7 +331,7 @@ public final class ConfectioneryWorks extends WorksShell {
         fill(17, 2, -37, 17, 5, -37, "frostbound:brass_pipe axis=y");
         for (int x = 9; x <= 12; x++) set(x, 3, -40, "tripwire_hook facing=south");
         set(17, 1, -40, "barrel facing=up");
-        set(17, 2, -40, "frostbound:frosted_fern");
+        set(17, 2, -40, "potted_fern");
         for (int x = 9; x <= 15; x += 2) soft(x, 5, -35, GARLAND + N);
         note(4, 3, -45, "works.gate_1", N);
         note(-4, 3, -45, "works.gate_2", N);
@@ -366,13 +366,12 @@ public final class ConfectioneryWorks extends WorksShell {
         fill(28, storey, -41, 42, storey, -24, LINING);
         fill(27, 1, -38, 27, 3, -37, AIR);
         // stairs at the back
-        for (int i = 0; i < storey; i++) {
-            fill(33 + i, storey, -25, 33 + i, storey, -24, AIR);
-            fill(33 + i, 1 + i, -25, 33 + i, 1 + i, -24, TREAD + E);
-            fill(33 + i, 11, -25, 33 + i, 11, -24, AIR);
-            fill(33 + i, 7 + i, -25, 33 + i, 7 + i, -24, TREAD + E);
+        fill(34, storey, -25, 37, storey, -24, AIR);
+        fill(34, 11, -25, 38, 11, -24, AIR);
+        for (int from = 1; from <= 6; from += storey) for (int i = 0; i < (from == 1 ? 5 : 6); i++) {
+            fill(33 + i, from + i, -25, 33 + i, from + i, -24, TREAD + E);
+            if (i > 0) fill(33 + i, from + i - 1, -25, 33 + i, from + i - 1, -24, "dark_oak_stairs half=top facing=west");
         }
-        fill(33, 6, -25, 33, 6, -24, TREAD + E);
         // the post: pigeon-holes, a counter, sacks nobody has emptied
         for (int x = 29; x <= 41; x++) for (int y = 1; y <= 3; y++) if (x < 32 || x > 38) set(x, y, -41, y == 1 ? "barrel facing=south" : "chiseled_bookshelf facing=south");
         for (int z = -39; z <= -29; z++) if (z % 3 != 0) for (int y = 1; y <= 2; y++) set(42, y, z, "barrel facing=west");
@@ -429,7 +428,7 @@ public final class ConfectioneryWorks extends WorksShell {
         set(28, 6, -28, "smoker lit=true facing=east");
         fill(28, 7, -28, 28, 9, -28, "frostbound:brass_pipe axis=y");
         soft(29, 6, -29, "coal_block");
-        for (int[] pot : new int[][]{{33, -41}, {37, -41}, {42, -27}}) { soft(pot[0], 6, pot[1], "barrel facing=up"); soft(pot[0], 7, pot[1], "frostbound:frosted_fern"); }
+        for (int[] pot : new int[][]{{33, -41}, {37, -41}, {42, -27}}) { soft(pot[0], 6, pot[1], "barrel facing=up"); soft(pot[0], 7, pot[1], "potted_fern"); }
         note(32, 8, -41, "works.count", S);
         sconces(28, 42, 8, -41, -26, 5, "lantern");
         for (int z : new int[]{-37, -30}) hang(35, 10, 9, z, "lantern hanging=true");
@@ -1100,10 +1099,10 @@ public final class ConfectioneryWorks extends WorksShell {
                 if (y > 1) soft(cx + turnX[side] + dx * i, y - 1, cz + turnZ[side] + dz * i, "dark_oak_slab type=top");
             }
         }
-        for (int x = -3; x <= 3; x++) set(cx + x, 20, cz + 3, "dark_oak_planks");
-        for (int x = -3; x <= 3; x++) if (x != -3) set(cx + x, 21, cz + 2, "dark_oak_fence");
-        for (int z = 1; z <= 2; z++) set(cx - 3, 20, cz + z, "dark_oak_planks");                              // on to the foot of the ladder
-        for (int z = 1; z <= 2; z++) set(cx - 2, 21, cz + z, "dark_oak_fence");
+        // from the last step back to the door of the loft and to the foot of the ladder, beside the stairs and not over them
+        for (int x : new int[]{-3, -2, 2, 3}) set(cx + x, 20, cz + 3, "dark_oak_planks");
+        fill(cx - 3, 20, cz + 1, cx + 3, 20, cz + 2, "dark_oak_planks");
+        fill(cx - 2, 21, cz + 1, cx + 3, 21, cz + 1, "dark_oak_fence");
         // to the hall, but only from this side
         set(-15, 1, -32, "iron_door half=lower facing=east");
         set(-15, 2, -32, "iron_door half=upper facing=east");

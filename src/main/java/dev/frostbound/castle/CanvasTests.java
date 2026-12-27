@@ -188,6 +188,13 @@ public final class CanvasTests {
             var cave = new Feet(isle::at, false, 72, -20, 100).from(0, 2, 16);
             if (!cave.been(0, 14, LighthouseIsle.TZ + 2)) faults.add(seed + ": the ladder from the cave does not lead into the cellar");
         }
+        // the Works: from the door of the post up to the clerks and to the forewoman, and up the tower to the loft and to the clock
+        var works = new View(new ConfectioneryWorks());
+        int[][][] climbs = {{{27, 1, -38}, {31, 6, -34}, {40, 12, -33}}, {{-17, 1, -32}, {-21, 21, -30}, {-19, 32, -32}}};
+        for (int[][] c : climbs) {
+            var feet = new Feet(works::at, false, 74, -10, 60).withoutJumping().from(c[0][0], c[0][1], c[0][2]);
+            for (int i = 1; i < c.length; i++) if (!feet.near(c[i][0], c[i][1], c[i][2], 1)) faults.add("nobody comes from " + java.util.Arrays.toString(c[0]) + " to " + java.util.Arrays.toString(c[i]) + " of the Works");
+        }
         t.assertTrue(faults.isEmpty(), String.join("; ", faults));
         t.succeed();
     }

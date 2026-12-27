@@ -356,7 +356,9 @@ abstract class WorksShell extends Masonry {
             int top = (int) Math.round(h), low = Math.abs(a) == 7 ? 1 : (int) Math.round(next) + 1;
             boolean rib = Math.floorMod(x, 5) == 0;
             for (int y = Math.min(low, top); y <= top; y++) set(x, DECK + 3 + y, -15 + a, rib ? CUT : noise(x, a * 2, 4, 66) > 0.7 ? SNOW : SKY);
-            if (rib && Math.abs(a) == 7) for (int y = DECK + 1; y <= DECK + 3; y++) set(x, y, -15 + a, COPPER);
+            if (!rib || Math.abs(a) != 7) continue;
+            for (int y = DECK + 1; y <= DECK + 3; y++) set(x, y, -15 + a, COPPER);
+            for (int in = 0; in < 2; in++) soft(x, DECK, -15 + a - Integer.signum(a) * in, BEAM + " axis=z");         // beyond the wall they stand on beams that reach out from the platform
         }
     }
 
