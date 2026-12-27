@@ -242,7 +242,7 @@ final class AlmondGulch {
     }
 
     private static void counter(Plan p, House h, int u0, int u1, int v) {
-        for (int u = u0; u <= u1; u++) h.keep(u, v, 1, Plan.slab(SLAB, true));
+        for (int u = u0; u <= u1; u++) h.keep(u, v, 1, Plan.counter(SLAB));
     }
 
     private static Plan turned(Plan p) {
@@ -271,9 +271,16 @@ final class AlmondGulch {
         }
     }
 
+    /** Whether a post of one of the two gates stands in this column. The yards beside it are built by other chunks, before or after. */
+    private static boolean gatepost(Settlement.Site s, BlockPos q) {
+        int u = s.u(q.getX(), q.getZ()), v = Math.abs(s.v(q.getX(), q.getZ()));
+        return (v == 4 || v == 5) && (u == end(s, -1) - 5 || u == end(s, 1) + 5);
+    }
+
     /** Two posts and a beam across the road. The number of inhabitants has been corrected. */
     private static void gate(Plan p, Brush b, Settlement.Site s) {
-        Town.terrace(p, -3, -4, 3, 4);
+        Town.terrace(p, -3, -3, 3, 3);
+        for (int side = -1; side <= 1; side += 2) Town.terrace(p, 0, Math.min(side * 4, side * 5), 0, Math.max(side * 4, side * 5));
         int out = s.u(p.o.getX(), p.o.getZ()) > 0 ? 1 : -1;
         for (int u = -3; u <= 3; u++) for (int v = -2; v <= 2; v++) if (b.chance(0.75)) p.put(u, v, 0, Blocks.DIRT_PATH);
         for (int v = -4; v <= 4; v += 8) {
@@ -347,11 +354,11 @@ final class AlmondGulch {
         p.open(6, -4, 4, LANTERN);
         p.open(6, 0, 4, LANTERN);
         for (int v = -3; v <= -1; v += 2) h.keep(3, v, 1, Brush.stairs(SEAT, p.right.getOpposite(), false));
-        p.open(3, -2, 1, Plan.slab(SLAB, true));
+        p.open(3, -2, 1, Plan.counter(SLAB));
         p.open(3, -2, 2, CocoaValley.mugs(b, true));
         // the bar: a counter down the left side, casks and bottles behind it
         for (int v = -2; v <= 4; v++) {
-            h.keep(-4, v, 1, v == 4 || v == -2 ? Brush.pillar(LOG, Direction.Axis.Y) : Plan.slab(SLAB, true));
+            h.keep(-4, v, 1, v == 4 || v == -2 ? Brush.pillar(LOG, Direction.Axis.Y) : Plan.counter(SLAB));
             h.keep(-5, v, 1, Brush.AIR);
             h.keep(-6, v, 1, v == 4 ? facing(Blocks.SMOKER, p.right) : Clutter.barrel(p.right));
             p.put(-6, v, 2, v % 2 == 0 ? Clutter.barrel(p.right) : Blocks.BOOKSHELF.defaultBlockState());
@@ -373,7 +380,7 @@ final class AlmondGulch {
         // long tables with benches, bread and candles
         for (int v : new int[] {-1, 3}) for (int u = 0; u <= 1; u++) {
             int at = v == 3 ? u + 1 : u;
-            h.keep(at, v, 1, Plan.slab(ROOF, true));
+            h.keep(at, v, 1, Plan.table(() -> Blocks.SPRUCE_STAIRS, u == 0 ? p.right : p.right.getOpposite()));
             h.keep(at, v - 1, 1, Brush.stairs(() -> Blocks.SPRUCE_STAIRS, p.ahead.getOpposite(), false));
             h.keep(at, v + 1, 1, Brush.stairs(() -> Blocks.SPRUCE_STAIRS, p.ahead, false));
             p.open(at, v, 2, u == 0 ? Plan.candles(b.in(2, 4)) : b.chance(0.5) ? CocoaValley.mugs(b, true) : Blocks.CAKE.defaultBlockState().setValue(net.minecraft.world.level.block.CakeBlock.BITES, b.in(0, 3)));
@@ -414,7 +421,7 @@ final class AlmondGulch {
         for (int u = -6; u <= 6; u += 4) for (int y = 1; y <= 3; y++) p.put(u, 8, y, Praline.WHITE);
         // the counter with its bars
         for (int u = -5; u <= 5; u++) if (u != 5) {
-            h.keep(u, 2, 1, Plan.slab(SLAB, true));
+            h.keep(u, 2, 1, Plan.counter(SLAB));
             if (u % 2 != 0) p.put(u, 2, 2, Blocks.IRON_BARS);
             p.put(u, 2, 3, Blocks.IRON_BARS);
         }
@@ -538,7 +545,7 @@ final class AlmondGulch {
         Clutter.plaque(b, p.at(3, 2, 2), p.ahead, "gulch.cell_1");
         Clutter.plaque(b, p.at(3, 0, 2), p.ahead.getOpposite(), "gulch.cell_2");
         // the desk, with boots marks on it
-        for (int v = -1; v <= 0; v++) h.keep(-2, v, 1, Plan.slab(SLAB, true));
+        for (int v = -1; v <= 0; v++) h.keep(-2, v, 1, Plan.counter(SLAB));
         h.keep(-3, 0, 1, Brush.stairs(SEAT, p.right.getOpposite(), false));
         p.open(-2, -1, 2, Plan.candles(2));
         p.open(-2, 0, 2, CocoaValley.mugs(b, false));
@@ -583,8 +590,9 @@ final class AlmondGulch {
 
     /** Where teeth are laid to rest that have been lost to toffee. */
     private static void toothYard(Plan p, Brush b, Settlement.Site s) {
-        Town.terrace(p, -6, -6, 6, 6);
+        Town.terrace(p, -6, -6, 6, 6, q -> gatepost(s, q));
         for (int u = -6; u <= 6; u++) for (int v = -6; v <= 6; v++) {
+            if (gatepost(s, p.at(u, v, 0))) continue;
             boolean rim = Math.max(Math.abs(u), Math.abs(v)) == 6;
             if (rim && !(v == 6 && Math.abs(u) <= 1)) p.put(u, v, 1, FENCE);
             else if (u == 0) p.put(u, v, 0, b.chance(0.7) ? Blocks.DIRT_PATH : Blocks.GRAVEL);
@@ -717,7 +725,7 @@ final class AlmondGulch {
         h.keep(-2, -2, 3, Blocks.PISTON.defaultBlockState().setValue(net.minecraft.world.level.block.DirectionalBlock.FACING, Direction.DOWN));
         h.keep(-2, -2, 1, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
         p.put(-2, -2, 2, Blocks.CARPET.pick(DyeColor.WHITE));
-        h.keep(-2, -1, 1, Plan.slab(SLAB, true));
+        h.keep(-2, -1, 1, Plan.counter(SLAB));
         Clutter.lectern(b, p.at(2, -1, 1), p.ahead, "gulch_gazette");
         h.keep(2, -1, 1, p.get(2, -1, 1));
         for (int u = 0; u <= 4; u += 2) h.keep(u, -3, 1, ArchiveBlocks.STACKED_TOMES.get().defaultBlockState());
@@ -777,7 +785,7 @@ final class AlmondGulch {
     /** A platform, a bench, a clock and a bell. All that is missing is a railway. */
     private static void depot(Plan at, Brush b, Settlement.Site s) {
         Plan p = turned(at);
-        Town.terrace(p, -6, -4, 6, 6);
+        Town.terrace(p, -6, -4, 6, 6, q -> gatepost(s, q));
         for (int u = -6; u <= 6; u++) for (int v = -1; v <= 3; v++) {
             p.put(u, v, 1, v == 3 || Math.abs(u) == 6 ? Brush.pillar(LOG, v == 3 ? p.right.getAxis() : p.ahead.getAxis()) : Blocks.SPRUCE_PLANKS.defaultBlockState());
             boolean post = (v == -1 || v == 2) && Math.floorMod(u, 5) == 0;

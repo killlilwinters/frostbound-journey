@@ -223,6 +223,9 @@ public final class LegionCamps {
         }
     }
 
+    /** The most that the ground under a lot may be cut down or filled up. */
+    private static final int FAR_OFF = 7;
+
     public static int radius(Kind kind) {
         return switch (kind) {
             case WARLORD -> 21;
@@ -232,6 +235,16 @@ public final class LegionCamps {
         };
     }
 
+    /** Whether some of the ground under a lot lies so far off that {@link #level} would leave it as it is: nobody pitches a tent against a cliff. */
+    private static boolean steep(Plan p, int half) {
+        for (int u = -half; u <= half; u++) for (int v = -half; v <= half; v++) {
+            BlockPos q = p.at(u, v, 0);
+            int g = floor(p.b, q.getX(), q.getZ(), q.getY());
+            if (g == Settlement.NONE ? !p.b.level().dimensionType().hasCeiling() : Math.abs(g - q.getY()) > FAR_OFF) return true;
+        }
+        return false;
+    }
+
     /** Levels the ground under a lot, and keeps whatever it was covered with. */
     private static void level(Plan p, int half) {
         Brush b = p.b;
@@ -239,7 +252,7 @@ public final class LegionCamps {
             if (Math.abs(u) == half && Math.abs(v) == half && half > 1) continue;
             BlockPos q = p.at(u, v, 0);
             int g = floor(b, q.getX(), q.getZ(), q.getY());
-            if (g == Settlement.NONE || Math.abs(g - q.getY()) > 7) continue;
+            if (g == Settlement.NONE || Math.abs(g - q.getY()) > FAR_OFF) continue;
             BlockState cover = b.get(q.atY(g));
             for (int y = Math.max(g, q.getY()) + 9; y > q.getY(); y--) {
                 BlockState s = b.get(q.atY(y));
@@ -259,8 +272,12 @@ public final class LegionCamps {
         b = b.moved(at.atY(y));
         Plan p = new Plan(b, b.at(), lot.front);
         Look k = Look.of(kind, camp);
-        String land = level.getBiome(heart).unwrapKey().map(key -> key.identifier().getPath()).orElse("");
-        if (!lot.part.equals("stakes")) level(p, lot.half);
+        // a lot can lie two chunks from its fire, and a chunk that is being made may only ask its next neighbors: anything farther stops the whole game
+        String land = (b.reach(heart) ? level.getBiome(heart) : level.getUncachedBiome(heart.getX(), heart.getY(), heart.getZ())).unwrapKey().map(key -> key.identifier().getPath()).orElse("");
+        if (!lot.part.equals("stakes")) {
+            if (steep(p, lot.half)) return;
+            level(p, lot.half);
+        }
         switch (lot.part) {
             case "fire" -> fire(p, b, k, kind, heart);
             case "ridge" -> ridge(p, b, k, b.chance(0.55) ? 3 : 2, kind, heart);

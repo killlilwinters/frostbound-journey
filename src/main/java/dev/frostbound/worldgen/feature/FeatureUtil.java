@@ -27,6 +27,9 @@ public final class FeatureUtil {
     public static boolean set(WorldGenLevel level, BlockPos pos, BlockState state) {
         if (pos.getY() <= level.getMinY() || pos.getY() >= level.getMaxY() || !level.ensureCanWrite(pos)) return false;
         level.setBlock(pos, state, 2);
+        BlockPos over = pos.above();                                                   // snow that has lain here since an earlier chunk was finished must not stay in the air
+        BlockState snow = level.getBlockState(over);
+        if (snow.is(Blocks.SNOW) && !snow.canSurvive(level, over)) level.setBlock(over, Blocks.AIR.defaultBlockState(), 2);
         return true;
     }
 
@@ -44,6 +47,17 @@ public final class FeatureUtil {
         BlockState here = level.getBlockState(pos);
         if (here.is(Blocks.BEDROCK) || here.hasBlockEntity()) return false;
         return set(level, pos, state);
+    }
+
+    /** Moves {@code at} so far along one axis that a shape reaching from {@code from} to {@code to} beside it stays in the chunks that may be written now. */
+    public static BlockPos inside(BlockPos at, Direction.Axis axis, int from, int to) {
+        int in = at.get(axis) & 15, moved = Math.max(-16 - from, Math.min(31 - to, in));
+        return at.relative(axis, moved - in);
+    }
+
+    /** Whether a chest of a buried room stands right below. It would not open under a whole block. */
+    static boolean overChest(WorldGenLevel level, BlockPos pos) {
+        return level.getBlockState(pos.below()).getBlock() instanceof net.minecraft.world.level.block.ChestBlock;
     }
 
     public static boolean isOpen(BlockState s) {

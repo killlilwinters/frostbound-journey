@@ -369,7 +369,7 @@ final class Fittings {
         for (int x = -22; x <= -10; x++) put(x, 44, 14, Brush.pillar(() -> Blocks.DARK_OAK_LOG, f.d().way(1, 0).getAxis()));
         for (int y = 33; y <= 49; y++) put(-16, y, 9, Brush.CHAIN);                                                   // the pendulum
         for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) if (x * y == 0) put(-16 + x, 31 + y, 9, StarBlocks.WEATHERED_BRASS_BLOCK.get().defaultBlockState());
-        for (int[] ice : new int[][] {{-15, 33, 14}, {-14, 34, 14}, {-15, 34, 13}, {-18, 31, 13}, {-13, 38, 13}, {-16, 29, 9}, {-16, 28, 9}, {-16, 27, 9}, {-15, 27, 9}, {-16, 27, 10}}) put(ice[0], ice[1], ice[2], Blocks.BLUE_ICE.defaultBlockState());
+        for (int[] ice : new int[][] {{-14, 34, 14}, {-15, 34, 13}, {-18, 31, 13}, {-13, 38, 13}, {-16, 29, 9}, {-16, 28, 9}, {-16, 27, 9}, {-15, 27, 9}, {-16, 27, 10}}) put(ice[0], ice[1], ice[2], Blocks.BLUE_ICE.defaultBlockState());
         put(-22, 27, 6, () -> Blocks.SMITHING_TABLE);
         put(-22, 27, 7, OAK);
         put(-22, 28, 7, ModBlocks.WEATHERED_CLOCKWORK_BLOCK);

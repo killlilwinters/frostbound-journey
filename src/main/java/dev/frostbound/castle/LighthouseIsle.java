@@ -773,7 +773,7 @@ public final class LighthouseIsle extends GhostShip {
         mark(20, top(20, -13) + 1, -13, "war_banner", N);
         mark(19, top(19, -5) + 1, -5, "weapon_rack", W);
         set(28, top(28, -16) + 1, -16, "spruce_log axis=y");
-        mark(28, top(28, -16) + 1, -16, "ice_ballista", N);
+        mark(28, top(28, -16) + 2, -16, "ice_ballista", N);
         set(23, top(23, -12) + 1, -12, "frostbound:wax_sealed_crate");
         chest(24, top(24, -12) + 1, -12, "lighthouse_band", S);
         stand(23, h + 1, -9, "walker", N);

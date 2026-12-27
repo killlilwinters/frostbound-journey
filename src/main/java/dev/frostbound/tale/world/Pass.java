@@ -209,7 +209,7 @@ final class Pass {
     private static void post(Plan p) {
         Brush b = p.b;
         PipeWorks.level(p, -3, -1, 3, 2, 4);
-        for (int u = -1; u <= 1; u++) p.open(u, 1, 1, Plan.slab(Trestle.SLAB, true));
+        for (int u = -1; u <= 1; u++) p.open(u, 1, 1, Plan.counter(Trestle.SLAB));
         p.open(-1, 1, 2, PipeWorks.gift(b.random()));
         p.open(0, 1, 2, Clutter.crate());
         p.open(2, 1, 1, Trestle.FENCE_GATE.get().defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, p.right));

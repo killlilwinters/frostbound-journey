@@ -2,6 +2,7 @@ package dev.frostbound.tale.world;
 
 import dev.frostbound.worldgen.feature.FeatureUtil;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -83,6 +84,10 @@ final class Town {
             }
             return new Settlement.Site(new BlockPos(x, mid, z), front, new int[0], seed);
         });
+    }
+
+    Lot[] lots(Settlement.Site s) {
+        return plan.apply(s);
     }
 
     private Settlement.Site near(Brush b) {
@@ -174,9 +179,15 @@ final class Town {
     // ------------------------------------------------------------------------- what every part needs
     /** Cuts and fills the ground to the floor of the plan, and keeps whatever it was covered with. */
     static void terrace(Plan p, int u0, int v0, int u1, int v1) {
+        terrace(p, u0, v0, u1, v1, q -> false);
+    }
+
+    /** The same, but it leaves alone the columns in which a neighbor has something standing. */
+    static void terrace(Plan p, int u0, int v0, int u1, int v1, Predicate<BlockPos> theirs) {
         Brush b = p.b;
         for (int u = u0; u <= u1; u++) for (int v = v0; v <= v1; v++) {
             BlockPos q = p.at(u, v, 0);
+            if (theirs.test(q)) continue;
             int g = b.ground(q.getX(), q.getZ(), Settlement.NONE);
             if (g == Settlement.NONE || Math.abs(g - q.getY()) > 9) continue;
             BlockState cover = b.get(q.atY(g));

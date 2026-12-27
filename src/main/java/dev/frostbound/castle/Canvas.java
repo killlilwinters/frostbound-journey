@@ -271,7 +271,7 @@ public class Canvas {
             int x = alongX ? cx + s : cx, z = alongX ? cz : cz + s;
             for (int leg = -1; leg <= 1; leg += 2) for (int k = 1; k < 40; k++) {
                 int lx = alongX ? x : x + leg * (k / 3), lz = alongX ? z + leg * (k / 3) : z;
-                if (full(cell(turnedX(lx, lz), cy - k + oy, turnedZ(lx, lz))) && !get(lx, cy - k, lz).startsWith(beam)) break;
+                if (!open(lx, cy - k, lz) && !get(lx, cy - k, lz).startsWith(beam)) break;
                 set(lx, cy - k, lz, beam + " axis=y");
             }
             set(x, cy, z, "frostbound:brass_block");

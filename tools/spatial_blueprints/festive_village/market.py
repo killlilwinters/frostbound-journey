@@ -394,6 +394,7 @@ def kiosk_slots():
     b.set(4, 2, 3, "brass_block")
     b.set(4, 3, 3, "aurora_slot_machine facing=south")
     b.set(4, 5, 3, HANGING)
+    b.box(4, 6, 3, 4, 7, 3, "iron_chain axis=y")
     b.set(3, 3, 2, LAMP)
     b.set(5, 3, 2, LAMP)
     b.set(4, 4, 2, LAMP)

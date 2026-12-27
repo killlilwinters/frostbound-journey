@@ -90,6 +90,7 @@ public final class CitadelModule {
         });
         CitadelKeeper.init(NeoForge.EVENT_BUS);
         Aftermath.init(NeoForge.EVENT_BUS);
+        Advances.init(NeoForge.EVENT_BUS);
         CitadelTests.init(modBus);
     }
 

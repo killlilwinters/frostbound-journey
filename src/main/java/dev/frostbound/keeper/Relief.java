@@ -38,7 +38,7 @@ final class Relief {
 
         Set<UUID> heroes = Set.copyOf(fighters);
         List<ServerPlayer> present = level.getPlayers(p -> heroes.contains(p.getUUID()));
-        Advances.grant(Advances.online(level.getServer(), heroes), "arch_deacon");
+        Advances.grant(level.getServer(), heroes, "arch_deacon");
         for (ServerPlayer p : present) p.sendOverlayMessage(Component.translatable("frostbound.keeper.falls"));
         if (Church.of(level).filter(church::equals).isEmpty()) return;                                         // somebody else's keeper: his church is not this one
         CathedralData.get(level.getServer()).fall();

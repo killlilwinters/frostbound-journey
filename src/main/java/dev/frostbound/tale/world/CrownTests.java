@@ -6,6 +6,7 @@ import dev.frostbound.tale.TaleBlocks;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,6 +14,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -95,8 +97,9 @@ final class CrownTests {
         }).thenExecuteAfter(30, () -> {
             t.assertTrue(find(level, BlockTags.LEAVES).stream().allMatch(p -> level.getBlockState(p).getValue(LeavesBlock.PERSISTENT)), "It begins to wither by itself");
             t.assertTrue(needles(level).stream().anyMatch(p -> level.getBlockState(p).getValue(LeavesBlock.DISTANCE) < 7), "The snow has not made the game count anew, so this shows nothing");
-            for (BlockPos p : find(level, BlockTags.LOGS)) player[0].gameMode.destroyBlock(p);
-            t.assertTrue(find(level, BlockTags.LOGS).isEmpty(), "It cannot be felled");
+            // only the trunk and the post: the branches have to come down by themselves
+            for (BlockPos p : find(level, BlockTags.LOGS)) if (level.getBlockState(p).getValueOrElse(RotatedPillarBlock.AXIS, Direction.Axis.Y) == Direction.Axis.Y) player[0].gameMode.destroyBlock(p);
+            t.assertTrue(find(level, BlockTags.LOGS).isEmpty(), "It cannot be felled, or leaves its branches in the air: " + find(level, BlockTags.LOGS));
         }).thenExecuteAfter(60, () -> {
             List<BlockPos> all = needles(level);
             long stay = all.stream().filter(p -> level.getBlockState(p).getValue(LeavesBlock.PERSISTENT) || level.getBlockState(p).getValue(LeavesBlock.DISTANCE) < 7).count();

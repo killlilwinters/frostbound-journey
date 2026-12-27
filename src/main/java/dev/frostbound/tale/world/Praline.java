@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -127,7 +128,7 @@ final class Praline {
     private static void cut(Plan p, int u, int v, int from) {
         for (int y = Math.max(high(p, u, v), from + 6); y > from; y--) {
             BlockState s = p.get(u, v, y);
-            if (!s.isAir() && (rock(s) || soft(s))) p.clear(u, v, y);
+            if (!s.isAir() && (rock(s) || soft(s) || s.is(BlockTags.STANDING_SIGNS))) p.clear(u, v, y);
         }
     }
 
@@ -237,7 +238,7 @@ final class Praline {
         for (int v = v0; ; v++) {
             int c = (int) Math.round(wind * (Math.sin((v - v0) * 0.34 + turn) - Math.sin(turn)));
             c = Math.clamp(c, last - 1, last + 1);
-            if (!b.reach(p.at(c - 1, v + 1, 0)) || !b.reach(p.at(c + 2, v + 1, 0))) {
+            if (!b.reach(p.at(c - 1, v + 1, 0)) || !b.reach(p.at(c + 2, v + 1, 0)) || AlmondGulch.near(b.moved(p.at(c, v + 2, 0)), 1)) {        // it does not run through the gate and down the street
                 for (int u = last - 1; u <= last + 2; u++) if (loose(p.get(u, v, y)) && b.reach(p.at(u, v, y))) p.put(u, v, y, soil(b));
                 return;
             }

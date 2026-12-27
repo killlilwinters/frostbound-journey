@@ -171,16 +171,16 @@ final class Survey {
         Plan p = inward(at, s);
         Town.terrace(p, -10, -9, 10, 10);
         House h = new House(p, STYLE).iced().wing(-8, -7, 8, 4, 1, true, false).wing(-3, 3, 3, 7, 1).raise();
-        h.door(0, 7).windows(1.0).hearth(8, -1, true);
+        h.door(0, 7).hearth(8, -1, true).windows(1.0);
         for (int u = -5; u <= 6; u++) for (int v = -3; v <= 2; v++) {
             double d = Math.hypot((u - 0.5) / 5.6, (v + 0.5) / 3.0);
-            boolean in = d < 1, deep = d < 0.72;
+            boolean fire = u == 6 && Math.abs(v + 1) <= 1, in = d < 1 && u < 6, deep = d < 0.72;             // dry feet in front of the hearth
             if (d > 1.32) continue;
             for (int y = 1; y <= 3; y++) h.keep(u, v, y, Brush.AIR);
             p.put(u, v, -3, Springs.STONE);
             p.put(u, v, -2, deep ? Springs.STONE.get().defaultBlockState() : Springs.STONE.get().defaultBlockState());
             p.put(u, v, -1, deep ? Springs.WATER : Springs.STONE);
-            p.put(u, v, 0, in ? Springs.WATER : Springs.STONE);
+            if (!fire) p.put(u, v, 0, in ? Springs.WATER : Springs.STONE);
         }
         // four cabins with a bench each; one has been occupied for a long time
         for (int k = 0; k < 4; k++) {
@@ -212,7 +212,7 @@ final class Survey {
         Town.terrace(p, -8, -7, 8, 7);
         House h = new House(p, STYLE).iced().wing(-6, -4, 6, 3, 1).wing(2, -6, 7, 1, 2, false, false).raise();
         h.door(-2, 3).hearth(-6, -1, true).ladder(6, -4, 0).windows(1.0);
-        for (int u = -4; u <= 0; u++) h.keep(u, 0, 1, Plan.slab(SLAB, true));                                      // the long table with the steam in bottles
+        for (int u = -4; u <= 0; u++) h.keep(u, 0, 1, u == -4 ? Plan.table(SEAT, p.right) : u == 0 ? Plan.table(SEAT, p.right.getOpposite()) : Plan.counter(SLAB));                                      // the long table with the steam in bottles
         p.open(-4, 0, 2, Blocks.BREWING_STAND);
         p.open(-3, 0, 2, Plan.candles(2));
         p.open(-1, 0, 2, Blocks.BREWING_STAND);
@@ -260,7 +260,7 @@ final class Survey {
         Town.terrace(p, -3, -3, 3, 3);
         for (int u = -2; u <= 2; u += 4) for (int v = -1; v <= 1; v += 2) for (int y = 1; y <= 3; y++) p.put(u, v, y, FENCE);
         for (int u = -2; u <= 2; u++) for (int v = -1; v <= 2; v++) p.put(u, v, v == 2 ? 3 : 4, wool(u % 2 == 0 ? DyeColor.YELLOW : DyeColor.PURPLE));
-        for (int u = -1; u <= 1; u++) p.put(u, 1, 1, u == 0 ? Clutter.barrel(p.ahead) : Plan.slab(SLAB, true));
+        for (int u = -1; u <= 1; u++) p.put(u, 1, 1, u == 0 ? Clutter.barrel(p.ahead) : Plan.counter(SLAB));
         b.stock(p.at(0, 1, 1), "umbrella_stall");
         p.open(-1, -1, 1, Clutter.crate());
         p.open(1, 1, 2, LANTERN);
@@ -272,7 +272,7 @@ final class Survey {
     private static void painter(Plan at, Brush b, Settlement.Site s) {
         Plan p = inward(at, s);
         Town.terrace(p, -4, -3, 4, 3);
-        for (int u = -3; u <= 3; u++) p.put(u, -2, 1, u == 0 ? Clutter.barrel(Direction.UP) : Math.abs(u) == 3 ? log(Direction.Axis.Y) : Plan.slab(SLAB, true));
+        for (int u = -3; u <= 3; u++) p.put(u, -2, 1, u == 0 ? Clutter.barrel(Direction.UP) : Math.abs(u) == 3 ? log(Direction.Axis.Y) : Plan.counter(SLAB));
         p.open(1, -2, 2, Plan.candles(1));
         p.open(-3, 0, 1, Blocks.CAULDRON);
         p.open(3, 0, 1, Blocks.CAULDRON);

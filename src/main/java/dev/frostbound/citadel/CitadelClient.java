@@ -62,7 +62,7 @@ public final class CitadelClient {
 
         @Override public MachineState createRenderState() { return new MachineState(); }
 
-        @Override public int getViewDistance() { return 48; }
+        @Override public int getViewDistance() { return 96; }
 
         @Override public AABB getRenderBoundingBox(MachineEntity machine) {
             return new AABB(machine.getBlockPos()).inflate(0.5);

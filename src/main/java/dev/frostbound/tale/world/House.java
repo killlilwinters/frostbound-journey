@@ -63,11 +63,20 @@ final class House {
     }
 
     static final int STOREY = 4;
+    /** Told of every house that goes up, so that a test can walk through it. */
+    static java.util.function.Consumer<House> raised = h -> {};
+
+    /** @param wall the foot of the chimney in the wall, @param in the way from there into the room */
+    record Hearth(BlockPos wall, Direction in) {}
+
+    final List<Hearth> hearths = new ArrayList<>();
     final Plan p;
     final Brush b;
     private final Style style;
     private final List<Wing> wings = new ArrayList<>();
     private final Set<BlockPos> taken = new HashSet<>();
+    /** Fields of the timber that stay shut, because a chimney or a ladder is behind them. */
+    private final Set<BlockPos> closed = new HashSet<>();
     private boolean iced, lived, sweet;
     private int cap = 99;
     private int minU = 99, maxU = -99, minV = 99, maxV = -99;
@@ -171,6 +180,7 @@ final class House {
         }
         walls();
         roofs();
+        raised.accept(this);
         return this;
     }
 
@@ -266,47 +276,89 @@ final class House {
             if (out == null) continue;
             int along = out.getAxis() == p.ahead.getAxis() ? u - minU : v - minV;
             BlockPos q = p.at(u, v, s * STOREY + 2);
-            if (along % 4 != 2 || !b.get(q).canOcclude() || !b.chance(share) || b.get(q.below()).getBlock() instanceof DoorBlock) continue;
+            if (along % 4 != 2 || !b.get(q).canOcclude() || !b.chance(share) || closed.contains(q) || b.get(q.below()).getBlock() instanceof DoorBlock) continue;
             boolean broken = b.chance(style.ruin * 0.8);
             for (int k = 0; k <= 1; k++) p.set(q.above(k), broken ? Brush.AIR : Blocks.GLASS_PANE.defaultBlockState());
             if (b.chance(0.6)) for (int side = -1; side <= 1; side += 2) for (int k = 0; k <= 1; k++) {
-                if (b.chance(style.ruin * 0.6)) continue;
+                if (b.chance(style.ruin * 0.6) || closed.contains(q.relative(out.getClockWise(), side))) continue;               // no shutter across a chimney
                 b.open(q.above(k).relative(out).relative(out.getClockWise(), side), style.shutter.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, out).setValue(TrapDoorBlock.OPEN, true));
             }
         }
         return this;
     }
 
-    /** A chimney in the wall at (u, v) with a hearth at its foot. {@code lit}: somebody still keeps the fire. */
+    /**
+     * A fireplace on the wall at (u, v). The fire lies in the room, between two jambs and under a breast of bricks, with the wall behind it; the chimney goes up inside the wall, so nothing of it
+     * stands about in the rooms above. {@code lit}: somebody still keeps the fire. Call it before {@link #windows}, which leave the chimney alone.
+     */
     House hearth(int u, int v, boolean lit) {
         Direction out = out(u, v, 0);
         if (out == null) return this;
+        Direction in = out.getOpposite();
+        BlockState bricks = Blocks.BRICKS.defaultBlockState();
+        BlockPos wall = p.at(u, v, 1), fire = wall.relative(in);
+        hearths.add(new Hearth(wall, in));
         int head = top(u, v) + 2;
-        for (int y = 1; y <= head; y++) p.put(u, v, y, y == head ? Blocks.BRICK_WALL.defaultBlockState() : Blocks.BRICKS.defaultBlockState());
-        for (int side = -1; side <= 1; side += 2) for (int y = 1; y <= 2; y++) {
-            BlockPos q = p.at(u, v, y).relative(out.getClockWise(), side);
-            if (b.get(q).canOcclude()) p.set(q, Blocks.BRICKS.defaultBlockState());
+        for (int y = 1; y <= head; y++) p.put(u, v, y, y == head ? Blocks.BRICK_WALL.defaultBlockState() : bricks);
+        for (int s = 0; s < 3; s++) closed.add(p.at(u, v, s * STOREY + 2));
+        for (int side = -1; side <= 1; side++) {
+            BlockPos back = wall.relative(in.getClockWise(), side), front = back.relative(in, 2);
+            closed.add(back.above());
+            for (int y = 0; y <= 1; y++) if (b.get(back.above(y)).canOcclude()) p.set(back.above(y), bricks);          // the foot of the chimney is broader, as one sees from outside
+            if (!b.get(front).canOcclude()) p.set(front.below(), bricks);                                            // no sparks on the floorboards
+            taken.add(front);
+            BlockPos jamb = back.relative(in);
+            if (b.get(jamb).canOcclude() || taken.contains(jamb)) continue;
+            p.set(jamb.below(), bricks);
+            for (int y = 0; y <= 2; y++) p.set(jamb.above(y), side == 0 && y < 2 ? Brush.AIR : bricks);
+            if (b.get(jamb.above(3)).isAir()) p.set(jamb.above(3), side == 0 ? Brush.stairs(() -> Blocks.BRICK_STAIRS, out, false) : Plan.slab(Blocks.BRICK_SLAB, false));     // no ceiling here: the breast runs back to the wall
+            taken.add(jamb);
         }
-        BlockPos fire = p.at(u, v, 1).relative(out.getOpposite());
-        p.set(p.at(u, v, 1), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, lit));
-        p.set(p.at(u, v, 2), Brush.AIR);
-        BlockPos hearthstone = fire.below();
-        p.set(hearthstone, Blocks.BRICKS.defaultBlockState());
-        taken.add(fire);
+        p.set(fire, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, lit).setValue(CampfireBlock.FACING, in));
         return this;
     }
 
-    /** A ladder to the floor above on the inside of the wall at (u, v), {@code storey} being the one it starts from. */
+    /** A ladder to the floor above on the inside of the wall at (u, v), {@code storey} being the one it starts from. Where no ladder can hang there, it takes the nearest wall that has room for one. */
     House ladder(int u, int v, int storey) {
-        Direction out = out(u, v, storey);
-        if (out == null) return this;
-        BlockPos foot = p.at(u, v, storey * STOREY + 1).relative(out.getOpposite());
-        for (int y = 0; y < STOREY; y++) p.set(foot.above(y), Plan.ladder(out.getOpposite()));
+        if (!climbable(u, v, storey)) {
+            int least = Integer.MAX_VALUE, atU = u, atV = v;
+            for (int x = minU; x <= maxU; x++) for (int z = minV; z <= maxV; z++) {
+                int far = (x - u) * (x - u) + (z - v) * (z - v);
+                if (far >= least || !climbable(x, z, storey)) continue;
+                least = far;
+                atU = x;
+                atV = z;
+            }
+            if (least == Integer.MAX_VALUE) return this;
+            u = atU;
+            v = atV;
+        }
+        Direction in = out(u, v, storey).getOpposite();
+        BlockPos foot = p.at(u, v, storey * STOREY + 1).relative(in);
+        for (int y = 0; y < STOREY; y++) p.set(foot.above(y), Plan.ladder(in));
+        closed.add(p.at(u, v, storey * STOREY + 2));
         for (int s = 0; s <= 1; s++) {
             taken.add(foot.above(s * STOREY));
-            taken.add(foot.above(s * STOREY).relative(out.getOpposite()));
+            taken.add(foot.above(s * STOREY).relative(in));
         }
         return this;
+    }
+
+    /** Whether a ladder can hang inside this stretch of wall, all the way up, and come out in a room of the next storey. */
+    private boolean climbable(int u, int v, int storey) {
+        Direction out = out(u, v, storey);
+        if (out == null) return false;
+        int x = u + (out == p.right ? -1 : out == p.right.getOpposite() ? 1 : 0), z = v + (out == p.ahead ? -1 : out == p.ahead.getOpposite() ? 1 : 0);
+        if (!in(x, z, storey) || wall(x, z, storey) || !in(x, z, storey + 1) || wall(x, z, storey + 1)) return false;
+        BlockPos foot = p.at(x, z, storey * STOREY + 1);
+        for (int s = 0; s <= 1; s++) if (taken.contains(foot.above(s * STOREY)) || taken.contains(foot.above(s * STOREY).relative(out.getOpposite()))) return false;
+        for (int y = 0; y < STOREY; y++) if (!b.get(p.at(u, v, storey * STOREY + 1 + y)).canOcclude()) return false;
+        return true;
+    }
+
+    private boolean chimney(int u, int v) {
+        for (Hearth h : hearths) if (h.wall.getX() == p.at(u, v, 1).getX() && h.wall.getZ() == p.at(u, v, 1).getZ()) return true;
+        return false;
     }
 
     /** What the winters have done: holes in the roof with a drift beneath them, cobwebs, icicles along the eaves. */
@@ -316,25 +368,46 @@ final class House {
             int u = b.in(minU, maxU), v = b.in(minV, maxV);
             double r = 0.9 + 1.4 * b.random().nextDouble();
             for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
-                if (Math.hypot(x, z) > r || !covered(u + x, v + z)) continue;
+                if (Math.hypot(x, z) > r || !covered(u + x, v + z) || chimney(u + x, v + z)) continue;
                 int y = top(u + x, v + z);
                 for (int d = -1; d <= 1; d++) p.clear(u + x, v + z, y + d);
                 BlockPos floor = p.at(u + x, v + z, 1);
-                if (b.get(floor).isAir() && b.get(floor.below()).canOcclude()) b.force(floor, Plan.drift(b.in(1, 4)));
+                if (!b.get(floor).isAir() || !b.get(floor.below()).canOcclude()) continue;
+                BlockState drift = Plan.drift(b.in(1, 4));
+                if (!taken.contains(floor)) b.force(floor, drift);
             }
+        }
+        if (holes > 0) for (int u = minU - 1; u <= maxU + 1; u++) for (int v = minV - 1; v <= maxV + 1; v++) for (int y = -1; y <= 1; y++) {
+            BlockPos q = p.at(u, v, top(u, v) + y);
+            if (top(u, v) > 0 && !b.get(q).isAir() && b.alone(q)) p.clear(u, v, top(u, v) + y);                    // what two holes have left between them comes down as well
         }
         for (int u = minU - 1; u <= maxU + 1; u++) for (int v = minV - 1; v <= maxV + 1; v++) {
             if (covered(u, v) || top(u, v) < 0 || !b.chance(0.16)) continue;
             BlockPos under = p.at(u, v, top(u, v) - 1);
-            if (!b.get(under).isAir() || !b.get(under.above()).canOcclude()) continue;
+            if (!b.get(under).isAir() || !b.get(under.above()).canOcclude() || taken.contains(p.at(u, v, 1))) continue;      // nobody lets an icicle grow in front of the own door
             if (iced) b.open(under, dev.frostbound.registry.ModBlocks.ICING_DRIP);
             else b.icicle(under, b.in(1, 2));
         }
         for (int k = 0; k < (iced || lived ? 0 : 5); k++) {                                                 // the sweet lands have been empty for a few days only
             int u = b.in(minU, maxU), v = b.in(minV, maxV);
-            if (in(u, v, 0) && !wall(u, v, 0) && Direction.stream().anyMatch(d -> b.get(p.at(u, v, 3).relative(d)).canOcclude())) p.open(u, v, 3, Blocks.COBWEB);
+            if (in(u, v, 0) && !wall(u, v, 0) && Direction.stream().anyMatch(d -> b.get(p.at(u, v, 3).relative(d)).canOcclude())) web(u, v);
         }
         return this;
+    }
+
+    /** A cobweb in the nearest corner under the ceiling, never in front of the fire or over a ladder. */
+    private void web(int u, int v) {
+        BlockPos corner = null;
+        int least = Integer.MAX_VALUE;
+        for (int x = minU; x <= maxU; x++) for (int z = minV; z <= maxV; z++) {
+            int far = (x - u) * (x - u) + (z - v) * (z - v);
+            BlockPos q = p.at(x, z, 3);
+            if (far >= least || !in(x, z, 0) || wall(x, z, 0) || taken.contains(p.at(x, z, 1)) || !b.get(q).isAir()) continue;
+            if (Direction.stream().filter(d -> b.get(q.relative(d)).canOcclude()).count() < 2) continue;
+            least = far;
+            corner = q;
+        }
+        if (corner != null) p.set(corner, Blocks.COBWEB.defaultBlockState());
     }
 
     // ------------------------------------------------------------------------- rooms
@@ -532,6 +605,40 @@ final class House {
         p.put(u, v, y, s);
         taken.add(p.at(u, v, y));
         return this;
+    }
+
+    /** What is wrong with it for somebody who has walked wherever {@code feet} says: a storey nobody can get to, or a fire that is not in a fireplace. */
+    List<String> faults(Set<BlockPos> feet) {
+        List<String> wrong = new ArrayList<>();
+        for (int s = 0; s < 3; s++) {
+            int room = 0, reached = 0;
+            for (int u = minU; u <= maxU; u++) for (int v = minV; v <= maxV; v++) {
+                BlockPos q = p.at(u, v, s * STOREY + 1);
+                if (!in(u, v, s) || wall(u, v, s) || !b.get(q).isAir() || b.get(q.below()).getCollisionShape(b.level(), q.below()).isEmpty()) continue;
+                room++;
+                if (feet.contains(q)) reached++;
+            }
+            if (room > 0 && reached * 2 < room) wrong.add("storey " + s + ": " + reached + " of " + room + " places can be reached");
+        }
+        for (int u = minU; u <= maxU; u++) for (int v = minV; v <= maxV; v++) {
+            BlockPos q = p.at(u, v, 3);
+            if (b.get(q).is(Blocks.COBWEB) && Direction.stream().filter(d -> b.get(q.relative(d)).canOcclude()).count() < 2) wrong.add("a cobweb in the middle of the room at " + HouseTests.at(q));
+        }
+        for (Hearth h : hearths) {
+            BlockPos fire = h.wall.relative(h.in), front = fire.relative(h.in);
+            String at = " of the hearth at " + HouseTests.at(h.wall);
+            if (!(b.get(fire).getBlock() instanceof CampfireBlock)) wrong.add("no fire in the fireplace" + at);
+            if (!b.get(fire.above()).isAir()) wrong.add("something over the fire" + at);
+            for (int y = 0; y <= 3; y++) if (!b.get(h.wall.above(y)).canOcclude()) wrong.add("a hole in the back" + at);
+            for (int side = -1; side <= 1; side += 2) for (int y = 0; y <= 1; y++) if (!b.get(fire.above(y).relative(h.in.getClockWise(), side)).canOcclude()) wrong.add("a gap in the side" + at);
+            if (!b.get(fire.above(2)).canOcclude()) wrong.add("no breast" + at);
+            if (!feet.contains(front)) wrong.add("no way to the front" + at);
+            if (b.get(front).is(Blocks.SNOW)) wrong.add("snow in front" + at);
+            int up = 1;
+            while (b.get(h.wall.above(up)).is(Blocks.BRICKS)) up++;
+            if (!b.get(h.wall.above(up)).is(Blocks.BRICK_WALL) || !b.get(h.wall.above(up + 1)).isAir()) wrong.add("no head on the chimney, but " + b.get(h.wall.above(up)).getBlock().getName().getString() + " " + up + " up" + at);
+        }
+        return wrong;
     }
 
     BlockState half() {

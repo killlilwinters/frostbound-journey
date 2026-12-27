@@ -248,7 +248,7 @@ final class GulchGrounds {
     private static void stall(Plan p, Brush b, int u, int v, int to, boolean food) {
         Direction out = to > 0 ? p.right : p.right.getOpposite();
         for (int k = -1; k <= 1; k++) {
-            p.put(u + to, v + k, 1, k == 0 ? Plan.slab(ROOF_SLAB, true) : Clutter.barrel(out));
+            p.put(u + to, v + k, 1, k == 0 ? Plan.counter(ROOF_SLAB) : Clutter.barrel(out));
             for (int w = -1; w <= 1; w++) p.put(u + w, v + k, 4, k == 0 ? Blocks.WOOL.pick(food ? DyeColor.RED : DyeColor.GREEN) : Blocks.WOOL.pick(DyeColor.WHITE));
             p.open(u - to, v + k, 1, k == 0 ? Clutter.crate() : b.chance(0.5) ? Blocks.HAY_BLOCK.defaultBlockState() : Clutter.barrel(Direction.UP));
         }
@@ -427,7 +427,7 @@ final class GulchGrounds {
             for (int y = 1; y <= 5; y++) if (boards) p.clear(u, v, y);
         }
         // the counter: casks at its ends, boards between them, and a flap where one gets through
-        for (int u = -5; u <= 5; u++) p.put(u, 2, 1, Math.abs(u) == 5 || u == 0 || Math.abs(u) == 2 ? Brush.pillar(POST, p.right.getAxis()) : Plan.slab(ROOF_SLAB, true));
+        for (int u = -5; u <= 5; u++) p.put(u, 2, 1, Math.abs(u) == 5 || u == 0 || Math.abs(u) == 2 ? Brush.pillar(POST, p.right.getAxis()) : Plan.counter(ROOF_SLAB));
         for (int u = -6; u <= 6; u += 4) for (int v = -2; v <= 2; v += 4) for (int y = 1; y <= 3; y++) if (v < 0 || Math.abs(u) == 6) p.put(u, v, y,     // nothing between the archer and the cliffs
             y == 1 || Math.abs(u) == 6 ? Brush.pillar(POST, Direction.Axis.Y) : FENCE.get().defaultBlockState());
         for (int u = -7; u <= 7; u++) for (int v = -3; v <= 3; v++) {                                          // a striped awning, higher at the back

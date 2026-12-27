@@ -66,6 +66,11 @@ public final class Feet {
         return s != null && s.getBlock() instanceof StairBlock && s.getValue(StairBlock.HALF) == Half.BOTTOM;
     }
 
+    /** Whether somebody who comes this way stands before the high side of a step. */
+    private boolean high(int x, int y, int z, Direction way) {
+        return step(x, y, z) && cells.at(x, y, z).getValue(StairBlock.FACING) == way.getOpposite();
+    }
+
     private boolean climbs(int x, int y, int z) {
         BlockState s = cells.at(x, y, z);
         return s != null && (s.getBlock() instanceof LadderBlock || s.getBlock() instanceof TrapDoorBlock && s.getValue(TrapDoorBlock.OPEN) && climbs(x, y - 1, z));
@@ -110,7 +115,7 @@ public final class Feet {
             if (step(px, py - 1, pz) && (h & 1) == 0) go(px, h - 1, pz);
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 int nx = px + d.getStepX(), nz = pz + d.getStepZ();
-                go(nx, h + 1, nz);
+                if ((h & 1) == 1 || !high(nx, py, nz, d)) go(nx, h + 1, nz);
                 if (jumps && room(px, h, pz, TALL + 1)) go(nx, h + 2, nz);
                 for (int down = 0; down <= 6 && room(nx, h - down, nz, TALL); down++) if (go(nx, h - down, nz)) break;
             }

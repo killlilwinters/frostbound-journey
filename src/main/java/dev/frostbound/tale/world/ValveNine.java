@@ -304,7 +304,7 @@ final class ValveNine {
         p.put(3, 3, 7, Blocks.BED.pick(net.minecraft.world.item.DyeColor.GREEN).defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, p.ahead).setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
         p.put(2, 3, 7, Blocks.CHEST.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, p.ahead.getOpposite()));
         b.stock(p.at(2, 3, 7), "valve_office");
-        for (int u = -2; u <= 0; u++) p.put(u, 3, 7, Plan.slab(SLAB, true));
+        for (int u = -2; u <= 0; u++) p.put(u, 3, 7, Plan.counter(SLAB));
         p.put(-1, 2, 7, Brush.stairs(SEAT, p.ahead.getOpposite(), false));
         p.put(-2, 3, 8, Plan.candles(3));
         p.put(0, 3, 8, CocoaValley.mugs(b, false));
@@ -358,7 +358,7 @@ final class ValveNine {
     private static void canteen(Plan p, Brush b, Settlement.Site s) {
         clearing(p, -7, -5, 7, 4);
         House h = new House(p, STYLE).lived().wing(-6, -5, 6, 1, 1).wing(-2, -5, 2, 3, 1).raise().door(0, 3).hearth(-6, -2, true).windows(1.0);
-        for (int u = 3; u <= 5; u++) h.keep(u, -1, 1, Plan.slab(SLAB, true));
+        for (int u = 3; u <= 5; u++) h.keep(u, -1, 1, Plan.counter(SLAB));
         h.keep(4, -1, 2, Blocks.CAKE.defaultBlockState());
         h.keep(3, -1, 2, CocoaValley.mugs(b, true));
         h.furnish(House.Room.KITCHEN, 0, 3, -4, 5, 0, "canteen").furnish(House.Room.TAVERN, 0, -5, -4, 2, 2, null).weather();

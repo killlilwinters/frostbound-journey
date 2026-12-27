@@ -42,6 +42,8 @@ public final class Crowns {
 
     /** A grown spruce has at least so many needles, and so many of them close around the top of its trunk. */
     private static final int CROWN = 20, TOP = 6;
+    /** A branch has at most so many logs. */
+    private static final int LONG = 6;
 
     /** Sideways before up and down: a branch follows its bough. */
     private static final Direction[] WAYS = {Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP};
@@ -116,13 +118,35 @@ public final class Crowns {
     /** Somebody is about to take the log at {@code felled} away. */
     static void felled(ServerLevel level, BlockPos felled) {
         free(level, felled);
-        Map<BlockPos, Integer> crown = crown(level, List.of(felled));
+        Set<BlockPos> gone = branches(level, felled);
+        gone.add(felled);
+        Map<BlockPos, Integer> crown = crown(level, gone);
         if (crown.size() < 2) return;
-        Map<BlockPos, Integer> held = others(level, crown, Set.of(felled));
+        Map<BlockPos, Integer> held = others(level, crown, gone);
         crown.forEach((p, d) -> {
             if (d > 0 && d <= HUNG && level.getBlockState(p).getBlock() instanceof DecorLeavesBlock leaves && leaves.withers(level.getBlockState(p))
                 && held.getOrDefault(p, Integer.MAX_VALUE) > Math.max(REACH, d + 2)) level.scheduleTick(p, leaves, 40 + level.getRandom().nextInt(1400));
         });
+    }
+
+    /** The branches that {@link #settle} let grow out of this piece of the trunk fall with it. They lie flat and are hidden in needles; anything else is somebody's beam. */
+    private static Set<BlockPos> branches(ServerLevel level, BlockPos felled) {
+        Set<BlockPos> gone = new LinkedHashSet<>();
+        for (Direction way : Direction.Plane.HORIZONTAL) {
+            BlockPos root = felled.relative(way);
+            if (gone.contains(root) || !branch(level, root)) continue;
+            Set<BlockPos> wood = spread(List.of(root), LONG, q -> !q.equals(felled) && level.isLoaded(q) && level.getBlockState(q).is(BlockTags.LOGS), null).keySet();
+            if (wood.size() <= LONG && wood.stream().allMatch(p -> branch(level, p))) gone.addAll(wood);
+        }
+        gone.forEach(p -> level.destroyBlock(p, true));
+        return gone;
+    }
+
+    private static boolean branch(ServerLevel level, BlockPos p) {
+        if (!level.isLoaded(p)) return false;
+        BlockState s = level.getBlockState(p);
+        return s.is(Blocks.SPRUCE_LOG) && s.getValue(RotatedPillarBlock.AXIS) != Direction.Axis.Y
+            && Arrays.stream(WAYS).filter(way -> level.isLoaded(p.relative(way)) && leaf(level.getBlockState(p.relative(way)))).count() >= 2;
     }
 
     /**

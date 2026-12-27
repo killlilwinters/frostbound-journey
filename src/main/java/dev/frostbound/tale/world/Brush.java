@@ -17,8 +17,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.AbstractCandleBlock;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.BaseTorchBlock;
 import net.minecraft.world.level.block.Block;
@@ -26,6 +28,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.level.block.CarpetBlock;
+import net.minecraft.world.level.block.ChainBlock;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -91,6 +95,15 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
         return reach(p) && FeatureUtil.isOpen(level.getBlockState(p));
     }
 
+    /** Whether nothing at all is beside this place, not even along an edge. */
+    boolean alone(BlockPos p) {
+        for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
+            int far = q.distManhattan(p);
+            if ((far == 1 || far == 2) && !get(q).isAir()) return false;
+        }
+        return true;
+    }
+
     boolean is(BlockPos p, Supplier<? extends Block> block) {
         return get(p).is(block.get());
     }
@@ -136,7 +149,11 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
     }
 
     private boolean noted(BlockPos p, BlockState s) {
-        if (joins(s) || light(s)) joints.add(p.immutable());
+        if (joins(s) || light(s) || s.getBlock() instanceof ChestBlock) joints.add(p.immutable());
+        else for (Direction d : Direction.Plane.HORIZONTAL) {                      // a fence or a pane that was here first has to notice the new block, or the hole where one was
+            BlockPos q = p.relative(d);
+            if (get(q).getBlock() instanceof CrossCollisionBlock) joints.add(q);
+        }
         // nobody opens a barrel for nothing: whatever is not filled by its builder holds the odds and ends of a household
         if (s.is(Blocks.BARREL) || s.is(CandleBlocks.WAX_SEALED_CRATE.get())) FeatureUtil.stockContainer(level, p, HOUSEHOLD, p.asLong());
         return true;
@@ -161,10 +178,13 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
     void finish() {
         Set<BlockPos> all = new LinkedHashSet<>(joints);
         for (BlockPos p : joints) for (Direction d : Direction.Plane.HORIZONTAL) all.add(p.relative(d));
+        // a lamp whose ceiling has fallen in since comes down with all of its chain, link by link from the top
+        for (BlockPos p : joints) if (get(p).getBlock() instanceof ChainBlock && get(p.above()).isAir()) FeatureUtil.setForce(level, p, AIR);
         joints.clear();
         for (BlockPos p : all) {
             BlockState s = get(p);
             if (light(s) && (leansOut(p, s) || !s.canSurvive(level, p))) FeatureUtil.setForce(level, p, AIR);
+            else if (s.getBlock() instanceof ChestBlock) unblock(p, s);
         }
         for (BlockPos p : all) {
             BlockState s = get(p);
@@ -172,6 +192,17 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
             BlockState now = Block.updateFromNeighbourShapes(s, level, p);
             if (now != s && !now.isAir()) FeatureUtil.setForce(level, p, now);
         }
+    }
+
+    /** A chest does not open under a whole block. Whatever ended up like that becomes a barrel with the same things in it, unless it is buried on all sides and meant to be dug for. */
+    private void unblock(BlockPos p, BlockState s) {
+        if (!reach(p) || !get(p.above()).isRedstoneConductor(level, p.above()) || Direction.stream().allMatch(d -> get(p.relative(d)).canOcclude())) return;
+        if (!(level.getBlockEntity(p) instanceof RandomizableContainer chest)) return;
+        ResourceKey<LootTable> table = chest.getLootTable();
+        long seed = chest.getLootTableSeed();
+        FeatureUtil.set(level, p, AIR);
+        FeatureUtil.set(level, p, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, s.getValue(ChestBlock.FACING)));
+        if (table != null) FeatureUtil.stockContainer(level, p, table, seed);
     }
 
     boolean force(BlockPos p, Supplier<? extends Block> block) {
@@ -202,6 +233,7 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
         if (!reach(top) || !Block.canSupportCenter(level, top.above(), Direction.DOWN)) return false;
         for (int k = 0; k <= links + 1; k++) if (!get(top.below(k)).isAir() || !reach(top.below(k))) return false;
         for (int k = 0; k < links; k++) FeatureUtil.set(level, top.below(k), CHAIN);
+        for (int k = 0; k <= links; k++) joints.add(top.below(k).immutable());
         BlockState state = what.get().defaultBlockState();
         return FeatureUtil.set(level, top.below(links), state.hasProperty(LanternBlock.HANGING) ? state.setValue(LanternBlock.HANGING, true) : state);
     }

@@ -145,7 +145,7 @@ final class Halfway {
         footing(p, b, -8, -5, 8, 6);
         apron(p, -6, 4, 6, 6, () -> b.chance(0.7) ? Blocks.GRAVEL : Blocks.COARSE_DIRT);
         House h = new House(p, STYLE).iced().lived().wing(-5, -4, 5, 2, 1).wing(-2, -4, 2, 4, 2).raise();
-        h.door(t * 5, 0).door(0, 4).windows(1).hearth(-t * 5, -1, true).ladder(-2, 2, 0);
+        h.door(t * 5, 0).door(0, 4).hearth(-t * 5, -1, true).ladder(-2, 2, 0).windows(1);
         // the waiting room: benches back to back, luggage that belongs to somebody, the counter with the book of the day
         for (int v = -2; v <= 0; v++) {
             p.open(t * 2, v, 1, seat(right(p, -t)));
@@ -283,13 +283,13 @@ final class Halfway {
     private static void quarters(Plan p, Brush b, int t) {
         footing(p, b, -6, -5, 6, 5);
         House h = new House(p, TIMBER).iced().lived().wing(-4, -4, 4, 1, 1).wing(-4, -4, 0, 3, 1).raise();
-        h.door(-2, 3).windows(0.9).hearth(4, -1, true).furnish(House.Room.BUNKS, 0, 0, -4, 4, 1, "station_luggage").furnish(House.Room.KITCHEN, 0, -4, -4, -1, 3, null).weather();
+        h.door(-2, 3).hearth(4, -1, true).windows(0.9).furnish(House.Room.BUNKS, 0, 0, -4, 4, 1, "station_luggage").furnish(House.Room.KITCHEN, 0, -4, -4, -1, 3, null).weather();
         Clutter.woodpile(p, 3, 3, 1, () -> Blocks.SPRUCE_LOG);
         Clutter.plaque(b, p.at(-3, 4, 2), p.ahead, "halt.quarters");
-        for (int u = 1; u <= 5; u += 4) for (int y = 1; y <= 2; y++) p.open(u, 5, y, FENCE);                // the washing, stiff as a board
+        for (int u = 1; u <= 5; u += 4) for (int y = 1; y <= 3; y++) p.open(u, 5, y, FENCE);                // the washing, stiff as a board
         for (int u = 2; u <= 4; u++) {
-            p.open(u, 5, 2, Brush.pillar(() -> Blocks.IRON_CHAIN, p.right.getAxis()));
-            p.open(u, 5, 1, Blocks.WALL_BANNER.pick(b.any(DyeColor.RED, DyeColor.BROWN, DyeColor.GREEN)).defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, p.ahead));
+            p.open(u, 5, 3, Brush.pillar(() -> Blocks.IRON_CHAIN, p.right.getAxis()));
+            p.open(u, 5, 2, Blocks.WOOL.pick(b.any(DyeColor.RED, DyeColor.BROWN, DyeColor.GREEN)));
         }
         Clutter.snowman(p, -6, 5, 1, p.ahead);
     }
@@ -324,7 +324,7 @@ final class Halfway {
         b.stock(p.at(t * 2, -3, 1), "engine_shed");
         p.put(t * 3, -3, 1, Clutter.crate());
         p.put(t * 3, -3, 2, Clutter.barrel(right(p, t)));
-        for (int u = -2; u <= 3; u++) p.open(u, 3, 1, u % 2 == 0 ? Brush.pillar(BEAM, p.right.getAxis()) : Plan.slab(SLAB, true));     // the bench, with spare wheels
+        for (int u = -2; u <= 3; u++) p.open(u, 3, 1, u % 2 == 0 ? Brush.pillar(BEAM, p.right.getAxis()) : Plan.counter(SLAB));     // the bench, with spare wheels
         p.open(0, 3, 2, Blocks.GRINDSTONE.defaultBlockState().setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.FLOOR).setValue(HorizontalDirectionalBlock.FACING, p.ahead));
         p.open(2, 3, 2, Blocks.LANTERN);
         p.open(-2, 3, 2, CocoaValley.mugs(b, false));
@@ -351,8 +351,11 @@ final class Halfway {
         for (int k = 3; k <= 4; k++) p.open(t * k, 0, 6, PipeWorks.copper());
         p.open(t * 4, 0, 5, Brush.CHAIN);
         b.icicle(p.at(t * 3, 0, 5), 3);
-        for (int y = 1; y <= 5; y++) p.open(0, 2, y, y < 5 ? Brush.AIR : Plan.ladder(p.ahead));
-        Clutter.sign(b, p.at(0, 3, 1), p.ahead, "halt.water");
+        for (int y = 1; y <= 8; y++) {                                                                       // up a post and the side of the tub to its lid
+            if (y < 5) p.put(0, 2, y, Brush.pillar(BEAM, Direction.Axis.Y));
+            p.put(0, 3, y, Plan.ladder(p.ahead));
+        }
+        Clutter.sign(b, p.at(2, 3, 1), p.ahead, "halt.water");
     }
 
     private static BlockState masonry(Brush b) {
@@ -382,7 +385,7 @@ final class Halfway {
     private static void hut(Plan p, Brush b, int t) {
         footing(p, b, -5, -4, 5, 5);
         House h = new House(p, STYLE).iced().lived().wing(-3, -3, 3, 2, 1).raise();
-        h.door(0, 2).windows(1).hearth(-t * 3, 0, true).furnish(House.Room.WORKSHOP, 0, -3, -3, 3, 2, "switch_house").weather();
+        h.door(0, 2).hearth(-t * 3, 0, true).windows(1).furnish(House.Room.WORKSHOP, 0, -3, -3, 3, 2, "switch_house").weather();
         p.open(-2, 3, 1, seat(p.ahead.getOpposite()));
         Clutter.woodpile(p, 2, 4, 1, () -> Blocks.SPRUCE_LOG);
         Clutter.plaque(b, p.at(1, 3, 3), p.ahead, "pass.keeper_" + b.in(1, 4));

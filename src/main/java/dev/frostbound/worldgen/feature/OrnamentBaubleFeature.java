@@ -63,6 +63,7 @@ public record OrnamentBaubleFeature(IntProvider radius) implements Feature {
         int r = radius.sample(random), sink = r < 4 ? 1 : 2, floor = sink - r;       // the floor inside, seen from the middle
         BlockPos c = ground.above(-floor);
         boolean roomy = r >= 5;
+        if (r >= 4 && !level.getFluidState(ground.above()).isEmpty()) return false;       // not in the middle of a lake, it would run in through the door
         Direction door = roomy ? lowestSide(level, c, r, ground.getY()) : Direction.SOUTH;
 
         Map<BlockPos, BlockState> glass = glass(random, r);

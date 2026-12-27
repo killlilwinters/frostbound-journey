@@ -10,6 +10,7 @@
     "true"
    ]
   },
+  "frostbound:aurora_lamp_cradle": {},
   "frostbound:aurora_moss_block": {},
   "frostbound:aurora_moss_carpet": {},
   "frostbound:aurora_portal": {
@@ -645,6 +646,14 @@
     "up"
    ]
   },
+  "frostbound:evergreen_wreath": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
   "frostbound:fairy_light_spruce_leaves": {},
   "frostbound:festive_garland": {
    "facing": [
@@ -1107,7 +1116,29 @@
     "true"
    ]
   },
+  "frostbound:green_stocking": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "filled": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:hanging_fishing_net": {
+   "axis": [
+    "x",
+    "z"
+   ],
+   "tip": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:hanging_hide": {
    "axis": [
     "x",
     "z"
@@ -1284,8 +1315,26 @@
   "frostbound:illuminated_stained_glass_sapphire": {},
   "frostbound:indigo_snow_block": {},
   "frostbound:inscribed_storybook_block": {},
+  "frostbound:lemon_cotton_candy": {},
+  "frostbound:lemon_cotton_candy_cone": {},
+  "frostbound:lemon_floss": {},
+  "frostbound:lemon_floss_strands": {
+   "tip": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:light_blue_ornament_glass": {},
   "frostbound:lighthouse_beacon_block": {},
+  "frostbound:lilac_cotton_candy": {},
+  "frostbound:lilac_cotton_candy_cone": {},
+  "frostbound:lilac_floss": {},
+  "frostbound:lilac_floss_strands": {
+   "tip": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:lime_gumdrop_block": {},
   "frostbound:liquid_caramel": {},
   "frostbound:liquid_chocolate": {},
@@ -1465,6 +1514,13 @@
   "frostbound:ornament_spruce_leaves": {},
   "frostbound:outpost_sentry": {},
   "frostbound:outpost_vault_chest": {},
+  "frostbound:paper_stem": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
   "frostbound:pearl_glowstone": {},
   "frostbound:pearl_prism_glass": {},
   "frostbound:pearl_reef_lantern": {
@@ -1531,6 +1587,17 @@
    ]
   },
   "frostbound:pine_green_yarn_block": {},
+  "frostbound:pink_cotton_candy": {},
+  "frostbound:pink_cotton_candy_cone": {},
+  "frostbound:pink_floss": {},
+  "frostbound:pink_floss_strands": {
+   "tip": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:pink_lemonade": {},
+  "frostbound:pink_lemonade_cauldron": {},
   "frostbound:pink_marshmallow_block": {},
   "frostbound:pink_ornament_glass": {},
   "frostbound:pink_rock_candy": {},
@@ -1595,6 +1662,31 @@
   "frostbound:quilted_turf_navy": {},
   "frostbound:quilted_turf_red": {},
   "frostbound:rail_portal": {},
+  "frostbound:range_bell": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ]
+  },
+  "frostbound:range_target": {
+   "down": [
+    "false",
+    "true"
+   ],
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "figure": [
+    "0",
+    "1",
+    "2"
+   ]
+  },
   "frostbound:red_button_flower": {},
   "frostbound:red_candy_block": {},
   "frostbound:red_frostcap_block": {},
@@ -1615,6 +1707,18 @@
     "true"
    ],
    "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:red_stocking": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "filled": [
     "false",
     "true"
    ]
@@ -1647,6 +1751,33 @@
    "west": [
     "false",
     "true"
+   ]
+  },
+  "frostbound:rimed_hide": {},
+  "frostbound:rimed_hide_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:rimed_hide_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
    ]
   },
   "frostbound:rimed_husk": {},
@@ -1902,7 +2033,68 @@
    ]
   },
   "frostbound:spark_shrine": {},
+  "frostbound:spectral_fence": {
+   "north": [
+    "false",
+    "true"
+   ],
+   "east": [
+    "false",
+    "true"
+   ],
+   "south": [
+    "false",
+    "true"
+   ],
+   "west": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:spectral_lantern": {
+   "hanging": [
+    "false",
+    "true"
+   ]
+  },
+  "frostbound:spectral_log": {
+   "axis": [
+    "x",
+    "y",
+    "z"
+   ]
+  },
+  "frostbound:spectral_planks": {},
+  "frostbound:spectral_sail": {},
+  "frostbound:spectral_slab": {
+   "type": [
+    "bottom",
+    "double",
+    "top"
+   ]
+  },
+  "frostbound:spectral_stairs": {
+   "facing": [
+    "east",
+    "north",
+    "south",
+    "west"
+   ],
+   "half": [
+    "bottom",
+    "top"
+   ],
+   "shape": [
+    "inner_left",
+    "inner_right",
+    "outer_left",
+    "outer_right",
+    "straight"
+   ]
+  },
+  "frostbound:spectral_window": {},
   "frostbound:spire_anchor": {},
+  "frostbound:spun_ice": {},
   "frostbound:squall_emitter": {},
   "frostbound:stacked_tomes": {
    "books": [
@@ -2062,6 +2254,16 @@
    ]
   },
   "frostbound:sugar_berry_tuft": {},
+  "frostbound:sugar_spinner": {
+   "stage": [
+    "false",
+    "true"
+   ],
+   "flavor": [
+    "false",
+    "true"
+   ]
+  },
   "frostbound:sweet_conveyor": {
    "facing": [
     "east",
@@ -2241,7 +2443,6 @@
   },
   "frostbound:weapon_rack": {},
   "frostbound:weathered_brass_block": {},
-  "frostbound:weathered_clockwork_block": {},
   "frostbound:weathered_brass_slab": {
    "type": [
     "bottom",
@@ -2268,6 +2469,7 @@
     "straight"
    ]
   },
+  "frostbound:weathered_clockwork_block": {},
   "frostbound:weathered_headstone": {
    "cut": [
     "0",

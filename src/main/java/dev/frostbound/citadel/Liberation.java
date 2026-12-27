@@ -46,7 +46,7 @@ final class Liberation {
         for (Entity straw : level.getEntitiesOfClass(PermafrostPylon.class, new AABB(arena.centre()).inflate(CITADEL))) straw.discard();
         arena.restore(level, true);
         Set<UUID> heroes = Set.copyOf(fighters);
-        Advances.grant(Advances.online(level.getServer(), heroes), "shattered_crown");
+        Advances.grant(level.getServer(), heroes, "shattered_crown");
         santas(level, arena).forEach(santa -> santa.owe(heroes));                                       // at once: a server that stops now has not forgotten them
         openCage(level, arena, 40);
         ServerTasks.schedule(75, () -> santas(level, arena).forEach(santa -> santa.release(arena, heroes)));

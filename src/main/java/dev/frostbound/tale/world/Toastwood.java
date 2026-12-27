@@ -137,6 +137,7 @@ final class Toastwood {
         Clutter.sign(b, p.at(2, -6, 1), p.ahead, "camp.fire");
         Clutter.sign(b, p.at(3, 7, 1), p.ahead.getOpposite(), "camp.song");
         Clutter.woodpile(p, 4, -8, 1, LOG);
+        p.put(-2, 6, 0, Blocks.COARSE_DIRT);                                       // they do not lie on a trodden path
         p.open(-2, 6, 1, SweetBlocks.CHOCOLATE_PEBBLES);
     }
 
@@ -178,7 +179,7 @@ final class Toastwood {
             }
         }
         // the table of the jury, right on the way
-        for (int u = -1; u <= 1; u++) at.put(u, 6, 1, u == 0 ? Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, at.ahead.getOpposite()) : Plan.slab(SLAB, true));
+        for (int u = -1; u <= 1; u++) at.put(u, 6, 1, u == 0 ? Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, at.ahead.getOpposite()) : Plan.counter(SLAB));
         b.stock(at.at(0, 6, 1), "contest_prize");
         at.open(-1, 6, 2, CocoaValley.mugs(b, true));
         at.open(1, 6, 2, Blocks.LANTERN);
@@ -228,10 +229,9 @@ final class Toastwood {
         h.door(0, 4).door(-7, -2).hearth(7, -2, true).windows(1.0);
         for (int row = 0; row < 2; row++) for (int u = -5; u <= 3; u++) {                              // two long tables, laid
             int v = -4 + row * 4;
-            h.keep(u, v, 1, u == -5 || u == 3 || u == -1 ? FENCE.get().defaultBlockState() : Brush.AIR);
-            h.keep(u, v, 2, Plan.slab(SLAB, false));
-            if (b.chance(0.45)) p.open(u, v, 3, CocoaValley.mugs(b, b.chance(0.5)));
-            else if (b.chance(0.1)) p.open(u, v, 3, Blocks.CAKE);
+            h.keep(u, v, 1, u == -5 ? Plan.table(SEAT, p.right) : u == 3 ? Plan.table(SEAT, p.right.getOpposite()) : Plan.counter(SLAB));
+            if (b.chance(0.45)) p.open(u, v, 2, CocoaValley.mugs(b, b.chance(0.5)));
+            else if (b.chance(0.1)) p.open(u, v, 2, Blocks.CAKE);
             for (int side = -1; side <= 1; side += 2) if (v + side != -2 || row == 0) h.keep(u, v + side, 1, b.chance(0.85) ? Brush.stairs(SEAT, side > 0 ? p.ahead : p.ahead.getOpposite(), false) : Brush.AIR);
         }
         h.furnish(House.Room.KITCHEN, 0, 4, -5, 6, 1, "camp_mess").weather();
@@ -323,18 +323,19 @@ final class Toastwood {
             if (y == -99 || Math.abs(y - p.o.getY()) > 5) continue;
             int top = p.o.getY() + 3 + k % 3;
             for (int h = y + 1; h <= top; h++) b.force(q.atY(h), log(Direction.Axis.Y));
-            for (Direction d : Direction.Plane.HORIZONTAL) if (k % 2 == 0) b.open(q.relative(d).atY(top), Plan.slab(SLAB, true));
+            for (Direction d : Direction.Plane.HORIZONTAL) if (k % 2 == 0 && !(k == 0 && d == p.ahead)) b.open(q.relative(d).atY(top), Plan.slab(SLAB, true));
             if (k % 3 == 0) b.open(q.atY(top + 1), () -> Blocks.LANTERN);
             if (k == 0) for (int h = y + 1; h <= top; h++) b.open(q.relative(p.ahead).atY(h), Plan.ladder(p.ahead));
-            if (k + 1 < posts.length) {                                                                // a rope, a plank or a marshmallow half way to the next
-                int mu = (u + posts[k + 1][0]) / 2, mv = (v + posts[k + 1][1]) / 2;
-                BlockPos m = p.at(mu, mv, 0).atY(top);
-                switch (k % 3) {
-                    case 0 -> b.open(m, Plan.slab(SLAB, true));
-                    case 1 -> b.open(m, SweetBlocks.PINK_MARSHMALLOW_BLOCK);
-                    default -> {
-                        b.open(m, FENCE);
-                        b.open(m.below(), FENCE);
+            if (k + 1 < posts.length) {                                                                // planks, marshmallows or a rope to the next
+                int eu = posts[k + 1][0], ev = posts[k + 1][1];
+                while (Math.abs(eu - u) + Math.abs(ev - v) > 1) {                                      // block by block, so that every one of them holds on to the one before
+                    if (Math.abs(eu - u) >= Math.abs(ev - v)) u += Integer.signum(eu - u);
+                    else v += Integer.signum(ev - v);
+                    BlockPos m = p.at(u, v, 0).atY(top);
+                    switch (k % 3) {
+                        case 0 -> b.open(m, Plan.slab(SLAB, true));
+                        case 1 -> b.open(m, SweetBlocks.PINK_MARSHMALLOW_BLOCK);
+                        default -> b.open(m, FENCE);
                     }
                 }
             }

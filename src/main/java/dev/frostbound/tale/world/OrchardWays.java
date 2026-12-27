@@ -129,7 +129,7 @@ final class OrchardWays {
         Flavor f = b.any(Flavor.values());
         for (int u = -2; u <= 2; u += 4) for (int y = 1; y <= 3; y++) p.put(u, -1, y, FENCE);
         for (int u = -2; u <= 2; u++) for (int v = -1; v <= 1; v++) p.put(u, v, v == 1 ? 3 : 4, Blocks.WOOL.pick(u % 2 == 0 ? SpindleHollow.dye(f) : DyeColor.WHITE).defaultBlockState());
-        for (int u = -1; u <= 1; u++) p.put(u, 0, 1, u == 1 ? Clutter.barrel(Direction.UP) : Plan.slab(SLAB, true));
+        for (int u = -1; u <= 1; u++) p.put(u, 0, 1, u == 1 ? Clutter.barrel(Direction.UP) : Plan.counter(SLAB));
         b.stock(p.at(1, 0, 1), "hollow_stall");
         p.open(-1, 0, 2, SpindleHollow.spinner(f, b.any(1, 2, SugarSpinnerBlock.DONE)));
         p.open(0, 0, 2, Plan.candles(1));

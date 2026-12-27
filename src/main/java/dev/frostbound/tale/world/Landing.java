@@ -182,13 +182,13 @@ final class Landing {
         Clutter.plaque(b, p.at(-1, -5, 2), p.ahead, "landing.sample_2");
         // the counter with today's mugs, and at its end the notebook
         for (int u = -5; u <= -1; u++) {
-            h.keep(u, -3, 1, u == -3 ? named("chocolate_cauldron").defaultBlockState() : Plan.slab(SLAB, true));
+            h.keep(u, -3, 1, u == -3 ? named("chocolate_cauldron").defaultBlockState() : Plan.counter(SLAB));
             if (u != -3 && b.chance(0.75)) p.open(u, -3, 2, CocoaValley.mugs(b, b.chance(0.5)));
         }
         h.keep(1, -2, 1, Brush.AIR);
         Clutter.lectern(b, p.at(1, -3, 1), p.ahead, "taster");
         h.furnish(House.Room.TAVERN, 0, -7, -2, 1, 0, null).furnish(House.Room.KITCHEN, 0, 3, -4, 8, 3, "tasting_dock").furnish(House.Room.STUDY, 1, -7, -6, -2, 0, null).furnish(House.Room.BUNKS, 1, -1, -6, 5, 0, "sweetwater_store").weather();
-        for (int u = -7; u <= 1; u++) if (u % 4 != 0) b.open(p.at(u, 6, 3), CocoaValley.garland(p.ahead));
+        for (int u = -8; u <= 0; u += 4) b.open(p.at(u, 6, 3), CocoaValley.garland(p.ahead));                      // on the canes, there is no wall between them
         for (int u = -7; u <= 1; u += 2) b.hang(p.at(u, 4, 3), 0, () -> Blocks.LANTERN);
         for (int u = -7; u <= 1; u += 4) {                                                                               // tables to sit at and look at the river
             p.open(u, 3, 1, SweetBlocks.DARK_CHOCOLATE_FENCE);
@@ -451,11 +451,9 @@ final class Landing {
         Town.terrace(p, -6, -5, 6, 4);
         for (int row = 0; row < 3; row++) for (int u = -5; u <= 5; u++) for (int w = 0; w <= 1; w++) {
             int v = -4 + row * 3 + w;
-            boolean leg = Math.abs(u) == 5 && w == 0 || u == 0 && w == 0;
-            p.open(u, v, 1, leg ? SweetBlocks.DARK_CHOCOLATE_FENCE.get().defaultBlockState() : Brush.AIR);
             if (u == 0) continue;
-            p.open(u, v, 2, Plan.slab(SLAB, false));
-            if (b.chance(0.8)) p.open(u, v, 3, Blocks.CARPET.pick(b.chance(0.85) ? DyeColor.BROWN : DyeColor.ORANGE).defaultBlockState());
+            p.open(u, v, 1, Plan.table(SEAT, w == 0 ? p.ahead : p.ahead.getOpposite()));
+            if (b.chance(0.8)) p.open(u, v, 2, Blocks.CARPET.pick(b.chance(0.85) ? DyeColor.BROWN : DyeColor.ORANGE).defaultBlockState());
         }
         Clutter.goods(b, p.at(6, 0, 1), 4);
         Clutter.sign(b, p.at(0, 4, 1), p.ahead, "landing.beans");

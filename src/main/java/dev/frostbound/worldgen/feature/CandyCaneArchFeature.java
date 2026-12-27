@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -41,7 +42,8 @@ public record CandyCaneArchFeature(IntProvider span, float tubeRadius, Holder<Bl
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
         int s = span.sample(random);
         boolean alongX = random.nextBoolean();
-        int ax = alongX ? 1 : 0, az = alongX ? 0 : 1;
+        int ax = alongX ? 1 : 0, az = alongX ? 0 : 1, half = (s + 1) / 2 + (int) Math.ceil(tubeRadius + 0.4f) + 1;
+        origin = FeatureUtil.inside(origin, alongX ? Direction.Axis.X : Direction.Axis.Z, -half, half);       // or a foot would be cut off where the last chunk ends
         BlockPos a = origin.offset(-ax * s / 2, 0, -az * s / 2);
         BlockPos b = origin.offset(ax * s / 2, 0, az * s / 2);
         int ya = FeatureUtil.groundY(level, a.getX(), a.getZ());

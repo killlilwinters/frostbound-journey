@@ -85,6 +85,7 @@ public record CrystalSpireFeature(List<Block> crystals, List<Block> clusters, In
             BlockPos last = null;
             for (int k = -root; k < tall[x][z]; k++) {
                 BlockPos p = foot.relative(out, k);
+                if (FeatureUtil.overChest(level, p)) break;
                 if (k <= 0 ? FeatureUtil.setForce(level, p, block) : FeatureUtil.setIfOpen(level, p, block)) { last = p; if (k > 0) sides.add(p); }
             }
             if (last != null) ledges.add(last);

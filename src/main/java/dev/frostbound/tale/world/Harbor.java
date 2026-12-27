@@ -149,6 +149,15 @@ final class Harbor {
 
     private static final Building[] TOWN = {Harbor::customs, Harbor::tavern, Harbor::warehouse, Harbor::sailLoft, Harbor::slipway, Harbor::fishMarket, Harbor::cottages};
 
+    static int buildings() {
+        return TOWN.length;
+    }
+
+    static void building(int k, Plan p, Brush b) {
+        TOWN[k].build(p, b);
+        yard(p, b);
+    }
+
     /** Whatever building of the town has its middle in this chunk. */
     static boolean town(Brush b) {
         int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
@@ -169,8 +178,7 @@ final class Harbor {
             if ((heart.getX() & ~15) != x0 || (heart.getZ() & ~15) != z0) continue;
             Brush here = b.moved(heart);
             Plan p = new Plan(here, heart, s.front());
-            TOWN[order[i]].build(p, here);
-            yard(p, here);
+            building(order[i], p, here);
             p.finish();
         }
         return true;
@@ -284,9 +292,8 @@ final class Harbor {
         h.door(-4, 3).hearth(-7, 0, false).windows(0.8);
         h.furnish(House.Room.NETS, 0, -6, -4, -2, 2, "harbor_store");
         for (int u = 1; u <= 5; u++) for (int v = -2; v <= 0; v++) {                                        // the cutting table
-            p.put(u, v, 1, (u == 1 || u == 5) && v != -1 ? Blocks.SPRUCE_FENCE.defaultBlockState() : Brush.AIR);
-            p.put(u, v, 2, Plan.slab(Blocks.SPRUCE_SLAB, false));
-            if (b.chance(0.8)) p.put(u, v, 3, Blocks.CARPET.pick(u == 4 && v == 0 ? DyeColor.RED : DyeColor.WHITE).defaultBlockState());
+            p.put(u, v, 1, v == -1 ? Plan.counter(() -> Blocks.SPRUCE_SLAB) : Plan.table(() -> Blocks.SPRUCE_STAIRS, v < -1 ? p.ahead : p.ahead.getOpposite()));
+            if (b.chance(0.8)) p.put(u, v, 2, Blocks.CARPET.pick(u == 4 && v == 0 ? DyeColor.RED : DyeColor.WHITE).defaultBlockState());
         }
         for (int u = 1; u <= 6; u++) for (int y = 1; y <= 3; y++) if (b.chance(0.72)) p.open(u, -3, y, SAIL);  // cloth hung up along the back
         for (int u = 0; u <= 6; u += 2) p.open(u, 3, 3, NET.get().defaultBlockState().setValue(HangingNetBlock.AXIS, p.right.getAxis()).setValue(HangingNetBlock.TIP, true));
@@ -386,6 +393,12 @@ final class Harbor {
         Brush here = b.moved(heart);
         Plan p = new Plan(here, heart, s.front());
         coveGround(p, here);
+        den(p, here);
+        p.finish();
+        return true;
+    }
+
+    static void den(Plan p, Brush here) {
         House h = new House(p, DRIFTWOOD).wing(-8, -6, -2, -1, 1).wing(-6, -4, -3, 2, 1).raise();
         h.door(-4, 2).hearth(-8, -4, true).windows(0.7);
         Clutter.lectern(here, p.at(-4, -2, 1), p.ahead, "wrasse");
@@ -421,8 +434,6 @@ final class Harbor {
             p.put(xu, xv, -2, Blocks.CHEST);
             here.stock(p.at(xu, xv, -2), "smuggler_cache");
         }
-        p.finish();
-        return true;
     }
 
     private static void coveGround(Plan p, Brush b) {
@@ -465,7 +476,7 @@ final class Harbor {
         for (int y = 1; y <= 6; y++) p.put(3, 9, y, Brush.pillar(() -> Blocks.DARK_OAK_LOG, Direction.Axis.Y));
         for (int w = 0; w <= 2; w++) p.put(3 - w, 9, 7, Brush.pillar(() -> Blocks.STRIPPED_DARK_OAK_LOG, p.right.getAxis()));
         p.put(1, 9, 6, Brush.CHAIN);
-        p.put(1, 9, 5, Plan.slab(Blocks.DARK_OAK_SLAB, false));
+        p.put(1, 9, 5, Blocks.DARK_OAK_PLANKS);
         p.put(1, 9, 4, LAMP.get().defaultBlockState().setValue(LanternBlock.HANGING, true));
         BlockPos flag = p.at(3, 9, 8);
         if (b.isOpen(flag)) b.force(flag, Blocks.BANNER.pick(DyeColor.BLACK).defaultBlockState().setValue(BannerBlock.ROTATION, b.in(0, 15)));

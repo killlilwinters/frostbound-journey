@@ -61,4 +61,5 @@ with ThreadPoolExecutor(AT_ONCE) as pool:
 if not fine or not generate(LAST):
     sys.exit("failed, see above")
 
-subprocess.run([sys.executable, "-I", os.path.join(HERE, "fix_palette_26_4.py")], check=True)
+for last in ("fix_palette_26_4.py", "join_templates.py"):          # then the fences, panes, walls and corner stairs, as the game would join them
+    subprocess.run([sys.executable, "-I", os.path.join(HERE, last)], check=True)

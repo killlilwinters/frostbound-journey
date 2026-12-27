@@ -95,6 +95,16 @@ final class Plan {
         return slab(block.get(), top);
     }
 
+    /** A counter, a bench or a desk: a table top at y 1 has to reach the floor, a top slab would leave half a block of air under it. */
+    static BlockState counter(Supplier<? extends Block> slab) {
+        return slab.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE);
+    }
+
+    /** One end of a table that is wider than its foot. {@code inward}: from here to the middle of the table. */
+    static BlockState table(Supplier<? extends Block> stairs, Direction inward) {
+        return Brush.stairs(stairs, inward, true);
+    }
+
     static BlockState hung(Supplier<? extends Block> lantern) {
         return lantern.get().defaultBlockState().setValue(LanternBlock.HANGING, true);
     }
