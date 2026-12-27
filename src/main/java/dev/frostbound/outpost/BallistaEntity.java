@@ -19,9 +19,9 @@ import net.minecraft.world.phys.Vec3;
 /** Where the bow of a ballista points. The server decides, and every client turns the bow there smoothly. */
 final class BallistaEntity extends BlockEntity {
     /** The pin the bow tilts about, from the bottom of the block, and how far its point is from there. */
-    static final double PIVOT = 13 / 16.0, REACH = 1.4;
+    static final double PIVOT = 12 / 16.0, REACH = 1.4;
     /** Any steeper and the butt would go through the foot. */
-    private static final float UP = -60, DOWN = 50;
+    private static final float UP = -55, DOWN = 50;
     private static final float QUICK = 18;
     private float yaw, pitch;
     private float shownYaw, shownPitch, lastYaw, lastPitch;

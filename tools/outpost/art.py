@@ -278,10 +278,10 @@ def raised(element, by):
 
 
 def ballista():
-    """A heavy crossbow on a turning post, in three parts: the foot stays, the fork on it turns, and the bow tilts in the fork about the pin at y 13.
+    """A heavy crossbow on a turning post, in three parts: the foot stays, the fork on it turns, and the bow tilts in the fork about the pin at y 12.
     It aims north, the bow is swept back and strung."""
     foot = [boxes("wood", (1,0,1), (15,2,15)), box("post", (5,2,5), (11,8,11))]
-    mount = [box("steel", (4,7,4.5), (12,9,11.5)), box("steel", (4,9,6), (5.8,15,10)), box("steel", (10.2,9,6), (12,15,10)), box("iron", (3.4,12.2,7.2), (12.6,13.8,8.8))]
+    mount = [box("steel", (4,7,4.5), (12,9,11.5)), box("steel", (4,9,6), (5.8,12.8,10)), box("steel", (10.2,9,6), (12,12.8,10)), box("iron", (3.4,11.2,7.2), (12.6,12.6,8.8))]      # the string passes over it
     bow = [raised(e, 2) for e in flatten([
                 boxes("dark", (6,9,-4), (10,12,20)), boxes("post", (7,12,-5), (9,13,15)), box("steel", (5,9,16), (11,13,18)),
                 box("post", (5,10,-5), (11,13,-1)), box("post", (-3,10,-3), (5,12,0)), box("post", (11,10,-3), (19,12,0)),
