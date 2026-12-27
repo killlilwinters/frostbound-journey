@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:tuning_pin"
+    },
+    "title": {
+      "translate": "advancement.frostbound.ting"
+    },
+    "description": {
+      "translate": "advancement.frostbound.ting.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:frostbell"
+    },
+    "title": {
+      "translate": "advancement.frostbound.the_lowest_flower"
+    },
+    "description": {
+      "translate": "advancement.frostbound.the_lowest_flower.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

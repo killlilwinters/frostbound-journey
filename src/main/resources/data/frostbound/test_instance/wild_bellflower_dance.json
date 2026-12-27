@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_bellflower",
+  "function": "frostbound:wild_bellflower_dance",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 500,
+  "setup_ticks": 1,
+  "required": true
+}

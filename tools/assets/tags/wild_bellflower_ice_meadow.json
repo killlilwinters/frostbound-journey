@@ -1,0 +1,13 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:muff_bee",
+    "frostbound:last_dance"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:muff_bee",
+    "frostbound:last_dance"
+  ],
+  "entity_type|frostbound:frost_legion": [
+    "frostbound:last_dance"
+  ]
+}

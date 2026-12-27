@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:music_box_glade",
+  "spawners": [
+    {
+      "type": "frostbound:frozen_prima",
+      "weight": 45,
+      "count": 1
+    }
+  ]
+}
