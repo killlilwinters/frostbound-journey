@@ -15,6 +15,7 @@ import sys
 from dataclasses import dataclass, field
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import burning  # noqa: E402
 import tale_assets as tales  # noqa: E402
 from boxmodel import box  # noqa: E402
 
@@ -649,21 +650,27 @@ def chest_loot() -> None:
 
 
 def interact_loot() -> None:
-    """Axe-stripping peppermint logs flakes off peppermint bark (block_interact table)."""
-    w(os.path.join(DATA, NS, "loot_table", "strip", "peppermint_log.json"), {
-        "type": "minecraft:block_interact", "pools": [{
-            "condition": {"type": "minecraft:random_chance", "chance": 0.35},
-            "entries": [{"type": "minecraft:item", "name": f"{NS}:peppermint_bark"}], "rolls": 1}],
-        "random_sequence": f"{NS}:strip/peppermint_log"})
-    w(os.path.join(DATA, "neoforge", "data_maps", "block", "transformables.json"), {"values": {
-        f"{NS}:peppermint_log": {"transformer": "minecraft:axe", "transform_data": {
+    """Logs an axe strips. From peppermint flakes of bark come off (block_interact table)."""
+    values = {}
+    for log, flakes in (("peppermint_log", f"{NS}:peppermint_bark"), ("silver_birch_log", None)):
+        act = {
             "block_state_provider": {"type": "minecraft:rule_based", "rules": [{
-                "if_true": {"type": "minecraft:matching_blocks", "blocks": f"{NS}:peppermint_log"},
+                "if_true": {"type": "minecraft:matching_blocks", "blocks": f"{NS}:{log}"},
                 "then": {"type": "minecraft:copy_properties",
-                         "source": {"id": f"{NS}:stripped_peppermint_log", "properties": {"axis": "y"}}}}]},
+                         "source": {"id": f"{NS}:stripped_{log}", "properties": {"axis": "y"}}}}]},
             "sound": "minecraft:item.axe.strip",
-            "item_damage_per_use": 1,
-            "loot": f"{NS}:strip/peppermint_log"}}}})
+            "item_damage_per_use": 1}
+        if flakes:
+            act["loot"] = f"{NS}:strip/{log}"
+            w(os.path.join(DATA, NS, "loot_table", "strip", f"{log}.json"), {
+                "type": "minecraft:block_interact", "pools": [{
+                    "condition": {"type": "minecraft:random_chance", "chance": 0.35},
+                    "entries": [{"type": "minecraft:item", "name": flakes}], "rolls": 1}],
+                "random_sequence": f"{NS}:strip/{log}"})
+        values[f"{NS}:{log}"] = {"transformer": "minecraft:axe", "transform_data": act}
+    w(os.path.join(DATA, "neoforge", "data_maps", "block", "transformables.json"), {"values": values})
+    w(os.path.join(DATA, "neoforge", "data_maps", "block", "flammable.json"),
+        burning.flammable(NS, {f[:-5] for f in os.listdir(os.path.join(ASSETS, "blockstates"))}))
 
 
 # --------------------------------------------------------------------------- tags
@@ -739,6 +746,9 @@ def tags() -> None:
         for tag, values in tags_of_kind.items():
             ns, path = tag.split(":")
             w(os.path.join(DATA, ns, "tags", kind, path + ".json"), {"replace": False, "values": values})
+    # Our leaves hold the game's leaves beside them. They go when their trunk is felled (block/Crowns), and then the others notice it. A hedge holds nobody.
+    block_tags.setdefault("minecraft:prevents_nearby_leaf_decay", []).extend(
+        leaf for leaf in block_tags["minecraft:leaves"] if not leaf.endswith("_bush") and "ice_bound" not in leaf)
     for tag, values in block_tags.items():
         ns, path = tag.split(":")
         w(os.path.join(DATA, ns, "tags", "block", path + ".json"), {"replace": False, "values": values})

@@ -23,7 +23,7 @@ def blocks(B, family, LEAF) -> list:
         B("frosted_bookshelf", "Frosted Bookshelf", model="shelf", tool="axe", loot="books", tags=POWER, tex={"end": "minecraft:block/spruce_planks", "top": "frosted_bookshelf_top"}),
         B("mossy_archive_bookshelf", "Mossy Archive Bookshelf", model="shelf", loot="books", tags=POWER, tex={"end": "minecraft:block/mossy_stone_bricks", "top": "minecraft:block/mossy_stone_bricks"}),
         B("inscribed_storybook_block", "Inscribed Storybook Block", model="varied"),
-        B("storybook_page", "Giant Storybook Page", model="page", tool=None),
+        B("storybook_page", "Giant Storybook Page", model="page"),
         B("bound_pages", "Bound Pages", model="shelf", tool=None, tex={"end": "bound_pages_top", "top": "bound_pages_top"}),
         B("snow_dusted_flagstone", "Snow-Dusted Flagstone", model="varied", tags=GROUND),
         B("stacked_tomes", "Stacked Tomes", model="tomes", tool="axe", loot="tomes"),

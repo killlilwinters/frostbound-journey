@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "frostbound:material_buckets",
+  "environment": "minecraft:default",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 60,
+  "setup_ticks": 1,
+  "required": true
+}

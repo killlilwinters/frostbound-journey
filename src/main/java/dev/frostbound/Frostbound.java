@@ -77,6 +77,7 @@ public final class Frostbound {
         ModParticles.PARTICLES.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModDataMaps.init(modBus);
+        dev.frostbound.registry.Kindling.init(modBus);
         WinterGear.init(modBus, NeoForge.EVENT_BUS);
         ModEntities.init(modBus);
         ModFeatures.FEATURE_TYPES.register(modBus);

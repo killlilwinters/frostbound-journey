@@ -4,6 +4,7 @@ import dev.frostbound.Frostbound;
 import dev.frostbound.block.LollipopItem;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
@@ -73,7 +74,7 @@ public final class ModItems {
 
     // ---- Fluids --------------------------------------------------------------------------------
     public static final DeferredItem<BucketItem> HOT_COCOA_BUCKET = register(ITEMS.registerItem("hot_cocoa_bucket",
-            p -> new BucketItem(ModFluids.HOT_COCOA.get(), p), p -> p.craftRemainder(Items.BUCKET).stacksTo(1)));
+            p -> new BucketItem(ModFluids.HOT_COCOA.get(), p), p -> p.craftRemainder(Items.BUCKET).stacksTo(1).dispensed(DispenseBehaviorIds.FILLED_BUCKET)));
 
     static {
         ModBlocks.WITH_ITEMS.forEach(b -> CREATIVE_ORDER.add(ModBlocks.SMALL_LOLLIPOPS.contains(b)

@@ -6,6 +6,7 @@ import dev.frostbound.registry.ModItems;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Consumer;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -33,9 +34,9 @@ public final class TaleItems {
                     Consumables.defaultDrink().consumeSeconds(1.2f).onConsume(new ApplyStatusEffectsConsumeEffect(
                             new MobEffectInstance(ModEffects.STEAMING_VIGOR, 20 * 45, 0))).build())));
     public static final DeferredItem<BucketItem> THERMAL_SPRING_BUCKET = add(ModItems.ITEMS.registerItem("thermal_spring_bucket",
-            p -> new BucketItem(ModFluids.THERMAL_SPRING_WATER.get(), p), p -> p.craftRemainder(Items.BUCKET).stacksTo(1)));
+            p -> new BucketItem(ModFluids.THERMAL_SPRING_WATER.get(), p), p -> p.craftRemainder(Items.BUCKET).stacksTo(1).dispensed(DispenseBehaviorIds.FILLED_BUCKET)));
     public static final DeferredItem<BucketItem> CAULDRON_SPRING_BUCKET = add(ModItems.ITEMS.registerItem("cauldron_spring_bucket",
-            p -> new BucketItem(ModFluids.CAULDRON_SPRING_WATER.get(), p), p -> p.craftRemainder(Items.BUCKET).stacksTo(1)));
+            p -> new BucketItem(ModFluids.CAULDRON_SPRING_WATER.get(), p), p -> p.craftRemainder(Items.BUCKET).stacksTo(1).dispensed(DispenseBehaviorIds.FILLED_BUCKET)));
     public static final DeferredItem<Item> ENCHANTED_BEESWAX = add(ModItems.ITEMS.registerSimpleItem("enchanted_beeswax"));
     public static final DeferredItem<Item> THERMAL_KNIT_YARN = add(ModItems.ITEMS.registerSimpleItem("thermal_knit_yarn"));
 
