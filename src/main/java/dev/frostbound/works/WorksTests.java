@@ -17,12 +17,16 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CopperBulbBlock;
 import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -34,7 +38,24 @@ final class WorksTests {
     static void init(IEventBus bus) {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
         tests.register("works_revival", () -> WorksTests::revival);
+        tests.register("works_other_hand", () -> WorksTests::otherHand);
         tests.register(bus);
+    }
+
+    /** Bread in one hand, the wrench in the other. */
+    private static void otherHand(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        BlockPos lever = t.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(lever.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(lever, WorksModule.LEVER.get().defaultBlockState());
+        ServerPlayer player = CitadelTests.fighter(t, Vec3.atBottomCenterOf(lever).add(2, 0, 0));
+        ItemStack bread = new ItemStack(Items.BREAD);
+        player.setItemInHand(InteractionHand.MAIN_HAND, bread);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(SweetItems.CONFECTIONERS_WRENCH.get()));
+        player.gameMode.useItemOn(player, level, bread, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(lever), net.minecraft.core.Direction.UP, lever, false));
+        CitadelTests.leave(player);
+        t.assertTrue(level.getBlockState(lever).getValue(DispatchLeverBlock.MENDED), "The wrench in the other hand does nothing");
+        t.succeed();
     }
 
     private static void awake(ServerLevel level, BlockPos c, boolean yes) {

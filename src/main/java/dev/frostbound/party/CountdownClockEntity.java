@@ -71,6 +71,8 @@ public final class CountdownClockEntity extends BlockEntity {
     private int shown = -1;
     private int volleys;
     private final List<BlockPos> show = new ArrayList<>();
+    /** Whether a show was under way when the world was saved. */
+    private boolean resumes;
     /** Client only: how far the host's clock is ahead of this computer's. */
     private long skew;
 
@@ -155,6 +157,11 @@ public final class CountdownClockEntity extends BlockEntity {
 
     // ------------------------------------------------------------------------------------------------------- the count
     void tick(ServerLevel level) {
+        if (resumes) {
+            resumes = false;
+            if (level.getGameTime() - struck > VOLLEYS * 20 + 20) volleys = 0;                                            // it slept through the rest of it
+            else collect(level);
+        }
         if (volleys > 0 && (level.getGameTime() - struck) % 20 == 0) volley(level);
         if (mode == Mode.IDLE) return;
         int left = secondsLeft(0.0F);
@@ -238,6 +245,7 @@ public final class CountdownClockEntity extends BlockEntity {
         output.putLong("End", end);
         output.putLong("Struck", struck);
         output.putInt("Year", year);
+        output.putInt("Volleys", volleys);
         output.putInt("ChosenYear", chosenYear);
         output.putString("Zone", zone.getId());
     }
@@ -250,6 +258,8 @@ public final class CountdownClockEntity extends BlockEntity {
         end = input.getLongOr("End", 0L);
         struck = input.getLongOr("Struck", Long.MIN_VALUE);
         year = input.getIntOr("Year", 0);
+        volleys = Math.clamp(input.getIntOr("Volleys", 0), 0, VOLLEYS);
+        resumes = volleys > 0;
         chosenYear = Math.clamp(input.getIntOr("ChosenYear", CALENDAR), NO_YEAR, LAST_YEAR);
         zone = zone(input.getStringOr("Zone", ""));
         long host = input.getLongOr("Now", 0L);

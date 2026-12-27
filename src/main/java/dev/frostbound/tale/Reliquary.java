@@ -23,6 +23,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 final class Reliquary {
     private static final ResourceKey<LootTable> TABLE = ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id("chests/reliquary"));
 
+    /** On a chest whose guard has been asked once whether it wakes. */
+    private static final String ASKED = "frostbound_guard_asked";
+
     private Reliquary() {}
 
     static void install(IEventBus bus) {
@@ -31,8 +34,12 @@ final class Reliquary {
 
     private static void onOpen(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(level.getBlockEntity(event.getPos()) instanceof RandomizableContainerBlockEntity chest) || !TABLE.equals(chest.getLootTable())) return;
-        if (level.getDifficulty() == Difficulty.PEACEFUL || event.getEntity().isSpectator() || level.getRandom().nextFloat() > 0.65F) return;
-        awaken(level, event.getPos(), event.getEntity());
+        Player thief = event.getEntity();
+        boolean builds = thief.isSecondaryUseActive() && !(thief.getMainHandItem().isEmpty() && thief.getOffhandItem().isEmpty());      // then the chest stays shut
+        if (level.getDifficulty() == Difficulty.PEACEFUL || thief.isSpectator() || builds || chest.getPersistentData().getBooleanOr(ASKED, false)) return;
+        chest.getPersistentData().putBoolean(ASKED, true);
+        chest.setChanged();
+        if (level.getRandom().nextFloat() <= 0.65F) awaken(level, event.getPos(), thief);
     }
 
     /** It stands up between the thief and the stairs. */

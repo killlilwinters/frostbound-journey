@@ -2,6 +2,7 @@ package dev.frostbound.nether;
 
 import dev.frostbound.effect.ChilledEffect;
 import dev.frostbound.entity.MobSounds;
+import dev.frostbound.entity.projectile.Bursts;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -90,7 +91,7 @@ public class SleetCharge extends LargeFireball {
         level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 60, 1.4, 1.0, 1.4, 0.12);
         level.playSound(null, blockPosition(), MobSounds.GROUND_SLAM.get(), SoundSource.HOSTILE, 1.0F, 1.4F);
         for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SNOW_RADIUS))) {
-            if (near != owner) ChilledEffect.apply(near, 4, 0, owner);
+            if (near != owner && Bursts.reaches(this, near)) ChilledEffect.apply(near, 4, 0, owner);
         }
         if (EventHooks.canEntityGrief(level, owner)) coat(level, blockPosition());
     }

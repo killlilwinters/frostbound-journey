@@ -33,11 +33,22 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import org.jspecify.annotations.Nullable;
 
 /** What somebody else has put into the parcel. Whatever happens, nothing that was built breaks. */
 final class NastyGifts {
+    /** How long the ice and the powder snow of a present lie about, and how long a statue stays that came out of one. */
+    static final int THAW = 1200, VISIT = 6000;
+    /** On a parcel that ticks. */
+    static final String TICKING = "frostbound_ticking_parcel";
+
     private NastyGifts() {}
+
+    /** A parcel whose hour has passed while its place was asleep does not go off any more: all that is left in it is ordinary gunpowder, and that would tear down walls. */
+    static void wake(EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() && event.getEntity().entityTags().contains(TICKING)) event.setCanceled(true);
+    }
 
     static void load() {
         add("goblins", Kind.HOSTILE, 16, NastyGifts::goblins);
@@ -57,7 +68,6 @@ final class NastyGifts {
                 m.setCustomName(text("postman.name"));
                 carry(m, EquipmentSlot.MAINHAND, new ItemStack(u.tier.block()));
                 carry(m, EquipmentSlot.OFFHAND, u.treasure("gifts/treasure"));
-                m.setPersistenceRequired();
             });
             return postman == null ? null : text("postman");
         });
@@ -91,7 +101,7 @@ final class NastyGifts {
         add("statue", Kind.HOSTILE, 4, u -> {
             Vec3 back = u.player.position().subtract(Vec3.directionFromRotation(0, u.player.getYRot()).scale(6));
             Vec3 at = u.ground(BlockPos.containing(back), 3);
-            if (at == null || u.spawn(KeeperModule.STATUE.get(), at, s -> {}) == null) return null;
+            if (at == null || u.spawn(KeeperModule.STATUE.get(), at, s -> s.visit(VISIT)) == null) return null;
             return text("statue");
         });
         add("dark", Kind.HOSTILE, 5, u -> {
@@ -146,10 +156,7 @@ final class NastyGifts {
                 u.foe(ModEntities.GOBLIN_FOREMAN.get(), 5, g -> {});
                 for (int i = 0; i < 2 + more; i++) u.foe(ModEntities.SNOWBALL_GOBLIN.get(), 4, g -> {});
             }
-            case "thief" -> u.spawn(ModEntities.SNOWBALL_GOBLIN.get(), 2, g -> {                                   // it was yours
-                carry(g, EquipmentSlot.OFFHAND, u.treasure("gifts/treasure_rare"));
-                g.setPersistenceRequired();
-            });
+            case "thief" -> u.spawn(ModEntities.SNOWBALL_GOBLIN.get(), 2, g -> carry(g, EquipmentSlot.OFFHAND, u.treasure("gifts/treasure_rare")));      // it was yours
             default -> { for (int i = 0; i < 3 + u.random.nextInt(2) + more; i++) u.foe(ModEntities.SNOWBALL_GOBLIN.get(), 3.5, g -> {}); }
         }
         return text("goblins." + how);
@@ -162,7 +169,7 @@ final class NastyGifts {
         p.setTicksFrozen(Math.max(p.getTicksFrozen(), 240));
         for (BlockPos at : BlockPos.betweenClosed(p.blockPosition().offset(-2, 0, -2), p.blockPosition().offset(2, 0, 2))) {
             int far = Math.abs(at.getX() - p.blockPosition().getX()) + Math.abs(at.getZ() - p.blockPosition().getZ());
-            if (far > 1 && u.random.nextInt(3) > 0 && u.level.getBlockState(at.below()).isFaceSturdy(u.level, at.below(), Direction.UP)) u.set(at.immutable(), Blocks.POWDER_SNOW.defaultBlockState());
+            if (far > 1 && u.random.nextInt(3) > 0 && u.level.getBlockState(at.below()).isFaceSturdy(u.level, at.below(), Direction.UP)) u.lend(at.immutable(), Blocks.POWDER_SNOW.defaultBlockState(), THAW);
         }
         for (int i = 0; i < 8; i++) u.later(1 + i * 5, () -> u.puff(ParticleTypes.SNOWFLAKE, p.position().add(0, 1.5, 0), 80, 2.2, 0.15));
         u.laid(Blocks.POWDER_SNOW, 0.6F);
@@ -179,7 +186,7 @@ final class NastyGifts {
             u.level.sendParticles(ParticleTypes.CLOUD, above.x, above.y, above.z, 7, 0.8, 0.12, 0.8, 0.005);
             u.level.sendParticles(ParticleTypes.SNOWFLAKE, above.x, above.y - 0.4, above.z, 12, 0.7, 0.1, 0.7, 0.02);
             p.setTicksFrozen(Math.min(p.getTicksRequiredToFreeze() + 40, p.getTicksFrozen() + 9));
-            if (p.onGround()) u.set(p.blockPosition(), Blocks.SNOW.defaultBlockState());
+            if (p.onGround() && u.level.getBlockState(p.blockPosition()).isAir()) u.set(p.blockPosition(), Blocks.SNOW.defaultBlockState());
         });
         return text("blizzard.cloud");
     }
@@ -203,7 +210,7 @@ final class NastyGifts {
         BlockState what = (powder ? Blocks.POWDER_SNOW : Blocks.PACKED_ICE).defaultBlockState();
         for (BlockPos at : BlockPos.betweenClosed(feet.offset(-1, powder ? 0 : -1, -1), feet.offset(1, 2, 1))) {
             boolean shell = at.getX() != feet.getX() || at.getZ() != feet.getZ() || at.getY() != feet.getY() && at.getY() != feet.getY() + 1;
-            if (powder || shell) u.set(at.immutable(), what);
+            if (powder || shell) u.lend(at.immutable(), what, THAW);
         }
         if (powder) u.laid(Blocks.POWDER_SNOW, 0.6F);
         else u.laid(Blocks.PACKED_ICE, 0.5F);
@@ -216,6 +223,7 @@ final class NastyGifts {
         PrimedTnt parcel = new PrimedTnt(u.level, u.pos.getX() + 0.5, u.pos.getY(), u.pos.getZ() + 0.5, null);
         parcel.setBlockState(u.tier.block().defaultBlockState());
         parcel.setFuse(400);
+        parcel.addTag(TICKING);
         u.level.addFreshEntity(parcel);
         for (int k = 0; k < 12; k++) {
             float pitch = 1 + k * 0.05F;

@@ -77,6 +77,7 @@ public final class Frostbound {
         ModParticles.PARTICLES.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModDataMaps.init(modBus);
+        dev.frostbound.registry.Kindling.init(modBus);
         WinterGear.init(modBus, NeoForge.EVENT_BUS);
         ModEntities.init(modBus);
         ModFeatures.FEATURE_TYPES.register(modBus);
@@ -111,6 +112,7 @@ public final class Frostbound {
         MusicCues.install(NeoForge.EVENT_BUS);
         WarmthManager.install(NeoForge.EVENT_BUS);
         SnowSteps.install(NeoForge.EVENT_BUS);
+        dev.frostbound.block.Crowns.install(NeoForge.EVENT_BUS);
         TaleEvents.install(NeoForge.EVENT_BUS);
         DevServerHooks.install(NeoForge.EVENT_BUS);
         LOGGER.info("The Frostbound Journey is waking up...");

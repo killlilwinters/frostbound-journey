@@ -59,6 +59,11 @@ public final class Arena {
 
     public BlockPos centre() { return centre; }
 
+    /** The lamps that were warm before the last stand. The king keeps them with him: other lamps of the hall are cold as long as he reigns. */
+    List<BlockPos> warmLamps() { return lamps == null ? List.of() : lamps; }
+
+    void warmLamps(List<BlockPos> lamps) { this.lamps = new ArrayList<>(lamps); }
+
     public BlockPos at(int[] local) { return centre.offset(local[0], local[1], local[2]); }
 
     public AABB hall() { return AABB.encapsulatingFullBlocks(at(SantaCitadel.HALL_MIN), at(SantaCitadel.HALL_MAX)); }
@@ -259,7 +264,7 @@ public final class Arena {
         cold.clear();
         for (PermafrostPylon pylon : pylons(level)) pylon.discard();
         for (Entity e : level.getEntities((Entity) null, hall().inflate(8.0), e -> e instanceof IceFissure || e instanceof FrostNova)) e.discard();
-        for (LegionMob guard : level.getEntitiesOfClass(LegionMob.class, hall().inflate(24.0), FrostKing::isGuard)) dissolve(level, guard);
+        for (LegionMob guard : level.getEntitiesOfClass(LegionMob.class, new AABB(centre).inflate(Liberation.CITADEL), FrostKing::isGuard)) dissolve(level, guard);
         for (BlockPos pos : lamps(level, CitadelModule.FROST_CRACK.get())) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         List<BlockPos> dark = victory ? lamps(level, ModBlocks.ICE_LANTERN.get()) : lamps == null ? List.of() : lamps;
         for (BlockPos pos : dark) {

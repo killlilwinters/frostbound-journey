@@ -1,5 +1,6 @@
 package dev.frostbound.tale;
 
+import static dev.frostbound.registry.ModBlocks.bush;
 import static dev.frostbound.registry.ModBlocks.leaves;
 import static dev.frostbound.registry.ModBlocks.plant;
 import static dev.frostbound.registry.ModBlocks.register;
@@ -38,8 +39,8 @@ public final class BogBlocks {
     public static final DeferredBlock<FrostPlantBlock> EMBER_THYME = plant("ember_thyme", MapColor.COLOR_RED, 9, 13, 12);
     public static final DeferredBlock<FrostPlantBlock> GLACIER_MINT = plant("glacier_mint", MapColor.COLOR_CYAN, 7, 13, 12);
     /** Herbs that nobody has cut for years. */
-    public static final DeferredBlock<DecorLeavesBlock> HEARTH_SAGE_BUSH = leaves("hearth_sage_bush", MapColor.GOLD, 11, false);
-    public static final DeferredBlock<DecorLeavesBlock> EMBER_THYME_BUSH = leaves("ember_thyme_bush", MapColor.COLOR_ORANGE, 11, false);
+    public static final DeferredBlock<DecorLeavesBlock> HEARTH_SAGE_BUSH = bush("hearth_sage_bush", MapColor.GOLD, 11);
+    public static final DeferredBlock<DecorLeavesBlock> EMBER_THYME_BUSH = bush("ember_thyme_bush", MapColor.COLOR_ORANGE, 11);
     public static final DeferredBlock<PotionChimeBlock> HANGING_POTION_CHIME = register("hanging_potion_chime", PotionChimeBlock::new, p -> p
             .mapColor(MapColor.NONE).noCollision().strength(0.2f).sound(BlockSoundSets.GLASS).noOcclusion().lightLevel(s -> 8).pushReaction(PushReaction.POPPED));
 

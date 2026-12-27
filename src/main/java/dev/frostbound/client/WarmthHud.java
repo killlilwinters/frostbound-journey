@@ -46,10 +46,11 @@ public final class WarmthHud {
         event.registerAbove(VanillaHudLayers.PLAYER_HEALTH, Frostbound.id("heart_frost"), WarmthHud::heartFrost);
     }
 
+    /** Whose cold is shown, or null while there is nobody or the interface is hidden (F1). The game asks its own layers the same, but not those of mods. */
     private static LocalPlayer survivalPlayer() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || player.isCreative() || player.isSpectator()) return null;
+        if (player == null || mc.gui.hud.isHidden() || player.isCreative() || player.isSpectator()) return null;
         return player;
     }
 

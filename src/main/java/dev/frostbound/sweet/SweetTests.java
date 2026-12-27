@@ -347,6 +347,10 @@ final class SweetTests {
                 for (int k = 1; k <= 12; k++) t.assertTrue(PipeNet.contents(level.getBlockState(from.offset(k, 0, 0))) == PipeContents.CHOCOLATE, "Pipe " + k + " is " + level.getBlockState(from.offset(k, 0, 0)));
                 t.assertTrue(PipeNet.contents(level.getBlockState(from.offset(6, 0, 2))) == PipeContents.CHOCOLATE, "It does not go through the joint");
                 t.assertTrue(use(smith, new ItemStack(Items.BUCKET), valve).is(SweetItems.CHOCOLATE_BUCKET), "No bucket from the valve");
+                smith.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.BUCKET));
+                use(smith, new ItemStack(Items.BREAD), valve);
+                t.assertTrue(smith.getOffhandItem().is(SweetItems.CHOCOLATE_BUCKET), "The bucket in the other hand stays empty");
+                smith.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
                 t.assertTrue(use(smith, new ItemStack(ModItems.EMPTY_MUG.get()), valve).is(ModItems.HOT_COCOA_MUG), "No mug from the valve");
                 t.assertTrue(use(smith, new ItemStack(SweetItems.CARAMEL_BUCKET.get()), from.offset(12, 0, 0)).is(Items.BUCKET), "Caramel stays in the bucket");
                 smith.teleportTo(from.getX() + 15.5, from.getY(), from.getZ() + 0.5);

@@ -10,8 +10,12 @@ import dev.frostbound.entity.LegionSpawns;
 import dev.frostbound.entity.MobSounds;
 import dev.frostbound.survival.BlizzardManager;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
@@ -28,6 +32,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -55,7 +60,8 @@ public final class LegionRaids extends SavedData {
 
     private static final Codec<LegionRaids> CODEC = RecordCodecBuilder.create(i -> i.group(
         Haunt.CODEC.listOf().optionalFieldOf("villages", List.of()).forGetter(d -> d.haunts), Warband.CODEC.listOf().optionalFieldOf("warbands", List.of()).forGetter(d -> d.warbands),
-        Codec.LONG.optionalFieldOf("rolled", -1L).forGetter(d -> d.rolled)).apply(i, LegionRaids::new));
+        Codec.LONG.optionalFieldOf("rolled", -1L).forGetter(d -> d.rolled),
+        Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT).optionalFieldOf("owed", Map.of()).forGetter(d -> d.owed)).apply(i, LegionRaids::new));
     private static final SavedDataType<LegionRaids> TYPE = new SavedDataType<>(Frostbound.id("legion_raids"), LegionRaids::new, CODEC);
     /** Between these hours of the night they set out, so that there is time left to fight. */
     private static final long FROM = 13_000, UNTIL = 14_500;
@@ -64,13 +70,16 @@ public final class LegionRaids extends SavedData {
     private final List<Haunt> haunts = new ArrayList<>();
     private final List<Warband> warbands = new ArrayList<>();
     private long rolled = -1;
+    /** Those who were not there when a village they had fought for was saved, and how many waves it was. */
+    private final Map<UUID, Integer> owed = new HashMap<>();
 
     public LegionRaids() {}
 
-    private LegionRaids(List<Haunt> haunts, List<Warband> warbands, long rolled) {
+    private LegionRaids(List<Haunt> haunts, List<Warband> warbands, long rolled, Map<UUID, Integer> owed) {
         this.haunts.addAll(haunts);
         this.warbands.addAll(warbands);
         this.rolled = rolled;
+        this.owed.putAll(owed);
     }
 
     public static LegionRaids get(MinecraftServer server) { return server.getDataStorage().computeIfAbsent(TYPE); }
@@ -194,6 +203,21 @@ public final class LegionRaids extends SavedData {
     public @Nullable Warband at(BlockPos pos) {
         for (Warband w : warbands) if (w.end() == Warband.End.NONE && w.concerns(pos)) return w;
         return null;
+    }
+
+    void owe(UUID who, int waves) {
+        owed.merge(who, waves, Math::max);
+        setDirty();
+    }
+
+    /** Somebody comes back to life or to the game. */
+    static void back(PlayerEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        LegionRaids raids = get(player.level().getServer());
+        Integer waves = raids.owed.remove(player.getUUID());
+        if (waves == null) return;
+        raids.setDirty();
+        Warband.honor(player, waves);
     }
 
     /** Somebody wakes up in a chunk and belongs to a raid that has long been over. */

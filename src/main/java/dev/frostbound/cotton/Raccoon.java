@@ -184,6 +184,15 @@ public class Raccoon extends Animal implements GeoEntity {
         if (whom instanceof ServerPlayer one) Advances.grant(List.of(one), "fair_trade");
     }
 
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
+        super.dropCustomDeathLoot(level, source, killedByPlayer);
+        Flavor sweet = carried();
+        if (sweet == null) return;
+        carry(null);
+        spawnAtLocation(level, new ItemStack(Cotton.CANDY.get(sweet)));
+    }
+
     /** Takes it, and decides what to do with it: down to the water, or straight into the mouth. */
     void take(Flavor flavor, boolean wash) {
         letGo(null);

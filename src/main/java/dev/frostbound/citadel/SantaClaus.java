@@ -76,9 +76,12 @@ public class SantaClaus extends WorkshopFolk {
 
     public boolean isFree() { return entityData.get(FREE); }
 
+    /** They have earned his thanks. He can give them only when he is free. */
+    void owe(Set<UUID> fighters) { owed.addAll(fighters); }
+
     /** The ice is gone. He comes down the stairs to the people who broke it. */
     void release(Arena arena, Set<UUID> fighters) {
-        owed.addAll(fighters);
+        owe(fighters);
         if (isFree()) return;
         entityData.set(FREE, true);
         BlockPos hall = arena.at(SantaCitadel.KING).north(3);

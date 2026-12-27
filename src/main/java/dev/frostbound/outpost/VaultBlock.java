@@ -99,7 +99,7 @@ final class VaultBlock extends BaseEntityBlock {
                 int stage = chest.getBlockState().getValue(STAGE);
                 if (stage == OPEN) player.openMenu(chest);
                 else if (stage == 0 && !player.isSpectator()) {
-                    if (unlock(server, middle, stack)) chest.opener = player.getUUID();
+                    if (unlock(server, middle, stack.is(OutpostModule.KEY.get()) ? stack : player.getOffhandItem())) chest.opener = player.getUUID();
                     else player.sendOverlayMessage(Component.translatable("message.frostbound.vault_locked"));
                 }
             }

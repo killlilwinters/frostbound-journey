@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 /** The moment the Frost King bursts, and everything it sets free. */
 final class Liberation {
     private static final int[] AURORA = {0x6FC7A4, 0x7CB9D6, 0x9A86C9, 0xC98FB4, 0xD9C48A};
-    private static final double CITADEL = 110.0;
+    static final double CITADEL = 110.0;
 
     static DustParticleOptions aurora(RandomSource random) {
         return new DustParticleOptions(AURORA[random.nextInt(AURORA.length)], 1.4F);
@@ -46,8 +46,8 @@ final class Liberation {
         for (Entity straw : level.getEntitiesOfClass(PermafrostPylon.class, new AABB(arena.centre()).inflate(CITADEL))) straw.discard();
         arena.restore(level, true);
         Set<UUID> heroes = Set.copyOf(fighters);
-        List<ServerPlayer> present = level.getPlayers(p -> heroes.contains(p.getUUID()));
-        Advances.grant(present, "shattered_crown");
+        Advances.grant(Advances.online(level.getServer(), heroes), "shattered_crown");
+        santas(level, arena).forEach(santa -> santa.owe(heroes));                                       // at once: a server that stops now has not forgotten them
         openCage(level, arena, 40);
         ServerTasks.schedule(75, () -> santas(level, arena).forEach(santa -> santa.release(arena, heroes)));
         for (int i = 0; i < SantaCitadel.HOMECOMING.length; i++) {

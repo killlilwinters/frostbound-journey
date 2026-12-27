@@ -325,21 +325,10 @@ def bottle(fill: list[Color], mist: bool = False) -> Image.Image:
     return from_mask(rows, c)
 
 
-def bucket(fill: list[Color]) -> Image.Image:
-    """The game's own iron bucket, full to the brim."""
-    c = {"d": hx("3f3f44"), "m": hx("8f8f94"), "l": hx("c3c3c8"), "w": hx("e6e6ea"), "a": fill[1], "b": fill[3], "c": fill[5]}
-    return from_mask([
-        "................", "................", "................",
-        "....dddddddd....", "..ddbbcbbbbbdd..", ".dmbbcbbbbabbld.", ".dlaabbbbcaabmd.", ".dwlaaaaaaaammd.",
-        "..dwllmmmmmmdd..", "..dwllmmmmmdd...", "...dwlmmmmmd....", "...dwllmmmdd....", "...dwllmmmd.....", "....dllmmdd.....", ".....ddddd......", "................"], c)
-
-
 def draw(blocks: dict[str, Image.Image]) -> None:
     save(charm_of_the_bloom(), "item", "charm_of_the_bloom")
     save(charm_of_snowlight(), "item", "charm_of_snowlight")
     save(bottle([rgba(SPRING[0], 255), rgba(SPRING[2], 255), rgba(SPRING[5], 255)], True), "item", "bottled_spring_steam")
-    save(bucket([rgba(c, 255) for c in SPRING]), "item", "thermal_spring_bucket")
-    save(bucket([rgba(c, 255) for c in CAULDRON]), "item", "cauldron_spring_bucket")
     grain0 = from_mask([".b..", "bWb.", ".b..", "...."], {"b": hx("8fdcec"), "W": hx("ffffff")})
     grain1 = from_mask([".aa.", "aWa.", ".a..", "...."], {"a": hx("c6f0f6"), "W": hx("ffffff")})
     for k, img in enumerate((grain0, grain1)):

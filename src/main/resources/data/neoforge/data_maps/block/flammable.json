@@ -1,0 +1,436 @@
+{
+  "values": {
+    "frostbound:dark_chocolate_planks": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:dark_chocolate_stairs": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:dark_chocolate_slab": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:dark_chocolate_fence": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:silver_birch_planks": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:silver_birch_stairs": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:silver_birch_slab": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:silver_birch_fence": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:mossy_bog_planks": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:mossy_bog_stairs": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:mossy_bog_slab": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:mossy_bog_fence": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:peppermint_planks": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:red_toy_planks": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:blue_toy_planks": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:yellow_toy_planks": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:cream_toy_planks": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:toy_block_a": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:toy_block_b": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:toy_block_c": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:toy_block_d": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:giant_toy_block": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:red_painted_fence": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:green_painted_fence": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:cream_painted_fence": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:blue_painted_fence": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:garland_railing": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:red_gift_block": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:green_gift_block": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:blue_gift_block": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:gold_gift_block": {
+      "ignite_odds": 5,
+      "burn_odds": 20
+    },
+    "frostbound:dark_chocolate_log": {
+      "ignite_odds": 5,
+      "burn_odds": 5
+    },
+    "frostbound:silver_birch_log": {
+      "ignite_odds": 5,
+      "burn_odds": 5
+    },
+    "frostbound:stripped_silver_birch_log": {
+      "ignite_odds": 5,
+      "burn_odds": 5
+    },
+    "frostbound:peppermint_log": {
+      "ignite_odds": 5,
+      "burn_odds": 5
+    },
+    "frostbound:stripped_peppermint_log": {
+      "ignite_odds": 5,
+      "burn_odds": 5
+    },
+    "frostbound:bog_willow_log": {
+      "ignite_odds": 5,
+      "burn_odds": 5
+    },
+    "frostbound:bonsai_pine_log": {
+      "ignite_odds": 5,
+      "burn_odds": 5
+    },
+    "frostbound:trestle_spruce_beam": {
+      "ignite_odds": 5,
+      "burn_odds": 5
+    },
+    "frostbound:paper_stem": {
+      "ignite_odds": 5,
+      "burn_odds": 5
+    },
+    "frostbound:peppermint_leaves": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:fairy_light_spruce_leaves": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:holly_bush": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:ornament_spruce_leaves": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:frosted_birch_leaves": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:snow_dusted_bonsai_leaves": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:cocoa_pine_leaves": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:crimson_fir_leaves": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:frosted_willow_leaves": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:hearth_sage_bush": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:ember_thyme_bush": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:star_blossom_leaves": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:evergreen_wreath": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:festive_garland": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:quilted_turf_red": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:quilted_turf_green": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:quilted_turf_cream": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:quilted_turf_navy": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:quilted_turf_gold": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:crimson_yarn_block": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:pine_green_yarn_block": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:cream_yarn_block": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:teal_yarn_block": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:mustard_yarn_block": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:frost_rimed_sail": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:rimed_hide": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:rimed_hide_stairs": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:rimed_hide_slab": {
+      "ignite_odds": 30,
+      "burn_odds": 60
+    },
+    "frostbound:frosted_bookshelf": {
+      "ignite_odds": 30,
+      "burn_odds": 20
+    },
+    "frostbound:bound_pages": {
+      "ignite_odds": 30,
+      "burn_odds": 20
+    },
+    "frostbound:stacked_tomes": {
+      "ignite_odds": 30,
+      "burn_odds": 20
+    },
+    "frostbound:woolen_bunting": {
+      "ignite_odds": 60,
+      "burn_odds": 20
+    },
+    "frostbound:quilted_tapestry": {
+      "ignite_odds": 60,
+      "burn_odds": 20
+    },
+    "frostbound:hanging_hide": {
+      "ignite_odds": 60,
+      "burn_odds": 20
+    },
+    "frostbound:red_stocking": {
+      "ignite_odds": 60,
+      "burn_odds": 20
+    },
+    "frostbound:green_stocking": {
+      "ignite_odds": 60,
+      "burn_odds": 20
+    },
+    "frostbound:rope_net_bridge": {
+      "ignite_odds": 60,
+      "burn_odds": 20
+    },
+    "frostbound:hanging_fishing_net": {
+      "ignite_odds": 60,
+      "burn_odds": 20
+    },
+    "frostbound:bell_rope": {
+      "ignite_odds": 60,
+      "burn_odds": 20
+    },
+    "frostbound:crimson_loose_yarn": {
+      "ignite_odds": 60,
+      "burn_odds": 20
+    },
+    "frostbound:pine_green_loose_yarn": {
+      "ignite_odds": 60,
+      "burn_odds": 20
+    },
+    "frostbound:cream_loose_yarn": {
+      "ignite_odds": 60,
+      "burn_odds": 20
+    },
+    "frostbound:teal_loose_yarn": {
+      "ignite_odds": 60,
+      "burn_odds": 20
+    },
+    "frostbound:mustard_loose_yarn": {
+      "ignite_odds": 60,
+      "burn_odds": 20
+    },
+    "frostbound:holly_vines": {
+      "ignite_odds": 15,
+      "burn_odds": 100
+    },
+    "frostbound:frosted_willow_strand": {
+      "ignite_odds": 15,
+      "burn_odds": 100
+    },
+    "frostbound:snow_lichen": {
+      "ignite_odds": 15,
+      "burn_odds": 100
+    },
+    "frostbound:range_target": {
+      "ignite_odds": 15,
+      "burn_odds": 20
+    },
+    "frostbound:mint_tuft": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:sugar_berry_tuft": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:frosted_fern": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:frosted_silver_grass": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:tall_silver_grass": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:snow_dusted_cattail": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:hearth_sage": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:ember_thyme": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:glacier_mint": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:snowdrop_cluster": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:frost_crocus": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:frostbell": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:frost_poinsettia": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:golden_snow_crocus": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:crystal_berry_bush": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:red_button_flower": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:yellow_button_flower": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:blue_button_flower": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:crimson_frost_rose": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    },
+    "frostbound:tall_crimson_frost_rose": {
+      "ignite_odds": 60,
+      "burn_odds": 100
+    }
+  }
+}

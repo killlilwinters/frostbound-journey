@@ -1270,27 +1270,6 @@ def starlight_fruit_item() -> Image.Image:
     ], inks("abcdefsgG", "6b360d 8a4a12 b86a16 d99a28 eec05c f8e6a4 4a3a1c 2f5a2c 55853f"))
 
 
-def hot_cocoa_bucket() -> Image.Image:
-    return from_mask([
-        "................",
-        "....aaaaaaaa....",
-        "...a........a...",
-        "...a........b...",
-        "...aaaaaaaaab...",
-        "..accffcccccb...",
-        "..accccfcccccb..",
-        "..abbbbbbbbbbb..",
-        "...ammmmmmmmb...",
-        "...ammmmmmmmb...",
-        "....ammmmmmb....",
-        "....ammmmmmb....",
-        "....ammmmmmb....",
-        ".....abbbbb.....",
-        "................",
-        "................",
-    ], {"a": hx("eef2f6"), "b": hx("7d8590"), "m": hx("c6ccd4"), "c": hx("6b3a1f"), "f": hx("e2c29a")})
-
-
 # --------------------------------------------------------------------------- main
 def main() -> None:
     blocks: dict[str, Image.Image] = {}
@@ -1429,7 +1408,6 @@ def main() -> None:
         "peppermint_bark": peppermint_bark(),
         "crystal_berries": crystal_berries(),
         "starlight_fruit": starlight_fruit_item(),
-        "hot_cocoa_bucket": hot_cocoa_bucket(),
         "ice_lantern": lantern_item("86b4d6", "bfe6f2", "f4fcff"),
         "star_lantern": lantern_item("b88f42", "f6d58c", "fff3cf"),
         "spectral_lantern": lantern_item("7d9f9b", "a4ece0", "f0fffa"),

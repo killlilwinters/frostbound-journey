@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "frostbound:peppermint_leaves",
+    "frostbound:fairy_light_spruce_leaves",
+    "frostbound:ornament_spruce_leaves",
+    "frostbound:frosted_birch_leaves",
+    "frostbound:snow_dusted_bonsai_leaves",
+    "frostbound:crimson_fir_leaves",
+    "frostbound:frosted_willow_leaves",
+    "frostbound:cocoa_pine_leaves",
+    "frostbound:star_blossom_leaves"
+  ]
+}

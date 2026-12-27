@@ -10,7 +10,9 @@ import dev.frostbound.entity.MobItems;
 import dev.frostbound.entity.golem.NutcrackerGolem;
 import dev.frostbound.entity.mob.LegionMob;
 import dev.frostbound.registry.ModAttachments;
+import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.registry.ModEffects;
+import dev.frostbound.registry.ModItems;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.List;
 import java.util.Set;
@@ -230,19 +232,28 @@ public final class CitadelTests {
         ServerLevel level = t.getLevel();
         Arena arena = stage(level, 3400, 3000, true);
         FrostKing king = king(level, arena);
+        BlockPos lamp = arena.at(SantaCitadel.KING).offset(6, 5, -20);
         ServerPlayer coward = fighter(t, Vec3.atBottomCenterOf(arena.at(new int[]{0, 1, 10})));
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(king.mood() == FrostKing.Mood.FIGHTING, "He does not wake"))
             .thenExecute(() -> {
                 hit(level, king, coward, 9000.0F);
                 arena.callGuard(level, coward, 1, false);
+                // one of them has run after somebody, far out of the hall
+                LegionMob far = level.getEntitiesOfClass(LegionMob.class, arena.hall().inflate(8.0), FrostKing::isGuard).getFirst();
+                far.teleportTo(far.getX() + 44, far.getY() + 20, far.getZ());
+                far.setNoGravity(true);
                 leave(coward);
+                // and the lamps he had put out before the server stopped are the ones he remembers
+                level.setBlockAndUpdate(lamp, ModBlocks.ICE_LANTERN.get().defaultBlockState());
+                king.arena().warmLamps(List.of(lamp));
             })
             .thenExecuteAfter(1, () -> {
                 t.assertTrue(level.getEntitiesOfClass(LegionMob.class, arena.hall().inflate(8.0)).size() > 1, "No guard came");
                 king.sleep(level);
                 t.assertTrue(king.mood() == FrostKing.Mood.DORMANT && king.getHealth() == king.getMaxHealth() && king.phase() == 1, "He keeps his wounds");
-                t.assertTrue(arena.pylons(level).isEmpty() && level.getEntitiesOfClass(LegionMob.class, arena.hall().inflate(8.0)).size() == 1, "His guard stays");
+                t.assertTrue(arena.pylons(level).isEmpty() && level.getEntitiesOfClass(LegionMob.class, new AABB(arena.centre()).inflate(110)).size() == 1, "His guard stays");
+                t.assertTrue(level.getBlockState(lamp).is(ModBlocks.STAR_LANTERN), "The lamp stays cold");
                 king.discard();
                 stage(level, 3400, 3000, false);
             })
@@ -259,6 +270,13 @@ public final class CitadelTests {
             int wares = one.getOffers().size();
             t.assertTrue(wares >= (one == santa ? 20 : 7), one.getName().getString() + " sells only " + wares);
             one.getOffers().forEach(o -> t.assertTrue(!o.getResult().isEmpty() && !o.getCostA().isEmpty(), "An empty offer"));
+        }
+        ServerPlayer one = fighter(t, t.absoluteVec(new Vec3(1.5, 2.0, 1.5))), two = fighter(t, t.absoluteVec(new Vec3(1.5, 2.0, 1.5)));
+        for (ServerPlayer guest : List.of(one, two, one)) elf.answer(level, guest);
+        for (ServerPlayer guest : List.of(one, two)) {
+            int treats = guest.getInventory().countItem(ModItems.GINGERBREAD_COOKIE.get()) + guest.getInventory().countItem(ModItems.PEPPERMINT_BARK.get()) + guest.getInventory().countItem(ModItems.HOT_COCOA_MUG.get());
+            t.assertTrue(treats == 1, "An elf gives " + treats + " treats to one guest");
+            leave(guest);
         }
         t.assertTrue(santa.getOffers().stream().anyMatch(o -> o.getResult().isEnchanted()), "No enchanted gear");
         t.assertTrue(!santa.hurtServer(level, level.damageSources().generic(), 50.0F), "Santa can be hurt");

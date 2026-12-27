@@ -41,6 +41,13 @@ HAUL = {
     "stained_glass_cathedral_glade": [("minecraft:gold_ingot", 8, 1, 5), ("minecraft:candle", 9, 3, 8), ("enchanted_beeswax", 6, 1, 4), ("gilded_relic", 3, 1, 1), ("minecraft:amethyst_shard", 8, 2, 7), ("illuminated_stained_glass_gold", 5, 1, 4)],
     "sunken_frost_archives": [("minecraft:book", 9, 1, 4), ("minecraft:paper", 9, 3, 10), ("bound_pages", 7, 2, 5), ("minecraft:ink_sac", 7, 1, 4), ("archive_brass_lantern", 5, 1, 2), ("minecraft:experience_bottle", 4, 1, 4), ("inscribed_storybook_block", 4, 1, 3)],
     "toy_train_alpine_pass": [("minecraft:coal", 10, 4, 14), ("minecraft:rail", 9, 6, 16), ("minecraft:powered_rail", 6, 2, 6), ("green_gift_block", 5, 1, 1), ("minecraft:iron_ingot", 8, 2, 7), ("striped_rail_signal", 4, 1, 2), ("hot_cocoa_mug", 6, 1, 2)],
+    # nobody camps in these, but a present can be opened anywhere
+    "frost_coral_caverns": [("cyan_frost_coral_shard", 9, 2, 6), ("magenta_frost_coral_shard", 8, 2, 6), ("pearl_frost_coral_shard", 8, 2, 6), ("luminous_kelp", 8, 3, 8), ("pearl_reef_lantern", 5, 1, 2), ("minecraft:prismarine_crystals", 7, 2, 7), ("sea_pearl_core", 2, 1, 1)],
+    "heaven_touched_solstice_glade": [("gold_solstice_shard", 9, 2, 6), ("ice_solstice_shard", 8, 2, 6), ("starlight_fruit", 7, 1, 4), ("minecraft:glowstone_dust", 8, 3, 9), ("star_lantern", 5, 1, 2), ("minecraft:golden_carrot", 6, 1, 4), ("celestial_star_crystal", 4, 1, 2)],
+    "hushed_parish": [("minecraft:candle", 10, 3, 8), ("enchanted_beeswax", 6, 1, 4), ("minecraft:book", 7, 1, 3), ("crimson_frost_rose", 7, 1, 4), ("stormproof_wax_lantern", 4, 1, 2), ("minecraft:iron_nugget", 8, 4, 12), ("gilded_relic", 2, 1, 1)],
+    "santas_realm": [("gingerbread_cookie", 10, 3, 9), ("hot_cocoa_mug", 8, 1, 3), ("red_gift_block", 6, 1, 1), ("cloud_wool", 8, 3, 9), ("toy_block_a", 6, 2, 5), ("festive_scarf", 4, 1, 1), ("brass_sleigh_bell", 5, 1, 2)],
+    "solstice_crystal_caverns": [("ice_solstice_shard", 9, 2, 6), ("ruby_solstice_shard", 8, 2, 5), ("emerald_solstice_shard", 8, 2, 5), ("gold_solstice_shard", 7, 2, 5), ("minecraft:glow_berries", 8, 2, 7), ("minecraft:amethyst_shard", 7, 2, 7), ("minecraft:raw_iron", 6, 2, 6)],
+    "spun_sugar_cloud_reefs": [("cloud_wool", 9, 3, 10), ("crystallized_sugar_shard", 9, 2, 8), ("pink_cotton_candy", 7, 2, 6), ("cotton_candy_cloud_pink", 6, 2, 6), ("cotton_candy_cloud_cyan", 6, 2, 6), ("minecraft:feather", 7, 2, 7), ("minecraft:sugar", 8, 3, 9)],
     "below": [("minecraft:gold_ingot", 9, 2, 7), ("minecraft:quartz", 10, 5, 14), ("ice_blaze_powder", 7, 1, 4), ("minecraft:gold_nugget", 9, 6, 18), ("minecraft:netherite_scrap", 1, 1, 1), ("cryo_glowstone", 7, 2, 6), ("minecraft:magma_cream", 5, 1, 3), ("everfrost_icicle", 5, 2, 6)],
     "elsewhere": [("minecraft:cod", 7, 2, 6), ("minecraft:leather", 8, 2, 6), ("minecraft:iron_ingot", 8, 1, 5), ("minecraft:emerald", 6, 1, 4), ("minecraft:bread", 9, 1, 5), ("minecraft:rabbit_hide", 7, 1, 5), ("festive_scarf", 3, 1, 1)],
 }
@@ -77,3 +84,5 @@ def recipes(shaped) -> None:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     shaped("rimed_hide", ["LSL", "SLS", "LSL"], {"L": "minecraft:leather", "S": "minecraft:snowball"}, n("rimed_hide"), 8)
     shaped("hanging_hide", ["S", "H"], {"S": "minecraft:stick", "H": n("rimed_hide")}, n("hanging_hide"), 2)
+    shaped("rimed_hide_stairs", ["#  ", "## ", "###"], {"#": n("rimed_hide")}, n("rimed_hide_stairs"), 4)
+    shaped("rimed_hide_slab", ["###"], {"#": n("rimed_hide")}, n("rimed_hide_slab"), 6)

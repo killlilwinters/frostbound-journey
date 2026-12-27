@@ -141,7 +141,7 @@ public class GlacialForeman extends FrostBrute {
         super.setTarget(target);
         if (measured || getTarget() == null || !(level() instanceof ServerLevel level)) return;
         measured = true;
-        int party = Math.clamp(level.getPlayers(p -> p.closerThan(this, 48) && !p.isSpectator()).size(), 1, 8);
+        int party = Math.clamp(level.getPlayers(p -> p.closerThan(this, 48) && !p.isCreative() && !p.isSpectator()).size(), 1, 8);
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(150 + 50.0 * party);
         setHealth(getMaxHealth());
     }

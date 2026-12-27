@@ -41,8 +41,9 @@ final class Pass {
         for (int y = 1; y <= h; y++) if (!b.isOpen(foot.above(y))) return false;
         for (BlockPos p : BlockPos.betweenClosed(foot.offset(-1, 3, -1), foot.offset(1, 4, 1))) if (!b.isOpen(p)) return false;
         b.force(foot, Blocks.DIRT.defaultBlockState());
-        Firs.tiers(b, foot, h, h > 14 ? 4 : 3, b.in(2, 3), Blocks.SPRUCE_LEAVES.defaultBlockState());
+        Firs.tiers(b, foot, h, h > 14 ? 4 : 3, b.in(2, 3), Firs.SPRUCE);
         for (int y = 1; y < h; y++) b.force(foot.above(y), Brush.pillar(() -> Blocks.SPRUCE_LOG, Direction.Axis.Y));
+        Firs.settle(b, foot, 6, h);
         return true;
     }
 

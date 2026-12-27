@@ -24,7 +24,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** What happens when the keeper is gone: the bells ring by themselves, and from the altar to the west door one light after the other turns warm. */
 final class Relief {
-    private static final int SLICE = 3;
+    /** Half an hour in steps of five seconds. */
+    private static final int SLICE = 3, PATIENCE = 360;
 
     private Relief() {}
 
@@ -37,7 +38,7 @@ final class Relief {
 
         Set<UUID> heroes = Set.copyOf(fighters);
         List<ServerPlayer> present = level.getPlayers(p -> heroes.contains(p.getUUID()));
-        Advances.grant(present, "arch_deacon");
+        Advances.grant(Advances.online(level.getServer(), heroes), "arch_deacon");
         for (ServerPlayer p : present) p.sendOverlayMessage(Component.translatable("frostbound.keeper.falls"));
         if (Church.of(level).filter(church::equals).isEmpty()) return;                                         // somebody else's keeper: his church is not this one
         CathedralData.get(level.getServer()).fall();
@@ -50,16 +51,22 @@ final class Relief {
         }
         for (int z = 107, k = 0; z >= -12; z -= SLICE, k++) {
             int from = z;
-            ServerTasks.schedule(30 + k * 4, () -> warm(level, church, from));
+            ServerTasks.schedule(30 + k * 4, () -> warm(level, church, from, PATIENCE));
         }
     }
 
-    /** Lights every lamp in a slice of the church again, with a flame that belongs there. */
-    private static void warm(ServerLevel level, Church church, int from) {
+    /** Lights every lamp in a slice of the church again, with a flame that belongs there. Where nobody is near yet it waits until somebody comes. */
+    private static void warm(ServerLevel level, Church church, int from, int patience) {
         boolean any = false;
+        boolean whole = true;
+        for (int x : new int[]{-34, -18, -2, 14, 30, 34}) whole &= level.isLoaded(church.at(x, 0, from)) && level.isLoaded(church.at(x, 0, from - SLICE + 1));
+        if (!whole) {
+            if (patience > 0) ServerTasks.schedule(100, () -> warm(level, church, from, patience - 1));
+            if (patience < PATIENCE) return;
+        }
         for (int z = from; z > from - SLICE; z--) for (int x = -34; x <= 34; x++) for (int y = 0; y <= 56; y++) {
             BlockPos p = church.at(x, y, z);
-            if (!level.isLoaded(p)) return;
+            if (!level.isLoaded(p)) continue;
             BlockState old = level.getBlockState(p), lit = rekindled(old);
             if (lit == old) continue;
             level.setBlock(p, lit, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);

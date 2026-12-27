@@ -1,5 +1,6 @@
 package dev.frostbound.tale.world;
 
+import dev.frostbound.block.Crowns;
 import dev.frostbound.tale.CandleBlocks;
 import dev.frostbound.tale.TaleBlocks;
 import net.minecraft.core.BlockPos;
@@ -10,7 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Tall dark firs with boughs in tiers. */
 final class Firs {
-    private static final BlockState SPRUCE = Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+    static final BlockState SPRUCE = Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
 
     private Firs() {}
 
@@ -34,6 +35,7 @@ final class Firs {
             b.footing(foot.relative(d), 5, () -> Brush.pillar(() -> Blocks.SPRUCE_LOG, Direction.Axis.Y));
             if (b.chance(0.7)) b.open(foot.relative(d, 2).above(), Brush.pillar(() -> Blocks.SPRUCE_LOG, d.getAxis()));
         }
+        settle(b, foot, 8, h);
         return true;
     }
 
@@ -49,7 +51,13 @@ final class Firs {
         b.force(foot, Blocks.DIRT.defaultBlockState());
         tiers(b, foot, h, h > 12 ? 4 : 3, b.in(2, 3), leaves);
         for (int y = 1; y < h; y++) b.force(foot.above(y), Brush.pillar(() -> Blocks.SPRUCE_LOG, Direction.Axis.Y));
+        settle(b, foot, 6, h);
         return true;
+    }
+
+    /** Tells the needles of a finished spruce how far they are from its trunk, so that they wither when it is felled. */
+    static void settle(Brush b, BlockPos foot, int wide, int h) {
+        Crowns.settle(foot.offset(-wide, 1, -wide), foot.offset(wide, h + 3, wide), b::get, b::force);
     }
 
     /** Boughs from {@code from} to the tip: each tier starts wide and closes in two steps, and every tier is narrower than the one below. */

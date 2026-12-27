@@ -64,6 +64,10 @@ public class CopperFittingBlock extends Block {
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             ItemStack drawn = draw(stack, PipeNet.near(level, pos));
             if (drawn.isEmpty()) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+            return fill(stack, drawn, level, pos, player, hand);
+        }
+
+        private static InteractionResult fill(ItemStack stack, ItemStack drawn, Level level, BlockPos pos, Player player, InteractionHand hand) {
             if (!level.isClientSide()) {
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, drawn));
                 level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.9F, 0.85F);
@@ -80,7 +84,10 @@ public class CopperFittingBlock extends Block {
 
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-            if (PipeNet.near(level, pos) == PipeContents.EMPTY) return InteractionResult.PASS;
+            PipeContents contents = PipeNet.near(level, pos);
+            if (contents == PipeContents.EMPTY) return InteractionResult.PASS;
+            ItemStack other = player.getOffhandItem(), drawn = draw(other, contents);
+            if (!drawn.isEmpty()) return fill(other, drawn, level, pos, player, InteractionHand.OFF_HAND);
             if (level instanceof ServerLevel server) {
                 if (server.getBlockTicks().hasScheduledTick(pos, this)) return InteractionResult.CONSUME;
                 server.scheduleTick(pos, this, REST);

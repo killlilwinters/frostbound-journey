@@ -4,7 +4,9 @@ import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
@@ -77,6 +79,8 @@ public class StringLightsBlock extends Block {
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
                                      Direction side, BlockPos neighbor, BlockState other, RandomSource random) {
         BlockState left = held(state, level, pos);
+        // the last ones fall with the block and its loot table, single ones here
+        if (!bare(left) && level instanceof ServerLevel server) for (BooleanProperty one : SIDES.values()) if (state.getValue(one) && !left.getValue(one)) popResource(server, pos, new ItemStack(this));
         return bare(left) ? Blocks.AIR.defaultBlockState() : left;
     }
 

@@ -14,8 +14,8 @@ def blocks(B, family, LEAF) -> list:
     return [
         B("cursed_permafrost", "Cursed Permafrost", model="varied", tier="needs_diamond_tool", tags=WITHER + [f"{NS}:feature_ground"]),
         B("creeping_frost", "Creeping Frost", model="creeping", loot="silk:"),
-        B("ice_bound_log", "Ice-Bound Log", model="column", loot="silk:"),
-        B("ice_bound_leaves", "Ice-Bound Leaves", loot="silk:"),
+        B("ice_bound_log", "Ice-Bound Log", model="column", loot="silk:", tags=["minecraft:logs"]),
+        B("ice_bound_leaves", "Ice-Bound Leaves", loot="silk:", tags=["minecraft:leaves"]),
         B("rimed_husk", "Rimed Husk", model="cross", tool=None, loot="shears"),
         B("rimed_glass_pane", "Rimed Glass Pane", model="pane", tool=None, loot="silk:", tex={"pane": "rimed_glass", "edge": "rimed_glass_edge"}),
         B("frozen_lantern", "Frozen Lantern", model="lantern"),

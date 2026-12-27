@@ -222,7 +222,12 @@ public final class SurvivalTests {
             BlockState two = level.getBlockState(under);
             t.assertTrue(two.getValue(PipeBlock.NORTH) && two.getValue(PipeBlock.EAST) && lights.getCount() == 1, "The second one makes it " + two);
             t.assertTrue(two.rotate(Rotation.CLOCKWISE_90).getValue(PipeBlock.SOUTH), "A turned house leaves its lights behind");
+            // a wall for one of them: when the eave goes, the other falls down and is not lost
+            t.setBlock(new BlockPos(2, 3, 1), Blocks.SPRUCE_PLANKS);
             level.destroyBlock(eave, false);
+            t.assertTrue(level.getBlockState(under).is(ModBlocks.STRING_LIGHTS.get()) && !level.getBlockState(under).getValue(PipeBlock.NORTH), "The one on the wall is " + level.getBlockState(under));
+            t.assertItemEntityCountIs(ModBlocks.STRING_LIGHTS.get().asItem(), new BlockPos(1, 3, 1), 2.5, 1);
+            t.setBlock(new BlockPos(2, 3, 1), Blocks.AIR);
             t.assertTrue(level.getBlockState(under).isAir(), "Nothing holds them, and still they hang");
             t.assertItemEntityCountIs(ModBlocks.STRING_LIGHTS.get().asItem(), new BlockPos(1, 3, 1), 2.5, 2);
         } finally {

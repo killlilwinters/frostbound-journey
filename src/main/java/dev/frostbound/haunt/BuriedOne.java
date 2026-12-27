@@ -93,6 +93,9 @@ public class BuriedOne extends Mob implements Enemy, GeoEntity {
 
     public boolean struck() { return entityData.get(STRUCK); }
 
+    /** It is there for five seconds and never in a saved world: one that came back would begin to rise again, with nobody there it was meant for. */
+    @Override public boolean shouldBeSaved() { return false; }
+
     /** Whether there is more of it to be seen than its hands. */
     public boolean isOut() { return tickCount >= way().blow && tickCount < way().sinks && !struck(); }
 

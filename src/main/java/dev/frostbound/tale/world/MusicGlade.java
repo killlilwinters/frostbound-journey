@@ -160,6 +160,7 @@ final class MusicGlade {
             BlockPos p = foot.offset(d == Direction.EAST ? 2 : d == Direction.WEST ? -1 : b.in(0, 1), 1, d == Direction.SOUTH ? 2 : d == Direction.NORTH ? -1 : b.in(0, 1));
             b.footing(p, 4, () -> Brush.pillar(() -> Blocks.SPRUCE_LOG, Direction.Axis.Y));
         }
+        Firs.settle(b, foot, 7, h + 1);
         int hung = 0, want = b.in(5, 9);
         for (int tries = 0; tries < 50 && hung < want; tries++) {
             BlockPos p = foot.offset(b.in(-4, 5), from - 1, b.in(-4, 5));

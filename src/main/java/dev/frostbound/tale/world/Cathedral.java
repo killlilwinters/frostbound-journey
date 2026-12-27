@@ -15,7 +15,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -28,7 +27,6 @@ import net.minecraft.world.level.block.state.properties.Half;
 final class Cathedral {
     private static final Supplier<? extends Block> ASHLAR = CathedralBlocks.CATHEDRAL_MOSSY_ASHLAR, STAIRS = CathedralBlocks.CATHEDRAL_MOSSY_ASHLAR_STAIRS, SLAB = CathedralBlocks.CATHEDRAL_MOSSY_ASHLAR_SLAB,
         WALL = CathedralBlocks.CATHEDRAL_MOSSY_ASHLAR_WALL, PILLAR = CathedralBlocks.CARVED_GOTHIC_PILLAR, SHRINE = CathedralBlocks.SANCTUARY_CANDLE_SHRINE;
-    private static final BlockState LEAVES = Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
     private static final Glass[] LIGHTS = {Glass.RUBY, Glass.EMERALD, Glass.GOLD, Glass.AMETHYST, Glass.SAPPHIRE};
     private static final int NONE = Integer.MIN_VALUE;
 

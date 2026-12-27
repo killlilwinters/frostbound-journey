@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
@@ -27,6 +28,8 @@ public final class RaidModule {
         ATTACHMENTS.register(modBus);
         NeoForge.EVENT_BUS.addListener(LegionRaids::tick);
         NeoForge.EVENT_BUS.addListener(LegionRaids::wake);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> LegionRaids.back(event));
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent event) -> LegionRaids.back(event));
         RaidTests.init(modBus);
     }
 

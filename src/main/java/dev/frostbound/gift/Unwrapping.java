@@ -1,7 +1,11 @@
 package dev.frostbound.gift;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.citadel.PermafrostPylon;
+import dev.frostbound.citadel.WorkshopFolk;
 import dev.frostbound.core.ServerTasks;
+import dev.frostbound.entity.mob.LegionMob;
+import dev.frostbound.keeper.IceBound;
 import dev.frostbound.registry.ModAttachments;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayList;
@@ -47,6 +51,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.Tags;
 import org.jspecify.annotations.Nullable;
 
 /** One present in the moment it is opened: where, by whom, in which paper, and everything a surprise needs to happen. */
@@ -161,15 +166,18 @@ class Unwrapping {
         for (int i = 0; i < rolls; i++) for (ItemStack stack : roll(key)) if (!stack.isEmpty()) pop(stack);
     }
 
-    /** One thing out of a table, and not one that turned up lately. */
+    /** One thing out of a table, and not one that turned up lately. If there are more of it than one can hold in a hand, the others jump out of the paper. */
     ItemStack treasure(String path) {
         ItemStack found = ItemStack.EMPTY;
+        List<ItemStack> more = List.of();
         for (int t = 0; t < 14; t++) {
             List<ItemStack> all = roll(table(path));
             if (all.isEmpty() || all.getFirst().isEmpty()) continue;
             found = all.getFirst();
+            more = all.subList(1, all.size());
             if (!known(BuiltInRegistries.ITEM.getKey(found.getItem()).toString())) break;
         }
+        for (ItemStack stack : more) if (!stack.isEmpty()) pop(stack);
         if (!found.isEmpty()) shown.add(BuiltInRegistries.ITEM.getKey(found.getItem()).toString());
         return found;
     }
@@ -209,6 +217,19 @@ class Unwrapping {
     boolean set(BlockPos at, BlockState state) {
         if (!level.getBlockState(at).canBeReplaced() || !state.canSurvive(level, at)) return false;
         return level.setBlockAndUpdate(at, state);
+    }
+
+    /** The same for a while only. */
+    boolean lend(BlockPos at, BlockState state, int ticks) {
+        BlockState was = level.getBlockState(at);
+        if (!set(at, state)) return false;
+        Fleeting.put(level, at, state, was, ticks + random.nextInt(1 + ticks / 4));
+        return true;
+    }
+
+    /** Whether somebody is out for a joke. Those who hold a place, the people of the workshop, a pylon and whoever lies in the ice are not to be moved. */
+    static boolean playful(LivingEntity who) {
+        return !(who instanceof LegionMob || who instanceof WorkshopFolk || who instanceof PermafrostPylon) && !IceBound.holds(who) && !who.is(Tags.EntityTypes.BOSSES) && !who.is(Tags.EntityTypes.TELEPORTING_NOT_SUPPORTED);
     }
 
     // ---------------------------------------------------------------------------------------------------- company

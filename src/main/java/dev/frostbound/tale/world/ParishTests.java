@@ -36,6 +36,8 @@ public final class ParishTests {
 
     public static void init(IEventBus bus) {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
+        tests.register("crown_felled", () -> CrownTests::felled);
+        tests.register("crown_firs", () -> CrownTests::firs);
         tests.register("parish_plan", () -> ParishTests::plan);
         tests.register("parish_ruins", () -> ParishTests::ruins);
         tests.register("gulch_houses", () -> GulchTests::houses);
@@ -132,6 +134,15 @@ public final class ParishTests {
             }
             Heightmap.primeHeightmaps(chunk, EnumSet.allOf(Heightmap.Types.class));
         }
+    }
+
+    /** Waits for the ground of a test and for whoever lives there. A test server runs hundreds of ticks a second and the disk does not, so these ticks take as long as ordinary ones. */
+    public static void awake(GameTestHelper t, int x, int z) {
+        ServerLevel level = t.getLevel();
+        boolean here = true;
+        for (int cx = x - 24 >> 4; cx <= x + 24 >> 4; cx++) for (int cz = z - 24 >> 4; cz <= z + 24 >> 4; cz++) here &= level.hasChunk(cx, cz) && level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(cx, cz));
+        if (!here) java.util.concurrent.locks.LockSupport.parkNanos(50_000_000L);
+        t.assertTrue(here, "The ground of the test has not been loaded");
     }
 
     public static void held(ServerLevel level, int x, int z, boolean awake) {

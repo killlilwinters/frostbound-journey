@@ -1,12 +1,17 @@
 package dev.frostbound.citadel;
 
+import com.mojang.serialization.Codec;
 import dev.frostbound.Frostbound;
 import dev.frostbound.core.FrostboundServerEvents;
 import dev.frostbound.entity.mob.LegionMob;
 import dev.frostbound.registry.ModItems;
 import dev.frostbound.works.WorksKeeper;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.Supplier;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -43,11 +48,13 @@ import org.jspecify.annotations.Nullable;
  */
 public class WorkshopElf extends WorkshopFolk {
     public static final int COATS = 3;
+    private static final Codec<Map<UUID, Long>> TREATED = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG);
     private static final int WHISPERS = 11, CHEERS = 6;
     private static final EntityDataAccessor<Byte> COAT = SynchedEntityData.defineId(WorkshopElf.class, EntityDataSerializers.BYTE);
     private static final List<Supplier<? extends Item>> TREATS = List.of(ModItems.GINGERBREAD_COOKIE, ModItems.PEPPERMINT_BARK, ModItems.HOT_COCOA_MUG);
 
-    private long treatedOn;
+    /** Who has had a treat from this one, and on which day. */
+    private final Map<UUID, Long> treated = new HashMap<>();
     private int lastLine = -1, asked;
 
     public WorkshopElf(EntityType<? extends WorkshopElf> type, Level level) {
@@ -103,8 +110,9 @@ public class WorkshopElf extends WorkshopFolk {
     protected @Nullable InteractionResult answer(ServerLevel level, ServerPlayer player) {
         long today = FrostboundServerEvents.currentDay(level.getServer());
         boolean free = freed(level);
-        if (treatedOn != today) {
-            treatedOn = today;
+        if (treated.getOrDefault(player.getUUID(), -1L) != today) {
+            treated.values().removeIf(day -> day != today);
+            treated.put(player.getUUID(), today);
             triggerAnim("action", "wave");
             ItemStack treat = new ItemStack(TREATS.get(getRandom().nextInt(TREATS.size())).get());
             say(player, free ? "frostbound.elf.treat.free" : "frostbound.elf.treat", treat.getHoverName());
@@ -136,14 +144,15 @@ public class WorkshopElf extends WorkshopFolk {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putByte("Coat", (byte) coat());
-        output.putLong("TreatedOn", treatedOn);
+        output.store("Treated", TREATED, treated);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         entityData.set(COAT, input.getByteOr("Coat", (byte) 0));
-        treatedOn = input.getLongOr("TreatedOn", 0L);
+        treated.clear();
+        input.read("Treated", TREATED).ifPresent(treated::putAll);
     }
 
     @Override protected String[] gestures() { return new String[]{"wave"}; }

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "frostbound:crown_felled",
+  "environment": "minecraft:default",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 1800,
+  "setup_ticks": 1,
+  "required": true
+}
