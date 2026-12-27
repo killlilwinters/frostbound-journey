@@ -1,0 +1,38 @@
+{
+  "duration": 23.0,
+  "blocks": [
+    {"block": "snow_block", "at": [-7, -1, -5], "size": [14, 1, 10]},
+    {"block": "spruce_log", "at": [-4, 0, 2], "size": [1, 3, 1]},
+    {"block": "spruce_log", "at": [-5, 0, 1], "size": [1, 1, 2]},
+    {"block": "frostbound:music_box_cylinder", "at": [4, 0, 2]},
+    {"block": "frostbound:tuning_pin", "at": [5, 0, 2], "solid": false}
+  ],
+  "actors": [
+    {"mob": "fiddle_cricket", "at": [4.2, 0, 0.6], "yaw": 82.9, "animation": "misc.idle", "keys": [
+      {"t": 0, "walk_to": [1.48, 0, 0.26], "animation": "misc.idle", "then": {"yaw": 38.5, "animation": "misc.wait"}, "patience": 4.8}, {"t": 5.0, "animation": "misc.tune", "at": [1.48, 0, 0.26], "yaw": 38.5}, {"t": 7.0, "animation": "misc.play"}, {"t": 14.0, "animation": "misc.look"},
+      {"t": 14.2, "yaw": 38.5}, {"t": 14.6, "yaw": 90.0}, {"t": 17.0, "yaw": 90.0}, {"t": 17.4, "yaw": 38.5},
+      {"t": 17.5, "animation": "misc.last"}, {"t": 18.7, "animation": "misc.bow"}, {"t": 21.1, "animation": "misc.idle"}
+    ]},
+    {"mob": "fiddle_cricket", "at": [2.4, 0, 3.6], "yaw": 37.4, "animation": "misc.idle", "keys": [
+      {"t": 0, "walk_to": [0.67, 0, 1.34], "animation": "misc.idle", "then": {"yaw": 12.8, "animation": "misc.wait"}, "patience": 4.8}, {"t": 5.0, "animation": "misc.tune", "at": [0.67, 0, 1.34], "yaw": 12.8}, {"t": 7.0, "animation": "misc.play"}, {"t": 14.0, "animation": "misc.look"},
+      {"t": 14.2, "yaw": 12.8}, {"t": 14.6, "yaw": 63.3}, {"t": 17.0, "yaw": 63.3}, {"t": 17.4, "yaw": 12.8},
+      {"t": 17.5, "animation": "misc.last"}, {"t": 18.7, "animation": "misc.bow"}, {"t": 21.1, "animation": "misc.idle"}
+    ]},
+    {"mob": "fiddle_cricket", "at": [-1.6, 0, 3.6], "yaw": -22.4, "animation": "misc.idle", "keys": [
+      {"t": 0, "walk_to": [-0.67, 0, 1.34], "animation": "misc.idle", "then": {"yaw": -12.8, "animation": "misc.wait"}, "patience": 4.8}, {"t": 5.0, "animation": "misc.tune", "at": [-0.67, 0, 1.34], "yaw": -12.8}, {"t": 7.0, "animation": "misc.play"}, {"t": 14.0, "animation": "misc.look"},
+      {"t": 14.2, "yaw": -12.8}, {"t": 14.6, "yaw": 36.9}, {"t": 17.0, "yaw": 36.9}, {"t": 17.4, "yaw": -12.8},
+      {"t": 17.5, "animation": "misc.last"}, {"t": 18.7, "animation": "misc.bow"}, {"t": 21.1, "animation": "misc.idle"}
+    ]},
+    {"mob": "fiddle_cricket", "at": [-3.8, 0, -1.2], "yaw": -122.2, "animation": "misc.idle_late", "keys": [
+      {"t": 0, "at": [-3.8, 0, -1.2], "yaw": -122.2}, {"t": 0.25, "at": [-3.68, 0.2, -1.13]}, {"t": 0.45, "at": [-3.57, 0, -1.05]}, {"t": 0.7, "at": [-3.45, 0.2, -0.98]},
+      {"t": 0.9, "at": [-3.34, 0, -0.91]}, {"t": 1.15, "at": [-3.22, 0.2, -0.83]}, {"t": 1.35, "at": [-3.1, 0, -0.76]}, {"t": 1.6, "at": [-2.99, 0.2, -0.69]},
+      {"t": 1.8, "at": [-2.87, 0, -0.62]}, {"t": 2.05, "at": [-2.76, 0.2, -0.54]}, {"t": 2.25, "at": [-2.64, 0, -0.47]}, {"t": 2.5, "at": [-2.52, 0.2, -0.4]},
+      {"t": 2.7, "at": [-2.41, 0, -0.32]}, {"t": 2.95, "at": [-2.29, 0.2, -0.25]}, {"t": 3.15, "at": [-2.18, 0, -0.18]}, {"t": 3.4, "at": [-2.06, 0.2, -0.1]},
+      {"t": 3.6, "at": [-1.94, 0, -0.03]}, {"t": 3.85, "at": [-1.83, 0.2, 0.04]}, {"t": 4.05, "at": [-1.71, 0, 0.11]}, {"t": 4.3, "at": [-1.6, 0.2, 0.19]},
+      {"t": 4.5, "at": [-1.48, 0, 0.26], "yaw": -38.5, "animation": "misc.wait_late"}, {"t": 5.0, "animation": "misc.tune_late", "at": [-1.48, 0, 0.26], "yaw": -38.5}, {"t": 7.0, "animation": "misc.count"}, {"t": 10.0, "animation": "misc.dream"},
+      {"t": 15.1, "animation": "misc.start"}, {"t": 15.9, "animation": "misc.ting"}, {"t": 17.5, "animation": "misc.proud"}, {"t": 18.7, "animation": "misc.bow_late"},
+      {"t": 22.3, "animation": "misc.idle_late"}
+    ]},
+    {"player": true, "at": [3.4, 0, -2.6], "yaw": 128}
+  ]
+}

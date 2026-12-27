@@ -1,0 +1,13 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:fiddle_cricket",
+    "frostbound:frozen_prima"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:fiddle_cricket",
+    "frostbound:frozen_prima"
+  ],
+  "entity_type|frostbound:frost_legion": [
+    "frostbound:frozen_prima"
+  ]
+}
