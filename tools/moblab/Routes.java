@@ -57,6 +57,8 @@ final class Routes {
     static double distance(V a,V b) { return hypot(a.x-b.x,a.z-b.z)+abs(a.y-b.y); }
     List<V> path(V start,V goal,V box,boolean swims) {
         if(!clear(start,start,box,swims) || !clear(goal,goal,box,swims)) return null;
+        if(abs(goal.y)>EPS && blocks.stream().noneMatch(b->(!b.water || swims) && abs(b.hi.y-goal.y)<EPS &&
+            goal.x>=b.lo.x && goal.x<b.hi.x && goal.z>=b.lo.z && goal.z<b.hi.z)) return null;
         var open=new PriorityQueue<Node>(Comparator.comparingDouble(Node::rank));
         var best=new HashMap<Cell,Double>();
         Cell first=new Cell(0,start.y,0);
@@ -120,7 +122,7 @@ final class Routes {
         V registered=sizes.get(mob);
         if(registered==null) registered=new V(.6,1.8,.6);
         double width=num(actor,"width",registered.x),height=num(actor,"height",registered.y);
-        double scale=num(actor,"scale",1)*(flag(actor,"baby")?.5:1);
+        double scale=num(actor,"scale",1)*(flag(actor,"baby")?.5:1)*(rig==null?1:rig.attributeScale());
         V box=new V(width,height,width).mul(scale);
         String idle=rig!=null && rig.clips.containsKey("misc.idle")?"misc.idle":"rest";
         JsonArray source=arr(actor,"keys"),keys=new JsonArray();

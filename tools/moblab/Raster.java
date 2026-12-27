@@ -159,7 +159,7 @@ final class Raster {
         }
     }
     static int lit(int c,int light) {
-        return 0xff000000|(((c&0xff00ff)*light>>>8)&0xff00ff)|(((c&0xff00)*light>>>8)&0xff00);
+        return 0xff000000|((((c&0xff00ff)*light+0x800080)>>>8)&0xff00ff)|((((c&0xff00)*light+0x8000)>>>8)&0xff00);
     }
     static int over(int color,int bg,int a) {
         int b=(bg>>>24)*(255-a)/255, sum=max(1,a+b);

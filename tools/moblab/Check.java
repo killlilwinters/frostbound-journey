@@ -42,7 +42,7 @@ final class Check {
         if(boxes.isEmpty()) return;
         V size=dimensions(a,r.name);
         if(size==null) return;
-        double width=size.x,height=size.y;
+        double width=size.x*r.attributeScale(),height=size.y*r.attributeScale();
         double span=0,top=-1e6,low=1e6;
         for(Box b:boxes) for(V p:b.points) {
             span=max(span,abs(p.x)*2/16); top=max(top,p.y/16); low=min(low,p.y/16);

@@ -148,7 +148,8 @@ final class Rig {
         }
         return length>0?length:1;
     }
-    double scale(JsonObject o) { return num(o,"scale",1)*(name.equals("runaway_parcel")?.8:1)*(flag(o,"baby")?.55:1); }
+    double attributeScale() { return name.equals("goblin_foreman")?1.5:1; }
+    double scale(JsonObject o) { return attributeScale()*num(o,"scale",1)*(name.equals("runaway_parcel")?.8:1)*(flag(o,"baby")?.55:1); }
 
     Map<String,Mat> matrices(JsonObject o,double time,Mat world) {
         Map<String,Pose> poses=new HashMap<>();
