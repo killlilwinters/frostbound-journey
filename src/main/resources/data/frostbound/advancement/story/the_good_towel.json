@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:bath_towel"
+    },
+    "title": {
+      "translate": "advancement.frostbound.the_good_towel"
+    },
+    "description": {
+      "translate": "advancement.frostbound.the_good_towel.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

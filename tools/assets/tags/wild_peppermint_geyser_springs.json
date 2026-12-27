@@ -1,0 +1,16 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:geyser_otter",
+    "frostbound:encruster"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:geyser_otter",
+    "frostbound:encruster"
+  ],
+  "entity_type|minecraft:undead": [
+    "frostbound:encruster"
+  ],
+  "entity_type|frostbound:frost_legion": [
+    "frostbound:encruster"
+  ]
+}

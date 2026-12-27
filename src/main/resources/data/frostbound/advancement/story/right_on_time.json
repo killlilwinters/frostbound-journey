@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:polished_pebble"
+    },
+    "title": {
+      "translate": "advancement.frostbound.right_on_time"
+    },
+    "description": {
+      "translate": "advancement.frostbound.right_on_time.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

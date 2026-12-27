@@ -1,0 +1,83 @@
+{
+ "duration": 9,
+ "blocks": [
+  {
+   "block": "frostbound:mint_sugar_grass",
+   "at": [
+    -3,
+    -1,
+    -2
+   ],
+   "size": [
+    8,
+    1,
+    4
+   ]
+  }
+ ],
+ "actors": [
+  {
+   "mob": "encruster",
+   "at": [
+    -2,
+    0,
+    0
+   ],
+   "yaw": -90,
+   "keys": [
+    {
+     "t": 0,
+     "animation": "misc.idle"
+    },
+    {
+     "t": 1,
+     "animation": "seed.wind"
+    },
+    {
+     "t": 2.3,
+     "animation": "seed.cast"
+    },
+    {
+     "t": 3.4,
+     "at": [
+      -2,
+      0,
+      0
+     ],
+     "animation": "misc.idle"
+    },
+    {
+     "t": 5,
+     "at": [
+      1.8,
+      0,
+      0
+     ],
+     "animation": "attack.swing"
+    },
+    {
+     "t": 5.9,
+     "animation": "misc.idle"
+    },
+    {
+     "t": 6.5,
+     "animation": "misc.cracked",
+     "at": [
+      1.8,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "player": true,
+   "at": [
+    3.6,
+    0,
+    0
+   ],
+   "yaw": 90
+  }
+ ]
+}

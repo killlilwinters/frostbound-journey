@@ -1,0 +1,270 @@
+{
+  "entity.snow_macaque.ambient": {
+    "subtitle": "subtitles.frostbound.entity.snow_macaque.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.panda.ambient",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:entity.parrot.imitate.witch",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.snow_macaque.hurt": {
+    "subtitle": "subtitles.frostbound.entity.snow_macaque.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.panda.hurt",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.snow_macaque.death": {
+    "subtitle": "subtitles.frostbound.entity.snow_macaque.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.panda.death",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.snow_macaque.fold": {
+    "subtitle": "subtitles.frostbound.entity.snow_macaque.fold",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.place",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.snow_macaque.dip": {
+    "subtitle": "subtitles.frostbound.entity.snow_macaque.dip",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.swim",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.snow_macaque.in": {
+    "subtitle": "subtitles.frostbound.entity.snow_macaque.in",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.splash",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.45
+      }
+    ]
+  },
+  "entity.snow_macaque.sigh": {
+    "subtitle": "subtitles.frostbound.entity.snow_macaque.sigh",
+    "sounds": [
+      {
+        "name": "minecraft:entity.panda.eat",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:entity.camel.sit",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.snow_macaque.steal": {
+    "subtitle": "subtitles.frostbound.entity.snow_macaque.steal",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.hit",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.snow_macaque.huh": {
+    "subtitle": "subtitles.frostbound.entity.snow_macaque.huh",
+    "sounds": [
+      {
+        "name": "minecraft:entity.panda.worried_ambient",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.snow_macaque.throw": {
+    "subtitle": "subtitles.frostbound.entity.snow_macaque.throw",
+    "sounds": [
+      {
+        "name": "minecraft:entity.snowball.throw",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.snow_macaque.smack": {
+    "subtitle": "subtitles.frostbound.entity.snow_macaque.smack",
+    "sounds": [
+      {
+        "name": "minecraft:block.snow.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.snow_macaque.shake": {
+    "subtitle": "subtitles.frostbound.entity.snow_macaque.shake",
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.shake",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.globebearer.ambient": {
+    "subtitle": "subtitles.frostbound.entity.globebearer.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.azalea_leaves.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:entity.stray.ambient",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.globebearer.hurt": {
+    "subtitle": "subtitles.frostbound.entity.globebearer.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:entity.stray.hurt",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.globebearer.death": {
+    "subtitle": "subtitles.frostbound.entity.globebearer.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.stray.death",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.globebearer.hoist": {
+    "subtitle": "subtitles.frostbound.entity.globebearer.hoist",
+    "sounds": [
+      {
+        "name": "minecraft:entity.iron_golem.repair",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block.wooden_trapdoor.open",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.globebearer.throw": {
+    "subtitle": "subtitles.frostbound.entity.globebearer.throw",
+    "sounds": [
+      {
+        "name": "minecraft:entity.snow_golem.shoot",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.globebearer.shake": {
+    "subtitle": "subtitles.frostbound.entity.globebearer.shake",
+    "sounds": [
+      {
+        "name": "minecraft:block.powder_snow.fall",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.glass.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.globebearer.grow": {
+    "subtitle": "subtitles.frostbound.entity.globebearer.grow",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.place",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.globebearer.step": {
+    "subtitle": "subtitles.frostbound.entity.globebearer.step",
+    "sounds": [
+      {
+        "name": "minecraft:block.grass.step",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.7
+      }
+    ]
+  }
+}
