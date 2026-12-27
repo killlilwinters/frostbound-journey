@@ -372,7 +372,9 @@ final class House {
                 int y = top(u + x, v + z);
                 for (int d = -1; d <= 1; d++) p.clear(u + x, v + z, y + d);
                 BlockPos floor = p.at(u + x, v + z, 1);
-                if (b.get(floor).isAir() && b.get(floor.below()).canOcclude()) b.force(floor, Plan.drift(b.in(1, 4)));
+                if (!b.get(floor).isAir() || !b.get(floor.below()).canOcclude()) continue;
+                BlockState drift = Plan.drift(b.in(1, 4));
+                if (!taken.contains(floor)) b.force(floor, drift);
             }
         }
         if (holes > 0) for (int u = minU - 1; u <= maxU + 1; u++) for (int v = minV - 1; v <= maxV + 1; v++) for (int y = -1; y <= 1; y++) {
@@ -388,9 +390,24 @@ final class House {
         }
         for (int k = 0; k < (iced || lived ? 0 : 5); k++) {                                                 // the sweet lands have been empty for a few days only
             int u = b.in(minU, maxU), v = b.in(minV, maxV);
-            if (in(u, v, 0) && !wall(u, v, 0) && Direction.stream().anyMatch(d -> b.get(p.at(u, v, 3).relative(d)).canOcclude())) p.open(u, v, 3, Blocks.COBWEB);
+            if (in(u, v, 0) && !wall(u, v, 0) && Direction.stream().anyMatch(d -> b.get(p.at(u, v, 3).relative(d)).canOcclude())) web(u, v);
         }
         return this;
+    }
+
+    /** A cobweb in the nearest corner under the ceiling, never in front of the fire or over a ladder. */
+    private void web(int u, int v) {
+        BlockPos corner = null;
+        int least = Integer.MAX_VALUE;
+        for (int x = minU; x <= maxU; x++) for (int z = minV; z <= maxV; z++) {
+            int far = (x - u) * (x - u) + (z - v) * (z - v);
+            BlockPos q = p.at(x, z, 3);
+            if (far >= least || !in(x, z, 0) || wall(x, z, 0) || taken.contains(p.at(x, z, 1)) || !b.get(q).isAir()) continue;
+            if (Direction.stream().filter(d -> b.get(q.relative(d)).canOcclude()).count() < 2) continue;
+            least = far;
+            corner = q;
+        }
+        if (corner != null) p.set(corner, Blocks.COBWEB.defaultBlockState());
     }
 
     // ------------------------------------------------------------------------- rooms
@@ -603,6 +620,10 @@ final class House {
             }
             if (room > 0 && reached * 2 < room) wrong.add("storey " + s + ": " + reached + " of " + room + " places can be reached");
         }
+        for (int u = minU; u <= maxU; u++) for (int v = minV; v <= maxV; v++) {
+            BlockPos q = p.at(u, v, 3);
+            if (b.get(q).is(Blocks.COBWEB) && Direction.stream().filter(d -> b.get(q.relative(d)).canOcclude()).count() < 2) wrong.add("a cobweb in the middle of the room at " + HouseTests.at(q));
+        }
         for (Hearth h : hearths) {
             BlockPos fire = h.wall.relative(h.in), front = fire.relative(h.in);
             String at = " of the hearth at " + HouseTests.at(h.wall);
@@ -612,6 +633,7 @@ final class House {
             for (int side = -1; side <= 1; side += 2) for (int y = 0; y <= 1; y++) if (!b.get(fire.above(y).relative(h.in.getClockWise(), side)).canOcclude()) wrong.add("a gap in the side" + at);
             if (!b.get(fire.above(2)).canOcclude()) wrong.add("no breast" + at);
             if (!feet.contains(front)) wrong.add("no way to the front" + at);
+            if (b.get(front).is(Blocks.SNOW)) wrong.add("snow in front" + at);
             int up = 1;
             while (b.get(h.wall.above(up)).is(Blocks.BRICKS)) up++;
             if (!b.get(h.wall.above(up)).is(Blocks.BRICK_WALL) || !b.get(h.wall.above(up + 1)).isAir()) wrong.add("no head on the chimney, but " + b.get(h.wall.above(up)).getBlock().getName().getString() + " " + up + " up" + at);
