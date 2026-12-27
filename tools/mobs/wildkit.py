@@ -92,9 +92,7 @@ def land_files(land):
     monsters = [(who, *one['spawns']) for who, one in all_.items() if 'spawns' in one]
     if monsters:
         spawns('wild_' + name, FB + name, *monsters)
-    for test, ticks in land.TESTS.items():
-        write(f'{DATA}/frostbound/test_instance/{test}.json', {'type': 'minecraft:function', 'environment': f'{FB}wild_{pkg(name)}', 'function': FB + test, 'structure': FB + 'test/arena',
-                                                              'max_ticks': ticks, 'setup_ticks': 1, 'required': True})
+    trials(land)
     if land.TESTS:
         write(f'{DATA}/frostbound/test_environment/wild_{pkg(name)}.json', {'type': 'minecraft:all_of', 'definitions': []})
     seen = getattr(land, 'SEEN', None)
@@ -108,6 +106,13 @@ def land_files(land):
         land.make()
     fragments(land)
     print(name, ':', ', '.join(all_) or 'nobody yet')
+
+
+def trials(land):
+    """The arenas stand eight blocks farther apart than the game puts them: animals look for each other, and must not find the ones of the test next door."""
+    for test, ticks in land.TESTS.items():
+        write(f'{DATA}/frostbound/test_instance/{test}.json', {'type': 'minecraft:function', 'environment': f'{FB}wild_{pkg(land.LAND)}', 'function': FB + test, 'structure': FB + 'test/arena',
+                                                              'max_ticks': ticks, 'setup_ticks': 1, 'required': True, 'padding': 8})
 
 
 def fragments(land):
@@ -142,6 +147,7 @@ def fragments(land):
 
 def shared(all_lands):
     for land in all_lands:
+        trials(land)
         fragments(land)
     path = f'{DATA}/neoforge/data_maps/entity_type/acceptable_villager_distances.json'
     with open(path, encoding='utf8') as f:

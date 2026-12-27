@@ -411,7 +411,7 @@ CREATURES = {
         spawns=(60, 1, 1), fear=10),
 }
 ITEMS = {}
-WORDS = {'item.frostbound.the_youngest': 'The Youngest', 'item.frostbound.the_youngest.lore': 'He had it under his coat'}
+WORDS = {'entity.frostbound.flung_crook': 'Flung Crook', 'item.frostbound.the_youngest': 'The Youngest', 'item.frostbound.the_youngest.lore': 'He had it under his coat'}
 SEEN = dict(id='one_leg', title='One Leg', text='Watch a Cane Crane find out that syrup is colder than it looks', icon='cherry_syrup_ice')
 TESTS = {'wild_candycane_crane': 900, 'wild_candycane_crane_no_way': 200, 'wild_candycane_crook_catches': 400, 'wild_candycane_crook_sticks': 400, 'wild_candycane_crook_misses': 400, 'wild_candycane_crook_let_go': 400,
          'wild_candycane_crook_dies': 400, 'wild_candycane_crook_ledge': 400}

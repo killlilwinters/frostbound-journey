@@ -80,7 +80,7 @@ public final class GeyserTrials {
             .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It hangs in the air"))
             .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It finds no vent"))
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.WAIT) || one.acts().is(GeyserOtter.RISE), "It does not get there: " + t.relativeVec(one.position()) + " " + one.acts().now() + (one.vent() == null ? ", it has given up" : "")))
-            .thenExecute(() -> t.assertTrue(one.position().subtract(Vec3.atBottomCenterOf(vent.above())).horizontalDistance() < 0.3, "It waits beside it"))      // or it goes up at once: the geyser does not wait
+            .thenExecute(() -> t.assertTrue(one.position().subtract(Vec3.atBottomCenterOf(vent.above())).horizontalDistance() < (one.acts().is(GeyserOtter.WAIT) ? 0.3 : 1.2), "It waits beside it"))      // or it goes up at once: the geyser does not wait
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.RISE), "It does not go up"))
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.FLOAT), "It does not come down: " + one.acts().now()))
             .thenExecute(() -> t.assertTrue(top[0] > 16 && top[0] < 30, "It has been " + top[0] + " blocks high"))
@@ -154,14 +154,18 @@ public final class GeyserTrials {
     private static void clock(GameTestHelper t) {
         vent(t);
         BlockPos vent = t.absolutePos(VENT);
-        Mob cow = t.spawnWithNoFreeWill(EntityTypes.COW, VENT.above());
-        cow.setNoAi(false);
+        Mob[] one = {null};
         t.startSequence()
-            .thenWaitUntil(() -> t.assertTrue(cow.getDeltaMovement().y > 1, "It does not go off"))
+            .thenWaitUntil(() -> t.assertTrue(Vents.phase(t.getLevel(), vent) < Vents.RUMBLE - 10 || Vents.phase(t.getLevel(), vent) > Vents.RUMBLE + Vents.BLAST + 5, "It is just going off"))
+            .thenExecute(() -> {
+                one[0] = t.spawnWithNoFreeWill(EntityTypes.COW, VENT.above());
+                one[0].setNoAi(false);
+            })
+            .thenWaitUntil(() -> t.assertTrue(one[0].getDeltaMovement().y > 1, "It does not go off"))
             .thenExecute(() -> {
                 int phase = Vents.phase(t.getLevel(), vent);
                 t.assertTrue(phase >= Vents.RUMBLE && phase <= Vents.RUMBLE + 2, "By its own clock it is " + phase);
-                cow.discard();
+                one[0].discard();
             })
             .thenSucceed();
     }
