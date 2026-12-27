@@ -65,6 +65,18 @@
     },
     "frostbound:fallen_arch_deacon": {
       "acceptable_villager_distance": 20.0
+    },
+    "frostbound:crookback": {
+      "acceptable_villager_distance": 10.0
+    },
+    "frostbound:stale_man": {
+      "acceptable_villager_distance": 8.0
+    },
+    "frostbound:the_shattered": {
+      "acceptable_villager_distance": 8.0
+    },
+    "frostbound:prism": {
+      "acceptable_villager_distance": 8.0
     }
   }
 }
