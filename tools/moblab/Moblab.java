@@ -24,6 +24,8 @@ public final class Moblab {
     static final String SHEET=" duration frames angles columns";
     static {
         tool("list","List rigs and clips in seconds (* loops). Give mob for bone names.","mob","");
+        tool("texture","Label atlas islands. Gray is unused, pink is clear inside a face.","mob variant","mob");
+        tool("check","Inspect UVs, texture, pose and motion. Optionally select one animation, give walking speed in blocks/s, or request details.","mob"+POSE+" speed samples details","mob");
         tool("picture","Render a pose. Use animation=walk+attack.swing@0.8 for layers, time in seconds, view=front/side/back/top/three_quarter or yaw and pitch in degrees.","mob"+POSE+CAMERA,"mob");
         tool("pick","Repeat picture arguments with x,y from its top left to identify the visible bone, cube, face and atlas texel.","mob"+POSE+CAMERA+" x y","mob x y");
         tool("sheet","Compare poses at a fixed scale. Comma-separated angles, or comma-separated mobs together. ref compares Git to disk. size is per tile.","mob"+POSE+CAMERA+SHEET+" ref","mob");
@@ -57,6 +59,11 @@ public final class Moblab {
         BufferedImage image=null;
         switch(name) {
             case "list" -> message=Preview.list(assets,o);
+            case "check" -> message=new Check().run(assets,o);
+            case "texture" -> {
+                Atlas atlas=new Atlas(assets.rig(message,str(o,"variant","")),new Check());
+                image=atlas.image(); message=atlas.summary();
+            }
             case "picture","pick","sheet" -> {
                 Preview p=new Preview(assets,o,name.equals("sheet"));
                 image=name.equals("sheet")?p.sheet():p.picture();
