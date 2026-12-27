@@ -37,6 +37,7 @@ public final class CanvasTests {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
         tests.register("canvas_fixtures", () -> CanvasTests::fixtures);
         tests.register("canvas_ways", () -> CanvasTests::ways);
+        tests.register("canvas_wheels", () -> CanvasTests::wheels);
         tests.register(bus);
     }
 
@@ -157,6 +158,29 @@ public final class CanvasTests {
             if (!cave.been(0, 14, LighthouseIsle.TZ + 2)) faults.add(seed + ": the ladder from the cave does not lead into the cellar");
         }
         t.assertTrue(faults.isEmpty(), String.join("; ", faults));
+        t.succeed();
+    }
+
+    /** Every cogwheel has room to turn, an axle that something carries, and nothing that was built into it later. */
+    private static void wheels(GameTestHelper t) {
+        var drawings = all();
+        drawings.put("sentries", new GiantGift(GiantGift.Kind.SENTRIES, 5));
+        List<String> faults = new ArrayList<>();
+        int[] seen = {0};
+        drawings.forEach((name, canvas) -> {
+            for (var w : canvas.wheels) {
+                String which = name + ": the wheel at " + w.x() + ", " + w.y() + ", " + w.z();
+                seen[0]++;
+                if (w.size() == 0) { faults.add(which + " found no room"); continue; }
+                if (!w.held()) faults.add(which + " floats");
+                Cogwheel.draw(w.size(), (across, up, part) -> {
+                    String block = canvas.palette.get(canvas.cell(w.alongX() ? w.x() : w.x() + across, w.y() + up, w.alongX() ? w.z() + across : w.z()));
+                    if (block == null || !(block.contains("clockwork_block") || block.contains("stripped_") || block.contains("brass_block"))) faults.add(which + " has " + block + " at " + across + ", " + up);
+                });
+            }
+        });
+        t.assertTrue(faults.isEmpty(), String.join("; ", faults));
+        t.assertTrue(seen[0] >= 12, "Only " + seen[0] + " wheels in all drawings");
         t.succeed();
     }
 

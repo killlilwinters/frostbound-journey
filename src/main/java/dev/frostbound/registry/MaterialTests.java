@@ -19,6 +19,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -38,6 +39,7 @@ final class MaterialTests {
         tests.register("material_wood", () -> MaterialTests::wood);
         tests.register("material_tools", () -> MaterialTests::tools);
         tests.register("material_buckets", () -> MaterialTests::buckets);
+        tests.register("material_scrap", () -> MaterialTests::scrap);
         tests.register(bus);
     }
 
@@ -111,6 +113,25 @@ final class MaterialTests {
             t.assertTrue(faults.isEmpty(), String.join("; ", faults));
             t.succeed();
         });
+    }
+
+    /** A broken piece of clockwork is two to four pieces of scrap, never more than it takes to build it again; with silk touch it stays whole. */
+    private static void scrap(GameTestHelper t) {
+        BlockPos at = t.absolutePos(new BlockPos(1, 1, 1));
+        var magic = t.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        ItemStack plain = new ItemStack(Items.IRON_PICKAXE), lucky = plain.copy(), soft = plain.copy();
+        lucky.enchant(magic.getOrThrow(Enchantments.FORTUNE), 3);
+        soft.enchant(magic.getOrThrow(Enchantments.SILK_TOUCH), 1);
+        for (Block block : List.of(ModBlocks.CLOCKWORK_BLOCK.get(), ModBlocks.WEATHERED_CLOCKWORK_BLOCK.get())) {
+            for (int k = 0; k < 40; k++) for (ItemStack tool : List.of(plain, lucky)) {
+                var got = Block.getDrops(block.defaultBlockState(), t.getLevel(), at, null, null, tool);
+                int n = got.stream().mapToInt(ItemStack::getCount).sum();
+                t.assertTrue(got.stream().allMatch(i -> i.is(ModItems.CLOCKWORK_SCRAP.get())) && n >= 2 && n <= 4, name(block) + " broke into " + got);
+            }
+            var whole = Block.getDrops(block.defaultBlockState(), t.getLevel(), at, null, null, soft);
+            t.assertTrue(whole.size() == 1 && whole.getFirst().is(block.asItem()), name(block) + " with silk touch is " + whole);
+        }
+        t.succeed();
     }
 
     private MaterialTests() {}
