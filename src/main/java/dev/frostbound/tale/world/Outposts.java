@@ -456,7 +456,7 @@ final class Outposts {
         stilts(p, -5, -5, 5, 2);
         for (int u = 0; u <= 3; u++) {                                                                        // the window one was served at
             for (int y = 2; y <= 3; y++) p.put(u, 2, y, Brush.AIR);
-            p.open(u, 3, 1, Plan.slab(BogBlocks.MOSSY_BOG_SLAB, true));
+            p.open(u, 3, 1, Plan.table(BogBlocks.MOSSY_BOG_STAIRS, p.ahead.getOpposite()));                // on brackets, there is no floor out here
             if (u % 2 == 0) p.open(u, 3, 2, Blocks.BREWING_STAND);
         }
         for (int u = -1; u <= 4; u++) p.put(u, 4, 4, Blocks.WOOL.pick(u % 2 == 0 ? DyeColor.GREEN : DyeColor.WHITE).defaultBlockState());

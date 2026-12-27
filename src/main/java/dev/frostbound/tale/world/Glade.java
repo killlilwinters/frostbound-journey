@@ -524,7 +524,7 @@ final class Glade {
         Town.terrace(p, -7, -6, 7, 8);
         House h = new House(p, STYLE).iced().lived().wing(-4, -3, 4, 3, 1).shed(-7, -2, -5, 2).raise();
         h.door(-1, 3).hearth(4, 0, true).windows(1.0);
-        h.keep(1, 0, 1, Plan.slab(() -> Blocks.SPRUCE_SLAB, true)).keep(1, -1, 1, Brush.stairs(SEAT, p.ahead.getOpposite(), false)).keep(1, 1, 1, Brush.stairs(SEAT, p.ahead, false));
+        h.keep(1, 0, 1, Plan.counter(() -> Blocks.SPRUCE_SLAB)).keep(1, -1, 1, Brush.stairs(SEAT, p.ahead.getOpposite(), false)).keep(1, 1, 1, Brush.stairs(SEAT, p.ahead, false));
         p.put(1, 0, 2, CocoaValley.mugs(b, false));
         Clutter.plaque(b, p.at(1, 2, 2), p.ahead.getOpposite(), "glade.chair");
         BlockState bed = Blocks.BED.pick(DyeColor.GREEN).defaultBlockState().setValue(BedBlock.FACING, p.right.getOpposite());

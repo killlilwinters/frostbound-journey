@@ -284,9 +284,8 @@ final class Harbor {
         h.door(-4, 3).hearth(-7, 0, false).windows(0.8);
         h.furnish(House.Room.NETS, 0, -6, -4, -2, 2, "harbor_store");
         for (int u = 1; u <= 5; u++) for (int v = -2; v <= 0; v++) {                                        // the cutting table
-            p.put(u, v, 1, (u == 1 || u == 5) && v != -1 ? Blocks.SPRUCE_FENCE.defaultBlockState() : Brush.AIR);
-            p.put(u, v, 2, Plan.slab(Blocks.SPRUCE_SLAB, false));
-            if (b.chance(0.8)) p.put(u, v, 3, Blocks.CARPET.pick(u == 4 && v == 0 ? DyeColor.RED : DyeColor.WHITE).defaultBlockState());
+            p.put(u, v, 1, v == -1 ? Plan.counter(() -> Blocks.SPRUCE_SLAB) : Plan.table(() -> Blocks.SPRUCE_STAIRS, v < -1 ? p.ahead : p.ahead.getOpposite()));
+            if (b.chance(0.8)) p.put(u, v, 2, Blocks.CARPET.pick(u == 4 && v == 0 ? DyeColor.RED : DyeColor.WHITE).defaultBlockState());
         }
         for (int u = 1; u <= 6; u++) for (int y = 1; y <= 3; y++) if (b.chance(0.72)) p.open(u, -3, y, SAIL);  // cloth hung up along the back
         for (int u = 0; u <= 6; u += 2) p.open(u, 3, 3, NET.get().defaultBlockState().setValue(HangingNetBlock.AXIS, p.right.getAxis()).setValue(HangingNetBlock.TIP, true));

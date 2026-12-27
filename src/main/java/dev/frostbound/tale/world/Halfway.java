@@ -324,7 +324,7 @@ final class Halfway {
         b.stock(p.at(t * 2, -3, 1), "engine_shed");
         p.put(t * 3, -3, 1, Clutter.crate());
         p.put(t * 3, -3, 2, Clutter.barrel(right(p, t)));
-        for (int u = -2; u <= 3; u++) p.open(u, 3, 1, u % 2 == 0 ? Brush.pillar(BEAM, p.right.getAxis()) : Plan.slab(SLAB, true));     // the bench, with spare wheels
+        for (int u = -2; u <= 3; u++) p.open(u, 3, 1, u % 2 == 0 ? Brush.pillar(BEAM, p.right.getAxis()) : Plan.counter(SLAB));     // the bench, with spare wheels
         p.open(0, 3, 2, Blocks.GRINDSTONE.defaultBlockState().setValue(FaceAttachedHorizontalDirectionalBlock.FACE, AttachFace.FLOOR).setValue(HorizontalDirectionalBlock.FACING, p.ahead));
         p.open(2, 3, 2, Blocks.LANTERN);
         p.open(-2, 3, 2, CocoaValley.mugs(b, false));

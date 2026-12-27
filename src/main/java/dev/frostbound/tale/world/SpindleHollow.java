@@ -395,7 +395,7 @@ final class SpindleHollow {
         Town.terrace(p, -8, -8, 8, 8);
         House h = house(p, Flavor.LILAC).wing(-5, -7, 5, 1, 1).wing(-5, -7, 0, 1, 2, false, false).raise();
         h.door(3, 1).hearth(5, -3, true).ladder(-5, -5, 0).windows(1.0);
-        for (int u = -3; u <= 1; u++) h.keep(u, -2, 1, u == 1 ? Brush.AIR : Plan.slab(SLAB, true));                                // the counter
+        for (int u = -3; u <= 1; u++) h.keep(u, -2, 1, u == 1 ? Brush.AIR : Plan.counter(SLAB));                                // the counter
         p.open(-3, -2, 2, Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE);
         p.open(-1, -2, 2, candy(Flavor.LEMON));
         p.open(-2, -2, 2, Plan.candles(1));
@@ -436,7 +436,7 @@ final class SpindleHollow {
         House h = house(p, Flavor.PINK).wing(-8, -6, 4, 1, 1).wing(-2, 0, 3, 5, 1, false, false).shed(5, -6, 8, 1).raise();
         h.door(1, 5).door(-6, 1).hearth(-8, -2, true).windows(1.0);
         for (int u = -5; u <= -1; u++) {                                         // the long table, with sheets on it and one cone that is nearly done
-            h.keep(u, -3, 1, Plan.slab(SLAB, true));
+            h.keep(u, -3, 1, u == -5 ? Plan.table(SEAT, p.right) : u == -1 ? Plan.table(SEAT, p.right.getOpposite()) : Plan.counter(SLAB));
             if (u != -3) p.open(u, -3, 2, cloth(DyeColor.WHITE));
         }
         p.put(-3, -3, 2, Brush.pillar(PAPER, Direction.Axis.Y));
@@ -468,7 +468,7 @@ final class SpindleHollow {
         Town.terrace(p, -10, -10, 10, 10);
         House h = house(p, Flavor.LEMON).wing(-8, -6, 8, 2, 2).wing(-7, 1, -1, 7, 1, false, false).shed(0, 3, 7, 6).raise();
         h.door(3, 2).door(-4, 7).hearth(8, -2, true).ladder(-8, -4, 0).windows(1.0);
-        for (int u = -1; u <= 3; u++) h.keep(u, -4, 1, Plan.slab(SLAB, true));
+        for (int u = -1; u <= 3; u++) h.keep(u, -4, 1, Plan.counter(SLAB));
         h.keep(0, -4, 2, spinner(Flavor.PINK, SugarSpinnerBlock.DONE)).keep(2, -4, 2, spinner(Flavor.LEMON, 1));
         p.open(-1, -4, 2, Blocks.CAKE);
         p.open(3, -4, 2, CocoaValley.mugs(b, true));
@@ -583,7 +583,7 @@ final class SpindleHollow {
         Town.terrace(p, -3, -3, 3, 3);
         for (int u = -2; u <= 2; u += 4) for (int v = -1; v <= 1; v += 2) for (int y = 1; y <= 3; y++) p.put(u, v, y, FENCE);
         for (int u = -2; u <= 2; u++) for (int v = -1; v <= 2; v++) p.put(u, v, v == 2 ? 3 : 4, Blocks.WOOL.pick(u % 2 == 0 ? dye(f) : DyeColor.WHITE).defaultBlockState());
-        for (int u = -1; u <= 1; u++) p.put(u, 1, 1, u == 0 ? Clutter.barrel(p.ahead) : Plan.slab(SLAB, true));
+        for (int u = -1; u <= 1; u++) p.put(u, 1, 1, u == 0 ? Clutter.barrel(p.ahead) : Plan.counter(SLAB));
         b.stock(p.at(0, 1, 1), "hollow_stall");
         p.open(-1, 1, 2, spinner(f, b.any(2, SugarSpinnerBlock.DONE)));
         p.open(1, 1, 2, Blocks.LANTERN);

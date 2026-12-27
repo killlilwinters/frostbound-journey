@@ -237,7 +237,7 @@ final class PipeWorks {
         q.put(-3, -3, 1, Clutter.barrel(Direction.UP));
         b.stock(q.at(-3, -3, 1), "pump_house");
         q.put(-3, -3, 2, CocoaValley.mugs(b, false));
-        q.put(-3, -2, 1, Plan.slab(SLAB, true));
+        q.put(-3, -2, 1, Plan.counter(SLAB));
         if (dice.nextBoolean()) q.put(-3, -2, 2, Plan.candles(1 + dice.nextInt(3)));
         for (int v = -4; v <= -2; v++) q.put(3, v, 1, v == -3 ? copper() : SweetBlocks.GLASS_FLUID_PIPE.get().joined(PipeContents.EMPTY, p.ahead, p.ahead.getOpposite()));
         q.put(3, -4, 2, SweetBlocks.GLASS_FLUID_PIPE.get().joined(PipeContents.EMPTY));
@@ -387,7 +387,7 @@ final class PipeWorks {
         Brush b = p.b;
         level(p, -3, -1, 3, 2, 4);
         for (int u = -1; u <= 1; u++) p.open(u, 0, 1, Brush.stairs(SEAT, p.ahead.getOpposite(), false));
-        for (int u = -2; u <= 2; u += 4) p.open(u, 0, 1, Plan.slab(SLAB, true));
+        for (int u = -2; u <= 2; u += 4) p.open(u, 0, 1, Plan.counter(SLAB));
         p.open(-2, 0, 2, CocoaValley.mugs(b, dice.nextBoolean()));
         p.open(2, 0, 2, Blocks.CAKE);
         for (int u = -2; u <= 2; u++) if (b.get(p.at(u, 3, 0)).canOcclude()) p.open(u, 3, 1, Blocks.SPRUCE_FENCE);

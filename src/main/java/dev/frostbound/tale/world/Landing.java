@@ -182,7 +182,7 @@ final class Landing {
         Clutter.plaque(b, p.at(-1, -5, 2), p.ahead, "landing.sample_2");
         // the counter with today's mugs, and at its end the notebook
         for (int u = -5; u <= -1; u++) {
-            h.keep(u, -3, 1, u == -3 ? named("chocolate_cauldron").defaultBlockState() : Plan.slab(SLAB, true));
+            h.keep(u, -3, 1, u == -3 ? named("chocolate_cauldron").defaultBlockState() : Plan.counter(SLAB));
             if (u != -3 && b.chance(0.75)) p.open(u, -3, 2, CocoaValley.mugs(b, b.chance(0.5)));
         }
         h.keep(1, -2, 1, Brush.AIR);
@@ -454,8 +454,8 @@ final class Landing {
             boolean leg = Math.abs(u) == 5 && w == 0 || u == 0 && w == 0;
             p.open(u, v, 1, leg ? SweetBlocks.DARK_CHOCOLATE_FENCE.get().defaultBlockState() : Brush.AIR);
             if (u == 0) continue;
-            p.open(u, v, 2, Plan.slab(SLAB, false));
-            if (b.chance(0.8)) p.open(u, v, 3, Blocks.CARPET.pick(b.chance(0.85) ? DyeColor.BROWN : DyeColor.ORANGE).defaultBlockState());
+            p.open(u, v, 1, Plan.table(SEAT, w == 0 ? p.ahead : p.ahead.getOpposite()));
+            if (b.chance(0.8)) p.open(u, v, 2, Blocks.CARPET.pick(b.chance(0.85) ? DyeColor.BROWN : DyeColor.ORANGE).defaultBlockState());
         }
         Clutter.goods(b, p.at(6, 0, 1), 4);
         Clutter.sign(b, p.at(0, 4, 1), p.ahead, "landing.beans");

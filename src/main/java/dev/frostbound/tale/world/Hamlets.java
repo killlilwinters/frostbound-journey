@@ -228,12 +228,9 @@ final class Hamlets {
         for (int t = -1; t <= 1; t++) {
             int u0 = t * 7;
             for (int v = -6; v <= 5; v++) {
-                for (int w = 0; w <= 1; w++) {
-                    p.put(u0 + w, v, 1, (v == -6 || v == 5 || v == 0) ? Blocks.SPRUCE_FENCE.defaultBlockState() : Brush.AIR);
-                    p.put(u0 + w, v, 2, Plan.slab(Blocks.SPRUCE_SLAB, false));
-                }
+                for (int w = 0; w <= 1; w++) p.put(u0 + w, v, 1, Plan.table(() -> Blocks.SPRUCE_STAIRS, w == 0 ? p.right : p.right.getOpposite()));
                 int plate = b.in(0, 9);                                                                      // what forty people left on a table
-                for (int w = 0; w <= 1; w++) p.put(u0 + w, v, 3, plate == 0 && w == 0 ? BLUE_LAMP.get().defaultBlockState() : plate < 3 ? Plan.candles(b.in(1, 4)) : plate == 3 ? Blocks.FLOWER_POT.defaultBlockState()
+                for (int w = 0; w <= 1; w++) p.put(u0 + w, v, 2, plate == 0 && w == 0 ? BLUE_LAMP.get().defaultBlockState() : plate < 3 ? Plan.candles(b.in(1, 4)) : plate == 3 ? Blocks.FLOWER_POT.defaultBlockState()
                     : Blocks.CARPET.pick(v % 3 == 0 ? DyeColor.LIGHT_BLUE : DyeColor.WHITE).defaultBlockState());
                 for (int side = 0; side < 2; side++) if (v % 2 == 0 && b.chance(0.85)) {
                     boolean over = b.chance(0.14);
@@ -347,9 +344,9 @@ final class Hamlets {
         Town.terrace(p, -6, -5, 6, 6);
         House h = new House(p, MEADOW).shed(-5, -3, 5, 3).raise();
         for (int u = -3; u <= 3; u++) {
-            p.put(u, -1, 1, Math.abs(u) == 3 ? Blocks.SPRUCE_FENCE.defaultBlockState() : Blocks.CARPET.pick(DyeColor.WHITE).defaultBlockState());
-            p.put(u, -1, 2, Plan.slab(Blocks.SPRUCE_SLAB, true));
-            if (Math.abs(u) % 2 == 1) p.put(u, -1, 3, u == 1 ? ModBlocks.GOLD_GIFT_BLOCK.get().defaultBlockState() : u == -1 ? ModBlocks.BLUE_GIFT_BLOCK.get().defaultBlockState() : Clutter.crate());
+            p.put(u, -1, 1, Math.abs(u) == 3 ? Plan.table(() -> Blocks.SPRUCE_STAIRS, u < 0 ? p.right : p.right.getOpposite()) : Plan.counter(() -> Blocks.SPRUCE_SLAB));
+            if (Math.abs(u) % 2 == 0) p.put(u, -1, 2, Blocks.CARPET.pick(DyeColor.WHITE).defaultBlockState());
+            else p.put(u, -1, 2, u == 1 ? ModBlocks.GOLD_GIFT_BLOCK.get().defaultBlockState() : u == -1 ? ModBlocks.BLUE_GIFT_BLOCK.get().defaultBlockState() : Clutter.crate());
         }
         // the quilt from the downs, on its frame, with one patch still missing
         for (int u = -2; u <= 2; u++) for (int y = 1; y <= 3; y++) p.put(u, -3, y, u == 1 && y == 2 ? Brush.AIR : WoolBlocks.QUILTED_TURF.get(Math.floorMod(u * 2 + y, 5)).get().defaultBlockState());
@@ -462,7 +459,7 @@ final class Hamlets {
         for (int u = -3; u <= 3; u++) for (int v = -3; v <= 2; v++) p.open(u, v, 1, Blocks.CARPET.pick(DyeColor.GREEN).defaultBlockState());
         for (int k = 0; k < 2; k++) {
             int u = -2 + k * 4;
-            p.put(u, 0, 1, Plan.slab(Blocks.SPRUCE_SLAB, true));
+            p.put(u, 0, 1, Plan.counter(() -> Blocks.SPRUCE_SLAB));
             p.put(u, 0, 2, k == 0 ? Blocks.FLOWER_POT.defaultBlockState() : Plan.candles(2));
         }
         p.put(0, -3, 1, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false));

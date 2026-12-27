@@ -178,7 +178,7 @@ final class Toastwood {
             }
         }
         // the table of the jury, right on the way
-        for (int u = -1; u <= 1; u++) at.put(u, 6, 1, u == 0 ? Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, at.ahead.getOpposite()) : Plan.slab(SLAB, true));
+        for (int u = -1; u <= 1; u++) at.put(u, 6, 1, u == 0 ? Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, at.ahead.getOpposite()) : Plan.counter(SLAB));
         b.stock(at.at(0, 6, 1), "contest_prize");
         at.open(-1, 6, 2, CocoaValley.mugs(b, true));
         at.open(1, 6, 2, Blocks.LANTERN);
@@ -228,10 +228,9 @@ final class Toastwood {
         h.door(0, 4).door(-7, -2).hearth(7, -2, true).windows(1.0);
         for (int row = 0; row < 2; row++) for (int u = -5; u <= 3; u++) {                              // two long tables, laid
             int v = -4 + row * 4;
-            h.keep(u, v, 1, u == -5 || u == 3 || u == -1 ? FENCE.get().defaultBlockState() : Brush.AIR);
-            h.keep(u, v, 2, Plan.slab(SLAB, false));
-            if (b.chance(0.45)) p.open(u, v, 3, CocoaValley.mugs(b, b.chance(0.5)));
-            else if (b.chance(0.1)) p.open(u, v, 3, Blocks.CAKE);
+            h.keep(u, v, 1, u == -5 ? Plan.table(SEAT, p.right) : u == 3 ? Plan.table(SEAT, p.right.getOpposite()) : Plan.counter(SLAB));
+            if (b.chance(0.45)) p.open(u, v, 2, CocoaValley.mugs(b, b.chance(0.5)));
+            else if (b.chance(0.1)) p.open(u, v, 2, Blocks.CAKE);
             for (int side = -1; side <= 1; side += 2) if (v + side != -2 || row == 0) h.keep(u, v + side, 1, b.chance(0.85) ? Brush.stairs(SEAT, side > 0 ? p.ahead : p.ahead.getOpposite(), false) : Brush.AIR);
         }
         h.furnish(House.Room.KITCHEN, 0, 4, -5, 6, 1, "camp_mess").weather();

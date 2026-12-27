@@ -212,7 +212,7 @@ final class Survey {
         Town.terrace(p, -8, -7, 8, 7);
         House h = new House(p, STYLE).iced().wing(-6, -4, 6, 3, 1).wing(2, -6, 7, 1, 2, false, false).raise();
         h.door(-2, 3).hearth(-6, -1, true).ladder(6, -4, 0).windows(1.0);
-        for (int u = -4; u <= 0; u++) h.keep(u, 0, 1, Plan.slab(SLAB, true));                                      // the long table with the steam in bottles
+        for (int u = -4; u <= 0; u++) h.keep(u, 0, 1, u == -4 ? Plan.table(SEAT, p.right) : u == 0 ? Plan.table(SEAT, p.right.getOpposite()) : Plan.counter(SLAB));                                      // the long table with the steam in bottles
         p.open(-4, 0, 2, Blocks.BREWING_STAND);
         p.open(-3, 0, 2, Plan.candles(2));
         p.open(-1, 0, 2, Blocks.BREWING_STAND);
@@ -260,7 +260,7 @@ final class Survey {
         Town.terrace(p, -3, -3, 3, 3);
         for (int u = -2; u <= 2; u += 4) for (int v = -1; v <= 1; v += 2) for (int y = 1; y <= 3; y++) p.put(u, v, y, FENCE);
         for (int u = -2; u <= 2; u++) for (int v = -1; v <= 2; v++) p.put(u, v, v == 2 ? 3 : 4, wool(u % 2 == 0 ? DyeColor.YELLOW : DyeColor.PURPLE));
-        for (int u = -1; u <= 1; u++) p.put(u, 1, 1, u == 0 ? Clutter.barrel(p.ahead) : Plan.slab(SLAB, true));
+        for (int u = -1; u <= 1; u++) p.put(u, 1, 1, u == 0 ? Clutter.barrel(p.ahead) : Plan.counter(SLAB));
         b.stock(p.at(0, 1, 1), "umbrella_stall");
         p.open(-1, -1, 1, Clutter.crate());
         p.open(1, 1, 2, LANTERN);
@@ -272,7 +272,7 @@ final class Survey {
     private static void painter(Plan at, Brush b, Settlement.Site s) {
         Plan p = inward(at, s);
         Town.terrace(p, -4, -3, 4, 3);
-        for (int u = -3; u <= 3; u++) p.put(u, -2, 1, u == 0 ? Clutter.barrel(Direction.UP) : Math.abs(u) == 3 ? log(Direction.Axis.Y) : Plan.slab(SLAB, true));
+        for (int u = -3; u <= 3; u++) p.put(u, -2, 1, u == 0 ? Clutter.barrel(Direction.UP) : Math.abs(u) == 3 ? log(Direction.Axis.Y) : Plan.counter(SLAB));
         p.open(1, -2, 2, Plan.candles(1));
         p.open(-3, 0, 1, Blocks.CAULDRON);
         p.open(3, 0, 1, Blocks.CAULDRON);

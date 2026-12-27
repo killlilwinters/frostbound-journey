@@ -306,11 +306,10 @@ final class Reef {
         p.put(-1, 2, 1, Blocks.CHIPPED_ANVIL);                                                            // the stove the cook has made of the anchor
         p.open(-2, 2, 1, Blocks.SMOKER);
         for (int u = 3; u <= 5; u++) {                                                                    // a hatch on two casks is a table
-            p.open(u, 3, 1, u == 4 ? AIR : Clutter.barrel(Direction.UP));
-            p.put(u, 3, 2, Plan.slab(Blocks.DARK_OAK_SLAB, false));
+            p.open(u, 3, 1, u == 4 ? Plan.counter(() -> Blocks.DARK_OAK_SLAB) : Clutter.barrel(Direction.UP));
             p.open(u, 4, 1, Brush.stairs(() -> Blocks.SPRUCE_STAIRS, p.ahead, false));
         }
-        p.put(4, 3, 3, Plan.candles(3));
+        p.put(4, 3, 2, Plan.candles(3));
         Clutter.lectern(b, p.at(2, 4, 1), p.ahead.getOpposite(), "tobin");
         for (int k = 0; k < 2; k++) {                                                                      // hammocks between posts
             int u = -8 + k * 3;
