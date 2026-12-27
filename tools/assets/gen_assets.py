@@ -103,7 +103,7 @@ BLOCKS: list[B] = [
     B("brass_block", "Brass Block", tier="needs_stone_tool"),
     B("brass_pipe", "Brass Pipe", model="pipe", tier="needs_stone_tool"),
     B("steam_vent", "Steam Vent", model="vent", tier="needs_stone_tool", tags=[f"{NS}:warmth_sources"]),
-    B("fairy_light_spruce_leaves", "Twinkle-Light Spruce Leaves", tool="hoe", loot="leaves", tags=["minecraft:leaves"],
+    B("fairy_light_spruce_leaves", "Twinkle-Light Spruce Leaves", model="trimmed_leaves", tool="hoe", loot="leaves", tags=["minecraft:leaves"],
       item_tags=["minecraft:leaves"]),
     # ---- Starlight Tinsel Canopy
     B("gold_tinsel_vine", "Gold Tinsel Vine", model="cross", tool=None, tags=["minecraft:climbable"]),
@@ -128,7 +128,7 @@ BLOCKS: list[B] = [
     B("cream_toy_planks", "Cream Toy Planks", tool="axe", tags=["minecraft:planks"], item_tags=["minecraft:planks"]),
     # ---- Gift Tundra
     B("holly_bush", "Holly Bush", tool="hoe", loot="leaves", tags=["minecraft:leaves"], item_tags=["minecraft:leaves"]),
-    B("ornament_spruce_leaves", "Ornament Spruce Leaves", tool="hoe", loot="leaves", tags=["minecraft:leaves"],
+    B("ornament_spruce_leaves", "Ornament Spruce Leaves", model="trimmed_leaves", tool="hoe", loot="leaves", tags=["minecraft:leaves"],
       item_tags=["minecraft:leaves"]),
     # ---- Aurora Glacier
     B("ice_lantern", "Ice Lantern", model="lantern"),
@@ -271,6 +271,10 @@ def block_models(b: B) -> None:
         for name in names:
             w(os.path.join(m, name + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": tex(name)}})
         w(bs, {"variants": {"": [{"model": ref(name)} for name in names]}})
+    elif b.model == "trimmed_leaves":               # boughs with lights or baubles on them: two cuts that are hung in other places, and a bare one
+        for k in range(3):
+            w(os.path.join(m, b.id + (f"_{k}" if k else "") + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": tex(b.id + (f"_{k}" if k else ""))}})
+        w(bs, {"variants": {"": [{"model": ref(b.id + (f"_{k}" if k else ""))} for k in range(3)]}})
     elif b.model == "glow":
         # The sides are darker by their textures, not by the game: so the stars stay white all round.
         side = {"up": "top", "north": "front", "south": "front", "west": "side", "east": "side", "down": "side"}

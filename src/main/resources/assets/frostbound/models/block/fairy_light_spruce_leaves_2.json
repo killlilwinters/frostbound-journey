@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "frostbound:block/fairy_light_spruce_leaves_2"
+  }
+}

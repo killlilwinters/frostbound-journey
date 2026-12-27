@@ -277,7 +277,8 @@ def model(b, g) -> str | None:
     elif b.model == "blossom":
         put(b.id, {"parent": "minecraft:block/block", "textures": {"particle": t(b.id), "leaf": t(b.id), "stars": t(b.id + "_glow")}, "elements": [
             cube("#leaf"), cube("#stars", light_emission=14, shade_direction_override="up")]})
-        g.w(bs, g.single(b))
+        put(b.id + "_1", {"parent": "minecraft:block/cube_all", "textures": {"all": t(b.id + "_1")}})                    # boughs without a blossom, or the crown looks printed
+        g.w(bs, {"variants": {"": [{"model": me, "weight": 3}, {"model": me + "_1", "weight": 2}]}})
     return me
 
 

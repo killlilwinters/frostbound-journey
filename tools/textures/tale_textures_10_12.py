@@ -5,7 +5,9 @@ import math
 
 from PIL import Image
 
-from gen_textures import N, Color, crystal_cluster, four, from_mask, hx, lantern_item, lantern_sheet, mix, new, put, rgba, rng_for, save, shade, shard, strewn, voronoi
+from gen_textures import N, Color, crystal_cluster, four, from_mask, hx, lantern_item, lantern_sheet, mix, new, put, rgba, rng_for, save, shade, shard, strewn
+import native
+from soft import pal
 from tale_textures import grain
 from tale_textures_4_6 import film
 
@@ -19,23 +21,6 @@ CORAL = {
     "violet": [hx("5a419c"), hx("7459b8"), hx("9179cf"), hx("b3a1e2"), hx("ded5f4")],
 }
 TINGE = {"cyan": hx("8fdcc4"), "magenta": hx("a890e0"), "pearl": hx("a8dbe0"), "violet": hx("6fa6dc")}
-
-
-def coral(hue: str) -> Image.Image:
-    """Crystal that grew like coral: crumbs of five shades, a tinge of the neighbouring colour, and a few small white stars."""
-    tones = CORAL[hue]
-    img = strewn("frost_coral_" + hue, tones[:4], 64, 3)
-    px = img.load()
-    rng = rng_for("frost_coral_tinge_" + hue)
-    for _ in range(7):
-        x, y = rng.randrange(N), rng.randrange(N)
-        for a, b in ((0, 0), (1, 0), (0, 1)):
-            px[(x + a) % N, (y + b) % N] = mix(px[(x + a) % N, (y + b) % N], TINGE[hue], 0.55)
-    for x, y in ((4, 5), (12, 11)):
-        px[x, y] = WHITE
-        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            px[(x + a) % N, (y + b) % N] = tones[4]
-    return img
 
 
 def fan(hue: str) -> Image.Image:
@@ -131,24 +116,6 @@ def glacier_glass() -> Image.Image:
     return img
 
 
-GLOW = {"cyan": "4fc9d6", "magenta": "d768c8", "pearl": "e6e0ea", "violet": "9a7de6", "emerald": "4fc27f", "ruby": "dc5a56", "amber": "eda544"}
-
-
-def glowstone(name: str, at) -> Image.Image:
-    """Nodules with a lit heart and a dull seam between them, like the game's own glowstone. `at` gives the colour of a pixel."""
-    seeds, look = voronoi("frost_glowstone", 13)
-    img = new()
-    px = img.load()
-    rng = rng_for("frost_glowstone_grain")
-    for y in range(N):
-        for x in range(N):
-            i, edge = look(x + 0.5, y + 0.5)
-            b, light = at(x, y), seeds[i][2]
-            c = shade(b, 0.62) if edge < 0.55 else shade(b, 0.82 + 0.12 * light) if edge < 1.5 else mix(b, WHITE, 0.18 + 0.4 * light) if edge < 3 else mix(b, WHITE, 0.62)
-            px[x, y] = shade(c, 0.97 + 0.06 * rng.random())
-    return img
-
-
 AURORA_RING = [hx("5fd0c8"), hx("6fb0e6"), hx("9a86e8"), hx("d980cf"), hx("eaa07f"), hx("d6d27a"), hx("72cf93")]
 
 
@@ -157,7 +124,7 @@ def aurora_film(frames: int = 14) -> list[Image.Image]:
         t = t % 1 * len(AURORA_RING)
         i = min(int(t), len(AURORA_RING) - 1)
         return mix(AURORA_RING[i], AURORA_RING[(i + 1) % len(AURORA_RING)], t - i)
-    return [glowstone("aurora_prismatic", lambda x, y, k=k: at(k / frames + (math.sin(2 * math.pi * x / N) + math.cos(2 * math.pi * y / N)) * 0.16)) for k in range(frames)]
+    return [native.glowstone("aurora_prismatic", lambda x, y, k=k: native.six(at(k / frames + (math.sin(2 * math.pi * x / N) + math.cos(2 * math.pi * y / N)) * 0.16))) for k in range(frames)]
 
 
 def prism_glass(hue: str) -> Image.Image:
@@ -297,47 +264,13 @@ def gothic_pillar(stone=ASHLAR, damp=4) -> tuple[Image.Image, Image.Image]:
     return side, top
 
 
-LEAD = hx("2b2c33")
 PANES = {
     "ruby": ("b8383c", "d2544a", "8f2c44", "d59a44"), "sapphire": ("3458b4", "4f7fd0", "5a4aa8", "78b4d8"), "emerald": ("2f8f56", "57b06a", "2f7f86", "c9b24c"),
     "gold": ("d69c34", "ecc058", "c9743a", "f2dc94"), "amethyst": ("7a48b0", "9c6cd0", "4e4cae", "d07ab8"), "rose_mosaic": ("cc4a6a", "4a72c8", "e0aa48", "7e54ba"),
 }
 
 
-def stained(name: str) -> Image.Image:
-    """Diamonds of clear coloured glass in lead. The lattice runs on into every neighbour, and each pane has a lit corner."""
-    tones = [hx(c) for c in PANES[name]]
-    img = new()
-    px = img.load()
-    order = {(0, 0): 0, (1, 1): 1, (1, 0): 2, (0, 1): 3}
-    for y in range(N):
-        for x in range(N):
-            a, b = (x + y) % 8, (x - y) % 8
-            if a == 0 or b == 0:
-                px[x, y] = LEAD if (x * 3 + y) % 5 else shade(LEAD, 1.4)
-                continue
-            i, j = ((x + y) // 8) % 2, ((x - y) // 8) % 2
-            c = tones[order[i, j]]
-            heart = min(a, 8 - a) + min(b, 8 - b)
-            # as clear as the game's own stained glass: one sees through the panes, and only their lit corners and the lead hold the eye
-            lit = a < 3 and heart > 3
-            c = mix(c, WHITE, 0.30) if lit else c if heart > 3 else shade(c, 0.9)
-            px[x, y] = rgba(c, 150 if lit else 112 if heart > 3 else 128)
-    return img
-
-
 SPILL = {"ruby": "e0555a", "gold": "eec05a", "emerald": "62c486", "sapphire": "6a90e6", "amethyst": "a97de0"}
-
-
-def spilled(name: str) -> Image.Image:
-    """Snow with the light of a window on it: soft diamonds of colour, as the lead let them through."""
-    img = strewn("stained_light", [hx("e2eaee"), hx("ecf1f3"), hx("f4f7f8")], 26, 3)
-    px = img.load()
-    for y in range(N):
-        for x in range(N):
-            a, b = (x + y) % 8, (x - y) % 8
-            px[x, y] = mix(px[x, y], hx(SPILL[name]), 0.34 if a == 0 or b == 0 else 0.62 if (((x + y) // 8) + ((x - y) // 8)) % 2 else 0.52)
-    return img
 
 
 ROSE = {"a": hx("6e1c22"), "b": hx("992a2c"), "c": hx("be3f3a"), "d": hx("dc7466"), "y": hx("e2b65a"), "f": hx("e6eff2"),
@@ -480,30 +413,6 @@ def star_chart() -> tuple[Image.Image, Image.Image]:
     return ground, light
 
 
-def gilded(k: int) -> Image.Image:
-    """Gold leaf with a diamond of night sky let into it, and in the diamond a star, a moon, small stars or a sun."""
-    img = strewn("gilded_constellation", [hx("b88b3a"), hx("c99b45"), hx("d8ac54"), hx("e4bd68")], 34, 3)
-    px = img.load()
-    for y in range(N):
-        for x in range(N):
-            d = abs(x - 7.5) + abs(y - 7.5)
-            if d < 6.5:
-                px[x, y] = NIGHT[1 + (x * 3 + y * 5) % 2]
-            elif d < 7.5:
-                px[x, y] = GOLD[0]
-            elif d < 8.5 and (x < 8 or y < 8):
-                px[x, y] = mix(px[x, y], GOLD[3], 0.5)
-    art = (("...4....", "...3....", "..232...", "4334334.", "..232...", "...3....", "...4....", "........"),
-           ("........", "..333...", ".433....", ".43.....", ".43.....", ".433..3.", "..33333.", "........"),
-           ("...4....", "........", ".3...2..", "........", "4..3...4", "........", ".2...3..", "...4...."),
-           ("...3....", ".3...3..", "..222...", "3.242.3.", "..222...", ".3...3..", "...3....", "........"))[k]
-    for y, row in enumerate(art):
-        for x, c in enumerate(row):
-            if c != ".":
-                px[4 + x, 4 + y] = GOLD[int(c)]
-    return img
-
-
 BRASS = [hx("8a6526"), hx("a97f33"), hx("c49a45"), hx("d6ae58"), hx("e8c777")]
 
 
@@ -576,7 +485,7 @@ def astrolabe(k: int) -> Image.Image:
 def draw(blocks: dict[str, Image.Image]) -> None:
     # ---- the reef
     for hue in CORAL:
-        blocks["frost_coral_" + hue], blocks[f"frost_coral_{hue}_fan"] = coral(hue), fan(hue)
+        blocks["frost_coral_" + hue], blocks[f"frost_coral_{hue}_fan"] = native.coral(CORAL[hue], TINGE[hue], hue), fan(hue)
         blocks[hue + "_prism_glass"] = prism_glass(hue)
         c = CORAL[hue]
         metal, glow, heart = "5d6b74", "%02x%02x%02x" % c[2][:3], "%02x%02x%02x" % c[4][:3]
@@ -586,8 +495,8 @@ def draw(blocks: dict[str, Image.Image]) -> None:
     blocks["luminous_kelp"], blocks["luminous_kelp_tip"] = kelp(False), kelp(True)
     blocks["sea_pearl_icicle_cluster"], blocks["sea_pearl_icicle_cluster_end"] = pearl_cluster(False), pearl_cluster(True)
     blocks["glacier_glass_ice"] = glacier_glass()
-    for hue, c in GLOW.items():
-        blocks[hue + "_glowstone"] = glowstone(hue, lambda x, y, c=hx(c): c)
+    for hue, colours in native.GLOW.items():
+        blocks[hue + "_glowstone"] = native.glowstone(hue, pal(colours))
     film(aurora_film(), "aurora_prismatic_glowstone", 7)
     save(core(PEARL_CORE), "item", "sea_pearl_core")
     save(core(PRISM_CORE), "item", "prism_coral_core")
@@ -598,9 +507,9 @@ def draw(blocks: dict[str, Image.Image]) -> None:
     blocks["carved_gothic_pillar"], blocks["carved_gothic_pillar_top"] = gothic_pillar()
     blocks["soot_blackened_pillar"], blocks["soot_blackened_pillar_top"] = gothic_pillar(SOOT, 0)
     for name in PANES:
-        blocks["illuminated_stained_glass_" + name] = stained(name)
+        blocks["illuminated_stained_glass_" + name] = native.stained([hx(c) for c in PANES[name]])
     for name in SPILL:
-        blocks["stained_light_snow_" + name] = spilled(name)
+        blocks["stained_light_snow_" + name] = native.window_light(hx(SPILL[name]), name)
     blocks["crimson_frost_rose"] = rose_low()
     for half in ("lower", "upper"):
         blocks["tall_crimson_frost_rose_" + half] = rose_tall(half)
@@ -612,7 +521,7 @@ def draw(blocks: dict[str, Image.Image]) -> None:
         x, y = part % CHART * N, part // CHART * N
         blocks[f"star_chart_tile_{part}"], blocks[f"star_chart_lines_{part}"] = ground.crop((x, y, x + N, y + N)), light.crop((x, y, x + N, y + N))
     blocks["star_chart_side"] = strewn("star_chart_tile", NIGHT, 40, 3)
-    four(blocks, "gilded_constellation_tile", gilded)
+    four(blocks, "gilded_constellation_tile", native.gilded_tile)
     blocks["telescope_eyepiece"] = tube_end()
     for name, sides in (("", (0, 0, 0)), ("_beside", (1, 0, 0)), ("_above", (0, 1, 0)), ("_corner", (1, 1, 1)), ("_open", (1, 1, 0))):
         blocks["observatory_lens_glass" + name] = lens(*map(bool, sides))

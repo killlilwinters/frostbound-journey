@@ -1,11 +1,12 @@
 """Textures of the Sunken Frost Archives, the Apothecary Greenhouse Bog and the Frozen Lantern Fjord. Called by tale_textures.py."""
 from __future__ import annotations
 
-import math
 
 from PIL import Image
 
 from gen_textures import N, Color, foliage, four, from_mask, hx, lantern_item, lantern_sheet, mix, new, planks, put, rng_for, save, shade, strewn
+import native
+from soft import pal
 from tale_textures import blade, grain, rings
 from tale_textures_4_6 import film
 
@@ -525,24 +526,6 @@ def fishing_net(end: bool) -> Image.Image:
     return img
 
 
-def beacon_frames() -> list[Image.Image]:
-    """The great lens: rings of cut glass, and a light that passes behind them from side to side."""
-    out = []
-    for f in range(24):
-        img = new()
-        px = img.load()
-        at = 7.5 + 9.5 * math.sin(f / 24 * 2 * math.pi)
-        for y in range(N):
-            for x in range(N):
-                ring = int(max(abs(x - 7.5), abs(y - 7.5)))
-                v = 1.6 + (ring % 2) * 0.55 + 1.9 * math.exp(-((x - at) / 4.2) ** 2)
-                if ring == 7:
-                    v = 0
-                px[x, y] = (hx("a8792c"), hx("e0ab4a"), hx("f2c970"), hx("fae3a4"), hx("fff6d8"))[max(0, min(4, round(v)))]
-        out.append(img)
-    return out
-
-
 def sail() -> Image.Image:
     """Heavy canvas with rime in its folds."""
     img = grain("frost_rimed_sail", [hx("b9b4a4"), hx("c8c3b4"), hx("d6d2c5"), hx("e4e1d7"), hx("eff0ec")], 20, (6, 13), strength=0.7)
@@ -581,14 +564,8 @@ def draw(blocks: dict[str, Image.Image]) -> None:
         blocks["frosted_greenhouse_glass" + name] = greenhouse_glass(*sides)
     for kind in ("hearth_sage", "ember_thyme", "glacier_mint"):
         blocks[kind] = herb(kind)
-    for kind, leaf, bloom in (("hearth_sage_bush", ("7d6a2e", "a78a38", "cda94a", "e6cc78"), ("f6dc8c", "fff2c2")), ("ember_thyme_bush", ("7a3a20", "a65428", "cd7434", "e39a52"), ("f2b45e", "ffd894"))):
-        img = foliage(kind, [hx(c) for c in leaf], 36)
-        rng = rng_for(kind + "_bloom")
-        for _ in range(11):
-            x, y = rng.randrange(N), rng.randrange(N)
-            put(img, [(x, y), ((x + 1) % N, y)], hx(bloom[0]))
-            put(img, [(x, y)], hx(bloom[1]))
-        blocks[kind] = img
+    for kind, leaf, bloom in (("hearth_sage_bush", "4b5839 5f6e47 748558 8a9b6c", "b98a34 d9ae4c f0d284"), ("ember_thyme_bush", "463a2a 5a4a32 70603e 887650", "a8402f c9603c e39a66")):
+        blocks[kind] = native.herb_leaves(foliage(kind, pal(leaf), 40), pal(bloom), kind)
     for name, base in VIALS.items():
         blocks["hanging_potion_chime_" + name] = vial(base)
     save(vial_item(), "item", "hanging_potion_chime")
@@ -604,5 +581,5 @@ def draw(blocks: dict[str, Image.Image]) -> None:
     blocks["rope_net_bridge"], blocks["hanging_fishing_net"], blocks["hanging_fishing_net_end"] = rope_net(), fishing_net(False), fishing_net(True)
     blocks["harbor_storm_lantern"] = lantern_sheet("6e5528", "f5bd55", "fff4cf")
     save(lantern_item("6e5528", "f5bd55", "fff4cf"), "item", "harbor_storm_lantern")
-    film(beacon_frames(), "lighthouse_beacon_block", 3)
+    film(native.beacon(), "lighthouse_beacon_block", 3)
     blocks["frost_rimed_sail"] = sail()

@@ -1,17 +1,16 @@
 """Blocks painted the way the game paints its own: rock made of clumps and not of stripes, lights that lie where chance put them, nothing in the middle of the tile
 and nothing in the same place twice. Whatever a wide field is made of carries no mark one could count; what is rare lies only in one of its variants.
-
-    python native.py <picture.png>      old, new and the game's nearest relative side by side, laid out as in the world
+Every one of these was laid out as a field beside the game's nearest relative before it was taken.
 """
 from __future__ import annotations
 
 import colorsys
+import math
 
 import numpy as np
 from PIL import Image
 
-from soft import N, _rng, courses, noise, plate, ramp, slopes, spread, tones
-from surfaces import hx, pal
+from soft import N, _rng, courses, hx, noise, pal, plate, ramp, slopes, spread, tones
 
 
 def clear() -> Image.Image:
@@ -64,8 +63,15 @@ def wander(name: str, start: list, long: int, lean=(1, -1), broken: float = 0.2)
 
 
 # --------------------------------------------------------------------------- liquids
+LIQUIDS = {
+    "hot_cocoa": ("63391f 6e4326 7a4e2f 875a39 996c49 b28662 cba681", 255), "cauldron_spring": ("327650 3a8158 458d60 53996a 6aa973 88bd7f aed193", 255),
+    "thermal_spring": ("45a9ad 52b5b7 60c0c0 72cbc9 8cd8d4 b0e6e2 d8f4f1", 200),
+    "liquid_chocolate": ("54301f 5b3624 633d2a 6b4532 78513d 8a624d a37b66", 255), "liquid_caramel": ("c97c27 d0852e d78e37 df9942 e7a854 eebb70 f5d197", 255),
+    "white_chocolate": ("dac9a8 e0d0b1 e6d8bc ebdfc7 f0e6d2 f5eedf fbf6ea", 255), "berry_syrup": ("bb4272 c44c7d cd5a89 d66a96 df80a6 e99cba f3bdd1", 205),
+    "pink_lemonade": ("d68d9d dd99a7 e3a6b1 e9b4bc efc5ca f5d8da fcecea", 165), "peppermint_spring_water": ("47b09c 53baa7 61c4b1 72cebc 8ad9c9 a9e5d8 d0f2ea", 175),
+}
 # How strong the light and dark of the game's lava is, by how often it changes across a block (1 = once, 8 = every other pixel).
-KNOTS = np.array([0, 0.55, 0.68, 0.73, 0.53, 0.30, 0.20, 0.10, 0.05])
+KNOTS = np.array([0, 0.30, 0.62, 0.75, 0.56, 0.32, 0.20, 0.10, 0.05])
 
 
 def molten(name: str, colours: list, alpha: int = 255, size: int = 32, frames: int = 32) -> tuple[Image.Image, Image.Image]:
@@ -77,20 +83,28 @@ def molten(name: str, colours: list, alpha: int = 255, size: int = 32, frames: i
     at = np.linspace(0, len(key) - 1, (len(key) - 1) * 3 + 1)
     pal_ = np.stack([np.interp(at, np.arange(len(key)), key[:, i]) for i in range(3)], -1)
 
-    def film(size: int, down: bool) -> Image.Image:
-        rng = _rng(name + (".flow" if down else ".still"))
-        y, x = np.mgrid[0:size, 0:size]
-        t = np.arange(frames)[:, None, None]
-        v, m = np.zeros((frames, size, size)), size // 16
+    def stir(size: int, down: bool, cast: int) -> np.ndarray:
+        rng = _rng(name + (".flow" if down else ".still") + str(cast))
+        waves, m = np.zeros((frames, size, size), complex), size // 16
+        t = np.arange(frames) / frames
         for kx in range(-8 * m, 8 * m + 1):
             for ky in range(0, 8 * m + 1):
                 r = np.hypot(kx, ky) / m
                 if (ky == 0 and kx <= 0) or r > 7.5 or r < 0.9:
                     continue
-                a = np.interp(r, np.arange(9), KNOTS) * rng.rayleigh() / m
-                turn = int(rng.choice((-2, -1, -1, 0, 0, 1, 1, 2)))
-                v += a * np.cos(2 * np.pi * ((kx * x + ky * (y - t * down)) / size + turn * t / frames) + rng.uniform(0, 2 * np.pi))
-        v = even(v)
+                a = np.interp(r, np.arange(9), KNOTS) * rng.uniform(0.7, 1.3) / m
+                turn = int(rng.choice((-2, -1, -1, 0, 1, 1, 2)))
+                slide = ky * frames / size if down else 0
+                waves[:, ky % size, kx % size] += a * np.exp(2j * np.pi * ((turn - slide) * t + rng.random()))
+        return even(np.fft.ifft2(waves).real)
+
+    def film(size: int, down: bool) -> Image.Image:
+        def mark(v: np.ndarray) -> float:
+            """How much its crests crowd in one corner of the tile: what one would count in a pool of it."""
+            crest = np.clip(v[::4] - 0.88, 0, None)
+            crowd = sum(np.roll(crest, (a, b), (1, 2)) for a in range(4) for b in range(4))
+            return float((crowd.max((1, 2)) / crest.sum((1, 2))).mean())
+        v = min((stir(size, down, cast) for cast in range(3 if down else 12)), key=mark)
         # most of the face is ground, and only its last twentieth is as bright as the crest
         level = np.interp(v, [0, 0.12, 0.35, 0.60, 0.80, 0.92, 0.975, 1], [0, 0.07, 0.19, 0.33, 0.50, 0.68, 0.86, 1])
         i = np.round(level * (len(pal_) - 1)).astype(int)
@@ -115,17 +129,17 @@ def gingerbread(k: int) -> Image.Image:
     return img
 
 
-def peppermint() -> Image.Image:
-    """Pale rock that candy has seeped into: a few red veins that stray and break, each with a blush beside it."""
-    img = rock("peppermint_stone", pal("cdc3bd d7cec8 e0d8d2 e8e1db eee9e4"), 35, 0.4)
-    px, rng = img.load(), _rng("peppermint.blush")
-    for path in wander("peppermint_b", [(0, 6), (5, 14), (9, 5), (12, 15)], 11, (1, -1), 0.08):
-        for i, (x, y) in enumerate(path):
-            px[x, y] = hx("b0636b") if 1 < i < len(path) - 2 and rng.random() < 0.6 else hx("c07e83")
-            for dx, dy in ((1, 0), (0, 1)):
-                q = ((x + dx) % N, (y + dy) % N)
-                if px[q][1] > 0xb0 and rng.random() < 0.55:
-                    px[q] = blend(px[q], hx("d49a9c"), 0.6)
+def peppermint(lean: float = 40, share: float = 0.34) -> Image.Image:
+    """Pale rock with candy grown through it, as the colours lie in granite: small slanting flecks, red at heart and pink around, and none that runs on into a stripe."""
+    img = rock("peppermint_stone", pal("cfc4bd d9cfc8 e1d8d1 e9e1db efe9e4"), 35, 0.45)
+    v = even(slopes("peppermint.fleck", lean, 5.2, 1.5, 0.14, 0.85) + 0.10 * noise("peppermint.edge", "d"))
+    px, n = img.load(), noise("peppermint.fade", "d")
+    for y in range(N):
+        for x in range(N):
+            deep = (v[y, x] - 1 + share) / share
+            if deep > 0:
+                c, t = next((c, t) for low, c, t in ((0.72, "a94e59", 0.80), (0.42, "c07a80", 0.72), (0.0, "d8a6a6", 0.62)) if deep >= low)
+                px[x, y] = blend(px[x, y], hx(c), t + 0.08 * n[y, x])
     return img
 
 
@@ -396,43 +410,36 @@ def lantern_icon(frame, glow, core) -> Image.Image:
 
 # --------------------------------------------------------------------------- halls and castles
 def runic(k: int) -> Image.Image:
-    """Dressed deepslate; into every other stone a rune is cut, thin and off the middle, and only its deepest strokes still hold a little light."""
+    """Dressed deepslate; into every other stone a sign of frost is cut, thin and off the middle, and only its deepest strokes still hold a little light."""
     img, _ = courses("runic_deepslate", pal("3c3c42 45454b 4d4d54 56565d 5f5f66"), pal("2a2a2f 303035"), [(0, 16, [15])], rough=1.0, bevel=0.75)
-    dark, cut, lit = hx("28292e"), hx("4a7f8a"), hx("86c4c8")
-    art = ("""
+    px = img.load()
+    sign = ("""
         ................
         ................
-        .....clccc......
-        .....ssssc......
-        .........cs.....
-        .........ls.....
-        ....c....cs.....
-        ....cs...cs.....
-        ....cs...s......
-        ....ls..........
-        ....cclcc.......
-        .....sssss......
-        .........l......
-        .........s......
-        ................
+        ........c.......
+        ......c.l.c.....
+        .......c.c......
+        .....c.....c....
+        ....cl.....lc...
+        .....c.....c....
+        .......c.c......
+        ......c.l.c.....
+        ........c.......
         ................
     """, """
         ................
         ................
-        ......c....l....
-        ......cs...s....
-        ......cs........
-        ......ls........
-        ......lcclc.....
-        ......ssssc.....
-        ..........cs....
-        .....c....cs....
-        .....s....cs....
-        ..........ls....
-        ..........s.....
         ................
-        ................
-        ................
+        .......c........
+        ......c.c.......
+        .....c.l.c......
+        .......c........
+        ......c.c.......
+        .....c.l.c......
+        .......c........
+        .......l........
+        .......c........
+        .......c........
     """, """
         ................
         ................
@@ -447,9 +454,6 @@ def runic(k: int) -> Image.Image:
         ................
         ................
         ..........ddd...
-        ................
-        ................
-        ................
     """, """
         ................
         ................
@@ -462,18 +466,19 @@ def runic(k: int) -> Image.Image:
         ................
         .........dd.....
         ..........dd....
-        ................
-        ................
-        ................
-        ................
-        ................
-    """)[k]
-    return rows(img, art, {"c": cut, "l": lit, "s": dark, "d": hx("3a3a40")})
+    """)
+    cuts = {(x, y): ch for y, row in enumerate(sign[k].split()) for x, ch in enumerate(row) if ch != "."}
+    for (x, y), ch in cuts.items():                                                                        # the wall of the cut that lies in shade
+        if ch != "d" and (x + 1, y + 1) not in cuts:
+            px[x + 1, y + 1] = blend(px[x + 1, y + 1], hx("26272c"), 0.55)
+    for (x, y), ch in cuts.items():
+        px[x, y] = {"c": hx("4f8590"), "l": hx("8ac6c9"), "d": hx("3b3b41")}[ch]
+    return img
 
 
-def gilded_tile(k: int, gold: list, night: list) -> Image.Image:
+def gilded_tile(k: int) -> Image.Image:
     """A floor of old gold with night sky let into it. The corners of the inlay touch, so a floor of it is a lattice and not a row of badges."""
-    img = rock("gilded_constellation", pal("8f7036 9b7a3b a68442 b08e4b ba9a58"), 30, 0.5)
+    img = rock("gilded_constellation", pal("a07f3c b08c44 bd9950 c8a55c d3b169"), 30, 0.5)
     px, v = img.load(), noise("gilded_night", "d")
     for y in range(N):
         for x in range(N):
@@ -518,9 +523,9 @@ def gilded_tile(k: int, gold: list, night: list) -> Image.Image:
     return rows(img, "................ " * 4 + art, {"1": hx("a08a58"), "2": hx("cdb877"), "3": hx("e8dcae")})
 
 
-def gilded_bricks(rows_: list, face: list, joint: list, first: bool) -> Image.Image:
+def gilded_bricks(first: bool) -> Image.Image:
     """Chocolate bricks that once were gilded: what is left of the leaf clings to a corner here and an edge there."""
-    img, index = courses("tempered_chocolate_bricks", face, joint, rows_, rough=0.7, bevel=0.7)
+    img, index = courses("tempered_chocolate_bricks", ramp(hx("442a1e"), hx("6a4634"), 6, 0.03), pal("33201a 3a251c"), [(0, 8, [7, 15]), (8, 8, [3, 11])], rough=0.7, bevel=0.7)
     px, v = img.load(), noise("gilt" + str(first), "d")
     art = ("""
         ................
@@ -576,7 +581,7 @@ def stained(panes: list) -> Image.Image:
                 continue
             inner = abs(x - 7.5) + abs(y - 7.5) < 8
             c = panes[0] if inner else panes[1]
-            up, down = (8 <= a <= 9 if inner else a <= 6 and a >= 5 and False), (a in (5, 6) if inner else False)
+            up, down = inner and a in (8, 9), inner and a in (5, 6)
             glint = (b in (3, 4) and 9 <= a <= 13) if inner else (b in (11, 12) and 1 <= a <= 4)
             px[x, y] = blend(c, hx("ffffff"), 0.42 if glint else 0.16 if up else 0)[:3] + (150 if glint else 128 if up or down else 108,)
     return img
@@ -585,10 +590,8 @@ def stained(panes: list) -> Image.Image:
 def window_light(tint, name: str) -> Image.Image:
     """Snow that a window colours: it stays snow, and the light lies on it in two or three soft pools with no edge."""
     snow = np.asarray(spread(slopes("stained_light", 20, 5.6, 1.4, 0.12, 0.8), pal("eef2f6 f4f7f9 f9fbfc fdfefe"), [0.16, 0.34, 0.34, 0.16])).astype(float)
-    rng, (y, x) = _rng("pool." + name), np.mgrid[0:N, 0:N]
-    pool = sum(np.exp(-(((x - a + 8) % N - 8) ** 2 + ((y - b + 8) % N - 8) ** 2) / (2 * r * r)) for a, b, r in ((rng.uniform(1, 6), rng.uniform(1, 6), 3.4), (rng.uniform(9, 14), rng.uniform(5, 9), 2.7), (rng.uniform(3, 9), rng.uniform(10, 14), 2.9)))
-    pool = pool / pool.max() + 0.13 * noise("pool." + name, "d")
-    t = np.select([pool < 0.42, pool < 0.62, pool < 0.82], [0.12, 0.17, 0.22], 0.27)[..., None]
+    pool = slopes("pool." + name, 20, 6.4, 0.7, 0.10, 1.5)
+    t = np.select([pool < 0.30, pool < 0.62, pool < 0.88], [0.11, 0.16, 0.21], 0.26)[..., None]
     snow[..., :3] = snow[..., :3] * (1 - t) + np.array(tint[:3], float) * t
     return Image.fromarray(np.round(snow).astype(np.uint8), "RGBA").copy()
 
@@ -608,13 +611,13 @@ def star_block() -> Image.Image:
 
 def gift(base, ribbon) -> dict:
     """A parcel: paper with a fold in it, a ribbon of cloth that catches the light in runs, and on the lid a bow one could pull open."""
-    p = [blend(base, hx("140a10"), 0.34), blend(base, hx("140a10"), 0.20), blend(base, hx("140a10"), 0.09), base, blend(base, hx("fff0dc"), 0.12)]
+    p = [blend(base, hx("140a10"), 0.30), blend(base, hx("140a10"), 0.16), blend(base, hx("140a10"), 0.07), base, blend(base, hx("fff0dc"), 0.07)]
     r = [blend(ribbon, hx("1a0c10"), 0.46), blend(ribbon, hx("1a0c10"), 0.24), ribbon, blend(ribbon, hx("fffaf0"), 0.24), blend(ribbon, hx("fffaf0"), 0.46)]
     v, w = noise(f"paper{base}", "h"), noise(f"cloth{ribbon}", "v")
 
     def paper(foot: bool) -> Image.Image:
         s = slopes(f"paper{base}", 65, 7.0, 2.2, 0.08, 0.8)
-        img = spread(even(s + 0.12 * v), p, [0.05, 0.18, 0.36, 0.30, 0.11])
+        img = spread(even(s + 0.3 * v), p, [0.02, 0.15, 0.40, 0.36, 0.07])
         px = img.load()
         if foot:
             for x in range(N):
@@ -685,8 +688,8 @@ def moss(k: int) -> Image.Image:
 
 def coral(colours: list, tinge, name: str) -> Image.Image:
     """Coral as the game carves it: soft ridges that wind, and pores between them."""
-    v = slopes("frost_coral_" + name, {"cyan": 30, "magenta": 120, "pearl": 70, "violet": 155}[name], 4.2, 0.9, 0.16, 1.0)
-    img = spread(v, [blend(colours[0], colours[1], 0.35), colours[1], colours[2], blend(colours[2], colours[3], 0.7), blend(colours[3], colours[4], 0.25)], [0.12, 0.26, 0.34, 0.21, 0.07])
+    v = slopes("frost_coral_" + name, {"cyan": 30, "magenta": 120, "pearl": 70, "violet": 155}[name], 4.4, 0.75, 0.10, 1.3)
+    img = spread(v, [blend(colours[0], colours[1], 0.55), colours[1], colours[2], blend(colours[2], colours[3], 0.6), blend(colours[3], colours[4], 0.10)], [0.12, 0.26, 0.34, 0.21, 0.07])
     px, n = img.load(), noise("coral.tinge." + name, "d")
     for y in range(N):
         for x in range(N):
@@ -735,4 +738,46 @@ def iced_bark(ice: list) -> Image.Image:
                 px[x, y] = blend(px[x, y], ice[1 if i == 0 or i == long - 1 else 2], 0.72)
             if 1 < i < long - 2 and rng.random() < 0.45:
                 px[(x + 1) % N, y] = blend(px[(x + 1) % N, y], ice[1], 0.5)
+    return img
+
+
+# --------------------------------------------------------------------------- wafers
+def wafer(cell: int = 8) -> Image.Image:
+    """A wafer has pockets: the ridges stand out and catch the light, the floor lies deeper, dim under the upper left ridge and lit where it rises again."""
+    v, w = noise("wafer", "d"), noise("wafer.floor", "h")
+    ridge, floor, shade_, lit = pal("c29657 cda263 d8ae70 e0b97e"), pal("a97c44 b1844b b98c52"), pal("8d6434 976d3b"), pal("bd9157 c69a5f")
+    img = clear()
+    px = img.load()
+    wide = 2 if cell == 8 else 1
+    for y in range(N):
+        for x in range(N):
+            a, b = x % cell, y % cell
+            n = v[y, x]
+            if a < wide or b < wide:
+                top = 2.0 + 0.9 * n - (0.9 if wide == 2 and ((a == 1 and b >= wide) or (b == 1 and a >= wide)) else 0)
+                px[x, y] = ridge[int(np.clip(round(top), 0, 3))]
+            elif a == wide or b == wide:
+                px[x, y] = shade_[int(n > 0.1)]
+            elif (a == cell - 1 or b == cell - 1) and wide == 2:
+                px[x, y] = lit[int(n > 0)]
+            else:
+                px[x, y] = floor[int(np.clip(round(1 + w[y, x] * 1.2), 0, 2))]
+    return img
+
+
+def wafer_edge() -> Image.Image:
+    """Where it is cut: three crisp sheets, brittle and full of holes, and cream between them that does not lie quite even."""
+    v, w = noise("wafer_edge", "h"), noise("wafer_edge.cream", "h")
+    sheet, cream = pal("a1743e b0834a bd9056 c99e63"), pal("ceb68c d8c29b e0cda9")
+    img = clear()
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            soft = y in (3, 4, 9, 10, 14, 15)
+            if soft:
+                last = y in (4, 10, 15)
+                px[x, y] = cream[int(np.clip(round(1.4 - 0.9 * last + 0.8 * w[y, x]), 0, 2))]
+            else:
+                first = y in (0, 5, 11)
+                px[x, y] = sheet[int(np.clip(round(1.5 + 1.0 * first + 1.3 * v[y, x] - 0.6 * (y in (2, 8, 13))), 0, 3))]
     return img

@@ -8,6 +8,7 @@ import os
 import numpy as np
 from PIL import Image
 
+import native
 from gen_textures import N, OUT, Color, four, hx, lantern_item, lantern_sheet, mix, new, rgba, rng_for, save
 from soft import noise, overgrow, plate, ramp, slopes, spread
 from surfaces import pal
@@ -114,12 +115,6 @@ def rope_item() -> Image.Image:
 # --------------------------------------------------------------------------- trees and fields
 BOUND = pal("6d9fd3 7dafdf 8ebde8 a0cbef b6daf6 d3ebfb")
 DEEP = pal("3b5f86 4a7199 5b85ad 6f9bc1 88b3d4")
-
-
-def bound_log() -> Image.Image:
-    """Bark under a finger of ice: its furrows still show, blue and a little out of focus."""
-    img = spread(slopes("ice_bound_log", 90, 4.6, 2.6, 0.08, 0.6), DEEP + [BOUND[3]], [0.13, 0.24, 0.27, 0.21, 0.12, 0.03])
-    return img
 
 
 def bound_leaves() -> Image.Image:
@@ -345,7 +340,7 @@ def draw(blocks: dict[str, Image.Image]) -> None:
         blocks[f"headstone_face_{k}"] = headstone_face(k)
     blocks["bell_rope"], blocks["bell_rope_grip"] = rope(False), rope(True)
     save(rope_item(), "item", "bell_rope")
-    blocks["ice_bound_log"], blocks["ice_bound_log_top"] = bound_log(), rings("ice_bound_log_top", BOUND[1:4], DEEP[:3])
+    blocks["ice_bound_log"], blocks["ice_bound_log_top"] = native.iced_bark(BOUND), rings("ice_bound_log_top", BOUND[1:4], DEEP[:3])
     blocks["ice_bound_leaves"], blocks["rimed_husk"] = bound_leaves(), husk()
     blocks["rimed_glass"], blocks["rimed_glass_edge"] = rimed_glass(False), rimed_glass(True)
     blocks["frozen_lantern"] = lantern_sheet("566069", "7d9fb8", "b9dbea")

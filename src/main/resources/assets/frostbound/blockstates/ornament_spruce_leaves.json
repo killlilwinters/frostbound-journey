@@ -1,7 +1,15 @@
 {
   "variants": {
-    "": {
-      "model": "frostbound:block/ornament_spruce_leaves"
-    }
+    "": [
+      {
+        "model": "frostbound:block/ornament_spruce_leaves"
+      },
+      {
+        "model": "frostbound:block/ornament_spruce_leaves_1"
+      },
+      {
+        "model": "frostbound:block/ornament_spruce_leaves_2"
+      }
+    ]
   }
 }

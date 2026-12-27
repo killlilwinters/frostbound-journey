@@ -5,6 +5,7 @@ import math
 
 from PIL import Image
 
+import native
 from gen_textures import (N, Color, disc, foliage, from_mask, four, hx, lantern_item, lantern_sheet, mix, new, planks, put, rgba, rng_for, save, shade, strewn,
                           stroke, value_noise)
 
@@ -267,15 +268,6 @@ def bonsai_bark() -> Image.Image:
 BONSAI = [hx("49645a"), hx("6f8d81"), hx("a9c0b8"), hx("e9f1ef")]
 
 
-def bonsai_side() -> Image.Image:
-    img = foliage("bonsai_leaves", BONSAI, 34)
-    px = img.load()
-    for x, deep in enumerate((3, 2, 2, 4, 3, 2, 3, 3, 1, 2, 4, 3, 2, 2, 3, 2)):          # snow lying over the edge
-        for y in range(deep):
-            px[x, y] = hx("f4f8f9") if y < deep - 1 else hx("dfe8ea")
-    return img
-
-
 # --------------------------------------------------------------------------- items
 def petals_item() -> Image.Image:
     c = {str(i): PETAL[i] for i in range(5)}
@@ -375,7 +367,7 @@ def draw(blocks: dict[str, Image.Image]) -> None:
     blocks["frozen_cascade_ice"] = cascade()
     blocks["bonsai_pine_log"] = bonsai_bark()
     blocks["bonsai_pine_log_top"] = rings("bonsai_pine_log_top", [hx("7d6146"), hx("9a7a5a"), hx("8d6e50")], [hx("35281f"), hx("433327"), hx("523f31")])
-    blocks["snow_dusted_bonsai_leaves"] = bonsai_side()
+    blocks["snow_dusted_bonsai_leaves"] = native.snowed_leaves(foliage("bonsai_leaves", BONSAI, 34))
     blocks["snow_dusted_bonsai_leaves_bottom"] = foliage("bonsai_leaves_under", BONSAI[:3] + [hx("c4d4ce")], 40)
 
     import tale_textures_4_6 as four_to_six

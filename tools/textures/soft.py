@@ -13,6 +13,14 @@ from PIL import Image
 N = 16
 
 
+def hx(h: str, a: int = 255):
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+def pal(text: str, a: int = 255) -> list:
+    return [hx(c, a) for c in text.split()]
+
+
 def _rng(name: str) -> np.random.Generator:
     return np.random.default_rng(random.Random("frostbound::soft::" + name).getrandbits(63))
 

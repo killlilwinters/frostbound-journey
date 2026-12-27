@@ -8,15 +8,8 @@ import re
 import numpy as np
 from PIL import Image
 
-from soft import N, courses, dust, overgrow, plate, ramp, slopes, soften, spread
-
-
-def hx(h: str, a: int = 255):
-    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
-
-
-def pal(text: str, a: int = 255) -> list:
-    return [hx(c, a) for c in text.split()]
+import native
+from soft import N, courses, dust, hx, overgrow, pal, plate, ramp, slopes, soften, spread
 
 
 MOSS = pal("4c5834 566339 616f41 6d7c49 7a8953")
@@ -105,15 +98,6 @@ def layered(k: int) -> Image.Image:
 
 
 # --------------------------------------------------------------------------- baked, boiled and sugared
-def gingerbread(k: int) -> Image.Image:
-    img = spread(slopes("gingerbread_stone", 25, 4.2, 1.5, 0.22), ramp(hx("7c431f"), hx("ab6a38"), 6))
-    px = img.load()
-    for x, y in (((3, 4), (11, 12), (13, 2)), ((6, 9), (14, 13)), ((2, 13), (9, 6), (12, 9)), ((5, 2), (10, 14)))[k]:       # a grain of sugar and the dimple it lies in
-        for (a, b), c in (((0, 0), "ecd3ac"), ((1, 0), "cf9f6c"), ((0, 1), "c08c58"), ((1, 1), "6f3b1b")):
-            px[(x + a) % N, (y + b) % N] = hx(c)
-    return img
-
-
 def candy(name: str, dark: str, light: str, gloss: str) -> Image.Image:
     c = ramp(hx(dark), hx(light), 5, 0.02) + [hx(gloss)]
     return spread(slopes(name, 45, 6.4, 3.0, 0.05), c, [0.20, 0.27, 0.27, 0.17, 0.07, 0.02])
@@ -252,7 +236,7 @@ SWIRL = {"blue": ("4e709d", "6385b1", "8fabcc"), "green": ("508755", "659c68", "
          "purple": ("6e548d", "8268a1", "a591bf"), "red": ("953541", "aa4852", "c47a82"), "yellow": ("b8974e", "cbac63", "ddc78d")}
 PAINT = {
     **_four("cathedral_mossy_ashlar", cathedral_ashlar), **_four("soot_blackened_ashlar", soot_ashlar), **_four("snow_dusted_flagstone", flagstone),
-    **_four("fjord_slate", slate), **_four("frosted_limestone", layered), **_four("gingerbread_stone", gingerbread), **_four("indigo_snow_block", night_snow),
+    **_four("fjord_slate", slate), **_four("frosted_limestone", layered), **_four("gingerbread_stone", native.gingerbread), **_four("indigo_snow_block", night_snow),
     **_four("mirror_ice", lambda k: ice("mirror_ice", MIRROR, k)), **_four("gold_veined_ice", gold_vein), **_four("cherry_syrup_ice", lambda k: ice("cherry_syrup_ice", CHERRY, k)),
     **{f"cracked_glacial_wall_{k}": (lambda k=k: cracked_wall(k)) for k in range(3)},
     "carved_terrace_stone": terrace_stone, "gingerbread_bricks": gingerbread_bricks, "terrace_stone_shrine": shrine_stone, "terrace_stone_shrine_fire": firebox,
@@ -285,6 +269,8 @@ ELSEWHERE = ("worn_iron", "cracked_glacial_wall_0", "cracked_glacial_wall_1", "c
 # Settled by eye and not to be touched: the portal, the crystals, the baubles, and everything seen through.
 LEAVE = ("aurora_portal", "solstice_crystal", "ornament_glass", "prism_", "_glass", "glowstone", "note_chime", "aurora_star", "flame", "string_lights", "stained_light", "lantern", "_still", "_flow", "mourner_void",
          "star_chart_lines", "ice_cage", "creeping_frost", "seal_ice", "ice_bound", "cursed_permafrost", "spire_anchor", "relic_")
+# Painted in native.py the way they should be: another pass would only blur them.
+NATIVE = ("runic_deepslate", "gift_block", "gilded_", "wafer_block", "white_icing", "toy_block_", "peppermint_stone", "peppermint_log_top", "aurora_moss", "frost_coral_", "bonsai_leaves", "_sage_bush", "_thyme_bush")
 # Pieces of a larger picture: their edges belong to the neighbour and not to themselves.
 PIECES = ("storybook_page", "star_chart_tile", "giant_toy", "bed_", "tapestry", "banner")
 DOWN = ("log", "bark", "pillar", "stem", "cone", "kelp", "cylinder", "pipe", "robe", "bell", "candy_stick", "sheet", "coral_pillar")
@@ -309,7 +295,7 @@ def calm(img: Image.Image, name: str, grain: float = 3.4, loud: float = 0.52) ->
 def finish(img: Image.Image, name: str) -> Image.Image:
     if name in PAINT:
         return PAINT[name]()
-    if name == "porcelain_angel" or any(part in name for part in LEAVE) or img.width not in (16, 32, 48) or img.width != img.height:
+    if name == "porcelain_angel" or any(part in name for part in LEAVE + NATIVE) or img.width not in (16, 32, 48) or img.width != img.height:
         return img
     plant = (np.asarray(img.convert("RGBA"))[..., 3] < 250).mean() > 0.02
     seed = re.sub(r"_\d+$", "", name)

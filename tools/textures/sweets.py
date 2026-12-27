@@ -14,6 +14,7 @@ from typing import Callable
 import numpy as np
 from PIL import Image, ImageDraw
 
+import native
 from soft import N, _rng, courses, dust, noise, overgrow, plate, ramp, slopes, soften, spread
 from surfaces import hx, ice, pal
 
@@ -71,14 +72,11 @@ TOAST = pal("e6dcd0 ece3d8 f2ebe2 f7f3ec fcfaf6"), pal("bd8850 ca9860 d8ac76 e4c
 
 
 def pillow(name: str, colours: list, toast: list | None = None, even: bool = False) -> Image.Image:
-    """A cushion: no pattern, only light that falls over its shoulder, and a breath of shade where it meets the next one."""
-    y, x = np.mgrid[0:N, 0:N]
-    rim = np.minimum.reduce([x, y, 15 - x, 15 - y])
-    v = slopes(name, 20, 6.5, 1.4, 0.08, 0.9) * 0.55 + 0.45 * np.clip(rim / 3, 0, 1) - 0.12 * ((x == 15) | (y == 15)) + 0.05 * (1 - (x + y) / 30)
-    v = np.argsort(np.argsort(v, axis=None)).reshape(N, N) / (N * N - 1)
-    img = spread(v, colours, [0.10, 0.17, 0.27, 0.28, 0.18])
-    if toast:                                                                                      # browned over the fire: deepest at the top, gone half way down
-        a, w = np.asarray(img).astype(float), slopes(name + ".toast", 60, 5.5, 1.3, 0.10, 0.9)
+    """A cushion: no pattern, only light in soft hollows. Browned over the fire it is deepest at the top and gone half way down, or brown all over (`even`)."""
+    img = native.cushion(name, colours)
+    if toast:
+        y = np.mgrid[0:N, 0:N][0]
+        a, w, v = np.asarray(img).astype(float), slopes(name + ".toast", 60, 5.5, 1.3, 0.10, 0.9), slopes(name, 20, 6.5, 1.4, 0.08, 0.9)
         heat = np.clip(1.05 - y / 9.5 + (w - 0.5) * 0.75, 0, 1) if not even else np.clip(0.80 + (w - 0.5) * 0.42, 0, 1)
         brown = np.array([c[:3] for c in toast], float)[np.clip(np.round((1 - heat) * (len(toast) - 1) + (0.5 - v) * 1.2), 0, len(toast) - 1).astype(int)]
         t = np.clip(heat * 1.5, 0, 0.92)[..., None]
@@ -154,17 +152,10 @@ def needles(name: str, colours: list, gaps: int) -> Image.Image:
     return img
 
 
-def star_blossom(glow: bool) -> Image.Image:
-    """Dark spruce, and in it five-armed blossoms that burn like candles. The glow is a sheet of its own."""
-    base = needles("star_blossom", pal("20382a 2b4a36 38604a 4a7659"), 34)
-    img = clear() if glow else base
-    px = img.load()
-    for cx, cy, big in ((4, 4, 1), (12, 10, 1), (11, 2, 0), (3, 12, 0)):
-        arms = ((0, 0, "fff4cc"), (1, 0, "ffd978"), (-1, 0, "ffd978"), (0, 1, "ffd978"), (0, -1, "ffe39a")) + \
-               (((2, 0, "eeb040"), (-2, 0, "eeb040"), (0, 2, "e0a038"), (0, -2, "f4bd50"), (1, 1, "d99632"), (-1, -1, "eeb040"), (1, -1, "eeb040"), (-1, 1, "d99632")) if big else ())
-        for dx, dy, c in arms:
-            px[(cx + dx) % N, (cy + dy) % N] = hx(c)
-    return img
+def star_blossom(glow: bool, bare: bool = False) -> Image.Image:
+    """Dark spruce, and in it a few ragged blossoms that burn like candles. The glow is a sheet of its own; the second cut of the leaves has none."""
+    boughs = needles("star_blossom", pal("20382a 2b4a36 38604a 4a7659"), 34)
+    return boughs if bare else native.star_blossom(boughs, glow)
 
 
 # --------------------------------------------------------------------------- the badlands
@@ -183,51 +174,6 @@ def inlay(img: Image.Image, rows: str, colours: dict) -> Image.Image:
             elif ch != ".":
                 px[x, y] = blend(px[x, y], hx(colours[ch]), 0.88)
     return img
-
-
-def almond() -> Image.Image:
-    """Slivers of almond in biscuit-coloured rock, each with a bit of its brown skin left. No two lie alike."""
-    img = spread((noise("toasted_almond_rock", "d") + 1) / 2 * 0.6 + 0.2 + 0.2 * slopes("toasted_almond_rock", 8, 6.0, 1.2, 0.12, 0.8), ramp(hx("b99769"), hx("d3b78b"), 6))
-    return inlay(img, """
-        ................
-        ..aab...........
-        .baabc......bb..
-        ..bcc......baac.
-        ...........bacc.
-        ......ab....cc..
-        .....aac........
-        .....bc.........
-        b............aab
-        a..........bbaac
-        c...bb.....ccc..
-        ...baac.........
-        ...ccc..........
-        .........aab....
-        ........baabc...
-        .........ccc....
-    """, {"a": "ead6ae", "b": "c79a63", "c": "7e5230"})
-
-
-def truffle_ore() -> Image.Image:
-    """Clumps of gold leaf in the fudge, as large and as different from each other as the ones in the game's own ores."""
-    return inlay(stratum("dark_fudge_terracotta", "4a2c20", "65402f"), """
-        ..........23....
-        ..213....2124...
-        .31224...4345...
-        .42345....5s....
-        ..545s........23
-        ...s...32....214
-        ......3124...435
-        ......4235....s.
-        3......54s......
-        24......s.......
-        45..23.....23...
-        s..3124...2124..
-        ...4345...3245..
-        ....5s....45s...
-        ........34.s....
-        ........4s......
-    """, {"1": "fff0a0", "2": "f8d250", "3": "e8ae36", "4": "c0822b", "5": "8a5820"})
 
 
 # --------------------------------------------------------------------------- the springs
@@ -249,25 +195,8 @@ def rock_candy(tone: str) -> Image.Image:
     return img
 
 
-def peppermint(k: int = 0) -> Image.Image:
-    """Swirls of red and white that run through stone: broad slanting bands whose edges have bled into each other."""
-    red, white = ramp(hx("a23a46"), hx("c05a63"), 4, 0.02), ramp(hx("d9cfc8"), hx("f2ece6"), 4, 0.02)
-    n, m = noise("peppermint_stone", "d"), slopes("peppermint_stone", 45, 5, 2.4, 0.1)
-    img = clear()
-    px = img.load()
-    for y in range(N):
-        for x in range(N):
-            s = (x + y + 0.7 * np.sin((x - y) * np.pi / 8)) % 8
-            t = min(abs(s - 0.0), abs(s - 8), abs(s - 4.0))
-            c = (red if s < 4 else white)[int(np.clip(round(m[y, x] * 3), 0, 3))]
-            if t < 0.55:
-                c = blend(red[2], white[1], 0.45 + 0.25 * n[y, x])
-            px[x, y] = c
-    return img
-
-
 def vent_top() -> Image.Image:
-    img = peppermint()
+    img = native.peppermint()
     px, n = img.load(), noise("vent", "n")
     for y in range(N):
         for x in range(N):
@@ -501,53 +430,10 @@ def ribbon_vine() -> Image.Image:
 
 
 # --------------------------------------------------------------------------- liquids
-def liquid(name: str, colours: list, alpha: int = 255, streak: float = 0.0, frames: int = 32, size: int = 32) -> tuple[Image.Image, Image.Image]:
-    """Something thick that turns over slowly: soft folds that bend round each other. `streak` draws cream into the folds. Joins itself on all sides and in time."""
-    rng = _rng(name + ".liquid")
-
-    def field(size: int, down: int):
-        waves = []
-        # on the spot no direction may win, and nothing be as long as the tile: a pool would show it as rows
-        still = [(1, 2), (2, 1), (-1, 2), (-2, 1), (2, 2), (-2, 2), (3, 0), (0, 3), (3, 1), (-1, 3), (1, 3), (-3, 1), (3, 2), (-2, 3), (2, 3), (-3, 2)]
-        for k in range(16):
-            kx, ky = (int(rng.integers(-3, 4)), int(rng.integers(-2, 3))) if down else still[k]
-            if kx == ky == 0 or down and kx * kx + ky * ky < 2:
-                kx, ky = 2, 1
-            waves.append((kx * size // 16, ky * size // 16 if not down else max(-1, min(1, ky)) * size // 16, int(rng.integers(-2, 3)), rng.uniform(0, 2 * np.pi), rng.uniform(0.5, 1) / np.hypot(kx, ky) if down else rng.uniform(0.8, 1)))
-        y, x = np.mgrid[0:size, 0:size]
-
-        def at(t: float) -> np.ndarray:
-            out = np.zeros((size, size))
-            for kx, ky, w, p, a in waves:
-                out += a * np.cos(2 * np.pi * (kx * x + ky * y) / size + p + 2 * np.pi * (w * t - down * ky * t * 2))
-            return out
-        a0 = at
-        return a0
-
-    def sheet(size: int, down: int) -> Image.Image:
-        a, b = field(size, down), field(size, down)
-        cols = np.array([c[:3] for c in colours], float)
-        out = Image.new("RGBA", (size, size * frames))
-        first = np.stack([a(f / frames) for f in range(frames)])
-        fold = np.stack([b(f / frames) for f in range(frames)])
-        rank = np.argsort(np.argsort(first, axis=None)).reshape(first.shape) / (first.size - 1)
-        grain = noise(name + ".grain", "h", (size, size)) * 0.05
-        for f in range(frames):
-            v = np.clip(rank[f] + grain, 0, 1)
-            i = np.clip((0.12 + 0.76 * v) * (len(cols) - (2 if streak else 1)), 0, len(cols) - 1).round().astype(int)
-            rgb = cols[i]
-            if streak:
-                line = np.clip(1 - np.abs(fold[f]) / (streak * fold.std()), 0, 1) * (rank[f] > 0.35)
-                rgb = rgb + (cols[-1] - rgb) * (line * 0.55)[..., None]
-            out.paste(Image.fromarray(np.dstack([np.clip(np.round(rgb), 0, 255), np.full((size, size), alpha)]).astype(np.uint8), "RGBA"), (0, f * size))
-        return out
-    return sheet(16, 0), sheet(size, 1)
-
-
-# What runs in the pipes: name -> colours, opacity, share of cream in the folds. The new year makes the same liquid warmer and quicker.
+# What runs in the pipes: name -> colours, opacity. The new year makes the same liquid warmer and quicker.
 PIPED = {
-    "chocolate": ("4a2818 5a331e 6d4128 7f4f32 93603e c99a74", 255, 0.22), "caramel": ("cf7618 e08d25 ec a132 f5b548 fcca68 fff0b4".replace("ec a132", "eca132"), 255, 0.32),
-    "berry_syrup": ("cf3f80 dd5590 ea70a4 f38ab7 faa9cb ffe0ec", 255, 0.24), "steam": ("b9c4c8 c9d2d5 d8dfe1 e5eaeb f0f3f4 ffffff", 205, 0.2),
+    "chocolate": ("4e2b1a 5a331e 673d26 754832 875a41 a3765b c99a74", 255), "caramel": ("cf7618 da8421 e59229 efa53c f7bb56 fcd27c fff0b4", 255),
+    "berry_syrup": ("cf3f80 da5290 e56a9f ee82b0 f59dc2 fabcd4 ffe0ec", 255), "steam": ("bcc7cb c9d2d5 d5dcdf e0e5e7 eaeef0 f4f7f7 ffffff", 205),
 }
 
 
@@ -558,8 +444,8 @@ def piped(name: str, bright: bool) -> tuple[Image.Image, Image.Image]:
         a = np.asarray(still).copy()
         run = np.concatenate([np.roll(a[f * 16:f * 16 + 16], f % 16, axis=0) for f in range(32)])
         return tuple(Image.fromarray(lift(x, 1.06 if bright else 0.94), "RGBA") for x in (a, run))
-    colours, alpha, streak = PIPED[name]
-    still, run = liquid("pipe_" + name, pal(colours), alpha, streak), liquid("pipe_" + name, pal(colours), alpha, streak, size=16)
+    colours, alpha = PIPED[name]
+    still = run = native.molten("pipe_" + name, pal(colours), alpha, size=16)
     return tuple(Image.fromarray(lift(np.asarray(x).copy(), 1.10 if bright else 0.95), "RGBA") for x in (still[0], run[1]))
 
 
@@ -569,13 +455,9 @@ def lift(a: np.ndarray, by: float) -> np.ndarray:
 
 
 SHEETS: dict[str, Callable] = {
-    "liquid_chocolate": lambda: liquid("liquid_chocolate", pal("5a3422 603926 663e2a 6c432e 734a33 a27a5c"), 255, 0.16),
-    "liquid_caramel": lambda: liquid("liquid_caramel", pal("d08128 d5882c dc9134 e39b3d e9a64a f6c878"), 255, 0.16),
-    "berry_syrup": lambda: liquid("berry_syrup", pal("c93e78 d64f86 e26496 ec7ba7 f596ba fcc4d8"), 205, 0.2),
+    **{name: (lambda name=name: native.molten(name, pal(native.LIQUIDS[name][0]), native.LIQUIDS[name][1]))
+       for name in ("liquid_chocolate", "liquid_caramel", "berry_syrup", "peppermint_spring_water", "pink_lemonade", "white_chocolate")},
     "rainbow_nectar": lambda: rainbow(),
-    "peppermint_spring_water": lambda: liquid("peppermint_spring_water", pal("56bfab 5fc7b3 6bcfbc 79d6c5 88decf bdeee3"), 175, 0.14),
-    "pink_lemonade": lambda: liquid("pink_lemonade", pal("dd9aa8 e3a6b0 e9b3ba eec0c4 f2cdce fae6e2"), 165, 0.14),
-    "white_chocolate": lambda: liquid("white_chocolate", pal("dccbaa e4d5b7 ebdec4 f1e7d1 f6eede fffaf0"), 255, 0.15),
 }
 
 
@@ -585,7 +467,8 @@ def rainbow() -> tuple[Image.Image, Image.Image]:
         out, y0, x0 = Image.new("RGBA", (size, size * 32)), *np.mgrid[0:size, 0:size]
         for f in range(32):
             t = f / 32
-            h = (x0 + y0) / size + t + 0.10 * np.sin(2 * np.pi * (x0 / size * 2 - t)) + 0.06 * np.sin(2 * np.pi * (y0 / size * 2 + t * 2))
+            flow = (size > N) * 2 * t                                                                        # the stream has the same bands as the pool, and runs down
+            h = (x0 + y0) / N + t - flow - (size > N) * t + 0.10 * np.sin(2 * np.pi * (x0 / N * 2 - t)) + 0.06 * np.sin(2 * np.pi * (y0 / N * 2 + t * 2 - 2 * flow))
             rgb = 0.5 + 0.5 * np.cos(2 * np.pi * (h[..., None] + np.array([0.0, 0.36, 0.66])))
             rgb = 0.58 + 0.38 * rgb + 0.05 * noise("rainbow", "d", (size, size))[..., None]
             out.paste(Image.fromarray(np.dstack([np.clip(rgb * 255, 0, 255), np.full((size, size), 235)]).astype(np.uint8), "RGBA"), (0, f * size))
@@ -681,12 +564,12 @@ BLOCKS: dict[str, Callable[[], Image.Image]] = {
     "toasted_marshmallow_block": lambda: pillow("toasted_marshmallow", *TOAST), "toasted_marshmallow_block_top": lambda: pillow("toasted_marshmallow_top", *TOAST, True),
     "graham_wafer_stone": graham, "dark_chocolate_log": dark_bark, "dark_chocolate_log_top": lambda: rings("dark_chocolate_log_top", "3a2419", "5b3a2a", "8a614a"),
     "dark_chocolate_planks": lambda: boards("dark_chocolate_planks", "4d3022", "6e4a37", "2c1a12"),
-    "cocoa_pine_leaves": lambda: needles("cocoa_pine_leaves", pal("38241a 4c3325 624434 7d5b47"), 40), "star_blossom_leaves": lambda: star_blossom(False), "star_blossom_leaves_glow": lambda: star_blossom(True),
+    "cocoa_pine_leaves": lambda: needles("cocoa_pine_leaves", pal("38241a 4c3325 624434 7d5b47"), 40), "star_blossom_leaves": lambda: star_blossom(False), "star_blossom_leaves_glow": lambda: star_blossom(True), "star_blossom_leaves_1": lambda: star_blossom(False, True),
     "dark_fudge_terracotta": lambda: stratum("dark_fudge_terracotta", "4a2c20", "65402f"), "milk_chocolate_stone": lambda: stratum("milk_chocolate_stone", "7a4c33", "966448"),
     "butterscotch_band_block": lambda: stratum("butterscotch_band_block", "c07f2e", "dba04a"), "white_chocolate_strata": lambda: stratum("white_chocolate_strata", "dbcaa8", "f0e4ca"),
-    "toasted_almond_rock": almond, "golden_truffle_ore": truffle_ore,
+    "toasted_almond_rock": native.almond, "golden_truffle_ore": lambda: native.truffle_ore(stratum("dark_fudge_terracotta", "4a2c20", "65402f")),
     **{f"{t}_rock_candy": (lambda t=t: rock_candy(t)) for t in ROCK_CANDY},
-    "peppermint_stone": peppermint, "geyser_vent_block_top": vent_top,
+    "peppermint_stone": native.peppermint, "geyser_vent_block_top": vent_top,
     "copper_pipe_joint": joint, "copper_pump_joint": pump, "steam_exhaust_vent": exhaust, "steam_exhaust_vent_top": exhaust_top, "pipe_rime": rime, "copper_band": band, "glass_fluid_pipe": lambda: pipe_glass(False),
     "striped_rail_signal_mast": signal_mast, "striped_rail_signal_amber": lambda: signal_lamp("8f4a12 b8691c dc9130 f3b850 fbd98a fff1c4"), "striped_rail_signal_green": lambda: signal_lamp("1b5a35 27814a 3daa63 66cb84 9fe4ad d8f7d8"),
     "striped_rail_signal_cap": signal_cap, "rail_portal": tunnel_dark,
