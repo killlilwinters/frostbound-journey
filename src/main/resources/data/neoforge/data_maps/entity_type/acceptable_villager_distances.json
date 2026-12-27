@@ -89,6 +89,12 @@
     },
     "frostbound:garland": {
       "acceptable_villager_distance": 8.0
+    },
+    "frostbound:the_orrery": {
+      "acceptable_villager_distance": 8.0
+    },
+    "frostbound:the_starless": {
+      "acceptable_villager_distance": 8.0
     }
   }
 }
