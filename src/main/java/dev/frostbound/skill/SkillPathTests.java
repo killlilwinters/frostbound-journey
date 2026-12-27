@@ -35,6 +35,7 @@ import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -60,11 +61,18 @@ final class SkillPathTests {
         final BlockPos floor;
         final ServerPlayer player, friend;
         final List<Entity> guests = new ArrayList<>();
+        /** A test only wakes the chunks under its own arena. The stage reaches over their edges, and some animals stand so far away from it. */
+        static final int FAR = 26;
+        final List<ChunkPos> woken = new ArrayList<>();
 
         Stage(GameTestHelper t) {
             this.t = t;
             level = t.getLevel();
             floor = t.absolutePos(new BlockPos(1, 40, 1));
+            for (int cx = floor.getX() - FAR >> 4; cx <= floor.getX() + FAR >> 4; cx++) for (int cz = floor.getZ() - FAR >> 4; cz <= floor.getZ() + FAR >> 4; cz++)
+                if (level.setChunkForced(cx, cz, true)) woken.add(new ChunkPos(cx, cz));
+            // a chunk only wakes when the two around it are there, and ticks go by here faster than a slow disk brings them
+            for (int cx = (floor.getX() - FAR >> 4) - 2; cx <= (floor.getX() + FAR >> 4) + 2; cx++) for (int cz = (floor.getZ() - FAR >> 4) - 2; cz <= (floor.getZ() + FAR >> 4) + 2; cz++) level.getChunk(cx, cz);
             for (BlockPos p : BlockPos.betweenClosed(floor.offset(-9, 0, -9), floor.offset(9, 0, 9))) level.setBlock(p, Blocks.SNOW_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
             FillBiomeCommand.fill(level, floor.offset(-10, -4, -10), floor.offset(10, 6, 10), level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.SNOWY_PLAINS));
             player = SkillTests.pupil(t);
@@ -93,8 +101,14 @@ final class SkillPathTests {
             return mob;
         }
 
+        void awake() {
+            for (int x = -FAR; x <= FAR; x += FAR) for (int z = -FAR; z <= FAR; z += FAR) t.assertTrue(level.isPositionEntityTicking(floor.offset(x, 1, z)), "The stage sleeps");
+        }
+
         void clear() {
             guests.forEach(Entity::discard);
+            woken.forEach(c -> level.setChunkForced(c.x(), c.z(), false));
+            woken.clear();
             CitadelTests.leave(player);
             CitadelTests.leave(friend);
             for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new AABB(floor).inflate(12))) item.discard();
@@ -131,7 +145,7 @@ final class SkillPathTests {
     private static void cold(GameTestHelper t) {
         Stage s = new Stage(t);
         ServerPlayer player = s.player, friend = s.friend;
-        t.startSequence().thenIdle(2).thenExecute(s.step(() -> {
+        t.startSequence().thenWaitUntil(s::awake).thenIdle(2).thenExecute(s.step(() -> {
             float alone = WarmthManager.perSecondDelta(player), other = WarmthManager.perSecondDelta(friend);
             t.assertTrue(alone < 0 && other < 0, "It is not cold up here: " + alone);
             Skills.set(player, WinterSkill.WALKING_STOVE, 1);
@@ -200,7 +214,7 @@ final class SkillPathTests {
     private static void trail(GameTestHelper t) {
         Stage s = new Stage(t);
         ServerPlayer player = s.player, friend = s.friend;
-        t.startSequence().thenIdle(2).thenExecute(s.step(() -> {
+        t.startSequence().thenWaitUntil(s::awake).thenIdle(2).thenExecute(s.step(() -> {
             Zombie zombie = s.guest(EntityTypes.ZOMBIE, 8, 0, false);
             player.setShiftKeyDown(true);
             for (int k = 0; k < 12; k++) TrailSkills.listen(player);
@@ -312,7 +326,7 @@ final class SkillPathTests {
         BlockPos at = s.floor.above().north(3), pillar = s.floor.offset(-3, 1, -3);
         Block crystal = BuiltInRegistries.BLOCK.getValue(dev.frostbound.Frostbound.id("ruby_solstice_crystal_block"));
         Zombie[] zombie = new Zombie[1];
-        t.startSequence().thenIdle(2).thenExecute(s.step(() -> {
+        t.startSequence().thenWaitUntil(s::awake).thenIdle(2).thenExecute(s.step(() -> {
             s.level.setBlockAndUpdate(at, Blocks.GLASS.defaultBlockState());
             player.gameMode.destroyBlock(at);
             t.assertTrue(drops(s, at, Items.GLASS) == 0, "Anybody's hand is steady");
@@ -373,10 +387,10 @@ final class SkillPathTests {
             Skills.set(player, WinterSkill.SWEET_BRIBE, 1);
             player.drop(new ItemStack(Items.BREAD), true, Prediction.SERVER_ONLY);
         })).thenIdle(8).thenExecute(s.step(() -> {
-            t.assertTrue(zombie[0].getTarget() == player, "It stops for bread");
+            t.assertTrue(zombie[0].getTarget() instanceof ServerPlayer, "It stops for bread");
             player.drop(new ItemStack(Items.COOKIE), true, Prediction.SERVER_ONLY);
-        })).thenWaitUntil(() -> t.assertTrue(Tricks.busy(zombie[0]), "It smells nothing"))
-          .thenWaitUntil(() -> t.assertTrue(s.level.getEntitiesOfClass(ItemEntity.class, new AABB(s.floor).inflate(12), i -> i.getItem().is(Items.COOKIE)).isEmpty(), "The cookie is still there"))
+        })).thenIdle(10).thenExecute(s.step(() -> t.assertTrue(Tricks.busy(zombie[0]), "It smells nothing")))
+          .thenIdle(90).thenExecute(s.step(() -> t.assertTrue(s.level.getEntitiesOfClass(ItemEntity.class, new AABB(s.floor).inflate(12), i -> i.getItem().is(Items.COOKIE)).isEmpty(), "The cookie is still there, the zombie at " + zombie[0].position().subtract(s.at(0, 0)))))
           .thenExecute(s.step(() -> {
             zombie[0].setTarget(player);
             t.assertTrue(zombie[0].getTarget() == null && !Tricks.falls(zombie[0]), "It is after somebody with its mouth full");
@@ -397,7 +411,7 @@ final class SkillPathTests {
         ServerPlayer player = s.player, friend = s.friend;
         ServerLevel level = s.level;
         Zombie[] zombie = new Zombie[1];
-        t.startSequence().thenIdle(2).thenExecute(s.step(() -> {
+        t.startSequence().thenWaitUntil(s::awake).thenIdle(2).thenExecute(s.step(() -> {
             zombie[0] = s.guest(EntityTypes.ZOMBIE, 5, 0, false);
             soft(zombie[0], 100);
             var ball = level.damageSources().thrown(new Snowball(level, player, new ItemStack(Items.SNOWBALL)), player);

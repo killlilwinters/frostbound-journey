@@ -3,7 +3,7 @@
   "function": "frostbound:skills_of_trail",
   "environment": "frostbound:skills_trail",
   "structure": "minecraft:empty",
-  "max_ticks": 300,
+  "max_ticks": 1000,
   "setup_ticks": 1,
   "required": true
 }

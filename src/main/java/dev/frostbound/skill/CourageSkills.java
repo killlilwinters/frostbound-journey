@@ -68,7 +68,7 @@ final class CourageSkills {
     private static void strike(LivingIncomingDamageEvent event) {
         LivingEntity struck = event.getEntity();
         Entity by = event.getSource().getEntity(), thing = event.getSource().getDirectEntity();
-        Tricks.struck(struck);
+        if (by != null) Tricks.struck(struck);            // the cold or the sun is no reason to leave a sweet
         if (by instanceof LivingEntity golem && CraftSkills.woundUp(golem)) {
             // a snow golem's snowball is worth nothing to begin with
             event.setAmount((golem instanceof SnowGolem && struck instanceof Enemy ? Math.max(2.0F, event.getAmount()) : event.getAmount()) * (1.0F + WinterSkill.TOYMAKER.worth / 100.0F));

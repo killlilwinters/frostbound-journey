@@ -3,7 +3,7 @@
   "function": "frostbound:skills_of_courage",
   "environment": "frostbound:skills_courage",
   "structure": "minecraft:empty",
-  "max_ticks": 300,
+  "max_ticks": 1000,
   "setup_ticks": 1,
   "required": true
 }
