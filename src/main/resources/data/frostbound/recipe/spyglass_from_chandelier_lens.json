@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "L",
+    "C",
+    "C"
+  ],
+  "key": {
+    "L": "frostbound:chandelier_lens",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "minecraft:spyglass",
+    "count": 1
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "duration": 4.5,
+  "blocks": [
+    {"block": "stone", "at": [-5, -1, -4], "size": [9, 1, 9]},
+    {"block": "frostbound:ruby_solstice_crystal_block", "at": [-5, 0, -3], "size": [1, 2, 2]}
+  ],
+  "actors": [
+    {"mob": "prism", "at": [0, 1.2, -3], "yaw": 180,
+     "keys": [{"t": 0, "animation": "misc.focus"},
+              {"t": 1.8, "animation": "misc.burn"},
+              {"t": 3.6, "animation": "misc.gather"}]},
+    {"mob": "prism_facet", "variant": "a", "at": [0, 1.9, -3], "yaw": -50, "scale": 0.001,
+     "keys": [{"t": 0.35, "scale": 0.001},
+              {"t": 0.36, "scale": 1, "at": [0, 1.9, -3]},
+              {"t": 0.9, "at": [-3.05, 1.2, 1.65]},
+              {"t": 3.35, "at": [-3.05, 1.2, 1.65], "scale": 1},
+              {"t": 3.36, "scale": 0.001}]},
+    {"mob": "prism_facet", "variant": "b", "at": [0, 1.9, -3], "yaw": -50, "scale": 0.001,
+     "keys": [{"t": 0.35, "scale": 0.001},
+              {"t": 0.36, "scale": 1, "at": [0, 1.9, -3]},
+              {"t": 0.9, "at": [-2.6, 1.2, 2.2]},
+              {"t": 3.35, "at": [-2.6, 1.2, 2.2], "scale": 1},
+              {"t": 3.36, "scale": 0.001}]},
+    {"mob": "prism_facet", "variant": "c", "at": [0, 1.9, -3], "yaw": -50, "scale": 0.001,
+     "keys": [{"t": 0.35, "scale": 0.001},
+              {"t": 0.36, "scale": 1, "at": [0, 1.9, -3]},
+              {"t": 0.9, "at": [-2.15, 1.2, 2.75]},
+              {"t": 3.35, "at": [-2.15, 1.2, 2.75], "scale": 1},
+              {"t": 3.36, "scale": 0.001}]}
+  ]
+}

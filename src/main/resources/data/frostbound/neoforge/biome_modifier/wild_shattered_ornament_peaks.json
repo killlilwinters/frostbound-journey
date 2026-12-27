@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:shattered_ornament_peaks",
+  "spawners": [
+    {
+      "type": "frostbound:the_shattered",
+      "weight": 60,
+      "count": 1
+    }
+  ]
+}

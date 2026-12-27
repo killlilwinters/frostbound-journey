@@ -1,9 +1,493 @@
-"""shattered_ornament_peaks: the creatures of this land. What each entry means stands in tools/mobs/wildkit.py."""
+"""shattered_ornament_peaks: the creatures of this land. What each entry means stands in tools/mobs/wildkit.py.
+
+The Bauble Hermit lives in a glass bauble as other crabs live in snail shells. The Shattered is a glazier's man who was sent up here for blue glass and stayed."""
 from wildkit import *
 
 LAND = 'shattered_ornament_peaks'
 
-CREATURES = {}
-ITEMS = {}
-WORDS = {}
-TESTS = {}
+
+def still(a, bone, *keys, channel='rot'):
+    """Keys for something that is to stay as it is until the end of the act."""
+    last = keys[-1]
+    return getattr(a, channel)(bone, *keys, *([(a.length, last[1])] if last[0] < a.length else []))
+
+
+# --------------------------------------------------------------------------------------------------- bauble hermit
+# base and band of each kind. No blue one: on the snow, next to a red one, it would be somebody's flag.
+BAUBLES = {
+    'gold': (ramp('#a8842f', '#cda644', '#e2c266', n=4), ramp('#b9702f', '#d58c48', n=2)),
+    'red': (ramp('#8f2f3c', '#b43d4b', '#cc5b66', n=4), ramp('#c79c42', '#ddb862', n=2)),
+    'green': (ramp('#2f7350', '#439068', '#64aa82', n=4), ramp('#c79c42', '#ddb862', n=2)),
+    'orange': (ramp('#a35c2c', '#c97a40', '#dd975c', n=4), ramp('#d9b25a', '#e6c87c', n=2)),
+    'purple': (ramp('#65408f', '#8156ad', '#9d78c2', n=4), ramp('#c07aa6', '#d294bb', n=2)),
+    'pink': (ramp('#a9587f', '#c8769b', '#db97b4', n=4), ramp('#8d5cab', '#a678c0', n=2)),
+}
+BALL = [(10, 6, 6), (6, 10, 6), (6, 6, 10), (8, 8, 6), (8, 6, 8), (6, 8, 8)]                    # together they are round
+
+
+def ball(bone, middle, colors):
+    """A bauble of clear glass. Every bit of its skin is painted once: what lies inside another of its boxes stays clear, so that one looks through one pane and not through three."""
+    base, band = colors
+    cx, cy, cz = middle
+
+    def within(x, y, z):
+        return any(abs(x) < w / 2 and abs(y) < h / 2 and abs(z) < d / 2 for w, h, d in BALL)
+
+    def glass(w, h, d):
+        def paint(f):
+            for name in f.NAMES:
+                a = getattr(f, name)
+                for r in range(a.shape[0]):
+                    for c in range(a.shape[1]):
+                        side, up = c + .5, h / 2 - r - .5
+                        x, y, z, out = {'front': (side - w / 2, up, -d / 2, (0, 0, -1)), 'back': (w / 2 - side, up, d / 2, (0, 0, 1)), 'right': (-w / 2, up, d / 2 - side, (-1, 0, 0)),
+                                        'left': (w / 2, up, side - d / 2, (1, 0, 0)), 'top': (side - w / 2, h / 2, d / 2 - r - .5, (0, 1, 0)), 'bottom': (side - w / 2, -h / 2, d / 2 - r - .5, (0, -1, 0))}[name]
+                        if within(x + out[0] * .5, y + out[1] * .5, z + out[2] * .5):
+                            continue
+                        light = 1.6 + y * .22 - z * .06 + f.rng.normal(0, .38)
+                        ink = f.pick(band) if abs(y) < 1 else C(base[int(np.clip(round(light), 0, len(base) - 1))])
+                        rim = max(abs(x), abs(y), abs(z)) < 4.6
+                        a[r, c] = (*ink[:3], 176 if abs(y) < 1 else 158 if rim else 128)
+                        if (name, r, c) in (('front', 1, 1), ('front', 1, 2), ('front', 2, 1), ('left', 1, 1), ('left', 2, 1), ('right', 1, 1), ('right', 1, 2)) and max(w, d) == 10:
+                            a[r, c] = (*mix(ink, '#ffffff', .5)[:3], 176)                   # the window it hangs opposite to is long gone, its light is not
+        return paint
+    for size in BALL:
+        w, h, d = size
+        bone.cube((cx - w / 2, cy - h / 2, cz - d / 2), size, glass(w, h, d))
+    gold = ramp('#96742f', '#bb9544', '#d8b665', '#e8cd86', n=5)
+    bone.cube((cx - 2, cy + 4.7, cz - 2), (4, 2, 4), lambda f: f.material(gold, grain=.7, fall=1.2))
+    bone.cube((cx - 1.5, cy + 6.5, cz - .5), (3, 3, 1), lambda f: f.material(gold[1:], grain=.5).stamp('front', 1, 1, ['-'], {}).stamp('back', 1, 1, ['-'], {}))
+    bone.cube((cx - 1, cy - 1.6, cz + 1.6), (2, 2, 2), lambda f: f.material(ramp('#e8b85a', '#f6d88c', n=3), grain=.4).glow_all())          # what the big ones have inside as well: a crumb of warm crystal
+
+
+SHELL = (0, 6.6, 4)
+
+
+def hermit_shell(name='hermit_bauble', colors=BAUBLES['gold']):
+    r = Rig(name, 64, seed=421)
+    ball(r.bone('root').bone('shell', SHELL, (-34, 0, 0)), SHELL, colors)
+    a = r.anim('misc.idle', 1.0, True)
+    a.rot('shell', (0, (0, 0, 0)), (1, (0, 0, 0)))
+    a = r.anim('misc.rock', 1.2, 'hold_on_last_frame')                                     # somebody has just jumped out of it
+    a.rot('shell', (0, (0, 0, 0)), (.15, (-16, 0, 6)), (.4, (11, 0, -5)), (.65, (-6, 0, 3)), (.9, (3, 0, 0)), (1.2, (0, 0, 0)))
+    return r
+
+
+def bauble_hermit(colors=BAUBLES['gold']):
+    r = Rig('bauble_hermit', 64, seed=421)
+    coral = ramp('#93584a', '#ab6d5b', '#c08470', '#d29d88', '#dfb3a0', n=7)
+    soft = ramp('#c99a8c', '#dbb3a5', '#e8c9bd', n=4)
+    root = r.bone('root')
+    ball(root.bone('shell', SHELL, (-34, 0, 0)), SHELL, colors)
+    body = root.bone('body', (0, 3.5, 0))
+
+    def back(f):
+        f.material(coral[1:6], grain=.9, fall=1.4)
+        for _ in range(5):                                                                 # warts, as crabs have them
+            y, x = f.rng.integers(0, f.top.shape[0]), f.rng.integers(0, f.top.shape[1])
+            f.top[y, x] = C(coral[6])
+        f.stamp('front', 2, 2, ['mm'], dict(m=mix(coral[0], coral[1], .5)))
+    body.cube((-3, 2.4, -4.6), (6, 4, 5), back)
+    body.cube((-2, 5.9, -4), (4, 1, 4), lambda f: f.material(coral[2:], grain=.8))
+    belly = body.bone('belly', (0, 4.4, 0))
+
+    def rings(f):
+        """Soft, with a harder band here and there: what every crab of this kind has got and does not show."""
+        f.material(soft, grain=.6, fall=1.0)
+        for side in f.sides()[::2] + [f.top]:
+            for y in range(side.shape[0]):
+                for x in range(side.shape[1]):
+                    if (y if side is f.top else x) == 1:
+                        side[y, x] = C(mix(side[y, x], coral[2], .55))
+    belly.cube((-2, 2.6, 0), (4, 4, 4), rings)
+    curl = belly.bone('curl', (0, 4, 3.6), (0, -34, 0))                                    # it winds to one side, as the shells do that these crabs used to live in
+    curl.cube((-1.6, 2.4, 3), (3, 3, 3), rings)
+    curl.bone('tip', (0, 3.4, 5.6), (0, -44, 0)).cube((-1.2, 2.2, 5), (2, 2, 3), rings)
+    for side, sx in (('r', -1), ('l', 1)):
+        eye = body.bone(f'eye_{side}', (sx * 1.6, 6, -3.6), (0, 0, sx * 14))
+        eye.cube((sx * 1.6 - .5, 6, -4.1), (1, 3, 1), lambda f: f.material(coral[2:6], grain=.7), share='stalk')
+        eye.cube((sx * 1.6 - 1, 8.7, -4.6), (2, 2, 2), lambda f: f.material(ramp('#231b1d', '#33282a', n=3), grain=.5).stamp('front', 0, 0, ['h'], dict(h='#6a5a5a')).stamp('top', 0, 1, ['h'], dict(h='#54474a')), share='bead')
+    # the right one is for show, the left one is for eating with
+    arm = body.bone('claw_r', (-3, 4, -3.4), (0, 14, 0))
+    arm.cube((-5, 3, -5), (2, 2, 3), lambda f: f.material(coral[1:5], grain=.8))
+    hand = arm.bone('hand_r', (-4, 4, -5))
+    hand.cube((-6, 2.4, -8.6), (4, 4, 4), lambda f: f.material(coral[2:], grain=.8, fall=1.2))
+    hand.cube((-5.5, 4.6, -11.4), (3, 1, 3), lambda f: f.material(soft[1:], grain=.6))
+    hand.bone('pinch_r', (-4, 3.4, -8.4), (14, 0, 0)).cube((-5.5, 2.9, -11), (3, 1, 3), lambda f: f.material(soft[:3], grain=.6))
+    arm = body.bone('claw_l', (3, 3.6, -3.4), (0, -10, 0))
+    arm.cube((2.6, 3, -5), (1, 1, 2), lambda f: f.material(coral[1:5], grain=.8))
+    hand = arm.bone('hand_l', (3.4, 3.5, -5))
+    hand.cube((2.2, 2.6, -7.4), (2, 2, 3), lambda f: f.material(coral[2:], grain=.8, fall=1.0))
+    hand.cube((2.7, 3.4, -9.2), (1, 1, 2), lambda f: f.material(soft[1:], grain=.6))
+    hand.bone('pinch_l', (3.2, 3, -7.2), (12, 0, 0)).cube((2.7, 2.5, -9), (1, 1, 2), lambda f: f.material(soft[:3], grain=.6))
+    for k, (z, turn) in enumerate(((-3.4, 24), (-1.6, 2), (.2, -22))):
+        for side, sx in (('r', -1), ('l', 1)):
+            leg = root.bone(f'leg_{k}{side}', (sx * 2.6, 3, z), (0, sx * turn, 0))
+            leg.cube((sx * 4.4 - 2, 2.6, z - .5), (4, 1, 1), lambda f: f.material(coral[1:5], grain=.9), share='thigh')
+            leg.cube((sx * 6 - .5, 0, z - .5), (1, 3, 1), lambda f: f.material(coral[:5], grain=.8, fall=2.2), share='shin', inflate=-.04)
+    hermit_moves(r)
+    return r
+
+
+def hermit_moves(r):
+    MODEST = {'claw_r': ((0, 146, 0), (-1.6, 0, 1)), 'claw_l': ((0, -140, 0), (1, 0, 1))}                     # one claw for each side of what is not to be seen
+    legs = [f'leg_{k}{s}' for k in range(3) for s in 'rl']
+    none = (0, 0, 0)
+
+    def trip(a, start, end, step=.12, high=16):
+        """Six feet that shuffle on the spot."""
+        for i, leg in enumerate(legs):
+            keys, t, up = [(0, none), (start, none)], start + step * (i % 2), True
+            while t < end - .01:
+                keys.append((t + step / 2, (0, 0, (high if leg.endswith('r') else -high) if up else 0)))
+                up, t = not up, t + step / 2
+            still(a, leg, *sorted(dict(keys + [(end, none)]).items()))
+
+    a = r.anim('misc.idle', 4.0, True)
+    a.wave('body', (1.2, 0, 0)).wave('eye_r', (3, 0, 2), cycles=1, phase=.1).wave('eye_l', (3, 0, -2), cycles=1, phase=.45)
+    a.wave('claw_l', (4, 0, 0), cycles=2).wave('pinch_l', (9, 0, 0), base=(6, 0, 0), cycles=4).wave('claw_r', (1.5, 0, 0), phase=.3).wave('shell', (.8, 0, .8), phase=.2)
+    a = r.anim('misc.bare', 2.0, True)                                                    # without its bauble it does not know where to put its claws
+    a.scale('shell', (0, (0, 0, 0)), (2, (0, 0, 0)))
+    a.wave('body', (0, 0, 1.5), cycles=4).wave('belly', (2, 5, 0), base=(-6, 0, 0), cycles=2, phase=.2).wave('curl', (0, 7, 0), cycles=2, phase=.4)
+    a.wave('eye_r', (4, 0, 4), cycles=2).wave('eye_l', (4, 0, -4), cycles=2, phase=.3)
+    for side, (turn, move) in MODEST.items():
+        a.rot(side, (0, turn), (2, turn)).pos(side, (0, move), (2, move))
+
+    a = r.anim('misc.show', 1.8, 'hold_on_last_frame')                                    # look at this
+    still(a, 'root', (0, none), (.12, (0, -8, 0)), (.5, (0, 140, 0)), (.75, (0, 132, 5)), (.95, (0, 134, -5)), (1.15, (0, 132, 5)), (1.35, (0, 134, 0)), (1.8, none))
+    still(a, 'shell', (0, none), (.5, (-10, 0, 0)), (.75, (-12, 0, 7)), (.95, (-12, 0, -7)), (1.15, (-12, 0, 7)), (1.35, (-8, 0, 0)), (1.8, none))
+    still(a, 'body', (0, none), (.5, (-10, 0, 0)), (1.35, (-10, 0, 0)), (1.8, none))
+    still(a, 'eye_r', (0, none), (.55, (-13, 0, 22)), (1.35, (-13, 0, 22)), (1.7, none))
+    still(a, 'eye_l', (0, none), (.6, (-13, 0, 34)), (1.35, (-13, 0, 34)), (1.7, none))
+    trip(a, .1, .55)
+    a = r.anim('misc.tap', 1.8, 'hold_on_last_frame')                                     # and the other one knocks on it. One hears from the ring what it is worth
+    still(a, 'body', (0, none), (.45, (8, 0, 0)), (1.2, (8, 0, 0)), (1.5, (-8, 0, 0)), (1.8, (-4, 0, 6)))
+    a.pos('body', (0, none), (.45, (0, 0, -2)), (1.2, (0, 0, -2)), (1.5, (0, .5, .8)), (1.8, (0, 0, 0)))
+    still(a, 'claw_r', (0, none), (.45, (-34, 16, 0)), (.62, (-40, 16, 0)), (.7, (4, 16, 0)), (.9, (-30, 16, 0)), (1.05, (-34, 16, 0)), (1.13, (4, 16, 0)), (1.35, (-16, 10, 0)), (1.8, none))
+    a.pos('claw_r', (0, none), (.6, (0, 1, 0)), (.7, (0, 0, -2)), (.9, (0, 1, 0)), (1.13, (0, 0, -2)), (1.4, (0, 0, 0)), (1.8, none))
+    still(a, 'eye_r', (0, none), (.4, (18, 0, 0)), (1.2, (18, 0, 0)), (1.45, (-10, 0, 0)), (1.8, (0, 0, 8)))
+    still(a, 'eye_l', (0, none), (.45, (22, 0, 0)), (1.2, (22, 0, 0)), (1.5, (-14, 0, 0)), (1.8, (0, 0, 14)))
+    a = r.anim('misc.covet', 1.3, 'hold_on_last_frame')                                   # what the other one has is nicer. That is the trouble with baubles
+    still(a, 'body', (0, (-4, 0, 6)), (.35, (-8, 0, 0)), (.6, (6, 0, 0)), (1.3, (6, 0, 0)))
+    for side, late in (('r', 0), ('l', .12)):
+        still(a, f'eye_{side}', (0, none), (.3 + late, (-14, 0, 0)), (.6 + late, (26, 0, 0)), (1.3, (30, 0, 0)))
+        a.scale(f'eye_{side}', (0, (1, 1, 1)), (.35 + late, (1, .7, 1)), (.65 + late, (1, 1.55, 1)), (1.3, (1, 1.6, 1)))
+        still(a, f'claw_{side}', (0, none), (.7, (10, 0, 0)), (1.3, (13, 0, 0)))
+    still(a, 'pinch_r', (0, none), (.7, (24, 0, 0)), (.85, (0, 0, 0)), (1.0, (24, 0, 0)), (1.15, (0, 0, 0)), (1.3, (10, 0, 0)))
+    a = r.anim('misc.glance', 1.5, 'hold_on_last_frame')                                  # is anybody looking? One eye for each side
+    still(a, 'body', (0, (6, 0, 0)), (.2, (-2, 0, 0)), (1.5, (-2, 0, 0)))
+    still(a, 'eye_r', (0, (30, 0, 0)), (.2, (0, 0, 0)), (.32, (0, 0, -52)), (.7, (0, 0, -52)), (.82, (38, 0, -16)), (1.15, (38, 0, -16)), (1.3, none))
+    still(a, 'eye_l', (0, (30, 0, 0)), (.24, (0, 0, 0)), (.36, (0, 0, 52)), (.7, (0, 0, 52)), (.86, (38, 0, 16)), (1.15, (38, 0, 16)), (1.3, none))
+    for side in 'rl':
+        a.scale(f'eye_{side}', (0, (1, 1.6, 1)), (.2, (1, 1.1, 1)), (1.5, (1, 1, 1)))
+        still(a, f'claw_{side}', (0, (13, 0, 0)), (.25, (6, 0, 0)), (1.5, (6, 0, 0)))
+    a = r.anim('misc.out', 1.5, 'hold_on_last_frame')                                     # it sits tight. Nobody has been out of there for years
+    pulls = [(.1, .6), (.45, 1.0), (.8, 1.5)]
+    lean, shove, glass = [(0, (-2, 0, 0))], [(0, none)], [(0, none)]
+    for at, how in pulls:
+        lean += [(at, (0, 0, 0)), (at + .14, (13 * how, 0, 4 * how)), (at + .3, (-5, 0, -3))]
+        shove += [(at, none), (at + .14, (0, .3, -1.9 * how)), (at + .3, (0, 0, .3))]
+        glass += [(at, none), (at + .14, (9 * how, 0, -4 * how)), (at + .3, (-3, 0, 2))]
+    still(a, 'body', *lean, (1.15, (18, 0, 0)), (1.3, (-10, 0, 0)), (1.5, (0, 0, 0)))
+    a.pos('body', *shove, (1.15, (0, -.6, 0)), (1.3, (0, 1.4, 0)), (1.5, none)).rot('shell', *glass, (1.5, none))
+    a.scale('shell', (0, (1, 1, 1)), (1.17, (1, 1, 1)), (1.18, (0, 0, 0)), (1.5, (0, 0, 0)))
+    for side, sx in (('r', 1), ('l', -1)):
+        still(a, f'claw_{side}', (0, (6, 0, 0)), (.25, (14, 16 * sx, 0)), (.6, (4, 0, 0)), (.95, (16, 20 * sx, 0)), (1.15, (10, 0, 0)), (1.28, (-54, 0, 0)), (1.5, (0, 0, 0)))
+        still(a, f'eye_{side}', (0, none), (.24, (20, 0, 0)), (.45, none), (.6, (24, 0, 0)), (.8, none), (.95, (30, 0, 6 * sx)), (1.2, (-30, 0, 0)), (1.5, none))
+    still(a, 'belly', (0, none), (1.15, none), (1.28, (16, 0, 0)), (1.5, (-6, 0, 0)))
+    a = r.anim('misc.bashful', 1.4, 'hold_on_last_frame')                                 # and there they stand
+    a.scale('shell', (0, (0, 0, 0)), (1.4, (0, 0, 0)))
+    still(a, 'body', (0, none), (.5, none), (.65, (-12, 0, 0)), (.8, (4, 0, 0)), (1.4, (4, 0, 0)))
+    a.pos('body', (0, none), (.5, none), (.62, (0, 1.4, 0)), (.75, (0, -.8, 0)), (1.4, (0, -.8, 0)))
+    still(a, 'belly', (0, (-6, 0, 0)), (.5, (-6, 0, 0)), (.65, (8, 0, 0)), (.8, (-12, 14, 0)), (1.4, (-12, 14, 0)))
+    for side, (turn, move) in MODEST.items():
+        still(a, side, (0, none), (.55, none), (.75, turn), (1.4, turn))
+        still(a, side, (0, none), (.55, none), (.75, move), (1.4, move), channel='pos')
+    for side, late in (('r', 0), ('l', .06)):
+        a.scale(f'eye_{side}', (0, (1, 1, 1)), (.45 + late, (1, 1, 1)), (.6 + late, (1, 1.5, 1)), (.95, (1, 1.5, 1)), (1.15, (1, .6, 1)), (1.4, (1, .7, 1)))
+        still(a, f'eye_{side}', (0, none), (1.0, none), (1.2, (24, 0, 0)), (1.4, (24, 0, 0)))
+    a = r.anim('misc.in', 1.2, 'hold_on_last_frame')                                      # backward, by feel
+    a.scale('shell', (0, (0, 0, 0)), (.59, (0, 0, 0)), (.6, (1, 1, 1)), (1.2, (1, 1, 1)))
+    still(a, 'body', (0, (4, 0, 0)), (.3, (20, 0, 0)), (.55, (-14, 0, 0)), (.7, (8, 0, 7)), (.85, (6, 0, -7)), (1.0, (3, 0, 4)), (1.2, none))
+    a.pos('body', (0, none), (.55, (0, 1, 0)), (.65, (0, 0, -1.6)), (.8, (0, 0, -.8)), (1.0, none), (1.2, none))
+    still(a, 'belly', (0, (-12, 14, 0)), (.15, (4, -20, 0)), (.3, (4, 20, 0)), (.45, (14, 0, 0)), (.6, none))
+    still(a, 'shell', (0, none), (.6, none), (.72, (10, 0, -8)), (.86, (4, 0, 8)), (1.0, (4, 0, -4)), (1.2, none))
+    for side, sx in (('r', 1), ('l', -1)):
+        turn, move = MODEST[f'claw_{side}']
+        still(a, f'claw_{side}', (0, turn), (.3, tuple(v * .7 for v in turn)), (.6, (8, 0, 0)), (.9, (4, 0, 0)), (1.2, none))
+        still(a, f'claw_{side}', (0, move), (.3, move), (.6, none), channel='pos')
+        still(a, f'eye_{side}', (0, (24, 0, 0)), (.3, (-34, 0, 0)), (.6, (0, 0, 0)))
+    a = r.anim('misc.fit', 1.7, 'hold_on_last_frame')                                     # well? It turns before a mirror that is not there
+    still(a, 'root', (0, none), (.15, (0, 6, 0)), (.5, (0, -52, 0)), (.75, (0, -50, 0)), (1.15, (0, 50, 0)), (1.35, (0, 48, 0)), (1.7, none))
+    still(a, 'body', (0, none), (.2, (-14, 0, 0)), (1.4, (-14, 0, 0)), (1.7, none))
+    still(a, 'shell', (0, none), (.55, (-10, 0, 8)), (.7, (-10, 0, 2)), (1.2, (-10, 0, -8)), (1.35, (-10, 0, -2)), (1.7, none))
+    still(a, 'claw_r', (0, none), (.3, (-50, 0, 0)), (1.35, (-50, 0, 0)), (1.7, none))
+    still(a, 'claw_l', (0, none), (.3, (-34, 0, 0)), (1.35, (-34, 0, 0)), (1.7, none))
+    for side in 'rl':
+        still(a, f'eye_{side}', (0, none), (.45, (-8, 0, -24)), (.8, (-8, 0, -24)), (1.1, (-8, 0, 24)), (1.35, (-8, 0, 24)), (1.7, none))
+    trip(a, .15, .5)
+    a = r.anim('misc.look_back', 2.4, 'hold_on_last_frame')                               # the old one was nicer after all
+    for side, late, sx in (('r', 0, -1), ('l', .18, 1)):                                  # it peers past its own bauble, left and right
+        still(a, f'eye_{side}', (0, none), (.3 + late, none), (.6 + late, (-24, 0, 52 * sx)), (1.9, (-24, 0, 52 * sx)), (2.1, (26, 0, 0)), (2.4, (10, 0, 0)))
+        a.scale(f'eye_{side}', (0, (1, 1, 1)), (.4 + late, (1, 1, 1)), (.9 + late, (1, 1.8, 1)), (1.8, (1, 1.8, 1)), (2.1, (1, .7, 1)), (2.4, (1, .9, 1)))
+        still(a, f'claw_{side}', (0, none), (1.75, none), (2.0, (12, 0, 0)), (2.4, (8, 0, 0)))
+    still(a, 'body', (0, none), (.6, (-6, 0, 0)), (1.75, (-6, 0, 0)), (1.9, (-10, 0, 0)), (2.1, (7, 0, 0)), (2.4, (3, 0, 0)))                   # a sigh
+    a.pos('body', (0, none), (1.7, none), (1.9, (0, .7, 0)), (2.15, (0, -1, 0)), (2.4, (0, -.5, 0)))
+
+# ------------------------------------------------------------------------------------------------- the shattered
+SILVER = ramp('#64748e', '#8293ab', '#a2b2c5', '#c0cdd9', '#dee7ed', n=9)
+RIME = ramp('#cfdbe4', '#e2eaef', '#f1f5f7', n=4)
+LEATHER, WOOD = ramp('#43382f', '#554739', '#685847', '#7a6955', n=6), ramp('#4c3e30', '#614f3c', '#77634b', '#8b765c', n=6)
+
+
+def the_shattered():
+    r = Rig('the_shattered', 64, seed=433, visible=(3, 4))
+
+    def mirror(slant=1, chip=2, alpha=214):
+        """What is left of a mirror: light lies across it in broad slanting bands, dim and without an edge, and the rim is chipped."""
+        def paint(f):
+            turn = float(f.rng.uniform(0, 6))
+            for name in f.NAMES:
+                a = getattr(f, name)
+                h, w = a.shape[:2]
+                for y in range(h):
+                    for x in range(w):
+                        wave = np.sin((x * slant + y) * .62 + turn) * 1.5 + np.sin((x * slant + y) * .23 + turn * 2) * 1.2
+                        v = 4.4 + wave + (1.3 if name == 'top' else -1.6 if name == 'bottom' else 1.4 * (.5 - y / max(1, h - 1))) + f.rng.normal(0, .42)
+                        a[y, x] = (*SILVER[int(np.clip(round(v), 0, 8))][:3], alpha)
+            for side in f.sides():
+                h, w = side.shape[:2]
+                for x, depth in ((0, chip), (w - 1, max(0, chip - 1))):
+                    for k in range(min(depth, h, w)):
+                        side[h - 1 - k, abs(x - min(k, w - 1)) if x else 0] = 0
+        return paint
+
+    def powder(f, much):
+        """Rime on what lies upward: thickest in the middle, thinning out, never a pixel of white alone on brown."""
+        h, w = f.top.shape[:2]
+        for y in range(h):
+            for x in range(w):
+                edge = min(x, w - 1 - x, y, h - 1 - y) / max(1, min(h, w) / 2)
+                f.top[y, x] = C(mix(f.top[y, x], f.pick(RIME), float(np.clip(much + edge * .7 + f.rng.normal(0, .12), 0, .9))))
+        for side in f.sides():
+            for x in range(side.shape[1]):
+                if side[0, x, 3]:
+                    side[0, x] = C(mix(side[0, x], f.pick(RIME), .35 + .2 * f.rng.random()))
+
+    def hide(f):
+        f.material(LEATHER, grain=1.0, fall=1.2)
+        powder(f, .1)
+
+    def timber(f):
+        f.material(WOOD, grain=.8, fall=.5, streak=.5)
+        for y, x in zip(*np.nonzero(f.rng.random(f.top.shape[:2]) < .55)):
+            f.top[y, x] = C(mix(f.top[y, x], f.pick(RIME), .5))
+
+    root = r.bone('root')
+    torso = root.bone('torso', (0, 12, 0))
+    torso.bone('chest_r', (-2, 18, 0), (0, 0, 3)).cube((-4.6, 14.4, -2), (4, 9, 4), mirror(1, 3))
+    torso.bone('chest_l', (2, 18, 0), (0, 0, -4)).cube((.3, 13.2, -1.7), (4, 10, 4), mirror(-1, 2))
+    torso.bone('waist', (0, 13, 0), (0, 6, 0)).cube((-3, 11.4, -1.6), (6, 4, 3), mirror(1, 1), inflate=-.05)
+
+    def apron(f):
+        hide(f)
+        f.tatter(2, faces=('front', 'back'))
+        f.stamp('front', 2, 3, ['ppp', 'ppp'], dict(p=LEATHER[1]))                         # the pocket, for the cutter
+    torso.bone('apron', (0, 17, -2.2), (3, 0, 0)).cube((-3.5, 6.4, -3.3), (7, 11, 1), apron)
+    for sx in (-1, 1):
+        torso.cube((sx * 2.6 - .5, 16.6, -2.6), (1, 7, 1), lambda f: f.material(LEATHER[1:5], grain=.7), share='strap')
+        torso.cube((sx * 2.6 - .5, 23.2, -2.6), (1, 1, 6), lambda f: f.material(LEATHER[1:5], grain=.7), share='yoke')
+
+    # what glaziers walk the country with: a frame on the back, and the panes standing in it
+    rack = torso.bone('rack', (0, 13, 3), (-5, 0, 0))
+    for sx in (-1, 1):
+        rack.cube((sx * 6.4 - .5, 11, 2.8), (1, 23, 1), timber, share='upright')
+        rack.cube((sx * 6.4 - .5, 11, 3.8), (1, 1, 5), timber, share='foot')
+    for y in (11, 21, 32):
+        rack.cube((-5.9, y, 2.8), (12, 1, 1), timber, share='rung', inflate=-.03)
+    rack.cube((-5.9, 11, 7.8), (12, 1, 1), timber, share='rung', inflate=-.03)
+
+    def pane(cut):
+        def paint(f):
+            mirror(1, 0, 150)(f)
+            for side in (f.front, f.back):
+                h, w = side.shape[:2]
+                for k, n in enumerate(cut):                                                # a corner that is gone
+                    if n:
+                        if side is f.front:
+                            side[k, w - n:] = 0
+                        else:
+                            side[k, :n] = 0
+                y, x = h - 5, 2 if side is f.front else w - 3
+                for step in range(8):                                                      # and a crack that has not got through yet
+                    if 0 <= y < h and 0 <= x < w and side[y, x, 3]:
+                        side[y, x] = (*SILVER[8][:3], 190)
+                    y, x = y - 1, x + (1 if side is f.front else -1) * (step % 3 != 1)
+            f.top[:, max(1, f.w - cut[0]):] = 0
+            f.left[:len([n for n in cut if n])] = 0
+        return paint
+    for name, z, size, x, turn, cut in (('pane_a', 4.2, (11, 21, 1), -5.6, 2, (5, 4, 4, 2, 1)), ('pane_b', 5.6, (10, 23, 1), -4.7, -3, (2, 1)), ('pane_c', 7, (11, 17, 1), -5.4, 3, (7, 6, 4, 3, 2, 1))):
+        rack.bone(name, (0, 12, z), (0, 0, turn)).cube((x, 12.1, z), size, pane(cut))
+
+    head = torso.bone('head', (0, 24, 0))
+    jaw = mirror(1, 1, 226)
+
+    def face(low):
+        """No face. A pane, and whoever looks into it is not there either."""
+        def paint(f):
+            jaw(f)
+            for x, y in ((2, 0), (3, 1), (3, 2), (4, 3)) if low else ((0, 0), (1, 1), (1, 2), (2, 3), (5, 2), (4, 3)):
+                f.front[y, x] = (*SILVER[1][:3], 235)
+        return paint
+    head.bone('head_low', (0, 24, 0), (0, 0, -2)).cube((-3.7, 24.1, -3.5), (7, 4, 7), face(True))
+    top = head.bone('head_top', (0, 28, 0), (0, 5, 4))
+    top.cube((-3.2, 28.3, -3.6), (7, 4, 7), face(False))
+    top.cube((-3.7, 31.4, -4), (8, 2, 8), lambda f: (f.material(LEATHER[:5], grain=.9, fall=.8), powder(f, .4)))
+    top.cube((-3.2, 31.2, -6), (7, 1, 2), lambda f: f.material(LEATHER[:4], grain=.8))
+
+    for side, sx in (('r', -1), ('l', 1)):
+        arm = torso.bone(f'arm_{side}', (sx * 5.6, 22, 0))
+        arm.cube((sx * 6.2 - 1.5, 17, -1.6), (3, 6, 3), mirror(sx, 2), share='upper_arm', mirror=sx > 0)
+        fore = arm.bone(f'fore_{side}', (sx * 6.2, 17, 0), (-7, 0, sx * -3))
+        fore.cube((sx * 6.4 - 1.5, 10.6, -1.3), (3, 6, 3), mirror(-sx, 1), share='fore_arm', mirror=sx > 0)
+        leg = root.bone(f'leg_{side}', (sx * 2.1, 12, 0))
+        leg.cube((sx * 2.1 - 1.5, 6.3, -1.5), (3, 6, 3), mirror(sx, 2), share='thigh', mirror=sx > 0)
+        shin = leg.bone(f'shin_{side}', (sx * 2.1, 6.4, 0), (4, 0, 0))
+        shin.cube((sx * 2.1 - 1.5, 2.4, -1.3), (3, 4, 3), mirror(-sx, 0), share='shin', mirror=sx > 0, inflate=-.04)
+        shin.bone(f'foot_{side}', (sx * 2.1, 6.4, 0), (-4, 0, 0)).cube((sx * 2.1 - 2, 0, -2.8), (4, 3, 5), hide, share='boot', mirror=sx > 0)
+    grip = r.by_name['fore_r'].bone('blade', (-6.4, 11.4, .2), (0, 0, 0))                    # a splinter as long as a sword, and a rag round it
+    grip.cube((-7.4, 10.4, -3), (2, 2, 4), lambda f: f.material(LEATHER[1:], grain=.9))
+    grip.cube((-6.9, 9.8, -11), (1, 3, 8), mirror(1, 0, 200))
+    grip.cube((-6.9, 10.6, -16), (1, 2, 5), mirror(1, 0, 200), inflate=-.03)
+    grip.cube((-6.9, 11.4, -19), (1, 1, 3), mirror(1, 0, 200), inflate=-.06)
+
+    none = (0, 0, 0)
+    a = r.anim('misc.idle', 4.0, True)
+    a.wave('chest_l', (.35, 0, 0), channel='position', phase=.1).wave('chest_r', (-.25, 0, 0), channel='position', phase=.4)
+    a.wave('head_top', (.35, .2, 0), channel='position', phase=.25).wave('head_top', (0, 0, 2.5), phase=.25).wave('head', (0, 9, 0), phase=.6)
+    a.wave('torso', (1, 0, 0), cycles=1).wave('arm_l', (2, 0, 1.5), phase=.3).wave('arm_r', (2, 0, -1), base=(-4, 0, 0), phase=.2).wave('apron', (1.2, 0, 0), phase=.5)
+
+    a = r.anim('misc.split', 1.3, 'hold_on_last_frame')                                    # it folds up, and then every crack in it opens
+    still(a, 'torso', (0, none), (.35, (22, 0, 0)), (.75, (26, 0, 0)), (.95, (-20, 0, 0)), (1.3, (-24, 0, 0)))
+    still(a, 'head', (0, none), (.35, (26, 0, 0)), (.8, (30, 0, 0)), (1.0, (-34, 0, 0)), (1.3, (-38, 0, 0)))
+    for side, sx in (('r', -1), ('l', 1)):
+        still(a, f'arm_{side}', (0, none), (.35, (-62, sx * -22, 0)), (.78, (-68, sx * -26, 0)), (1.0, (-18, 0, sx * -82)), (1.3, (-10, 0, sx * -92)))
+        still(a, f'leg_{side}', (0, none), (.35, (-14 if sx < 0 else 10, 0, 0)), (.95, (-14 if sx < 0 else 10, 0, 0)), (1.3, (-10 if sx < 0 else 14, 0, 0)))
+    for bone, way in (('chest_r', (-2.2, .6, -.9)), ('chest_l', (2.2, .2, -.8)), ('head_top', (1.6, 2.4, 0)), ('head_low', (-1.0, .6, 0)), ('waist', (0, -.4, .8))):
+        small = tuple(v * .12 for v in way)
+        still(a, bone, (0, none), (.45, small), (.6, none), (.75, small), (.95, tuple(v * .75 for v in way)), (1.3, way), channel='pos')
+    for bone, turn in (('pane_a', (0, 0, 30)), ('pane_b', (0, 0, -6)), ('pane_c', (0, 0, -38))):
+        still(a, bone, (0, none), (.75, none), (1.05, turn), (1.3, tuple(v * 1.1 for v in turn)))
+
+    a = r.anim('misc.ring', 1.2, True)                                                     # round and round, a step to the side, and a step after it
+    a.pos('leg_l', (0, (0, 0, .07)), (1.2, (0, 0, .07)))                                       # they cross
+    a.wave('leg_r', (0, 0, 15), phase=0).wave('leg_l', (0, 0, 15), phase=.5).wave('root', (0, .2, 0), base=(0, -.2, 0), cycles=2, channel='position')
+    a.wave('torso', (0, 4, 1.5), base=(9, 0, 0), phase=.25).wave('head', (0, 3, 0), base=(-7, 0, 0), phase=.5)
+    a.wave('arm_r', (4, 0, 0), base=(-46, -7, 0), phase=.1).wave('arm_l', (4, 0, 0), base=(-30, 12, 0), phase=.6).wave('blade', (3, 0, 0), base=(24, -14, 0), phase=.3)
+
+    a = r.anim('misc.close', 1.3, 'hold_on_last_frame')                                    # all of them lift it, and all of them bring it down
+    still(a, 'torso', (0, (9, 0, 0)), (.4, (-14, 0, 0)), (.92, (-18, 0, 0)), (1.05, (30, 0, 0)), (1.3, (24, 0, 0)))
+    still(a, 'head', (0, (-7, 0, 0)), (.4, (8, 0, 0)), (.92, (12, 0, 0)), (1.05, (-22, 0, 0)), (1.3, (-16, 0, 0)))
+    still(a, 'arm_r', (0, (-46, -7, 0)), (.4, (-138, -6, 0)), (.92, (-150, -6, 0)), (1.05, (-52, -8, 0)), (1.3, (-44, -8, 0)))
+    still(a, 'arm_l', (0, (-30, 12, 0)), (.4, (-134, 12, 0)), (.92, (-146, 12, 0)), (1.05, (-50, 14, 0)), (1.3, (-40, 14, 0)))
+    still(a, 'blade', (0, (24, -14, 0)), (.4, (34, 0, 0)), (.92, (22, 0, 0)), (1.05, (34, 0, 0)), (1.3, (30, 0, 0)))
+    still(a, 'leg_r', (0, none), (.92, (6, 0, 0)), (1.05, (-34, 0, 0)), (1.3, (-30, 0, 0)))
+    still(a, 'leg_l', (0, none), (.92, (-4, 0, 0)), (1.05, (24, 0, 0)), (1.3, (20, 0, 0)))
+    a.pos('root', (0, (0, -.2, 0)), (.92, (0, 0, 0)), (1.05, (0, -1.2, -5)), (1.3, (0, -1, -5)))
+
+    a = r.anim('misc.broken', 2.5, 'hold_on_last_frame')                                   # it was the right one
+    still(a, 'torso', (0, (-10, 0, 0)), (.12, (-30, 0, 6)), (.45, (34, 0, -6)), (.7, (30, 0, -5)), (1.7, (34, 0, -5)), (2.1, (6, 0, 0)), (2.5, none))
+    still(a, 'head', (0, none), (.12, (-20, 0, 0)), (.5, (30, 0, 12)), (1.7, (34, 0, 14)), (2.1, (0, 0, 0)), (2.5, none))
+    a.pos('root', (0, none), (.45, (0, -4.6, 0)), (.55, (0, -4.2, 0)), (1.7, (0, -4.6, 0)), (2.1, none), (2.5, none))
+    for side, sx in (('r', -1), ('l', 1)):
+        still(a, f'leg_{side}', (0, none), (.45, (-74 if sx < 0 else 24, 0, 0)), (1.7, (-74 if sx < 0 else 24, 0, 0)), (2.1, none))
+        still(a, f'shin_{side}', (0, none), (.45, (71 if sx < 0 else 62, 0, 0)), (1.7, (71 if sx < 0 else 62, 0, 0)), (2.1, none))
+        still(a, f'arm_{side}', (0, none), (.12, (-60, 0, sx * -50)), (.5, (-34, 0, 0)), (1.7, (-38, 0, 0)), (2.1, (-8, 0, 0)), (2.5, none))
+    for bone, way in (('chest_r', (-1.3, .2, 0)), ('chest_l', (1.4, -.6, 0)), ('head_top', (1.4, .7, 0))):
+        still(a, bone, (0, tuple(v * 1.6 for v in way)), (.45, way), (1.6, way), (1.95, tuple(v * -.1 for v in way)), (2.1, none), channel='pos')
+
+    a = r.anim('attack.swing', .8, 'hold_on_last_frame')
+    still(a, 'torso', (0, none), (.32, (-6, 30, 0)), (.45, (12, -28, 0)), (.55, (12, -30, 0)), (.8, none))
+    still(a, 'head', (0, none), (.32, (4, -28, 0)), (.45, (-6, 26, 0)), (.8, none))
+    still(a, 'arm_r', (0, none), (.32, (-96, 34, 0)), (.45, (-74, -44, 0)), (.55, (-70, -50, 0)), (.8, none))
+    still(a, 'arm_l', (0, none), (.32, (-24, 0, -14)), (.45, (22, 0, -20)), (.8, none))
+    return r
+
+
+CREATURES = {
+    'bauble_hermit': dict(
+        name='Bauble Hermit', rig=bauble_hermit,
+        voice={'ambient': ('Bauble Hermit clicks', loan('entity.turtle.shamble', .7, 1.7)), 'hurt': ('Bauble Hermit hurts', loan('entity.turtle.hurt', .8, 1.5)), 'death': ('Bauble Hermit dies', loan('entity.turtle.death', .8, 1.5))},
+        sounds={'ring': ('A bauble is tapped', loan('block.amethyst_block.resonate', .9, 1.0), loan('block.note_block.bell', .5, 1.0)), 'pop': ('Bauble Hermit pops out', loan('entity.item.pickup', .8, .6), loan('item.bottle.fill', .5, 1.4)),
+                'tug': ('Bauble Hermit tugs', loan('entity.slime.squish_small', .7, .8)), 'scuttle': ('Bauble Hermit scuttles', loan('entity.turtle.shamble_baby', .8, 1.6))},
+        loot=[drop('crab_claw', 0, 2)],
+        egg=('#c08470', [('#ab6d5b', 6), ('#dfb3a0', 5)], ([
+            '................', '................', '......cc........', '.....gggg.......', '....gwgggg......', '....gwgggg......', '....obbboo......', '....gggggg......', '.....gggg.......', '................',
+            '.......k.k......', '................', '................', '................', '................', '................'], dict(g='#cda644', w='#eed79a', b='#d58c48', o='#c57c3c', c='#96742f', k='#231b1d')))),
+    'the_shattered': dict(
+        name='The Shattered', rig=the_shattered,
+        voice={'ambient': ('The Shattered grates', loan('block.glass.hit', .5, .5), loan('block.amethyst_block.hit', .5, .5)), 'hurt': ('The Shattered cracks', loan('block.glass.break', .7, .8), loan('entity.stray.hurt', .4, .7)),
+               'death': ('The Shattered falls apart', loan('block.glass.break', 1, .6), loan('entity.stray.death', .4, .6))},
+        sounds={'crack': ('Glass cracks', loan('block.glass.hit', 1, .7), loan('block.amethyst_cluster.break', .5, .6)), 'shatter': ('Glass shatters', loan('block.glass.break', 1, .9)),
+                'through': ('Somebody walks through a mirror', loan('block.amethyst_block.resonate', 1, 1.4)), 'step': ('Snow crunches', loan('block.snow.step', .8, .8)), 'cut': ('Glass is cut', loan('block.grindstone.use', .3, 1.8))},
+        loot=[drop('minecraft:glass_pane', 0, 2), drop('green_ornament_glass', 0, 1), drop('glaziers_cutter', 1, 1, chance=.08)],
+        spawns=(60, 1, 1), fear=8, tags=['frostbound:frost_legion'],
+        egg=('#7486a0', [('#5f708a', 6), ('#b8c8d6', 6)], ([
+            '................', '................', '.......d........', '......d.........', '......dd........', '........d.......', '.......d........', '.....ddd........', '...dd..d........', '.......dd.......',
+            '.........d......', '........d.......', '........dd......', '................', '................', '................'], dict(d='#2c3648')))),
+}
+
+
+# ------------------------------------------------------------------------------------------------------ things
+def drawn(rows, colors, seed):
+    """A picture from sixteen rows of letters. Each letter is a ramp of its own, and its light comes from the upper left."""
+    rng, img = np.random.default_rng(seed), np.zeros((16, 16, 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c == '.':
+                continue
+            tones = colors[c.lower()]
+            edge = sum(1 if 0 <= y + dy < 16 and 0 <= x + dx < 16 and rows[y + dy][x + dx] != '.' else 0 for dx, dy in ((1, 0), (0, 1))) - sum(
+                1 if 0 <= y + dy < 16 and 0 <= x + dx < 16 and rows[y + dy][x + dx] != '.' else 0 for dx, dy in ((-1, 0), (0, -1)))
+            k = len(tones) // 2 + edge * 1.1 + (1.3 if c.isupper() else 0) + rng.uniform(-.55, .55)
+            img[y, x] = C(tones[int(np.clip(round(k), 0, len(tones) - 1))])
+    return Image.fromarray(img)
+
+
+CLAW = ['................', '.....ssss.......', '...ssSSSss......', '..sSSSSs.ss.....', '..sSSSs....ss...', '.sSSSSs...sSs...', '.sSSSSs..sSSs...', '.sSSSSSssSSSs...',
+        '.sSSSSSSSSSSs...', '..sSSSSSSSSs....', '..ssSSSSSSss....', '...sssSSSss.....', '.....ssssjj.....', '.........jJjj...', '..........jJj...', '...........jj...']
+
+
+def claw(cooked):
+    if cooked:
+        return drawn(CLAW, dict(s=ramp('#8f452f', '#b8603c', '#d07f50', '#e3a270', n=6), j=ramp('#c08a62', '#dcb28a', '#ecd0ae', n=5)), 31)
+    return drawn(CLAW, dict(s=ramp('#7d5a5c', '#a07573', '#bd9189', '#d3ada1', n=6), j=ramp('#8d7470', '#b0958e', '#c9b1a8', n=5)), 31)
+
+
+def cutter():
+    """A small steel wheel in a brass head, on a handle of dark wood."""
+    return drawn(['................', '...........ii...', '..........iIIi..', '..........iIbIi.', '.........bbIIi..', '.........bBbi...', '.........bBb....', '........wbb.....',
+                  '.......wWw......', '......wWw.......', '.....wWw........', '....wWw.........', '...wWw..........', '..bBw...........', '..bb............', '................'],
+                 dict(i=ramp('#6d7884', '#98a4ae', '#c3ccd2', '#e4e9eb', n=6), b=ramp('#7a5c34', '#a07c46', '#c6a263', n=5), w=ramp('#4b3528', '#664837', '#826049', n=5)), 47)
+
+
+ITEMS = {
+    'crab_claw': dict(name='Crab Claw', picture=lambda: claw(False), desc='Better cooked. Better still on the crab'),
+    'cooked_crab_claw': dict(name='Cooked Crab Claw', picture=lambda: claw(True)),
+    'glaziers_cutter': dict(name="Glazier's Cutter", picture=cutter, desc='Takes glass out in one piece. E. G. is scratched into the handle', handheld=True),
+}
+WORDS = {'entity.frostbound.hermit_bauble': 'Empty Bauble'}
+SEEN = dict(id='fair_exchange', title='Fair Exchange', text='Watch two Bauble Hermits swap their baubles, and both of them look back', icon='gold_ornament_glass')
+TESTS = {'wild_ornament_swap': 1500, 'wild_ornament_swap_no_way': 200, 'wild_ornament_swap_broken_off': 1500, 'wild_ornament_ring_hits': 400, 'wild_ornament_ring_way_out': 400, 'wild_ornament_ring_found_out': 700}
+
+
+def make():
+    for color, pair in BAUBLES.items():
+        for one in (bauble_hermit(pair), hermit_shell(colors=pair)):
+            one.bake()
+            png(Image.fromarray(one.texture), 'entity', f'{one.name}_{color}')
+            png(Image.fromarray(one.glow), 'entity', f'{one.name}_{color}_glowmask')
+    hermit_shell().bake().export(ASSETS)
+    for kind, where, ticks in (('smelting', '', 200), ('smoking', '_from_smoking', 100), ('campfire_cooking', '_from_campfire', 600)):
+        write(f'{DATA}/frostbound/recipe/cooked_crab_claw{where}.json', {'type': 'minecraft:' + kind, 'category': 'food', 'ingredient': FB + 'crab_claw', 'result': {'id': FB + 'cooked_crab_claw'}, 'experience': 0.35,
+                                                                        'cookingtime': ticks})

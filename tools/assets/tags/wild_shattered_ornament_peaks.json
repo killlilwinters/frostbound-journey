@@ -1,0 +1,13 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:bauble_hermit",
+    "frostbound:the_shattered"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:bauble_hermit",
+    "frostbound:the_shattered"
+  ],
+  "entity_type|frostbound:frost_legion": [
+    "frostbound:the_shattered"
+  ]
+}

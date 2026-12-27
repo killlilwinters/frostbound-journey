@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:spyglass_from_chandelier_lens"
+      }
+    },
+    "has_chandelier_lens": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:chandelier_lens"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_chandelier_lens"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:spyglass_from_chandelier_lens"
+    ]
+  }
+}

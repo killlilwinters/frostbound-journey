@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:cooked_crab_claw"
+      }
+    },
+    "has_crab_claw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:crab_claw"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_crab_claw"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:cooked_crab_claw"
+    ]
+  }
+}
