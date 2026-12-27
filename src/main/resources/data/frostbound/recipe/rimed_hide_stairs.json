@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:rimed_hide"
+  },
+  "result": {
+    "id": "frostbound:rimed_hide_stairs",
+    "count": 4
+  }
+}
