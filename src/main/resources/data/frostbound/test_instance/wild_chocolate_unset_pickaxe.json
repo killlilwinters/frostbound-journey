@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_chocolate",
+  "function": "frostbound:wild_chocolate_unset_pickaxe",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 400,
+  "setup_ticks": 1,
+  "required": true
+}

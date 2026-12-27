@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:snow_truffle"
+    },
+    "title": {
+      "translate": "advancement.frostbound.finders_keepers"
+    },
+    "description": {
+      "translate": "advancement.frostbound.finders_keepers.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

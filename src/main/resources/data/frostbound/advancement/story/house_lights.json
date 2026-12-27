@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:frost_coral_chandelier"
+    },
+    "title": {
+      "translate": "advancement.frostbound.house_lights"
+    },
+    "description": {
+      "translate": "advancement.frostbound.house_lights.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

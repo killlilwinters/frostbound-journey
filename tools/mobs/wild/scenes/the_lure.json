@@ -1,0 +1,158 @@
+{
+ "duration": 16.5,
+ "blocks": [
+  {
+   "block": "packed_ice",
+   "at": [
+    -3,
+    -1,
+    -7
+   ],
+   "size": [
+    6,
+    1,
+    11
+   ]
+  },
+  {
+   "block": "packed_ice",
+   "at": [
+    -3,
+    -2,
+    -7
+   ],
+   "size": [
+    6,
+    1,
+    11
+   ]
+  }
+ ],
+ "actors": [
+  {
+   "mob": "the_lure",
+   "translucent": true,
+   "item": "minecraft:spyglass",
+   "hand": "bait",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "keys": [
+    {
+     "t": 0,
+     "animation": "misc.lurk"
+    },
+    {
+     "t": 4,
+     "animation": "attack.open"
+    },
+    {
+     "t": 5.2,
+     "animation": "attack.inhale"
+    },
+    {
+     "t": 7.2,
+     "animation": "attack.chomp"
+    },
+    {
+     "t": 8,
+     "animation": "attack.spit"
+    },
+    {
+     "t": 8.9,
+     "animation": "misc.gasp"
+    },
+    {
+     "t": 11.9,
+     "animation": "misc.sink"
+    },
+    {
+     "t": 12.9,
+     "animation": "misc.swim",
+     "at": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "t": 16,
+     "animation": "misc.swim",
+     "at": [
+      1.5,
+      0,
+      -5
+     ]
+    }
+   ]
+  },
+  {
+   "mob": "truffle_pig",
+   "at": [
+    0,
+    0,
+    -5
+   ],
+   "yaw": 180,
+   "keys": [
+    {
+     "t": 0,
+     "animation": "misc.idle",
+     "at": [
+      0,
+      0,
+      -5
+     ]
+    },
+    {
+     "t": 5.4,
+     "animation": "misc.idle",
+     "at": [
+      0,
+      0,
+      -5
+     ]
+    },
+    {
+     "t": 7.1,
+     "animation": "misc.idle",
+     "at": [
+      0,
+      0.2,
+      -1.2
+     ]
+    },
+    {
+     "t": 8.4,
+     "animation": "misc.idle",
+     "at": [
+      0,
+      0.2,
+      -1.1
+     ]
+    },
+    {
+     "t": 8.8,
+     "animation": "misc.idle",
+     "at": [
+      0,
+      1.3,
+      -3
+     ]
+    },
+    {
+     "t": 9.4,
+     "animation": "misc.idle",
+     "at": [
+      0,
+      0,
+      -5.6
+     ]
+    }
+   ]
+  }
+ ]
+}

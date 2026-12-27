@@ -1,0 +1,17 @@
+{
+  "duration": 18.5,
+  "blocks": [
+    {"block": "frostbound:mint_sugar_grass", "at": [-1, -1, -3], "size": [5, 1, 7]},
+    {"block": "frostbound:mint_sugar_grass", "at": [-4, -1, -3], "size": [1, 1, 7]},
+    {"block": "brown_concrete", "at": [-3, -1.1, -3], "size": [2, 1, 7]},
+    {"block": "stone", "at": [2, 0, 1], "size": [1, 1, 1]}
+  ],
+  "actors": [
+    {"mob": "truffle_pig", "at": [3.5, 0, 3.4], "yaw": 60,
+     "keys": [{"t": 0, "animation": "misc.idle", "walk_to": [-0.5, 0, 0.5], "then": {"yaw": 0, "animation": "misc.dig"}, "patience": 8},
+              {"t": 6.4, "animation": "misc.roll"},
+              {"t": 9.4, "animation": "misc.set"},
+              {"t": 13.6, "animation": "misc.crack"},
+              {"t": 15.2, "animation": "misc.eat"}]}
+  ]
+}

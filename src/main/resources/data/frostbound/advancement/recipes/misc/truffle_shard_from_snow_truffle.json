@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:truffle_shard_from_snow_truffle"
+      }
+    },
+    "has_snow_truffle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:snow_truffle"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_snow_truffle"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:truffle_shard_from_snow_truffle"
+    ]
+  }
+}
