@@ -53,5 +53,155 @@
         "volume": 1
       }
     ]
+  },
+  "entity.crookback.ambient": {
+    "subtitle": "subtitles.frostbound.entity.crookback.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.bogged.ambient",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.crookback.hurt": {
+    "subtitle": "subtitles.frostbound.entity.crookback.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.husk.hurt",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.crookback.death": {
+    "subtitle": "subtitles.frostbound.entity.crookback.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.husk.death",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.crookback.swing": {
+    "subtitle": "subtitles.frostbound.entity.crookback.swing",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.crookback.throw": {
+    "subtitle": "subtitles.frostbound.entity.crookback.throw",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.throw",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.crookback.hook": {
+    "subtitle": "subtitles.frostbound.entity.crookback.hook",
+    "sounds": [
+      {
+        "name": "minecraft:item.lead.tied",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:item.trident.hit",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.crookback.haul": {
+    "subtitle": "subtitles.frostbound.entity.crookback.haul",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fishing_bobber.retrieve",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.crookback.scrape": {
+    "subtitle": "subtitles.frostbound.entity.crookback.scrape",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.slide",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.crookback.count": {
+    "subtitle": "subtitles.frostbound.entity.crookback.count",
+    "sounds": [
+      {
+        "name": "minecraft:entity.zombie.attack_wooden_door",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.crookback.stuck": {
+    "subtitle": "subtitles.frostbound.entity.crookback.stuck",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.hit_ground",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.crookback.tug": {
+    "subtitle": "subtitles.frostbound.entity.crookback.tug",
+    "sounds": [
+      {
+        "name": "minecraft:entity.creaking.sway",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:item.lead.tied",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.crookback.loose": {
+    "subtitle": "subtitles.frostbound.entity.crookback.loose",
+    "sounds": [
+      {
+        "name": "minecraft:item.lead.break",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.9
+      }
+    ]
   }
 }

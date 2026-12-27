@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_gingerbread",
+  "function": "frostbound:wild_gingerbread_stale_stamped",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 500,
+  "setup_ticks": 1,
+  "required": true
+}

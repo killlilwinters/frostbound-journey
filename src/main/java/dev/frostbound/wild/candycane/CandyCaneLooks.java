@@ -1,13 +1,21 @@
 package dev.frostbound.wild.candycane;
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 import dev.frostbound.entity.client.GeoRenderers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+import org.jspecify.annotations.Nullable;
 
 /** How they are drawn. Only ever loaded on a client. */
 public final class CandyCaneLooks {
@@ -15,6 +23,63 @@ public final class CandyCaneLooks {
 
     public static void register(DependentDeferredRegister.EntityRenderers renderers) {
         renderers.registerRenderer(CandyCaneLife.CANE_CRANE, CraneRenderer::new);
+        renderers.registerRenderer(CandyCaneLife.CROOKBACK, ShepherdRenderer::new);
+        renderers.registerRenderer(CandyCaneLife.FLUNG_CROOK, CrookRenderer::new);
+    }
+
+    /** One can see through the ice under his coat. He does not swing his arms: in the one he has the crook, and the other one hangs. */
+    private static final class ShepherdRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderers.Walker<Crookback, R> {
+        ShepherdRenderer(EntityRendererProvider.Context context) { super(context, CandyCaneLife.CROOKBACK.get(), Gait.NONE, 0.6F, true, false); }
+
+        @Override public @Nullable RenderType getRenderType(R state, Identifier texture) { return state.isInvisible ? super.getRenderType(state, texture) : RenderTypes.entityTranslucent(texture); }
+
+        @Override
+        public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
+            super.adjustModelBonesForRender(pass, bones);
+            R state = pass.renderState();
+            float speed = Math.min(1, state.walkAnimationSpeed), step = Mth.cos(state.walkAnimationPos * 0.6F);
+            GeoRenderers.turn(bones, "leg_r", step * 0.8F * speed, 0, 0);
+            GeoRenderers.turn(bones, "leg_l", -step * 0.8F * speed, 0, 0);
+            GeoRenderers.turn(bones, "body", 0, 0, step * 0.05F * speed);
+            GeoRenderers.turn(bones, "arm_l", step * 0.35F * speed, 0, 0);
+            GeoRenderers.turn(bones, "arm_r", -step * 0.18F * speed, 0, 0);                                      // he sets it down with every other step
+            GeoRenderers.turn(bones, "crook", step * 0.18F * speed, 0, 0);
+        }
+    }
+
+    /** The rope is as long as the way to his hand, and goes up to it. */
+    private static final class CrookRenderer<R extends EntityRenderState & GeoRenderState> extends GeoEntityRenderer<FlungCrook, R> {
+        private static final DataTicket<Float> ROPE = DataTicket.create("frostbound_crook_rope", Float.class), RISE = DataTicket.create("frostbound_crook_rise", Float.class),
+            SHAKE = DataTicket.create("frostbound_crook_shake", Float.class);
+        /** Where the crook ends and the rope begins, in blocks behind the middle, and how high that is. */
+        private static final float END = 31 / 16F, HIGH = 2 / 16F;
+
+        CrookRenderer(EntityRendererProvider.Context context) { super(context, CandyCaneLife.FLUNG_CROOK.get()); }
+
+        @Override protected boolean affectedByCulling(FlungCrook crook) { return false; }                        // the rope may be in sight when the crook is not
+
+        @Override public @Nullable RenderType getRenderType(R state, Identifier texture) { return RenderTypes.entityTranslucent(texture); }
+
+        @Override
+        public void addRenderData(FlungCrook crook, @Nullable Void related, R state, float partialTick) {
+            super.addRenderData(crook, related, state, partialTick);
+            Crookback shepherd = crook.shepherd();
+            Vec3 to = shepherd == null ? Vec3.ZERO : shepherd.hand(partialTick).subtract(crook.getPosition(partialTick));
+            double flat = to.horizontalDistance() - END, up = to.y - HIGH;
+            state.addGeckolibData(ROPE, flat <= 0.1 ? 0F : (float) Math.sqrt(flat * flat + up * up));
+            state.addGeckolibData(RISE, (float) Mth.atan2(up, Math.max(0.1, flat)));
+            state.addGeckolibData(SHAKE, crook.tugs() == 0 ? 0F : Mth.sin((crook.tickCount + partialTick) * 2.4F) * 0.04F);
+        }
+
+        @Override
+        public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
+            super.adjustModelBonesForRender(pass, bones);
+            Float rope = pass.renderState().getGeckolibData(ROPE), rise = pass.renderState().getGeckolibData(RISE), shake = pass.renderState().getGeckolibData(SHAKE);
+            GeoRenderers.show(bones, "rope", rope != null && rope > 0);
+            if (rope != null && rope > 0) bones.ifPresent("rope", b -> b.setScale(1, 1, rope));
+            if (rise != null) GeoRenderers.turn(bones, "rope", rise, 0, 0);
+            if (shake != null) GeoRenderers.turn(bones, "crook", 0, shake, 0);
+        }
     }
 
     /** It lifts its feet out of the snow when it walks, and nods with every step. */

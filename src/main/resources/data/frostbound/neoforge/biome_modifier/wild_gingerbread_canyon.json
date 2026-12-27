@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:gingerbread_canyon",
+  "spawners": [
+    {
+      "type": "frostbound:stale_man",
+      "weight": 60,
+      "count": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 2
+      }
+    }
+  ]
+}
