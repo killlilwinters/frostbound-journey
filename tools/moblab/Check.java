@@ -1,6 +1,5 @@
 package moblab;
 
-import com.google.gson.*;
 import java.io.*;
 import java.util.*;
 import java.util.regex.*;
@@ -26,8 +25,10 @@ final class Check {
     static final Pattern HITBOX=Pattern.compile("registerEntityType\\(\\s*\"([a-z_0-9]+)\"[^;]*?\\.sized\\(([.0-9]+)[fF]?,\\s*([.0-9]+)");
     static V dimensions(Assets a,String name) throws IOException {
         if(name.equals("player")) return new V(.6,1.8,.6);
-        for(String path:List.of("entity/ModEntities","cotton/Cotton","gift/GiftModule","citadel/CitadelModule","sweet/SweetModule","keeper/KeeperModule")) {
-            byte[] data=a.bytes("src/main/java/dev/frostbound/"+path+".java");
+        JsonObject boxes=obj(a.config,"hitboxes");
+        if(boxes.has(name)) return V.read(boxes.get(name));
+        for(JsonElement path:arr(a.config,"registries")) {
+            byte[] data=a.bytes(path.getAsString());
             if(data==null) continue;
             Matcher matches=HITBOX.matcher(new String(data,java.nio.charset.StandardCharsets.UTF_8));
             while(matches.find()) if(matches.group(1).equals(name)) {
@@ -67,7 +68,7 @@ final class Check {
             Key last=null;
             for(Key key:track.keys()) {
                 if(key.time()>clip.length()+.001) warn("past end",who+" "+key.time()+"s");
-                if(key.value().sub(start).length()>1e-5) moves=true;
+                if(key.value().sub(start).length()>1e-5 || key.expression()!=null) moves=true;
                 if(last!=null) {
                     double dt=key.time()-last.time(),jump=key.value().sub(last.value()).length();
                     if(dt<=.051 && jump>(rotation?65:scale?.9:6)) note("jump",who+fmt(" %.2fs %.1f in %.3fs",key.time(),jump,dt));
@@ -230,8 +231,10 @@ final class Check {
     String run(Assets a,JsonObject o) throws IOException {
         Rig r=a.rig(str(o,"mob",""),str(o,"variant",""));
         new Atlas(r,this);
-        double[] score=Atlas.character(r.skin),ref=Atlas.vanillaRange(a);
-        String texture=fmt("luma change %.1f (vanilla %.1f-%.1f), hard edges %.1f%% (%.1f-%.1f%%)",score[0],ref[0],ref[1],score[1],ref[2],ref[3]);
+        boolean compare=VANILLA!=null && !VANILLA.isBlank();
+        double[] score=Atlas.character(r.skin),ref=compare?Atlas.vanillaRange(a):new double[]{0,255,0,100};
+        String texture=compare?fmt("luma change %.1f (vanilla %.1f-%.1f), hard edges %.1f%% (%.1f-%.1f%%)",score[0],ref[0],ref[1],score[1],ref[2],ref[3]):
+            fmt("luma change %.1f, hard edges %.1f%% (no game jar)",score[0],score[1]);
         if(score[0]<ref[0]*.8) note("flat",fmt("%.1f",score[0]));
         if(score[0]>ref[1]*1.1 || score[1]>ref[3]*1.1) note("high contrast",fmt("%.1f%% hard",score[1]));
         for(Clip clip:r.clips.values()) animation(r,clip);

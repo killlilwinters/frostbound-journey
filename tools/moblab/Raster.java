@@ -1,6 +1,5 @@
 package moblab;
 
-import com.google.gson.*;
 import java.awt.*;
 import java.awt.image.*;
 import java.util.List;
@@ -18,7 +17,7 @@ final class Camera {
             case "side" -> 90;
             case "back" -> 180;
             case "three_quarter","three-quarter" -> 35;
-            default -> Double.parseDouble(view);
+            default -> o.has("vertical_fov")?0:Double.parseDouble(view);
         };
         fov=num(o,"vertical_fov",0);
         eye=V.read(o.get("camera_from_feet")).mul(new V(16,16,-16));

@@ -1,13 +1,14 @@
 package moblab;
 
-import com.google.gson.*;
 import java.io.*;
 import java.util.*;
 import static java.lang.Math.*;
 import static moblab.Assets.*;
 
 record Bone(String name,String parent,V pivot,V rotation,List<Cube> cubes) {}
-record Key(double time,V value,String ease) {}
+record Key(double time,V value,String ease,Molang.Vector expression) {
+    V at(double t,double life) { return expression==null?value:expression.at(t,life); }
+}
 record Track(String bone,String channel,List<Key> keys) {
     static Key key(double t,JsonElement value) {
         String ease="linear";
@@ -17,8 +18,11 @@ record Track(String bone,String channel,List<Key> keys) {
             value=o.get("vector");
             require(value!=null,"Expected a keyframe vector");
         }
-        try { return new Key(t,V.read(value),ease); }
-        catch(NumberFormatException e) { throw new IllegalArgumentException("Expected numeric keyframes. Molang is unsupported"); }
+        try { return new Key(t,V.read(value),ease,null); }
+        catch(NumberFormatException e) {
+            Molang.Vector expr=Molang.vector(value);
+            return new Key(t,expr.at(t,t),ease,expr);
+        }
     }
     static Track load(String name,String ch,JsonElement data) {
         List<Key> list=new ArrayList<>();
@@ -29,9 +33,10 @@ record Track(String bone,String channel,List<Key> keys) {
         require(!list.isEmpty(),"Empty "+name+" "+ch);
         return new Track(name,ch,list);
     }
-    V sample(double time) {
+    V sample(double time) { return sample(time,time); }
+    V sample(double time,double life) {
         Key a=keys.getFirst();
-        if(time<=a.time()) return a.value();
+        if(time<=a.time()) return a.at(time,life);
         for(int i=1;i<keys.size();i++) {
             Key b=keys.get(i);
             if(time<=b.time()) {
@@ -47,11 +52,11 @@ record Track(String bone,String channel,List<Key> keys) {
                     case "step" -> floor(t);
                     default -> throw new IllegalArgumentException("Unsupported easing "+b.ease());
                 };
-                return a.value().mix(b.value(),f);
+                return a.at(time,life).mix(b.at(time,life),f);
             }
             a=b;
         }
-        return a.value();
+        return a.at(time,life);
     }
 }
 
@@ -71,7 +76,7 @@ record Clip(String name,double length,String loop,List<Track> tracks) {
         for(Track track:tracks) {
             Pose p=poses.get(track.bone());
             if(p==null) continue;
-            V value=track.sample(t);
+            V value=track.sample(t,seconds);
             switch(track.channel()) {
                 case "rotation" -> p.r=additive?p.r.add(value.mul(weight)):p.r.mix(value,weight);
                 case "position" -> p.t=additive?p.t.add(value.mul(weight)):p.t.mix(value,weight);
@@ -158,7 +163,7 @@ final class Rig {
         }
         if(!flag(o,"raw")) adjust(poses,o,mix,time,walk);
         Map<String,Mat> result=new LinkedHashMap<>();
-        Mat base=world.then(Mat.scale(scale(o)));
+        Mat base=world.then(Mat.scale(scale(o))).move(new V(0,.16,0));
         for(Bone b:bones.values()) {
             Pose p=poses.get(b.name());
             Mat parent=b.parent().isEmpty()?base:result.get(b.parent());

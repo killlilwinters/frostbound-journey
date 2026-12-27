@@ -1,6 +1,5 @@
 package moblab;
 
-import com.google.gson.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
@@ -108,7 +107,10 @@ final class Viewer {
         try {
             Moblab.workers.execute(()->{
                 try {
-                    if(reload || preview==null || !name.equals(lastName)) preview=new Preview(assets,o,false);
+                    if(reload || preview==null || !name.equals(lastName) || preview.size!=size) {
+                        assets.checked.clear();
+                        preview=new Preview(assets,o,false);
+                    }
                     Rig rig=preview.rigs.getFirst();
                     String mix=rig.animation(o);
                     boolean updated=previous!=rig || !mix.equals(lastClip);

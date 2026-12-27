@@ -1,6 +1,5 @@
 package moblab;
 
-import com.google.gson.*;
 import java.io.*;
 import java.util.*;
 import static moblab.Assets.*;
@@ -17,7 +16,7 @@ final class Scene {
         if(value.isJsonObject()) data=value.getAsJsonObject();
         else {
             String path=value.getAsString();
-            if(path.startsWith("{")) data=JsonParser.parseString(path).getAsJsonObject();
+            if(path.startsWith("{")) data=Json.parse(path).getAsJsonObject();
             else {
                 require(path.endsWith(".json"),"Use a checkout-relative scene.json");
                 byte[] source=assets.bytes(path);
@@ -63,7 +62,7 @@ final class Scene {
                 double f=(time-prev)/(t-prev);
                 if(key.has("at")) {
                     V p=V.read(state.get("at")).mix(V.read(key.get("at")),f);
-                    state.add("at",JSON.toJsonTree(new double[]{p.x,p.y,p.z}));
+                    state.add("at",Json.tree(new double[]{p.x,p.y,p.z}));
                 }
                 for(String k:List.of("yaw","pitch","roll","scale","walk","lookYaw","lookPitch","thread","rear")) if(key.has(k)) {
                     double a=num(state,k,k.equals("scale")?1:0);

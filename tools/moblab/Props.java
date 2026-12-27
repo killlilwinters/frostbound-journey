@@ -33,7 +33,7 @@ final class Props {
         item(assets,out,item,world);
     }
     static String asset(String name,String kind) {
-        return (name.startsWith("frostbound:")?"frostbound:":"minecraft:")+kind+"/"+id(name.substring(name.indexOf(':')+1));
+        return (name.contains(":")?id(name.substring(0,name.indexOf(':')))+":":"minecraft:")+kind+"/"+id(name.substring(name.indexOf(':')+1));
     }
     static void item(Assets assets,List<Quad> out,String item,Mat m) throws IOException {
         Skin skin=assets.skin(asset(item,"item"));

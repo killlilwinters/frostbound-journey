@@ -1,19 +1,18 @@
 package moblab;
 
-import com.google.gson.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.*;
 import java.util.zip.*;
 import javax.imageio.ImageIO;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 final class Assets {
-    static final String BASE = "src/main/resources/assets/frostbound/";
-    static final String GEO = BASE + "geckolib/models/entity/";
-    static final String VANILLA = "C:/dev/christmas-minecraft-mod/run/pack/prod/mc/versions/26.4.1/26.4.1.jar";
-    static final Gson JSON = new GsonBuilder().disableHtmlEscaping().create();
+    static final String VANILLA=System.getenv("MOBLAB_VANILLA");
+    final String base,geo,namespace;
+    final JsonObject config;
     static final int LIMIT = 2 << 20;
     static final Map<String, Rig> rigs = cache(48);
     static final Map<String, Skin> skins = cache(96);
@@ -21,6 +20,7 @@ final class Assets {
     final Path root;
     final String ref;
     final Map<String,byte[]> snapshot = new HashMap<>();
+    final Set<Path> checked=new HashSet<>();
 
     static <T> Map<String,T> cache(int limit) {
         return Collections.synchronizedMap(new LinkedHashMap<>(16, .75f, true) {
@@ -56,7 +56,7 @@ final class Assets {
         return o.has(key) ? o.getAsJsonArray(key) : new JsonArray();
     }
     static JsonObject json(byte[] data) {
-        return JsonParser.parseString(new String(data,UTF_8)).getAsJsonObject();
+        return Json.parse(new String(data,UTF_8)).getAsJsonObject();
     }
     static String fmt(String pattern,Object... args) { return String.format(Locale.US,pattern,args); }
 
@@ -64,28 +64,67 @@ final class Assets {
         Path p = Path.of(path);
         require(p.isAbsolute() && !path.startsWith("\\\\") && !path.startsWith("//"),"Use a local absolute root");
         root = p.toRealPath();
-        require(Files.isDirectory(file(GEO)), "Expected a Frostbound checkout");
-        this.ref = ref;
+        this.ref=ref;
+        Path settings=file("moblab.json");
+        if(!Files.isRegularFile(settings)) settings=file("tools/moblab/moblab.json");
+        if(Files.isRegularFile(settings)) {
+            try(var in=Files.newInputStream(settings)) { config=json(read(in)); }
+        } else config=new JsonObject();
+        String detected=str(config,"namespace","");
+        String resources=str(config,"assets","src/main/resources/assets");
+        if(detected.isEmpty()) {
+            try(var dirs=Files.list(file(resources))) {
+                for(Path child:dirs.toList()) {
+                    String name=child.getFileName().toString();
+                    if(Files.isDirectory(file(resources+"/"+name+"/geckolib/models/entity"))) {
+                        require(detected.isEmpty(),"Multiple asset namespaces. Set namespace in moblab.json");
+                        detected=name;
+                    }
+                }
+            }
+        }
+        namespace=id(detected);
+        base=resources+"/"+namespace+"/";
+        geo=base+"geckolib/models/entity/";
+        require(Files.isDirectory(file(geo)),"Expected a GeckoLib checkout");
     }
     Path file(String relative) throws IOException {
         require(relative.matches("[a-zA-Z0-9._/ -]+") && !relative.contains("..") && !relative.startsWith("/"), "Invalid relative path");
         Path p = root.resolve(relative);
-        Path parent = p;
-        while (!Files.exists(parent, LinkOption.NOFOLLOW_LINKS)) parent = parent.getParent();
-        require(parent.toRealPath().startsWith(root), "Path outside root");
+        check(p);
         return p;
     }
-    Path output(String suffix) throws IOException {
+    BasicFileAttributes check(Path p) throws IOException {
+        if(p.equals(root)) return null;
+        Path parent=p.getParent();
+        if(!parent.equals(root) && !checked.contains(parent)) {
+            var attributes=check(parent);
+            if(attributes==null) return null;
+            require(attributes.isDirectory(),"Expected directory "+parent);
+            checked.add(parent);
+        }
+        try {
+            var attrs=Files.readAttributes(p,BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
+            require(!attrs.isSymbolicLink() && !attrs.isOther(),"Links are outside the asset contract");
+            return attrs;
+        } catch(NoSuchFileException absent) { return null; }
+    }
+    Path outputDirectory() throws IOException {
         Path out = root;
         for (String part : List.of("run","moblab")) {
             out = out.resolve(part);
-            try { Files.createDirectory(out); } catch (FileAlreadyExistsException ignored) {}
-            require(out.toRealPath().equals(out), "Output directory must be local to checkout");
+            if(!Files.exists(out,LinkOption.NOFOLLOW_LINKS)) {
+                try { Files.createDirectory(out); } catch (FileAlreadyExistsException ignored) {}
+            }
+            require(check(out).isDirectory() && out.toRealPath().equals(out), "Output directory must be local to checkout");
         }
-        return Files.createTempFile(out,"mob-",suffix);
+        return out;
+    }
+    Path output(String suffix) throws IOException {
+        return Files.createTempFile(outputDirectory(),"mob-",suffix);
     }
     List<String> names() throws IOException {
-        Path base = file(GEO);
+        Path base = file(geo);
         try (var files = Files.walk(base,6)) {
             return files.filter(p -> p.toString().endsWith(".geo.json"))
                 .map(p -> base.relativize(p).toString().replace('\\','/').replace(".geo.json","")).sorted().toList();
@@ -126,21 +165,23 @@ final class Assets {
         } finally { proc.destroy(); }
     }
     static synchronized byte[] vanilla(String path) throws IOException {
+        require(VANILLA!=null && !VANILLA.isBlank(),"Set MOBLAB_VANILLA to the game jar to use game assets");
         if (jar==null) jar=new ZipFile(VANILLA);
         ZipEntry entry = jar.getEntry("assets/minecraft/"+path);
         if (entry==null) return null;
         try (var in=jar.getInputStream(entry)) { return read(in); }
     }
     String stamp(String relative) throws IOException {
-        Path p=file(relative);
-        if (!Files.exists(p)) return p+"-";
-        return p+":"+Files.getLastModifiedTime(p)+":"+Files.size(p);
+        Path p=root.resolve(relative);
+        var attrs=check(p);
+        if(attrs==null) return p+"-";
+        return p+":"+attrs.lastModifiedTime().to(java.util.concurrent.TimeUnit.NANOSECONDS)+":"+attrs.size();
     }
     Rig rig(String name,String variant) throws IOException {
         id(name);
         if (variant.isEmpty() && (name.equals("gift_mimic") || name.equals("runaway_parcel"))) variant="red";
-        String texture=BASE+"textures/entity/"+name+(variant.isEmpty()?"":"_"+id(variant));
-        List<String> paths=List.of(GEO+name+".geo.json", BASE+"geckolib/animations/entity/"+name+".animation.json",
+        String texture=base+"textures/entity/"+name+(variant.isEmpty()?"":"_"+id(variant));
+        List<String> paths=List.of(geo+name+".geo.json", base+"geckolib/animations/entity/"+name+".animation.json",
                 texture+".png",texture+"_glowmask.png");
         StringBuilder key=new StringBuilder();
         if (ref.isEmpty()) {
@@ -155,12 +196,12 @@ final class Assets {
         return rig;
     }
     Skin skin(String path) throws IOException {
-        boolean mod=path.startsWith("frostbound:");
+        boolean mod=path.startsWith(namespace+":");
         String rel="textures/"+id(path.substring(path.indexOf(':')+1))+".png";
-        String key=mod?stamp(BASE+rel):rel;
+        String key=mod?stamp(base+rel):rel;
         Skin skin=skins.get(key);
         if(skin==null) {
-            byte[] data=mod?bytes(BASE+rel):vanilla(rel);
+            byte[] data=mod?bytes(base+rel):vanilla(rel);
             require(data!=null,"Missing "+path);
             skin=new Skin(data);
             if(skin.pixels.length<=32768) skins.put(key,skin);

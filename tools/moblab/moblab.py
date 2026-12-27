@@ -4,6 +4,7 @@ import http.client
 import json
 import os
 from pathlib import Path
+import shutil
 import socket
 import subprocess
 import sys
@@ -11,7 +12,7 @@ import time
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-JDK = Path(r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot")
+CONFIG = next((p for p in (ROOT / "moblab.json", HERE / "moblab.json") if p.exists()), None)
 PORT = int(os.environ.get("MOBLAB_PORT", "47321"))
 HOST = "127.0.0.1"
 INIT = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
@@ -43,12 +44,26 @@ def running():
         return False
 
 
-def launch():
-    home = JDK if JDK.exists() else Path(os.environ["JAVA_HOME"])
-    cache = Path(os.environ.get("GRADLE_USER_HOME", Path.home() / ".gradle"))
-    gson = next((cache / "caches/modules-2/files-2.1/com.google.code.gson/gson/2.15.0").glob("*/gson-2.15.0.jar"), None)
-    if not gson:
-        raise RuntimeError("Gson 2.15.0 missing from the Gradle cache")
+def java():
+    installed = sorted((Path(os.environ.get("ProgramFiles", "")) / "Eclipse Adoptium").glob("jdk-25*/bin"))
+    if installed:
+        binary = installed[-1]
+    elif "JAVA_HOME" in os.environ:
+        binary = Path(os.environ["JAVA_HOME"]) / "bin"
+    elif shutil.which("javac"):
+        binary = Path(shutil.which("javac")).parent
+    else:
+        raise RuntimeError("Install JDK 25 or set JAVA_HOME")
+    if CONFIG and "MOBLAB_VANILLA" not in os.environ:
+        jar = json.loads(CONFIG.read_text(encoding="utf-8")).get("vanillaJar")
+        if jar:
+            path = ROOT / jar
+            if not path.exists() and (ROOT / ".git").is_file():
+                common = subprocess.check_output(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                                 cwd=ROOT, text=True).strip()
+                path = Path(common).parent / jar
+            if path.is_file():
+                os.environ["MOBLAB_VANILLA"] = str(path)
     sources = sorted(HERE.glob("*.java"))
     key = hashlib.sha256(b"".join(p.read_bytes() for p in sources)).hexdigest()[:16]
     out = ROOT / "run" / "moblab"
@@ -58,16 +73,20 @@ def launch():
             raise RuntimeError(f"Unexpected output link at {folder}")
         folder.mkdir(exist_ok=True)
     if not (classes / "ready").exists():
-        subprocess.run([home / "bin/javac", "-J-Xmx128m", "-J-XX:ActiveProcessorCount=2",
-                        "-encoding", "UTF-8", "-cp", gson, "-d", classes, *sources], check=True)
+        subprocess.run([binary / "javac", "-J-Xmx128m", "-J-XX:ActiveProcessorCount=2",
+                        "-encoding", "UTF-8", "-d", classes, *sources], check=True)
         (classes / "ready").touch()
+    return [binary / "java", "-Xms16m", "-Xmx320m", "-XX:ActiveProcessorCount=3", "-XX:+UseSerialGC",
+            f"-Dmoblab.port={PORT}", "-cp", classes]
+
+
+def launch():
+    command = java()
     flags = 0
     if os.name == "nt":
         flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS | subprocess.CREATE_NEW_PROCESS_GROUP
-    with (out / f"server-{PORT}.log").open("ab") as log:
-        return subprocess.Popen([home / "bin/java", "-Xms16m", "-Xmx320m", "-XX:ActiveProcessorCount=3",
-                                 "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=3", f"-Dmoblab.port={PORT}",
-                                 "-cp", os.pathsep.join(map(str, (classes, gson))), "moblab.Moblab"],
+    with (ROOT / "run" / "moblab" / f"server-{PORT}.log").open("ab") as log:
+        return subprocess.Popen([*command, "moblab.Moblab"],
                                 cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                                 creationflags=flags, start_new_session=os.name != "nt")
 
@@ -106,8 +125,11 @@ def call(tool, **args):
 
 
 def main():
-    start()
     tool = sys.argv[1] if len(sys.argv) > 1 else "help"
+    if tool == "compare":
+        subprocess.run([*java(), "moblab.Compare", *sys.argv[2:]], cwd=ROOT, check=True)
+        return
+    start()
     if tool == "serve":
         print(f"http://{HOST}:{PORT}/mcp")
     elif tool == "stdio":

@@ -1,6 +1,5 @@
 package moblab;
 
-import com.google.gson.*;
 import java.io.*;
 import java.util.*;
 import static java.lang.Math.*;
@@ -107,7 +106,7 @@ final class Routes {
     static JsonObject key(double t,V point) {
         JsonObject k=new JsonObject();
         k.addProperty("t",t);
-        k.add("at",JSON.toJsonTree(new double[]{point.x,point.y,point.z}));
+        k.add("at",Json.tree(new double[]{point.x,point.y,point.z}));
         return k;
     }
     static String xyz(V p) { return fmt("[%.2f, %.2f, %.2f]",p.x,p.y,p.z); }

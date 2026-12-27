@@ -1,6 +1,5 @@
 package moblab;
 
-import com.google.gson.*;
 import com.sun.net.httpserver.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
@@ -42,11 +41,11 @@ public final class Moblab {
                 case "player","grid","dark","baby","raw","replace","busy","laden","chested","redNose","saddled","tamed","unarmored","phased","details" -> "boolean";
                 default -> "string";
             };
-            fields.add(key,JSON.toJsonTree(Map.of("type",type)));
+            fields.add(key,Json.tree(Map.of("type",type)));
         }
         fields.getAsJsonObject("root").addProperty("description","Absolute path to your Frostbound checkout");
         var schema=Map.of("type","object","properties",fields,"required",("root "+required).trim().split(" "),"additionalProperties",false);
-        tools.put(name,JSON.toJsonTree(Map.of("name",name,"description",desc,"inputSchema",schema)).getAsJsonObject());
+        tools.put(name,Json.tree(Map.of("name",name,"description",desc,"inputSchema",schema)).getAsJsonObject());
     }
 
     static void validate(String name,JsonObject o) {
@@ -91,7 +90,7 @@ public final class Moblab {
             Path path=assets.output(".png");
             byte[] data=png(image);
             Files.write(path,data);
-            message+="  "+image.getWidth()+"x"+image.getHeight()+"\n"+path;
+            message+="\n"+image.getWidth()+"x"+image.getHeight()+"\n"+path;
             int edge=Math.max(image.getWidth(),image.getHeight());
             if(edge>1600 || data.length>1500000) {
                 double k=Math.min(1,1440./edge);
@@ -101,9 +100,9 @@ public final class Moblab {
                 g.drawImage(image,0,0,small.getWidth(),small.getHeight(),null); g.dispose();
                 data=png(small);
             }
-            contents.add(JSON.toJsonTree(Map.of("type","text","text",message)));
-            contents.add(JSON.toJsonTree(Map.of("type","image","mimeType","image/png","data",Base64.getEncoder().encodeToString(data))));
-        } else contents.add(JSON.toJsonTree(Map.of("type","text","text",message)));
+            contents.add(Json.tree(Map.of("type","text","text",message)));
+            contents.add(Json.tree(Map.of("type","image","mimeType","image/png","data",Base64.getEncoder().encodeToString(data))));
+        } else contents.add(Json.tree(Map.of("type","text","text",message)));
         JsonObject result=new JsonObject(); result.add("content",contents);
         return result;
     }
@@ -122,7 +121,7 @@ public final class Moblab {
     static Object rpc(JsonObject request) {
         JsonElement id=request.get("id");
         if(!"2.0".equals(str(request,"jsonrpc","")) || !request.has("method"))
-            return error(-32600,"Invalid request",JsonNull.INSTANCE);
+            return error(-32600,"Invalid request",JsonValue.NULL);
         if(id==null) return null;
         String method=str(request,"method","");
         JsonObject p=obj(request,"params");
@@ -167,9 +166,9 @@ public final class Moblab {
             last=System.nanoTime();
             Object result;
             try { result=rpc(json(body)); }
-            catch(Exception | StackOverflowError e) { result=error(-32700,"Invalid JSON-RPC request",JsonNull.INSTANCE); }
+            catch(Exception | StackOverflowError e) { result=error(-32700,"Invalid JSON-RPC request",JsonValue.NULL); }
             if(result==null) { x.sendResponseHeaders(202,-1); return; }
-            byte[] data=JSON.toJson(result).getBytes(UTF_8);
+            byte[] data=Json.encode(result).getBytes(UTF_8);
             x.getResponseHeaders().set("Content-Type","application/json");
             x.sendResponseHeaders(200,data.length);
             x.getResponseBody().write(data);

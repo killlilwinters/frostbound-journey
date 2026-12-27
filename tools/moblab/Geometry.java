@@ -1,6 +1,5 @@
 package moblab;
 
-import com.google.gson.*;
 import java.util.*;
 import static java.lang.Math.*;
 import static moblab.Assets.*;
@@ -83,16 +82,14 @@ final class Cube {
             UV f;
             if(uv.isJsonArray()) {
                 V p=V.read(uv);
-                f=UV.box(p.x,p.y,floor(size.x),floor(size.y),floor(size.z),side);
+                f=UV.box(p.x,p.y,size.x,size.y,size.z,side);
             } else {
                 if(!uv.getAsJsonObject().has(DIR[side])) continue;
                 JsonObject face=uv.getAsJsonObject().getAsJsonObject(DIR[side]);
                 V p=V.read(face.get("uv")), d=V.read(face.get("uv_size"));
                 f=new UV(p.x,p.y,d.x,d.y,(int)num(face,"uv_rotation",0)/90);
-                if(side>=4) {
-                    if(mirror) dest=side^1;
-                    f=new UV(p.x+d.x,p.y+d.y,-d.x,-d.y,f.turns());
-                }
+                if(side>=4 && mirror) dest=side^1;
+                if(dest==5) f=new UV(p.x,p.y+d.y,d.x,-d.y,f.turns());
             }
             faces[dest]=mirror?f.flip():f;
         }

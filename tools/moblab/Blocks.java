@@ -1,6 +1,5 @@
 package moblab;
 
-import com.google.gson.*;
 import java.io.*;
 import java.util.*;
 import static moblab.Assets.*;
@@ -15,7 +14,7 @@ final class Blocks {
         require(depth<12,"Recursive model "+name);
         if(models.containsKey(name)) return models.get(name);
         String path="models/"+id(name.substring(name.indexOf(':')+1))+".json";
-        byte[] data=name.startsWith("frostbound:")?assets.bytes(BASE+path):vanilla(path);
+        byte[] data=name.startsWith(assets.namespace+":")?assets.bytes(assets.base+path):vanilla(path);
         require(data!=null,"No block model "+name);
         JsonObject model=json(data);
         if(model.has("parent")) {
@@ -48,6 +47,16 @@ final class Blocks {
     }
     void add(List<Quad> out,String block,V at) throws IOException {
         boolean water=block.equals("water") || block.equals("minecraft:water");
+        JsonObject palette=obj(assets.config,"materials");
+        if(palette.has(block) || block.startsWith("#")) {
+            int color=Raster.color(str(palette,block,block));
+            if(water) color=0x99000000|(color&0xffffff);
+            Material paint=new Material(new Skin(color),null,1,1,1,water);
+            V[] points=Cube.vertices(Mat.I.move(at.mul(16)),V.ZERO,new V(16,water?14:block.equals("snow")?2:16,16));
+            for(int i=0;i<6;i++) out.add(new Quad(points,i,new UV(0,0,1,1,0),paint,block));
+            require(out.size()<=10000,"Too many block faces");
+            return;
+        }
         if(block.equals("snow")) block="snow_height2";
         JsonObject model=load(Props.asset(water?"snow_block":block,"block"),0);
         JsonObject textures=obj(model,"textures");

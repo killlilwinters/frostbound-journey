@@ -1,6 +1,5 @@
 package moblab;
 
-import com.google.gson.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
