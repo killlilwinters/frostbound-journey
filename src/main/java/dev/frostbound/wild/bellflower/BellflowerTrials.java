@@ -122,7 +122,10 @@ public final class BellflowerTrials {
         ServerPlayer watcher = t.makeMockServerPlayerInLevel();
         watcher.snapTo(t.absoluteVec(new Vec3(12.5, 2, 12.5)));
         boolean[] gone = {false};
-        t.onEachTick(() -> gone[0] |= !flower(t));
+        t.onEachTick(() -> {
+            gone[0] |= !flower(t);
+            watcher.connection.chunkSender.onChunkBatchReceivedByClient(64);                                      // it never answers by itself, and then it is sent no more land than what it has seen first
+        });
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(bee.onGround(), "It hangs in the air"))
             .thenExecute(() -> t.assertTrue(bee.perform(t.getLevel()), "It does not find the way round the wall"))
