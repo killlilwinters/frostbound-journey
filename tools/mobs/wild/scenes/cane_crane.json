@@ -1,0 +1,16 @@
+{
+  "duration": 14,
+  "blocks": [
+    {"block": "snow_block", "at": [-3, -1, -3], "size": [5, 1, 6]},
+    {"block": "snow_block", "at": [2, -1, -3], "size": [1, 1, 2]},
+    {"block": "snow_block", "at": [2, -1, 1], "size": [1, 1, 2]},
+    {"block": "snow_block", "at": [3, -1, -3], "size": [1, 1, 6]},
+    {"block": "frostbound:cherry_syrup_ice", "at": [2, -1, -1], "size": [1, 1, 2]},
+    {"block": "spruce_log", "at": [0, 0, 0], "size": [1, 3, 1]}
+  ],
+  "actors": [
+    {"mob": "cane_crane", "at": [-2, 0, 0.5], "yaw": -90,
+     "keys": [{"t": 0, "walk_to": [2.5, 0, 0], "then": {"animation": "misc.stand"}, "patience": 8, "otherwise": {"animation": "misc.idle"}},
+              {"t": 7, "animation": "misc.tug"}, {"t": 10, "animation": "misc.plop"}, {"t": 11, "animation": "misc.look"}]}
+  ]
+}
