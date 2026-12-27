@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:starlight_fruit"
+    },
+    "title": {
+      "translate": "advancement.frostbound.light_meal"
+    },
+    "description": {
+      "translate": "advancement.frostbound.light_meal.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "frostbound:item/lantern_squirrel_spawn_egg"
+  }
+}

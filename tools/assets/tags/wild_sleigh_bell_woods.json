@@ -1,0 +1,10 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:postal_owl",
+    "frostbound:trace_hound"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:postal_owl",
+    "frostbound:trace_hound"
+  ]
+}

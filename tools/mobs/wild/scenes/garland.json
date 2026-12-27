@@ -1,0 +1,15 @@
+{
+  "duration": 10,
+  "blocks": [
+    {"block": "snow_block", "at": [-3, -1, -3], "size": [7, 1, 6]},
+    {"block": "spruce_log", "at": [3, 0, 1], "size": [1, 9, 1]},
+    {"block": "spruce_leaves", "at": [-3, 6, -2], "size": [7, 3, 4]},
+    {"block": "frostbound:silver_tinsel_vine", "at": [-2, 3, 0], "size": [1, 3, 1]},
+    {"block": "frostbound:gold_tinsel_vine", "at": [-1, 4, 1], "size": [1, 2, 1]},
+    {"block": "frostbound:silver_tinsel_vine", "at": [2, 2, 1], "size": [1, 4, 1]}
+  ],
+  "actors": [
+    {"mob": "garland", "at": [0.5, 2.7, 0.5], "yaw": 0, "animation": "misc.idle", "keys": [{"t": 2.5, "animation": "attack.gather"}, {"t": 3.7, "animation": "attack.whip", "at": [0.5, 2.7, 0.5]}, {"t": 3.9, "at": [1, 0.1, -0.4]}, {"t": 4.2, "animation": "attack.hold", "at": [1, 1.45, -0.4]}, {"t": 5.1, "at": [0.5, 3.55, 0.5]}, {"t": 8, "at": [0.5, 3.55, 0.5], "animation": "attack.lose"}, {"t": 8.8, "at": [0.5, 2.7, 0.5], "animation": "misc.idle"}]},
+    {"player": true, "at": [1, 0, -0.4], "yaw": 200, "keys": [{"t": 4.15, "at": [1, 0, -0.4]}, {"t": 4.22, "at": [1, 1.85, -0.4], "roll": 180}, {"t": 5.1, "at": [0.5, 3.95, 0.5]}, {"t": 8, "at": [0.5, 3.95, 0.5]}, {"t": 8.9, "at": [0.5, 1.8, 0.5]}, {"t": 9.0, "at": [0.5, 0, 0.5], "roll": 0}]}
+  ]
+}
