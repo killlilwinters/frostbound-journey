@@ -312,12 +312,13 @@ def carder():
     def band(f):
         f.material(PLUM[2:6], grain=.5, fall=.2)
     head.cube((-3, 28.8, -3), (6, 1, 6), band, inflate=.3)
-    head.cube((-2, 36.6, -2), (4, 3, 4), strands(FLAX[1:]))
-    head.cube((-2, 37.6, -2), (4, 1, 4), band, inflate=.22)
-    wisp = head.bone('wisp', (0, 39.4, 0), (18, 0, 0))
-    wisp.cube((-1, 39.2, -1), (2, 4, 2), strands(FLAX[2:]))
-    wisp2 = wisp.bone('wisp_2', (0, 43, 0), (34, 0, 8))
-    wisp2.cube((-.5, 42.7, -.5), (1, 4, 1), strands(FLAX[3:]), inflate=.12)
+    head.cube((-2, 36.6, -2), (4, 1, 4), band)                                            # tied once more on top, and above that it stands apart like a sheaf
+    wisp = head.bone('wisp', (0, 37.2, 0))
+    wisp.cube((-1, 37.2, -1), (2, 4, 2), lambda f: (strands(FLAX[1:])(f), f.tatter(1)))
+    for k, (x, z, lean, tall) in enumerate(((1, 0, 34, 5), (.7, .7, 44, 4), (0, 1, 30, 5), (-.7, .7, 46, 4), (-1, 0, 38, 5), (-.7, -.7, 40, 4), (0, -1, 36, 4), (.7, -.7, 48, 4))):
+        stalk = wisp.bone(f'stalk_{k}', (x, 37.2, z), (-z * lean, 0, x * lean))
+        stalk.cube((x - 1, 37, z - .5) if abs(z) > .8 else (x - .5, 37, z - 1) if abs(x) > .8 else (x - .5, 37, z - .5), (2, tall, 1) if abs(z) > .8 else (1, tall, 2) if abs(x) > .8 else (1, tall, 1),
+                   lambda f: (strands(FLAX[2:])(f), f.tatter(2)))
     for side, sx in SIDES:                                                                # and it falls down on both sides, straight as rain
         lock = head.bone(f'lock_{side}', (sx * 3.2, 35, .5), (0, 0, sx * 5))
         lock.cube((sx * 3.5 - .5, 23.4, -1.5), (1, 12, 4), lambda f: (strands(FLAX[1:6], 1.6)(f), f.tatter(4)), mirror=sx > 0, share='lock')
@@ -348,7 +349,7 @@ def carder():
 
     # -------------------------------------------------------------------------------------------------- how it moves
     def loose(a, cycles=1, amp=1.0):
-        a.wave('wisp', (5 * amp, 0, 4 * amp), cycles=cycles).wave('wisp_2', (9 * amp, 0, 7 * amp), phase=.2, cycles=cycles)
+        a.wave('wisp', (3 * amp, 0, 3 * amp), cycles=cycles)
         a.wave('lock_r', (2.5 * amp, 0, 0), phase=.1, cycles=cycles).wave('lock_l', (2.5 * amp, 0, 0), phase=.3, cycles=cycles).wave('lock_b', (3 * amp, 0, 0), phase=.5, cycles=cycles)
 
     def empty(a):
@@ -378,7 +379,7 @@ def carder():
     a.rot('arm_l', (0, (-60, 0, 10)), (.4, (-34, 0, -6))).rot('fore_r', (0, (-10, 0, 0)), (.12, (44, 0, 0)), (.24, (48, 0, 0)), (.4, (0, 0, 0))).rot('fore_l', (0, (10, 0, 0)), (.4, NONE))
     a.rot('leg_r', (0, (14, 0, 0)), (.14, (-30, 0, 0)), (.4, (-16, 0, 0))).rot('leg_l', (0, (-12, 0, 0)), (.14, (26, 0, 0)), (.4, (14, 0, 0)))
     a.pos('root', (0, NONE), (.14, (0, -1.2, 0)), (.4, (0, -.4, 0)))
-    a.rot('lock_b', (0, NONE), (.14, (-24, 0, 0)), (.4, NONE)).rot('wisp', (0, NONE), (.12, (-40, 0, 0)), (.3, (20, 0, 0)), (.4, NONE))
+    a.rot('lock_b', (0, NONE), (.14, (-24, 0, 0)), (.4, NONE)).rot('wisp', (0, NONE), (.12, (-16, 0, 0)), (.3, (10, 0, 0)), (.4, NONE))
     empty(a)
 
     a = r.anim('attack.wind', .8, True)                                                   # hand over hand. It leans back, as one does with a heavy fish

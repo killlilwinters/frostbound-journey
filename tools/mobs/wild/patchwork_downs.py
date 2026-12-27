@@ -134,8 +134,8 @@ def patchwork_lamb():
                     if (x + 2 * y) % 4 == 0:
                         a[y, x] = mix(a[y, x], OAT[1], .3)
     tuft = head.bone('tuft', (0, 15, -7))
-    tuft.cube((-2.5, 14.4, -9), (5, 3, 6), fleece, inflate=.22)
-    tuft.cube((-1.5, 14, -9.9), (3, 2, 1), fleece)
+    tuft.cube((-3, 13.9, -8.3), (6, 3, 4), fleece, inflate=.22)                           # pulled down over the ears like a cap
+    tuft.cube((-1.5, 14.6, -9.8), (3, 2, 2), fleece, inflate=.1)
     for side, sx, cloth in (('r', -1, ROSE), ('l', 1, SAGE)):
         def flap(f, cloth=cloth):
             f.material(cloth[1:], grain=.5, fall=.9)
