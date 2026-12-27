@@ -101,7 +101,7 @@ def lantern_squirrel():
                     if f.rng.random() < .25 + .75 * near:
                         side[y, x] = C(LIGHT[int(np.clip(round(.4 + 3 * near + f.rng.normal(0, .5)), 0, 4))])
         f.glow_all()
-    up.bone('shine', (0, 7.5, 7)).cube((-2, 4.4, 5.2), (4, 6, 4), through, inflate=.55)
+    up.bone('shine', (0, 7.5, 7)).cube((-2, 4.4, 5.2), (4, 6, 4), through, inflate=.72)
     tip = up.bone('tail_tip', (0, 12, 7.4), (18, 0, 0))
     tip.cube((-2, 11.4, 5.9), (4, 4, 5), plume)
 
