@@ -1,6 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
+  "category": "building",
   "ingredients": [
     "frostbound:white_candy_block",
     "minecraft:pink_dye"
@@ -8,5 +8,6 @@
   "result": {
     "id": "frostbound:lollipop_pink_swirl",
     "count": 1
-  }
+  },
+  "group": "lollipop_swirl"
 }

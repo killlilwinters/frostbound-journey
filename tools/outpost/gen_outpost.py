@@ -99,7 +99,7 @@ def loot():
         write(DATA / f"loot_table/chests/{name}.json", dict(type="minecraft:chest", pools=pools, random_sequence=NS+"chests/"+name))
     for name in ("cracked_glacial_wall", "war_banner", "weapon_rack", "ice_ballista", "ice_dart_trap", "frost_spike_trap"):
         write(DATA / f"loot_table/blocks/{name}.json", dict(type="minecraft:block", pools=[pool(NS+name)]))
-    write(DATA / "recipe/weapon_rack.json", dict(type="minecraft:crafting_shaped", pattern=["I I","SSS","P P"],
+    write(DATA / "recipe/weapon_rack.json", dict(type="minecraft:crafting_shaped", category="misc", pattern=["I I","SSS","P P"],
            key=dict(I="minecraft:iron_ingot", S="minecraft:stick", P="minecraft:spruce_planks"), result=dict(id=NS+"weapon_rack")))
 
 

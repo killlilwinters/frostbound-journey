@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:everburning_hearth_candle"
+      }
+    },
+    "has_enchanted_beeswax": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:enchanted_beeswax"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_enchanted_beeswax"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:everburning_hearth_candle"
+    ]
+  }
+}

@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import burning  # noqa: E402
+import unlock  # noqa: E402
 import tale_assets as tales  # noqa: E402
 from boxmodel import box  # noqa: E402
 
@@ -810,8 +811,9 @@ def brewing(r: str):
 def recipes() -> None:
     r = os.path.join(DATA, NS, "recipe")
 
-    def shaped(name: str, pattern: list[str], key: dict[str, str], result: str, count: int = 1, cat: str = "building") -> None:
-        w(os.path.join(r, name + ".json"), {"type": "minecraft:crafting_shaped", "category": cat, "pattern": pattern,
+    def shaped(name: str, pattern: list[str], key: dict[str, str], result: str, count: int = 1, cat: str = "building",
+               group: str | None = None) -> None:
+        w(os.path.join(r, name + ".json"), {"type": "minecraft:crafting_shaped", "category": cat, **({"group": group} if group else {}), "pattern": pattern,
                                             "key": key, "result": {"id": result, "count": count}})
 
     def shapeless(name: str, ingredients: list[str], result: str, count: int = 1, cat: str = "misc",
@@ -822,8 +824,9 @@ def recipes() -> None:
             obj["group"] = group
         w(os.path.join(r, name + ".json"), obj)
 
-    def cook(name: str, kind: str, ingredient: str, result: str, xp: float, time: int, cat: str = "misc") -> None:
-        w(os.path.join(r, name + ".json"), {"type": f"minecraft:{kind}", "category": cat, "ingredient": ingredient,
+    def cook(name: str, kind: str, ingredient: str, result: str, xp: float, time: int, cat: str = "misc",
+             group: str | None = None) -> None:
+        w(os.path.join(r, name + ".json"), {"type": f"minecraft:{kind}", "category": cat, **({"group": group} if group else {}), "ingredient": ingredient,
                                             "result": {"id": result}, "experience": xp, "cookingtime": time})
 
     def cut(name: str, ingredient: str, result: str, count: int = 1) -> None:
@@ -831,28 +834,28 @@ def recipes() -> None:
                                             "result": {"id": result, "count": count}})
 
     n = lambda s: f"{NS}:{s}"  # noqa: E731
-    cook("aurora_star_ingot_from_smelting", "smelting", n("raw_aurora_star"), n("aurora_star_ingot"), 1.0, 200)
-    cook("aurora_star_ingot_from_blasting", "blasting", n("raw_aurora_star"), n("aurora_star_ingot"), 1.0, 100)
+    cook("aurora_star_ingot_from_smelting", "smelting", n("raw_aurora_star"), n("aurora_star_ingot"), 1.0, 200, group="aurora_star_ingot")
+    cook("aurora_star_ingot_from_blasting", "blasting", n("raw_aurora_star"), n("aurora_star_ingot"), 1.0, 100, group="aurora_star_ingot")
     shaped("aurora_star_block", ["###", "###", "###"], {"#": n("aurora_star_ingot")}, n("aurora_star_block"))
-    shapeless("aurora_star_ingot_from_block", [n("aurora_star_block")], n("aurora_star_ingot"), 9)
+    shapeless("aurora_star_ingot_from_block", [n("aurora_star_block")], n("aurora_star_ingot"), 9, group="aurora_star_ingot")
     shapeless("peppermint_planks", [n("peppermint_log")], n("peppermint_planks"), 4, "building", "planks")
     shapeless("peppermint_planks_from_stripped", [n("stripped_peppermint_log")], n("peppermint_planks"), 4, "building", "planks")
     shaped("empty_mug", ["# #", " # "], {"#": "minecraft:brick"}, n("empty_mug"), 3, "misc")
-    shapeless("hot_cocoa_mug", [n("hot_cocoa_bucket"), n("empty_mug"), n("empty_mug"), n("empty_mug")], n("hot_cocoa_mug"), 3, "misc")
+    shapeless("hot_cocoa_mug", [n("hot_cocoa_bucket"), n("empty_mug"), n("empty_mug"), n("empty_mug")], n("hot_cocoa_mug"), 3, "misc", group="hot_cocoa_mug")
     # winter gear
-    shaped("red_pom_pom_beanie", [" S ", "RRR", "R R"], {"S": "minecraft:white_wool", "R": "minecraft:red_wool"}, n("red_pom_pom_beanie"), 1, "equipment")
+    shaped("red_pom_pom_beanie", [" S ", "RRR", "R R"], {"S": "minecraft:white_wool", "R": "minecraft:red_wool"}, n("red_pom_pom_beanie"), 1, "equipment", group="red_pom_pom_beanie")
     shaped("santa_hat", ["  S", " R ", "WWW"], {"S": "minecraft:white_wool", "R": "minecraft:red_wool", "W": "minecraft:white_wool"}, n("santa_hat"), 1, "equipment")
     shaped("fur_trapper_hat", ["LHL", "H H"], {"L": "minecraft:leather", "H": "minecraft:rabbit_hide"}, n("fur_trapper_hat"), 1, "equipment")
     shaped("elf_cap", [" G ", "GRG", "R R"], {"G": "minecraft:green_wool", "R": "minecraft:red_wool"}, n("elf_cap"), 1, "equipment")
     shaped("woolen_ear_flap_hat", ["BBB", "W W"], {"B": "minecraft:blue_wool", "W": "minecraft:white_wool"}, n("woolen_ear_flap_hat"), 1, "equipment")
-    shaped("fur_lined_parka", ["H H", "LWL", "LHL"], {"H": "minecraft:rabbit_hide", "L": "minecraft:leather", "W": "#minecraft:wool"}, n("fur_lined_parka"), 1, "equipment")
+    shaped("fur_lined_parka", ["H H", "LWL", "LHL"], {"H": "minecraft:rabbit_hide", "L": "minecraft:leather", "W": "#minecraft:wool"}, n("fur_lined_parka"), 1, "equipment", group="fur_lined_parka")
     shaped("fur_lined_trousers", ["LWL", "H H", "L L"], {"H": "minecraft:rabbit_hide", "L": "minecraft:leather", "W": "#minecraft:wool"}, n("fur_lined_trousers"), 1, "equipment")
     shaped("fur_lined_boots", ["H H", "L L"], {"H": "minecraft:rabbit_hide", "L": "minecraft:leather"}, n("fur_lined_boots"), 1, "equipment")
     shaped("snowshoes", ["S S", "P P", "S S"], {"S": "minecraft:stick", "P": "minecraft:string"}, n("snowshoes"), 1, "equipment")
     shaped("winter_charm", [" S ", "GIG", " G "], {"S": "minecraft:string", "G": "minecraft:gold_nugget", "I": n("ice_solstice_shard")}, n("winter_charm"), 1, "equipment")
     tales.recipes(shaped, shapeless, cook, cut, brewing(r))
-    shaped("aurora_upgrade_smithing_template", ["DAD", "DID", "DDD"], {"D": "minecraft:diamond", "A": n("aurora_star_ingot"), "I": "minecraft:blue_ice"}, n("aurora_upgrade_smithing_template"), 1, "misc")
-    shaped("aurora_upgrade_smithing_template_duplicate", ["DTD", "DID", "DDD"], {"D": "minecraft:diamond", "T": n("aurora_upgrade_smithing_template"), "I": "minecraft:blue_ice"}, n("aurora_upgrade_smithing_template"), 2, "misc")
+    shaped("aurora_upgrade_smithing_template", ["DAD", "DID", "DDD"], {"D": "minecraft:diamond", "A": n("aurora_star_ingot"), "I": "minecraft:blue_ice"}, n("aurora_upgrade_smithing_template"), 1, "misc", group="aurora_upgrade_smithing_template")
+    shaped("aurora_upgrade_smithing_template_duplicate", ["DTD", "DID", "DDD"], {"D": "minecraft:diamond", "T": n("aurora_upgrade_smithing_template"), "I": "minecraft:blue_ice"}, n("aurora_upgrade_smithing_template"), 2, "misc", group="aurora_upgrade_smithing_template")
     for piece, vanilla in (("helmet", "helmet"), ("chestplate", "chestplate"), ("leggings", "leggings"), ("boots", "boots")):
         for tier in ("diamond", "netherite"):
             w(os.path.join(r, f"aurora_infused_{piece}_from_{tier}.json"), {
@@ -877,39 +880,39 @@ def recipes() -> None:
         cut(res + "_from_stonecutting", n("candy_cane_block" if res != "candy_stick" else "white_candy_block"), n(res))
     for c in FLAVOURS:
         if c != "red":
-            shapeless(f"lollipop_{c}_swirl", [n("white_candy_block"), f"minecraft:{c}_dye"], n(f"lollipop_{c}_swirl"))
-        shapeless(f"small_{c}_lollipop_from_swirl", [n(f"lollipop_{c}_swirl")], n(f"small_{c}_lollipop"), 9, group="small_lollipops")
-        shapeless(f"small_{c}_lollipop", ["minecraft:stick", "minecraft:sugar", "minecraft:sugar", f"minecraft:{c}_dye"], n(f"small_{c}_lollipop"), 2)
+            shapeless(f"lollipop_{c}_swirl", [n("white_candy_block"), f"minecraft:{c}_dye"], n(f"lollipop_{c}_swirl"), group="lollipop_swirl", cat="building")
+        shapeless(f"small_{c}_lollipop_from_swirl", [n(f"lollipop_{c}_swirl")], n(f"small_{c}_lollipop"), 9, group="small_lollipop_from_swirl")
+        shapeless(f"small_{c}_lollipop", ["minecraft:stick", "minecraft:sugar", "minecraft:sugar", f"minecraft:{c}_dye"], n(f"small_{c}_lollipop"), 2, group="small_lollipop")
     shapeless("candy_cane_from_block", [n("candy_cane_block")], n("candy_cane_sprout"), 9)
     for c in ("red", "lime", "purple", "yellow"):
         shapeless(f"{c}_gumdrop_block", ["minecraft:slime_ball", "minecraft:sugar", "minecraft:sugar", f"minecraft:{c}_dye"],
-                  n(f"{c}_gumdrop_block"), 2, "building")
+                  n(f"{c}_gumdrop_block"), 2, "building", group="gumdrop_block")
     for c in ("red", "orange", "green", "light_blue", "blue", "purple", "pink", "white"):
         shaped(f"{c}_ornament_glass", ["GGG", "GDG", "GGG"], {"G": "minecraft:glass", "D": f"minecraft:{c}_dye"},
-               n(f"{c}_ornament_glass"), 8)
+               n(f"{c}_ornament_glass"), 8, group="ornament_glass")
     shaped("gold_ornament_glass", ["GGG", "GDG", "GGG"], {"G": "minecraft:glass", "D": "minecraft:gold_nugget"},
-           n("gold_ornament_glass"), 8)
-    shaped("ornament_cap", ["NNN", "N N", "NNN"], {"N": "minecraft:gold_nugget"}, n("ornament_cap"), 2)
+           n("gold_ornament_glass"), 8, group="ornament_glass")
+    shaped("ornament_cap", ["NNN", "N N", "NNN"], {"N": "minecraft:gold_nugget"}, n("ornament_cap"), 2, cat="misc")
     for c in ("ruby", "emerald", "ice", "gold"):
-        shaped(f"{c}_solstice_crystal_block", ["##", "##"], {"#": n(f"{c}_solstice_shard")}, n(f"{c}_solstice_crystal_block"))
+        shaped(f"{c}_solstice_crystal_block", ["##", "##"], {"#": n(f"{c}_solstice_shard")}, n(f"{c}_solstice_crystal_block"), group="solstice_crystal_block")
     shaped("brass_block", ["###", "###", "###"], {"#": n("clockwork_scrap")}, n("brass_block"))
     shapeless("clockwork_scrap_from_brass", [n("brass_block")], n("clockwork_scrap"), 9)
     shaped("clockwork_block", ["##", "##"], {"#": n("clockwork_scrap")}, n("clockwork_block"))
     shaped("weathered_clockwork_block", ["###", "#W#", "###"], {"#": n("clockwork_block"), "W": "minecraft:water_bucket"}, n("weathered_clockwork_block"), 8)
-    shaped("brass_pipe", ["#", "#", "#"], {"#": n("brass_block")}, n("brass_pipe"), 3)
+    shaped("brass_pipe", ["#", "#", "#"], {"#": n("brass_block")}, n("brass_pipe"), 3, cat="misc")
     shaped("steam_vent", [" P ", "#F#", "###"], {"P": n("brass_pipe"), "#": n("brass_block"), "F": "minecraft:campfire"},
-           n("steam_vent"))
+           n("steam_vent"), cat="misc")
     shaped("ice_lantern", ["NIN", "ITI", "NIN"], {"N": "minecraft:iron_nugget", "I": "minecraft:packed_ice",
-                                                   "T": "minecraft:torch"}, n("ice_lantern"))
-    shaped("string_lights", ["SSS", "GIG"], {"S": "minecraft:string", "G": "minecraft:glowstone_dust", "I": "minecraft:iron_nugget"}, n("string_lights"), 6)
+                                                   "T": "minecraft:torch"}, n("ice_lantern"), cat="misc")
+    shaped("string_lights", ["SSS", "GIG"], {"S": "minecraft:string", "G": "minecraft:glowstone_dust", "I": "minecraft:iron_nugget"}, n("string_lights"), 6, cat="misc")
     shapeless("colored_string_lights", [n("string_lights")] * 4 + ["minecraft:red_dye", "minecraft:green_dye"], n("colored_string_lights"), 4)
-    shaped("star_lantern", ["NNN", "NCN", "NNN"], {"N": "minecraft:gold_nugget", "C": n("cryo_glowstone")}, n("star_lantern"))
+    shaped("star_lantern", ["NNN", "NCN", "NNN"], {"N": "minecraft:gold_nugget", "C": n("cryo_glowstone")}, n("star_lantern"), cat="misc")
     shaped("aurora_moss_carpet", ["##"], {"#": n("aurora_moss_block")}, n("aurora_moss_carpet"), 3, "misc")
     for c, dye in (("red", "red"), ("blue", "blue"), ("yellow", "yellow"), ("cream", "white")):
         shaped(f"{c}_toy_planks", ["PPP", "PDP", "PPP"], {"P": "#minecraft:planks", "D": f"minecraft:{dye}_dye"},
-               n(f"{c}_toy_planks"), 8)
+               n(f"{c}_toy_planks"), 8, group="toy_planks")
     for letter, plank in (("a", "red"), ("b", "blue"), ("c", "yellow"), ("d", "cream")):
-        shaped(f"toy_block_{letter}", ["##", "##"], {"#": n(f"{plank}_toy_planks")}, n(f"toy_block_{letter}"), 4)
+        shaped(f"toy_block_{letter}", ["##", "##"], {"#": n(f"{plank}_toy_planks")}, n(f"toy_block_{letter}"), 4, group="toy_block")
     shapeless("peppermint_bark", ["minecraft:cocoa_beans", "minecraft:sugar", n("candy_cane_block")], n("peppermint_bark"),
               4, "misc")
 
@@ -957,6 +960,7 @@ def main() -> None:
     interact_loot()
     tags()
     recipes()
+    unlock.main()
     lang()
     sounds()
     print(f"generated assets for {len(BLOCKS)} blocks and {len(ITEMS)} items")

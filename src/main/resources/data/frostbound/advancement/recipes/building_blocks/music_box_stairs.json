@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:music_box_stairs"
+      }
+    },
+    "has_music_box_cylinder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:music_box_cylinder"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_music_box_cylinder"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:music_box_stairs"
+    ]
+  }
+}

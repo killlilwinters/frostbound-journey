@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:abyssal_frost_charm"
+      }
+    },
+    "has_sea_pearl_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:sea_pearl_core"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_sea_pearl_core"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:abyssal_frost_charm"
+    ]
+  }
+}

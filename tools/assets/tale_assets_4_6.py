@@ -241,42 +241,42 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     wax, yarn = n("enchanted_beeswax"), n("thermal_knit_yarn")
     shaped("beeswax_pillar_block", ["##", "##"], {"#": wax}, n("beeswax_pillar_block"), 2)
-    shaped("crimson_wax_block", ["#R#", "# #"], {"#": wax, "R": "minecraft:red_dye"}, n("crimson_wax_block"), 2)
-    shaped("golden_wax_block", ["#G#", "# #"], {"#": wax, "G": "minecraft:gold_nugget"}, n("golden_wax_block"), 2)
+    shaped("crimson_wax_block", ["#R#", "# #"], {"#": wax, "R": "minecraft:red_dye"}, n("crimson_wax_block"), 2, group="wax_block")
+    shaped("golden_wax_block", ["#G#", "# #"], {"#": wax, "G": "minecraft:gold_nugget"}, n("golden_wax_block"), 2, group="wax_block")
     shapes("golden_wax", "golden_wax_block", "sl")
     shapeless("dripping_wax_overhang", [wax], n("dripping_wax_overhang"), 4)
     shapeless("molten_wax_puddle", [wax, "minecraft:gold_nugget"], n("molten_wax_puddle"), 3)
-    shaped("taper_candle_sapling", ["S", "W"], {"S": "minecraft:string", "W": wax}, n("taper_candle_sapling"), 2)
-    shaped("stormproof_wax_lantern", ["NWN", "WTW", "NWN"], {"N": "minecraft:iron_nugget", "W": wax, "T": "minecraft:torch"}, n("stormproof_wax_lantern"), 2)
-    shaped("everburning_hearth_candle", [" S ", "WWW", "NNN"], {"S": "minecraft:string", "W": wax, "N": "minecraft:gold_nugget"}, n("everburning_hearth_candle"))
+    shaped("taper_candle_sapling", ["S", "W"], {"S": "minecraft:string", "W": wax}, n("taper_candle_sapling"), 2, cat="misc")
+    shaped("stormproof_wax_lantern", ["NWN", "WTW", "NWN"], {"N": "minecraft:iron_nugget", "W": wax, "T": "minecraft:torch"}, n("stormproof_wax_lantern"), 2, cat="misc")
+    shaped("everburning_hearth_candle", [" S ", "WWW", "NNN"], {"S": "minecraft:string", "W": wax, "N": "minecraft:gold_nugget"}, n("everburning_hearth_candle"), cat="misc")
     shaped("wax_sealed_crate", ["WPW", "P P", "WPW"], {"W": wax, "P": "#minecraft:planks"}, n("wax_sealed_crate"), 1, "misc")
-    shaped("giant_wick_flame", ["WSW", "SFS", "WSW"], {"W": wax, "S": "minecraft:string", "F": "minecraft:fire_charge"}, n("giant_wick_flame"), 4)
+    shaped("giant_wick_flame", ["WSW", "SFS", "WSW"], {"W": wax, "S": "minecraft:string", "F": "minecraft:fire_charge"}, n("giant_wick_flame"), 4, cat="misc")
 
     scrap = n("clockwork_scrap")
-    shaped("brass_organ_pipe", ["CSC", "C C", "CSC"], {"C": "minecraft:copper_ingot", "S": scrap}, n("brass_organ_pipe"), 8, "misc")
+    shaped("brass_organ_pipe", ["CSC", "C C", "CSC"], {"C": "minecraft:copper_ingot", "S": scrap}, n("brass_organ_pipe"), 8, "redstone")
     shaped("music_box_cylinder", ["CNC", "NSN", "CNC"], {"C": "minecraft:copper_ingot", "N": "minecraft:gold_nugget", "S": scrap}, n("music_box_cylinder"), 4)
     shapes("music_box", "music_box_cylinder", "s")
     shapeless("tuning_pin", ["minecraft:gold_nugget", "minecraft:copper_ingot"], n("tuning_pin"), 4, "misc")
     for gem, dye in zip(GEMS, ("red", "green", "light_blue", "orange", "purple")):
-        shaped(f"{gem}_note_chime", [" C ", "DAD", " A "], {"C": "minecraft:iron_chain", "D": f"minecraft:{dye}_dye", "A": "minecraft:amethyst_shard"}, n(f"{gem}_note_chime"), 2, "misc")
+        shaped(f"{gem}_note_chime", [" C ", "DAD", " A "], {"C": "minecraft:iron_chain", "D": f"minecraft:{dye}_dye", "A": "minecraft:amethyst_shard"}, n(f"{gem}_note_chime"), 2, "redstone", group="note_chime")
     shaped("resonant_tuning_stone", ["NSN", "MAM", "NSN"], {"N": "minecraft:gold_nugget", "S": scrap, "M": "minecraft:mossy_cobblestone", "A": "minecraft:amethyst_shard"},
            n("resonant_tuning_stone"), 1, "misc")
 
     for colour, dye in zip(TURF, ("red", "green", "white", "blue", "yellow")):
-        shaped(f"quilted_turf_{colour}", ["SWS", "WDW", "SWS"], {"S": "minecraft:string", "W": f"minecraft:{dye}_wool", "D": "minecraft:dirt"}, n(f"quilted_turf_{colour}"), 4)
+        shaped(f"quilted_turf_{colour}", ["SWS", "WDW", "SWS"], {"S": "minecraft:string", "W": f"minecraft:{dye}_wool", "D": "minecraft:dirt"}, n(f"quilted_turf_{colour}"), 4, group="quilted_turf")
     for colour, dye in zip(YARN, YARN_DYE):
-        shaped(f"{colour}_yarn_block", ["YY", "YY"], {"Y": f"minecraft:{dye}_wool"}, n(f"{colour}_yarn_block"), 4)
-        shapeless(f"{colour}_loose_yarn", [n(f"{colour}_yarn_block")], n(f"{colour}_loose_yarn"), 9)
+        shaped(f"{colour}_yarn_block", ["YY", "YY"], {"Y": f"minecraft:{dye}_wool"}, n(f"{colour}_yarn_block"), 4, group="yarn_block")
+        shapeless(f"{colour}_loose_yarn", [n(f"{colour}_yarn_block")], n(f"{colour}_loose_yarn"), 9, group="loose_yarn")
     shaped("thermal_knit_yarn", ["SWS"], {"S": "minecraft:string", "W": "#minecraft:wool"}, yarn, 1, "misc")
     for colour, dye in (("red", "red"), ("yellow", "yellow"), ("blue", "blue")):
-        shapeless(f"{dye}_dye_from_button_flower", [n(f"{colour}_button_flower")], f"minecraft:{dye}_dye", 1, "misc")
-    shaped("woolen_bunting", ["SSS", "YYY"], {"S": "minecraft:string", "Y": yarn}, n("woolen_bunting"), 6)
+        shapeless(f"{dye}_dye_from_button_flower", [n(f"{colour}_button_flower")], f"minecraft:{dye}_dye", 1, "misc", group=f"{dye}_dye")
+    shaped("woolen_bunting", ["SSS", "YYY"], {"S": "minecraft:string", "Y": yarn}, n("woolen_bunting"), 6, cat="misc")
     for colour, dye in zip(PAINT, ("red", "green", "white", "blue")):
-        shaped(f"{colour}_painted_fence", ["FFF", "FDF", "FFF"], {"F": "#minecraft:wooden_fences", "D": f"minecraft:{dye}_dye"}, n(f"{colour}_painted_fence"), 8)
-    shaped("quilted_tapestry", ["TTT", "YYY", "YYY"], {"T": "minecraft:stick", "Y": yarn}, n("quilted_tapestry"), 2)
+        shaped(f"{colour}_painted_fence", ["FFF", "FDF", "FFF"], {"F": "#minecraft:wooden_fences", "D": f"minecraft:{dye}_dye"}, n(f"{colour}_painted_fence"), 8, group="painted_fence", cat="misc")
+    shaped("quilted_tapestry", ["TTT", "YYY", "YYY"], {"T": "minecraft:stick", "Y": yarn}, n("quilted_tapestry"), 2, cat="misc")
     shaped("cozy_quilted_bed", ["YYY", "PPP"], {"Y": yarn, "P": "#minecraft:planks"}, n("cozy_quilted_bed"), 1, "misc")
-    shaped("fur_lined_parka_from_knit_yarn", ["Y Y", "YLY", "YYY"], {"Y": yarn, "L": "minecraft:leather"}, n("fur_lined_parka"), 1, "equipment")
-    shaped("red_pom_pom_beanie_from_knit_yarn", [" R ", "YYY", "Y Y"], {"Y": yarn, "R": "minecraft:red_dye"}, n("red_pom_pom_beanie"), 1, "equipment")
+    shaped("fur_lined_parka_from_knit_yarn", ["Y Y", "YLY", "YYY"], {"Y": yarn, "L": "minecraft:leather"}, n("fur_lined_parka"), 1, "equipment", group="fur_lined_parka")
+    shaped("red_pom_pom_beanie_from_knit_yarn", [" R ", "YYY", "Y Y"], {"Y": yarn, "R": "minecraft:red_dye"}, n("red_pom_pom_beanie"), 1, "equipment", group="red_pom_pom_beanie")
 
 
 # --------------------------------------------------------------------------- chests

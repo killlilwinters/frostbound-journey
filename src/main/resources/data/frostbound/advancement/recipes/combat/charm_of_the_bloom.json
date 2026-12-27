@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:charm_of_the_bloom"
+      }
+    },
+    "has_luminous_bellflower_petals": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:luminous_bellflower_petals"
+          }
+        ]
+      }
+    },
+    "has_frost_crocus": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:frost_crocus"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_luminous_bellflower_petals",
+      "has_frost_crocus"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:charm_of_the_bloom"
+    ]
+  }
+}

@@ -77,9 +77,6 @@ for name, ingredients, count in [
                                result=dict(id=NS+name, count=count)))
 data("recipe/north_star_compass", dict(type="minecraft:crafting_shaped", category="equipment", pattern=[" I ", "ICI", " I "],
      key={"I": ingot, "C": "minecraft:compass"}, result=dict(id=NS+"north_star_compass")))
-data("advancement/recipes/north_star_compass", dict(parent="minecraft:recipes/root",
-     criteria=dict(first_ingot=dict(trigger="minecraft:inventory_changed", conditions=dict(items=[dict(items=ingot)]))),
-     rewards=dict(recipes=[NS+"north_star_compass"])))
 
 materials = ["cloud_wool", "peppermint_crystals", "clockwork_brass", "aurora_dust"]
 blocks = ["aurora_portal", "festive_garland", "elf_gift_crate", "frost_tuft"]

@@ -1,6 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
+  "category": "building",
   "ingredients": [
     "minecraft:spruce_planks",
     "minecraft:spruce_planks",
@@ -11,5 +11,6 @@
   "result": {
     "id": "frostbound:mossy_bog_planks",
     "count": 4
-  }
+  },
+  "group": "planks"
 }

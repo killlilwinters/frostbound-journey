@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:marshmallow_from_block"
+      }
+    },
+    "has_marshmallow_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:marshmallow_block"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_marshmallow_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:marshmallow_from_block"
+    ]
+  }
+}

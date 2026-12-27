@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:copper_pipe_valve"
+      }
+    },
+    "has_copper_pipe_joint": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:copper_pipe_joint"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_copper_pipe_joint"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:copper_pipe_valve"
+    ]
+  }
+}

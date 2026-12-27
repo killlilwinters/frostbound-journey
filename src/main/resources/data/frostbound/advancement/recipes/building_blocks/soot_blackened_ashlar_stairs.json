@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:soot_blackened_ashlar_stairs"
+      }
+    },
+    "has_soot_blackened_ashlar": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:soot_blackened_ashlar"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_soot_blackened_ashlar"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:soot_blackened_ashlar_stairs"
+    ]
+  }
+}

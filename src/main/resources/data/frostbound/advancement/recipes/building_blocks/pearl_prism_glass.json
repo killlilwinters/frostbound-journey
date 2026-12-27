@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:pearl_prism_glass"
+      }
+    },
+    "has_pearl_frost_coral_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:pearl_frost_coral_shard"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_pearl_frost_coral_shard"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:pearl_prism_glass"
+    ]
+  }
+}

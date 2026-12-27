@@ -1,0 +1,40 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:crystallized_sugar_shard"
+      }
+    },
+    "has_one_of_them": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "frostbound:small_red_lollipop",
+              "frostbound:small_orange_lollipop",
+              "frostbound:small_yellow_lollipop",
+              "frostbound:small_green_lollipop",
+              "frostbound:small_blue_lollipop",
+              "frostbound:small_purple_lollipop",
+              "frostbound:small_pink_lollipop"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_one_of_them"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:crystallized_sugar_shard"
+    ]
+  }
+}

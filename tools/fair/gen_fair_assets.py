@@ -89,15 +89,15 @@ def data():
             'random_sequence': 'frostbound:fair/slots_' + prize,
         })
 
-    def recipe(name, pattern, count=1, **ingredients):
+    def recipe(name, pattern, count=1, category='misc', **ingredients):
         write(DATA, 'recipe/' + name, {
-            'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': pattern,
+            'type': 'minecraft:crafting_shaped', 'category': category, 'pattern': pattern,
             'key': {key: 'minecraft:' + value for key, value in ingredients.items()},
             'result': {'id': 'frostbound:' + name, 'count': count},
         })
 
     recipe('cocoa_cauldron', ['C C', 'CBC', 'CCC'], C='copper_ingot', B='cocoa_beans')
-    recipe('gallery_bell', ['SRS', 'SGS', 'SIS'], S='stick', R='red_wool', G='gold_block', I='iron_nugget')
+    recipe('gallery_bell', ['SRS', 'SGS', 'SIS'], category='redstone', S='stick', R='red_wool', G='gold_block', I='iron_nugget')
     recipe('high_striker', [' T ', 'SIS', 'SRS'], T='target', S='spruce_planks', I='iron_block', R='redstone')
     recipe('snowball_target', [' T ', 'SIS'], T='target', S='spruce_slab', I='iron_nugget')
 

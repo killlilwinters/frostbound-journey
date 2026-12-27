@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:hot_cocoa_mug_from_chocolate"
+      }
+    },
+    "has_chocolate_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:chocolate_bucket"
+          }
+        ]
+      }
+    },
+    "has_empty_mug": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:empty_mug"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_chocolate_bucket",
+      "has_empty_mug"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:hot_cocoa_mug_from_chocolate"
+    ]
+  }
+}

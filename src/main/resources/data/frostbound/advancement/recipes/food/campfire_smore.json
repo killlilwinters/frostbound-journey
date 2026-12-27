@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:campfire_smore"
+      }
+    },
+    "has_marshmallow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:marshmallow"
+          }
+        ]
+      }
+    },
+    "has_graham_wafer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:graham_wafer"
+          }
+        ]
+      }
+    },
+    "has_cocoa_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:cocoa_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_marshmallow",
+      "has_graham_wafer",
+      "has_cocoa_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:campfire_smore"
+    ]
+  }
+}

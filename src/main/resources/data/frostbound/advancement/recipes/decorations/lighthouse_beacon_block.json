@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:lighthouse_beacon_block"
+      }
+    },
+    "has_harbor_storm_lantern": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:harbor_storm_lantern"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_harbor_storm_lantern"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:lighthouse_beacon_block"
+    ]
+  }
+}

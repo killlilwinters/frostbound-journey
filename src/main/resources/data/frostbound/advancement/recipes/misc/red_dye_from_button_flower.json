@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:red_dye_from_button_flower"
+      }
+    },
+    "has_red_button_flower": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:red_button_flower"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_red_button_flower"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:red_dye_from_button_flower"
+    ]
+  }
+}

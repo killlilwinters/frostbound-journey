@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:bellflower_lamp"
+      }
+    },
+    "has_luminous_bellflower_petals": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:luminous_bellflower_petals"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_luminous_bellflower_petals"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:bellflower_lamp"
+    ]
+  }
+}

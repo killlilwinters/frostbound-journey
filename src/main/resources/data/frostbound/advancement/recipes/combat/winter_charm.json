@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:winter_charm"
+      }
+    },
+    "has_ice_solstice_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:ice_solstice_shard"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ice_solstice_shard"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:winter_charm"
+    ]
+  }
+}

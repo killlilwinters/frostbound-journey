@@ -1,0 +1,65 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:aurora_prismatic_glowstone"
+      }
+    },
+    "has_cyan_frost_coral_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:cyan_frost_coral_shard"
+          }
+        ]
+      }
+    },
+    "has_magenta_frost_coral_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:magenta_frost_coral_shard"
+          }
+        ]
+      }
+    },
+    "has_pearl_frost_coral_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:pearl_frost_coral_shard"
+          }
+        ]
+      }
+    },
+    "has_violet_frost_coral_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:violet_frost_coral_shard"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cyan_frost_coral_shard",
+      "has_magenta_frost_coral_shard",
+      "has_pearl_frost_coral_shard",
+      "has_violet_frost_coral_shard"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:aurora_prismatic_glowstone"
+    ]
+  }
+}

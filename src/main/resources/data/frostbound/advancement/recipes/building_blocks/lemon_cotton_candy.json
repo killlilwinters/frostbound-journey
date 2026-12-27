@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:lemon_cotton_candy"
+      }
+    },
+    "has_lemon_floss": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:lemon_floss"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_lemon_floss"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:lemon_cotton_candy"
+    ]
+  }
+}

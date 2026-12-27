@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:gingerbread_bricks"
+      }
+    },
+    "has_gingerbread_stone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:gingerbread_stone"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gingerbread_stone"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:gingerbread_bricks"
+    ]
+  }
+}

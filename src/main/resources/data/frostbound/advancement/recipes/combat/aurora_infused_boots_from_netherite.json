@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:aurora_infused_boots_from_netherite"
+      }
+    },
+    "has_aurora_star_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:aurora_star_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_aurora_star_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:aurora_infused_boots_from_netherite"
+    ]
+  }
+}

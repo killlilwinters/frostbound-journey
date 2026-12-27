@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:magenta_glowstone"
+      }
+    },
+    "has_magenta_frost_coral_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:magenta_frost_coral_shard"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_magenta_frost_coral_shard"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:magenta_glowstone"
+    ]
+  }
+}

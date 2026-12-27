@@ -98,11 +98,11 @@ def recipes(shaped, shapeless) -> None:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     shapeless("cotton_candy_rips", [SUGAR], n("cotton_candy_rips"), 4)
     for c, _ in COLORS:
-        shaped(f"{c}_cotton_candy_cone", ["C", "P"], {"C": n(f"{c}_cotton_candy"), "P": "minecraft:paper"}, n(f"{c}_cotton_candy_cone"))
-        shaped(f"{c}_cotton_candy", ["FF", "FF"], {"F": n(f"{c}_floss")}, n(f"{c}_cotton_candy"))
-        shaped(f"{c}_floss_strands", ["F", "F"], {"F": n(f"{c}_floss")}, n(f"{c}_floss_strands"), 2)
+        shaped(f"{c}_cotton_candy_cone", ["C", "P"], {"C": n(f"{c}_cotton_candy"), "P": "minecraft:paper"}, n(f"{c}_cotton_candy_cone"), group="cotton_candy_cone", cat="misc")
+        shaped(f"{c}_cotton_candy", ["FF", "FF"], {"F": n(f"{c}_floss")}, n(f"{c}_cotton_candy"), group="cotton_candy")
+        shaped(f"{c}_floss_strands", ["F", "F"], {"F": n(f"{c}_floss")}, n(f"{c}_floss_strands"), 2, group="floss_strands", cat="misc")
     shapeless("paper_from_paper_stem", [n("paper_stem")], "minecraft:paper", 2)
-    shaped("sugar_spinner", ["C C", "CIC", "CRC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot", "R": "minecraft:redstone"}, n("sugar_spinner"))
+    shaped("sugar_spinner", ["C C", "CIC", "CRC"], {"C": "minecraft:copper_ingot", "I": "minecraft:iron_ingot", "R": "minecraft:redstone"}, n("sugar_spinner"), cat="misc")
 
 
 def extras(g) -> None:

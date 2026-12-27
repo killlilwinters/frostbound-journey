@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:terrace_stone_shrine"
+      }
+    },
+    "has_carved_terrace_stone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:carved_terrace_stone"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_carved_terrace_stone"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:terrace_stone_shrine"
+    ]
+  }
+}

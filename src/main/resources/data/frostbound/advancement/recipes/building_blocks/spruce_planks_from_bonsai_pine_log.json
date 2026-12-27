@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:spruce_planks_from_bonsai_pine_log"
+      }
+    },
+    "has_bonsai_pine_log": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:bonsai_pine_log"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_bonsai_pine_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:spruce_planks_from_bonsai_pine_log"
+    ]
+  }
+}

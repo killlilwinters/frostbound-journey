@@ -1,7 +1,13 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "first_ingot": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:north_star_compass"
+      }
+    },
+    "has_aurora_star_ingot": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -12,6 +18,12 @@
       }
     }
   },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_aurora_star_ingot"
+    ]
+  ],
   "rewards": {
     "recipes": [
       "frostbound:north_star_compass"

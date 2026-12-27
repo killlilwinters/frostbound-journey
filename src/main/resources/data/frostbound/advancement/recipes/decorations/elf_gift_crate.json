@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:elf_gift_crate"
+      }
+    },
+    "has_cloud_wool": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:cloud_wool"
+          }
+        ]
+      }
+    },
+    "has_peppermint_crystals": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:peppermint_crystals"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cloud_wool",
+      "has_peppermint_crystals"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:elf_gift_crate"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:tempered_chocolate_bricks"
+      }
+    },
+    "has_chocolate_bricks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:chocolate_bricks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_chocolate_bricks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:tempered_chocolate_bricks"
+    ]
+  }
+}

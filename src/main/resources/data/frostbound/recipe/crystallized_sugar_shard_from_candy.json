@@ -1,6 +1,7 @@
 {
   "type": "minecraft:smelting",
   "category": "misc",
+  "group": "crystallized_sugar_shard",
   "ingredient": "frostbound:white_candy_block",
   "result": {
     "id": "frostbound:crystallized_sugar_shard"

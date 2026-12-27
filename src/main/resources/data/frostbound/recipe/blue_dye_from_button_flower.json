@@ -7,5 +7,6 @@
   "result": {
     "id": "minecraft:blue_dye",
     "count": 1
-  }
+  },
+  "group": "blue_dye"
 }

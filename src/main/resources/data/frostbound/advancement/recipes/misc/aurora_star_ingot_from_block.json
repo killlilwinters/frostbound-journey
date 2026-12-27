@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:aurora_star_ingot_from_block"
+      }
+    },
+    "has_aurora_star_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:aurora_star_block"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_aurora_star_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:aurora_star_ingot_from_block"
+    ]
+  }
+}

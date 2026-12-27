@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:candy_cane_block"
+      }
+    },
+    "has_red_candy_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:red_candy_block"
+          }
+        ]
+      }
+    },
+    "has_white_candy_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:white_candy_block"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_red_candy_block",
+      "has_white_candy_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:candy_cane_block"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:toasted_marshmallow_skewer_from_campfire"
+      }
+    },
+    "has_marshmallow_skewer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:marshmallow_skewer"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_marshmallow_skewer"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:toasted_marshmallow_skewer_from_campfire"
+    ]
+  }
+}

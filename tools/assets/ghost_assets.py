@@ -95,14 +95,14 @@ def chests(e, lore) -> dict[str, list]:
 
 def recipes(shaped) -> None:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
-    shaped("spectral_planks", ["L"], {"L": n("spectral_log")}, n("spectral_planks"), 4)
-    shaped("spectral_stairs", ["P  ", "PP ", "PPP"], {"P": n("spectral_planks")}, n("spectral_stairs"), 4)
-    shaped("spectral_slab", ["PPP"], {"P": n("spectral_planks")}, n("spectral_slab"), 6)
-    shaped("spectral_fence", ["PSP", "PSP"], {"P": n("spectral_planks"), "S": "minecraft:stick"}, n("spectral_fence"), 3)
+    shaped("spectral_planks", ["L"], {"L": n("spectral_log")}, n("spectral_planks"), 4, group="planks")
+    shaped("spectral_stairs", ["P  ", "PP ", "PPP"], {"P": n("spectral_planks")}, n("spectral_stairs"), 4, group="wooden_stairs")
+    shaped("spectral_slab", ["PPP"], {"P": n("spectral_planks")}, n("spectral_slab"), 6, group="wooden_slab")
+    shaped("spectral_fence", ["PSP", "PSP"], {"P": n("spectral_planks"), "S": "minecraft:stick"}, n("spectral_fence"), 3, group="wooden_fence", cat="misc")
     shaped("spectral_window", [" P ", "PGP", " P "], {"P": n("spectral_planks"), "G": "minecraft:glowstone"}, n("spectral_window"), 2)
-    shaped("spectral_lantern", ["NNN", "NDN", "NNN"], {"N": "minecraft:iron_nugget", "D": n("aurora_dust")}, n("spectral_lantern"), 1)
+    shaped("spectral_lantern", ["NNN", "NDN", "NNN"], {"N": "minecraft:iron_nugget", "D": n("aurora_dust")}, n("spectral_lantern"), 1, cat="misc")
     shaped("spectral_sail", ["WWW", "WDW", "WWW"], {"W": "minecraft:white_wool", "D": n("aurora_dust")}, n("spectral_sail"), 8)
-    shaped("aurora_lamp_cradle", ["B B", "BGB", " B "], {"B": n("clockwork_brass"), "G": n("clockwork_block")}, n("aurora_lamp_cradle"), 1)
+    shaped("aurora_lamp_cradle", ["B B", "BGB", " B "], {"B": n("clockwork_brass"), "G": n("clockwork_block")}, n("aurora_lamp_cradle"), 1, cat="misc")
 
 
 def tricorn() -> list[dict]:

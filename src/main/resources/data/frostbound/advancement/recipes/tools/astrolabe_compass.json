@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:astrolabe_compass"
+      }
+    },
+    "has_star_chart_tile": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:star_chart_tile"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_star_chart_tile"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:astrolabe_compass"
+    ]
+  }
+}
