@@ -21,11 +21,13 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffects;
@@ -58,8 +60,14 @@ final class GoofyGifts {
             "minecraft:goat_horn", "festive_fair_token", "gingerbread_cookie", "flare", "minecraft:compass", "minecraft:slime_ball"};
     private static final String[] SMALL_HATS = {"elf_cap", "santa_hat", "red_pom_pom_beanie", "woolen_ear_flap_hat"};
     private static final Identifier SIZE = Frostbound.id("gift_size");
-    /** Presents that came out of presents, and how deep one is in there. */
-    private static final Map<BlockPos, Integer> NESTED = new ConcurrentHashMap<>();
+    /** Presents that came out of presents: how deep one is in there, and until when that counts. Whoever leaves one lying for so long finds an ordinary one. */
+    private static final Map<GlobalPos, Layer> NESTED = new ConcurrentHashMap<>();
+    private static final int PATIENCE = 20 * 60 * 10;
+
+    private record Layer(int deep, long until) {
+        /** The second half is for another world that was opened after this one. */
+        boolean counts(long now) { return until > now && until - now <= PATIENCE; }
+    }
     /** Until when somebody is small or tall. A second present of this kind counts from its own beginning. */
     private static final Map<UUID, Long> SIZED = new ConcurrentHashMap<>();
     private static final int SIZED_FOR = 20 * 110;
@@ -317,6 +325,7 @@ final class GoofyGifts {
             }
             default -> {
                 for (LivingEntity who : u.level.getEntitiesOfClass(LivingEntity.class, u.player.getBoundingBox().inflate(9, 4, 9))) {
+                    if (who != u.player && !Unwrapping.playful(who)) continue;
                     u.bless(who, MobEffects.LEVITATION, 4, 1);
                     who.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 16));
                 }
@@ -433,17 +442,22 @@ final class GoofyGifts {
 
     /** A present in a present in a present. The third one is golden. */
     private static Component nested(Unwrapping u) {
-        int deep = NESTED.getOrDefault(u.pos, 0) + 1;
-        NESTED.remove(u.pos);
-        if (NESTED.size() > 200) NESTED.clear();
+        GlobalPos here = GlobalPos.of(u.level.dimension(), u.pos);
+        long now = u.level.getGameTime();
+        int deep = isNested(u.level, u.pos) ? NESTED.get(here).deep + 1 : 1;
+        NESTED.remove(here);
+        NESTED.values().removeIf(l -> !l.counts(now));
         Block next = deep >= 2 ? ModBlocks.GOLD_GIFT_BLOCK.get() : List.of(ModBlocks.RED_GIFT_BLOCK.get(), ModBlocks.GREEN_GIFT_BLOCK.get(), ModBlocks.BLUE_GIFT_BLOCK.get()).get(u.random.nextInt(3));
         u.later(2, () -> {
             if (!u.set(u.pos, next.defaultBlockState())) return;
-            if (deep < 2) NESTED.put(u.pos, deep);
+            if (deep < 2) NESTED.put(here, new Layer(deep, now + PATIENCE));
         });
         return text(deep >= 2 ? "nested.gold" : "nested");
     }
 
     /** Whether the present here came out of another one, and has to have one in it as well. */
-    static boolean isNested(BlockPos pos) { return NESTED.containsKey(pos); }
+    static boolean isNested(ServerLevel level, BlockPos pos) {
+        Layer layer = NESTED.get(GlobalPos.of(level.dimension(), pos));
+        return layer != null && layer.counts(level.getGameTime());
+    }
 }

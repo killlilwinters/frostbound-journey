@@ -59,6 +59,7 @@ public final class LuckyGifts {
     public static void open(ServerLevel level, BlockPos pos, Player player, GiftTier tier, boolean blessed) {
         Unwrapping u = new Unwrapping(level, pos, player, tier);
         u.paper();
+        if (GoofyGifts.isNested(level, pos)) for (GiftEvent event : EVENTS) if (event.id().equals("nested") && unwrap(u, event)) return;
         Kind kind = blessed ? Kind.GOOD : rollKind(player, tier, u.random);
         if (kind == Kind.HOSTILE && level.getDifficulty() == Difficulty.PEACEFUL) kind = Kind.GOOFY;
         if (blessed) u.loot(tier.lootTable("good"), 1);

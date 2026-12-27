@@ -334,6 +334,21 @@ def floating(v):
     return out
 
 
+@rule
+def short_legs(v):
+    """Supports that end in the air: a footing, a terrace, a pier or a leg that did not reach the ground."""
+    leg = re.compile(r"\.(footing|terrace|trestle|pier|support|leg|stilt|foundation)s?:")
+    chains = np.array([any(leg.search(f) for f in v.lab.chains.get(i, ())) for i in range(max(v.lab.chains, default=0) + 1)] + [False])
+    solid, free = v.lab.solid[v.ids], (v.lab.is_("a") | v.lab.is_("r") & ~v.lab.is_("WwL"))[v.ids]
+    foot = np.zeros(v.size, bool)
+    foot[:, 1:] = (solid & v.built & chains[v.maker])[:, 1:] & free[:, :-1] & v.made[:, None, :]
+    cells = np.nonzero(foot.ravel())[0]
+    by = collections.defaultdict(list)
+    for c in cells:
+        by[v.lab.short[v.ids.ravel()[c]], (told(v, v.maker.ravel()[c], v.runs.ravel()[c]) or ("?",))[-1]].append(c)
+    return [Finding("short_legs", 2 if len(c) >= 3 else 1, k, f"{k[0]} that should reach the ground ends in the air ({k[1]})", v.world(c[:1])[0], len(c)) for k, c in by.items()]
+
+
 class Walk:
     """Where a player can stand and get to, on foot: steps of a little over a block up, falls, ladders, water; doors and trapdoors open."""
 

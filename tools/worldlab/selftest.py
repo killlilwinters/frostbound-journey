@@ -170,11 +170,14 @@ def main():
                     w.set(x, 11, z, "oak_planks", a)
         for x, z in ((29, 11), (30, 9), (34, 12), (33, 14)):
             w.set(x, 12, z, "oak_planks", a)
+        for y in range(12, 16):
+            w.set(50, y, 30, "oak_planks", w.by("Town.build:1", "House.raise:3", "Brush.footing:219"))
         w.save(os.path.join(home, "review", "lab"), skip=[(3, 0)])
         v = whole("review")
         found = rules.check(v, all_=True)
         expect("a lamp that holds on by an edge", found, "floating", "lantern touches the rest only with a corner")
         expect("a roof over its posts, one block too high", found, "floating", "24 blocks hold on to the rest only by corners")
+        expect("a footing that ends too soon", found, "short_legs", "oak_planks that should reach the ground")
         expect("a barrel behind a wall", found, "out_of_reach", "nobody can get to barrel")
         route("one walks over the grass", v, (20, 10, 30), (30, 10, 30), True)
         route("nobody walks through lava", v, (2, 10, 30), (20, 10, 30), False)

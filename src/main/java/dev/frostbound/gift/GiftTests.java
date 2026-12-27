@@ -14,6 +14,7 @@ import dev.frostbound.entity.mob.FrostBrute;
 import dev.frostbound.gift.LuckyGifts.GiftEvent;
 import dev.frostbound.gift.LuckyGifts.Kind;
 import dev.frostbound.registry.ModAttachments;
+import dev.frostbound.block.GiftBlock;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.tale.world.ParishTests;
 import java.util.ArrayList;
@@ -69,6 +70,7 @@ final class GiftTests {
         tests.register("gift_giants", () -> GiftTests::giants);
         tests.register("gift_leavings", () -> GiftTests::leavings);
         tests.register("gift_sleeper", () -> GiftTests::sleeper);
+        tests.register("gift_nested", () -> GiftTests::nested);
         tests.register(bus);
     }
 
@@ -442,6 +444,29 @@ final class GiftTests {
             ParishTests.plate(level, x, z);
             ParishTests.held(level, x, z, false);
         }).thenSucceed();
+    }
+
+    private static void nested(GameTestHelper t) {
+        for (int x = 1; x < 14; x++) for (int z = 1; z < 14; z++) t.setBlock(new BlockPos(x, 1, z), Blocks.SNOW_BLOCK);
+        ServerLevel level = t.getLevel();
+        BlockPos at = t.absolutePos(new BlockPos(7, 2, 7));
+        ServerPlayer player = CitadelTests.fighter(t, Vec3.atBottomCenterOf(t.absolutePos(new BlockPos(10, 2, 7))));
+        t.assertTrue(LuckyGifts.open(level, at, player, GiftTier.RED, "nested"), "There is no present in it");
+        t.startSequence()
+            .thenIdle(5)
+            .thenExecute(() -> {
+                t.assertTrue(level.getBlockState(at).getBlock() instanceof GiftBlock && !level.getBlockState(at).is(ModBlocks.GOLD_GIFT_BLOCK.get()), "No second present");
+                level.removeBlock(at, false);
+                LuckyGifts.open(level, at, player, GiftTier.GREEN);
+            })
+            .thenIdle(5)
+            .thenExecute(() -> {
+                t.assertTrue(level.getBlockState(at).is(ModBlocks.GOLD_GIFT_BLOCK.get()), "The third one is not golden");
+                level.removeBlock(at, false);
+                t.assertTrue(!GoofyGifts.isNested(level, at), "It would never end");
+                CitadelTests.leave(player);
+            })
+            .thenSucceed();
     }
 
     private static void sleeper(GameTestHelper t) {
