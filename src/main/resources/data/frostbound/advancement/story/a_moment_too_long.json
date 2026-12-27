@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:waffle"
+    },
+    "title": {
+      "translate": "advancement.frostbound.a_moment_too_long"
+    },
+    "description": {
+      "translate": "advancement.frostbound.a_moment_too_long.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

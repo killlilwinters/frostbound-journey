@@ -1,4 +1,6 @@
 {
+  "item.frostbound.the_youngest": "The Youngest",
+  "item.frostbound.the_youngest.lore": "He had it under his coat",
   "entity.frostbound.cane_crane": "Cane Crane",
   "item.frostbound.cane_crane_spawn_egg": "Cane Crane Spawn Egg",
   "subtitles.frostbound.entity.cane_crane.ambient": "Cane Crane clatters",
@@ -6,6 +8,20 @@
   "subtitles.frostbound.entity.cane_crane.death": "Cane Crane dies",
   "subtitles.frostbound.entity.cane_crane.tug": "Something is stuck",
   "subtitles.frostbound.entity.cane_crane.plop": "Something comes unstuck",
+  "entity.frostbound.crookback": "Crookback",
+  "item.frostbound.crookback_spawn_egg": "Crookback Spawn Egg",
+  "subtitles.frostbound.entity.crookback.ambient": "Crookback mutters",
+  "subtitles.frostbound.entity.crookback.hurt": "Crookback groans",
+  "subtitles.frostbound.entity.crookback.death": "Crookback has counted enough",
+  "subtitles.frostbound.entity.crookback.swing": "A crook is swung",
+  "subtitles.frostbound.entity.crookback.throw": "A crook is thrown",
+  "subtitles.frostbound.entity.crookback.hook": "A crook catches",
+  "subtitles.frostbound.entity.crookback.haul": "Rope is hauled in",
+  "subtitles.frostbound.entity.crookback.scrape": "Somebody is dragged",
+  "subtitles.frostbound.entity.crookback.count": "Crookback counts",
+  "subtitles.frostbound.entity.crookback.stuck": "A crook sticks fast",
+  "subtitles.frostbound.entity.crookback.tug": "Crookback tugs",
+  "subtitles.frostbound.entity.crookback.loose": "A crook comes loose",
   "advancement.frostbound.one_leg": "One Leg",
   "advancement.frostbound.one_leg.description": "Watch a Cane Crane find out that syrup is colder than it looks"
 }

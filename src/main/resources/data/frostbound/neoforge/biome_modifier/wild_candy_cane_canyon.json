@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:candy_cane_canyon",
+  "spawners": [
+    {
+      "type": "frostbound:crookback",
+      "weight": 60,
+      "count": 1
+    }
+  ]
+}
