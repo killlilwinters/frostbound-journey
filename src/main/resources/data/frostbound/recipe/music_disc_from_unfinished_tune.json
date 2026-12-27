@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "STS",
+    "SSS"
+  ],
+  "key": {
+    "S": "minecraft:gold_nugget",
+    "T": "frostbound:unfinished_tune"
+  },
+  "result": {
+    "id": "frostbound:music_disc_clockwork_toybox",
+    "count": 1
+  }
+}

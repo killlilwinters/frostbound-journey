@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:clockwork_frostwood_gorge",
+  "spawners": [
+    {
+      "type": "frostbound:frozen_jack",
+      "weight": 60,
+      "count": 1
+    }
+  ]
+}

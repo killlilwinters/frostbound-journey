@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:yellow_toy_planks"
+    },
+    "title": {
+      "translate": "advancement.frostbound.no_brakes"
+    },
+    "description": {
+      "translate": "advancement.frostbound.no_brakes.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
