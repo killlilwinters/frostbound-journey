@@ -105,5 +105,5 @@ def model(b, g) -> str:
 
 def recipes(shaped) -> None:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
-    shaped("range_target", ["HP", "RP"], {"H": "minecraft:white_dye", "P": "#minecraft:planks", "R": "minecraft:red_dye"}, n("range_target"), 3)
-    shaped("range_bell", ["LGL", " N ", "SSS"], {"L": "minecraft:stick", "G": "minecraft:gold_ingot", "N": "minecraft:note_block", "S": "#minecraft:wooden_slabs"}, n("range_bell"))
+    shaped("range_target", ["HP", "RP"], {"H": "minecraft:white_dye", "P": "#minecraft:planks", "R": "minecraft:red_dye"}, n("range_target"), 3, cat="misc")
+    shaped("range_bell", ["LGL", " N ", "SSS"], {"L": "minecraft:stick", "G": "minecraft:gold_ingot", "N": "minecraft:note_block", "S": "#minecraft:wooden_slabs"}, n("range_bell"), cat="misc")

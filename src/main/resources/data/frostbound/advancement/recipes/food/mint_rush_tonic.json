@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:mint_rush_tonic"
+      }
+    },
+    "has_peppermint_spring_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:peppermint_spring_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_peppermint_spring_bucket"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:mint_rush_tonic"
+    ]
+  }
+}

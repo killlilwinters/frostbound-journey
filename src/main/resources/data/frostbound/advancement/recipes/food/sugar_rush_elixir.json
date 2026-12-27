@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:sugar_rush_elixir"
+      }
+    },
+    "has_syrup_bucket": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:syrup_bucket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_syrup_bucket"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:sugar_rush_elixir"
+    ]
+  }
+}

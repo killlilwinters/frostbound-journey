@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:frosted_greenhouse_pane"
+      }
+    },
+    "has_frosted_greenhouse_glass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:frosted_greenhouse_glass"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_frosted_greenhouse_glass"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:frosted_greenhouse_pane"
+    ]
+  }
+}

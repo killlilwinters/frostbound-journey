@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:peppermint_planks_from_stripped"
+      }
+    },
+    "has_stripped_peppermint_log": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:stripped_peppermint_log"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_stripped_peppermint_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:peppermint_planks_from_stripped"
+    ]
+  }
+}

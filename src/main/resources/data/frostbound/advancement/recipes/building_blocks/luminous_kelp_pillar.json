@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:luminous_kelp_pillar"
+      }
+    },
+    "has_luminous_kelp": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:luminous_kelp"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_luminous_kelp"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:luminous_kelp_pillar"
+    ]
+  }
+}

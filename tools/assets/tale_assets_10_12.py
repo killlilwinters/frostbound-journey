@@ -283,17 +283,17 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     shard = lambda h: n(f"{h}_frost_coral_shard")  # noqa: E731
     for h in HUES:
-        shapeless(f"{h}_glowstone", [shard(h)] * 4 + ["minecraft:glowstone"], n(f"{h}_glowstone"))
-        shaped(f"{h}_reef_lantern", ["NSN", "SGS", "NNN"], {"N": "minecraft:iron_nugget", "S": shard(h), "G": "minecraft:glowstone_dust"}, n(f"{h}_reef_lantern"), 2)
-        shaped(f"{h}_prism_glass", ["GGG", "GSG", "GGG"], {"G": "minecraft:glass", "S": shard(h)}, n(f"{h}_prism_glass"), 8)
-        shaped(f"frost_coral_{h}", ["SS", "SS"], {"S": shard(h)}, n(f"frost_coral_{h}"))
+        shapeless(f"{h}_glowstone", [shard(h)] * 4 + ["minecraft:glowstone"], n(f"{h}_glowstone"), group="coral_glowstone", cat="building")
+        shaped(f"{h}_reef_lantern", ["NSN", "SGS", "NNN"], {"N": "minecraft:iron_nugget", "S": shard(h), "G": "minecraft:glowstone_dust"}, n(f"{h}_reef_lantern"), 2, group="reef_lantern", cat="misc")
+        shaped(f"{h}_prism_glass", ["GGG", "GSG", "GGG"], {"G": "minecraft:glass", "S": shard(h)}, n(f"{h}_prism_glass"), 8, group="prism_glass")
+        shaped(f"frost_coral_{h}", ["SS", "SS"], {"S": shard(h)}, n(f"frost_coral_{h}"), group="frost_coral")
     for name, hue, dye in (("emerald", "cyan", "green"), ("ruby", "magenta", "red"), ("amber", "pearl", "orange")):
-        shapeless(f"{name}_glowstone", [shard(hue)] * 4 + ["minecraft:glowstone", f"minecraft:{dye}_dye"], n(f"{name}_glowstone"))
-    shaped("aurora_prismatic_glowstone", [" C ", "MAP", " V "], {"C": shard("cyan"), "M": shard("magenta"), "P": shard("pearl"), "V": shard("violet"), "A": n("raw_aurora_star")}, n("aurora_prismatic_glowstone"), 4)
-    shaped("aurora_prismatic_glowstone_from_core", ["GGG", "GPG", "GGG"], {"G": "minecraft:glowstone", "P": n("prism_coral_core")}, n("aurora_prismatic_glowstone"), 8)
+        shapeless(f"{name}_glowstone", [shard(hue)] * 4 + ["minecraft:glowstone", f"minecraft:{dye}_dye"], n(f"{name}_glowstone"), group="coral_glowstone", cat="building")
+    shaped("aurora_prismatic_glowstone", [" C ", "MAP", " V "], {"C": shard("cyan"), "M": shard("magenta"), "P": shard("pearl"), "V": shard("violet"), "A": n("raw_aurora_star")}, n("aurora_prismatic_glowstone"), 4, group="aurora_prismatic_glowstone")
+    shaped("aurora_prismatic_glowstone_from_core", ["GGG", "GPG", "GGG"], {"G": "minecraft:glowstone", "P": n("prism_coral_core")}, n("aurora_prismatic_glowstone"), 8, group="aurora_prismatic_glowstone")
     shaped("frost_coral_chandelier", ["NIN", "CPM", "VGV"], {"N": "minecraft:iron_nugget", "I": "minecraft:iron_chain", "C": shard("cyan"), "P": shard("pearl"), "M": shard("magenta"), "V": shard("violet"), "G": "minecraft:glowstone"},
-           n("frost_coral_chandelier"))
-    shaped("abyssal_frost_charm", [" S ", "CPM", "VSV"], {"S": "minecraft:string", "C": shard("cyan"), "M": shard("magenta"), "V": shard("violet"), "P": n("sea_pearl_core")}, n("abyssal_frost_charm"), 1, "misc")
+           n("frost_coral_chandelier"), cat="misc")
+    shaped("abyssal_frost_charm", [" S ", "CPM", "VSV"], {"S": "minecraft:string", "C": shard("cyan"), "M": shard("magenta"), "V": shard("violet"), "P": n("sea_pearl_core")}, n("abyssal_frost_charm"), 1, "equipment")
     shaped("luminous_kelp_pillar", ["K", "K"], {"K": n("luminous_kelp")}, n("luminous_kelp_pillar"))
 
     shaped("cathedral_mossy_ashlar", ["BM", "MB"], {"B": "minecraft:stone_bricks", "M": "minecraft:mossy_cobblestone"}, n("cathedral_mossy_ashlar"), 4)
@@ -311,13 +311,13 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     shaped("carved_gothic_pillar", ["A", "A"], {"A": n("cathedral_mossy_ashlar")}, n("carved_gothic_pillar"), 2)
     for name, dye in (("ruby", "red"), ("sapphire", "blue"), ("emerald", "green"), ("gold", "yellow"), ("amethyst", "purple")):
         shaped(f"illuminated_stained_glass_{name}", ["GNG", "DSD", "GNG"], {"G": "minecraft:glass", "N": "minecraft:iron_nugget", "D": f"minecraft:{dye}_dye", "S": "minecraft:glowstone_dust"},
-               n(f"illuminated_stained_glass_{name}"), 4)
+               n(f"illuminated_stained_glass_{name}"), 4, group="illuminated_stained_glass")
     shaped("illuminated_stained_glass_rose_mosaic", ["GRG", "BSY", "GPG"], {"G": "minecraft:glass", "R": "minecraft:red_dye", "B": "minecraft:blue_dye", "Y": "minecraft:yellow_dye", "P": "minecraft:purple_dye", "S": "minecraft:glowstone_dust"},
-           n("illuminated_stained_glass_rose_mosaic"), 4)
+           n("illuminated_stained_glass_rose_mosaic"), 4, group="illuminated_stained_glass")
     shaped("stained_light_snow", ["G", "S"], {"G": n("illuminated_stained_glass_ruby"), "S": "minecraft:snow_block"}, n("stained_light_snow"), 6)
-    shaped("sanctuary_candle_shrine", ["CCC", "AHA"], {"C": "minecraft:candle", "A": n("cathedral_mossy_ashlar"), "H": n("enchanted_beeswax")}, n("sanctuary_candle_shrine"))
-    shapeless("red_dye_from_crimson_frost_rose", [n("crimson_frost_rose")], "minecraft:red_dye", 1, "misc")
-    shapeless("red_dye_from_tall_crimson_frost_rose", [n("tall_crimson_frost_rose")], "minecraft:red_dye", 2, "misc")
+    shaped("sanctuary_candle_shrine", ["CCC", "AHA"], {"C": "minecraft:candle", "A": n("cathedral_mossy_ashlar"), "H": n("enchanted_beeswax")}, n("sanctuary_candle_shrine"), cat="misc")
+    shapeless("red_dye_from_crimson_frost_rose", [n("crimson_frost_rose")], "minecraft:red_dye", 1, "misc", group="red_dye")
+    shapeless("red_dye_from_tall_crimson_frost_rose", [n("tall_crimson_frost_rose")], "minecraft:red_dye", 2, "misc", group="red_dye")
 
     shaped("star_chart_tile", ["NLN", "LTL", "NLN"], {"N": "minecraft:gold_nugget", "L": "minecraft:lapis_lazuli", "T": "minecraft:deepslate_tiles"}, n("star_chart_tile"), 4)
     shaped("gilded_constellation_tile", ["NNN", "NTN", "NNN"], {"N": "minecraft:gold_nugget", "T": n("star_chart_tile")}, n("gilded_constellation_tile"), 2)
@@ -326,8 +326,8 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     for kind, k in (("stairs", 1), ("slab", 2)):
         cut(f"weathered_brass_{kind}_from_weathered_brass_block_stonecutting", n("weathered_brass_block"), n(f"weathered_brass_{kind}"), k)
     shaped("observatory_lens_glass", ["GAG", "AGA", "GAG"], {"G": "minecraft:glass", "A": "minecraft:amethyst_shard"}, n("observatory_lens_glass"), 5)
-    shaped("copper_observatory_lamp", ["NCN", "CTC", "NCN"], {"N": "minecraft:gold_nugget", "C": "minecraft:copper_ingot", "T": "minecraft:torch"}, n("copper_observatory_lamp"), 2)
-    shaped("brass_telescope", ["LBB", " B ", "S S"], {"L": n("observatory_lens_glass"), "B": n("weathered_brass_block"), "S": "minecraft:stick"}, n("brass_telescope"))
+    shaped("copper_observatory_lamp", ["NCN", "CTC", "NCN"], {"N": "minecraft:gold_nugget", "C": "minecraft:copper_ingot", "T": "minecraft:torch"}, n("copper_observatory_lamp"), 2, cat="misc")
+    shaped("brass_telescope", ["LBB", " B ", "S S"], {"L": n("observatory_lens_glass"), "B": n("weathered_brass_block"), "S": "minecraft:stick"}, n("brass_telescope"), cat="misc")
     shaped("astrolabe_compass", [" B ", "TCT", " B "], {"B": n("weathered_brass_block"), "T": n("star_chart_tile"), "C": "minecraft:compass"}, n("astrolabe_compass"), 1, "equipment")
 
 

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:gold_solstice_crystal_block"
+      }
+    },
+    "has_gold_solstice_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:gold_solstice_shard"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gold_solstice_shard"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:gold_solstice_crystal_block"
+    ]
+  }
+}

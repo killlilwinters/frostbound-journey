@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:graham_wafer_stone"
+      }
+    },
+    "has_graham_wafer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:graham_wafer"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_graham_wafer"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:graham_wafer_stone"
+    ]
+  }
+}

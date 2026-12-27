@@ -8,5 +8,6 @@
   "result": {
     "id": "frostbound:gift_minecart",
     "count": 1
-  }
+  },
+  "group": "gift_minecart"
 }

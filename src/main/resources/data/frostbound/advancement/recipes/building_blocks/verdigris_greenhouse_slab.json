@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:verdigris_greenhouse_slab"
+      }
+    },
+    "has_verdigris_greenhouse_frame": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:verdigris_greenhouse_frame"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_verdigris_greenhouse_frame"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:verdigris_greenhouse_slab"
+    ]
+  }
+}

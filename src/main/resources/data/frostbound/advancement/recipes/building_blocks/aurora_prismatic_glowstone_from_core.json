@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:aurora_prismatic_glowstone_from_core"
+      }
+    },
+    "has_prism_coral_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:prism_coral_core"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_prism_coral_core"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:aurora_prismatic_glowstone_from_core"
+    ]
+  }
+}

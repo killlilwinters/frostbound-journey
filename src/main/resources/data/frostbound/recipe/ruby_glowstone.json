@@ -1,6 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "category": "misc",
+  "category": "building",
   "ingredients": [
     "frostbound:magenta_frost_coral_shard",
     "frostbound:magenta_frost_coral_shard",
@@ -12,5 +12,6 @@
   "result": {
     "id": "frostbound:ruby_glowstone",
     "count": 1
-  }
+  },
+  "group": "coral_glowstone"
 }

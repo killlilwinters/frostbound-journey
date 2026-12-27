@@ -83,6 +83,6 @@ def chests(e, lore) -> dict[str, list]:
 def recipes(shaped) -> None:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     shaped("rimed_hide", ["LSL", "SLS", "LSL"], {"L": "minecraft:leather", "S": "minecraft:snowball"}, n("rimed_hide"), 8)
-    shaped("hanging_hide", ["S", "H"], {"S": "minecraft:stick", "H": n("rimed_hide")}, n("hanging_hide"), 2)
+    shaped("hanging_hide", ["S", "H"], {"S": "minecraft:stick", "H": n("rimed_hide")}, n("hanging_hide"), 2, cat="misc")
     shaped("rimed_hide_stairs", ["#  ", "## ", "###"], {"#": n("rimed_hide")}, n("rimed_hide_stairs"), 4)
     shaped("rimed_hide_slab", ["###"], {"#": n("rimed_hide")}, n("rimed_hide_slab"), 6)

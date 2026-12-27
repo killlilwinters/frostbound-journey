@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:golden_truffle_crate"
+      }
+    },
+    "has_golden_truffle": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:golden_truffle"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_golden_truffle"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:golden_truffle_crate"
+    ]
+  }
+}

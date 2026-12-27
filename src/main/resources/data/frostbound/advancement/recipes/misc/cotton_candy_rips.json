@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:cotton_candy_rips"
+      }
+    },
+    "has_cotton_candy": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#frostbound:cotton_candy"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cotton_candy"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:cotton_candy_rips"
+    ]
+  }
+}

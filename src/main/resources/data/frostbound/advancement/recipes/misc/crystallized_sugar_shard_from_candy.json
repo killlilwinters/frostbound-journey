@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:crystallized_sugar_shard_from_candy"
+      }
+    },
+    "has_white_candy_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:white_candy_block"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_white_candy_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:crystallized_sugar_shard_from_candy"
+    ]
+  }
+}

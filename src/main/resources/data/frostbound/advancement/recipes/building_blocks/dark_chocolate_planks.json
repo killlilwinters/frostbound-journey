@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:dark_chocolate_planks"
+      }
+    },
+    "has_dark_chocolate_log": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:dark_chocolate_log"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_dark_chocolate_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:dark_chocolate_planks"
+    ]
+  }
+}

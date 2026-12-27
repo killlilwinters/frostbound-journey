@@ -122,9 +122,9 @@ def data():
     for name in ("toy_conveyor", "hearth_brazier", "waystone_bell", "candlelit_glass", "solstice_chandelier"):
         write(DATA / f"loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": FB + name}],
               "condition": {"type": "minecraft:survives_explosion"}}]})
-    shaped("toy_conveyor", 4, ["LLL", "B B"], L="minecraft:leather", B=FB + "clockwork_brass")
+    shaped("toy_conveyor", 4, ["LLL", "B B"], "redstone", L="minecraft:leather", B=FB + "clockwork_brass")
     shaped("hearth_brazier", 1, ["I I", "ICI", " I "], I="minecraft:iron_ingot", C="minecraft:coal_block")
-    shaped("candlelit_glass", 8, ["GGG", "GTG", "GGG"], G="minecraft:glass", T="minecraft:candle")
+    shaped("candlelit_glass", 8, ["GGG", "GTG", "GGG"], "building", G="minecraft:glass", T="minecraft:candle")
     shaped("waystone_bell", 1, ["SSS", "SBS", "AAA"], S="minecraft:spruce_planks", B="minecraft:bell", A=FB + "aurora_star_ingot")
     shaped("solstice_chandelier", 1, [" B ", "CSC", "BBB"], B=FB + "clockwork_brass", C="minecraft:candle", S=FB + "ice_solstice_shard")
     folk.trades(write, DATA)
@@ -139,8 +139,8 @@ def data():
         "minecraft:wither_immune": [FB + "santa_ice_cage"], "minecraft:dragon_immune": [FB + "santa_ice_cage"]})
 
 
-def shaped(name, count, pattern, **key):
-    write(DATA / f"recipe/{name}.json", {"type": "minecraft:crafting_shaped", "pattern": pattern, "key": key, "result": {"id": FB + name, "count": count}})
+def shaped(name, count, pattern, category="misc", **key):
+    write(DATA / f"recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": category, "pattern": pattern, "key": key, "result": {"id": FB + name, "count": count}})
 
 
 if __name__ == "__main__":

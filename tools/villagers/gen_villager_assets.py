@@ -92,7 +92,7 @@ def recipes_and_loot():
     }
     for name, (pattern, key, count) in recipes.items():
         write(DATA / f"recipe/{name}.json", {
-            "type": "minecraft:crafting_shaped", "key": key, "pattern": pattern,
+            "type": "minecraft:crafting_shaped", "category": "equipment" if name.startswith("flare") else "misc", "key": key, "pattern": pattern,
             "result": {"id": "frostbound:" + name, "count": count},
         })
     for name in BLOCKS:

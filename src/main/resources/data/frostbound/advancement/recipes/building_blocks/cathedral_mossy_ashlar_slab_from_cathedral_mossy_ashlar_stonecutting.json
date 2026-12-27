@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:cathedral_mossy_ashlar_slab_from_cathedral_mossy_ashlar_stonecutting"
+      }
+    },
+    "has_cathedral_mossy_ashlar": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:cathedral_mossy_ashlar"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cathedral_mossy_ashlar"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:cathedral_mossy_ashlar_slab_from_cathedral_mossy_ashlar_stonecutting"
+    ]
+  }
+}

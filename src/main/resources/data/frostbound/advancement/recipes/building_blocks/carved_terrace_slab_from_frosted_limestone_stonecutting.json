@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:carved_terrace_slab_from_frosted_limestone_stonecutting"
+      }
+    },
+    "has_frosted_limestone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:frosted_limestone"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_frosted_limestone"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:carved_terrace_slab_from_frosted_limestone_stonecutting"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:pink_floss_strands"
+      }
+    },
+    "has_pink_floss": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:pink_floss"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_pink_floss"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:pink_floss_strands"
+    ]
+  }
+}

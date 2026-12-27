@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:cozy_quilted_bed"
+      }
+    },
+    "has_thermal_knit_yarn": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:thermal_knit_yarn"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_thermal_knit_yarn"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:cozy_quilted_bed"
+    ]
+  }
+}

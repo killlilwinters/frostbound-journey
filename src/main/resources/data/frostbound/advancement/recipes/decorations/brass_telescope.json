@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:brass_telescope"
+      }
+    },
+    "has_observatory_lens_glass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:observatory_lens_glass"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_observatory_lens_glass"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:brass_telescope"
+    ]
+  }
+}

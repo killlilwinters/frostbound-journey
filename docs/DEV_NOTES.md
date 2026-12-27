@@ -30,6 +30,9 @@
 - Generators own their output: edit the generator, not the generated JSON/PNG. Run `tools/assets/gen_assets.py` last; it
   merges the lang and tag fragments in `tools/assets/lang/*.json` and `tools/assets/tags/*.json` (tag keys may carry a
   registry prefix, e.g. `item|frostbound:foo`).
+- A new recipe needs an unlock, or nobody ever sees it in the recipe book. `tools/assets/unlock.py` writes them all (`gen_assets.py` calls it; run it alone
+  after another generator). It picks the characteristic ingredient itself and stops where it cannot decide: then add a line to its table `WHEN`. `--list` shows
+  what every item unlocks. The test `recipes_unlocked` finds forgotten ones.
 
 ## 26.4 API traps
 - **Structure NBT palette entries use `id` / `properties`** at DataVersion 5141. Legacy `Name` / `Properties` load as air

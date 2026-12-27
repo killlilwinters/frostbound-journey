@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:aurora_upgrade_smithing_template_duplicate"
+      }
+    },
+    "has_aurora_upgrade_smithing_template": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:aurora_upgrade_smithing_template"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_aurora_upgrade_smithing_template"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:aurora_upgrade_smithing_template_duplicate"
+    ]
+  }
+}

@@ -249,25 +249,29 @@ def recipes(shaped, shapeless, cook, cut, mix) -> None:
         for name in names:
             cut(f"{name}_from_{of}_stonecutting", n(of), n(name), 2 if name.endswith("_slab") else 1)
 
+    # As in the original game, fences and walls stand with the decorations, and wooden things share a button with those of the other woods.
     def shapes(name: str, of: str, kinds: str) -> None:
+        def wood(kind: str) -> str | None:
+            return f"wooden_{kind}" if of.endswith("_planks") else None
+
         if "s" in kinds:
-            shaped(f"{name}_stairs", ["#  ", "## ", "###"], {"#": n(of)}, n(f"{name}_stairs"), 4)
+            shaped(f"{name}_stairs", ["#  ", "## ", "###"], {"#": n(of)}, n(f"{name}_stairs"), 4, group=wood("stairs"))
         if "l" in kinds:
-            shaped(f"{name}_slab", ["###"], {"#": n(of)}, n(f"{name}_slab"), 6)
+            shaped(f"{name}_slab", ["###"], {"#": n(of)}, n(f"{name}_slab"), 6, group=wood("slab"))
         if "w" in kinds:
-            shaped(f"{name}_wall", ["###", "###"], {"#": n(of)}, n(f"{name}_wall"), 6)
+            shaped(f"{name}_wall", ["###", "###"], {"#": n(of)}, n(f"{name}_wall"), 6, "misc")
         if "f" in kinds:
-            shaped(f"{name}_fence", ["#S#", "#S#"], {"#": n(of), "S": "minecraft:stick"}, n(f"{name}_fence"), 3)
+            shaped(f"{name}_fence", ["#S#", "#S#"], {"#": n(of), "S": "minecraft:stick"}, n(f"{name}_fence"), 3, "misc", wood("fence"))
 
     for log in ("silver_birch_log", "stripped_silver_birch_log"):
         shapeless(f"silver_birch_planks_from_{log}", [n(log)], n("silver_birch_planks"), 4, "building", "planks")
     shapeless("spruce_planks_from_bonsai_pine_log", [n("bonsai_pine_log")], "minecraft:spruce_planks", 4, "building", "planks")
     shapes("silver_birch", "silver_birch_planks", "slf")
     shaped("brass_sleigh_bell", [" C ", "SSS", "S S"], {"C": "minecraft:iron_chain", "S": n("clockwork_scrap")}, n("brass_sleigh_bell"), 2, "misc")
-    shaped("crimson_berry_lantern", ["NBN", "BTB", "NBN"], {"N": "minecraft:iron_nugget", "B": "minecraft:sweet_berries", "T": "minecraft:torch"}, n("crimson_berry_lantern"))
+    shaped("crimson_berry_lantern", ["NBN", "BTB", "NBN"], {"N": "minecraft:iron_nugget", "B": "minecraft:sweet_berries", "T": "minecraft:torch"}, n("crimson_berry_lantern"), cat="misc")
     shaped("bellflower_petal_block", ["##", "##"], {"#": n("luminous_bellflower_petals")}, n("bellflower_petal_block"))
     shapes("bellflower_petal", "bellflower_petal_block", "sl")
-    shaped("bellflower_lamp", ["SPS", "PTP", "SPS"], {"S": "minecraft:stick", "P": n("luminous_bellflower_petals"), "T": "minecraft:torch"}, n("bellflower_lamp"))
+    shaped("bellflower_lamp", ["SPS", "PTP", "SPS"], {"S": "minecraft:stick", "P": n("luminous_bellflower_petals"), "T": "minecraft:torch"}, n("bellflower_lamp"), cat="misc")
     shaped("charm_of_the_bloom", [" S ", "PCP", " P "], {"S": "minecraft:string", "P": n("luminous_bellflower_petals"), "C": n("frost_crocus")}, n("charm_of_the_bloom"), 1, "equipment")
     shaped("charm_of_snowlight", [" S ", "PCP", " P "], {"S": "minecraft:string", "P": n("luminous_bellflower_petals"), "C": "minecraft:glowstone_dust"}, n("charm_of_snowlight"), 1, "equipment")
     shapes("frosted_limestone", "frosted_limestone", "sl")
@@ -275,7 +279,7 @@ def recipes(shaped, shapeless, cook, cut, mix) -> None:
     shapes("carved_terrace", "carved_terrace_stone", "slw")
     cuts("frosted_limestone", "frosted_limestone_stairs", "frosted_limestone_slab", "carved_terrace_stone", "carved_terrace_stairs", "carved_terrace_slab", "carved_terrace_wall")
     cuts("carved_terrace_stone", "carved_terrace_stairs", "carved_terrace_slab", "carved_terrace_wall")
-    shaped("terrace_stone_shrine", [" S ", "STS", " S "], {"S": n("carved_terrace_stone"), "T": "minecraft:torch"}, n("terrace_stone_shrine"))
+    shaped("terrace_stone_shrine", [" S ", "STS", " S "], {"S": n("carved_terrace_stone"), "T": "minecraft:torch"}, n("terrace_stone_shrine"), cat="misc")
 
     second.recipes(shaped, shapeless, cook, cut, mix, shapes)
     third.recipes(shaped, shapeless, cook, cut, mix, shapes)

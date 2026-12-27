@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:rimed_hide_slab"
+      }
+    },
+    "has_rimed_hide": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:rimed_hide"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_rimed_hide"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:rimed_hide_slab"
+    ]
+  }
+}

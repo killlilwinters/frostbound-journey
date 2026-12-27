@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:stained_light_snow"
+      }
+    },
+    "has_illuminated_stained_glass_ruby": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:illuminated_stained_glass_ruby"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_illuminated_stained_glass_ruby"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:stained_light_snow"
+    ]
+  }
+}

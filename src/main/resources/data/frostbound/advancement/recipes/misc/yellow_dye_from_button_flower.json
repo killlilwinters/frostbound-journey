@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:yellow_dye_from_button_flower"
+      }
+    },
+    "has_yellow_button_flower": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:yellow_button_flower"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_yellow_button_flower"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:yellow_dye_from_button_flower"
+    ]
+  }
+}

@@ -10,5 +10,6 @@
   "result": {
     "id": "frostbound:red_gumdrop_block",
     "count": 2
-  }
+  },
+  "group": "gumdrop_block"
 }

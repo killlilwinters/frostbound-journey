@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:aurora_lamp_cradle"
+      }
+    },
+    "has_clockwork_brass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:clockwork_brass"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_clockwork_brass"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:aurora_lamp_cradle"
+    ]
+  }
+}

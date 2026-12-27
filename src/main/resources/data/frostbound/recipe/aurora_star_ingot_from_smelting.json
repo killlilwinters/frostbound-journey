@@ -1,6 +1,7 @@
 {
   "type": "minecraft:smelting",
   "category": "misc",
+  "group": "aurora_star_ingot",
   "ingredient": "frostbound:raw_aurora_star",
   "result": {
     "id": "frostbound:aurora_star_ingot"

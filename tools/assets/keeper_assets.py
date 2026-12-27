@@ -219,8 +219,8 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
     n = lambda s: f"{NS}:{s}"  # noqa: E731
     shapeless("eye_of_the_solstice", [n("raw_aurora_star"), n("ice_blaze_powder")], n("eye_of_the_solstice"), 2, "misc")
     cut("weathered_headstone_from_mossy_stone_bricks_stonecutting", "minecraft:mossy_stone_bricks", n("weathered_headstone"), 1)
-    shaped("bell_rope", ["S", "W", "S"], {"S": "minecraft:string", "W": "minecraft:red_wool"}, n("bell_rope"), 3)
-    shaped("rimed_glass_pane", ["PPP", "PSP", "PPP"], {"P": "minecraft:glass_pane", "S": "minecraft:snowball"}, n("rimed_glass_pane"), 8)
+    shaped("bell_rope", ["S", "W", "S"], {"S": "minecraft:string", "W": "minecraft:red_wool"}, n("bell_rope"), 3, cat="misc")
+    shaped("rimed_glass_pane", ["PPP", "PSP", "PPP"], {"P": "minecraft:glass_pane", "S": "minecraft:snowball"}, n("rimed_glass_pane"), 8, cat="misc")
 
 
 def extras(g) -> None:

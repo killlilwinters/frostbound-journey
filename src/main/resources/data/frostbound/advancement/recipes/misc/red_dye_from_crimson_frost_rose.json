@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:red_dye_from_crimson_frost_rose"
+      }
+    },
+    "has_crimson_frost_rose": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:crimson_frost_rose"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_crimson_frost_rose"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:red_dye_from_crimson_frost_rose"
+    ]
+  }
+}

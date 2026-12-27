@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:eye_of_the_solstice"
+      }
+    },
+    "has_ice_blaze_powder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:ice_blaze_powder"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ice_blaze_powder"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:eye_of_the_solstice"
+    ]
+  }
+}

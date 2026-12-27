@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:fjord_slate_wall_from_fjord_slate_stonecutting"
+      }
+    },
+    "has_fjord_slate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:fjord_slate"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fjord_slate"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:fjord_slate_wall_from_fjord_slate_stonecutting"
+    ]
+  }
+}

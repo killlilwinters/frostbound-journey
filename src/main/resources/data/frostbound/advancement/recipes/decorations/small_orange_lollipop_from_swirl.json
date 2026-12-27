@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:small_orange_lollipop_from_swirl"
+      }
+    },
+    "has_lollipop_orange_swirl": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:lollipop_orange_swirl"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_lollipop_orange_swirl"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:small_orange_lollipop_from_swirl"
+    ]
+  }
+}
