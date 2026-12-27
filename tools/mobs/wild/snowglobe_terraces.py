@@ -588,13 +588,6 @@ def porters_globe():
     return Image.fromarray(img)
 
 
-def make():
-    variant = snow_globe().bake()
-    variant.export(ASSETS)
-    cracked = snow_globe(True).bake()
-    Image.fromarray(cracked.texture).save(f'{ASSETS}/textures/entity/snow_globe_cracked.png')
-
-
 CREATURES = {
     'snow_macaque': dict(
         name='Snow Macaque', rig=snow_macaque,
