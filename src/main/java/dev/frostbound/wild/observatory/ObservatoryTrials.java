@@ -134,7 +134,7 @@ public final class ObservatoryTrials {
 
     /** Round it goes, once at least, and out. It hurts, but not much; and what has lain on the ground is still there afterward, neither less nor more. */
     private static void orbitFlings(GameTestHelper t) {
-        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        for (int x = -7; x <= 21; x++) for (int z = -7; z <= 21; z++) t.setBlock(new BlockPos(x, 1, z), Blocks.SNOW_BLOCK);          // ground as far as anybody can be thrown: nobody is thrown where there is none
         TheOrrery it = orrery(t);
         LivingEntity guest = guest(t, 10.5, 7.5);
         ItemEntity thing = thing(t, 7.5, 10);
