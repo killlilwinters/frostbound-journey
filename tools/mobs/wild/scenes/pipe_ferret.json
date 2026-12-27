@@ -1,0 +1,361 @@
+{
+ "duration": 27.6,
+ "blocks": [
+  {
+   "block": "snow_block",
+   "at": [
+    -4,
+    -1,
+    -6
+   ],
+   "size": [
+    9,
+    1,
+    9
+   ]
+  },
+  {
+   "block": "frostbound:copper_pipe_joint",
+   "at": [
+    2,
+    0,
+    0
+   ],
+   "size": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "block": "frostbound:glass_fluid_pipe_item",
+   "at": [
+    2,
+    0,
+    -3
+   ],
+   "size": [
+    1,
+    1,
+    3
+   ]
+  },
+  {
+   "block": "frostbound:copper_pipe_joint",
+   "at": [
+    2,
+    0,
+    -4
+   ],
+   "size": [
+    1,
+    1,
+    1
+   ]
+  }
+ ],
+ "actors": [
+  {
+   "mob": "pipe_ferret",
+   "at": [
+    -1.4,
+    0,
+    0.5
+   ],
+   "yaw": -90,
+   "keys": [
+    {
+     "t": 2,
+     "at": [
+      1.5,
+      0,
+      0.5
+     ],
+     "animation": "pipe.sniff"
+    },
+    {
+     "t": 4,
+     "at": [
+      1.5,
+      0,
+      0.5
+     ],
+     "animation": "pipe.squeeze"
+    },
+    {
+     "t": 6.5,
+     "at": [
+      1.5,
+      0,
+      0.5
+     ],
+     "animation": "pipe.stuck"
+    },
+    {
+     "t": 8.5,
+     "at": [
+      1.5,
+      0,
+      0.5
+     ],
+     "animation": "pipe.stuck"
+    },
+    {
+     "t": 10.5,
+     "at": [
+      1.5,
+      0,
+      0.5
+     ],
+     "animation": "pipe.tugged"
+    },
+    {
+     "t": 13.2,
+     "at": [
+      1.5,
+      0,
+      0.5
+     ],
+     "animation": "pipe.tumble"
+    },
+    {
+     "t": 13.85,
+     "at": [
+      0.5,
+      0,
+      0.5
+     ]
+    },
+    {
+     "t": 14.7,
+     "at": [
+      0.5,
+      0,
+      0.5
+     ],
+     "animation": "pipe.shake"
+    },
+    {
+     "t": 16.7,
+     "at": [
+      0.5,
+      0,
+      0.5
+     ],
+     "animation": "misc.idle"
+    },
+    {
+     "t": 17.3,
+     "at": [
+      1.5,
+      0,
+      0.5
+     ],
+     "animation": "pipe.dive"
+    },
+    {
+     "t": 18.1,
+     "at": [
+      2.5,
+      0.26,
+      0.5
+     ],
+     "animation": "pipe.run",
+     "scale": 0.001
+    },
+    {
+     "t": 18.6,
+     "at": [
+      2.5,
+      0.26,
+      -3.5
+     ],
+     "scale": 0.001,
+     "yaw": 90
+    },
+    {
+     "t": 18.7,
+     "at": [
+      1.5,
+      0,
+      -3.5
+     ],
+     "animation": "pipe.out",
+     "scale": 1,
+     "variant": "chocolate_2",
+     "yaw": 90
+    },
+    {
+     "t": 20.1,
+     "at": [
+      1.5,
+      0,
+      -3.5
+     ],
+     "animation": "misc.idle",
+     "variant": "chocolate_2"
+    },
+    {
+     "t": 22.4,
+     "at": [
+      1.5,
+      0,
+      -3.5
+     ],
+     "animation": "pipe.licked",
+     "variant": "chocolate_2"
+    },
+    {
+     "t": 24.4,
+     "at": [
+      1.5,
+      0,
+      -3.5
+     ],
+     "variant": "chocolate_1"
+    },
+    {
+     "t": 25.4,
+     "at": [
+      1.5,
+      0,
+      -3.5
+     ],
+     "animation": "pipe.shake",
+     "variant": "chocolate_1"
+    },
+    {
+     "t": 27.4,
+     "at": [
+      1.5,
+      0,
+      -3.5
+     ],
+     "animation": "misc.idle",
+     "variant": "chocolate_1"
+    }
+   ]
+  },
+  {
+   "mob": "pipe_ferret",
+   "at": [
+    -3.2,
+    0,
+    1.2
+   ],
+   "yaw": -90,
+   "keys": [
+    {
+     "t": 6.5,
+     "at": [
+      -3.2,
+      0,
+      1.2
+     ],
+     "animation": "misc.idle"
+    },
+    {
+     "t": 10.5,
+     "at": [
+      0.5,
+      0,
+      0.5
+     ],
+     "animation": "pipe.pull"
+    },
+    {
+     "t": 13.2,
+     "at": [
+      0.5,
+      0,
+      0.5
+     ],
+     "animation": "pipe.tumble_over"
+    },
+    {
+     "t": 13.85,
+     "at": [
+      -0.5,
+      0,
+      0.5
+     ]
+    },
+    {
+     "t": 14.7,
+     "at": [
+      -0.5,
+      0,
+      0.5
+     ],
+     "animation": "pipe.shake"
+    },
+    {
+     "t": 16.7,
+     "at": [
+      -0.5,
+      0,
+      0.5
+     ],
+     "animation": "misc.idle"
+    },
+    {
+     "t": 18.8,
+     "at": [
+      -0.5,
+      0,
+      0.5
+     ]
+    },
+    {
+     "t": 22.4,
+     "at": [
+      0.15,
+      0,
+      -3.5
+     ],
+     "animation": "pipe.lick"
+    },
+    {
+     "t": 25.4,
+     "at": [
+      0.15,
+      0,
+      -3.5
+     ],
+     "animation": "misc.idle"
+    }
+   ]
+  },
+  {
+   "player": true,
+   "at": [
+    -2.4,
+    0,
+    -4.6
+   ],
+   "yaw": -110
+  },
+  {
+   "mob": "pipe_ferret",
+   "variant": "chocolate_1",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "start": 28.6,
+   "keys": []
+  },
+  {
+   "mob": "pipe_ferret",
+   "variant": "chocolate_2",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "start": 28.6,
+   "keys": []
+  }
+ ]
+}

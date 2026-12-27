@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_apothecary",
+  "function": "frostbound:wild_apothecary_tonic_by_hand",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 1200,
+  "setup_ticks": 1,
+  "required": true
+}

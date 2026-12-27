@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:glass_fluid_pipe"
+    },
+    "title": {
+      "translate": "advancement.frostbound.tight_fit"
+    },
+    "description": {
+      "translate": "advancement.frostbound.tight_fit.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

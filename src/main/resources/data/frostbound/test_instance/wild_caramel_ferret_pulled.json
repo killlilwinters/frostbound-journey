@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_caramel",
+  "function": "frostbound:wild_caramel_ferret_pulled",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 1400,
+  "setup_ticks": 1,
+  "required": true
+}

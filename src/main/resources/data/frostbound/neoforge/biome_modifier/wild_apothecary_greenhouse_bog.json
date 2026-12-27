@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:apothecary_greenhouse_bog",
+  "spawners": [
+    {
+      "type": "frostbound:bog_distiller",
+      "weight": 55,
+      "count": 1
+    }
+  ]
+}

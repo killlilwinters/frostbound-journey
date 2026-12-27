@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_caramel",
+  "function": "frostbound:wild_caramel_fitter_cover",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 300,
+  "setup_ticks": 1,
+  "required": true
+}

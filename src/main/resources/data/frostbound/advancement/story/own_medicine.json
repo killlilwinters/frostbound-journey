@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:honey_drops"
+    },
+    "title": {
+      "translate": "advancement.frostbound.own_medicine"
+    },
+    "description": {
+      "translate": "advancement.frostbound.own_medicine.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

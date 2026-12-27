@@ -1,0 +1,353 @@
+{
+  "entity.pipe_ferret.ambient": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.ambient",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.pipe_ferret.hurt": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.hurt",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.pipe_ferret.death": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.death",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.pipe_ferret.sniff": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.sniff",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.sniff",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.pipe_ferret.hatch": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.hatch",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper_trapdoor.open",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.pipe_ferret.squeeze": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.squeeze",
+    "sounds": [
+      {
+        "name": "minecraft:entity.armadillo.roll",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.pipe_ferret.stuck": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.stuck",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.screech",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.25
+      }
+    ]
+  },
+  "entity.pipe_ferret.kick": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.kick",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper.hit",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.pipe_ferret.tug": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.tug",
+    "sounds": [
+      {
+        "name": "minecraft:entity.leash_knot.place",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:entity.fox.aggro",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.pipe_ferret.pop": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.pop",
+    "sounds": [
+      {
+        "name": "minecraft:entity.chicken.egg",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.2
+      },
+      {
+        "name": "minecraft:item.bottle.fill",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.pipe_ferret.thump": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.thump",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.jump",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.pipe_ferret.shake": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.shake",
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.shake",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.pipe_ferret.run": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.run",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper.step",
+        "type": "event",
+        "pitch": 1.9,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.pipe_ferret.out": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.out",
+    "sounds": [
+      {
+        "name": "minecraft:entity.puffer_fish.blow_out",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.pipe_ferret.lick": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.lick",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.eat",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.pipe_ferret.sigh": {
+    "subtitle": "subtitles.frostbound.entity.pipe_ferret.sigh",
+    "sounds": [
+      {
+        "name": "minecraft:entity.puffer_fish.blow_out",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.the_fitter.ambient": {
+    "subtitle": "subtitles.frostbound.entity.the_fitter.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.15
+      },
+      {
+        "name": "minecraft:block.copper.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.the_fitter.hurt": {
+    "subtitle": "subtitles.frostbound.entity.the_fitter.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper.hit",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:item.armor.equip_leather",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_fitter.death": {
+    "subtitle": "subtitles.frostbound.entity.the_fitter.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.puffer_fish.blow_out",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.copper.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_fitter.step": {
+    "subtitle": "subtitles.frostbound.entity.the_fitter.step",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_fitter.swing": {
+    "subtitle": "subtitles.frostbound.entity.the_fitter.swing",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_fitter.whistle": {
+    "subtitle": "subtitles.frostbound.entity.the_fitter.whistle",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.the_fitter.strain": {
+    "subtitle": "subtitles.frostbound.entity.the_fitter.strain",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper_trapdoor.open",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:entity.armadillo.roll",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_fitter.burst": {
+    "subtitle": "subtitles.frostbound.entity.the_fitter.burst",
+    "sounds": [
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.4
+      },
+      {
+        "name": "minecraft:entity.breeze.wind_burst",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_fitter.valve": {
+    "subtitle": "subtitles.frostbound.entity.the_fitter.valve",
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.open",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.fire.extinguish",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.the_fitter.fall": {
+    "subtitle": "subtitles.frostbound.entity.the_fitter.fall",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper.fall",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.2
+      },
+      {
+        "name": "minecraft:item.armor.equip_leather",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_fitter.fill": {
+    "subtitle": "subtitles.frostbound.entity.the_fitter.fill",
+    "sounds": [
+      {
+        "name": "minecraft:entity.puffer_fish.blow_up",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.7
+      }
+    ]
+  }
+}

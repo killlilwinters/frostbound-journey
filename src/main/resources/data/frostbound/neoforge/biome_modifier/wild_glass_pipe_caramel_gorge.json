@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:glass_pipe_caramel_gorge",
+  "spawners": [
+    {
+      "type": "frostbound:the_fitter",
+      "weight": 50,
+      "count": 1
+    }
+  ]
+}

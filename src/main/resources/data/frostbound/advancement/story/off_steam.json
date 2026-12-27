@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:pressure_gauge"
+    },
+    "title": {
+      "translate": "advancement.frostbound.off_steam"
+    },
+    "description": {
+      "translate": "advancement.frostbound.off_steam.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_apothecary",
+  "function": "frostbound:wild_apothecary_draught_own",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 900,
+  "setup_ticks": 1,
+  "required": true
+}
