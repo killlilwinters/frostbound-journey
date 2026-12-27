@@ -305,6 +305,8 @@ final class Glade {
                     }
                 }
             }
+            BlockPos foot = s.at(u, v, y0);
+            Crowns.settle(foot.offset(-13, 1, -13), foot.offset(13, h + 1, 13), all::get, all::put);
         }
 
         private void ring() {

@@ -59,14 +59,13 @@ final class BallistaBlock extends FixtureBlock implements EntityBlock {
             }
             change(level, pos, state, 1, 26);
         } else {
-            // the last bit is not limited by how far the bow tilts
-            Vec3 direction = target.getEyePosition().subtract(ballista.pivot()).normalize();
+            Vec3 direction = ballista.direction();
             shoot(level, muzzle(level, ballista.pivot(), direction), direction, true, null);
             change(level, pos, state, 2, 90);
         }
     }
 
-    /** The nearest player it can see. */
+    /** The nearest player it can see and tilt its bow to. */
     private static ServerPlayer target(ServerLevel level, BallistaEntity ballista) {
         double nearest = FrostboundConfig.SERVER.ballistaRange.get();
         ServerPlayer target = null;
@@ -76,6 +75,7 @@ final class BallistaBlock extends FixtureBlock implements EntityBlock {
             if (player.isCreative() || player.isSpectator() || !player.isAlive() || distance > nearest
                     || player.getY() < ballista.getBlockPos().getY() - 24 || !level.canSeeSky(player.blockPosition().above())) continue;
             Vec3 direction = eye.subtract(pivot).normalize();
+            if (!BallistaEntity.tiltsTo(direction)) continue;
             if (distance < OUT || free(level, pivot.add(direction.scale(OUT)), eye)) {
                 nearest = distance;
                 target = player;

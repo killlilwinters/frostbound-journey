@@ -10,6 +10,7 @@ import json
 import math
 import os
 import sys
+import time
 
 import numpy as np
 from PIL import Image
@@ -18,6 +19,17 @@ ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/mai
 CLOSE = 0.045                                                                       # sixteenths of a block; nearer than this two faces cannot be told apart from some way off
 LEAST = 0.12                                                                        # square sixteenths that may flicker unseen
 FACES = {"east": "right", "west": "left", "north": "front", "south": "back", "up": "top", "down": "bottom"}
+
+
+def opened(path):
+    """Right after a generator has written a file, Windows may still be looking at it."""
+    for wait in (.2, .5, 1, 2, 0):
+        try:
+            return open(path, "w", encoding="utf8", newline="\n")
+        except OSError:
+            if not wait:
+                raise
+            time.sleep(wait)
 
 
 def turn(axis, degrees):
@@ -182,7 +194,7 @@ def mend(paths=None):
                     own["elements"][k][end][axis] = round(own["elements"][k][end][axis] + way * .06, 3)
             if not grown:
                 break
-            with open(path, "w", encoding="utf8", newline="\n") as out:
+            with opened(path) as out:
                 out.write(json.dumps(own, indent=2) + "\n" if text.startswith("{\n") else json.dumps(own, separators=(",", ":") if '": ' not in text else None) + ("\n" if text.endswith("\n") else ""))
             changed.append(os.path.basename(path)[:-5])
         else:

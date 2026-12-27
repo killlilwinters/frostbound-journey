@@ -138,7 +138,7 @@ public final class Crowns {
         crown.forEach((p, d) -> {
             BlockState s = level.getBlockState(p);
             int other = held.getOrDefault(p, Integer.MAX_VALUE);
-            // what is nearer to another tree is left to that one; the rim of a very wide bough is out of reach of any log and goes first
+            // what is nearer to another tree is left to that one, and what is farther than any bough reaches was never part of this one
             if (d == 0 || d > HUNG || d > other || !stays(s)) return;
             level.setBlock(p, s.setValue(LeavesBlock.PERSISTENT, false).setValue(LeavesBlock.DISTANCE, Math.min(LeavesBlock.DECAY_DISTANCE, d)), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             // a lone needle that touches the bough only with an edge goes with it
@@ -181,7 +181,7 @@ public final class Crowns {
             for (var e : crown.entrySet()) {
                 if (e.getValue().getBlock() instanceof LeavesBlock && steps.getOrDefault(e.getKey(), 0) > (far == null ? REACH : steps.get(far))) far = e.getKey();
             }
-            if (far == null || round == 80) break;
+            if (far == null || round == 240) break;
             for (int left = steps.get(far) - 1, wood = steps.get(far) - REACH; left >= 0; left--) {
                 BlockPos root = from.get(far);
                 if (left < wood) {

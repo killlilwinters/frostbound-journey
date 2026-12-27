@@ -42,6 +42,11 @@ final class BallistaEntity extends BlockEntity {
         aim(look.horizontalDistanceSqr() < 1.0E-6 ? yaw : (float)Math.toDegrees(Math.atan2(-look.x, look.z)), (float)-Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
     }
 
+    static boolean tiltsTo(Vec3 way) {
+        double tilt = -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()));
+        return tilt >= UP && tilt <= DOWN;
+    }
+
     private void aim(float toYaw, float toPitch) {
         toYaw = Mth.wrapDegrees(toYaw);
         toPitch = Math.clamp(toPitch, UP, DOWN);
