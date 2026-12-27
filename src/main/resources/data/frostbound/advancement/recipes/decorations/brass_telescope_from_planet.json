@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:brass_telescope_from_planet"
+      }
+    },
+    "has_brass_planet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:brass_planet"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_brass_planet"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:brass_telescope_from_planet"
+    ]
+  }
+}

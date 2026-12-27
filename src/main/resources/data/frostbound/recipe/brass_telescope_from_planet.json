@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AP ",
+    " S ",
+    "S S"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "P": "frostbound:brass_planet",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "frostbound:brass_telescope",
+    "count": 1
+  }
+}

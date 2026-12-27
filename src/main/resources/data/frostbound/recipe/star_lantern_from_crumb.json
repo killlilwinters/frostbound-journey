@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " N ",
+    "NSN",
+    " N "
+  ],
+  "key": {
+    "N": "minecraft:gold_nugget",
+    "S": "frostbound:star_crumb"
+  },
+  "result": {
+    "id": "frostbound:star_lantern",
+    "count": 1
+  }
+}

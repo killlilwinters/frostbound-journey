@@ -1,0 +1,254 @@
+{
+  "entity.stargazing_marmot.ambient": {
+    "subtitle": "subtitles.frostbound.entity.stargazing_marmot.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.ambient",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.stargazing_marmot.hurt": {
+    "subtitle": "subtitles.frostbound.entity.stargazing_marmot.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.hurt",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.stargazing_marmot.death": {
+    "subtitle": "subtitles.frostbound.entity.stargazing_marmot.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.death",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.stargazing_marmot.whistle": {
+    "subtitle": "subtitles.frostbound.entity.stargazing_marmot.whistle",
+    "sounds": [
+      {
+        "name": "minecraft:item.goat_horn.sound.4",
+        "type": "event",
+        "pitch": 2.0,
+        "volume": 0.06
+      },
+      {
+        "name": "minecraft:entity.parrot.ambient",
+        "type": "event",
+        "pitch": 1.9,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.stargazing_marmot.dive": {
+    "subtitle": "subtitles.frostbound.entity.stargazing_marmot.dive",
+    "sounds": [
+      {
+        "name": "minecraft:block.powder_snow.place",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.stargazing_marmot.up": {
+    "subtitle": "subtitles.frostbound.entity.stargazing_marmot.up",
+    "sounds": [
+      {
+        "name": "minecraft:block.powder_snow.break",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.stargazing_marmot.out": {
+    "subtitle": "subtitles.frostbound.entity.stargazing_marmot.out",
+    "sounds": [
+      {
+        "name": "minecraft:block.candle.extinguish",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.stargazing_marmot.hm": {
+    "subtitle": "subtitles.frostbound.entity.stargazing_marmot.hm",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.ambient",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.the_orrery.ambient": {
+    "subtitle": "subtitles.frostbound.entity.the_orrery.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper_bulb.turn_off",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.chain.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_orrery.hurt": {
+    "subtitle": "subtitles.frostbound.entity.the_orrery.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper.hit",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:entity.iron_golem.damage",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.the_orrery.death": {
+    "subtitle": "subtitles.frostbound.entity.the_orrery.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper_grate.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:entity.iron_golem.damage",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_orrery.wind": {
+    "subtitle": "subtitles.frostbound.entity.the_orrery.wind",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.crafter.craft",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_orrery.turn": {
+    "subtitle": "subtitles.frostbound.entity.the_orrery.turn",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.whirl",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.12
+      }
+    ]
+  },
+  "entity.the_orrery.fling": {
+    "subtitle": "subtitles.frostbound.entity.the_orrery.fling",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.shoot",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.copper.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_orrery.jam": {
+    "subtitle": "subtitles.frostbound.entity.the_orrery.jam",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.3
+      },
+      {
+        "name": "minecraft:block.copper_grate.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_orrery.tick": {
+    "subtitle": "subtitles.frostbound.entity.the_orrery.tick",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper_bulb.turn_on",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_orrery.ram": {
+    "subtitle": "subtitles.frostbound.entity.the_orrery.ram",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.the_orrery.step": {
+    "subtitle": "subtitles.frostbound.entity.the_orrery.step",
+    "sounds": [
+      {
+        "name": "minecraft:block.copper.step",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.5
+      }
+    ]
+  }
+}

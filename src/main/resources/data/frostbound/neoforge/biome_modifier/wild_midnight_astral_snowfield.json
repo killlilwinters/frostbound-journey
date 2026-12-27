@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:midnight_astral_snowfield",
+  "spawners": [
+    {
+      "type": "frostbound:the_starless",
+      "weight": 60,
+      "count": 1
+    }
+  ]
+}

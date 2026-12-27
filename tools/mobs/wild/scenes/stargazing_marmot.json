@@ -1,0 +1,385 @@
+{
+ "duration": 26.5,
+ "blocks": [
+  {
+   "block": "snow_block",
+   "at": [
+    -6,
+    -1,
+    -5
+   ],
+   "size": [
+    13,
+    1,
+    11
+   ]
+  },
+  {
+   "block": "frostbound:weathered_brass_block",
+   "at": [
+    3,
+    0,
+    -3
+   ],
+   "size": [
+    1,
+    1,
+    2
+   ]
+  }
+ ],
+ "actors": [
+  {
+   "mob": "stargazing_marmot",
+   "at": [
+    -4,
+    0,
+    -3
+   ],
+   "yaw": 0,
+   "keys": [
+    {
+     "t": 0,
+     "walk_to": [
+      -1.275,
+      0,
+      0
+     ],
+     "then": {
+      "animation": "misc.idle"
+     },
+     "patience": 6,
+     "otherwise": {
+      "animation": "misc.idle"
+     }
+    },
+    {
+     "t": 5.0,
+     "at": [
+      -1.275,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "animation": "misc.sit"
+    },
+    {
+     "t": 6.0,
+     "animation": "misc.wait"
+    },
+    {
+     "t": 7.0,
+     "animation": "misc.gaze"
+    },
+    {
+     "t": 15.5,
+     "animation": "misc.where"
+    },
+    {
+     "t": 17.7,
+     "animation": "misc.wait"
+    },
+    {
+     "t": 18.15,
+     "animation": "misc.startle"
+    },
+    {
+     "t": 18.85,
+     "at": [
+      -1.275,
+      0,
+      0
+     ],
+     "animation": "misc.dive"
+    },
+    {
+     "t": 19.65,
+     "animation": "misc.under"
+    },
+    {
+     "t": 20.45,
+     "at": [
+      -1.275,
+      0,
+      0
+     ]
+    },
+    {
+     "t": 20.46,
+     "at": [
+      -4.5,
+      0,
+      2.5
+     ],
+     "yaw": 40
+    },
+    {
+     "t": 21.85,
+     "animation": "misc.up"
+    }
+   ]
+  },
+  {
+   "mob": "stargazing_marmot",
+   "at": [
+    -1.5,
+    0,
+    -4
+   ],
+   "yaw": 0,
+   "keys": [
+    {
+     "t": 0,
+     "walk_to": [
+      -0.425,
+      0,
+      0
+     ],
+     "then": {
+      "animation": "misc.idle"
+     },
+     "patience": 6,
+     "otherwise": {
+      "animation": "misc.idle"
+     }
+    },
+    {
+     "t": 5.15,
+     "at": [
+      -0.425,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "animation": "misc.sit"
+    },
+    {
+     "t": 6.15,
+     "animation": "misc.wait"
+    },
+    {
+     "t": 7.0,
+     "animation": "misc.gaze"
+    },
+    {
+     "t": 15.5,
+     "animation": "misc.where"
+    },
+    {
+     "t": 17.7,
+     "animation": "misc.whistle"
+    },
+    {
+     "t": 19.0,
+     "at": [
+      -0.425,
+      0,
+      0
+     ],
+     "animation": "misc.dive"
+    },
+    {
+     "t": 19.8,
+     "animation": "misc.under"
+    },
+    {
+     "t": 20.6,
+     "at": [
+      -0.425,
+      0,
+      0
+     ]
+    },
+    {
+     "t": 20.61,
+     "at": [
+      -2,
+      0,
+      4
+     ],
+     "yaw": -30
+    },
+    {
+     "t": 22.3,
+     "animation": "misc.up"
+    }
+   ]
+  },
+  {
+   "mob": "stargazing_marmot",
+   "at": [
+    2.5,
+    0,
+    -3.5
+   ],
+   "yaw": 0,
+   "keys": [
+    {
+     "t": 0,
+     "walk_to": [
+      0.425,
+      0,
+      0
+     ],
+     "then": {
+      "animation": "misc.idle"
+     },
+     "patience": 6,
+     "otherwise": {
+      "animation": "misc.idle"
+     }
+    },
+    {
+     "t": 5.3,
+     "at": [
+      0.425,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "animation": "misc.sit"
+    },
+    {
+     "t": 6.3,
+     "animation": "misc.wait"
+    },
+    {
+     "t": 7.6,
+     "animation": "misc.gaze"
+    },
+    {
+     "t": 16.1,
+     "animation": "misc.hold"
+    },
+    {
+     "t": 19.0,
+     "animation": "misc.alone"
+    },
+    {
+     "t": 21.0,
+     "at": [
+      0.425,
+      0,
+      0
+     ],
+     "animation": "misc.dive"
+    },
+    {
+     "t": 21.8,
+     "animation": "misc.under"
+    },
+    {
+     "t": 22.6,
+     "at": [
+      0.425,
+      0,
+      0
+     ]
+    },
+    {
+     "t": 22.61,
+     "at": [
+      3.5,
+      0,
+      3
+     ],
+     "yaw": 150
+    },
+    {
+     "t": 24.6,
+     "animation": "misc.up"
+    }
+   ]
+  },
+  {
+   "mob": "stargazing_marmot",
+   "at": [
+    4.5,
+    0,
+    -1.5
+   ],
+   "yaw": 0,
+   "keys": [
+    {
+     "t": 0,
+     "walk_to": [
+      1.275,
+      0,
+      0
+     ],
+     "then": {
+      "animation": "misc.idle"
+     },
+     "patience": 6,
+     "otherwise": {
+      "animation": "misc.idle"
+     }
+    },
+    {
+     "t": 5.45,
+     "at": [
+      1.275,
+      0,
+      0
+     ],
+     "yaw": 0,
+     "animation": "misc.sit"
+    },
+    {
+     "t": 6.45,
+     "animation": "misc.wait"
+    },
+    {
+     "t": 7.0,
+     "animation": "misc.gaze"
+    },
+    {
+     "t": 15.5,
+     "animation": "misc.where"
+    },
+    {
+     "t": 17.7,
+     "animation": "misc.wait"
+    },
+    {
+     "t": 18.3,
+     "animation": "misc.startle"
+    },
+    {
+     "t": 19.0,
+     "at": [
+      1.275,
+      0,
+      0
+     ],
+     "animation": "misc.dive"
+    },
+    {
+     "t": 19.8,
+     "animation": "misc.under"
+    },
+    {
+     "t": 20.6,
+     "at": [
+      1.275,
+      0,
+      0
+     ]
+    },
+    {
+     "t": 20.61,
+     "at": [
+      5,
+      0,
+      1.5
+     ],
+     "yaw": 90
+    },
+    {
+     "t": 22.9,
+     "animation": "misc.up"
+    }
+   ]
+  }
+ ]
+}

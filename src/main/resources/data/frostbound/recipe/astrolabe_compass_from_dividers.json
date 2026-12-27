@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "D",
+    "C"
+  ],
+  "key": {
+    "D": "frostbound:chartmakers_dividers",
+    "C": "minecraft:compass"
+  },
+  "result": {
+    "id": "frostbound:astrolabe_compass",
+    "count": 1
+  }
+}
