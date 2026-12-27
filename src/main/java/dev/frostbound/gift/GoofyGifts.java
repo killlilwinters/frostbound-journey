@@ -165,7 +165,7 @@ final class GoofyGifts {
         add("globe", Kind.GOOFY, 6, u -> {
             if (!Raising.around(u, LittleBuild.Kind.GLOBE, u.player.blockPosition(), 700)) return null;
             for (int k = 0; k < 130; k++) u.later(20 + k * 5, () -> u.level.sendParticles(ParticleTypes.SNOWFLAKE, u.player.getX(), u.player.getY() + 2.4, u.player.getZ(), 6, 1.6, 0.5, 1.6, 0.02));
-            Carol.values()[u.random.nextInt(Carol.values().length)].play(u.level, u.player::position, SoundEvents.NOTE_BLOCK_CHIME, 0.7F);
+            Carol.values()[u.random.nextInt(Carol.values().length)].play(u.level, () -> u.player.getEyePosition(), SoundEvents.NOTE_BLOCK_CHIME, 0.7F);   // over the head, not through the eyes
             return text("globe");
         });
         add("cookies", Kind.GOOFY, 9, u -> {
