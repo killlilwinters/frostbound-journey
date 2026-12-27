@@ -1,7 +1,6 @@
 package dev.frostbound.tale.world;
 
 import dev.frostbound.castle.Cogwheel;
-import dev.frostbound.citadel.CitadelModule;
 import dev.frostbound.keeper.BellRopeBlock;
 import dev.frostbound.keeper.CreepingFrostBlock;
 import dev.frostbound.keeper.KeeperBlocks;
@@ -373,7 +372,7 @@ final class Fittings {
         for (int[] ice : new int[][] {{-15, 33, 14}, {-14, 34, 14}, {-15, 34, 13}, {-18, 31, 13}, {-13, 38, 13}, {-16, 29, 9}, {-16, 28, 9}, {-16, 27, 9}, {-15, 27, 9}, {-16, 27, 10}}) put(ice[0], ice[1], ice[2], Blocks.BLUE_ICE.defaultBlockState());
         put(-22, 27, 6, () -> Blocks.SMITHING_TABLE);
         put(-22, 27, 7, OAK);
-        put(-22, 28, 7, CitadelModule.WEATHERED_CLOCKWORK_BLOCK);
+        put(-22, 28, 7, ModBlocks.WEATHERED_CLOCKWORK_BLOCK);
         put(-9, 27, 5, Blocks.SOUL_LANTERN.defaultBlockState());
         put(-10, 27, 17, Clutter.crate());
         put(-9, 27, 17, Clutter.barrel(Direction.UP));
@@ -391,7 +390,7 @@ final class Fittings {
         Cogwheel.draw(size, (x, y, part) -> put(cx + x, cy + y, 14, switch (part) {
             case HUB -> ModBlocks.BRASS_BLOCK.get().defaultBlockState();
             case SPOKE -> Brush.pillar(() -> Blocks.STRIPPED_DARK_OAK_LOG, x == 0 ? Direction.Axis.Y : across);
-            default -> CitadelModule.WEATHERED_CLOCKWORK_BLOCK.get().defaultBlockState();
+            default -> ModBlocks.WEATHERED_CLOCKWORK_BLOCK.get().defaultBlockState();
         }));
     }
 
