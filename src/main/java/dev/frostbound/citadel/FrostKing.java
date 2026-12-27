@@ -133,6 +133,7 @@ public class FrostKing extends LegionMob {
         output.putInt("HeadCount", headCount);
         output.putBoolean("CavalryCame", cavalryCame);
         output.store("Fighters", UUIDUtil.CODEC.listOf(), List.copyOf(fighters));
+        if (!arena().warmLamps().isEmpty()) output.store("Lamps", BlockPos.CODEC.listOf(), arena().warmLamps());
     }
 
     @Override
@@ -145,6 +146,7 @@ public class FrostKing extends LegionMob {
         headCount = Math.max(1, input.getIntOr("HeadCount", 1));
         cavalryCame = input.getBooleanOr("CavalryCame", false);
         fighters.addAll(input.read("Fighters", UUIDUtil.CODEC.listOf()).orElse(List.of()));
+        input.read("Lamps", BlockPos.CODEC.listOf()).ifPresent(lamps -> arena().warmLamps(lamps));
     }
 
     // ------------------------------------------------------------------------------------------------------------- AI

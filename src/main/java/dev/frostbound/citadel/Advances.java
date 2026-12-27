@@ -2,6 +2,10 @@ package dev.frostbound.citadel;
 
 import dev.frostbound.Frostbound;
 import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Hands out the story advancements that no vanilla trigger can see. */
@@ -14,6 +18,11 @@ public final class Advances {
                 player.getAdvancements().award(advancement, criterion);
             }
         }
+    }
+
+    /** Those of them who are here, in whatever world: some have fallen and wake up at home. */
+    public static List<ServerPlayer> online(MinecraftServer server, Set<UUID> who) {
+        return server.getPlayerList().getPlayers().stream().filter(p -> who.contains(p.getUUID())).toList();
     }
 
     /** Whether somebody has done this before. */
