@@ -378,6 +378,19 @@ def the_stranger():
         spike(head, x, 26.6, -3.5, n)
     hat = head.bone('hat', (0, 32, -.5), (-3, 0, -3))
 
+    def rimed(f, a, edge, most):
+        """Old rime on felt: thickest at the edge, thinning inwards, in patches a few pixels wide."""
+        h, w = a.shape[:2]
+        rough = [[f.rng.random() for _ in range(w // 3 + 2)] for _ in range(h // 3 + 2)]
+        for y in range(h):
+            for x in range(w):
+                if not a[y, x, 3]:
+                    continue
+                i, j, u, v = y // 3, x // 3, y % 3 / 3, x % 3 / 3
+                patch = (rough[i][j] * (1 - v) + rough[i][j + 1] * v) * (1 - u) + (rough[i + 1][j] * (1 - v) + rough[i + 1][j + 1] * v) * u
+                near = max(0, 1 - min(x, y, w - 1 - x, h - 1 - y) / edge)
+                a[y, x] = mix(a[y, x], RIME[1], most * min(1, max(0, near * .75 + patch * .9 - .45)))
+
     def brim(f):
         f.material(FELT[1:], grain=.7, fall=.3)
         d, w = f.d, f.w
@@ -387,10 +400,7 @@ def the_stranger():
                     e = min(x, w - 1 - x) + min(y, d - 1 - y)
                     if e < 2:
                         a[y, x] = 0
-        for y in range(d):
-            for x in range(w):
-                if f.top[y, x, 3] and f.rng.random() < .16 + .3 * (min(x, y, w - 1 - x, d - 1 - y) < 2):
-                    f.top[y, x] = mix(f.top[y, x], f.pick(RIME[:3]), .42)
+        rimed(f, f.top, 4, .42)
         for a in f.sides():
             a[:, 0] = a[:, -1] = 0
             a[:, 1] = a[:, -2] = 0
@@ -401,13 +411,10 @@ def the_stranger():
         f.material(FELT[1:], grain=.8, fall=1.0, streak=.2)
         f.rows(f.h - 2, f.h, OCHRE[:3])
         f.top[1:-1, f.w // 2 - 1:f.w // 2 + 1] = [[f.pick(FELT[:2]) for _ in range(2)] for _ in range(f.d - 2)]
-        for y in range(f.d):
-            for x in range(f.w):
-                if f.rng.random() < .3:
-                    f.top[y, x] = mix(f.top[y, x], f.pick(RIME[:3]), .4)
+        rimed(f, f.top, 3, .3)
     hat.cube((-4, 32.2, -4.5), (8, 5, 8), crown)
-    hat.cube((-3, 36.8, -4), (2, 1, 7), lambda f: (f.material(FELT[2:], grain=.7), f.frost([mix(FELT[4], c, .45) for c in RIME[:3]], .3, depth=0)), share='dent', inflate=-.05)
-    hat.cube((1, 36.8, -4), (2, 1, 7), lambda f: (f.material(FELT[2:], grain=.7), f.frost([mix(FELT[4], c, .45) for c in RIME[:3]], .3, depth=0)), share='dent', inflate=-.05)
+    hat.cube((-3, 36.8, -4), (2, 1, 7), lambda f: (f.material(FELT[2:], grain=.7), rimed(f, f.top, 2, .3)), share='dent', inflate=-.05)
+    hat.cube((1, 36.8, -4), (2, 1, 7), lambda f: (f.material(FELT[2:], grain=.7), rimed(f, f.top, 2, .3)), share='dent', inflate=-.05)
     for x, z, n in ((-7.2, -3.4, 4), (-7.3, .6, 6), (-7.2, 3.6, 3), (7.1, 3.4, 4), (7.2, -.4, 2), (-3.2, 6.9, 5), (2.4, 6.8, 3), (4.4, 6.8, 2)):
         spike(hat, x, 31.7, z, n)
 

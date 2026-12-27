@@ -131,6 +131,12 @@
     },
     "frostbound:the_overdue": {
       "acceptable_villager_distance": 8.0
+    },
+    "frostbound:the_unanswered": {
+      "acceptable_villager_distance": 8.0
+    },
+    "frostbound:the_stranger": {
+      "acceptable_villager_distance": 8.0
     }
   }
 }
