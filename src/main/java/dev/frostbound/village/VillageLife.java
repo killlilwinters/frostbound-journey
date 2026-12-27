@@ -335,7 +335,7 @@ public final class VillageLife {
 
     /** Up to five who are still up, in half a circle with their backs to the tree, on the side where somebody listens. */
     static @Nullable Concert gather(ServerLevel level, BlockPos bell, Player listener) {
-        List<Villager> folk = new ArrayList<>(level.getEntitiesOfClass(Villager.class, new AABB(bell).inflate(44, 12, 44), v -> !v.isBaby() && free(v) && !SINGERS.containsKey(v)));
+        List<Villager> folk = new ArrayList<>(level.getEntitiesOfClass(Villager.class, new AABB(bell).inflate(44, 12, 44), v -> !v.isBaby() && free(v) && !SINGERS.containsKey(v) && !GIVERS.containsKey(v)));
         if (folk.size() < 3) return null;
         BlockPos tree = tree(level, bell);
         Vec3 heart = Vec3.atBottomCenterOf(tree == null ? bell : tree);

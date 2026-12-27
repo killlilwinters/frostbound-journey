@@ -46,6 +46,10 @@ public final class DispatchLeverBlock extends HorizontalDirectionalBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (state.getValue(MENDED) || !stack.is(SweetItems.CONFECTIONERS_WRENCH)) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        return mend(state, level, pos, player);
+    }
+
+    private static InteractionResult mend(BlockState state, Level level, BlockPos pos, Player player) {
         if (!level.isClientSide()) {
             level.setBlock(pos, state.setValue(MENDED, true), Block.UPDATE_ALL);
             level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1, 1);
@@ -57,6 +61,7 @@ public final class DispatchLeverBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!state.getValue(MENDED) && player.getOffhandItem().is(SweetItems.CONFECTIONERS_WRENCH)) return mend(state, level, pos, player);
         if (level instanceof ServerLevel server) {
             if (!state.getValue(MENDED)) player.sendOverlayMessage(Component.translatable("message.frostbound.works.lever.broken"));
             else if (!state.getValue(POWERED)) {

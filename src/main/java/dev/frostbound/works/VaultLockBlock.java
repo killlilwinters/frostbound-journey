@@ -31,12 +31,17 @@ public final class VaultLockBlock extends HorizontalDirectionalBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!stack.is(SweetItems.CONFECTIONER_KEY)) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        return turn(stack, state, level, pos, player);
+    }
+
+    private static InteractionResult turn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player) {
         if (level instanceof ServerLevel server && WorksKeeper.unlock(server, pos, state)) stack.consume(1, player);
         return InteractionResult.SUCCESS;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (player.getOffhandItem().is(SweetItems.CONFECTIONER_KEY)) return turn(player.getOffhandItem(), state, level, pos, player);
         if (!level.isClientSide()) {
             level.playSound(null, pos, SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1, 0.6F);
             player.sendOverlayMessage(Component.translatable("message.frostbound.works.vault"));

@@ -9,10 +9,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -52,6 +54,8 @@ final class PartyTests {
                 t.assertTrue(clock.year() == 2050, "The year chosen by hand was 2050, not " + clock.year());
                 t.assertTrue(lit(t, lampAt), "No redstone pulse");
                 t.assertTrue(clock.linked() == 2, "Linked: " + clock.linked());
+                // the server stops in the middle of it and comes back
+                clock.loadCustomOnly(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), clock.saveCustomOnly(level.registryAccess())));
             })
             .thenExecuteAfter(250, () -> {
                 int left = 0;
