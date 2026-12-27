@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:taper_candle_sapling"
+    },
+    "title": {
+      "translate": "advancement.frostbound.own_tail"
+    },
+    "description": {
+      "translate": "advancement.frostbound.own_tail.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

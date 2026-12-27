@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_archives",
+  "function": "frostbound:wild_archives_worm",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 1000,
+  "setup_ticks": 1,
+  "required": true
+}

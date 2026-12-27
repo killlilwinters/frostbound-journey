@@ -1,0 +1,14 @@
+{
+  "duration": 23,
+  "blocks": [
+    {"block": "frostbound:snow_dusted_flagstone", "at": [-5, -1, -3], "size": [10, 1, 6]},
+    {"block": "frostbound:frosted_bookshelf", "at": [3, 0, -1], "size": [1, 2, 3]},
+    {"block": "frostbound:mossy_archive_bookshelf", "at": [-2, 0, 0], "size": [1, 1, 2]}
+  ],
+  "actors": [
+    {"mob": "bookworm", "at": [-4.2, 0, 0.5], "yaw": -90, "animation": "misc.idle", "keys": [
+      {"t": 0, "walk_to": [1.7, 0, 0.5], "speed": 1.6, "then": {"yaw": -90, "animation": "misc.browse"}, "patience": 9, "otherwise": {"animation": "misc.idle"}},
+      {"t": 7.4, "animation": "misc.take"}, {"t": 8.8, "animation": "misc.eat"}, {"t": 12.4, "animation": "misc.put_back"}, {"t": 14.4, "animation": "misc.hiccup"}, {"t": 17.6, "animation": "misc.read"}, {"t": 20.6, "animation": "misc.idle"}
+    ]}
+  ]
+}

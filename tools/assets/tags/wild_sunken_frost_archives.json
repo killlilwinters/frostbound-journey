@@ -1,0 +1,13 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:bookworm",
+    "frostbound:the_overdue"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:bookworm",
+    "frostbound:the_overdue"
+  ],
+  "entity_type|frostbound:frost_legion": [
+    "frostbound:the_overdue"
+  ]
+}

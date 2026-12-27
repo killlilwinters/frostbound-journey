@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_archives",
+  "function": "frostbound:wild_archives_book",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 700,
+  "setup_ticks": 1,
+  "required": true
+}

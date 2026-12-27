@@ -1,0 +1,15 @@
+{
+  "duration": 14,
+  "blocks": [
+    {"block": "frostbound:snow_dusted_flagstone", "at": [-5, -1, -4], "size": [10, 1, 8]},
+    {"block": "frostbound:frosted_bookshelf", "at": [-5, 0, 2], "size": [2, 3, 1]},
+    {"block": "frostbound:stacked_tomes_4", "at": [-3, 0, 2]}
+  ],
+  "actors": [
+    {"mob": "the_overdue", "at": [-2.5, 0, 0], "yaw": -90, "animation": "misc.idle", "keys": [
+      {"t": 1, "animation": "attack.write"}, {"t": 3, "animation": "attack.kneel"}, {"t": 5.6, "animation": "attack.stamp"}, {"t": 6.8, "animation": "misc.idle"}, {"t": 8, "animation": "misc.returned"}, {"t": 10.4, "animation": "misc.closed"}
+    ]},
+    {"player": true, "at": [2.8, 0, -1], "yaw": 100, "keys": [{"t": 6.8, "at": [2.8, 0, -1]}, {"t": 7.8, "at": [-0.6, 0, -0.3]}]},
+    {"player": true, "at": [2.4, 0, 1.6], "yaw": 75}
+  ]
+}
