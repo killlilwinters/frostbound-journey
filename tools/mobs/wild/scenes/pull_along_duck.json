@@ -1,0 +1,14 @@
+{
+  "duration": 14,
+  "blocks": [
+    {"block": "snow_block", "at": [-6, -1, -7], "size": [7, 1, 12]},
+    {"block": "snow_block", "at": [2, -1, -7], "size": [1, 1, 12]},
+    {"block": "packed_ice", "at": [1, -1, -7], "size": [1, 1, 12]},
+    {"block": "frostbound:yellow_toy_planks", "at": [-1, 0, -1], "size": [1, 1, 3]}
+  ],
+  "actors": [
+    {"mob": "pull_along_duck", "at": [-2.5, 0, 0.5], "yaw": 0,
+     "keys": [{"t": 0, "walk_to": [1.5, 0, 2.5], "speed": 1.6, "patience": 6}, {"t": 5.2, "at": [1.5, 0, 2.5], "yaw": 0, "animation": "misc.count"}, {"t": 7.2, "at": [1.5, 0, 2.5], "animation": "misc.dash"},
+              {"t": 8.4, "at": [1.5, 0, -3.8], "animation": "misc.brake"}, {"t": 9.2, "at": [1.5, 0, -5.2], "animation": "misc.pileup"}, {"t": 11, "animation": "misc.sort"}, {"t": 14, "at": [1.5, 0, -5.2]}]}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "duration": 13,
+  "blocks": [
+    {"block": "snow_block", "at": [-2, -1, -7], "size": [4, 1, 9]},
+    {"block": "frostbound:cream_toy_planks", "at": [-2, 0, -2], "size": [1, 2, 1]}
+  ],
+  "actors": [
+    {"mob": "jack_in_the_drift", "at": [0, 0, 0], "yaw": 0,
+     "keys": [{"t": 0, "animation": "misc.shut"}, {"t": 1.5, "animation": "attack.hush"}, {"t": 2.7, "animation": "attack.pop"}, {"t": 4.3, "animation": "misc.idle"}, {"t": 5, "animation": "attack.lash"},
+              {"t": 6, "animation": "misc.hop", "at": [0, 0, 0]}, {"t": 6.8, "animation": "misc.shutting", "at": [0, 0, -0.9]}, {"t": 8.2, "animation": "misc.shut"}, {"t": 9, "animation": "misc.limp"}]}
+  ]
+}

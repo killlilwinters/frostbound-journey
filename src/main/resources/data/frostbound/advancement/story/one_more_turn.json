@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:mainspring"
+    },
+    "title": {
+      "translate": "advancement.frostbound.one_more_turn"
+    },
+    "description": {
+      "translate": "advancement.frostbound.one_more_turn.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

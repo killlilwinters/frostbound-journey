@@ -1,0 +1,10 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:wind_up_hare",
+    "frostbound:frozen_jack"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:wind_up_hare",
+    "frostbound:frozen_jack"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "duration": 17,
+  "blocks": [
+    {"block": "snow_block", "at": [-4, -1, -5], "size": [8, 1, 9]},
+    {"block": "frostbound:weathered_clockwork_block", "at": [1, 0, 1], "size": [2, 1, 1]},
+    {"block": "frostbound:weathered_clockwork_block", "at": [2, 1, 1], "size": [1, 1, 1]}
+  ],
+  "actors": [
+    {"mob": "wind_up_hare", "at": [0.5, 0, 0], "yaw": 0,
+     "keys": [{"t": 0, "animation": "misc.rundown"}, {"t": 3, "animation": "misc.stuck"}, {"t": 6.4, "animation": "misc.wound"}, {"t": 8.8, "animation": "misc.spring", "at": [0.5, 0, 0]},
+              {"t": 9.9, "at": [0.5, 0, -2]}, {"t": 10.2, "animation": "misc.look"}, {"t": 12.2, "walk_to": [1.9, 0, -0.24], "then": {"animation": "misc.wind", "yaw": 180}, "patience": 6}]},
+    {"mob": "wind_up_hare", "at": [2.5, 0, 3], "yaw": 0,
+     "keys": [{"t": 3.2, "walk_to": [1.24, 0, 0.5], "then": {"animation": "misc.wind", "yaw": 90}, "speed": 1.9, "patience": 6}, {"t": 8.8, "animation": "misc.spent"}, {"t": 14.4, "animation": "misc.rewound"}]}
+  ]
+}

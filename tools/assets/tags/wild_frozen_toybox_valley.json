@@ -1,0 +1,10 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:pull_along_duck",
+    "frostbound:jack_in_the_drift"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:pull_along_duck",
+    "frostbound:jack_in_the_drift"
+  ]
+}

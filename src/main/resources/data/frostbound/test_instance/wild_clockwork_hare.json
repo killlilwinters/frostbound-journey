@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_clockwork",
+  "function": "frostbound:wild_clockwork_hare",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 1100,
+  "setup_ticks": 1,
+  "required": true
+}

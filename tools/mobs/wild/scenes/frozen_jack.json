@@ -1,0 +1,11 @@
+{
+  "duration": 9,
+  "blocks": [
+    {"block": "snow_block", "at": [-2, -1, -4], "size": [5, 1, 6]},
+    {"block": "frostbound:weathered_clockwork_block", "at": [2, 0, -1], "size": [1, 2, 2]}
+  ],
+  "actors": [
+    {"mob": "frozen_jack", "at": [0, 0, 0], "yaw": 0,
+     "keys": [{"t": 0, "animation": "misc.idle"}, {"t": 1.2, "animation": "attack.hours"}, {"t": 6.6, "animation": "attack.heave"}, {"t": 9, "animation": "misc.idle"}]}
+  ]
+}

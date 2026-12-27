@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:music_disc_from_unfinished_tune"
+      }
+    },
+    "has_unfinished_tune": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:unfinished_tune"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_unfinished_tune"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:music_disc_from_unfinished_tune"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:bell_from_pendulum_bob"
+      }
+    },
+    "has_pendulum_bob": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:pendulum_bob"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_pendulum_bob"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:bell_from_pendulum_bob"
+    ]
+  }
+}
