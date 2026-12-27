@@ -278,6 +278,97 @@
       }
     ]
   },
+  "entity.snowball_goblin.laugh": {
+    "subtitle": "subtitles.frostbound.entity.snowball_goblin.laugh",
+    "sounds": [
+      {
+        "name": "frostbound:entity/snowball_goblin/laugh1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/snowball_goblin/laugh2",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/snowball_goblin/laugh3",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.snowball_goblin.giggle": {
+    "subtitle": "subtitles.frostbound.entity.snowball_goblin.giggle",
+    "sounds": [
+      {
+        "name": "frostbound:entity/snowball_goblin/giggle1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/snowball_goblin/giggle2",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/snowball_goblin/giggle3",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/snowball_goblin/giggle4",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.snowball_goblin.gasp": {
+    "subtitle": "subtitles.frostbound.entity.snowball_goblin.gasp",
+    "sounds": [
+      {
+        "name": "frostbound:entity/snowball_goblin/gasp1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/snowball_goblin/gasp2",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "entity.snowball_goblin.scoop": {
+    "subtitle": "subtitles.frostbound.entity.snowball_goblin.scoop",
+    "sounds": [
+      {
+        "name": "minecraft:block.snow.break",
+        "type": "event",
+        "pitch": 0.85,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.packed_snowball.splat": {
+    "subtitle": "subtitles.frostbound.entity.packed_snowball.splat",
+    "sounds": [
+      {
+        "name": "frostbound:entity/packed_snowball/splat1",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/packed_snowball/splat2",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "frostbound:entity/packed_snowball/splat3",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
   "entity.frost_pillager.ambient": {
     "subtitle": "subtitles.frostbound.entity.frost_pillager.ambient",
     "sounds": [

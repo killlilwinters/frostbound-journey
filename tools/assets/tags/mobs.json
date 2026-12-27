@@ -174,5 +174,13 @@
     "frostbound:sleigh_bell_woods",
     "frostbound:candlelit_waxwood",
     "frostbound:patchwork_downs"
+  ],
+  "worldgen/biome|frostbound:goblin_country": [
+    "#frostbound:goblin_haunts",
+    "frostbound:chocolate_river_valley",
+    "frostbound:marshmallow_snowdrifts"
+  ],
+  "damage_type|minecraft:no_knockback": [
+    "frostbound:snowball_to_the_head"
   ]
 }

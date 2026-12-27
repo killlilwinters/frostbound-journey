@@ -95,6 +95,8 @@ def items():
     png(art.frost_arrow(), 'entity', 'projectiles', 'frost_arrow')
     png(art.frost_bolt(), 'entity', 'projectiles', 'frost_bolt')
     png(art.chilled_icon(), 'mob_effect', 'chilled')
+    for stage in range(3):
+        png(art.snow_splat(stage), 'entity', 'player', f'snow_splat_{stage}')
 
 
 # -------------------------------------------------------------------------------------------------------------- blocks
@@ -222,6 +224,20 @@ def loot():
         'random_sequence': FB + 'blocks/snow_lichen'})
 
 
+def pranks():
+    """What a goblin has in its pockets when it is caught at a prank, and what its snowball does to a head: the same on every difficulty."""
+    def entry(item, weight, lo=1, hi=1):
+        e = {'type': 'minecraft:item', 'name': item if ':' in item else FB + item, 'weight': weight}
+        return e if hi == 1 else {**e, 'modifier': [{'type': 'minecraft:set_count', 'count': uniform(lo, hi)}]}
+
+    write(f'{DATA}/frostbound/loot_table/gameplay/goblin_caught.json', {'type': 'minecraft:gift', 'random_sequence': FB + 'gameplay/goblin_caught', 'pools': [
+        {'rolls': 1, 'entries': [entry('minecraft:snowball', 1, 2, 5)]},
+        {'rolls': 1, 'entries': [                                # half the time only snow; else something that was not its own, and rarely something worth the chase
+            {'type': 'minecraft:empty', 'weight': 48}, entry('gingerbread_cookie', 8, 1, 2), entry('peppermint_bark', 6), entry('small_red_lollipop', 5), entry('clockwork_scrap', 6), entry('minecraft:gold_nugget', 7, 1, 3),
+            entry('minecraft:feather', 3), entry('minecraft:string', 3), entry('minecraft:spyglass', 1), entry('sparkler', 4), entry('snowball_grenade', 5), entry('festive_fair_token', 3), entry('red_pom_pom_beanie', 1)]}]})
+    write(f'{DATA}/frostbound/damage_type/snowball_to_the_head.json', {'message_id': 'thrown', 'scaling': 'never', 'exhaustion': 0.0})
+
+
 # ------------------------------------------------------------------------------------------------------------- recipes
 def shaped(name, pattern, key, count=1, category='equipment'):
     result = {'id': FB + name, **({'count': count} if count > 1 else {})}
@@ -313,7 +329,9 @@ SET_PIECES = {
     'reindeer.bells': 'Sleigh bells jingle', 'frost_wraith.shriek': 'Frost Wraith shrieks', 'frost_pillager.horn': 'War horn sounds',
     'frost_pillager.shoot': 'Frost Bolt fired', 'frost_brute.slam': 'Ground cracks', 'frost_brute.swing': 'Something heavy swings',
     'rimehorn.bellow': 'Rimehorn bellows', 'labyrinth_warden.roar': 'Labyrinth Warden roars', 'ice_chunk.shatter': 'Ice shatters', 'nutcracker_golem.wind': 'Clockwork winds',
-    'sled.glide': 'Sled glides'}
+    'sled.glide': 'Sled glides',
+    'snowball_goblin.scoop': 'Snow is packed', 'snowball_goblin.laugh': 'Snowball Goblin laughs at someone', 'snowball_goblin.giggle': 'Giggling grows fainter',
+    'snowball_goblin.gasp': 'Snowball Goblin gasps', 'packed_snowball.splat': 'Snowball meets head'}
 
 
 def fragments():
@@ -369,7 +387,9 @@ def fragments():
         'worldgen/biome|frostbound:legion_country': ['#frostbound:is_frostbound', '#c:is_snowy', '#c:is_cold/overworld'],
         'worldgen/biome|frostbound:goblin_haunts': [FB + b for b in (
             'candy_cane_canyon', 'gingerbread_canyon', 'frosted_pine_valley', 'starlight_tinsel_canopy', 'frozen_toybox_valley',
-            'sleigh_bell_woods', 'candlelit_waxwood', 'patchwork_downs')]})
+            'sleigh_bell_woods', 'candlelit_waxwood', 'patchwork_downs')],
+        'worldgen/biome|frostbound:goblin_country': ['#frostbound:goblin_haunts', FB + 'chocolate_river_valley', FB + 'marshmallow_snowdrifts'],
+        'damage_type|minecraft:no_knockback': [FB + 'snowball_to_the_head']})
 
 
 def arena():
@@ -414,6 +434,7 @@ def main():
     items()
     blocks()
     loot()
+    pranks()
     recipes()
     world()
     fragments()

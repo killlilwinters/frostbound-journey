@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:function",
+  "function": "frostbound:goblin_comes_by_itself",
+  "environment": "frostbound:prank_by_itself",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 1200,
+  "setup_ticks": 1,
+  "required": true,
+  "sky_access": true
+}

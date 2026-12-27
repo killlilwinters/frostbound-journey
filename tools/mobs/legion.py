@@ -363,7 +363,78 @@ def motions(r, boss):
         a.rot('arm_r', (0, (0, 0, 0)), (.2, (-118, -34, 0)), (1.2, (-118, -34, 0)), (1.4, (0, 0, 0)))
         a.rot('head', (0, (0, 0, 0)), (.2, (-14, 0, 0)), (1.2, (-20, 0, 0)), (1.4, (0, 0, 0)))
         a.rot('arm_l', (0, (0, 0, 0)), (.3, (-130, 0, -20)), (.6, (-100, 0, -20)), (.9, (-130, 0, -20)), (1.2, (-100, 0, -20)), (1.4, (0, 0, 0)))
+    else:
+        prank(r)
     return r
+
+
+def prank(r):
+    """The snowball to the back of the head, from the first step on tiptoe to the last laugh. The hand is empty until the snowball is made and again once it is thrown.
+    The renderer moves the legs and turns the head on top of this. The head is wider than the shoulders, so an arm goes up beside it, never straight up; the arms are left alone (SnowballGoblin.armsBusy). Times have to fit the ones in PrankGoal."""
+    none, whole = (.01, .01, .01), (1, 1, 1)
+
+    def empty(a):
+        a.scale('snowball', (0, none), (a.length, none))
+        return a
+
+    # On tiptoe, paws up in front of the chest, ears flat
+    a = empty(r.anim('prank.sneak', .9, True))
+    a.wave('body', (2, 0, 5), base=(24, 0, 0)).wave('body', (0, .3, 0), base=(0, -.9, 0), channel='position', cycles=2)
+    a.wave('head', (0, 0, -4), base=(-20, 0, 0))
+    a.wave('arm_r', (9, 0, 0), base=(-84, 0, 6)).wave('arm_l', (-9, 0, 0), base=(-84, 0, -6))
+    a.wave('ear_r', (0, 0, 3), base=(0, 0, -16)).wave('ear_l', (0, 0, -3), base=(0, 0, 16)).wave('hat_tail', (0, 0, 12), phase=.2)
+
+    # Leans out sideways, looks, leans a little further
+    a = empty(r.anim('prank.peek', 1.8, True))
+    a.wave('body', (0, 0, 5), base=(14, 0, 21)).wave('body', (.4, 0, 0), base=(-1.4, -.6, 0), channel='position')
+    a.wave('head', (0, 5, -4), base=(-10, 0, -10))
+    a.wave('arm_r', (4, 0, 0), base=(-24, 0, 26)).wave('arm_l', (0, 0, 3), base=(-80, 0, -10))
+    a.wave('ear_r', (0, 0, 8), cycles=2).wave('ear_l', (0, 0, -8), cycles=2).wave('hat_tail', (0, 0, 8), phase=.3)
+
+    # Down into the snow with one hand, up with a handful, two pats
+    a = r.anim('prank.scoop', 1.0, 'hold_on_last_frame')
+    a.rot('body', (0, (14, 0, 0)), (.3, (46, -10, 0)), (.5, (46, 8, 0)), (.7, (12, 0, 0)), (1, (8, 0, 0)))
+    a.pos('body', (0, (0, -.6, 0)), (.3, (0, -1.5, 0)), (.5, (0, -1.5, 0)), (.7, (0, -.5, 0)), (1, (0, -.4, 0)))
+    a.rot('head', (0, (-8, 0, 0)), (.3, (-14, 0, 0)), (.5, (-14, 0, 0)), (.7, (8, 8, 0)), (1, (4, 6, 0)))
+    a.rot('arm_r', (0, (-30, 0, 12)), (.3, (-66, 0, 14)), (.5, (-84, 0, -2)), (.7, (-78, 0, 2)), (1, (-78, 0, 2)))
+    a.rot('arm_l', (0, (-30, 0, -12)), (.3, (-6, 0, -26)), (.5, (-10, 0, -26)), (.7, (-74, 0, -14)), (.78, (-76, 0, 0)), (.85, (-74, 0, -14)), (.92, (-76, 0, 0)), (1, (-74, 0, -14)))
+    a.scale('snowball', (0, none), (.38, none), (.5, (.7, .7, .7)), (.78, (.8, .8, .8)), (.92, whole), (1, whole))
+
+    # A wind-up like a pitcher's: one foot off the ground, the arm far back, a breath, and away with it
+    a = r.anim('prank.throw', 1.2, 'hold_on_last_frame')
+    a.rot('body', (0, (4, 0, 0)), (.3, (-16, 26, 0)), (.62, (-20, 30, 0)), (.76, (22, -22, 0)), (.92, (28, -26, 0)), (1.2, (10, -6, 0)))
+    a.rot('head', (0, (-2, 0, 0)), (.3, (12, -24, 0)), (.62, (14, -28, 0)), (.76, (-14, 20, 0)), (1.2, (-6, 6, 0)))
+    a.rot('arm_r', (0, (-60, 0, 8)), (.3, (34, 0, 112)), (.62, (46, 0, 116)), (.75, (-74, 12, 24)), (.88, (-40, -14, 4)), (1.2, (-14, 0, 8)))
+    a.rot('arm_l', (0, (-40, 0, -8)), (.3, (-70, -22, -8)), (.62, (-72, -26, -8)), (.8, (18, 0, -30)), (1.2, (0, 0, -12)))
+    a.rot('leg_l', (0, (0, 0, 0)), (.3, (-44, 0, 0)), (.6, (-48, 0, 0)), (.74, (-14, 0, 0)), (1.2, (0, 0, 0)))
+    a.scale('snowball', (0, whole), (.74, whole), (.75, none), (1.2, none))
+
+    # Points with one hand, holds its belly with the other, and shakes
+    a = empty(r.anim('prank.laugh', 2.4, 'hold_on_last_frame'))
+    beat = [.3 + .2 * k for k in range(10)]
+    a.rot('body', (0, (0, 0, 0)), (.18, (12, 0, 0)), *[(t, (-12 if k % 2 else 4, 0, 4 if k % 4 < 2 else -4)) for k, t in enumerate(beat)], (2.4, (0, 0, 0)))
+    a.pos('body', (0, (0, 0, 0)), *[(t, (0, .5 if k % 2 else -.3, 0)) for k, t in enumerate(beat)], (2.4, (0, 0, 0)))
+    a.rot('head', (0, (0, 0, 0)), (.18, (6, 0, 0)), *[(t, (-24 if k % 2 else -10, 0, -6 if k % 4 < 2 else 6)) for k, t in enumerate(beat)], (2.4, (-6, 0, 0)))
+    a.rot('arm_r', (0, (0, 0, 0)), (.2, (-80, 14, 4)), *[(t, (-92 if k % 2 else -78, 16, 4)) for k, t in enumerate(beat)], (2.4, (-56, 0, 6)))
+    a.rot('arm_l', (0, (0, 0, 0)), (.25, (-62, 0, -4)), (2.1, (-62, 0, -4)), (2.4, (-20, 0, -8)))
+    a.rot('hat_tail', (0, (0, 0, 0)), *[(t, (0, 0, 16 if k % 2 else -10)) for k, t in enumerate(beat)], (2.4, (0, 0, 0)))
+
+    # Both arms in the air, head back, all of it bobbing
+    a = empty(r.anim('prank.run', .6, True))
+    a.wave('body', (0, 0, 8), base=(12, 0, 0)).wave('body', (0, .5, 0), base=(0, .4, 0), channel='position', cycles=2)
+    a.wave('head', (7, 0, -7), base=(-18, 0, 0))
+    a.wave('arm_r', (20, 0, 0), base=(-120, 62, 10)).wave('arm_l', (-20, 0, 0), base=(-120, -62, -10))
+    a.wave('ear_r', (0, 0, 14), cycles=2).wave('ear_l', (0, 0, -14), cycles=2).wave('hat_tip', (0, 0, 8), phase=.25).wave('hat_tail', (0, 0, 16), phase=.4)
+
+    # A jump, then one hand, then the other: it was there a moment ago
+    a = empty(r.anim('prank.startled', 1.7, 'hold_on_last_frame'))
+    a.pos('root', (0, (0, 0, 0)), (.1, (0, 2.2, 0)), (.22, (0, 0, 0)), (1.7, (0, 0, 0)))
+    a.rot('body', (0, (0, 0, 0)), (.1, (-14, 0, 0)), (.3, (0, 0, 0)), (1.7, (4, 0, 0)))
+    a.rot('head', (0, (0, 0, 0)), (.1, (-18, 0, 0)), (.42, (20, 16, 0)), (.75, (22, 16, 0)), (.95, (22, -16, 0)), (1.3, (22, -16, 0)), (1.5, (-8, 0, 0)), (1.7, (-8, 0, 0)))
+    a.rot('arm_r', (0, (0, 0, 0)), (.1, (-60, 0, 74)), (.4, (-54, 8, 8)), (.75, (-60, 8, 8)), (1.3, (-50, 8, 8)), (1.5, (-30, 0, 40)), (1.7, (-20, 0, 24)))
+    a.rot('arm_l', (0, (0, 0, 0)), (.1, (-60, 0, -74)), (.4, (-50, -8, -8)), (.75, (-50, -8, -8)), (1.3, (-60, -8, -8)), (1.5, (-30, 0, -40)), (1.7, (-20, 0, -24)))
+    a.rot('ear_r', (0, (0, 0, 0)), (.1, (0, 0, 26)), (.5, (0, 0, -10)), (1.7, (0, 0, -10))).rot('ear_l', (0, (0, 0, 0)), (.1, (0, 0, -26)), (.5, (0, 0, 10)), (1.7, (0, 0, 10)))
+    a.rot('hat_tail', (0, (0, 0, 0)), (.12, (0, 0, -30)), (.4, (0, 0, 14)), (.7, (0, 0, 0)), (1.7, (0, 0, 0)))
 
 
 ALL = [ice_walker, ice_archer, frost_wraith, snowball_goblin, goblin_foreman]

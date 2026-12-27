@@ -10,6 +10,7 @@ import dev.frostbound.castle.LittleBuild;
 import dev.frostbound.entity.MobSounds;
 import dev.frostbound.entity.ModEntities;
 import dev.frostbound.gift.LuckyGifts.Kind;
+import dev.frostbound.prank.Pranks;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.registry.ModParticles;
 import dev.frostbound.survival.BlizzardManager;
@@ -28,6 +29,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffects;
@@ -362,6 +364,7 @@ final class GoofyGifts {
         for (Player p : all) {
             if (!p.getInventory().add(new ItemStack(Items.SNOWBALL, 16))) u.drop(p.position().add(0, 1, 0), new ItemStack(Items.SNOWBALL, 16), 0.1);
             p.sendSystemMessage(text(all.size() > 1 ? "duel.rules" : "duel.alone"));
+            if (p instanceof ServerPlayer player) Pranks.leaveAlone(player, 3600);                                       // no goblins, please
         }
         if (all.size() == 1) for (int k = 0; k < 2; k++) u.spawn(EntityTypes.SNOW_GOLEM, 6, golem -> golem.setTarget(null));
         for (int k = 0; k < 4; k++) {
