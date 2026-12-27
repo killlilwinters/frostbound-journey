@@ -16,7 +16,7 @@ FULL, SLAB = [0, 0, 0, 16, 16, 16], [0, 0, 0, 16, 8, 16]
 STATES = [  # name, flags, collision boxes
     ("minecraft:air", "ar", []), ("minecraft:stone", "Foq", FULL), ("minecraft:oak_planks", "Foq", FULL), ("minecraft:oak_stairs[facing=east,half=bottom]", "o", SLAB + [8, 8, 0, 16, 16, 16]),
     ("minecraft:ladder[facing=north]", "cn", [0, 0, 13, 16, 16, 16]), ("minecraft:oak_door[facing=north,half=lower]", "dn", [0, 0, 13, 16, 16, 16]), ("minecraft:oak_door[facing=north,half=upper]", "dn", [0, 0, 13, 16, 16, 16]),
-    ("minecraft:barrel[facing=up]", "Foqe", FULL), ("minecraft:campfire[lit=true]", "e", [0, 0, 0, 16, 7, 16]), ("minecraft:water[level=0]", "Wr", []), ("minecraft:spruce_log[axis=y]", "Foql", FULL), ("minecraft:lantern[hanging=false]", "n", [5, 0, 5, 11, 9, 11]),
+    ("minecraft:barrel[facing=up]", "Foqe", FULL), ("minecraft:campfire[lit=true]", "e", [0, 0, 0, 16, 7, 16]), ("minecraft:water[level=0]", "Wr", []), ("minecraft:spruce_log[axis=y]", "Foql", FULL), ("minecraft:lantern[hanging=false]", "n", [5, 0, 5, 11, 9, 11]), ("minecraft:lava[level=0]", "Lr", []),
 ]
 ID = {s[0].split("[")[0].split(":")[1]: i for i, s in reversed(list(enumerate(STATES)))}
 ID["door_top"] = 6
@@ -54,7 +54,7 @@ class World:
         self.set(x + 3, y + 1, z, "door_top", who, run)
         self.set(x + 1, y, z + 5, "barrel", who, run)
 
-    def save(self, folder, facts=(), creatures=(), things=(), structures=()):
+    def save(self, folder, facts=(), creatures=(), things=(), structures=(), skip=()):
         os.makedirs(folder)
         write = lambda name, rows: open(os.path.join(folder, name), "w", encoding="utf-8").write("".join(r + "\n" for r in rows))
         light, top = np.full((SIDE, HIGH, SIDE), 0, np.uint8), np.zeros((SIDE, SIDE), int)
@@ -65,6 +65,8 @@ class World:
         with open(os.path.join(folder, "chunks.bin"), "wb") as f:
             for cx in range(SIDE // 16):
                 for cz in range(SIDE // 16):
+                    if (cx, cz) in skip:
+                        continue
                     part = np.s_[cx * 16:cx * 16 + 16, :, cz * 16:cz * 16 + 16]
                     rows = [r for r in self.log if r[0] >> 4 == cx and r[2] >> 4 == cz]
                     raw = self.ids[part].transpose(1, 2, 0).astype("<u2").tobytes() + light[part].transpose(1, 2, 0).tobytes() + np.zeros(HIGH * 4, "<u2").tobytes()
@@ -142,6 +144,31 @@ def main():
                                  ("a villager in a wall", "creatures", "villager"), ("loot that does not exist", "things", "none"), ("planks in the air", "floating", "3 blocks"), ("a room without a door", "out_of_reach", "closed room"),
                                  ("stairs into the ceiling", "stairs_to_nowhere", "oak_planks"), ("a walled-in fire", "fire_walled_in", True), ("a rock at the door", "doors_shut_in", "stone"), ("water on a post", "spills", "water"), ("a dungeon out in the open", "laid_bare", "labyrinth/bare")):
             expect(name, found, rule, want)
+
+        def route(name, v, start, goal, want):
+            walk = rules.Walk(v)
+            seen = walk.reach(walk.outside() if start is None else np.array([np.ravel_multi_index(start, v.size)]))
+            good = bool(seen[np.ravel_multi_index(goal, v.size)]) == want
+            print("ok  " if good else "FAIL", name)
+            if not good:
+                failed.append(name)
+
+        w = World()                                             # what the second review found: things that used to slip through
+        a = w.by("Town.build:1", "House.walls:5")
+        for x, y, z in ((20, 10, 20), (21, 11, 20)):            # a post and a lamp at its edge
+            w.set(x, y, z, "oak_planks" if y == 10 else "lantern", a)
+        w.house(40, 40, a), w.set(43, 10, 40, "oak_planks", a), w.set(43, 11, 40, "oak_planks", a)      # a barrel behind one wall of a house without a door
+        for x in range(4, 9):                                   # a moat of lava, too wide to jump, right across
+            for z in range(SIDE):
+                w.set(x, 9, z, "lava", a), w.set(x, 8, z, "stone", a)
+        w.save(os.path.join(home, "review", "lab"), skip=[(3, 0)])
+        v = whole("review")
+        found = rules.check(v, all_=True)
+        expect("a lamp that holds on by an edge", found, "floating", "lantern touches the rest only with a corner")
+        expect("a barrel behind a wall", found, "out_of_reach", "nobody can get to barrel")
+        route("one walks over the grass", v, (20, 10, 30), (30, 10, 30), True)
+        route("nobody walks through lava", v, (2, 10, 30), (20, 10, 30), False)
+        route("nobody walks where nothing was recorded", v, (40, 10, 5), (50, 10, 5), False)
     finally:
         shutil.rmtree(home)
     print("all good" if not failed else f"{len(failed)} FAILED")

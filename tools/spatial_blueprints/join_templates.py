@@ -22,7 +22,7 @@ AIR = {"minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:s
 # whatever has one of these in its name has no whole side to hold on to
 THIN = ("_fence", "_wall", "_pane", "bars", "chain", "lantern", "torch", "candle", "carpet", "sign", "banner", "button", "lever", "rail", "ladder", "vine", "sapling", "flower", "tulip", "poppy", "fern", "bush",
         "pressure_plate", "plushie", "pot", "bell", "bed", "chest", "cauldron", "campfire", "anvil", "grindstone", "lectern", "head", "skull", "cake", "icicle", "string_light", "garland", "wreath", "bauble", "stocking",
-        "hopper", "brewing", "stonecutter", "enchanting", "conduit", "rod", "web", "roots", "mushroom", "grass_plant", "short_grass", "daylight", "firework_rack", "clockwork_gear", "snowman", "jigsaw_", "water", "lava", "light")
+        "hopper", "brewing", "stonecutter", "enchanting", "conduit", "rod", "web", "roots", "mushroom", "grass_plant", "short_grass", "daylight", "firework_rack", "snowman", "jigsaw_", "water", "lava", "light")
 WHOLE = ("mushroom_block", "mushroom_stem", "potato", "chiseled_bookshelf", "bedrock", "redstone_lamp", "sea_lantern", "jack_o_lantern", "glowstone", "lightning_block", "spotted", "_leaves", "holly_bush", "candlelit_glass", "composter", "_concrete", "_terracotta", "_wool", "_planks", "_bricks", "_block")
 NEVER = ("minecraft:barrier", "minecraft:carved_pumpkin", "minecraft:jack_o_lantern", "minecraft:melon", "minecraft:pumpkin")          # Block.isExceptionForConnection, with vanilla's leaves and shulker boxes
 

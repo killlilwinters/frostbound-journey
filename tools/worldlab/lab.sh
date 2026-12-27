@@ -7,6 +7,7 @@ cd "$(dirname "$0")/../.." || exit 1
 name="${1:?a name}"; seed="${2:?a seed}"; order="$(cat)"
 export JAVA_HOME="${JAVA_HOME_25:-/c/Program Files/Eclipse Adoptium/jdk-25.0.5.10002-hotspot}"
 . tools/dev/machine_lock.sh
+HOLD_MINUTES="${HOLD_MINUTES:-300}"                    # a large world takes its time; the loop below stops a silent one
 machine_lock "world lab $name"
 M=build/moddev
 if [ ! -f $M/labserverModArgs.txt ] || [ -n "$(find src build.gradle gradle.properties -newer $M/labserverModArgs.txt -type f | head -1)" ]; then

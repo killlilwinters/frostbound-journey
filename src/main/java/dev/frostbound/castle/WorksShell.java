@@ -324,7 +324,7 @@ abstract class WorksShell extends Masonry {
             set(s * 7, 10, -47, BRASS);
             set(s * 7, 11, -47, LAMP);
             set(s * 5, 8, -47, HUNG);
-            set(s * 5, 9, -47, "dark_oak_slab type=top");
+            set(s * 5, 9, -47, "dark_oak_slab type=bottom");
         }
         set(0, 21, -46, LAMP);
         for (int x = -2; x <= 2; x++) set(x, x == 0 ? 11 : 12, -47, "frostbound:festive_garland facing=north");

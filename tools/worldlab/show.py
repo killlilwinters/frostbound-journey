@@ -81,6 +81,7 @@ class Scene(photo.Scene):
                 self.states.append(s)
         self.ids = table[v.ids]
         self.sky, self.lamp = (v.light >> 4).copy(), (v.light & 15).copy()
+        self.sky[np.broadcast_to(~v.made[:, None, :], v.size)] = 15          # what was not recorded casts no shadow
         if hide is not None:
             self.ids[hide] = 0
         if bright:

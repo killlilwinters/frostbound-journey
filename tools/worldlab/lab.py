@@ -190,7 +190,7 @@ class Volume:
         self.low = np.array([low[0], max(low[1], some[0]), low[2]])
         self.high = np.array([high[0], min(high[1], some[0] + some[1] - 1), high[2]])
         self.size = tuple(int(v) for v in self.high - self.low + 1)
-        self.ids, self.light, self.made = np.zeros(self.size, np.uint16), np.full(self.size, 0xF0, np.uint8), np.zeros((self.size[0], self.size[2]), bool)
+        self.ids, self.light, self.made = np.zeros(self.size, np.uint16), np.zeros(self.size, np.uint8), np.zeros((self.size[0], self.size[2]), bool)
         parts = []
         for cx in range(self.low[0] >> 4, (self.high[0] >> 4) + 1):
             for cz in range(self.low[2] >> 4, (self.high[2] >> 4) + 1):

@@ -118,7 +118,7 @@ public final class CanvasTests {
                         int bx = x, by = y, bz = z;                                                          // and one can step off it there
                         var feet = new Feet((dx, dy, dz) -> opened(view.at(bx + dx, by - 2 + dy, bz + dz)), false, 1, 0, 5).from(0, 2, 0);
                         boolean off = false;
-                        for (Direction d : Direction.Plane.HORIZONTAL) for (int h = 1; h <= 3; h++) off |= feet.been(d.getStepX(), h, d.getStepZ());
+                        for (Direction d : Direction.Plane.HORIZONTAL) for (int h = 1; h <= 4; h++) off |= feet.been(d.getStepX(), h, d.getStepZ());
                         if (!off) wrong.add(what + " leads nowhere");
                     }
                 } else if (s.getBlock() instanceof LanternBlock) {

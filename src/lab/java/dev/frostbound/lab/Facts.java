@@ -14,6 +14,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.BlockAttachedEntity;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -60,19 +62,24 @@ final class Facts {
         short[] biomes = new short[(high - low) / 4 * 16];
         var pos = new BlockPos.MutableBlockPos();
         LevelChunkSection[] sections = chunk.getSections();
+        DataLayer[] skies = new DataLayer[sections.length];
+        for (int s = 0; s < sections.length; s++) skies[s] = level.getLightEngine().getLayerListener(LightLayer.SKY).getDataLayerData(SectionPos.of(chunk.getPos().x(), (low >> 4) + s, chunk.getPos().z()));
         BlockState last = null;
         int lastId = 0;
         for (int s = 0; s < sections.length; s++) {
             int y0 = low + s * 16;
             var at = SectionPos.of(chunk.getPos().x(), y0 >> 4, chunk.getPos().z());
-            var sky = level.getLightEngine().getLayerListener(LightLayer.SKY).getDataLayerData(at);
+            int over = s;
+            while (over < skies.length && skies[over] == null) over++;                       // the game leaves out layers and then looks at the bottom of the next one above
+            DataLayer sky = over < skies.length ? skies[over] : null;
+            boolean own = over == s;
             var lamp = level.getLightEngine().getLayerListener(LightLayer.BLOCK).getDataLayerData(at);
             var kinds = sections[s].getBiomes();
             for (int y = 0; y < 4; y++) for (int z = 0; z < 4; z++) for (int x = 0; x < 4; x++) biomes[(s * 4 + y) * 16 + z * 4 + x] = (short) BIOMES.id(name(kinds.get(x, y, z)));
             boolean empty = sections[s].hasOnlyAir();
             for (int i = 0; i < 4096; i++) {
                 int x = i & 15, z = i >> 4 & 15, y = i >> 8;
-                light[s * 4096 + i] = (byte) ((lamp == null ? 0 : lamp.get(x, y, z)) | (sky == null ? 15 : sky.get(x, y, z)) << 4);
+                light[s * 4096 + i] = (byte) ((lamp == null ? 0 : lamp.get(x, y, z)) | (sky == null ? 15 : sky.get(x, own ? y : 0, z)) << 4);
                 if (empty) continue;
                 BlockState state = sections[s].getBlockState(x, y, z);
                 if (state != last) lastId = Witness.STATES.id(last = state);
@@ -163,7 +170,8 @@ final class Facts {
             int t = touchy(s.getBlock());
             var flags = new StringBuilder();
             if (s.isAir()) flags.append('a');
-            if (!s.getFluidState().isEmpty()) flags.append(s.getFluidState().isSource() ? 'W' : 'w');
+            if (s.getFluidState().is(FluidTags.LAVA)) flags.append('L');
+            else if (!s.getFluidState().isEmpty()) flags.append(s.getFluidState().isSource() ? 'W' : 'w');
             if (s.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) flags.append('F');
             if (s.canBeReplaced()) flags.append('r');
             if (s.is(BlockTags.CLIMBABLE)) flags.append('c');

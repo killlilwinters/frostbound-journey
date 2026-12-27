@@ -79,6 +79,11 @@ def box_of(lab, place, box, dim, margin=0):
     return p["dim"], [p["box"][0] - margin, p["box"][1], p["box"][2] - margin], [p["box"][3] + margin, p["box"][4], p["box"][5] + margin]
 
 
+def gaps(v):
+    """A warning where part of a box was never recorded: nothing can be said about it."""
+    return "" if v.made.all() else f"\nnot recorded: {100 * (1 - v.made.mean()):.0f} % of the ground of this box; nothing is known there, and nobody walks through it"
+
+
 def trimmed(lab, dim, low, high):
     """The same box without the empty sky and without the untouched ground, or None."""
     v = lab.volume(dim, low, high)
@@ -171,18 +176,20 @@ DIM = ("string", "dimension of the box, default minecraft:overworld", False)
       all_=("boolean", "also what meant.txt says is meant to be so", False), most=("integer", "how many lines at most, default 60", False))
 def check(world_="", place="", box="", dim="", rules="", all_=False, most=60):
     import rules as laws
-    lab, found, where, begin = world(world_), [], [], time.time()
+    lab, found, where, begin, note = world(world_), [], [], time.time(), ""
     unknown = [r for r in rules.replace(" ", "").split(",") if r and r not in laws.RULES]
     if unknown:
         raise Problem(f"no rule {unknown}; there are: {', '.join(laws.RULES)}")
     boxes = [("", *box_of(lab, "", box, dim))] if box else [(p["name"], *box_of(lab, p["name"], "", "")) for p in (lab.places if not place else [lab.place(place)])]
     for name, d, low, high in boxes:
         low, high = trimmed(lab, d, low, high)
-        more = laws.check(lab.volume(d, low, high), set(rules.replace(" ", "").split(",")) if rules else None, all_)
+        v = lab.volume(d, low, high)
+        note += gaps(v) if box else ""
+        more = laws.check(v, set(rules.replace(" ", "").split(",")) if rules else None, all_)
         found += more
         where += [name] * len(more)
         lab.chunk.cache_clear()
-    return f"{len(boxes)} places, {len(found)} findings, {time.time() - begin:.0f} s\n" + laws.report(found, where, int(most))
+    return f"{len(boxes)} places, {len(found)} findings, {time.time() - begin:.0f} s{note}\n" + laws.report(found, where, int(most))
 
 
 @tool("Finds blocks by name (a regular expression) with their places, counted per builder.", block=("string", "e.g. campfire|ladder$", True), world_=WORLD, place=PLACE, box=BOX, dim=DIM, most=("integer", "places shown per builder, default 5", False))
@@ -258,10 +265,10 @@ def walk(start, goal, world_="", place="", box="", dim=""):
     end, seen = numbers(goal, 3), w.reach(begin)
     spots = v.world(np.nonzero(seen)[0])
     if not len(spots):
-        return "one cannot even stand at the start"
+        return "one cannot even stand at the start" + gaps(v)
     away = np.abs(spots - end).sum(1)
     best = spots[np.argmin(away)]
-    return f"{'yes' if away.min() == 0 else 'no'}: {len(spots)} places reached, the nearest to the goal is {','.join(map(str, best))}, {away.min()} blocks from it"
+    return f"{'yes' if away.min() == 0 else 'no'}: {len(spots)} places reached, the nearest to the goal is {','.join(map(str, best))}, {away.min()} blocks from it" + gaps(v)
 
 
 @tool("What differs between two worlds of the same seed, for instance before and after a change of the code, counted per builder.", a=("string", "first world", True), b=("string", "second world", True), place=PLACE, box=BOX, dim=DIM)

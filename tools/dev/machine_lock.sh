@@ -81,6 +81,7 @@ machine_lock() {
   done
   rm -f "$TICKET"
   ( trap 'kill $nap 2> /dev/null; exit' TERM; sleep $(( minutes * 60 )) < /dev/null > /dev/null 2>&1 & nap=$!; wait $nap
+    [ "$(owner_pid)" = "$$" ] || exit                        # it was killed, and somebody else has the lock by now
     echo "[lock] $what has run for $minutes minutes, that is a game that hangs"; stop_ours "$HERE" ) &
   WATCH=$!
 }
