@@ -122,6 +122,71 @@ def cackle(seed):
     return np.concatenate(parts)
 
 
+def goblin_ha(rng, f0, seconds, strength):
+    """One "ha" out of the same small throat as the cackle: it starts with breath, opens and drops."""
+    t = t_axis(seconds)
+    f = f0 * (1.16 - 0.4 * t / t[-1]) * (1 + 0.012 * np.sin(2 * np.pi * 27 * t))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    voice = sum(np.sin(k * ph) / k ** 0.85 for k in range(1, 14))
+    voice = filtered(voice, lambda fr: band(980, 260)(fr) + 0.75 * band(1750, 330)(fr) + 0.35 * band(2900, 420)(fr) + 0.3 * band(560, 180)(fr))
+    breath = filtered(rng.standard_normal(len(t)), band(2100, 900)) * np.exp(-t * 26)
+    return (norm(voice) * np.clip(np.sin(np.pi * t / t[-1]), 0, 1) ** 0.55 + 0.35 * norm(breath)) * strength
+
+
+def goblin_laugh(seed):
+    """It has hit somebody on the head: a snort that it cannot hold back, then a belly laugh in two breaths."""
+    rng = np.random.default_rng(seed)
+    n = int(0.16 * SR)
+    snort = filtered(rng.standard_normal(n), band(1500, 700)) * np.sin(np.pi * np.linspace(0, 1, n)) ** 2
+    parts, base = [norm(snort) * 0.4, np.zeros(int(0.05 * SR))], rng.uniform(395, 450)
+    for breath, count in enumerate((rng.integers(5, 7), rng.integers(4, 6))):
+        for i in range(count):
+            rise = 1 + 0.09 * np.sin(np.pi * i / count) + 0.05 * breath
+            parts += [goblin_ha(rng, base * rise, rng.uniform(0.095, 0.125), 1 - 0.07 * i), np.zeros(int(rng.uniform(0.04, 0.065) * SR))]
+        if not breath:
+            m = int(0.17 * SR)                                                                       # it has to breathe in
+            parts += [norm(filtered(rng.standard_normal(m), band(2700, 800)) * np.linspace(0, 1, m) ** 2) * 0.22, np.zeros(int(0.03 * SR))]
+    return np.concatenate(parts)
+
+
+def goblin_giggle(seed):
+    """What is still left of the laugh while it runs: three or four short ones, each softer than the last."""
+    rng, parts = np.random.default_rng(seed), []
+    base = rng.uniform(480, 545)
+    for i in range(rng.integers(3, 5)):
+        parts += [goblin_ha(rng, base * (1 - 0.035 * i), rng.uniform(0.07, 0.09), 0.8 ** i), np.zeros(int(rng.uniform(0.05, 0.085) * SR))]
+    return np.concatenate(parts)
+
+
+def goblin_gasp(seed):
+    """Caught, or missed: a sharp breath in, and one small "oh"."""
+    rng = np.random.default_rng(seed)
+    n = int(0.2 * SR)
+    k = np.linspace(0, 1, n)
+    air = filtered(rng.standard_normal(n), band(1900, 700)) * k ** 1.5 * np.clip((1 - k) / 0.12, 0, 1)
+    t = t_axis(0.19)
+    f = rng.uniform(560, 620) * (1 - 0.3 * (t / t[-1]) ** 1.5)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    oh = sum(np.sin(k * ph) / k ** 1.1 for k in range(1, 10))
+    oh = filtered(oh, lambda fr: band(620, 200)(fr) + 0.6 * band(1050, 240)(fr) + 0.15 * band(2700, 400)(fr))
+    return np.concatenate([norm(air) * 0.55, np.zeros(int(0.03 * SR)), norm(oh) * np.clip(np.sin(np.pi * t / t[-1]), 0, 1) ** 0.7])
+
+
+def snow_splat(seed):
+    """Wet snow against a head: a dull thump without any ring to it, and the crumbs that come down after."""
+    rng = np.random.default_rng(seed)
+    t = t_axis(0.42)
+    thump = np.sin(2 * np.pi * np.cumsum(74 + 95 * np.exp(-t * 55)) / SR) * np.exp(-t * 26)
+    squash = filtered(rng.standard_normal(len(t)), lambda f: 1 / (1 + (f / 900) ** 3)) * np.exp(-t * 34)
+    crunch = np.zeros(len(t))
+    for _ in range(34):
+        s, n = int(min(0.36, abs(rng.normal(0.012, 0.09))) * SR), int(rng.uniform(0.003, 0.014) * SR)
+        if s + n < len(t):
+            crunch[s:s + n] += rng.standard_normal(n) * np.exp(-np.linspace(0, 6, n)) * rng.uniform(0.2, 1) * np.exp(-s / SR * 7)
+    crunch = filtered(crunch, band(1700, 1000))
+    return np.tanh(1.4 * thump) + 0.75 * norm(squash) + 0.3 * norm(crunch)
+
+
 def slam(seed):
     rng = np.random.default_rng(seed)
     t = t_axis(1.1)
@@ -434,7 +499,8 @@ def war_drums(seed):
 
 SYNTH = {'rimehorn/bellow': (bellow, 3, 0.95), 'raid/horn': (far_horn, 2, 0.9), 'raid/drums': (war_drums, 2, 0.9),
          'fallen_arch_deacon/chant': (chant, 3, 0.8), 'weeping_frost_statue/weep': (weep, 4, 0.6), 'reindeer/bells': (bells, 3, 0.7), 'frost_pillager/horn': (war_horn, 1, 0.95), 'frost_wraith/shriek': (shriek, 2, 0.8),
-         'frost_wraith/whisper': (whisper, 3, 0.6), 'snowball_goblin/cackle': (cackle, 4, 0.7), 'frost_brute/slam': (slam, 2, 0.95),
+         'frost_wraith/whisper': (whisper, 3, 0.6), 'snowball_goblin/cackle': (cackle, 4, 0.7),
+         'snowball_goblin/laugh': (goblin_laugh, 3, 0.75), 'snowball_goblin/giggle': (goblin_giggle, 4, 0.6), 'snowball_goblin/gasp': (goblin_gasp, 2, 0.6), 'packed_snowball/splat': (snow_splat, 3, 0.85), 'frost_brute/slam': (slam, 2, 0.95),
          'goblin_foreman/whistle': (pea_whistle, 2, 0.6), 'nutcracker_golem/clockwork': (clockwork, 2, 0.6), 'labyrinth_warden/roar': (roar, 2, 0.95), 'sled/glide': (glide, 2, 0.5),
          'frost_king/roar': (king_roar, 2, 0.95), 'frost_king/voice': (king_voice, 3, 0.85), 'frost_king/breath': (king_breath, 2, 0.6),
          'frost_king/strain': (strain, 3, 0.85), 'frost_king/blink': (blink, 2, 0.8), 'frost_king/nova': (nova, 2, 0.95),
@@ -460,6 +526,8 @@ EVENTS = {
     'frost_wraith.ambient': ours('frost_wraith/whisper'), 'frost_wraith.hurt': vanilla('entity.phantom.hurt', 0.7), 'frost_wraith.death': ours('frost_wraith/shriek', 0.8, 0.7),
     'frost_wraith.shriek': ours('frost_wraith/shriek'),
     'snowball_goblin.ambient': ours('snowball_goblin/cackle'), 'snowball_goblin.hurt': vanilla('entity.vex.hurt', 0.95), 'snowball_goblin.death': vanilla('entity.vex.death', 0.85),
+    'snowball_goblin.laugh': ours('snowball_goblin/laugh'), 'snowball_goblin.giggle': ours('snowball_goblin/giggle'), 'snowball_goblin.gasp': ours('snowball_goblin/gasp'),
+    'snowball_goblin.scoop': vanilla('block.snow.break', 0.85, 0.8), 'packed_snowball.splat': ours('packed_snowball/splat'),
     'frost_pillager.ambient': vanilla('entity.pillager.ambient', 0.72), 'frost_pillager.hurt': vanilla('entity.vindicator.hurt', 0.8), 'frost_pillager.death': vanilla('entity.vindicator.death', 0.76),
     'frost_pillager.horn': ours('frost_pillager/horn'), 'frost_pillager.shoot': vanilla('item.crossbow.shoot', 0.8),
     'frost_brute.ambient': vanilla('entity.ravager.ambient', 0.75), 'frost_brute.hurt': vanilla('entity.ravager.hurt', 0.75), 'frost_brute.death': vanilla('entity.ravager.death', 0.7),
