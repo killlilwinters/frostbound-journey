@@ -13,7 +13,7 @@ import static moblab.Assets.*;
 
 public final class Moblab {
     static final String VERSION="1.0";
-    static final int PORT=Integer.getInteger("moblab.port",47321);
+    static int port;
     static final ThreadPoolExecutor workers=new ThreadPoolExecutor(3,3,30,TimeUnit.SECONDS,
         new ArrayBlockingQueue<>(32),Thread.ofPlatform().priority(Thread.MIN_PRIORITY+1).name("moblab-",1).factory());
     static volatile long last=System.nanoTime();
@@ -43,7 +43,7 @@ public final class Moblab {
             };
             fields.add(key,Json.tree(Map.of("type",type)));
         }
-        fields.getAsJsonObject("root").addProperty("description","Absolute path to your Frostbound checkout");
+        fields.getAsJsonObject("root").addProperty("description","Absolute path to your mod checkout");
         var schema=Map.of("type","object","properties",fields,"required",("root "+required).trim().split(" "),"additionalProperties",false);
         tools.put(name,Json.tree(Map.of("name",name,"description",desc,"inputSchema",schema)).getAsJsonObject());
     }
@@ -149,7 +149,7 @@ public final class Moblab {
         try(x) {
             Headers headers=x.getRequestHeaders();
             String host=headers.getFirst("Host"),origin=headers.getFirst("Origin");
-            if(!Set.of("127.0.0.1:"+PORT,"localhost:"+PORT).contains(host) ||
+            if(host==null || !Set.of("127.0.0.1:"+port,"localhost:"+port).contains(host) ||
                 (origin!=null && (!origin.equals("http://"+host) || headers.get("Origin").size()!=1))) {
                 x.sendResponseHeaders(403,-1); return;
             }
@@ -174,17 +174,22 @@ public final class Moblab {
             x.getResponseBody().write(data);
         }
     }
-    public static void main(String[] args) throws Exception {
+    static HttpServer start(int requestedPort) throws IOException {
         ImageIO.setUseCache(false);
         System.setProperty("sun.net.httpserver.maxReqTime","15");
         System.setProperty("sun.net.httpserver.maxRspTime","90");
-        HttpServer server;
-        try { server=HttpServer.create(new InetSocketAddress("127.0.0.1",PORT),32); }
-        catch(BindException busy) { return; }
+        HttpServer server=HttpServer.create(new InetSocketAddress("127.0.0.1",requestedPort),32);
+        port=server.getAddress().getPort();
         workers.allowCoreThreadTimeOut(true);
         server.setExecutor(workers);
         server.createContext("/mcp",Moblab::handle);
         server.start();
+        return server;
+    }
+    public static void main(String[] args) throws Exception {
+        HttpServer server;
+        try { server=start(Integer.getInteger("moblab.port",47321)); }
+        catch(BindException busy) { return; }
         while(System.nanoTime()-last<TimeUnit.HOURS.toNanos(3) || workers.getActiveCount()>0) Thread.sleep(60000);
         server.stop(1);
         workers.shutdown();
