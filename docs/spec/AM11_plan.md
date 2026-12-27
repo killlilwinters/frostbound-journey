@@ -2,6 +2,8 @@
 
 The user's brief is in `addon3_rpg_progression.md`. This is how it is built.
 
+**The tree has grown since.** Which skills there are, how the paths part and what they cost now stands in `skill_tree_plan.md`; the four rows below are how it began.
+
 ## The idea
 
 Press **E**: above the survival inventory stand two tabs, the way they stand above the creative inventory. The second one is **Winter Skills**.
