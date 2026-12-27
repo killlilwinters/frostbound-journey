@@ -2,8 +2,8 @@
   "type": "minecraft:function",
   "function": "frostbound:candy_cane_arrow",
   "environment": "minecraft:default",
-  "structure": "minecraft:empty",
-  "max_ticks": 1200,
+  "structure": "frostbound:test/arena",
+  "max_ticks": 300,
   "setup_ticks": 1,
   "required": true
 }

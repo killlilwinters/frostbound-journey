@@ -108,10 +108,10 @@ final class RangeTests {
         t.assertTrue(LongbowItem.power(20) < 1 && LongbowItem.power(30) == 1, "The longbow is drawn as quickly as any other");
         BlockPos q = new BlockPos(0, 64, 0);
         t.assertTrue(RangeTargetBlock.ring(q, new Vec3(0.5, 64.19, 0)) == 3 && RangeTargetBlock.ring(q, new Vec3(0.7, 64.2, 0)) == 2 && RangeTargetBlock.ring(q, new Vec3(1, 64.2, 0.7)) == 2 && RangeTargetBlock.ring(q, new Vec3(0.5, 64.9, 0)) == 1, "The rings are somewhere else");
-        var pig = t.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(1, 2, 3));
+        var pig = t.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(7, 2, 8));
         pig.setNoAi(true);
         pig.setNoGravity(true);
-        t.startSequence().thenWaitUntil(() -> t.assertTrue(pig.tickCount > 5, "The chunk is still asleep")).thenExecute(() -> {      // nothing in a new chunk can be hit before the chunk itself is awake
+        t.startSequence().thenWaitUntil(() -> t.assertTrue(pig.tickCount > 5, "The chunk is still asleep")).thenExecute(() -> {      // in the arena, for only what belongs to the test is kept awake
             CandyCaneArrow arrow = new CandyCaneArrow(t.getLevel(), pig.getX(), pig.getY() + 0.5, pig.getZ() - 2, new ItemStack(RangeModule.CANDY_CANE_ARROW.get()));
             arrow.shoot(0, 0, 1, 1.5F, 0);
             t.getLevel().addFreshEntity(arrow);
