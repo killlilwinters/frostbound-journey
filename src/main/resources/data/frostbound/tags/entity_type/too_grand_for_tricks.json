@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:ender_dragon",
+    "minecraft:wither",
+    "minecraft:warden",
+    "minecraft:elder_guardian",
+    "minecraft:ghast",
+    "minecraft:ravager",
+    "frostbound:frost_king",
+    "frostbound:permafrost_pylon",
+    "frostbound:fallen_arch_deacon",
+    "frostbound:frost_pirate_captain",
+    "frostbound:labyrinth_warden",
+    "frostbound:gilded_warden",
+    "frostbound:glacial_foreman",
+    "frostbound:goblin_foreman",
+    "frostbound:frost_ghast",
+    "frostbound:weeping_frost_statue"
+  ]
+}

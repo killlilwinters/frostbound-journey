@@ -85,7 +85,7 @@ public class FrostPirateCaptain extends Spectre {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 180.0).add(Attributes.MOVEMENT_SPEED, 0.29).add(Attributes.ARMOR, 8.0).add(Attributes.ATTACK_DAMAGE, 7.0)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 200.0).add(Attributes.MOVEMENT_SPEED, 0.29).add(Attributes.ARMOR, 8.0).add(Attributes.ATTACK_DAMAGE, 7.0)
             .add(Attributes.KNOCKBACK_RESISTANCE, 0.8).add(Attributes.FOLLOW_RANGE, 40.0);
     }
 
@@ -187,7 +187,7 @@ public class FrostPirateCaptain extends Spectre {
         if (measured || getTarget() == null || !(level() instanceof ServerLevel level)) return;
         measured = true;
         float whole = getHealth() / getMaxHealth();
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(180 + 75.0 * (party(level) - 1));
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(200 + 90.0 * (party(level) - 1));
         setHealth(getMaxHealth() * whole);
     }
 

@@ -1,5 +1,7 @@
 package dev.frostbound.gift;
 
+import dev.frostbound.skill.WinterSkill;
+import dev.frostbound.skill.Skills;
 import dev.frostbound.Frostbound;
 import dev.frostbound.castle.BlockSpecs;
 import dev.frostbound.castle.Canvas;
@@ -71,6 +73,7 @@ final class GiftTests {
         tests.register("gift_leavings", () -> GiftTests::leavings);
         tests.register("gift_sleeper", () -> GiftTests::sleeper);
         tests.register("gift_nested", () -> GiftTests::nested);
+        tests.register("skills_of_santas_helper", () -> GiftTests::helper);
         tests.register(bus);
     }
 
@@ -503,4 +506,28 @@ final class GiftTests {
     }
 
     private GiftTests() {}
+
+    /** One thing more for the helper, and one for the friend beside the present; nothing for the friend far off, and nothing from somebody else's present. */
+    private static void helper(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        BlockPos here = t.absolutePos(new BlockPos(1, 3, 1));
+        ServerPlayer player = CitadelTests.fighter(t, Vec3.atBottomCenterOf(here)), friend = CitadelTests.fighter(t, Vec3.atBottomCenterOf(here.east(2))), far = CitadelTests.fighter(t, Vec3.atBottomCenterOf(here.east(14)));
+        try {
+            Skills.set(player, WinterSkill.SANTAS_HELPER, 1);
+            t.assertTrue(extras(level, here, friend) == 0, "Anybody finds something more");
+            t.assertTrue(extras(level, here, player) == 2, "Two people do not get two things");
+            friend.teleportTo(here.getX() + 14.5, here.getY(), here.getZ() + 0.5);
+            t.assertTrue(extras(level, here, player) == 1, "Somebody alone does not get one thing");
+        } finally {
+            for (ServerPlayer one : List.of(player, friend, far)) CitadelTests.leave(one);
+        }
+        t.succeed();
+    }
+
+    private static int extras(ServerLevel level, BlockPos at, ServerPlayer by) {
+        LuckyGifts.help(new Unwrapping(level, at, by, GiftTier.RED));
+        var found = level.getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(3));
+        found.forEach(net.minecraft.world.entity.Entity::discard);
+        return found.size();
+    }
 }

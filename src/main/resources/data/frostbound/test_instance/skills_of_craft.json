@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "frostbound:skills_of_craft",
+  "environment": "frostbound:skills_craft",
+  "structure": "minecraft:empty",
+  "max_ticks": 1000,
+  "setup_ticks": 1,
+  "required": true
+}

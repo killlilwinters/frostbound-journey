@@ -33,8 +33,9 @@ public final class InventoryTabs {
     /** The recipe book pushes the inventory aside, so a tab asks where the panel is. */
     static void add(Consumer<Button> screen, IntSupplier left, IntSupplier top, boolean skills) {
         Minecraft minecraft = Minecraft.getInstance();
-        screen.accept(new Tab(0, !skills, "minecraft:chest", Component.translatable("itemGroup.inventory"), left, top, b -> minecraft.gui.setScreen(new InventoryScreen(minecraft.player))));
-        screen.accept(new Tab(1, skills, "frostbound:solstice_star", SkillScreen.TITLE, left, top, b -> {
+        int shift = skills ? 2 : 1;               // the first tab has the corner of the panel in it, and the page of skills is wider than its tabs
+        screen.accept(new Tab(0, shift, !skills, "minecraft:chest", Component.translatable("itemGroup.inventory"), left, top, b -> minecraft.gui.setScreen(new InventoryScreen(minecraft.player))));
+        screen.accept(new Tab(1, shift, skills, "frostbound:solstice_star", SkillScreen.TITLE, left, top, b -> {
             // What hangs on the cursor goes back into the bag, as when the inventory is closed. The mouse stays where it is.
             minecraft.player.connection.send(new ServerboundContainerClosePacket(minecraft.player.containerMenu.containerId));
             minecraft.gui.setScreen(new SkillScreen());
@@ -50,9 +51,9 @@ public final class InventoryTabs {
         private final IntSupplier left, top;
         private final int column;
 
-        Tab(int column, boolean selected, String icon, Component name, IntSupplier left, IntSupplier top, OnPress press) {
+        Tab(int column, int shift, boolean selected, String icon, Component name, IntSupplier left, IntSupplier top, OnPress press) {
             super(left.getAsInt() + column * (WIDTH + 1), top.getAsInt() - HEIGHT + OVERLAP, WIDTH, HEIGHT, name, press, DEFAULT_NARRATION);
-            this.sprite = Identifier.withDefaultNamespace("container/creative_inventory/tab_top_" + (selected ? "selected_" : "unselected_") + (column + 1));
+            this.sprite = Identifier.withDefaultNamespace("container/creative_inventory/tab_top_" + (selected ? "selected_" : "unselected_") + (column + shift));
             this.selected = selected;
             this.icon = icon(icon);
             this.left = left;

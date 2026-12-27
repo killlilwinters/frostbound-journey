@@ -50,7 +50,7 @@ public class FrostBrute extends LegionMob {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-            .add(Attributes.MAX_HEALTH, 90.0)
+            .add(Attributes.MAX_HEALTH, 100.0)
             .add(Attributes.MOVEMENT_SPEED, 0.26)
             .add(Attributes.ARMOR, 8.0)
             .add(Attributes.ATTACK_DAMAGE, SWING_DAMAGE)
@@ -149,7 +149,7 @@ public class FrostBrute extends LegionMob {
         return List.of(
             new HeavyAttackGoal.Move("swing", 10, 18, 0.0, 1.9, 0, 5, this::swing),
             new HeavyAttackGoal.Move("slam", 14, 26, 0.0, 2.8, 110, 6, this::slam),
-            new HeavyAttackGoal.Move("throw", 11, 20, 6.0, 20.0, 90, 4, this::hurlIce));
+            new HeavyAttackGoal.Move("throw", 11, 20, 6.0, 20.0, 70, 4, this::hurlIce));
     }
 
     private void swing(ServerLevel level, LivingEntity target) {

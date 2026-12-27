@@ -134,7 +134,7 @@ public final class KeeperTests {
                 Vec3 in = church.point(0, 1, 50);
                 late.teleportTo(in.x, in.y, in.z);
             })
-            .thenWaitUntil(() -> t.assertTrue(keeper.headCount() == 2 && keeper.getMaxHealth() == 610.0F, "No stronger for two: " + keeper.getMaxHealth()))
+            .thenWaitUntil(() -> t.assertTrue(keeper.headCount() == 2 && keeper.getMaxHealth() == 640.0F, "No stronger for two: " + keeper.getMaxHealth()))
             .thenExecute(() -> {
                 t.assertTrue(keeper.getHealth() < 520.0F, "A friend heals him: " + keeper.getHealth());
                 hit(level, keeper, coward, 9000.0F);

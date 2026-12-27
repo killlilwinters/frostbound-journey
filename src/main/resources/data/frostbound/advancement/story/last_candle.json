@@ -1,5 +1,5 @@
 {
-  "parent": "frostbound:story/end_of_a_path",
+  "parent": "frostbound:story/first_skill",
   "display": {
     "icon": {
       "id": "minecraft:red_candle"

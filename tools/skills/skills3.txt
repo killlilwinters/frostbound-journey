@@ -1,0 +1,69 @@
+wait 60
+music 0
+cmd gamemode survival @a
+cmd frostbound state cursed
+cmd gamerule advance_time false
+cmd gamerule spawn_mobs false
+cmd time set 14000
+cmd execute as @p at @s run frostbound skills forget
+cmd item replace entity @p armor.chest with frostbound:fur_lined_parka
+cmd experience set @p 200 levels
+wait 300
+inventory
+wait 10
+shot tree_inventory
+press Winter Skills
+wait 10
+shot tree_empty
+press Thick Skin
+wait 6
+press Thick Skin
+wait 6
+press Warm Blood
+wait 6
+press Warm Blood
+wait 6
+press Long Ember
+wait 6
+press Long Ember
+wait 6
+press Snow Legs
+wait 6
+press Snow Legs
+wait 6
+press Soft Landing
+wait 6
+press Soft Landing
+wait 6
+press Warm Saddle
+wait 6
+press Stout Heart
+wait 6
+press Stout Heart
+wait 6
+press Snowball Arm
+wait 6
+focus Walking Stove
+wait 8
+shot tree_choice
+press Walking Stove
+wait 6
+press Huddle
+wait 6
+press Fire Keeper
+wait 6
+focus Snow Fox
+wait 8
+shot tree_closed
+focus The Path Parts Here
+wait 8
+shot tree_signpost
+lang de_de
+wait 20
+focus Schneefuchs
+wait 8
+shot tree_german
+lang en_us
+wait 10
+press
+quit
