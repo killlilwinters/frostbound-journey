@@ -3,6 +3,7 @@ package dev.frostbound.worldgen.feature;
 import com.mojang.serialization.MapCodec;
 import dev.frostbound.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -80,6 +81,10 @@ public record NutcrackerStatueFeature() implements Feature {
         double lean = Math.toRadians(toppled ? 82 + random.nextInt(8) : 14 + random.nextInt(18));
         double yaw = random.nextInt(4) * Math.PI / 2 + Math.toRadians(random.nextInt(31) - 15);
         double cl = Math.cos(lean), sl = Math.sin(lean), cy = Math.cos(yaw), sy = Math.sin(yaw);
+        // the head lies far to one side: the whole figure moves until it fits into the chunks that may be written
+        int hx = (int) Math.round(sy * sl * HEIGHT), hz = (int) Math.round(-cy * sl * HEIGHT);
+        BlockPos fits = FeatureUtil.inside(FeatureUtil.inside(ground, Direction.Axis.X, Math.min(hx, 0) - 5, Math.max(hx, 0) + 5), Direction.Axis.Z, Math.min(hz, 0) - 5, Math.max(hz, 0) + 5);
+        if (!fits.equals(ground) && (ground = FeatureUtil.ground(level, fits)) == null) return false;
         BlockPos base = ground.below(toppled ? 1 : 2);
         int ext = HEIGHT + 2;
         BlockState plume = Blocks.WOOL.red().defaultBlockState();

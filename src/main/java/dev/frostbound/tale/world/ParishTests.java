@@ -42,6 +42,7 @@ public final class ParishTests {
         tests.register("camp_parts", () -> CampTests::parts);
         tests.register("hollow_town", () -> HollowTests::town);
         tests.register("town_houses", () -> HouseTests::houses);
+        tests.register("town_helpers", () -> HelperTests::helpers);
         tests.register("templates_joined", () -> TemplateTests::joined);
         tests.register(bus);
     }

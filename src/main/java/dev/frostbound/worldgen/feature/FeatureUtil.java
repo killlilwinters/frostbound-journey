@@ -27,6 +27,9 @@ public final class FeatureUtil {
     public static boolean set(WorldGenLevel level, BlockPos pos, BlockState state) {
         if (pos.getY() <= level.getMinY() || pos.getY() >= level.getMaxY() || !level.ensureCanWrite(pos)) return false;
         level.setBlock(pos, state, 2);
+        BlockPos over = pos.above();                                                   // snow that has lain here since an earlier chunk was finished must not stay in the air
+        BlockState snow = level.getBlockState(over);
+        if (snow.is(Blocks.SNOW) && !snow.canSurvive(level, over)) level.setBlock(over, Blocks.AIR.defaultBlockState(), 2);
         return true;
     }
 

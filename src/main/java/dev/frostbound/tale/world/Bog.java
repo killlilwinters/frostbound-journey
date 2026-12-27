@@ -270,6 +270,7 @@ final class Bog {
         int h = b.in(5, 6);
         for (int u = -out; u <= out; u += 2 * out) for (int v = -1; v <= 1; v += 2) {
             for (int y = 2; y <= h; y++) p.put(u, v, y, Brush.pillar(WILLOW, Direction.Axis.Y));
+            b.footing(p.at(u, v, 1), 9, () -> Brush.pillar(WILLOW, Direction.Axis.Y));
         }
         for (int v = -1; v <= 1; v += 2) for (int u = -out - 1; u <= out + 1; u++) {
             p.put(u, v, h + 1, Brush.pillar(WILLOW, p.right.getAxis()));
@@ -337,12 +338,13 @@ final class Bog {
         for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) {
             BlockPos p = new BlockPos(x, top, z);
             if (!b.get(p).is(Blocks.ICE) || !b.level().getBiome(p).is(FrostboundBiomes.APOTHECARY_GREENHOUSE_BOG)) continue;
-            boolean bank = false;
+            boolean bank = false, leak = false;
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 BlockState beside = b.get(p.relative(d));
+                leak |= !beside.is(Blocks.ICE) && beside.getFluidState().isEmpty() && !beside.isFaceSturdy(b.level(), p.relative(d), d.getOpposite());
                 bank |= !beside.is(Blocks.ICE) && beside.getFluidState().isEmpty();
             }
-            if (bank && Math.floorMod(Math.floorDiv(x, 4) * 7 + Math.floorDiv(z, 4) * 5, 9) < 4) continue;
+            if (leak || bank && Math.floorMod(Math.floorDiv(x, 4) * 7 + Math.floorDiv(z, 4) * 5, 9) < 4) continue;
             b.force(p, Blocks.WATER.defaultBlockState());
             if (!b.get(p.above()).isAir()) b.force(p.above(), Brush.AIR);
             if (Math.floorMod(x * 3 + z, 5) != 0 || Math.floorMod(x + z * 2, 3) == 1) continue;
