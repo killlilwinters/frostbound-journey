@@ -451,14 +451,18 @@ def bed() -> dict[str, Image.Image]:
 
 
 def loose_strand(base: str) -> Image.Image:
-    """A thread that has come off its ball, with one loop in it."""
+    """A length of yarn that lies in a loose coil with its end sticking up, twisted light and dark, with its own shade below and beside it."""
     c = hx(base)
+    path = [(9.5 + 1.2 * math.sin(k / 6), 1 + 3.5 * k / 30) for k in range(31)]
+    for k in range(200):
+        t = k / 199
+        turn, r = math.pi * (3.44 * t - 0.35), 1 - 0.62 * t
+        path.append((7.5 + 6.2 * r * math.cos(turn) + 0.5 * (1 - r), 8.8 + 5.0 * r * math.sin(turn)))
+    thread = list(dict.fromkeys((round(x), round(y)) for x, y in path))
     img = new()
-    for k in range(120):
-        t = k / 119
-        x, y = 1 + 13 * t, 7.5 - 4 * math.sin(t * 2 * math.pi) * (1 - 0.3 * t)
-        put(img, [(round(x), round(y) + 1)], shade(c, 0.74))
-        put(img, [(round(x), round(y))], shade(c, 1.12 if round(x) % 3 else 0.95))
+    put(img, [q for x, y in thread for q in ((x, y + 1), (x + 1, y)) if q not in thread], shade(c, 0.5))
+    for k, p in enumerate(thread):
+        put(img, [p], shade(c, 0.88 if k // 2 % 3 == 2 else 1.24))
     return img
 
 

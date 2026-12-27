@@ -5,7 +5,7 @@ import math
 
 from PIL import Image
 
-from gen_textures import (N, Color, disc, foliage, from_mask, four, hx, lantern_item, lantern_sheet, mix, new, planks, put, rgba, rng_for, save, shade, strewn,
+from gen_textures import (N, Color, disc, foliage, from_mask, four, hx, inks, lantern_item, lantern_sheet, mix, new, planks, put, rgba, rng_for, save, shade, strewn,
                           stroke, value_noise)
 
 
@@ -97,23 +97,15 @@ def frostcap() -> dict[str, Image.Image]:
     for y in range(N):
         for x in range(N):
             stem.load()[x, y] = [hx("cfc6b4"), hx("ddd5c5"), hx("e9e3d6")][(x * 3 + y) % 5 % 3]
-    item = from_mask([
-        "................",
-        "................",
-        ".....bbbbb......",
-        "...bbcwccbbb....",
-        "..bbccccwwcbb...",
-        ".bbcwcccwwccab..",
-        ".bccccwccccaab..",
-        ".aaccccccbaaaa..",
-        "...aaauuuaaa....",
-        "......ssv.......",
-        "......ssv.......",
-        "......sSv.......",
-        "......ssv.......",
-        ".....sssvv......",
-        "................",
-        "................"], {"a": cap[0], "b": cap[1], "c": cap[2], "w": hx("e2f8fb"), "u": hx("2a6f90"), "s": hx("e4ddcf"), "S": hx("d6cdbb"), "v": hx("bfb5a2")})
+    item = from_mask(["................"] * 8 + [
+        "......cdd.......",
+        "....bcdewcb.....",
+        "...bwdedddcb....",
+        "...bcddewdca....",
+        "...abccbbbwa....",
+        "......ast.......",
+        ".......st.......",
+        ".......st......."], inks("abcdewst", "17384a 1f4a60 2c6478 3f8294 5a9fae b9d3d4 9fa69a d0d4c8"))
     return {"cap": img, "stem": stem, "item": item}
 
 
@@ -140,7 +132,6 @@ def silver_grass(part: str) -> Image.Image:
 
 # --------------------------------------------------------------------------- 2. Bellflower Ice Meadow
 STEM = [hx("3f6b4c"), hx("4d7d58"), hx("5f9166"), hx("77a678"), hx("93bb8e")]
-PETAL = [hx("57b4cb"), hx("84cede"), hx("b0e2ea"), hx("d6f2f4"), hx("f3fbfb")]
 
 
 def stem_side() -> Image.Image:
@@ -278,46 +269,57 @@ def bonsai_side() -> Image.Image:
 
 # --------------------------------------------------------------------------- items
 def petals_item() -> Image.Image:
-    c = {str(i): PETAL[i] for i in range(5)}
-    return from_mask([
-        "................",
-        "......44........",
-        ".....4332.......",
-        "....443321......",
-        "....43321.......",
-        "....33211.44....",
-        ".....211.4432...",
-        ".........43321..",
-        "..44....443211..",
-        ".4432...43321...",
-        ".43321..3321....",
-        ".433221..11.....",
-        "..332211........",
-        "...3211.........",
-        "................",
-        "................"], c)
+    """Three loose petals, each with a pointed tip and a vein that runs up from its root."""
+    img = new()
+    px, tones = img.load(), [hx(c) for c in ("3a7f97", "5ea9bf", "94d5e1", "c2eaf0", "eaf8f8")]
+    for (x0, y0), (x1, y1), wide in (((1.0, 1.6), (9.6, 5.2), 2.7), ((14.6, 4.8), (10.4, 13.0), 2.6), ((1.4, 8.6), (7.4, 14.6), 2.4)):
+        long = math.hypot(x1 - x0, y1 - y0)
+        ux, uy, petal = (x1 - x0) / long, (y1 - y0) / long, {}
+        for y in range(N):
+            for x in range(N):
+                dx, dy = x + 0.5 - x0, y + 0.5 - y0
+                t, side = (dx * ux + dy * uy) / long, dx * -uy + dy * ux
+                if 0 < t < 1 and abs(side) < wide * min(1, t / 0.55) ** 0.8 * min(1, (1 - t) / 0.25) ** 0.5 + 0.15:
+                    petal[x, y] = t, side
+        for (x, y), (t, side) in petal.items():
+            low, high = {(x + 1, y), (x, y + 1)} - petal.keys(), {(x - 1, y), (x, y - 1)} - petal.keys()
+            px[x, y] = tones[0 if low else 1 if high else 2 if abs(side) < 0.5 and t > 0.35 else 4 if (side < 0) == (ux > 0) else 3]
+    return img
 
 
-def charm(petal: list[Color], heart: str) -> Image.Image:
-    """Four petals round a bright heart, on a loop of string."""
-    c = {"a": petal[0], "b": petal[1], "c": petal[2], "d": petal[3], "h": hx(heart), "H": shade(hx(heart), 1.5), "s": hx("b9a98c"), "S": hx("d6c9ae")}
-    return from_mask([
-        "......sSs.......",
-        ".....s...S......",
-        ".....S...s......",
-        "......sSs.......",
-        ".......S........",
-        "......ddc.......",
-        ".....dddcb......",
-        "..ddc.dcb.dcb...",
-        ".dddccHhhcdccb..",
-        ".ddccbhHhbccbb..",
-        "..cbb.hhb.bba...",
-        ".....dccbb......",
-        ".....ccbba......",
-        "......cba.......",
-        "................",
-        "................"], c)
+CORD = ["......kKKk......", ".....kK..Kk.....", ".....k....k.....", ".....kK..Kk....."]
+CORD_TONES = inks("kK", "2e2420 5c4838")
+
+
+def charm_of_the_bloom() -> Image.Image:
+    """A closed bellflower on a cord."""
+    return from_mask(CORD + [
+        ".......gg.......",
+        "......gHGg......",
+        ".....gHGGGg.....",
+        "....rgGpGlgr....",
+        "....rppllmgr....",
+        "...rpplpllmmr...",
+        "...rpllpllmmr...",
+        "...rplllmlmmr...",
+        "...rprllmrmrr...",
+        "....r.rmr.r.....",
+        ".......r.y......",
+        "................"], CORD_TONES | inks("rmlpgGHy", "1f5f76 5fb4c8 a4dce6 e2f6f6 24502c 3d7440 63995a e0b04a"))
+
+
+def charm_of_snowlight() -> Image.Image:
+    """A snow crystal with eight arms on the same cord, a spark of gold in its middle. Each arm throws a thin shade to the lower right."""
+    img = from_mask(CORD, CORD_TONES)
+    arms = {(d * a, d * b) for d in range(1, 6) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))}
+    arms |= {(d * a, d * b) for d in range(1, 4) for a in (1, -1) for b in (1, -1)} | {p for a in (4, -4) for b in (1, -1) for p in ((a, b), (b, a))}
+    put(img, [(7 + a + p, 9 + b + q) for a, b in arms for p, q in ((1, 0), (0, 1))], hx("4a6090"))
+    for a, b in arms:
+        put(img, [(7 + a, 9 + b)], hx("f0f5fc" if a + b < 0 else "c0d2ec" if a + b < 3 else "8ea8d2"))
+    put(img, [(7, 9), (6, 9), (7, 8)], hx("f3cf74"))
+    put(img, [(8, 9), (7, 10)], hx("dcae4c"))
+    put(img, [(7, 4)], CORD_TONES["K"])
+    return img
 
 
 def bottle(fill: list[Color], mist: bool = False) -> Image.Image:
@@ -341,8 +343,8 @@ def bucket(fill: list[Color]) -> Image.Image:
 
 
 def draw(blocks: dict[str, Image.Image]) -> None:
-    save(charm(PETAL[1:], "f0c35a"), "item", "charm_of_the_bloom")
-    save(charm([hx("8fa4c8"), hx("b4c4e2"), hx("d6e0f2"), hx("f4f7fc")], "ffe9a6"), "item", "charm_of_snowlight")
+    save(charm_of_the_bloom(), "item", "charm_of_the_bloom")
+    save(charm_of_snowlight(), "item", "charm_of_snowlight")
     save(bottle([rgba(SPRING[0], 255), rgba(SPRING[2], 255), rgba(SPRING[5], 255)], True), "item", "bottled_spring_steam")
     save(bucket([rgba(c, 255) for c in SPRING]), "item", "thermal_spring_bucket")
     save(bucket([rgba(c, 255) for c in CAULDRON]), "item", "cauldron_spring_bucket")

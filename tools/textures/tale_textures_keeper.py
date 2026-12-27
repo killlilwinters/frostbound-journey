@@ -8,7 +8,7 @@ import os
 import numpy as np
 from PIL import Image
 
-from gen_textures import N, OUT, Color, four, hx, lantern_item, lantern_sheet, mix, new, rgba, rng_for, save
+from gen_textures import N, OUT, Color, four, from_mask, hx, inks, lantern_item, lantern_sheet, mix, new, rgba, rng_for, save
 from soft import noise, overgrow, plate, ramp, slopes, spread
 from surfaces import pal
 from tale_textures import rings
@@ -224,36 +224,24 @@ def slate_cloth() -> Image.Image:
 
 
 def eye() -> Image.Image:
-    """The Eye of the Solstice: a ring of every color in the sky over that church, and a dark blue star that looks out of it."""
-    rng = np.random.default_rng(5)
-    out = np.zeros((N, N, 4), np.uint8)
-    for y in range(N):
-        for x in range(N):
-            dx, dy = x - 7.5, y - 7.5
-            r = math.hypot(dx, dy)
-            if r > 7.15:
-                continue
-            turn = (math.atan2(dy, dx) / math.tau + 0.62) % 1                      # cyan in the upper left, white, rose, violet below
-            stops = [(0, "5fe3ea"), (.16, "b8f7f2"), (.30, "f6fdff"), (.46, "f7c7ec"), (.62, "c987ea"), (.78, "7f8df0"), (.90, "4fc2ea"), (1, "5fe3ea")]
-            for (a, c), (b, d) in zip(stops, stops[1:]):
-                if a <= turn <= b:
-                    tone = mix(hx(c), hx(d), (turn - a) / (b - a))
-                    break
-            lit = 1.0 - 0.34 * max(0, (r - 5.6) / 1.5) + 0.10 * (-dx - dy) / 10 + rng.uniform(-.03, .03)
-            if r > 6.35:
-                lit *= 0.74
-            inner = abs(dx) + abs(dy) * 0.9
-            if inner < 2.1:
-                tone, lit = hx("22407e"), 1.0
-            elif inner < 3.4:
-                tone, lit = mix(hx("3f7fc4"), tone, 0.22), 1.0
-            out[y, x] = (*(int(max(0, min(255, c * lit))) for c in tone[:3]), 255)
-    img = Image.fromarray(out, "RGBA").copy()
-    px = img.load()
-    px[7, 7] = hx("0f1f4a")
-    for p in ((4, 3), (3, 4), (5, 3)):
-        px[p] = hx("ffffff")
-    return img
+    """The Eye of the Solstice: teal like the sky over that church, violet where it turns from the light, and a dark slit that looks out of it."""
+    return from_mask([
+        "................",
+        "................",
+        "......tttR......",
+        "....ttuuutRR....",
+        "...tuvvuuuuqR...",
+        "..tuvwvunuuuqR..",
+        "..tvwvunnuuPqR..",
+        "..tuvvunNnuPpqR.",
+        "..tuvuunNnvPpqR.",
+        "..tuuuunNnvPpqR.",
+        "..RtuuvunnvPpqR.",
+        "..RtuuvvnvPPqR..",
+        "...RtuuuuPPpqR..",
+        "....RttuuppqR...",
+        ".....RRqqqRR....",
+        "................"], inks("RnNtuvwqpP", "102c31 1c2a44 0c1630 2f5a72 4e8c96 8fc8c0 d3efe6 46386a 6a558c 8f7bb0"))
 
 
 def ice_powder() -> Image.Image:

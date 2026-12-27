@@ -21,6 +21,7 @@ from PIL import Image
 
 import effects
 import surfaces
+import sweet_items
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "src", "main", "resources", "assets", "frostbound", "textures")
@@ -165,6 +166,11 @@ def from_mask(mask: list[str], colors: dict[str, Color]) -> Image.Image:
             if ch in colors:
                 px[x, y] = colors[ch]
     return img
+
+
+def inks(letters: str, colors: str) -> dict[str, Color]:
+    """Letters of a mask and the colors they stand for, in the same order."""
+    return dict(zip(letters, surfaces.pal(colors), strict=True))
 
 
 # --------------------------------------------------------------------------- palettes
@@ -1142,18 +1148,19 @@ def steam_vent() -> Image.Image:
 
 
 def clockwork_scrap() -> Image.Image:
+    """A cog that lost a piece of its rim, and the end of a bent iron strip."""
     img = new()
-    px = img.load()
+    cog = set()
     for y in range(N):
         for x in range(N):
-            dx, dy = x + 0.5 - 8, y + 0.5 - 8
-            d = math.hypot(dx, dy)
-            a = math.atan2(dy, dx)
-            tooth = (int((a + math.pi) / (2 * math.pi) * 16) % 2) == 0
-            if 2.2 <= d <= 5.2 or (5.2 < d <= 7.0 and tooth):
-                light = -(dx + dy) / (d + 1e-6)
-                px[x, y] = shade(BRASS[3], 1.0 + light * 0.22)
-    put(img, [(11, 12), (12, 13), (13, 14)], hx("9aa1aa"))
+            dx, dy = x - 6, y - 6.5
+            r, a = math.hypot(dx, dy), math.degrees(math.atan2(dy, dx)) % 360
+            if not 15 < a < 80 and 2.1 < r < (6.7 if (a + 11) % 45 < 24 else 4.9):
+                cog.add((x, y))
+    iron = surfaces.pal("2b3138 434c56 66727e 8794a0 99a6b1 c9d3da")
+    sweet_items.relief(img, cog, sweet_items.BRASS, 3)
+    sweet_items.relief(img, sweet_items.shape("....###", "...####", "..####.", "######.", "#####..", ".###...", at=(8, 9)), iron, 2)
+    put(img, [(12, 11)], iron[0])
     return img
 
 
@@ -1445,51 +1452,63 @@ def aurora_moss(hue: str | None) -> Image.Image:
 
 
 # ---- items --------------------------------------------------------------------------------------
+def shard_tones(base: str) -> dict[str, Color]:
+    """Six tones of one hue for a shard, a (its rim) to f (where it gleams)."""
+    return dict(zip("abcdef", (shade(hx(base), f) for f in (0.42, 0.62, 0.82, 1.04, 1.32, 1.74))))
+
+
 def shard(base: str) -> Image.Image:
-    """A splinter with a point at either end and a chip beside it: a lit facet above the ridge, a shaded one below."""
-    b = hx(base)
-    img = new()
-    px = img.load()
-    for (x0, y0), (x1, y1), wide, belly in (((1.2, 13.8), (14.2, 0.8), 3.1, 0.40), ((9.2, 15.2), (15.2, 9.4), 1.7, 0.5)):
-        long = math.hypot(x1 - x0, y1 - y0)
-        ux, uy = (x1 - x0) / long, (y1 - y0) / long
-        for y in range(N):
-            for x in range(N):
-                dx, dy = x + 0.5 - x0, y + 0.5 - y0
-                t, side = (dx * ux + dy * uy) / long, dx * -uy + dy * ux
-                half = wide * min(t / belly, (1 - t) / (1 - belly))
-                if not 0 < t < 1 or abs(side) > half:
-                    continue
-                if side > 0.35:
-                    c = shade(b, 0.60 if side > half - 0.9 else 0.80)
-                elif side > -0.55:
-                    c = mix(b, hx("ffffff"), 0.62)
-                else:
-                    c = mix(b, hx("ffffff"), 0.14 if t < belly else 0.30)
-                px[x, y] = c
-    return img
+    """A splinter with a sharp end and a chip beside it: a lit face above the ridge, two shaded ones below, and a gleam that breaks off twice."""
+    return from_mask([
+        "................",
+        "...........bb...",
+        "..........bfb...",
+        ".........bfeca..",
+        ".......bbfedca..",
+        "......bfeeddca..",
+        ".....beeeddca...",
+        "....bfeedddca...",
+        "...bffedddca....",
+        "..beeedddcca....",
+        "..beedddcca..b..",
+        ".bfeddccca..bfb.",
+        ".beddccca..beeca",
+        ".bddcca...bfddca",
+        ".baaaa....bdcca.",
+        "...........aaa..",
+    ], shard_tones(base))
+
+
+def coral_shard(base: str) -> Image.Image:
+    """A broken twig of coral with three blunt arms."""
+    return from_mask([
+        "................",
+        "...........bb...",
+        "....bb....bfeb..",
+        "...bfeb...bedca.",
+        "...bedca.bfdca..",
+        "...beddcbeddca..",
+        "....bcddeddca...",
+        ".....bceddca.bb.",
+        "......beddcabfeb",
+        ".....bfedddcedca",
+        ".....beddcddcca.",
+        "....bfddcaaaaa..",
+        "...bfeddca......",
+        "...bedcca.......",
+        "....baaa........",
+        "................",
+    ], shard_tones(base))
 
 
 def peppermint_bark() -> Image.Image:
-    img = from_mask([
-        "................",
-        "................",
-        "................",
-        "................",
-        "...wwwww........",
-        "..wwrwwwwww.....",
-        "..wwwwwwrwwwww..",
-        ".wwrwwwwwwwwrww.",
-        ".wwwwwrwwwwwwww.",
-        ".wwwwwwwwrwwww..",
-        "..wwrwwwwwwwww..",
-        "..cccccccccccc..",
-        "..dddddddddddd..",
-        "...dddd.dddd....",
-        "................",
-        "................",
-    ], {"w": hx("f4f1ea"), "r": hx("d8243a"), "c": hx("7a4322"), "d": hx("4f2a14")})
-    put(img, [(3, 5), (4, 4)], hx("ffffff"))
+    """A slab of white chocolate on dark, broken in two, with crushed candy cane in it."""
+    img = new()
+    white = surfaces.pal("9a8a80 b8a99e d5cbc0 e4dcd3 eee8e0 f8f3ea")
+    sweet_items.slab(img, [(3, 1.4), (14, 2.4), (15, 6), (11.4, 9), (8, 7.4), (2, 7)], 2, white, sweet_items.CHOCO, 1)
+    sweet_items.slab(img, [(1, 10.4), (5, 9), (8.4, 10.6), (6.6, 13), (2, 13)], 2, white, sweet_items.CHOCO, 2)
+    for x, y, tone in ((6, 3, 4), (7, 3, 3), (6, 4, 2), (11, 4, 3), (12, 4, 4), (11, 5, 2), (8, 6, 3), (9, 6, 2), (4, 5, 3), (5, 5, 2), (4, 11, 3), (5, 11, 2)):
+        img.putpixel((x, y), sweet_items.RED[tone])
     return img
 
 
@@ -1541,22 +1560,47 @@ def mug(filled: bool) -> Image.Image:
 
 
 def crystal_berries() -> Image.Image:
-    img = new()
-    put(img, [(8, 3), (8, 4), (7, 5), (9, 5), (6, 6), (10, 6)], hx("3f7a4a"))
-    for (cx, cy) in [(5.5, 9.0), (10.5, 8.5), (8.0, 11.5), (11.5, 12.5), (4.5, 12.5)]:
-        sub = new()
-        disc(sub, cx, cy, 2.3, lambda dx, dy, t: hx("e6fdff") if (dx < -0.6 and dy < -0.6) else mix(hx("6ff0ff"), hx("1e8fb8"), t))
-        img.alpha_composite(sub)
-    return img
+    """Three berries on a twig with one leaf."""
+    return from_mask([
+        "................",
+        "..........gh....",
+        "....hii..gh.....",
+        "...hiihhgh......",
+        "...ghh.ghgbcc...",
+        "....g.gh.bdedb..",
+        "..bcc.g..cddcb..",
+        ".bdedbg..bccba..",
+        ".cddcb.bccabb...",
+        ".bccbabdedb.....",
+        "..bba.cddcba....",
+        "......bccbba....",
+        ".......bbba.....",
+        "................",
+        "................",
+        "................",
+    ], inks("abcdeghi", "0e3a48 14505f 2a7f92 58b4c0 b4e4e4 1d3822 295230 3f6f40"))
 
 
 def starlight_fruit_item() -> Image.Image:
-    img = new()
-    disc(img, 8, 9, 5.4, lambda dx, dy, t: mix(hx("fff8c8"), hx("e48a12"), t ** 1.3))
-    put(img, [(8, 2), (8, 3), (9, 2), (10, 1)], hx("4f8f3a"))
-    put(img, [(5, 6), (6, 6), (5, 7)], hx("ffffff"))
-    put(img, [(13, 3), (2, 13), (14, 12)], hx("fff2a8"))
-    return img
+    """Round and golden under a star of green leaves, with a paler star that shines through its skin."""
+    return from_mask([
+        "................",
+        ".......ss.......",
+        "....gg.sG.gg....",
+        "...bgGGgGGGgb...",
+        "..bcdgGGGGgdcb..",
+        ".bcdeegGgGeedcb.",
+        ".bdefeegeeeddcb.",
+        ".cdeffeeefeddca.",
+        ".cdeffeeffeddca.",
+        ".cdeeeeffffedca.",
+        ".bdeeeeeffddcba.",
+        ".bcdeeedefdccba.",
+        "..bcdddddddcba..",
+        "...bbccccccba...",
+        ".....aaaaaa.....",
+        "................",
+    ], inks("abcdefsgG", "6b360d 8a4a12 b86a16 d99a28 eec05c f8e6a4 4a3a1c 2f5a2c 55853f"))
 
 
 def hot_cocoa_bucket() -> Image.Image:

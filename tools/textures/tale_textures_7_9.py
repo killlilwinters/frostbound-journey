@@ -294,12 +294,23 @@ def tomes() -> Image.Image:
 
 
 def tome_item() -> Image.Image:
-    a, b, c, d = hx("8f3530"), hx("6c2623"), hx("3f5f86"), hx("2e4766")
-    e, f, p, q = hx("4f7341"), hx("3b5731"), hx("e2d4b2"), hx("bfae88")
-    return from_mask([
-        "................", "................", "................", "...eeeeeeeee....", "..eEeeeeeeeef...", "..fppppppppqf...", "..ffffffffff....", ".cccccccccccc...",
-        ".cCcccccccccd...", ".dpppppppppqd...", ".dddddddddddd...", "..aaaaaaaaaaaa..", "..aAaaaaaaaaab..", "..bppppppppppb..", "..bbbbbbbbbbbb..", "................"],
-        {"a": a, "A": shade(a, 1.3), "b": b, "c": c, "C": shade(c, 1.3), "d": d, "e": e, "E": shade(e, 1.3), "f": f, "p": p, "q": q})
+    """The pile as the block has it at its highest: red below, then blue, green and brown. One sees the backs with their gilding, and round the corner the leaves.
+    Those of the blue one are old and tan: next to the red one below, white leaves would make a flag."""
+    img = new()
+    px = img.load()
+    for book, (left, y) in enumerate(((1, 13), (2, 10), (1, 7), (2, 4))):
+        c = LEATHER[(0, 1, 2, 5)[book]]
+        light, dark, leaf = shade(c, 1.22), shade(c, 0.48), hx("b0955f") if book == 1 else PARCHMENT[2]
+        for k in range(13):
+            up = 0 if k < 9 else 1 if k < 11 else 2
+            for row, tone in enumerate((light if k else c, c, dark) if k < 9 else (c, leaf, dark) if k < 12 else (dark,) * 3):
+                px[left + k, y + row - up] = tone
+        for k in (2, 6):
+            px[left + k, y + 1] = hx("d9b25a")
+    for y, first, end, tone in ((3, 3, 13, c), (2, 5, 14, c), (1, 6, 13, dark)):              # the cover of the topmost
+        for x in range(first, end):
+            px[x, y] = light if x == first and tone is c else tone
+    return img
 
 
 def page_particle(k: int) -> Image.Image:

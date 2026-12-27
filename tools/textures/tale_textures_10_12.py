@@ -5,8 +5,11 @@ import math
 
 from PIL import Image
 
-from gen_textures import N, Color, crystal_cluster, four, from_mask, hx, lantern_item, lantern_sheet, mix, new, put, rgba, rng_for, save, shade, shard, strewn, voronoi
-from tale_textures import grain
+from compasses import FRAMES, astrolabe
+from gen_textures import N, Color, coral_shard, crystal_cluster, four, from_mask, hx, inks, lantern_item, lantern_sheet, mix, new, put, rgba, rng_for, save, shade, strewn, voronoi
+from surfaces import pal
+from sweet_items import relief
+from tale_textures import CORD, CORD_TONES, grain
 from tale_textures_4_6 import film
 
 WHITE = hx("ffffff")
@@ -197,50 +200,42 @@ PEARL_CORE = [
     "..ttssssssstt...",
     "....tttttttt....",
     "................"]
-PRISM_CORE = [
-    "................",
-    ".......cc.......",
-    "....c..cC..m....",
-    "....cC.CC.mM....",
-    ".....CcCCmMM....",
-    "..cc.CCwwMm..mm.",
-    "...cCCwwwwMMmm..",
-    ".....cwwwwwM....",
-    ".....pwwwwwv....",
-    "...pPPwwwwVVvv..",
-    "..pp.PPwwVV..vv.",
-    ".....pPPVVvV....",
-    "....pP.PV.vV....",
-    "....p..PV..v....",
-    ".......pv.......",
-    "................"]
+def pearl_core() -> Image.Image:
+    return from_mask(PEARL_CORE, {"9": hx("8b92a4"), "p": hx("dfe3ec"), "w": WHITE, "q": hx("c3cadb"), "r": hx("a5add0"), "s": hx("d9b9a4"), "t": hx("a9836f")})
 
 
-def core(rows: list[str]) -> Image.Image:
-    return from_mask(rows, {"9": hx("8b92a4"), "p": hx("dfe3ec"), "w": WHITE, "q": hx("c3cadb"), "r": hx("a5add0"), "s": hx("d9b9a4"), "t": hx("a9836f"),
-                            "c": CORAL["cyan"][1], "C": CORAL["cyan"][3], "m": CORAL["magenta"][1], "M": CORAL["magenta"][3], "P": CORAL["pearl"][3], "v": CORAL["violet"][1], "V": CORAL["violet"][3]}
-                     | ({"p": CORAL["pearl"][1]} if rows is PRISM_CORE else {}))
+POLYP = {"cyan": "1f6876 4cb0bd a5e4e6", "magenta": "6c2664 ae4aa4 de95d3", "pearl": "6f687e b5adc0 e6e1ea", "violet": "3f2c74 7459b8 b3a1e2"}
+
+
+def prism_core() -> Image.Image:
+    """A knot of four corals grown into one, an arm of each color, round a heart of pale crystal."""
+    img = new()
+    star = {(x, y) for x in range(N) for y in range(N) for near, far in (sorted((abs(x - 7.5), abs(y - 7.5))),) if math.hypot(near, far) < 4.4 or near < 3 - 0.3 * far}
+    star |= {(x, y) for a, b in ((3, 3), (4, 3), (3, 4), (4, 4)) for x in (a, 15 - a) for y in (b, 15 - b)}
+    tones = {hue: [pal(c)[k] for k in (0, 1, 1, 1, 2, 2)] for hue, c in POLYP.items()}         # only the lower right has a dark rim: the arms are two pixels wide
+    relief(img, star, lambda x, y: tones[("cyan" if y < 8 else "violet") if abs(y - 7.5) >= abs(x - 7.5) else "magenta" if x > 7 else "pearl"], 2)
+    for y, row in enumerate((".ww.", "wwww", "wwws", ".ss.")):
+        put(img, [(6 + x, 6 + y) for x, ch in enumerate(row) if ch == "w"], hx("fbf9fb"))
+        put(img, [(6 + x, 6 + y) for x, ch in enumerate(row) if ch == "s"], hx("d8d6e6"))
+    return img
 
 
 def abyssal_charm() -> Image.Image:
-    return from_mask([
-        "......sSs.......",
-        ".....s...S......",
-        "......sSs.......",
-        "..c....S....m...",
-        ".cC.c..S..m.Mm..",
-        "..CcC.999.MmM...",
-        "...CC9ppp9MM....",
-        ".ccC9ppwwp9Mmm..",
-        "...C9pwwpq9M....",
-        ".ppP9pppqr9Vvv..",
-        "...PP9qrr9VV....",
-        "..PpP.999.VvV...",
-        ".pP.p.....v.Vv..",
-        "..p.........v...",
-        "................",
-        "................"], {"s": hx("8f7f62"), "S": hx("b9a98c"), "9": hx("7f8aa4"), "p": hx("d5dcea"), "w": WHITE, "q": hx("b9c4dc"), "r": hx("98a5cc"), "c": CORAL["cyan"][1],
-                              "C": CORAL["cyan"][3], "m": CORAL["magenta"][1], "M": CORAL["magenta"][3], "P": CORAL["pearl"][3], "v": CORAL["violet"][1], "V": CORAL["violet"][3]})
+    """A pearl set in a ring of the four corals, on a cord."""
+    return from_mask(CORD + [
+        ".....oCCMMo.....",
+        "...oCCxCMyMMo...",
+        "..oCxooooooyMo..",
+        "..oCoowwppoomo..",
+        ".oCxowwpppqoyMo.",
+        ".oCCowppppqommo.",
+        ".oPPoppppqqovVo.",
+        ".oPuoppqqqsozvo.",
+        "..oPuoqqqsozvo..",
+        "..oPPuooooovvo..",
+        "...oPPuPvzvvo...",
+        ".....oooooo....."],
+        CORD_TONES | inks("oCxMymPuVvzwpqs", "2c3348 a5e4e6 4cb0bd de95d3 ae4aa4 c868bd dfe3ec a5add0 b3a1e2 7459b8 7459b8 fbfcfe dfe3ec c3cadb a5add0"))
 
 
 # --------------------------------------------------------------------------- 11. Cathedral Glade
@@ -544,34 +539,6 @@ def tube_end() -> Image.Image:
     return img
 
 
-def astrolabe(k: int) -> Image.Image:
-    """Thirty-two positions of the rule on a small brass astrolabe."""
-    img = new()
-    px = img.load()
-    a = k * 2 * math.pi / 32
-    for y in range(N):
-        for x in range(N):
-            dx, dy = x - 7.5, y - 7.5
-            r = math.hypot(dx, dy)
-            if r > 7.6:
-                continue
-            if r > 6.4:
-                c = BRASS[4 if dx + dy < -5 else 0 if dx + dy > 5 else 2]
-            elif r > 5.4:
-                c = BRASS[1] if int((math.atan2(dy, dx) + math.pi) * 6 / math.pi) % 2 else BRASS[3]
-            else:
-                c = NIGHT[1 + (x + y) % 2]
-            px[x, y] = c
-    for x, y in ((5, 5), (10, 6), (6, 10), (9, 10)):
-        px[x, y] = hx("9fb4e4")
-    for t in range(-9, 11):
-        x, y = 7.5 + math.sin(a) * t * 0.5, 7.5 - math.cos(a) * t * 0.5
-        i, j = int(x + 0.5), int(y + 0.5)
-        px[i, j] = GOLD[4] if t > 6 else GOLD[3] if t > 0 else hx("a8763a")
-    put(img, [(7, 7), (8, 8), (7, 8), (8, 7)], GOLD[2])
-    return img
-
-
 # ---------------------------------------------------------------------------
 def draw(blocks: dict[str, Image.Image]) -> None:
     # ---- the reef
@@ -582,15 +549,15 @@ def draw(blocks: dict[str, Image.Image]) -> None:
         metal, glow, heart = "5d6b74", "%02x%02x%02x" % c[2][:3], "%02x%02x%02x" % c[4][:3]
         blocks[hue + "_reef_lantern"] = lantern_sheet(metal, glow, heart)
         save(lantern_item(metal, glow, heart), "item", hue + "_reef_lantern")
-        save(shard("%02x%02x%02x" % c[2][:3]), "item", hue + "_frost_coral_shard")
+        save(coral_shard("%02x%02x%02x" % c[2][:3]), "item", hue + "_frost_coral_shard")
     blocks["luminous_kelp"], blocks["luminous_kelp_tip"] = kelp(False), kelp(True)
     blocks["sea_pearl_icicle_cluster"], blocks["sea_pearl_icicle_cluster_end"] = pearl_cluster(False), pearl_cluster(True)
     blocks["glacier_glass_ice"] = glacier_glass()
     for hue, c in GLOW.items():
         blocks[hue + "_glowstone"] = glowstone(hue, lambda x, y, c=hx(c): c)
     film(aurora_film(), "aurora_prismatic_glowstone", 7)
-    save(core(PEARL_CORE), "item", "sea_pearl_core")
-    save(core(PRISM_CORE), "item", "prism_coral_core")
+    save(pearl_core(), "item", "sea_pearl_core")
+    save(prism_core(), "item", "prism_coral_core")
     save(abyssal_charm(), "item", "abyssal_frost_charm")
 
     # ---- the cathedral
@@ -619,5 +586,5 @@ def draw(blocks: dict[str, Image.Image]) -> None:
     blocks["copper_observatory_lamp"] = lantern_sheet("a85f3c", "ffc06a", "fff1cc")
     save(lantern_item("a85f3c", "ffc06a", "fff1cc"), "item", "copper_observatory_lamp")
     blocks["celestial_star_crystal"] = crystal_cluster("celestial_star_crystal", "ecc772")
-    for k in range(32):
+    for k in range(FRAMES):
         save(astrolabe(k), "item", f"astrolabe_compass_{k:02d}")
