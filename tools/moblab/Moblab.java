@@ -25,6 +25,7 @@ public final class Moblab {
     static {
         tool("list","List rigs and clips in seconds (* loops). Give mob for bone names.","mob","");
         tool("texture","Label atlas islands. Gray is unused, pink is clear inside a face.","mob variant","mob");
+        tool("window","Open the shared live viewer on the host desktop. For a person at the computer.","mob animation","");
         tool("scene","Storyboard a scene from a checkout-relative JSON file. Set frames=1 for a single moment.","scene time"+CAMERA+SHEET,"scene");
         tool("film","Write APNG and return a contact sheet. Supply mob or a scene file. fps controls motion, frames controls the sheet.","mob scene fps"+POSE+CAMERA+SHEET,"");
         tool("check","Inspect UVs, texture, pose and motion. Optionally select one animation, give walking speed in blocks/s, or request details.","mob"+POSE+" speed samples details","mob");
@@ -61,6 +62,7 @@ public final class Moblab {
         BufferedImage image=null;
         switch(name) {
             case "list" -> message=Preview.list(assets,o);
+            case "window" -> message=Viewer.show(assets,o);
             case "check" -> message=new Check().run(assets,o);
             case "scene","film" -> {
                 if(name.equals("film") && !o.has("frames")) o.addProperty("frames",6);
