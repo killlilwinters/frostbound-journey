@@ -345,9 +345,12 @@ public class SnowMacaque extends WildAnimal {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        Bath was = held == null ? null : bath;
         boolean hurt = super.hurtServer(level, source, amount);
-        if (hurt) end();
-        return hurt;
+        if (!hurt) return false;
+        end();
+        if (was != null && isAlive()) goThen(was.rim(), null, () -> {});                                       // out of the water, the way it came
+        return true;
     }
 
     @Override

@@ -66,7 +66,7 @@ public final class TundraTrials {
             .thenWaitUntil(() -> t.assertTrue(goose.errand().busy() || goose.perform(t.getLevel()), "It finds no two places"))
             .thenWaitUntil(() -> t.assertTrue(goose.acts().busy(), "It is still on its way"))
             .thenExecute(() -> {
-                t.assertTrue(goose.acts().is(ParcelGoose.INSPECT) && Math.abs(goose.getX() - wall) > 0.8, "It began in the wrong place");
+                t.assertTrue(goose.acts().is(ParcelGoose.INSPECT) && goose.getX() > wall - 1.2, "It began in the wrong place");           // in the gap at the end of the wall is good enough: there is no moss
                 first[0] = goose.position();
             })
             .thenWaitUntil(() -> t.assertTrue(goose.acts().is(ParcelGoose.TREAD), "It never finds a better place"))

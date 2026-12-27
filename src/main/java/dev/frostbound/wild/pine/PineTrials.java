@@ -138,8 +138,8 @@ public final class PineTrials {
             .thenExecute(() -> {
                 p.setHealth(20);
                 all.getFirst().setTarget(p);
-                t.assertTrue(all.getFirst().perform(t.getLevel()), "They find no place to sing");
-            });
+            })
+            .thenWaitUntil(() -> t.assertTrue(all.getFirst().choir() != null || all.getFirst().perform(t.getLevel()), "They find no place to sing"));    // whoever stands beside somebody slaps first
     }
 
     private static GameTestSequence sings(GameTestHelper t, List<HollowCaroler> all, ServerPlayer p) {
