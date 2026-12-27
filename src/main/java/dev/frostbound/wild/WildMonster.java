@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -34,6 +35,8 @@ public abstract class WildMonster extends Monster implements Performer {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private final Acts acts = new Acts(this, ACT, repertoire());
+    /** Made while the object is: it must not get a value here. */
+    private Errand errand;
     private int restLeft = 40;
 
     protected WildMonster(EntityType<? extends WildMonster> type, Level level) {
@@ -61,17 +64,26 @@ public abstract class WildMonster extends Monster implements Performer {
         data.define(ACT, 0);
     }
 
-    /** 0 swim, 1 stand still for an act, 8 stroll, 9 and 10 look about. How it gets at people between its attacks (a MeleeAttackGoal, keeping its distance, circling) is for each one to say: 2 to 7. */
+    /** 0 swim, 1 walk to where an act begins and stand still for it, 8 stroll, 9 and 10 look about. How it gets at people between its attacks (a MeleeAttackGoal, keeping its distance, circling) is for each one to say: 2 to 7. */
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new StandStill(this));
+        goalSelector.addGoal(1, errand = new Errand(this));
         goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(9, new LookAtPlayerGoal(this, Player.class, 10));
         goalSelector.addGoal(10, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
+
+    /** Walks to where its attack begins (behind somebody, onto a ledge) and starts it there and only there. False if there is no way. After five seconds it lets it be. */
+    protected boolean goThen(Vec3 spot, @Nullable Vec3 facing, double speed, Runnable there) { return errand.begin(spot, facing, 0.7, speed, 100, there, this::letItBe); }
+
+    public final Errand errand() { return errand; }
+
+    /** It did not get there. */
+    protected void letItBe() {}
 
     @Override
     public void tick() {
@@ -83,7 +95,7 @@ public abstract class WildMonster extends Monster implements Performer {
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         acts.tick();
-        if (acts.busy()) return;
+        if (acts.busy() || errand.busy()) return;
         LivingEntity target = getTarget();
         if (restLeft > 0) restLeft--;
         else if (target != null && target.isAlive() && ready(target) && perform(level)) restLeft = rest();
