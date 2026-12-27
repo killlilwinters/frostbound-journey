@@ -1,6 +1,19 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "frostbound:item/candy_cane_sprout"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "none",
+        "model": {
+          "type": "minecraft:model",
+          "model": "frostbound:item/candy_cane_sprout_upright"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "frostbound:item/candy_cane_sprout"
+    }
   }
 }

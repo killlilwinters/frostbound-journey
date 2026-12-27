@@ -717,6 +717,38 @@ def candy_cane_sprout() -> Image.Image:
     return img
 
 
+CANDY_CANE = ("................", ".........llm....", "........llmmm...", "........lm.mmd..", "........md.lmd..", "..........lmmd..", ".........lmmd...", "........lmmd....",
+              ".......lmmd.....", "......lmmd......", ".....lmmd.......", "....lmmd........", "...lmmd.........", "..lmmd..........", "..mmd...........", "................")
+
+
+def candy_cane_item() -> Image.Image:
+    """The picked cane lies across the picture like a stick or a bone, its crook up and to the right."""
+    img, along, s = new(), [], 0.0
+    path = [(3, 14.5), (12.3, 5.2), (12.6, 3.6), (11.6, 2.2), (10, 1.8), (8.8, 2.6), (8.6, 4.6)]
+    for (a, b), (c, d) in zip(path, path[1:]):
+        n = math.hypot(c - a, d - b)
+        along += [(a + (c - a) * k / 40, b + (d - b) * k / 40, s + n * k / 40) for k in range(40)]
+        s += n
+    red, white = {"l": "c95258", "m": "b2333c", "d": "8c2630"}, {"l": "f1ece4", "m": "e2dad0", "d": "beb4ac"}
+    for y, row in enumerate(CANDY_CANE):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                far = min((math.hypot(px - x - 0.5, py - y - 0.5), k) for px, py, k in along)[1]
+                put(img, [(x, y)], hx((white if int((far + {"l": -0.9, "m": 0.0, "d": 0.9}[ch]) / 2.6) % 2 else red)[ch]))
+    return img
+
+
+def candy_cane_upright() -> Image.Image:
+    """The same cane as a child holds it: straight up, with the stick in the middle of the picture."""
+    grown, img = candy_cane_sprout(), new()
+    for y in range(N):
+        for x in range(2, N):
+            r, g, b, a = grown.getpixel((x, y))
+            if a and g <= r:                                   # without the leaves at its foot
+                img.putpixel((x - 2, y), (r, g, b, a))
+    return img
+
+
 FLAVOURS = {"red": ("b63640", "dc9a9b"), "orange": ("c67a35", "e6b98a"), "yellow": ("d2a63f", "ead9a0"), "green": ("5c9a5a", "a9cfa0"),
             "blue": ("5580b4", "a8c3de"), "purple": ("8560a8", "bfa6d2"), "pink": ("cc7894", "ebbccb")}
 
@@ -1590,6 +1622,8 @@ def main() -> None:
     cs = candy_stick()
     blocks["candy_stick"], blocks["candy_stick_top"] = cs["side"], cs["top"]
     blocks["candy_cane_sprout"] = candy_cane_sprout()
+    save(candy_cane_item(), "item", "candy_cane_sprout")
+    save(candy_cane_upright(), "item", "candy_cane_sprout_upright")
     blocks["peppermint_toadstool"] = peppermint_toadstool()
     blocks["frosted_fern"] = frosted_fern()
     ic = icing()

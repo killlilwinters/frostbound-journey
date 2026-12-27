@@ -69,7 +69,7 @@ BLOCKS: list[B] = [
     *(B(f"lollipop_{c}_swirl", f"{c.title()} Lollipop Swirl", model="glow_cube", loot=f"candy:small_{c}_lollipop") for c in FLAVOURS),
     *(B(f"small_{c}_lollipop", f"{c.title()} Lollipop", model="glow_cross", tool=None) for c in FLAVOURS),
     B("candy_stick", "Candy Stick", model="column"),
-    B("candy_cane_sprout", "Candy Cane Sprout", model="cross", tool=None),
+    B("candy_cane_sprout", "Candy Cane", model="cross", tool=None),
     B("peppermint_toadstool", "Peppermint Toadstool", model="cross", tool=None),
     B("frosted_fern", "Frosted Fern", model="cross", tool=None, loot="shears"),
     B("icing_snow", "White Icing Snow", model="icing", tool="shovel", tags=SNOWY),
@@ -309,12 +309,7 @@ def block_models(b: B) -> None:
         w(os.path.join(m, b.id + "_lit.json"), {"parent": "minecraft:block/cross_emissive", "textures": {
             "cross": tex(b.id), "cross_emissive": tex(b.id + "_glow")}})
         w(bs, {"variants": {"lit=false": {"model": ref(b.id)}, "lit=true": {"model": ref(b.id + "_lit")}}})
-        # a child holds it upright (LollipopLayer), and a picture that lies across would hang beside its own stick there
-        model = lambda name: {"type": "minecraft:model", "model": generated_item(name, f"{NS}:item/{name}")}
-        w(os.path.join(ASSETS, "items", b.id + ".json"), {"model": {
-            "type": "minecraft:select", "property": "minecraft:display_context",
-            "cases": [{"when": "none", "model": model(b.id + "_upright")}], "fallback": model(b.id)}})
-        item_model = "written"
+        item_model = sweet_on_a_stick(b.id)
     elif b.model in ("cross", "cluster"):
         w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/cross", "textures": {"cross": tex(b.id)}} if b.model == "cross" else
           {"parent": "minecraft:block/cross_emissive", "textures": {"cross": tex(b.id), "cross_emissive": tex(b.id)}})
@@ -326,7 +321,7 @@ def block_models(b: B) -> None:
                 "facing=down": {"model": mdl, "x": 180}, "facing=east": {"model": mdl, "x": 90, "y": 90},
                 "facing=north": {"model": mdl, "x": 90}, "facing=south": {"model": mdl, "x": 90, "y": 180},
                 "facing=up": {"model": mdl}, "facing=west": {"model": mdl, "x": 90, "y": 270}}})
-        item_model = generated_item(b.id, tex(b.id))
+        item_model = sweet_on_a_stick(b.id) if b.id == "candy_cane_sprout" else generated_item(b.id, tex(b.id))
     elif b.model == "lantern":
         w(os.path.join(m, b.id + ".json"), {"parent": "minecraft:block/template_lantern", "textures": {"lantern": tex(b.id)}})
         w(os.path.join(m, b.id + "_hanging.json"), {"parent": "minecraft:block/template_hanging_lantern",
@@ -414,6 +409,15 @@ def generated_item(iid: str, layer0: str) -> str:
     w(os.path.join(ASSETS, "models", "item", iid + ".json"),
       {"parent": "minecraft:item/generated", "textures": {"layer0": layer0}})
     return f"{NS}:item/{iid}"
+
+
+def sweet_on_a_stick(name: str) -> str:
+    """A lollipop or a candy cane: a child holds it upright (LollipopLayer), and a picture that lies across would hang beside its own stick there."""
+    model = lambda n: {"type": "minecraft:model", "model": generated_item(n, f"{NS}:item/{n}")}  # noqa: E731
+    w(os.path.join(ASSETS, "items", name + ".json"), {"model": {
+        "type": "minecraft:select", "property": "minecraft:display_context",
+        "cases": [{"when": "none", "model": model(name + "_upright")}], "fallback": model(name)}})
+    return "written"
 
 
 def item_models(iid: str) -> None:
@@ -850,6 +854,7 @@ def recipes() -> None:
             shapeless(f"lollipop_{c}_swirl", [n("white_candy_block"), f"minecraft:{c}_dye"], n(f"lollipop_{c}_swirl"))
         shapeless(f"small_{c}_lollipop_from_swirl", [n(f"lollipop_{c}_swirl")], n(f"small_{c}_lollipop"), 9, group="small_lollipops")
         shapeless(f"small_{c}_lollipop", ["minecraft:stick", "minecraft:sugar", "minecraft:sugar", f"minecraft:{c}_dye"], n(f"small_{c}_lollipop"), 2)
+    shapeless("candy_cane_from_block", [n("candy_cane_block")], n("candy_cane_sprout"), 9)
     for c in ("red", "lime", "purple", "yellow"):
         shapeless(f"{c}_gumdrop_block", ["minecraft:slime_ball", "minecraft:sugar", "minecraft:sugar", f"minecraft:{c}_dye"],
                   n(f"{c}_gumdrop_block"), 2, "building")

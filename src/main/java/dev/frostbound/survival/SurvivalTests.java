@@ -260,6 +260,24 @@ public final class SurvivalTests {
             t.assertTrue(level.getBlockState(stem).getLightEmission() == 9 && dust.getCount() == 1, "Glowstone dust does not light it");
             level.destroyBlock(stem, true, player);
             t.assertItemEntityCountIs(ModBlocks.SMALL_LOLLIPOPS.getFirst().get().asItem(), new BlockPos(1, 2, 1), 2.0, 1);
+            // A picked candy cane is a snack as well, and it can be planted again
+            t.setBlock(new BlockPos(1, 2, 1), ModBlocks.CANDY_CANE_SPROUT.get());
+            level.destroyBlock(stem, true, player);
+            t.assertItemEntityCountIs(ModBlocks.CANDY_CANE_SPROUT.asItem(), new BlockPos(1, 2, 1), 2.0, 1);
+            ItemStack cane = new ItemStack(ModBlocks.CANDY_CANE_SPROUT.get(), 2);
+            player.setItemInHand(InteractionHand.MAIN_HAND, cane);
+            t.assertFalse(player.gameMode.useItemOn(player, level, cane, InteractionHand.MAIN_HAND, onGround).consumesAction(), "A plain click plants the candy cane");
+            player.gameMode.useItem(player, level, cane, InteractionHand.MAIN_HAND);
+            t.assertTrue(player.isUsingItem(), "A candy cane cannot be eaten");
+            int hungry = player.getFoodData().getFoodLevel();
+            cane.finishUsingItem(level, player);
+            player.stopUsingItem();
+            t.assertTrue(player.getFoodData().getFoodLevel() == hungry + 1 && cane.getCount() == 1, "A candy cane fills " + (player.getFoodData().getFoodLevel() - hungry));
+            player.setShiftKeyDown(true);
+            player.gameMode.useItemOn(player, level, cane, InteractionHand.MAIN_HAND, onGround);
+            t.assertTrue(level.getBlockState(stem).is(ModBlocks.CANDY_CANE_SPROUT.get()), "Sneaking does not plant the candy cane");
+            player.setShiftKeyDown(false);
+            level.destroyBlock(stem, false, player);
             // A giant one shatters into a bite or two; silk touch keeps the block whole, and that makes nine.
             ItemStack silk = new ItemStack(Items.IRON_PICKAXE);
             silk.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);

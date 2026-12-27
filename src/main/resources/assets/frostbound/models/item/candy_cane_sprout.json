@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "frostbound:block/candy_cane_sprout"
+    "layer0": "frostbound:item/candy_cane_sprout"
   }
 }

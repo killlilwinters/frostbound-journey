@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:candy_cane_block"
+  ],
+  "result": {
+    "id": "frostbound:candy_cane_sprout",
+    "count": 9
+  }
+}

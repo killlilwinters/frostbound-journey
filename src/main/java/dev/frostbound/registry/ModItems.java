@@ -76,7 +76,7 @@ public final class ModItems {
             p -> new BucketItem(ModFluids.HOT_COCOA.get(), p), p -> p.craftRemainder(Items.BUCKET).stacksTo(1)));
 
     static {
-        ModBlocks.WITH_ITEMS.forEach(b -> CREATIVE_ORDER.add(ModBlocks.SMALL_LOLLIPOPS.contains(b)
+        ModBlocks.WITH_ITEMS.forEach(b -> CREATIVE_ORDER.add(ModBlocks.SMALL_LOLLIPOPS.contains(b) || b == ModBlocks.CANDY_CANE_SPROUT
             // The canyon is full of them, so one is only half a drumstick.
             ? ITEMS.registerItem(b.getId().getPath(), p -> new LollipopItem(b.get(), p.useBlockDescriptionPrefix()
                 .food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.1f).build(), Consumables.defaultFood().consumeSeconds(0.8F).build())))
