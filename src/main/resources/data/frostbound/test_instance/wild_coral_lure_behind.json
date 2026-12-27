@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_coral",
+  "function": "frostbound:wild_coral_lure_behind",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 400,
+  "setup_ticks": 1,
+  "required": true
+}

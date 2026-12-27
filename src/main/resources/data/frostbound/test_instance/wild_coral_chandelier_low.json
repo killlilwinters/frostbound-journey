@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_coral",
+  "function": "frostbound:wild_coral_chandelier_low",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 100,
+  "setup_ticks": 1,
+  "required": true
+}

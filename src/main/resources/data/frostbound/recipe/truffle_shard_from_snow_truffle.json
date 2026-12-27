@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:snow_truffle",
+    "minecraft:cocoa_beans"
+  ],
+  "result": {
+    "id": "frostbound:truffle_shard",
+    "count": 2
+  }
+}
