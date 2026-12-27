@@ -1,6 +1,7 @@
 {
   "item.frostbound.unlit_lantern": "Unlit Lantern",
   "item.frostbound.unlit_lantern.lore": "It was to burn for one night, in his hand",
+  "entity.frostbound.chocolate_cast": "Chocolate Cast",
   "entity.frostbound.truffle_pig": "Truffle Pig",
   "item.frostbound.truffle_pig_spawn_egg": "Truffle Pig Spawn Egg",
   "subtitles.frostbound.entity.truffle_pig.ambient": "Truffle Pig snuffles",

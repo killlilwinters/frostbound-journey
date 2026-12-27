@@ -307,7 +307,7 @@ public final class CoralTrials {
         t.setBlock(new BlockPos(10, 1, 5), ReefBlocks.CORAL.get(ReefBlocks.Hue.CYAN).get());
         BlockPos good = new BlockPos(7, 2, 7);
         t.startSequence()
-            .thenWaitUntil(() -> t.assertFalse(t.getLevel().canSeeSky(t.absolutePos(good)), "The roof throws no shadow"))                 // light takes its time
+            .thenWaitUntil(() -> t.assertFalse(List.of(good, new BlockPos(10, 2, 5), new BlockPos(10, 2, 10), new BlockPos(4, 2, 10)).stream().anyMatch(p -> t.getLevel().canSeeSky(t.absolutePos(p))), "The roof throws no shadow"))                 // light takes its time
             .thenExecute(() -> {
                 BlockPos at = t.absolutePos(good);
                 t.assertTrue(TheLure.bed(t.getLevel(), at), "It does not want to lie there");

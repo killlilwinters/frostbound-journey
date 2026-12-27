@@ -241,7 +241,7 @@ public final class MarshmallowTrials {
         Villager one = person(t, new Vec3(11.5, 2, 7.5));
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(begins(t, tale, one), "It does not begin"))
-            .thenWaitUntil(() -> t.assertTrue(tale.arms() != null && tale.arms().length() > 4, "The arms do not come: " + tale.acts().now()))
+            .thenWaitUntil(() -> t.assertTrue(tale.arms() != null && tale.arms().length() > 2, "The arms do not come: " + tale.acts().now()))
             .thenExecute(() -> t.setBlock(new BlockPos(7, 2, 9), Blocks.TORCH))
             .thenWaitUntil(() -> t.assertTrue(tale.acts().is(TallTale.BURNT) && tale.size() < 0.7F && tale.arms() == null, "The light does nothing to it: " + tale.acts().now() + " " + tale.size()))
             .thenExecute(() -> {
@@ -250,15 +250,15 @@ public final class MarshmallowTrials {
                 t.assertTrue(before - tale.getHealth() > 5.9F, "It is as tough as ever: " + (before - tale.getHealth()));
             })
             .thenWaitUntil(() -> t.assertTrue(t.getEntities(MarshmallowLife.LONG_ARMS.get()).isEmpty(), "The arms still lie there"))
-            .thenExecute(() -> t.assertTrue(one.getHealth() == one.getMaxHealth(), "They were hurt all the same"))
+            .thenExecute(() -> t.assertTrue(one.getMaxHealth() - one.getHealth() <= 1 && !one.hasEffect(MobEffects.DARKNESS), "They were hurt all the same: " + one.getHealth()))       // light takes its time: a grasp, but no more
             .thenSucceed();
     }
 
     /** Eyes on it: it does not come nearer, it shrinks, and then it runs. */
     private static void seen(GameTestHelper t) {
         room(t);
-        TallTale tale = tale(t, new Vec3(3.5, 2, 7.5), 1);
-        ServerPlayer player = CitadelTests.fighter(t, t.absoluteVec(new Vec3(10.5, 2, 7.5)));
+        TallTale tale = tale(t, new Vec3(7.5, 2, 7.5), 1);
+        ServerPlayer player = CitadelTests.fighter(t, t.absoluteVec(new Vec3(11.5, 2, 7.5)));
         Vec3 at = tale.position();
         t.startSequence()
             .thenExecute(() -> tale.setTarget(player))

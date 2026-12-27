@@ -495,7 +495,7 @@ CREATURES = {
         spawns=(55, 1, 1), fear=9),
 }
 ITEMS = {'snow_truffle': dict(name='Snow Truffle', picture=truffle_picture, desc='Found by somebody with a better nose')}
-WORDS = {'item.frostbound.unlit_lantern': 'Unlit Lantern', 'item.frostbound.unlit_lantern.lore': 'It was to burn for one night, in his hand'}
+WORDS = {'item.frostbound.unlit_lantern': 'Unlit Lantern', 'item.frostbound.unlit_lantern.lore': 'It was to burn for one night, in his hand', 'entity.frostbound.chocolate_cast': 'Chocolate Cast'}
 SEEN = [dict(id='well_set', title='Well Set', text='Watch a Truffle Pig wait for its bath to wear off', icon='chocolate_bucket'),
         dict(id='finders_keepers', title='Finders, Keepers', text='Take a truffle from under the nose of a pig that cannot do anything about it', icon='snow_truffle')]
 TESTS = {'wild_chocolate_pig': 900, 'wild_chocolate_pig_no_river': 400, 'wild_chocolate_pig_robbed': 800, 'wild_chocolate_unset_casts': 600, 'wild_chocolate_unset_misses': 400,
