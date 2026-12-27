@@ -2,7 +2,7 @@
 
 * fur, belts and gold shoulder plates, laid over the repainted piglin skins (64x64, vanilla player layout, second skin layer)
 * the Ice Blaze: a white-to-blue gradient on head and rods, after concept 3
-* the frost charge, the Flash Freeze icon
+* the frost charge, the Flash Freeze icon and the ice on the screen (drawn by ../survival/frost.py)
 
 art.py out.png draws a preview of the clothes and the blaze.
 """
@@ -12,6 +12,9 @@ import sys
 from random import Random
 
 from PIL import Image
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "survival"))
+import frost  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TEXTURES = os.path.join(ROOT, "src", "main", "resources", "assets", "frostbound", "textures")
@@ -204,60 +207,6 @@ def effect_icon():
     return im
 
 
-def frozen_edges(width=640, height=360):
-    """The Flash Freeze overlay: ferns of ice creeping in from every edge and thickest in the corners, over a pale haze (concept 3)."""
-    rng = Random("flash freeze")
-    ink = [[0.0] * width for _ in range(height)]
-
-    def dot(x, y, a):
-        i, j = int(x), int(y)
-        if 0 <= i < width and 0 <= j < height:
-            ink[j][i] = min(1.0, ink[j][i] + a)
-
-    def fern(x, y, angle, length, depth):
-        bend = rng.uniform(-0.012, 0.012)
-        for step in range(int(length)):
-            x += math.cos(angle)
-            y += math.sin(angle)
-            angle += bend
-            fade = 1 - step / length
-            dot(x, y, 0.22 + 0.38 * fade)
-            if depth < 2 and fade > 0.3:
-                dot(x + 1, y, 0.25 * fade)
-            if depth and step > 2 and step % (4 if depth > 1 else 3) == 0:
-                for side in (-1, 1):
-                    if rng.random() < 0.85:
-                        fern(x, y, angle + side * rng.uniform(0.85, 1.15), length * rng.uniform(0.25, 0.42) * fade + 2, depth - 1)
-
-    perimeter = 2 * (width + height)
-    at = 0
-    while at < perimeter:
-        if at < width:
-            x, y, inward = at, 0, math.pi / 2
-        elif at < width + height:
-            x, y, inward = width - 1, at - width, math.pi
-        elif at < 2 * width + height:
-            x, y, inward = 2 * width + height - at, height - 1, -math.pi / 2
-        else:
-            x, y, inward = 0, perimeter - at, 0
-        corner = min(math.hypot(x - cx, y - cy) for cx in (0, width) for cy in (0, height))
-        reach = 26 + 62 * max(0, 1 - corner / 170) ** 1.2
-        fern(x, y, inward + rng.uniform(-0.7, 0.7), reach * rng.uniform(0.55, 1.15), 2)
-        at += rng.randint(7, 17)
-    im = Image.new("RGBA", (width, height))
-    for y in range(height):
-        for x in range(width):
-            edge = min(x, width - 1 - x, y, height - 1 - y)
-            corner = min(math.hypot(x - cx, y - cy) for cx in (0, width) for cy in (0, height))
-            haze = 0.55 * max(0, 1 - edge / 40) ** 1.7 + 0.30 * max(0, 1 - corner / 150) ** 1.5
-            line = ink[y][x]
-            alpha = min(0.78, haze + line * 0.46)
-            if alpha > 0.015:
-                mix = min(1, line * 0.95)
-                im.putpixel((x, y), tuple(round(a + (b - a) * mix) for a, b in zip((116, 163, 198), (226, 243, 251))) + (round(alpha * 255),))
-    return im
-
-
 def steam(seed, size=16):
     """One puff: a few overlapping blobs, white with a cooler underside."""
     rng = Random(f"steam{seed}")
@@ -277,7 +226,7 @@ def save():
     for path, image in {**{f"particle/steam_{i}": steam(i) for i in range(4)},
                         "entity/nether/ice_piglin_overlay": piglin(), "entity/nether/ice_piglin_brute_overlay": brute(), "entity/nether/ice_blaze": blaze(),
                         "item/frost_charge": charge(), "mob_effect/flash_freeze": effect_icon(),
-                        "misc/flash_freeze": frozen_edges()}.items():
+                        "misc/flash_freeze": frost.flash_freeze()}.items():
         out = os.path.join(TEXTURES, *path.split("/")) + ".png"
         os.makedirs(os.path.dirname(out), exist_ok=True)
         image.save(out)
