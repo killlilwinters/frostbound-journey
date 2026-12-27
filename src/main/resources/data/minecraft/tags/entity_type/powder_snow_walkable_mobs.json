@@ -40,7 +40,11 @@
     "frostbound:stale_man",
     "frostbound:bauble_hermit",
     "frostbound:the_shattered",
+    "frostbound:postal_owl",
+    "frostbound:trace_hound",
     "frostbound:geode_tortoise",
-    "frostbound:prism"
+    "frostbound:prism",
+    "frostbound:lantern_squirrel",
+    "frostbound:garland"
   ]
 }

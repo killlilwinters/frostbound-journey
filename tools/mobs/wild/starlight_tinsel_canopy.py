@@ -63,7 +63,7 @@ def lantern_squirrel():
 
     def face(f):
         f.material(fur[1:], grain=.6, fall=.5)
-        f.stamp('front', 0, 0, ['.....', '.....', 'k...k', 'pp.pp', 'ppppp'], {'k': '#17100e', 'p': pale[2]})
+        f.stamp('front', 0, 0, ['.....', '.....', 'k...k', '.p.p.', 'ppppp'], {'k': '#17100e', 'p': pale[2]})
         f.front[1, 0] = f.front[1, 4] = C(pale[1])                                        # a pale ring over the eye
         for side, at in ((f.right, 3), (f.left, 0)):
             side[2, at + 1 if side is f.right else at] = C('#17100e')                     # the eye goes round the corner, as with everything that is hunted
@@ -73,8 +73,14 @@ def lantern_squirrel():
         f.top[:, 2] = [f.pick(dark[1:]) for _ in range(f.d)]
     head.cube((-2.5, 5, -7.4), (5, 5, 5), face)
     head.cube((-1, 5, -8.4), (2, 2, 1), lambda f: f.material(pale, grain=.5).stamp('front', 0, 0, ['nn'], {'n': '#4a2f2c'}))
+
+    def cheek(f):                                                                         # empty, it is no more than a little more fur; pale only below, or it is a mustache
+        f.material(fur[2:5], grain=.6)
+        for a in (f.front, f.left, f.right):
+            a[-1, :] = [f.pick(pale[:3]) if f.rng.random() < .7 else f.pick(fur[3:5]) for _ in range(a.shape[1])]
+
     for side, sx in (('r', -1), ('l', 1)):                                                # what does not fit into the mouth goes in here
-        head.bone(f'cheek_{side}', (sx * 2, 6, -6)).cube((sx * 2 - 1, 5.1, -7), (2, 2, 3), lambda f: f.material(pale[1:], grain=.6), mirror=sx > 0, share='cheek', inflate=-.1)
+        head.bone(f'cheek_{side}', (sx * 2, 6, -6)).cube((sx * 2 - 1, 5.1, -7), (2, 2, 3), cheek, mirror=sx > 0, share='cheek', inflate=-.36)
         ear = head.bone(f'ear_{side}', (sx * 1.7, 9.6, -4.6), (0, 0, -sx * 10))
         ear.cube((sx * 1.7 - .5, 9.6, -5.4), (1, 2, 2), lambda f: f.material(fur[1:4], grain=.5), mirror=sx > 0, share='ear')
         ear.cube((sx * 1.7 - .5, 11.4, -4.9), (1, 2, 1), lambda f: f.material(dark[:3], grain=.5), mirror=sx > 0, share='tuft', inflate=-.12)

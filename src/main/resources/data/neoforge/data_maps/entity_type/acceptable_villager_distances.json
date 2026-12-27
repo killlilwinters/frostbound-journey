@@ -83,6 +83,12 @@
     },
     "frostbound:jack_in_the_drift": {
       "acceptable_villager_distance": 8.0
+    },
+    "frostbound:trace_hound": {
+      "acceptable_villager_distance": 8.0
+    },
+    "frostbound:garland": {
+      "acceptable_villager_distance": 8.0
     }
   }
 }
