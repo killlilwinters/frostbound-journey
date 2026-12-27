@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * without a handler and the client attaches one in {@code FrostboundClient} (keeps client classes off servers).
  */
 public final class FrostboundNetworking {
-    public static final String PROTOCOL = "1";
+    public static final String PROTOCOL = "2";
 
     private FrostboundNetworking() {}
 

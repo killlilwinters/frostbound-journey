@@ -216,7 +216,7 @@ def grown_into(v):
     for j in hit:
         now = v.lab.short[v.ids.ravel()[g["cell"][j]]]
         was, new = v.lab.short[g["before"][j]], v.lab.short[g["after"][j]]
-        if now == new and new not in ("snow",):
+        if now == new != was and new != "snow":
             found[(told(v, g["who"][j - 1], g["run"][j - 1])[-1:], told(v, g["who"][j], g["run"][j])[-1:], new)].append((g["cell"][j], was))
     return [Finding("grown_into", 2 if len(c) >= 2 else 1, k, f"{k[1][0] if k[1] else '?'} puts {k[2]} into {k[0][0] if k[0] else '?'} (was {', '.join(w for w, _ in collections.Counter(w for _, w in c).most_common(3))})", v.world([c[0][0]])[0], len(c)) for k, c in found.items()]
 
