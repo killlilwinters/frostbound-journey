@@ -378,9 +378,9 @@ def tall_tale():
                     f.front[y, x] = mix(f.front[y, x], SMOKE[6], .4)
     head.cube((-4, top - .6, -4), (8, 8, 7), face)
     plume = head
-    for k, (x, z, w, long, rz) in enumerate(((-.6, .4, 5, 5, 9), (-.2, .6, 3, 5, -21), (.2, .6, 2, 6, 17))):      # it goes up from there, crooked, as smoke goes up from a wick
-        plume = plume.bone(f'plume_{k}', (x, top + 7.2 + 4.2 * k, z), (-7, 14, rz))
-        plume.cube((x - w / 2, top + 7 + 4.2 * k, z - w / 2), (w, long, w), rising)
+    for k, (x, z, w, long, rz) in enumerate(((-.6, .4, 5, 5, 9), (-.2, .6, 4, 5, -18), (.2, .6, 3, 6, 15))):      # it goes up from there, crooked, as smoke goes up from a wick
+        plume = plume.bone(f'plume_{k}', (x, top + 7.2 + 3.1 * k, z), (-7, 14, rz))
+        plume.cube((x - w / 2, top + 7 + 3.1 * k, z - w / 2), (w, long, w), rising)
     side_strand = head.bone('plume_l', (2.8, top + 7, 1), (6, 0, 24))
     side_strand.cube((1.8, top + 6.8, 0), (2, 4, 2), rising)
     moves_of_the_tale(r)
