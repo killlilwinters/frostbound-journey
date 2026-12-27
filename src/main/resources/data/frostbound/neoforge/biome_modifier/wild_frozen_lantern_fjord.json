@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:frozen_lantern_fjord",
+  "spawners": [
+    {
+      "type": "frostbound:the_figurehead",
+      "weight": 50,
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "frostbound:glass_float",
+    "minecraft:torch",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "frostbound:harbor_storm_lantern",
+    "count": 2
+  }
+}

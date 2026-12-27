@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:glass_float"
+    },
+    "title": {
+      "translate": "advancement.frostbound.slow_clap"
+    },
+    "description": {
+      "translate": "advancement.frostbound.slow_clap.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

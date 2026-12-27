@@ -1,0 +1,263 @@
+{
+  "entity.toboggan_penguin.ambient": {
+    "subtitle": "subtitles.frostbound.entity.toboggan_penguin.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.goat.ambient",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.toboggan_penguin.hurt": {
+    "subtitle": "subtitles.frostbound.entity.toboggan_penguin.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.hurt",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.toboggan_penguin.death": {
+    "subtitle": "subtitles.frostbound.entity.toboggan_penguin.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.death",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.toboggan_penguin.bow": {
+    "subtitle": "subtitles.frostbound.entity.toboggan_penguin.bow",
+    "sounds": [
+      {
+        "name": "minecraft:entity.goat.ambient",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.toboggan_penguin.shove": {
+    "subtitle": "subtitles.frostbound.entity.toboggan_penguin.shove",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.knockback",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.toboggan_penguin.flop": {
+    "subtitle": "subtitles.frostbound.entity.toboggan_penguin.flop",
+    "sounds": [
+      {
+        "name": "minecraft:entity.slime.squish_small",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.toboggan_penguin.slide": {
+    "subtitle": "subtitles.frostbound.entity.toboggan_penguin.slide",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.slide",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.toboggan_penguin.bump": {
+    "subtitle": "subtitles.frostbound.entity.toboggan_penguin.bump",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.weak",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:entity.parrot.hurt",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.toboggan_penguin.waddle": {
+    "subtitle": "subtitles.frostbound.entity.toboggan_penguin.waddle",
+    "sounds": [
+      {
+        "name": "minecraft:block.snow.step",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.serac.ambient": {
+    "subtitle": "subtitles.frostbound.entity.serac.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.step",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.serac.hurt": {
+    "subtitle": "subtitles.frostbound.entity.serac.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.amethyst_block.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.serac.death": {
+    "subtitle": "subtitles.frostbound.entity.serac.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.trial_spawner.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.serac.groan": {
+    "subtitle": "subtitles.frostbound.entity.serac.groan",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.dig",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.serac.crack": {
+    "subtitle": "subtitles.frostbound.entity.serac.crack",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.serac.fall": {
+    "subtitle": "subtitles.frostbound.entity.serac.fall",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.riptide_1",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.serac.crash": {
+    "subtitle": "subtitles.frostbound.entity.serac.crash",
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.55
+      },
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.serac.glide": {
+    "subtitle": "subtitles.frostbound.entity.serac.glide",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.slide",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.serac.knock": {
+    "subtitle": "subtitles.frostbound.entity.serac.knock",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.serac.burst": {
+    "subtitle": "subtitles.frostbound.entity.serac.burst",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.serac.stack": {
+    "subtitle": "subtitles.frostbound.entity.serac.stack",
+    "sounds": [
+      {
+        "name": "minecraft:block.stone.place",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.glass.place",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.serac.grind": {
+    "subtitle": "subtitles.frostbound.entity.serac.grind",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.25
+      }
+    ]
+  }
+}

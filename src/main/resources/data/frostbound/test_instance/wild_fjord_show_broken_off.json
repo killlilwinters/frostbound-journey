@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_fjord",
+  "function": "frostbound:wild_fjord_show_broken_off",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 600,
+  "setup_ticks": 1,
+  "required": true
+}
