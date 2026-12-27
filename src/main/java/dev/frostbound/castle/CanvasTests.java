@@ -37,6 +37,7 @@ public final class CanvasTests {
         DeferredRegister<Consumer<GameTestHelper>> tests = DeferredRegister.create(Registries.TEST_FUNCTION, Frostbound.MODID);
         tests.register("canvas_fixtures", () -> CanvasTests::fixtures);
         tests.register("canvas_ways", () -> CanvasTests::ways);
+        tests.register("canvas_fountain", () -> CanvasTests::fountain);
         tests.register(bus);
     }
 
@@ -138,6 +139,33 @@ public final class CanvasTests {
         faults.forEach((k, v) -> text.append("\n").append(k).append(" (").append(v.size()).append("): ").append(String.join("; ", v.subList(0, Math.min(40, v.size())))));
         Frostbound.LOGGER.info("Fixtures of all drawings, {} ladders and {} lanterns:{}", ladders, lamps, text);
         t.assertTrue(faults.isEmpty(), "Fixtures on nothing in " + faults.keySet() + ", see the log");
+        t.succeed();
+    }
+
+    /** The fountain of the factory runs on when the game works out its chocolate anew, and runs nowhere else. */
+    private static void fountain(GameTestHelper t) {
+        var level = t.getLevel();
+        var works = new View(new ConfectioneryWorks(false));
+        BlockPos middle = t.absolutePos(new BlockPos(0, 40, 0));
+        BlockPos low = new BlockPos(-8, 0, 12), high = new BlockPos(2, 6, 22);
+        for (BlockPos p : BlockPos.betweenClosed(low, high)) level.setBlock(middle.offset(p.getX() + 3, p.getY(), p.getZ() - 17), works.getBlockState(p), 2 | 16);
+        for (int round = 0; round < 24; round++) for (BlockPos p : BlockPos.betweenClosed(low.offset(3, 0, -17), high.offset(3, 0, -17))) {
+            BlockPos at = middle.offset(p);
+            BlockState s = level.getBlockState(at);
+            if (!s.getFluidState().isEmpty()) s.getFluidState().tick(level, at, s);
+        }
+        List<String> faults = new ArrayList<>();
+        int wet = 0;
+        for (BlockPos p : BlockPos.betweenClosed(low, high)) {
+            BlockPos at = middle.offset(p.getX() + 3, p.getY(), p.getZ() - 17);
+            var drawn = works.getBlockState(p).getFluidState();
+            var now = level.getBlockState(at).getFluidState();
+            if (!drawn.isEmpty()) wet++;
+            if (drawn.getAmount() != now.getAmount() || drawn.isSource() != now.isSource()) faults.add(p.toShortString() + ": drawn " + drawn.getAmount() + ", now " + now.getAmount());
+        }
+        for (BlockPos p : BlockPos.betweenClosed(low.offset(2, -1, -18), high.offset(4, 1, -16))) level.setBlock(middle.offset(p), Blocks.AIR.defaultBlockState(), 2 | 16);
+        t.assertTrue(wet > 12, "Only " + wet + " blocks of chocolate");
+        t.assertTrue(faults.isEmpty(), "The fountain changes: " + faults);
         t.succeed();
     }
 
