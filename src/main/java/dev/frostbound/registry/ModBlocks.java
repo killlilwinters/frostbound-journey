@@ -197,7 +197,7 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> CREAM_TOY_PLANKS = toy("cream_toy_planks", MapColor.SAND);
 
     // ---- Gift Tundra ---------------------------------------------------------------------------
-    public static final DeferredBlock<DecorLeavesBlock> HOLLY_BUSH = leaves("holly_bush", MapColor.COLOR_GREEN, 0, false);
+    public static final DeferredBlock<DecorLeavesBlock> HOLLY_BUSH = bush("holly_bush", MapColor.COLOR_GREEN, 0);
     public static final DeferredBlock<DecorLeavesBlock> ORNAMENT_SPRUCE_LEAVES = leaves("ornament_spruce_leaves", MapColor.PLANT, 6, true);
 
     // ---- Aurora Glacier ------------------------------------------------------------------------
@@ -256,7 +256,16 @@ public final class ModBlocks {
     }
 
     public static DeferredBlock<DecorLeavesBlock> leaves(String name, MapColor color, int light, boolean twinkles) {
-        return register(name, p -> new DecorLeavesBlock(p, twinkles), p -> p.mapColor(color).strength(0.2f)
+        return foliage(name, color, light, p -> new DecorLeavesBlock(p, twinkles, false));
+    }
+
+    /** A hedge: no trunk holds it, so none can be felled under it. */
+    public static DeferredBlock<DecorLeavesBlock> bush(String name, MapColor color, int light) {
+        return foliage(name, color, light, p -> new DecorLeavesBlock(p, false, true));
+    }
+
+    private static DeferredBlock<DecorLeavesBlock> foliage(String name, MapColor color, int light, Function<BlockBehaviour.Properties, DecorLeavesBlock> factory) {
+        return register(name, factory, p -> p.mapColor(color).strength(0.2f)
                 .sound(BlockSoundSets.CHERRY_LEAVES).noOcclusion().lightLevel(s -> light)
                 .isSuffocating((s, l, pos) -> false).isRedstoneConductor((s, l, pos) -> false)
                 .pushReaction(PushReaction.POPPED).ignitedByLava());

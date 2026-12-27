@@ -1,6 +1,7 @@
 package dev.frostbound.tale.world;
 
 import com.google.common.base.Suppliers;
+import dev.frostbound.block.Crowns;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.sweet.SweetBlocks;
 import dev.frostbound.tale.ArchiveBlocks;
@@ -263,6 +264,8 @@ final class Glade {
             leaf(u, v, y0 + h - 1, needles());
             leaf(u, v, y0 + h, needles());
             leaf(u, v, y0 + h + 1, needles());
+            BlockPos foot = s.at(u, v, y0);
+            Crowns.settle(foot.offset(-9, 1, -9), foot.offset(9, h + 2, 9), all::get, all::put);
         }
 
         /** The Solstice Pine: twice as high as any other. Whoever has left a wish has hung it on its lowest boughs. */

@@ -112,6 +112,7 @@ public final class Frostbound {
         MusicCues.install(NeoForge.EVENT_BUS);
         WarmthManager.install(NeoForge.EVENT_BUS);
         SnowSteps.install(NeoForge.EVENT_BUS);
+        dev.frostbound.block.Crowns.install(NeoForge.EVENT_BUS);
         TaleEvents.install(NeoForge.EVENT_BUS);
         DevServerHooks.install(NeoForge.EVENT_BUS);
         LOGGER.info("The Frostbound Journey is waking up...");
