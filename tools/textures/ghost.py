@@ -56,20 +56,32 @@ def sail(k: int) -> Image.Image:
     return Image.fromarray(np.round(a).astype(np.uint8), "RGBA").copy()
 
 
-def window() -> Image.Image:
-    """A porthole: a ring of old bronze let into the boards, and light behind thick glass."""
+# The five pieces of joined glass, see JoinedGlassModel: nobody beside or above it, somebody beside it, above it, both but nobody across the corner, all three.
+JOINED = {"": (0, 0, 0), "_beside": (1, 0, 0), "_above": (0, 1, 0), "_corner": (1, 1, 1), "_open": (1, 1, 0)}
+
+
+def window(beside: int = 0, above: int = 0, corner: int = 0) -> Image.Image:
+    """A porthole: a ring of old bronze let into the boards, and thick glass in it that glimmers and that one can see through. Portholes side by side or on top of each other become one long one."""
     a = np.asarray(planks(1)).astype(float).copy()
     ring = soft.ramp(hx("4c6f6c"), hx("93b8ae"), 5, 0.02)
-    glow = soft.ramp(hx("79cfc6"), hx("f2fff8"), 6, 0.02)
+    glow = soft.ramp(hx("52bdb4"), hx("bdf3e6"), 6, 0.02)
     n = soft.noise("spectral_window", "d")
     for y in range(N):
         for x in range(N):
-            d = np.hypot(x - 7.5, y - 7.5)
-            if d < 4.7:
-                a[y, x, :3] = glow[int(np.clip(round(3.7 - (d > 3.9) * 1.2 + 0.7 * n[y, x] - 0.12 * (y - 7.5)), 0, 5))][:3]
-            elif d < 6.5:
-                a[y, x, :3] = ring[int(np.clip(round(2 - 0.20 * (x + y - 15) + 0.8 * n[y, x]), 0, 4))][:3]
-    for x, y in ((7, 2), (8, 2), (2, 7), (2, 8), (13, 7), (13, 8), (7, 13), (8, 13)):      # rivets
+            dx, dy = 0 if beside else abs(x - 7.5), 0 if above else abs(y - 7.5)
+            d = np.hypot(dx, dy)
+            if corner:                                                                  # the boards reach in from the corner that is missing
+                d = 8.6 - np.hypot(min(x, N - 1 - x), min(y, N - 1 - y))
+            if d < 5.4:
+                shade = 2.9 - (d > 4.5) * 1.1 + 0.6 * n[y, x] - 0.10 * (y - 7.5) * (not above)
+                a[y, x, :3] = glow[int(np.clip(round(shade), 0, 5))][:3]
+                a[y, x, 3] = 118 + 26 * (d > 4.5) + 5 * n[y, x]
+                if beside and x == 0 or above and y == 0:                               # a thin bar where two of them meet
+                    a[y, x] = [*ring[2][:3], 215]
+            elif d < 6.9:
+                a[y, x, :3] = ring[int(np.clip(round(2 - 0.20 * (dx and x - 7.5) - 0.20 * (dy and y - 7.5) + 0.8 * n[y, x]), 0, 4))][:3]
+    rivets = [] if corner else [(7, 1), (8, 1), (7, 14), (8, 14)] * (not above) + [(1, 7), (1, 8), (14, 7), (14, 8)] * (not beside)
+    for x, y in rivets:
         a[y, x, :3] = a[y, x, :3] * 0.8 + 30
     return Image.fromarray(np.round(np.clip(a, 0, 255)).astype(np.uint8), "RGBA").copy()
 
@@ -149,7 +161,9 @@ def draw(blocks: dict[str, Image.Image]) -> None:
     for k in range(4):
         blocks["spectral_planks" + (f"_{k}" if k else "")] = planks(k)
         blocks["spectral_sail" + (f"_{k}" if k else "")] = sail(k)
-    blocks["spectral_log"], blocks["spectral_log_top"], blocks["spectral_window"] = bark(), rings(), window()
+    blocks["spectral_log"], blocks["spectral_log_top"] = bark(), rings()
+    for name, sides in JOINED.items():
+        blocks["spectral_window" + name] = window(*sides)
     blocks["tricorn_felt"], blocks["tricorn_plume"] = felt(), plume()
     blocks["spectral_lantern"] = lantern_sheet("7d9f9b", "a4ece0", "f0fffa")
 

@@ -86,7 +86,8 @@ public final class IsleModule {
     public static final DeferredBlock<StairBlock> STAIRS = BLOCKS.registerBlock("spectral_stairs", p -> new StairBlock(PLANKS.get().defaultBlockState(), p), IsleModule::timber);
     public static final DeferredBlock<SlabBlock> SLAB = BLOCKS.registerBlock("spectral_slab", SlabBlock::new, IsleModule::timber);
     public static final DeferredBlock<FenceBlock> FENCE = BLOCKS.registerBlock("spectral_fence", FenceBlock::new, IsleModule::timber);
-    public static final DeferredBlock<Block> WINDOW = BLOCKS.registerSimpleBlock("spectral_window", p -> timber(p).lightLevel(s -> 12));
+    public static final DeferredBlock<TransparentBlock> WINDOW = BLOCKS.registerBlock("spectral_window", TransparentBlock::new, p -> timber(p).lightLevel(s -> 12).noOcclusion()
+            .isValidSpawn((s, l, at, type) -> false).isRedstoneConductor(IsleModule::never).isSuffocating(IsleModule::never).isViewBlocking(IsleModule::never));
     public static final DeferredBlock<TransparentBlock> SAIL = BLOCKS.registerBlock("spectral_sail", TransparentBlock::new, p -> p.mapColor(MapColor.COLOR_CYAN).strength(0.8F).sound(BlockSoundSets.WOOL)
             .lightLevel(s -> 5).noOcclusion().isValidSpawn((s, l, at, type) -> false).isRedstoneConductor(IsleModule::never).isSuffocating(IsleModule::never).isViewBlocking(IsleModule::never));
     public static final DeferredBlock<LanternBlock> LANTERN = BLOCKS.registerBlock("spectral_lantern", LanternBlock::new, p -> p.mapColor(MapColor.COLOR_CYAN).forceSolidOn().strength(3.5F).sound(BlockSoundSets.LANTERN)
@@ -148,6 +149,13 @@ public final class IsleModule {
     public static boolean near(ServerLevel level, BlockPos pos) {
         var found = level.registryAccess().get(STRUCTURE);
         return found.isPresent() && level.structureManager().getStructureAt(pos, found.get().value()) != null;
+    }
+
+    /** For the screenshot tool: a place of the drawing on the island that stands here, or null. */
+    public static BlockPos place(ServerLevel level, BlockPos here, int x, int y, int z) {
+        var start = level.structureManager().getStructureAt(here, level.registryAccess().getOrThrow(STRUCTURE).value());
+        if (start != null) for (var piece : start.getPieces()) if (piece instanceof IslePiece isle) return isle.at(x, y, z);
+        return null;
     }
 
     public static boolean wearsTricorn(LivingEntity who) { return who.getItemBySlot(EquipmentSlot.HEAD).is(TRICORN.get()); }
