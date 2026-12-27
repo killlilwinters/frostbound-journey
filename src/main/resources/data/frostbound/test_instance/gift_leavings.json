@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "frostbound:gift_leavings",
+  "environment": "frostbound:gifts",
+  "structure": "minecraft:empty",
+  "max_ticks": 400,
+  "setup_ticks": 1,
+  "required": true
+}

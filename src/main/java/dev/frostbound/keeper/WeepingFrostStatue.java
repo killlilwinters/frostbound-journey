@@ -48,6 +48,8 @@ public class WeepingFrostStatue extends LegionMob {
     /** Ticks it still stands after a blow, so that whoever was struck can turn round. */
     private int spent;
     private int nextStance;
+    /** The hour at which one that only visits is gone again, or 0. */
+    private long until;
 
     public WeepingFrostStatue(EntityType<? extends WeepingFrostStatue> type, Level level) {
         super(type, level);
@@ -79,6 +81,9 @@ public class WeepingFrostStatue extends LegionMob {
     public void stance(Stance stance) {
         entityData.set(STANCE, (byte) stance.ordinal());
     }
+
+    /** It does not belong here and stays only for so long. It goes when nobody is looking. */
+    public void visit(int ticks) { until = level().getGameTime() + ticks; }
 
     /** True as long as somebody has it in view. */
     public boolean isSeen() { return seen; }
@@ -112,6 +117,9 @@ public class WeepingFrostStatue extends LegionMob {
                 getNavigation().stop();
                 setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
                 if (!before && getTarget() != null && distanceTo(getTarget()) < 12) playSound(MobSounds.ICE_SHATTER.get(), 0.25F, 1.7F);
+            } else if (until > 0 && level.getGameTime() >= until) {
+                crumble(level);
+                return;
             } else strike();
         }
         super.tick();
@@ -175,12 +183,14 @@ public class WeepingFrostStatue extends LegionMob {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("Stance", stance().ordinal());
+        if (until > 0) output.putLong("Until", until);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         stance(Stance.values()[Math.clamp(input.getIntOr("Stance", 0), 0, Stance.values().length - 1)]);
+        until = input.getLongOr("Until", 0L);
     }
 
     @Override public boolean removeWhenFarAway(double distSqr) { return false; }

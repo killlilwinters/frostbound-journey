@@ -104,8 +104,11 @@ final class GoodGifts {
         add("star", Kind.GOOD, 5, GoodGifts::star);
         add("harvest", Kind.GOOD, 8, u -> {
             String land = u.level.getBiome(u.pos).unwrapKey().map(k -> k.identifier()).filter(id -> id.getNamespace().equals(Frostbound.MODID)).map(id -> id.getPath()).orElse("elsewhere");
-            u.loot(table("chests/camp/" + land), u.gold() ? 3 : 2);
-            return text("harvest");
+            List<ItemStack> all = new ArrayList<>();
+            for (int k = 0; k < (u.gold() ? 3 : 2); k++) all.addAll(u.roll(table("chests/camp/" + land)));
+            all.removeIf(ItemStack::isEmpty);
+            all.forEach(u::pop);
+            return all.isEmpty() ? null : text("harvest");
         });
         add("nutcracker", Kind.GOOD, 3, u -> {
             u.spawn(ModEntities.NUTCRACKER_GOLEM.get(), 1.8, Mob::setPersistenceRequired);
@@ -140,7 +143,10 @@ final class GoodGifts {
         });
         add("sack", Kind.GOOD, 8, u -> {
             BundleContents.Mutable sack = BundleContents.EMPTY.asMutable();
-            for (ItemStack stack : u.roll(table("gifts/sack"))) sack.tryInsert(stack);
+            for (ItemStack stack : u.roll(table("gifts/sack"))) {
+                sack.tryInsert(stack);
+                if (!stack.isEmpty()) u.pop(stack);                                                                // the sack is full
+            }
             ItemStack bundle = item("minecraft:" + u.draw("sack", "red", "green", "yellow", "purple") + "_bundle", 1);
             bundle.set(DataComponents.BUNDLE_CONTENTS, sack.toImmutable());
             bundle.set(DataComponents.ITEM_NAME, text("sack.name"));

@@ -60,6 +60,8 @@ public final class GiftModule {
         });
         modBus.addListener((RegisterSpawnPlacementsEvent event) -> event.register(GIFT_MIMIC.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
             GiftMimic::maySettle, RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        NeoForge.EVENT_BUS.addListener(Fleeting::tick);
+        NeoForge.EVENT_BUS.addListener(NastyGifts::wake);
         GiftTests.init(modBus);
     }
 }

@@ -5,6 +5,7 @@ import dev.frostbound.castle.BlockSpecs;
 import dev.frostbound.castle.Canvas;
 import dev.frostbound.castle.GiantGift;
 import dev.frostbound.castle.LittleBuild;
+import dev.frostbound.citadel.CitadelModule;
 import dev.frostbound.citadel.CitadelTests;
 import dev.frostbound.core.AssetTests;
 import dev.frostbound.core.ServerTasks;
@@ -26,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
@@ -34,8 +36,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -46,6 +50,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Hardly ever the same thing twice, every surprise works with everything it can be, and nothing that somebody has built is in the way of one. */
@@ -62,6 +67,7 @@ final class GiftTests {
         tests.register("gift_houses", () -> GiftTests::houses);
         tests.register("gift_creatures", () -> GiftTests::creatures);
         tests.register("gift_giants", () -> GiftTests::giants);
+        tests.register("gift_leavings", () -> GiftTests::leavings);
         tests.register("gift_sleeper", () -> GiftTests::sleeper);
         tests.register(bus);
     }
@@ -337,7 +343,7 @@ final class GiftTests {
 
     private static void giants(GameTestHelper t) {
         ParishTests.held(t.getLevel(), GX, Z, true);
-        t.runAfterDelay(25, () -> {
+        t.startSequence().thenIdle(25).thenWaitUntil(() -> ParishTests.awake(t, GX, Z)).thenExecute(() -> {
             ServerLevel level = t.getLevel();
             ServerPlayer player = CitadelTests.fighter(t, Vec3.atBottomCenterOf(t.absolutePos(new BlockPos(1, 2, 1))));
             List<String> faults = new ArrayList<>();
@@ -378,6 +384,64 @@ final class GiftTests {
             t.assertTrue(faults.isEmpty(), String.join("; ", faults));
             t.succeed();
         });
+    }
+
+    // ---------------------------------------------------------------------------------------------------- what is left of it
+    /** Ice, powder snow and the glass dome go again, after a restart too, and what somebody has put there since stays. Nobody important is moved about. */
+    private static void leavings(GameTestHelper t) {
+        ServerLevel level = t.getLevel();
+        int x = X, z = Z + 200;
+        ParishTests.held(level, x, z, true);
+        ServerPlayer player = CitadelTests.fighter(t, new Vec3(x + 0.5, GROUND + 1, z + 0.5));
+        BlockPos feet = new BlockPos(x, GROUND + 1, z), ice = feet.offset(9, 0, 0), taken = feet.offset(9, 0, 2), wall = feet.offset(4, 1, 0), roof = feet.offset(0, 4, 0);
+        t.startSequence().thenIdle(25).thenWaitUntil(() -> ParishTests.awake(t, x, z)).thenExecute(() -> {
+            ParishTests.plate(level, x, z);
+            Unwrapping u = new Unwrapping(level, feet, player, GiftTier.RED);
+            level.setBlockAndUpdate(ice, Blocks.SHORT_GRASS.defaultBlockState());
+            t.assertTrue(u.lend(ice, Blocks.PACKED_ICE.defaultBlockState(), 1200) && u.lend(taken, Blocks.POWDER_SNOW.defaultBlockState(), 1200), "No room for a little ice");
+            t.assertFalse(u.lend(feet.below(), Blocks.PACKED_ICE.defaultBlockState(), 1200), "It takes the ground away");
+            t.assertTrue(Raising.around(u, LittleBuild.Kind.GLOBE, feet, 700), "No room for the dome");
+
+            for (var mob : List.of(CitadelModule.FROST_KING.get(), CitadelModule.SANTA.get(), CitadelModule.PYLON.get(), ModEntities.ICE_WALKER.get())) t.assertFalse(Unwrapping.playful(mob.create(level, EntitySpawnReason.EVENT)), mob + " is moved about");
+            t.assertTrue(Unwrapping.playful(player) && Unwrapping.playful(EntityTypes.COW.create(level, EntitySpawnReason.EVENT)), "Nobody plays");
+
+            // a parcel that was still ticking when the server stopped
+            PrimedTnt parcel = new PrimedTnt(level, x, GROUND + 1, z, null);
+            var plain = new EntityJoinLevelEvent(parcel, level, true);
+            NastyGifts.wake(plain);
+            parcel.addTag(NastyGifts.TICKING);
+            var fresh = new EntityJoinLevelEvent(parcel, level, false);
+            NastyGifts.wake(fresh);
+            var late = new EntityJoinLevelEvent(parcel, level, true);
+            NastyGifts.wake(late);
+            t.assertTrue(!plain.isCanceled() && !fresh.isCanceled() && late.isCanceled(), "The parcel of yesterday goes off");
+
+            List<String> bare = new ArrayList<>();
+            for (var land : level.registryAccess().lookupOrThrow(Registries.BIOME).listElementIds().toList()) if (land.identifier().getNamespace().equals(Frostbound.MODID)) {
+                int n = 0;
+                for (ItemStack stack : u.roll(Unwrapping.table("chests/camp/" + land.identifier().getPath()))) if (!stack.isEmpty()) n++;
+                if (n < 3) bare.add(land.identifier().getPath());
+            }
+            t.assertTrue(bare.isEmpty(), "No harvest in " + bare);
+        }).thenIdle(30).thenExecute(() -> {
+            t.assertTrue(level.getBlockState(wall).is(Blocks.GLASS) && level.getBlockState(roof).is(Blocks.GLASS), "There is no dome: " + level.getBlockState(wall));
+            level.setBlockAndUpdate(taken, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(wall, Blocks.AIR.defaultBlockState());
+        }).thenIdle(25).thenExecute(() -> {
+            level.setBlockAndUpdate(taken, Blocks.POWDER_SNOW.defaultBlockState());
+            level.setBlockAndUpdate(wall, Blocks.GLASS.defaultBlockState());
+            Fleeting kept = Fleeting.CODEC.parse(NbtOps.INSTANCE, Fleeting.CODEC.encodeStart(NbtOps.INSTANCE, Fleeting.get(level.getServer())).getOrThrow()).getOrThrow();
+            kept.sweep(level.getServer(), 0);
+            t.assertTrue(level.getBlockState(ice).is(Blocks.PACKED_ICE) && level.getBlockState(roof).is(Blocks.GLASS), "It is gone too soon");
+            kept.sweep(level.getServer(), 700);
+            t.assertTrue(level.getBlockState(ice).is(Blocks.PACKED_ICE) && level.getBlockState(roof).isAir(), "The dome stays");
+            kept.sweep(level.getServer(), 1600);
+            t.assertTrue(level.getBlockState(ice).is(Blocks.SHORT_GRASS), "Under the ice is " + level.getBlockState(ice));
+            t.assertTrue(level.getBlockState(taken).is(Blocks.POWDER_SNOW) && level.getBlockState(wall).is(Blocks.GLASS), "It takes what somebody else has put there");
+            CitadelTests.leave(player);
+            ParishTests.plate(level, x, z);
+            ParishTests.held(level, x, z, false);
+        }).thenSucceed();
     }
 
     private static void sleeper(GameTestHelper t) {

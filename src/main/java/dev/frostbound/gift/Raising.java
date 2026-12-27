@@ -42,6 +42,8 @@ final class Raising {
     private final Rotation turn;
     private final BlockPos middle;
     private final List<Part> parts = new ArrayList<>();
+    /** For how long it stands, or 0 for good. */
+    private int ticks;
 
     private Raising(Unwrapping u, LittleBuild build, BlockPos middle, Direction front) {
         this.u = u;
@@ -69,14 +71,12 @@ final class Raising {
         return false;
     }
 
-    /** Around somebody, for a while. Whatever of it is still there when the time is over goes again. */
+    /** Around somebody, for a while. Whatever of it is still there when the time is over goes again, and nothing else. */
     static boolean around(Unwrapping u, LittleBuild.Kind kind, BlockPos middle, int ticks) {
         Raising r = new Raising(u, new LittleBuild(kind, u.random.nextLong()), middle, Direction.SOUTH);
         if (!r.fits()) return false;
+        r.ticks = ticks;
         r.go();
-        ServerTasks.schedule(ticks, () -> {
-            for (Part p : r.parts) if (u.level.getBlockState(p.at).is(p.state.getBlock())) u.level.destroyBlock(p.at, false);
-        });
         return true;
     }
 
@@ -117,7 +117,9 @@ final class Raising {
             if (these.isEmpty()) continue;
             ServerTasks.schedule(1 + layer * LAYER, () -> {
                 for (Part p : these) {
-                    if (!level.getBlockState(p.at).canBeReplaced()) continue;
+                    BlockState was = level.getBlockState(p.at);
+                    if (!was.canBeReplaced()) continue;
+                    if (ticks > 0 && !p.state.isAir()) Fleeting.put(level, p.at, p.state.rotate(turn), was, ticks);
                     level.setBlock(p.at, p.state.rotate(turn), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                     if (!p.state.isAir() && u.random.nextInt(3) == 0) u.puff(new BlockParticleOption(ParticleTypes.BLOCK, p.state), Vec3.atCenterOf(p.at), 5, 0.4, 0.05);
                 }

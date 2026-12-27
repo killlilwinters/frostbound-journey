@@ -17,6 +17,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -59,6 +60,9 @@ final class GoofyGifts {
     private static final Identifier SIZE = Frostbound.id("gift_size");
     /** Presents that came out of presents, and how deep one is in there. */
     private static final Map<BlockPos, Integer> NESTED = new ConcurrentHashMap<>();
+    /** Until when somebody is small or tall. A second present of this kind counts from its own beginning. */
+    private static final Map<UUID, Long> SIZED = new ConcurrentHashMap<>();
+    private static final int SIZED_FOR = 20 * 110;
 
     private GoofyGifts() {}
 
@@ -108,7 +112,7 @@ final class GoofyGifts {
         });
         add("swap", Kind.GOOFY, 6, u -> {
             LivingEntity other = u.level.getEntitiesOfClass(LivingEntity.class, u.player.getBoundingBox().inflate(24, 8, 24), e -> e != u.player && e.isAlive() && !e.isPassenger() && !e.isVehicle() && !e.isSpectator()
-                    && (e instanceof Player || e instanceof Mob) && e.distanceToSqr(u.player) > 16).stream().min(java.util.Comparator.comparingDouble(e -> (e instanceof Player ? 0 : 1000) + e.distanceTo(u.player))).orElse(null);
+                    && (e instanceof Player || e instanceof Mob) && Unwrapping.playful(e) && e.distanceToSqr(u.player) > 16).stream().min(java.util.Comparator.comparingDouble(e -> (e instanceof Player ? 0 : 1000) + e.distanceTo(u.player))).orElse(null);
             if (other == null) return null;
             Vec3 mine = u.player.position(), theirs = other.position();
             Component name = other.getDisplayName();
@@ -333,7 +337,10 @@ final class GoofyGifts {
         scale.addOrUpdateTransientModifier(new AttributeModifier(SIZE, by, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         u.level.playSound(null, p.blockPosition(), by < 0 ? SoundEvents.PUFFER_FISH_BLOW_OUT : SoundEvents.PUFFER_FISH_BLOW_UP, SoundSource.PLAYERS, 1, 1);
         u.puff(ParticleTypes.POOF, p.position().add(0, 1, 0), 16, 0.4, 0.05);
-        u.later(20 * 110, () -> {
+        long until = u.level.getGameTime() + SIZED_FOR;
+        SIZED.put(p.getUUID(), until);
+        u.later(SIZED_FOR, () -> {
+            if (!SIZED.remove(p.getUUID(), until)) return;
             // a new body after death has no such modifier, and one that has logged out took it along
             AttributeInstance then = p.getAttribute(Attributes.SCALE);
             if (then != null && then.removeModifier(SIZE)) u.puff(ParticleTypes.POOF, p.position().add(0, 1, 0), 16, 0.4, 0.05);
@@ -360,7 +367,7 @@ final class GoofyGifts {
 
     /** Whoever is near and has legs. */
     private static Component dance(Unwrapping u) {
-        List<Mob> dancers = u.level.getEntitiesOfClass(Mob.class, u.player.getBoundingBox().inflate(16, 6, 16), m -> !(m instanceof Enemy) || u.random.nextBoolean());
+        List<Mob> dancers = u.level.getEntitiesOfClass(Mob.class, u.player.getBoundingBox().inflate(16, 6, 16), m -> Unwrapping.playful(m) && (!(m instanceof Enemy) || u.random.nextBoolean()));
         if (dancers.size() < 2) {
             for (int k = 0; k < 2; k++) dancers.add(u.spawn(EntityTypes.SHEEP, 2.5, m -> {}));
             dancers.add(u.spawn(EntityTypes.RABBIT, 2.5, m -> {}));
