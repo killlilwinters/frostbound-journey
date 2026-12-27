@@ -117,41 +117,67 @@ def glacial_cutlass():
     ], {**ICE, **WOOD, 'k': '#1f4058', 'c': '#8fe4ee', 'G': '#c2a055', 'H': '#ecd58c'})
 
 
-def _curve(a, b, c, n=60):
-    return [((1 - t) ** 2 * a[0] + 2 * (1 - t) * t * b[0] + t * t * c[0],
-             (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * b[1] + t * t * c[1]) for t in (i / n for i in range(n + 1))]
-
-
 def _line(img, a, b, colour):
     n = int(max(abs(a[0] - b[0]), abs(a[1] - b[1]))) or 1
     for i in range(n + 1):
         dot(img, round(a[0] + (b[0] - a[0]) * i / n), round(a[1] + (b[1] - a[1]) * i / n), colour)
 
 
+CRYSTAL_BOW = {'k': '#122c48', 'd': '#1f4f7c', 'm': '#3f82b4', 'l': '#7fbcd8', 'w': '#dcf3f7', 'K': '#2b1f1c', 'g': '#6b4a35', 'G': '#8f6a4a'}
+# The upper limb at rest, half drawn and fully drawn: it bends towards the string. The lower limb mirrors it.
+LIMBS = [[
+    '........d.......',
+    '.......dl..dddd.',
+    '....d..mmddlmmwk',
+    '...dlddlmmmkkkk.',
+    '....lmmmkkk.....',
+    '.....GgK........',
+    '......K.........'
+], [
+    '................',
+    '.......d........',
+    '....d.dldddddd..',
+    '...dlddlmmmllmwk',
+    '....lmmmmkkkkkk.',
+    '.....GgKk.......',
+    '......K.........'
+], [
+    '................',
+    '................',
+    '....d..d........',
+    '...dlddldddddd..',
+    '....lmmmlmmlmmwk',
+    '.....GgKkkkkkkk.',
+    '......K.........'
+]]
+# For each stage the limb, the upper half of the string, and where the tip of the arrow lies.
+BOW_STAGES = {
+    -1: (0, [(13, 4), (12, 5), (11, 6), (10, 7), (9, 8)], None),
+    0: (0, [(13, 4), (13, 5), (13, 6), (12, 7), (11, 8), (10, 9)], 1),
+    1: (1, [(13, 5), (13, 6), (13, 7), (12, 8), (12, 9), (11, 10)], 2),
+    2: (2, [(14, 6), (14, 7), (14, 8), (13, 9), (13, 10), (12, 11)], 3),
+}
+
+
 def crystalline_bow(pull=-1):
     """pull -1 is at rest; 0, 1 and 2 are the drawing stages."""
+    limb, string, tip = BOW_STAGES[pull]
     img = canvas()
-    bend = max(0, pull)
-    top, bottom = (14 - (bend > 0), 1 + (bend > 1)), (1 + (bend > 1), 14 - (bend > 0))
-    nock = (7.5 + 1.5 * (pull + 1), 7.5 + 1.5 * (pull + 1)) if pull >= 0 else (7.5, 7.5)
-    _line(img, top, nock, '#8fb6cc')
-    _line(img, nock, bottom, '#8fb6cc')
-    path = _curve(top, (1.5, 1.5), bottom)
-    for x, y in path:                                       # two-pixel limb: lit outside, dark inside
-        dot(img, round(x + 0.7), round(y + 0.7), ICE['d'])
-    for i, (x, y) in enumerate(path):
-        dot(img, round(x), round(y), ICE['l'] if i % 14 < 5 else ICE['m'])
-    for x, y, c in ((11, 0, 'w'), (8, 1, 'l'), (0, 11, 'w'), (1, 8, 'l'), (3, 3, 'w'), (6, 3, 'w'), (3, 6, 'w')):
-        dot(img, x, y, ICE[c])                              # crystal growths
-    for x, y in ((4, 5), (5, 4), (5, 5)):
-        dot(img, x, y, WOOD['M'])                           # the wrapped grip
-    if pull >= 0:
-        shaft = (int(nock[0]), int(nock[1]))
-        tip = shaft[0] - 9
-        for i in range(tip + 1, shaft[0] + 1):
-            dot(img, i, i, '#7a6a58' if i % 2 else '#93816b')
-        for x, y, c in ((tip, tip, 'w'), (tip + 1, tip, 'l'), (tip, tip + 1, 'l'), (tip + 1, tip + 1, 'm')):
-            dot(img, x, y, ICE[c])
+    for x, y in string:
+        dot(img, x, y, '#566875')
+        dot(img, y, x, '#566875')
+    for y, row in enumerate(LIMBS[limb]):
+        for x, ch in enumerate(row):
+            if ch != '.' and x >= y:
+                dot(img, x, y, CRYSTAL_BOW[ch])
+                dot(img, y, x, CRYSTAL_BOW[ch])
+    if tip is not None:
+        for i in range(tip + 2, tip + 10):
+            dot(img, i, i, '#94794f')
+            if i < tip + 9:
+                dot(img, i + 1, i, '#5d4a35')
+        for x, y, c in ((tip, tip, 'w'), (tip + 1, tip, 'l'), (tip, tip + 1, 'w'), (tip + 1, tip + 1, 'l')):
+            dot(img, x, y, CRYSTAL_BOW[c])
     return img
 
 
@@ -200,25 +226,25 @@ def frost_repeater(stage='standby'):
 
 
 def snowball_grenade():
+    """The game's snowball, tied up with one turn of twine that ends in a short fuse."""
     return art([
-        '...........y....',
-        '..........yOy...',
-        '.........FFy....',
-        '........F.......',
-        '.....kkkFkk.....',
-        '....kwwwBlwk....',
-        '...kwwwwwwlsk...',
-        '..kwwRwwwwRlsk..',
-        '..kwRRRwwRRRsk..',
-        '..kwwRwwwwRlsk..',
-        '..kwwwwRwwllsk..',
-        '..kwwwRRRlllsk..',
-        '...kwwwRlllsk...',
-        '....kllllssk....',
-        '.....kkkkkk.....',
-        '................',
-    ], {'k': '#5b7a95', 'w': '#ffffff', 'l': '#dcebf5', 's': '#a9c4d8', 'R': '#d23b3b', 'F': '#7a5a3c', 'B': '#4a3626',
-        'y': '#ffd75e', 'O': '#ff8b2e'})
+        '............o...',
+        '...........oy...',
+        '..........t.....',
+        '.........t......',
+        '.....mmbTmm.....',
+        '...mmbwWwTbmm...',
+        '..mbwWWWwTtbbr..',
+        '..mwWWwWWwTtbr..',
+        '.mbWWWWwWwTtbbr.',
+        '.mwWwWWWwwTtbbr.',
+        '.mbwWWwWwwTtbbr.',
+        '.mbwwwwwbwTtbbr.',
+        '..mbwbwwbTtbbr..',
+        '..rmbbbwbTtbrr..',
+        '...rrmbbTtmrr...',
+        '.....rrrrrr.....',
+    ], {'r': '#5f8a90', 'm': '#86adb0', 'b': '#b3cfd1', 'w': '#d3e9eb', 'W': '#ecf8f8', 't': '#3a2719', 'T': '#7a5735', 'o': '#d9731e', 'y': '#f6c24a'})
 
 
 # ---------------------------------------------------------------------------------------------------------- golem craft
@@ -244,24 +270,25 @@ def festive_scarf():
 
 
 def clockwork_heart():
+    """A machine part and no valentine: a lumpy casing with two pipe stubs, open in front, a gear in it and a dull red core."""
     return art([
-        '................',
-        '..kkkk....kkkk..',
-        '.kOYYOk..kOYYok.',
-        'kOYYYYOkkOYYYOok',
-        'kYYOkkYOOYkkYOok',
-        'kYYkRRkYYkRRkOok',
-        'kYYkRwRkkRRRkook',
-        'kOYYkRRRRRRkYook',
-        '.kOYYkRRRRkYook.',
-        '..kOYYkRRkYook..',
-        '...kOYYkkYook...',
-        '....kOYYOook....',
-        '.....kOYook.....',
-        '......kook......',
-        '.......kk.......',
-        '................',
-    ], {'k': '#4a2f12', 'O': '#d99a35', 'Y': '#f7cf66', 'o': '#a8691f', 'R': '#d5333f', 'w': '#ffc9c4'})
+        '.....kkkk.......',
+        '....kHBBAk.kkk..',
+        '....kBAkBAkkHAk.',
+        '..kkkBAkBAkkBAk.',
+        '.kHHBBBBBBBBBAk.',
+        'kHBBgggggBBBkBAk',
+        'kHBggggRRRgBBBAk',
+        'kBBgGgGRrRRgBBAk',
+        'kBBGGGGGRRRgBAk.',
+        'kBBgGgGggRggBAk.',
+        '.kBGGGGGgggBBAk.',
+        '.kBBGgGgBBBkAk..',
+        '..kBBBBBBBBAAk..',
+        '...kABBBBBAAk...',
+        '....kkABAAkk....',
+        '......kkkk......',
+    ], {'k': '#2f1e0d', 'A': '#6e4d20', 'B': '#a0742f', 'H': '#d6ac58', 'G': '#e6c67c', 'g': '#3f2911', 'R': '#8a2a24', 'r': '#cc5a44'})
 
 
 def clockwork_heart_blueprint():
