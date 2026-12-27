@@ -122,7 +122,7 @@ def drawn(rows: tuple[str, ...], key: dict[str, str], size: int = N) -> Image.Im
 
 def chart() -> Image.Image:
     """A sheet like the game's filled map: the night sea, the aurora over it, and one tower with a light."""
-    return drawn(CHART, {"t": "8a7350", "T": "5f4c38", "P": "efe3c2", "p": "cdb88c", "n": "23495c", "N": "326478", "g": "79d6b0", "v": "8466ad", "y": "d8a94a", "Y": "fbe9a6", "R": "b04f40", "o": "8a9a96"})
+    return drawn(CHART, {"t": "8a7350", "T": "5f4c38", "P": "efe3c2", "p": "cdb88c", "n": "23495c", "N": "326478", "g": "79d6b0", "v": "8466ad", "y": "d8a94a", "Y": "fbe9a6", "R": "a87a4c", "o": "8a9a96"})
 
 
 def mark() -> Image.Image:
