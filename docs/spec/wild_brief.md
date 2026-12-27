@@ -123,6 +123,8 @@ It is an old computer (6 cores, 8 GB) that several of you share. **Nobody starts
   where `walk_to` goes round obstacles and `then` begins only on arrival (example: `tools/mobs/wild/scenes/cane_crane.json`); `pick` tells which box and texel is at a place of a picture. Write the scene of each of
   your creatures into `tools/mobs/wild/scenes/<creature>.json`. Look at every act from the front *and* from the side, and at the whole scene as a strip, before you call it finished: the crane's wings once beat into
   its own body, and only the front view showed it. Look at your picture as the user would: what would they say?
+  Glass and ice painted with half-transparent pixels are drawn see-through by themselves (`translucent=false` forbids it); `check` then reminds you that your renderer in the game needs `RenderTypes.entityTranslucent`,
+  as in `wild/ornament/OrnamentLooks.java`. No need to write a renderer of your own.
 - `tools/mobs/look.py <out.png> <creature> [animation] [second] [yaw,yaw,...]`: a quick look without any server.
 - `bash tools/dev/quick_javac.sh`: compiles what has changed, in seconds. `--all` if it reports nonsense.
 - `python tools/mobs/wildkit.py <land>` writes your land's files. Python is `"$LOCALAPPDATA/Programs/Python/Python313/python.exe" -X utf8`. Never `python -` (it hangs): write scripts to `run/` (ignored by git).
