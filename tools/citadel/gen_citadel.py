@@ -24,8 +24,8 @@ def write(path, obj):
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
-def model(name, elements, particle, **textures):
-    write(ART / f"models/block/{name}.json", {"parent": "minecraft:block/block", "textures": {"particle": particle, **textures}, "elements": elements})
+def model(name, elements, particle, parent="minecraft:block/block", **textures):
+    write(ART / f"models/block/{name}.json", {"parent": parent, "textures": {"particle": particle, **textures}, "elements": elements})
 
 
 def state(name, variants):
@@ -44,7 +44,7 @@ def machines():
     # The conveyor: a belt between brass rails, moving north in the model.
     belt = box("belt", (2, 1, 0), (14, 6, 16), faces=("up", "down", "north", "south"), down="frame", north="end", south="end")
     belt["faces"]["up"]["uv"] = [2, 0, 14, 16]
-    model("toy_conveyor", [belt] + [box("rail", (x, 0, 0), (x + 2, 7, 16)) for x in (0, 14)], FB + "block/brass_block",
+    model("toy_conveyor", [belt] + [box("rail", (x, 0, 0), (x + 2, 7, 16)) for x in (0, 14)], FB + "block/brass_block", MC + "block/thin_block",
           belt=FB + "block/conveyor_belt", rail=FB + "block/brass_block", frame=MC + "block/exposed_cut_copper", end=FB + "block/conveyor_belt")
     state("toy_conveyor", {f"facing={d}": ref("toy_conveyor", **({"y": a} if a else {})) for d, a in SIDES.items()})
     item("toy_conveyor")

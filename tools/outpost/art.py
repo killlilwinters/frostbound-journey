@@ -432,7 +432,8 @@ def banner_model():
     cloth = {"from":[-2,-16,13.5], "to":[18,30,13.5], "faces":dict(north=dict(uv=[0,0,10,15.334], texture="#banner"),
                                                                  south=dict(uv=[10,0,0,15.334], texture="#banner"))}
     return model(boxes("post", (-4,29,12), (20,31,14), east="log", west="log"), cloth, box("steel", (0,28,13), (2,32,16)), box("steel", (14,28,13), (16,32,16)),
-                 display=dict(gui=dict(rotation=[0,180,0], translation=[0,-3,0], scale=[0.32]*3), fixed=dict(rotation=[0,0,0], translation=[0,-3,0], scale=[0.4]*3)))
+                 display=dict(gui=dict(rotation=[0,180,0], translation=[0,-3,0], scale=[0.32]*3), fixed=dict(rotation=[0,0,0], translation=[0,-3,0], scale=[0.4]*3),
+                              **{f"firstperson_{hand}hand": dict(rotation=[0,150,0], translation=[0,2,-2], scale=[0.26]*3) for hand in ("right", "left")}))
 
 
 def rack_models():
@@ -441,7 +442,7 @@ def rack_models():
     def post(x):
         return [box("post", (x,0,11), (x+3,13,16), up="log"), box("post", (x,0,5), (x+3,5,11), up="log")]
     return dict(weapon_rack=model(*frame), weapon_rack_post_left=model(post(13)), weapon_rack_post_right=model(post(0)),
-                weapon_rack_inventory=model(*frame, post(13), post(0)))
+                weapon_rack_inventory=model(*frame, post(13), post(0)) | dict(parent="minecraft:block/thin_block"))
 
 
 def flatten(items):

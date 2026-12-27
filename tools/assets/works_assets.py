@@ -172,7 +172,7 @@ def model(b, g, put, bs, me, t, turned) -> str:
                 for off in (2.5, 8.5):
                     a, c = ((2, off), (14, off + 5)) if n % 2 == 0 else ((off, 2), (off + 5, 14))
                     parts += [box("gold", (a[0], n * 3, a[1]), (c[0], n * 3 + 2, c[1])), box("gold", (a[0] + 0.5, n * 3 + 2, a[1] + 0.5), (c[0] - 0.5, n * 3 + 3, c[1] - 0.5), faces=("up", "north", "south", "east", "west"))]
-            put(f"{b.id}_{layers}", {"parent": "minecraft:block/block", "textures": {"particle": "minecraft:block/gold_block", "gold": "minecraft:block/gold_block"}, "elements": parts})
+            put(f"{b.id}_{layers}", {"parent": "minecraft:block/thin_block", "textures": {"particle": "minecraft:block/gold_block", "gold": "minecraft:block/gold_block"}, "elements": parts})
         g.w(bs, {"variants": {f"layers={n}": [{"model": f"{me}_{n}"}, {"model": f"{me}_{n}", "y": 90}] for n in range(1, 5)}})
         return me + "_2"
     if b.model == "pressure_valve":

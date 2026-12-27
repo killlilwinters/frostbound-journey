@@ -312,6 +312,8 @@ def models():
         model = {'parent': parent}
         if key == 'festive_snowman':
             model['display'] = {'gui': {'rotation': [15, 205, 0], 'scale': [0.45] * 3, 'translation': [0, -3, 0]}}
+        if key.endswith('_plushie'):                                  # it looks at whoever holds it
+            model['display'] = {f'firstperson_{hand}hand': {'rotation': [0, 150, 0], 'translation': [0, 4.2, 0], 'scale': [0.4] * 3} for hand in ('right', 'left')}
         write(ASSETS, 'models/item/' + key, model)
     for key in NAMES:
         write(ASSETS, 'items/' + key, {'model': {'type': 'minecraft:model', 'model': 'frostbound:item/' + key}})

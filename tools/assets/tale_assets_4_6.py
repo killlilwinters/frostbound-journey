@@ -148,7 +148,7 @@ def model(b, g) -> str | None:
         dish = [box("brass", (3, 0, 3), (13, 1, 13)), *(box("brass", a, c) for a, c in (((3, 1, 3), (13, 2, 4)), ((3, 1, 12), (13, 2, 13)), ((3, 1, 4), (4, 2, 12)), ((12, 1, 4), (13, 2, 12)))),
                 box("brass", (13, 0, 7), (15, 1, 9))]
         runs = [box("wax", a, c) for a, c in (((4, 1, 6), (5, 6, 8)), ((11, 1, 8), (12, 8, 10)), ((7, 1, 11), (9, 5, 12)), ((8, 1, 4), (10, 7, 5)))]
-        put(b.id, shape({"wax": t("beeswax_pillar_block"), "brass": t("music_box_cylinder"), "flame": t("taper_flame")}, dish + candle(5, 5, 6, 9)[:1] + runs + candle(5, 5, 6, 9)[2:]))
+        put(b.id, shape({"wax": t("beeswax_pillar_block"), "brass": t("music_box_cylinder"), "flame": t("taper_flame")}, dish + candle(5, 5, 6, 9)[:1] + runs + candle(5, 5, 6, 9)[2:]) | {"parent": "minecraft:block/thin_block"})
         g.w(bs, g.single(b))
         put(b.id + "_item", {"parent": me} | gui(0.95, 1))
         return me + "_item"
@@ -164,7 +164,7 @@ def model(b, g) -> str | None:
         g.w(bs, {"variants": {f"facing={d},mouth={v}": turn(me, 0) if v == "false" else turn(me + "_mouth", k) for k, d in enumerate(SIDES) for v in ("false", "true")}})
         return me + "_mouth"
     if b.model == "pin":
-        put(b.id, shape({"brass": t("music_box_cylinder")}, [box("brass", (6, 0, 6), (10, 5, 10))]))
+        put(b.id, shape({"brass": t("music_box_cylinder")}, [box("brass", (6, 0, 6), (10, 5, 10))]) | {"parent": "minecraft:block/thin_block"})
         ways = {"down": {"x": 180}, "east": {"x": 90, "y": 90}, "north": {"x": 90}, "south": {"x": 90, "y": 180}, "up": {}, "west": {"x": 90, "y": 270}}
         g.w(bs, {"variants": {f"facing={d}": {"model": me} | way for d, way in ways.items()}})
         put(b.id + "_item", {"parent": me} | gui(1.6, 5))

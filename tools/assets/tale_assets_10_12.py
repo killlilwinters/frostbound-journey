@@ -229,7 +229,7 @@ def model(b, g) -> str | None:
     if b.model == "stained_light":
         for tint in TINTS:
             sheet = box("light", (0, 0, 0), (16, 1, 16), cull=("down", "north", "south", "west", "east"))
-            put(f"{b.id}_{tint}", shape({"light": t(f"{b.id}_{tint}")}, [sheet | {"light_emission": 6}]))
+            put(f"{b.id}_{tint}", shape({"light": t(f"{b.id}_{tint}")}, [sheet | {"light_emission": 6}]) | {"parent": "minecraft:block/thin_block"})
         g.w(bs, {"variants": {f"tint={tint}": {"model": f"{me}_{tint}"} for tint in TINTS}})
         return me + "_ruby"
     if b.model == "candle_shrine":

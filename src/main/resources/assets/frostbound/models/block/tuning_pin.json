@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "minecraft:block/thin_block",
   "textures": {
     "particle": "frostbound:block/music_box_cylinder",
     "brass": "frostbound:block/music_box_cylinder"

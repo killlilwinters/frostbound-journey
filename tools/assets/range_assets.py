@@ -87,7 +87,7 @@ def model(b, g) -> str:
     models, states, turn = os.path.join(g.ASSETS, "models", "block"), os.path.join(g.ASSETS, "blockstates", b.id + ".json"), [{} if not i else {"y": 90 * i} for i in range(4)]
     ways = list(zip(("north", "east", "south", "west"), turn))
     if b.id == "range_bell":
-        g.w(os.path.join(models, "range_bell.json"), {"parent": "minecraft:block/block", "textures": {"foot": "minecraft:block/spruce_planks", "post": "minecraft:block/stripped_dark_oak_log", "brass": f"{NS}:block/brass_block",
+        g.w(os.path.join(models, "range_bell.json"), {"parent": "minecraft:block/thin_block", "textures": {"foot": "minecraft:block/spruce_planks", "post": "minecraft:block/stripped_dark_oak_log", "brass": f"{NS}:block/brass_block",
                                                                                                 "particle": f"{NS}:block/brass_block"}, "elements": BELL})
         g.w(states, {"variants": {f"facing={d}": {"model": f"{NS}:block/range_bell"} | y for d, y in ways}})
         return f"{NS}:block/range_bell"

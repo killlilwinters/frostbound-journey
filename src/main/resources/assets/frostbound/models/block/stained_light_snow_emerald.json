@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/block",
+  "parent": "minecraft:block/thin_block",
   "textures": {
     "particle": "frostbound:block/stained_light_snow_emerald",
     "light": "frostbound:block/stained_light_snow_emerald"

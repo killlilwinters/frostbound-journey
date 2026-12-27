@@ -253,7 +253,7 @@ def model(b, g) -> str | None:
         return f"{NS}:item/{b.id}"
     elif b.model == "pebbles":
         # three crumbs that rolled apart; turned four ways, so no two places look alike
-        put(b.id, {"parent": "minecraft:block/block", "textures": {"particle": t(b.id), "rock": t(b.id)}, "elements": [
+        put(b.id, {"parent": "minecraft:block/thin_block", "textures": {"particle": t(b.id), "rock": t(b.id)}, "elements": [
             box("rock", (2, 0, 8), (7, 3, 13)), box("rock", (3, 3, 9), (6, 4, 12), faces=("up", "north", "south", "west", "east")), box("rock", (9, 0, 3), (13, 2, 7)), box("rock", (11, 0, 11), (13, 1, 13))]})
         g.w(bs, {"variants": {"": [{"model": me} | ({"y": y} if y else {}) for y in (0, 90, 180, 270)]}})
     elif b.model == "river_frost":
