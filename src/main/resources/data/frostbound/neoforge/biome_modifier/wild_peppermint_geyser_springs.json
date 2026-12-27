@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:peppermint_geyser_springs",
+  "spawners": [
+    {
+      "type": "frostbound:encruster",
+      "weight": 55,
+      "count": 1
+    }
+  ]
+}

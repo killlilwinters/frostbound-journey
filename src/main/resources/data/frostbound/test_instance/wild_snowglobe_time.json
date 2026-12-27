@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_snowglobe",
+  "function": "frostbound:wild_snowglobe_time",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 600,
+  "setup_ticks": 1,
+  "required": true
+}

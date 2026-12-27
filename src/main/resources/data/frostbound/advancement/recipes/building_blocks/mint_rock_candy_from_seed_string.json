@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:mint_rock_candy_from_seed_string"
+      }
+    },
+    "has_seed_string": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:seed_string"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_seed_string"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:mint_rock_candy_from_seed_string"
+    ]
+  }
+}

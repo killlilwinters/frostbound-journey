@@ -1,0 +1,41 @@
+{
+  "entity.snow_globe.land": {
+    "subtitle": "subtitles.frostbound.entity.snow_globe.land",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.place",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.wood.fall",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.snow_globe.crack": {
+    "subtitle": "subtitles.frostbound.entity.snow_globe.crack",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.snow_globe.shatter": {
+    "subtitle": "subtitles.frostbound.entity.snow_globe.shatter",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      }
+    ]
+  }
+}

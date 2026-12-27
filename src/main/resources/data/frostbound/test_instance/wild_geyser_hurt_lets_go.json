@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_geyser",
+  "function": "frostbound:wild_geyser_hurt_lets_go",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 900,
+  "setup_ticks": 1,
+  "required": true
+}
