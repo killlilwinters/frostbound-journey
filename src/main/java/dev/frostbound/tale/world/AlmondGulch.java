@@ -271,9 +271,16 @@ final class AlmondGulch {
         }
     }
 
+    /** Whether a post of one of the two gates stands in this column. The yards beside it are built by other chunks, before or after. */
+    private static boolean gatepost(Settlement.Site s, BlockPos q) {
+        int u = s.u(q.getX(), q.getZ()), v = Math.abs(s.v(q.getX(), q.getZ()));
+        return (v == 4 || v == 5) && (u == end(s, -1) - 5 || u == end(s, 1) + 5);
+    }
+
     /** Two posts and a beam across the road. The number of inhabitants has been corrected. */
     private static void gate(Plan p, Brush b, Settlement.Site s) {
-        Town.terrace(p, -3, -4, 3, 4);
+        Town.terrace(p, -3, -3, 3, 3);
+        for (int side = -1; side <= 1; side += 2) Town.terrace(p, 0, Math.min(side * 4, side * 5), 0, Math.max(side * 4, side * 5));
         int out = s.u(p.o.getX(), p.o.getZ()) > 0 ? 1 : -1;
         for (int u = -3; u <= 3; u++) for (int v = -2; v <= 2; v++) if (b.chance(0.75)) p.put(u, v, 0, Blocks.DIRT_PATH);
         for (int v = -4; v <= 4; v += 8) {
@@ -583,8 +590,9 @@ final class AlmondGulch {
 
     /** Where teeth are laid to rest that have been lost to toffee. */
     private static void toothYard(Plan p, Brush b, Settlement.Site s) {
-        Town.terrace(p, -6, -6, 6, 6);
+        Town.terrace(p, -6, -6, 6, 6, q -> gatepost(s, q));
         for (int u = -6; u <= 6; u++) for (int v = -6; v <= 6; v++) {
+            if (gatepost(s, p.at(u, v, 0))) continue;
             boolean rim = Math.max(Math.abs(u), Math.abs(v)) == 6;
             if (rim && !(v == 6 && Math.abs(u) <= 1)) p.put(u, v, 1, FENCE);
             else if (u == 0) p.put(u, v, 0, b.chance(0.7) ? Blocks.DIRT_PATH : Blocks.GRAVEL);
@@ -777,7 +785,7 @@ final class AlmondGulch {
     /** A platform, a bench, a clock and a bell. All that is missing is a railway. */
     private static void depot(Plan at, Brush b, Settlement.Site s) {
         Plan p = turned(at);
-        Town.terrace(p, -6, -4, 6, 6);
+        Town.terrace(p, -6, -4, 6, 6, q -> gatepost(s, q));
         for (int u = -6; u <= 6; u++) for (int v = -1; v <= 3; v++) {
             p.put(u, v, 1, v == 3 || Math.abs(u) == 6 ? Brush.pillar(LOG, v == 3 ? p.right.getAxis() : p.ahead.getAxis()) : Blocks.SPRUCE_PLANKS.defaultBlockState());
             boolean post = (v == -1 || v == 2) && Math.floorMod(u, 5) == 0;
