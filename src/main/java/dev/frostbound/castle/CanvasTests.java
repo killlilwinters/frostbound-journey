@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.SupportType;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -91,6 +92,8 @@ public final class CanvasTests {
 
     private static boolean upsideDown(BlockState s) { return s.getBlock() instanceof StairBlock && s.getValue(StairBlock.HALF) == Half.TOP; }
 
+    private static BlockState opened(BlockState s) { return s != null && s.getBlock() instanceof TrapDoorBlock ? s.setValue(TrapDoorBlock.OPEN, true) : s; }
+
     private static void fixtures(GameTestHelper t) {
         var faults = new TreeMap<String, List<String>>();
         int ladders = 0, lamps = 0;
@@ -110,9 +113,9 @@ public final class CanvasTests {
                     if (!view.sturdy(p.relative(out.getOpposite()), out, SupportType.FULL)) wrong.add(what + " facing " + out + " leans on " + view.at(x - out.getStepX(), y, z - out.getStepZ()));
                     BlockState above = view.at(x, y + 1, z);
                     if (above != null && !(above.getBlock() instanceof LadderBlock) && above.isCollisionShapeFullBlock(view, p.above()) && !above.is(BlockTags.ICE)) wrong.add(what + " ends under " + above.getBlock());
-                    else if (above == null || !(above.getBlock() instanceof LadderBlock || above.is(BlockTags.ICE))) {
+                    else if (!BuiltInRegistries.BLOCK.getKey(view.getBlockState(p.relative(out.getOpposite())).getBlock()).getPath().endsWith("bookshelf") && (above == null || !(above.getBlock() instanceof LadderBlock || above.is(BlockTags.ICE)))) {       // a ladder on shelves is for the books
                         int bx = x, by = y, bz = z;                                                          // and one can step off it there
-                        var feet = new Feet((dx, dy, dz) -> view.at(bx + dx, by - 2 + dy, bz + dz), false, 1, 0, 5).from(0, 2, 0);
+                        var feet = new Feet((dx, dy, dz) -> opened(view.at(bx + dx, by - 2 + dy, bz + dz)), false, 1, 0, 5).from(0, 2, 0);
                         boolean off = false;
                         for (Direction d : Direction.Plane.HORIZONTAL) for (int h = 1; h <= 3; h++) off |= feet.been(d.getStepX(), h, d.getStepZ());
                         if (!off) wrong.add(what + " leads nowhere");

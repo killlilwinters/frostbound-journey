@@ -742,7 +742,7 @@ public final class ConfectioneryWorks extends WorksShell {
         chest(0, 1, 36, "works_ovens", N);
         set(-9, 1, 23, "frostbound:chocolate_cauldron");
         note(-9, 3, 20, "works.oven", E);
-        mark(-4, 1, 14, "nettie_nougat", S);
+        mark(-6, 1, 13, "nettie_nougat", S);                                                                    // beside the fountain: on its rim she let the chocolate out
         mark(-1, 1, 24, "workshop_elf", S);
         mark(2, 1, 29, "workshop_elf", W);
         // the way into the cold
