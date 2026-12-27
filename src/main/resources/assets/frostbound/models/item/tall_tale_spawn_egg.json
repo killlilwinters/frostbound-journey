@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "frostbound:item/tall_tale_spawn_egg"
+  }
+}

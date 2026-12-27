@@ -1,0 +1,14 @@
+{
+  "duration": 12,
+  "dark": true,
+  "blocks": [
+    {"block": "snow_block", "at": [-4, -1, -4], "size": [12, 1, 8]},
+    {"block": "campfire", "at": [6, 0, 0], "solid": false},
+    {"block": "frostbound:dark_chocolate_log", "at": [-3, 0, -3], "size": [1, 5, 1]}
+  ],
+  "actors": [
+    {"mob": "tall_tale", "at": [-2, 0, 0], "yaw": -90,
+     "keys": [{"t": 0, "animation": "misc.idle"}, {"t": 2, "animation": "size.half+misc.idle"}, {"t": 4, "animation": "size.full+misc.idle"}, {"t": 6, "animation": "size.full+attack.lay"}, {"t": 7.2, "animation": "size.full+attack.creep"},
+              {"t": 10, "animation": "size.half+misc.burnt"}]}
+  ]
+}

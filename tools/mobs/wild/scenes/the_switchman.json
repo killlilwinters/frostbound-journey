@@ -1,0 +1,32 @@
+{
+  "duration": 9,
+  "blocks": [
+    {"block": "snow_block", "at": [-7, -1, -5], "size": [14, 1, 8]}
+  ],
+  "actors": [
+    {"mob": "the_switchman", "at": [-1, 0, 2], "yaw": -90,
+     "keys": [{"t": 0, "animation": "misc.idle"},
+              {"t": 1, "animation": "attack.plant"},
+              {"t": 2.6, "animation": "attack.signal"},
+              {"t": 5.4, "animation": "attack.whistle"},
+              {"t": 6.4, "animation": "attack.wait"}]},
+    {"mob": "switch_lever", "at": [0, 0, 0], "yaw": -90, "scale": 0.001,
+     "keys": [{"t": 1.8, "scale": 0.001},
+              {"t": 1.85, "scale": 1}]},
+    {"mob": "pale_engine", "at": [-6.5, 0.06, -1], "yaw": -90, "scale": 0.001,
+     "keys": [{"t": 6.4, "scale": 0.001, "at": [-6.5, 0.06, -1], "animation": "move.roll"},
+              {"t": 6.5, "scale": 1, "at": [-5.5, 0.06, -1]},
+              {"t": 7.6, "at": [4, 0.06, -1]},
+              {"t": 14, "at": [4, 0.06, -1]}]},
+    {"mob": "pale_wagon", "at": [-6.5, 0.06, -1], "yaw": -90, "scale": 0.001,
+     "keys": [{"t": 6.7, "scale": 0.001, "at": [-6.5, 0.06, -1], "animation": "move.roll"},
+              {"t": 6.8, "scale": 1, "at": [-5.5, 0.06, -1]},
+              {"t": 7.6, "at": [1.5, 0.06, -1]},
+              {"t": 14, "at": [1.5, 0.06, -1]}]},
+    {"mob": "pale_wagon", "at": [-6.5, 0.06, -1], "yaw": -90, "scale": 0.001,
+     "keys": [{"t": 6.9, "scale": 0.001, "at": [-6.5, 0.06, -1], "animation": "move.roll"},
+              {"t": 7.0, "scale": 1, "at": [-5.5, 0.06, -1]},
+              {"t": 7.6, "at": [-0.6, 0.06, -1]},
+              {"t": 14, "at": [-0.6, 0.06, -1]}]}
+  ]
+}
