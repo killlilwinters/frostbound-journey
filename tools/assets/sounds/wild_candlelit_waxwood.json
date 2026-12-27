@@ -1,0 +1,318 @@
+{
+  "entity.wick_mouse.ambient": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.bat.ambient",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.wick_mouse.hurt": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.bat.hurt",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.wick_mouse.death": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.bat.death",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.wick_mouse.sniff": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.sniff",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.sniff",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.wick_mouse.light": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.light",
+    "sounds": [
+      {
+        "name": "minecraft:item.flintandsteel.use",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:item.firecharge.use",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.15
+      }
+    ]
+  },
+  "entity.wick_mouse.miss": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.miss",
+    "sounds": [
+      {
+        "name": "minecraft:block.candle.hit",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.wick_mouse.warm": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.warm",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.sleep",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.wick_mouse.singe": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.singe",
+    "sounds": [
+      {
+        "name": "minecraft:block.candle.extinguish",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.wick_mouse.chase": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.chase",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.jump",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.wick_mouse.puff": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.puff",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.inhale",
+        "type": "event",
+        "pitch": 1.9,
+        "volume": 0.2
+      }
+    ]
+  },
+  "entity.wick_mouse.out": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.out",
+    "sounds": [
+      {
+        "name": "minecraft:block.candle.extinguish",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_snuffer.ambient": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.inhale",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.the_snuffer.hurt": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.lantern.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_snuffer.death": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.lantern.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:entity.breeze.death",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.the_snuffer.raise": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.raise",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_snuffer.snuff": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.snuff",
+    "sounds": [
+      {
+        "name": "minecraft:block.candle.extinguish",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.lantern.place",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_snuffer.fling": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.fling",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.throw",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_snuffer.hover": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.hover",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.resonate",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.the_snuffer.clap": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.clap",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_snuffer.knock": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.knock",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.the_snuffer.scrape": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.scrape",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.the_snuffer.lift": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.lift",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.return",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_snuffer.recoil": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.recoil",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.hurt",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:item.firecharge.use",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.the_snuffer.relight": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.relight",
+    "sounds": [
+      {
+        "name": "minecraft:item.firecharge.use",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.the_snuffer.grow": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.grow",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.charge",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.the_snuffer.swish": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.swish",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  }
+}

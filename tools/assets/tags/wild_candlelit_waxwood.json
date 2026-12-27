@@ -1,0 +1,13 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:wick_mouse",
+    "frostbound:the_snuffer"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:wick_mouse",
+    "frostbound:the_snuffer"
+  ],
+  "entity_type|frostbound:frost_legion": [
+    "frostbound:the_snuffer"
+  ]
+}

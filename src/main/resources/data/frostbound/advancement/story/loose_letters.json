@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:stacked_tomes"
+    },
+    "title": {
+      "translate": "advancement.frostbound.loose_letters"
+    },
+    "description": {
+      "translate": "advancement.frostbound.loose_letters.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

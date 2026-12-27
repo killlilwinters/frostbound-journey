@@ -1,0 +1,334 @@
+{
+  "entity.bookworm.ambient": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.ambient",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.bookworm.hurt": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.hurt",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.bookworm.death": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.death",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:item.book.put",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.bookworm.hum": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.hum",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.ambient",
+        "type": "event",
+        "pitch": 1.9,
+        "volume": 0.25
+      }
+    ]
+  },
+  "entity.bookworm.pull": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.pull",
+    "sounds": [
+      {
+        "name": "minecraft:block.chiseled_bookshelf.pickup",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.bookworm.open": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.open",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.bookworm.bite": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.bite",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:entity.generic.eat",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.25
+      }
+    ]
+  },
+  "entity.bookworm.put": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.put",
+    "sounds": [
+      {
+        "name": "minecraft:block.chiseled_bookshelf.insert",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.bookworm.hiccup": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.hiccup",
+    "sounds": [
+      {
+        "name": "minecraft:entity.frog.tongue",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.bookworm.letter": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.letter",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.bookworm.adjust": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.adjust",
+    "sounds": [
+      {
+        "name": "minecraft:item.spyglass.use",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.the_overdue.ambient": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_overdue.hurt": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_overdue.death": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item.book.put",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_overdue.dip": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.dip",
+    "sounds": [
+      {
+        "name": "minecraft:item.bottle.fill",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.the_overdue.scratch": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.scratch",
+    "sounds": [
+      {
+        "name": "minecraft:ui.cartography_table.take_result",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.the_overdue.kneel": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.kneel",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bass",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.the_overdue.still": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.still",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.flute",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.the_overdue.run": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.run",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.xylophone",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.the_overdue.tick": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.tick",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.hat",
+        "type": "event",
+        "pitch": 1,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_overdue.obeyed": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.obeyed",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bell",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.the_overdue.stamp": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.stamp",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:item.book.put",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_overdue.fined": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.fined",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.didgeridoo",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_overdue.burst": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.burst",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_overdue.blot": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.blot",
+    "sounds": [
+      {
+        "name": "minecraft:entity.squid.squirt",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_overdue.returned": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.returned",
+    "sounds": [
+      {
+        "name": "minecraft:block.chiseled_bookshelf.insert.enchanted",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_overdue.closed": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.closed",
+    "sounds": [
+      {
+        "name": "minecraft:block.enchantment_table.use",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_overdue.slide": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.slide",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.step",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.35
+      }
+    ]
+  }
+}
