@@ -73,44 +73,47 @@ def icicle_blade():
 
 
 def rimed_cutlass():
-    """Broad and curved, with a shell of brass round the hand. The sea has been at it."""
-    return art([        '.............kk.',
-        '............kwwk',
-        '............kwlk',
-        '...........kwlmk',
-        '...........kwlmk',
-        '..........kwlmdk',
-        '.........kwilmdk',
-        '........kwwlmdk.',
-        '..kk..kkwwlmddk.',
-        '..kBkkwwllmddk..',
-        '...kBklllmddk...',
-        '....kBkmddkk....',
-        '...kDkBkkk......',
-        '..kLDkkBk.......',
-        '.kbDkkBBk.......',
-        '.kkkkkkk........',
+    """Broad and curved, with a shell of brass round the hand. The sea has been at it.
+    The edge is at the upper left: that is the side the game turns forward and down in a hand."""
+    return art([
+        '..........kkkkk.',
+        '........kkwwwllk',
+        '.......kwwllmmdk',
+        '......kwilmmddk.',
+        '.....kwilmddkk..',
+        '....kwwlmdkk....',
+        '....kwlmmdk.....',
+        '...kwwlmdk......',
+        '.kkkwllmdk......',
+        'kbBBkllmk.......',
+        'kBkkBBmdk.......',
+        'kBkkLDBBk.......',
+        'kBkLDkkBbk......',
+        'kbLDk..kkk......',
+        '.kbbk...........',
+        '..kk............',
     ], {**WOOD, 'k': '#22303a', 'w': '#dfe9ea', 'l': '#b3c6cb', 'm': '#8aa2aa', 'd': '#62798a', 'i': '#a9dbe8', 'B': '#9c8350', 'b': '#6f5a34'})
 
 
 def glacial_cutlass():
     """The captain's own: clear ice where the others have steel, gold round the hand."""
-    return art([        '.............kkk',
-        '............kwwk',
-        '...........kwclk',
-        '...........kwcmk',
-        '..........kwclmk',
-        '.........kwwcmdk',
-        '......kkkwwclmdk',
-        '.....kwkwwclmdk.',
-        '.kkk..kwwclmddk.',
-        '.kGGkkwwclmddk..',
-        '..kGHGkclmddk...',
-        '...kGHGkmdkk....',
-        '...kDkkGGk......',
-        '..kLDkkkGGk.....',
-        '.kcDkkkGGk......',
-        '.kwckkkkk.......',
+    return art([
+        '.........kkkkkk.',
+        '.......kkwwwwclk',
+        '......kwwcccllmk',
+        '.....kwwcllmmdk.',
+        '....kwwcllmddk..',
+        '...kwwcllmddk...',
+        '...kwwclmdkk....',
+        '..kwwcllmdk.....',
+        '.kkkwcllmdk.....',
+        'kGHGkcllmk......',
+        'kGkkHGlmdk......',
+        'kGkkLDGGkkk.....',
+        'kGkLDkkGHGGk....',
+        'kGLDk..kkkk.....',
+        'kwcck...........',
+        '.kkk............',
     ], {**ICE, **WOOD, 'k': '#1f4058', 'c': '#8fe4ee', 'G': '#c2a055', 'H': '#ecd58c'})
 
 
