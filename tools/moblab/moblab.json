@@ -8,5 +8,6 @@
     "src/main/java/dev/frostbound/citadel/CitadelModule.java",
     "src/main/java/dev/frostbound/sweet/SweetModule.java",
     "src/main/java/dev/frostbound/keeper/KeeperModule.java"
-  ]
+  ],
+  "gaits": "tools/mobs/wild/gaits.json"
 }

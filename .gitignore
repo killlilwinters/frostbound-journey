@@ -48,3 +48,6 @@ __pycache__/
 
 ### AutoShot (generated per run) ###
 tools/autoshot/current.txt
+
+### Moblab: where this computer keeps its FFmpeg ###
+/moblab.local.json
