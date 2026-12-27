@@ -542,7 +542,7 @@ final class SpindleHollow {
         h.furnish(House.Room.BUNKS, 0, -6, -4, 2, 1, "hollow_bunks").furnish(House.Room.BUNKS, 0, 3, -4, 6, 0, null).furnish(House.Room.PARLOUR, 0, 4, 1, 6, 4, null).weather();
         plaque(p, -3, 3, 2, "bunks");
         plaque(p, 0, 3, 2, "bunks_ladder");
-        for (int k = 0; k < 3; k++) for (int y = 1; y <= 4 - k; y++) p.open(-7 + k, 3, y, Plan.ladder(p.ahead));
+        for (int k = 0; k < 3; k++) for (int y = 1; y <= Math.min(2, 3 - k); y++) p.open(-7 + k, 3, y, Plan.ladder(p.ahead));
         for (int u = -6; u <= -4; u++) p.open(u, 5, 1, u == -5 ? Blocks.COMPOSTER.defaultBlockState() : Clutter.barrel(Direction.UP));
         p.open(-6, 5, 2, candy(Flavor.LILAC));
         Clutter.fire(p, -1, 6, 1, true);
@@ -631,7 +631,7 @@ final class SpindleHollow {
         for (int u = 2; u <= 4; u++) p.put(u, -5, 0, Blocks.DYED_TERRACOTTA.pick(DyeColor.WHITE));
         for (int u = 1; u <= 5; u += 4) {
             for (int y = 1; y <= 2; y++) p.open(u, -5, y, FENCE);
-            p.open(u, -5, u == 1 ? 3 : 2, LANTERN);
+            p.open(u, -5, 3, LANTERN);
         }
         Clutter.sign(b, p.at(1, -6, 1), p.ahead.getOpposite(), "hollow.wash_line");
         Clutter.sign(b, p.at(5, -6, 1), p.ahead.getOpposite(), "hollow.wash_supper");

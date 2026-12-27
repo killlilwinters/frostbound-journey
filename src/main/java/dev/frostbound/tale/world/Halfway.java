@@ -286,10 +286,10 @@ final class Halfway {
         h.door(-2, 3).hearth(4, -1, true).windows(0.9).furnish(House.Room.BUNKS, 0, 0, -4, 4, 1, "station_luggage").furnish(House.Room.KITCHEN, 0, -4, -4, -1, 3, null).weather();
         Clutter.woodpile(p, 3, 3, 1, () -> Blocks.SPRUCE_LOG);
         Clutter.plaque(b, p.at(-3, 4, 2), p.ahead, "halt.quarters");
-        for (int u = 1; u <= 5; u += 4) for (int y = 1; y <= 2; y++) p.open(u, 5, y, FENCE);                // the washing, stiff as a board
+        for (int u = 1; u <= 5; u += 4) for (int y = 1; y <= 3; y++) p.open(u, 5, y, FENCE);                // the washing, stiff as a board
         for (int u = 2; u <= 4; u++) {
-            p.open(u, 5, 2, Brush.pillar(() -> Blocks.IRON_CHAIN, p.right.getAxis()));
-            p.open(u, 5, 1, Blocks.WALL_BANNER.pick(b.any(DyeColor.RED, DyeColor.BROWN, DyeColor.GREEN)).defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, p.ahead));
+            p.open(u, 5, 3, Brush.pillar(() -> Blocks.IRON_CHAIN, p.right.getAxis()));
+            p.open(u, 5, 2, Blocks.WOOL.pick(b.any(DyeColor.RED, DyeColor.BROWN, DyeColor.GREEN)));
         }
         Clutter.snowman(p, -6, 5, 1, p.ahead);
     }
@@ -351,8 +351,11 @@ final class Halfway {
         for (int k = 3; k <= 4; k++) p.open(t * k, 0, 6, PipeWorks.copper());
         p.open(t * 4, 0, 5, Brush.CHAIN);
         b.icicle(p.at(t * 3, 0, 5), 3);
-        for (int y = 1; y <= 5; y++) p.open(0, 2, y, y < 5 ? Brush.AIR : Plan.ladder(p.ahead));
-        Clutter.sign(b, p.at(0, 3, 1), p.ahead, "halt.water");
+        for (int y = 1; y <= 8; y++) {                                                                       // up a post and the side of the tub to its lid
+            if (y < 5) p.put(0, 2, y, Brush.pillar(BEAM, Direction.Axis.Y));
+            p.put(0, 3, y, Plan.ladder(p.ahead));
+        }
+        Clutter.sign(b, p.at(2, 3, 1), p.ahead, "halt.water");
     }
 
     private static BlockState masonry(Brush b) {

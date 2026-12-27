@@ -137,6 +137,7 @@ final class Toastwood {
         Clutter.sign(b, p.at(2, -6, 1), p.ahead, "camp.fire");
         Clutter.sign(b, p.at(3, 7, 1), p.ahead.getOpposite(), "camp.song");
         Clutter.woodpile(p, 4, -8, 1, LOG);
+        p.put(-2, 6, 0, Blocks.COARSE_DIRT);                                       // they do not lie on a trodden path
         p.open(-2, 6, 1, SweetBlocks.CHOCOLATE_PEBBLES);
     }
 
@@ -322,18 +323,19 @@ final class Toastwood {
             if (y == -99 || Math.abs(y - p.o.getY()) > 5) continue;
             int top = p.o.getY() + 3 + k % 3;
             for (int h = y + 1; h <= top; h++) b.force(q.atY(h), log(Direction.Axis.Y));
-            for (Direction d : Direction.Plane.HORIZONTAL) if (k % 2 == 0) b.open(q.relative(d).atY(top), Plan.slab(SLAB, true));
+            for (Direction d : Direction.Plane.HORIZONTAL) if (k % 2 == 0 && !(k == 0 && d == p.ahead)) b.open(q.relative(d).atY(top), Plan.slab(SLAB, true));
             if (k % 3 == 0) b.open(q.atY(top + 1), () -> Blocks.LANTERN);
             if (k == 0) for (int h = y + 1; h <= top; h++) b.open(q.relative(p.ahead).atY(h), Plan.ladder(p.ahead));
-            if (k + 1 < posts.length) {                                                                // a rope, a plank or a marshmallow half way to the next
-                int mu = (u + posts[k + 1][0]) / 2, mv = (v + posts[k + 1][1]) / 2;
-                BlockPos m = p.at(mu, mv, 0).atY(top);
-                switch (k % 3) {
-                    case 0 -> b.open(m, Plan.slab(SLAB, true));
-                    case 1 -> b.open(m, SweetBlocks.PINK_MARSHMALLOW_BLOCK);
-                    default -> {
-                        b.open(m, FENCE);
-                        b.open(m.below(), FENCE);
+            if (k + 1 < posts.length) {                                                                // planks, marshmallows or a rope to the next
+                int eu = posts[k + 1][0], ev = posts[k + 1][1];
+                while (Math.abs(eu - u) + Math.abs(ev - v) > 1) {                                      // block by block, so that every one of them holds on to the one before
+                    if (Math.abs(eu - u) >= Math.abs(ev - v)) u += Integer.signum(eu - u);
+                    else v += Integer.signum(ev - v);
+                    BlockPos m = p.at(u, v, 0).atY(top);
+                    switch (k % 3) {
+                        case 0 -> b.open(m, Plan.slab(SLAB, true));
+                        case 1 -> b.open(m, SweetBlocks.PINK_MARSHMALLOW_BLOCK);
+                        default -> b.open(m, FENCE);
                     }
                 }
             }

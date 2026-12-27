@@ -373,6 +373,7 @@ final class Ruins {
         }
         // a rafter that has come down, one end still on the wall
         int beam = b.in(-hu + 2, hu - 2);
+        if (Math.abs(beam - hearth) == 1) beam -= Integer.signum(hearth);                 // not right in front of the fire
         boolean leans = w.high(beam, hv) >= 2 && !p.get(beam, hv, 2).isAir();
         for (int v = -hv + 1; v < hv; v++) {
             if (v <= 0 || !leans) p.open(beam, v, 1, Brush.pillar(() -> Blocks.DARK_OAK_LOG, p.ahead.getAxis()));

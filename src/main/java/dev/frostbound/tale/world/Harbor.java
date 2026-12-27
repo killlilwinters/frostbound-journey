@@ -476,7 +476,7 @@ final class Harbor {
         for (int y = 1; y <= 6; y++) p.put(3, 9, y, Brush.pillar(() -> Blocks.DARK_OAK_LOG, Direction.Axis.Y));
         for (int w = 0; w <= 2; w++) p.put(3 - w, 9, 7, Brush.pillar(() -> Blocks.STRIPPED_DARK_OAK_LOG, p.right.getAxis()));
         p.put(1, 9, 6, Brush.CHAIN);
-        p.put(1, 9, 5, Plan.slab(Blocks.DARK_OAK_SLAB, false));
+        p.put(1, 9, 5, Blocks.DARK_OAK_PLANKS);
         p.put(1, 9, 4, LAMP.get().defaultBlockState().setValue(LanternBlock.HANGING, true));
         BlockPos flag = p.at(3, 9, 8);
         if (b.isOpen(flag)) b.force(flag, Blocks.BANNER.pick(DyeColor.BLACK).defaultBlockState().setValue(BannerBlock.ROTATION, b.in(0, 15)));

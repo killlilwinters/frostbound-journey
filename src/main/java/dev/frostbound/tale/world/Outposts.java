@@ -98,6 +98,7 @@ final class Outposts {
                 p.put(0, -2, 1, Blocks.BELL);
             }
             default -> {
+                for (int u = -2; u <= 2; u++) p.put(u, -2, 4, Brush.pillar(() -> Blocks.DARK_OAK_LOG, p.right.getAxis()));       // a beam to hang them on
                 for (int u = -2; u <= 2; u++) p.put(u, -2, 3, MusicBlocks.NOTE_CHIMES.get(u + 2).get().defaultBlockState());
                 p.put(-1, -3, 1, MusicBlocks.MUSIC_BOX_CYLINDER);
             }
@@ -268,7 +269,10 @@ final class Outposts {
             if (g == Settlement.NONE) continue;
             int y0 = g - p.o.getY();
             for (int u = -5; u <= 5; u++) {
-                if (u == -5 || u == 5) for (int y = 1; y <= 3; y++) p.open(u, v, y0 + y, Blocks.SPRUCE_FENCE);
+                if (u == -5 || u == 5) {
+                    for (int y = 1; y <= 3; y++) p.open(u, v, y0 + y, Blocks.SPRUCE_FENCE);
+                    b.footing(p.at(u, v, y0), 12, () -> Blocks.SPRUCE_FENCE.defaultBlockState());                  // down to the ground on a slope
+                }
                 else {
                     p.open(u, v, y0 + 3, Blocks.SPRUCE_FENCE);
                     if (b.chance(0.75)) p.open(u, v, y0 + 2, Blocks.WOOL.pick(b.any(DyeColor.WHITE, DyeColor.RED, DyeColor.CYAN, DyeColor.YELLOW, DyeColor.GREEN)).defaultBlockState());
@@ -367,6 +371,7 @@ final class Outposts {
         Town.terrace(p, -5, -5, 5, 5);
         Clutter.cart(p, 0, 1, 1, false);
         for (int l = 0; l <= 2; l++) for (int w = 0; w <= 1; w++) p.put(w, 1 - l, 2, b.chance(0.7) ? Blocks.BOOKSHELF.defaultBlockState() : ArchiveBlocks.STACKED_TOMES.get().defaultBlockState().setValue(dev.frostbound.tale.TomesBlock.BOOKS, 4));
+        for (int l = 0; l <= 2; l++) for (int w = 0; w <= 1; w++) if (!p.get(w, 1 - l, 2).canSurvive(b.level(), p.at(w, 1 - l, 2))) p.put(w, 1 - l, 2, Blocks.BOOKSHELF);
         for (int k = 0; k < 7; k++) p.open(b.in(-4, 4), b.in(-4, 4), 1, ArchiveBlocks.STACKED_TOMES.get().defaultBlockState().setValue(dev.frostbound.tale.TomesBlock.BOOKS, b.in(1, 3)).setValue(HorizontalDirectionalBlock.FACING, b.side()));
         Clutter.sign(b, p.at(3, 3, 1), p.ahead, "scribe.cart");
     }
@@ -444,6 +449,8 @@ final class Outposts {
         for (int k = 0; k < 4; k++) for (int u = 0; u <= 2; u++) p.put(u, 8 + k, -k, Brush.stairs(BogBlocks.MOSSY_BOG_STAIRS, p.ahead.getOpposite(), false));
         Clutter.lectern(b, p.at(2, 1, 1), p.ahead, "bills");
         h.keep(2, 1, 1, p.get(2, 1, 1)).furnish(House.Room.BUNKS, 0, -7, -5, -2, 0, null).furnish(House.Room.KITCHEN, 0, 0, -2, 6, 4, "apothecary_chest").furnish(House.Room.STUDY, 1, 0, -2, 6, 4, "apothecary_chest").weather();
+        for (int y = 1; y <= 4; y++) p.put(-8, 3, y, Brush.pillar(BogBlocks.BOG_WILLOW_LOG, Direction.Axis.Y));                    // a beam over the gallery for the chimes, from a post to the wall of the ward
+        for (int u = -7; u <= -2; u++) p.open(u, 3, 4, Brush.pillar(BogBlocks.BOG_WILLOW_LOG, p.right.getAxis()));
         for (int k = 0; k < 6; k++) b.open(p.at(-7 + k, 3, 3), BogBlocks.HANGING_POTION_CHIME.get().defaultBlockState());
         Clutter.plaque(b, p.at(4, 6, 2), p.ahead, "bog.ward");
         p.finish();
