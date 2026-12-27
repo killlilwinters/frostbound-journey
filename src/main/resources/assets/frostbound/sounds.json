@@ -4004,6 +4004,322 @@
       }
     ]
   },
+  "entity.wick_mouse.ambient": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.bat.ambient",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.wick_mouse.hurt": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.bat.hurt",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.wick_mouse.death": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.bat.death",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.wick_mouse.sniff": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.sniff",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.sniff",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.wick_mouse.light": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.light",
+    "sounds": [
+      {
+        "name": "minecraft:item.flintandsteel.use",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:item.firecharge.use",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.15
+      }
+    ]
+  },
+  "entity.wick_mouse.miss": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.miss",
+    "sounds": [
+      {
+        "name": "minecraft:block.candle.hit",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.wick_mouse.warm": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.warm",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.sleep",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.wick_mouse.singe": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.singe",
+    "sounds": [
+      {
+        "name": "minecraft:block.candle.extinguish",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.wick_mouse.chase": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.chase",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.jump",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.wick_mouse.puff": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.puff",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.inhale",
+        "type": "event",
+        "pitch": 1.9,
+        "volume": 0.2
+      }
+    ]
+  },
+  "entity.wick_mouse.out": {
+    "subtitle": "subtitles.frostbound.entity.wick_mouse.out",
+    "sounds": [
+      {
+        "name": "minecraft:block.candle.extinguish",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_snuffer.ambient": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.inhale",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.the_snuffer.hurt": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.lantern.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_snuffer.death": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.lantern.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:entity.breeze.death",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.the_snuffer.raise": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.raise",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_snuffer.snuff": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.snuff",
+    "sounds": [
+      {
+        "name": "minecraft:block.candle.extinguish",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.lantern.place",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_snuffer.fling": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.fling",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.throw",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_snuffer.hover": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.hover",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.resonate",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.the_snuffer.clap": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.clap",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_snuffer.knock": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.knock",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.the_snuffer.scrape": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.scrape",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.the_snuffer.lift": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.lift",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.return",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_snuffer.recoil": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.recoil",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.hurt",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:item.firecharge.use",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.the_snuffer.relight": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.relight",
+    "sounds": [
+      {
+        "name": "minecraft:item.firecharge.use",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.the_snuffer.grow": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.grow",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.charge",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.the_snuffer.swish": {
+    "subtitle": "subtitles.frostbound.entity.the_snuffer.swish",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  },
   "entity.cane_crane.ambient": {
     "subtitle": "subtitles.frostbound.entity.cane_crane.ambient",
     "sounds": [
@@ -4400,6 +4716,250 @@
         "type": "event",
         "pitch": 0.5,
         "volume": 0.4
+      }
+    ]
+  },
+  "entity.sugar_glider.ambient": {
+    "subtitle": "subtitles.frostbound.entity.sugar_glider.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.bat.ambient",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.25
+      },
+      {
+        "name": "minecraft:entity.fox.sniff",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.sugar_glider.hurt": {
+    "subtitle": "subtitles.frostbound.entity.sugar_glider.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.hurt",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.sugar_glider.death": {
+    "subtitle": "subtitles.frostbound.entity.sugar_glider.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.death",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.sugar_glider.climb": {
+    "subtitle": "subtitles.frostbound.entity.sugar_glider.climb",
+    "sounds": [
+      {
+        "name": "minecraft:block.bamboo_wood.step",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.sugar_glider.leap": {
+    "subtitle": "subtitles.frostbound.entity.sugar_glider.leap",
+    "sounds": [
+      {
+        "name": "minecraft:entity.goat.long_jump",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.sugar_glider.spin": {
+    "subtitle": "subtitles.frostbound.entity.sugar_glider.spin",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.place",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.sugar_glider.catch": {
+    "subtitle": "subtitles.frostbound.entity.sugar_glider.catch",
+    "sounds": [
+      {
+        "name": "minecraft:block.bamboo_wood.hit",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.sugar_glider.nibble": {
+    "subtitle": "subtitles.frostbound.entity.sugar_glider.nibble",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.eat",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.sugar_glider.scold": {
+    "subtitle": "subtitles.frostbound.entity.sugar_glider.scold",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.screech",
+        "type": "event",
+        "pitch": 1.9,
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.carder.ambient": {
+    "subtitle": "subtitles.frostbound.entity.carder.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.witch.ambient",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.carder.hurt": {
+    "subtitle": "subtitles.frostbound.entity.carder.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.witch.hurt",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.carder.death": {
+    "subtitle": "subtitles.frostbound.entity.carder.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.witch.death",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.wool.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.carder.comb": {
+    "subtitle": "subtitles.frostbound.entity.carder.comb",
+    "sounds": [
+      {
+        "name": "minecraft:item.brush.brushing.generic",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:item.armor.equip_chain",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.carder.swing": {
+    "subtitle": "subtitles.frostbound.entity.carder.swing",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.carder.hook": {
+    "subtitle": "subtitles.frostbound.entity.carder.hook",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.hit",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block.wool.break",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.carder.wind": {
+    "subtitle": "subtitles.frostbound.entity.carder.wind",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fishing_bobber.retrieve",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.carder.snap": {
+    "subtitle": "subtitles.frostbound.entity.carder.snap",
+    "sounds": [
+      {
+        "name": "minecraft:item.lead.break",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.carder.twang": {
+    "subtitle": "subtitles.frostbound.entity.carder.twang",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.quick_charge_1",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.carder.snarl": {
+    "subtitle": "subtitles.frostbound.entity.carder.snarl",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_chain",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.carder.top": {
+    "subtitle": "subtitles.frostbound.entity.carder.top",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.whirl",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.7
       }
     ]
   },
@@ -6180,6 +6740,251 @@
       }
     ]
   },
+  "entity.patchwork_lamb.ambient": {
+    "subtitle": "subtitles.frostbound.entity.patchwork_lamb.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.ambient",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.patchwork_lamb.hurt": {
+    "subtitle": "subtitles.frostbound.entity.patchwork_lamb.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.hurt",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.patchwork_lamb.death": {
+    "subtitle": "subtitles.frostbound.entity.patchwork_lamb.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.death",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block.wool.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.patchwork_lamb.snag": {
+    "subtitle": "subtitles.frostbound.entity.patchwork_lamb.snag",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.break",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.patchwork_lamb.unravel": {
+    "subtitle": "subtitles.frostbound.entity.patchwork_lamb.unravel",
+    "sounds": [
+      {
+        "name": "minecraft:item.lead.break",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.4
+      },
+      {
+        "name": "minecraft:block.wool.step",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.patchwork_lamb.notice": {
+    "subtitle": "subtitles.frostbound.entity.patchwork_lamb.notice",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.ambient",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.patchwork_lamb.wind": {
+    "subtitle": "subtitles.frostbound.entity.patchwork_lamb.wind",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fishing_bobber.retrieve",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.patchwork_lamb.shake": {
+    "subtitle": "subtitles.frostbound.entity.patchwork_lamb.shake",
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.shake",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.patchwork_lamb.mend": {
+    "subtitle": "subtitles.frostbound.entity.patchwork_lamb.mend",
+    "sounds": [
+      {
+        "name": "minecraft:ui.loom.take_result",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.coverlet.ambient": {
+    "subtitle": "subtitles.frostbound.entity.coverlet.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.coverlet.hurt": {
+    "subtitle": "subtitles.frostbound.entity.coverlet.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.break",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.coverlet.death": {
+    "subtitle": "subtitles.frostbound.entity.coverlet.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.2
+      },
+      {
+        "name": "minecraft:item.lead.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.coverlet.tense": {
+    "subtitle": "subtitles.frostbound.entity.coverlet.tense",
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_middle",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:entity.creaking.sway",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.coverlet.throw": {
+    "subtitle": "subtitles.frostbound.entity.coverlet.throw",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.jump",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:entity.ender_dragon.flap",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.coverlet.fold": {
+    "subtitle": "subtitles.frostbound.entity.coverlet.fold",
+    "sounds": [
+      {
+        "name": "minecraft:item.bundle.insert",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:item.armor.equip_leather",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.coverlet.limp": {
+    "subtitle": "subtitles.frostbound.entity.coverlet.limp",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.fall",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.coverlet.spread": {
+    "subtitle": "subtitles.frostbound.entity.coverlet.spread",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_leather",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.coverlet.bump": {
+    "subtitle": "subtitles.frostbound.entity.coverlet.bump",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.4
+      }
+    ]
+  },
+  "entity.coverlet.cut": {
+    "subtitle": "subtitles.frostbound.entity.coverlet.cut",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.shear",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
   "entity.geyser_otter.ambient": {
     "subtitle": "subtitles.frostbound.entity.geyser_otter.ambient",
     "sounds": [
@@ -7544,6 +8349,338 @@
         "type": "event",
         "pitch": 0.9,
         "volume": 1
+      }
+    ]
+  },
+  "entity.bookworm.ambient": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.ambient",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.bookworm.hurt": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.hurt",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.bookworm.death": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.death",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:item.book.put",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.bookworm.hum": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.hum",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.ambient",
+        "type": "event",
+        "pitch": 1.9,
+        "volume": 0.25
+      }
+    ]
+  },
+  "entity.bookworm.pull": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.pull",
+    "sounds": [
+      {
+        "name": "minecraft:block.chiseled_bookshelf.pickup",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.bookworm.open": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.open",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.bookworm.bite": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.bite",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:entity.generic.eat",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.25
+      }
+    ]
+  },
+  "entity.bookworm.put": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.put",
+    "sounds": [
+      {
+        "name": "minecraft:block.chiseled_bookshelf.insert",
+        "type": "event",
+        "pitch": 1.1,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.bookworm.hiccup": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.hiccup",
+    "sounds": [
+      {
+        "name": "minecraft:entity.frog.tongue",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.bookworm.letter": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.letter",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.bookworm.adjust": {
+    "subtitle": "subtitles.frostbound.entity.bookworm.adjust",
+    "sounds": [
+      {
+        "name": "minecraft:item.spyglass.use",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.the_overdue.ambient": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_overdue.hurt": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_overdue.death": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item.book.put",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_overdue.dip": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.dip",
+    "sounds": [
+      {
+        "name": "minecraft:item.bottle.fill",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.the_overdue.scratch": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.scratch",
+    "sounds": [
+      {
+        "name": "minecraft:ui.cartography_table.take_result",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.the_overdue.kneel": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.kneel",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bass",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.the_overdue.still": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.still",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.flute",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.the_overdue.run": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.run",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.xylophone",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.the_overdue.tick": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.tick",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.hat",
+        "type": "event",
+        "pitch": 1,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_overdue.obeyed": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.obeyed",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bell",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.the_overdue.stamp": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.stamp",
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:item.book.put",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_overdue.fined": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.fined",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.didgeridoo",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_overdue.burst": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.burst",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_overdue.blot": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.blot",
+    "sounds": [
+      {
+        "name": "minecraft:entity.squid.squirt",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.the_overdue.returned": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.returned",
+    "sounds": [
+      {
+        "name": "minecraft:block.chiseled_bookshelf.insert.enchanted",
+        "type": "event",
+        "pitch": 1,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.the_overdue.closed": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.closed",
+    "sounds": [
+      {
+        "name": "minecraft:block.enchantment_table.use",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.the_overdue.slide": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.slide",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.step",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.35
       }
     ]
   }

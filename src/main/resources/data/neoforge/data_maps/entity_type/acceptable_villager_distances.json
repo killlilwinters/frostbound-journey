@@ -119,6 +119,18 @@
     },
     "frostbound:sackbearer": {
       "acceptable_villager_distance": 10.0
+    },
+    "frostbound:the_snuffer": {
+      "acceptable_villager_distance": 10.0
+    },
+    "frostbound:carder": {
+      "acceptable_villager_distance": 8.0
+    },
+    "frostbound:coverlet": {
+      "acceptable_villager_distance": 8.0
+    },
+    "frostbound:the_overdue": {
+      "acceptable_villager_distance": 8.0
     }
   }
 }

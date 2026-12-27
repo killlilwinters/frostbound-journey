@@ -87,8 +87,18 @@ def wick_mouse():
     tip = mid.bone('tail_2', (0, 12.8, 4.2), (32, 0, 0))
     tip.cube((-.5, 12.6, 3.7), (1, 3, 1), lambda f: (wick(f), f.rows(0, 1, '#1d1512')), inflate=-.14)
     fire = tip.bone('fire', (0, 15, 4.2))
-    fire.cube((-1, 14.8, 3.2), (2, 2, 2), flame, inflate=-.1)
-    fire.cube((-.5, 16.6, 3.7), (1, 2, 1), flame, inflate=.02)
+    def burns(*rows):
+        """One flame out of two pieces: pale where it sits on the wick, deeper the higher it gets, over both of them."""
+        def paint(f):
+            for a in f.sides():
+                for y, (lo, hi) in enumerate(rows):
+                    a[y, :] = [f.pick(EMBER[lo:hi]) for _ in range(a.shape[1])]
+            f.top[:] = C(EMBER[rows[0][0]])
+            f.bottom[:] = C(EMBER[rows[-1][0]])
+            f.glow_all()
+        return paint
+    fire.cube((-1, 14.8, 3.2), (2, 2, 2), burns((3, 5), (4, 6)), inflate=-.1)
+    fire.cube((-.5, 16.6, 3.7), (1, 2, 1), burns((1, 2), (2, 4)), inflate=.02)
 
     # -------------------------------------------------------------------------------------------------- how it moves
     UP = -52                                                                              # sitting up: the back goes up and the head comes level again

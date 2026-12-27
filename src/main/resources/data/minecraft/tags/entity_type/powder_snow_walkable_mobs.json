@@ -36,10 +36,14 @@
     "frostbound:serac",
     "frostbound:muff_bee",
     "frostbound:last_dance",
+    "frostbound:wick_mouse",
+    "frostbound:the_snuffer",
     "frostbound:cane_crane",
     "frostbound:crookback",
     "frostbound:wind_up_hare",
     "frostbound:frozen_jack",
+    "frostbound:sugar_glider",
+    "frostbound:carder",
     "frostbound:fir_hedgehog",
     "frostbound:hollow_caroler",
     "frostbound:bosun_seal",
@@ -54,6 +58,8 @@
     "frostbound:the_starless",
     "frostbound:fiddle_cricket",
     "frostbound:frozen_prima",
+    "frostbound:patchwork_lamb",
+    "frostbound:coverlet",
     "frostbound:geyser_otter",
     "frostbound:encruster",
     "frostbound:bauble_hermit",
@@ -65,6 +71,8 @@
     "frostbound:geode_tortoise",
     "frostbound:prism",
     "frostbound:lantern_squirrel",
-    "frostbound:garland"
+    "frostbound:garland",
+    "frostbound:bookworm",
+    "frostbound:the_overdue"
   ]
 }
