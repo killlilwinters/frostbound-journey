@@ -95,6 +95,18 @@
     },
     "frostbound:the_starless": {
       "acceptable_villager_distance": 8.0
+    },
+    "frostbound:serac": {
+      "acceptable_villager_distance": 10.0
+    },
+    "frostbound:last_dance": {
+      "acceptable_villager_distance": 8.0
+    },
+    "frostbound:the_figurehead": {
+      "acceptable_villager_distance": 12.0
+    },
+    "frostbound:frozen_prima": {
+      "acceptable_villager_distance": 8.0
     }
   }
 }

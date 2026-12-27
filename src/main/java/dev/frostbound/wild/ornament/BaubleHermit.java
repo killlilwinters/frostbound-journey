@@ -181,7 +181,7 @@ public class BaubleHermit extends WildAnimal {
             for (int k = 0; k < 2; k++) {
                 BaubleHermit one = both[k];
                 one.swap = this;
-                if (one.errand().begin(spots[k], spots[1 - k], 0.35, 1.1, 200, () -> there++, one::letItBe)) continue;
+                if (one.errand().begin(spots[k], spots[1 - k], 0.35, 1.1, 320, () -> there++, one::letItBe)) continue;
                 for (BaubleHermit h : both) {
                     h.swap = null;
                     h.errand().forget();

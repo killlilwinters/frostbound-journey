@@ -55,11 +55,12 @@ public final class ToyboxTrials {
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(duck.onGround() && duck.perform(t.getLevel()), "She finds nowhere to run"))
             .thenWaitUntil(() -> t.assertTrue(duck.acts().is(PullAlongDuck.COUNT), "She is still on her way"))
+            .thenWaitUntil(() -> t.assertTrue(duck.acts().is(PullAlongDuck.DASH), "She counts and counts"))        // until then she still shuffles into the middle of the run
             .thenExecute(() -> from[0] = duck.position())
             .thenWaitUntil(() -> t.assertTrue(duck.acts().is(PullAlongDuck.PILEUP), "Nobody runs into anybody: " + duck.acts().now()))
             .thenExecute(() -> {
                 Vec3 ran = duck.position().subtract(from[0]);
-                t.assertTrue(ran.horizontalDistance() > 4.5 && Math.min(Math.abs(ran.x), Math.abs(ran.z)) < 0.4, "She has run " + ran);
+                t.assertTrue(ran.horizontalDistance() > 4.5 && Math.min(Math.abs(ran.x), Math.abs(ran.z)) < 0.2, "She has run " + ran);
                 t.assertTrue(t.getLevel().noCollision(duck), "She has run into something");
             })
             .thenWaitUntil(() -> t.assertTrue(duck.acts().is(PullAlongDuck.SORT), "They stay in a heap"))

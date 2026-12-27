@@ -365,7 +365,7 @@ def the_figurehead():
 
     figure = hull.bone('figure', (0, 3, 2), (12, 0, 0))
     figure.cube((-4.5, 2.2, -3.4), (9, 8, 8), lambda f: folds(f, .6, hem=True))
-    figure.cube((-2, 2.8, -6), (4, 5, 4), lambda f: (carved(f, OAK), [getattr(f, s).__setitem__((slice(1, 4), slice(1, 3)), C(GILT[1])) for s in ('left', 'right')]))    # the scroll she grows out of
+    figure.cube((-5.5, 3.2, -4.9), (11, 3, 3), lambda f: (carved(f, OAK), [getattr(f, s).__setitem__((1, 1), C(GILT[1])) for s in ('left', 'right')]))    # the scroll she grows out of, as broad as she is
     figure.cube((-4, 10, -3), (8, 7, 7), lambda f: folds(f, .65))
     figure.cube((-4.1, 9.4, -3.2), (8, 1, 7), lambda f: f.material(GILT, grain=.9), inflate=.12)
     figure.cube((-4.5, 16.4, -2.8), (9, 6, 7), lambda f: (carved(f, OAK, .6), rime(f, .5, 1)))
