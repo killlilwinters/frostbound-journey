@@ -43,7 +43,7 @@ public class CaneCrane extends WildAnimal {
         for (BlockPos p : BlockPos.withinBoxByManhattanDistance(blockPosition(), REACH, 5, REACH)) {
             if (!level.getBlockState(p).is(ModBlocks.CHERRY_SYRUP_ICE) || !level.getBlockState(p.above()).isAir() || !level.getBlockState(p.above(2)).isAir()) continue;
             if (goThen(Vec3.atBottomCenterOf(p.above()), null, () -> acts().start(STAND))) return true;
-            if (++tried == 6) return false;                                                                        // looking for ways is work
+            if (++tried == 4) return false;                                                                        // looking for ways is work
         }
         return false;
     }

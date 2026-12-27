@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -38,8 +39,9 @@ public final class Errand extends Goal {
      */
     public boolean begin(Vec3 spot, @Nullable Vec3 facing, double near, double speed, int patience, Runnable there, Runnable otherwise) {
         if (mob.position().distanceToSqr(spot) > near * near) {
-            Path way = mob.getNavigation().createPath(BlockPos.containing(spot), 0);
-            if (way == null || !way.canReach()) return false;
+            Path way = way(spot);
+            if (way == null) return false;
+            mob.getNavigation().moveTo(way, speed);
         }
         this.spot = spot;
         this.facing = facing;
@@ -51,6 +53,15 @@ public final class Errand extends Goal {
         stuck = 0;
         last = mob.position();
         return true;
+    }
+
+    /** The whole way, or null. An animal of the game looks no farther than sixteen blocks, and a wall makes that less: too short for anything that stands behind one. */
+    private @Nullable Path way(Vec3 to) {
+        PathNavigation legs = mob.getNavigation();
+        legs.setMaxVisitedNodesMultiplier(2);
+        Path way = legs.createPath(BlockPos.containing(to), 0, 32);
+        legs.resetMaxVisitedNodesMultiplier();
+        return way != null && way.canReach() ? way : null;
     }
 
     /** Is it on its way? */
@@ -93,7 +104,7 @@ public final class Errand extends Goal {
         }
         if (mob.getNavigation().isDone()) {
             if (far < 2.6) mob.getMoveControl().setWantedPosition(spot.x, spot.y, spot.z, speed);                  // a path ends a little before its last block does
-            else if (patience % 10 == 0) mob.getNavigation().moveTo(spot.x, spot.y, spot.z, 0, speed);
+            else if (patience % 10 == 0) mob.getNavigation().moveTo(way(spot), speed);                           // none: it stands there until it has had enough
         }
     }
 
