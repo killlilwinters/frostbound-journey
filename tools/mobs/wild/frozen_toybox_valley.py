@@ -298,7 +298,7 @@ def jack_in_the_drift():
         f.bottom[:] = 0
         f.alpha(225)
     bust.cube((-4.5, b0 + 3.6, -4.5), (9, 3, 9), spikes)
-    bust.cube((-3, b0, -2.5), (6, 6, 5), motley)
+    bust.cube((-3, b0, -2.5), (6, 6, 5), motley, inflate=-.06)
     for name, sx in (('r', -1), ('l', 1)):
         arm = bust.bone(f'arm_{name}', (sx * 3.8, b0 + 5, 0), (0, 0, sx * -8))
         arm.cube((sx * 4 - 1, b0 - 4, -1), (2, 9, 2), motley, mirror=sx > 0, share='sleeve')
