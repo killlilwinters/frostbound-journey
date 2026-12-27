@@ -222,7 +222,7 @@ final class IsleTests {
         FrostPirateCaptain captain = bring(t, ModEntities.FROST_PIRATE_CAPTAIN.get(), new BlockPos(10, 2, 10));
         captain.setHomeTo(t.absolutePos(new BlockPos(7, 2, 7)), 9);
         captain.setTarget(player);
-        t.assertTrue(captain.getMaxHealth() >= 180 && (captain.getMaxHealth() - 180) % 75 == 0 && captain.getHealth() == captain.getMaxHealth(), "He has " + captain.getMaxHealth());
+        t.assertTrue(captain.getMaxHealth() >= 200 && (captain.getMaxHealth() - 200) % 90 == 0 && captain.getHealth() == captain.getMaxHealth(), "He has " + captain.getMaxHealth());
         t.assertTrue(captain.getMainHandItem().is(IsleModule.GLACIAL_CUTLASS.get()), "He has no cutlass");
         boolean[] seen = new boolean[4];
         float[] full = {captain.getHealth()};
