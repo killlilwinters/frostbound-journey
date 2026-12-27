@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_tundra",
+  "function": "frostbound:wild_tundra_goose",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 1500,
+  "setup_ticks": 1,
+  "required": true
+}

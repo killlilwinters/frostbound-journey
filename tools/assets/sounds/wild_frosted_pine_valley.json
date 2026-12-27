@@ -1,0 +1,252 @@
+{
+  "entity.fir_hedgehog.ambient": {
+    "subtitle": "subtitles.frostbound.entity.fir_hedgehog.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.sniff",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.fir_hedgehog.hurt": {
+    "subtitle": "subtitles.frostbound.entity.fir_hedgehog.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.armadillo.hurt",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.fir_hedgehog.death": {
+    "subtitle": "subtitles.frostbound.entity.fir_hedgehog.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.armadillo.death",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.fir_hedgehog.sniff": {
+    "subtitle": "subtitles.frostbound.entity.fir_hedgehog.sniff",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.sniff",
+        "type": "event",
+        "pitch": 1,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.fir_hedgehog.whoops": {
+    "subtitle": "subtitles.frostbound.entity.fir_hedgehog.whoops",
+    "sounds": [
+      {
+        "name": "minecraft:entity.armadillo.hurt",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.fir_hedgehog.roll": {
+    "subtitle": "subtitles.frostbound.entity.fir_hedgehog.roll",
+    "sounds": [
+      {
+        "name": "minecraft:block.snow.step",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.fir_hedgehog.thump": {
+    "subtitle": "subtitles.frostbound.entity.fir_hedgehog.thump",
+    "sounds": [
+      {
+        "name": "minecraft:block.snow.place",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.fir_hedgehog.out": {
+    "subtitle": "subtitles.frostbound.entity.fir_hedgehog.out",
+    "sounds": [
+      {
+        "name": "minecraft:block.snow.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.3
+      },
+      {
+        "name": "minecraft:entity.snowball.throw",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.fir_hedgehog.again": {
+    "subtitle": "subtitles.frostbound.entity.fir_hedgehog.again",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fox.ambient",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.hollow_caroler.ambient": {
+    "subtitle": "subtitles.frostbound.entity.hollow_caroler.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.idle_ground",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.hollow_caroler.hurt": {
+    "subtitle": "subtitles.frostbound.entity.hollow_caroler.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.wool.hit",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.hollow_caroler.death": {
+    "subtitle": "subtitles.frostbound.entity.hollow_caroler.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block.wool.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.hollow_caroler.page": {
+    "subtitle": "subtitles.frostbound.entity.hollow_caroler.page",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.hollow_caroler.low": {
+    "subtitle": "subtitles.frostbound.entity.hollow_caroler.low",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.didgeridoo",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 1.6
+      }
+    ]
+  },
+  "entity.hollow_caroler.middle": {
+    "subtitle": "subtitles.frostbound.entity.hollow_caroler.middle",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.flute",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 1.6
+      }
+    ]
+  },
+  "entity.hollow_caroler.high": {
+    "subtitle": "subtitles.frostbound.entity.hollow_caroler.high",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.flute",
+        "type": "event",
+        "pitch": 1.12,
+        "volume": 1.6
+      }
+    ]
+  },
+  "entity.hollow_caroler.chord": {
+    "subtitle": "subtitles.frostbound.entity.hollow_caroler.chord",
+    "sounds": [
+      {
+        "name": "minecraft:entity.illusioner.cast_spell",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.bell.resonate",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.hollow_caroler.silenced": {
+    "subtitle": "subtitles.frostbound.entity.hollow_caroler.silenced",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:item.book.put",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.hollow_caroler.alone": {
+    "subtitle": "subtitles.frostbound.entity.hollow_caroler.alone",
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.flute",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.hollow_caroler.crack": {
+    "subtitle": "subtitles.frostbound.entity.hollow_caroler.crack",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.6
+      }
+    ]
+  }
+}

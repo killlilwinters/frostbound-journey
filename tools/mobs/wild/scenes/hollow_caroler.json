@@ -1,0 +1,33 @@
+{
+  "duration": 9.5,
+  "blocks": [
+    {"block": "snow_block", "at": [-5, -1, -4], "size": [11, 1, 8]},
+    {"block": "spruce_log", "at": [-1, 0, 3], "size": [1, 4, 1]}
+  ],
+  "actors": [
+    {"mob": "hollow_caroler", "variant": "low", "at": [-3.5, 0, -2.5], "yaw": -90,
+     "keys": [{"t": 0, "animation": "misc.idle", "walk_to": [-1.5, 0, -1.5], "then": {"yaw": -90, "animation": "misc.idle"}, "patience": 6},
+              {"t": 2.4, "animation": "misc.page", "at": [-1.5, 0, -1.5], "yaw": -90},
+              {"t": 3.6, "animation": "attack.sing"},
+              {"t": 7.4, "animation": "attack.chord"},
+              {"t": 8.6, "animation": "misc.idle"}]},
+    {"mob": "hollow_caroler", "variant": "middle", "at": [-3.5, 0, 0.6], "yaw": -90,
+     "keys": [{"t": 0, "animation": "misc.idle", "walk_to": [-1.5, 0, 0], "then": {"yaw": -90, "animation": "misc.idle"}, "patience": 6},
+              {"t": 2.4, "animation": "misc.page", "at": [-1.5, 0, 0], "yaw": -90},
+              {"t": 3.6, "animation": "misc.idle"},
+              {"t": 4.8, "animation": "attack.sing"},
+              {"t": 7.4, "animation": "attack.chord"},
+              {"t": 8.6, "animation": "misc.idle"}]},
+    {"mob": "hollow_caroler", "variant": "high", "at": [-3.5, 0, 2.8], "yaw": -90,
+     "keys": [{"t": 0, "animation": "misc.idle", "walk_to": [-1.5, 0, 1.5], "then": {"yaw": -90, "animation": "misc.idle"}, "patience": 6},
+              {"t": 2.4, "animation": "misc.page", "at": [-1.5, 0, 1.5], "yaw": -90},
+              {"t": 3.6, "animation": "misc.idle"},
+              {"t": 6.0, "animation": "attack.sing"},
+              {"t": 7.4, "animation": "attack.chord"},
+              {"t": 8.6, "animation": "misc.idle"}]},
+    {"mob": "workshop_elf", "at": [3.5, 0, 0], "yaw": 90,
+     "keys": [{"t": 0, "at": [3.5, 0, 0]},
+              {"t": 7.9, "at": [3.5, 0, 0]},
+              {"t": 8.3, "at": [4.9, 0, 0]}]}
+  ]
+}

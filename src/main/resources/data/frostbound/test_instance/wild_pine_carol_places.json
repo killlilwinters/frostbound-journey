@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_pine",
+  "function": "frostbound:wild_pine_carol_places",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 700,
+  "setup_ticks": 1,
+  "required": true
+}

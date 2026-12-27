@@ -1,0 +1,28 @@
+{
+  "duration": 21,
+  "blocks": [
+    {"block": "snow_block", "at": [-5, -1, -3], "size": [10, 1, 6]},
+    {"block": "spruce_log", "at": [-1, 0, 2], "size": [1, 3, 1]},
+    {"block": "frostbound:green_gift_block", "at": [-4, 0, 2]}
+  ],
+  "actors": [
+    {"mob": "parcel_goose", "at": [-3.5, 0, 1.5], "yaw": -90,
+     "keys": [{"t": 0, "animation": "misc.idle", "walk_to": [-1.2, 0, 1.2], "then": {"yaw": -60, "animation": "misc.inspect"}, "patience": 8},
+              {"t": 4.8, "walk_to": [1.2, 0, -0.5], "then": {"yaw": -90, "animation": "misc.tread"}, "patience": 8},
+              {"t": 8.6, "animation": "misc.lay", "at": [1.2, 0, -0.5], "yaw": -90},
+              {"t": 10.8, "animation": "misc.turn", "at": [1.2, 0, -0.5], "yaw": -90},
+              {"t": 11.8, "at": [1.45, 0, -0.5], "yaw": 90},
+              {"t": 12.0, "animation": "misc.pride"},
+              {"t": 13.8, "animation": "misc.notice"},
+              {"t": 15.4, "animation": "misc.tug"},
+              {"t": 17.8, "animation": "misc.snub", "at": [1.45, 0, -0.5], "yaw": 90},
+              {"t": 19.6, "walk_to": [3.6, 0, 1.6]}]},
+    {"mob": "goose_parcel", "variant": "green", "at": [0.5, 0, -0.5], "yaw": -90, "scale": 0.001,
+     "keys": [{"t": 10.09, "scale": 0.001, "at": [0.5, 0, -0.5]},
+              {"t": 10.1, "scale": 1, "at": [0.5, 0, -0.5]},
+              {"t": 10.1, "animation": "misc.land"},
+              {"t": 10.8, "animation": "misc.idle"},
+              {"t": 15.4, "animation": "misc.tug"},
+              {"t": 17.8, "animation": "misc.spoiled"}]}
+  ]
+}
