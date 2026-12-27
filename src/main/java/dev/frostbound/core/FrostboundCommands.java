@@ -52,6 +52,7 @@ public final class FrostboundCommands {
             .then(Commands.literal("village")
                 .then(Commands.literal("carols").executes(c -> say(c, VillageLife.now(c.getSource().getPlayerOrException(), true))))
                 .then(Commands.literal("present").executes(c -> say(c, VillageLife.now(c.getSource().getPlayerOrException(), false))))
+                .then(Commands.literal("scene").executes(c -> say(c, dev.frostbound.wild.WildSpawns.scene(c.getSource().getLevel(), c.getSource().getPosition()))))
                 .then(Commands.literal("supper").executes(c -> say(c, Raccoon.supper(c.getSource().getLevel(), c.getSource().getPosition()))))
                 .then(Commands.literal("stocking").executes(c -> {
                     ServerPlayer player = c.getSource().getPlayerOrException();

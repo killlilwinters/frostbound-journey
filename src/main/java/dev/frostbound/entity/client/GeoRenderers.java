@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * formulas on top, so everything keeps the classic Minecraft gait. Bone rotations are radians with X and Y negated.
  * GeckoLib mixes {@link GeoRenderState} into the vanilla states at runtime, hence the {@code R} intersections.
  */
-final class GeoRenderers {
+public final class GeoRenderers {
     private static final float DEG = Mth.DEG_TO_RAD;
     private static final DataTicket<Boolean> ICED = DataTicket.create("frostbound_iced", Boolean.class);
     private static final DataTicket<Boolean> ARMS_BUSY = DataTicket.create("frostbound_arms_busy", Boolean.class);
@@ -57,25 +57,25 @@ final class GeoRenderers {
     private GeoRenderers() {}
 
     /** Adds a rotation in Blockbench terms, like the animation files: positive x tips forward and down. */
-    static void turn(BoneSnapshots bones, String bone, float xRad, float yRad, float zRad) {
+    public static void turn(BoneSnapshots bones, String bone, float xRad, float yRad, float zRad) {
         bones.ifPresent(bone, b -> b.setRotX(b.getRotX() - xRad).setRotY(b.getRotY() - yRad).setRotZ(b.getRotZ() + zRad));
     }
 
-    static void show(BoneSnapshots bones, String bone, boolean visible) {
+    public static void show(BoneSnapshots bones, String bone, boolean visible) {
         bones.ifPresent(bone, b -> b.skipRender(!visible).skipChildrenRender(!visible));
     }
 
     /** Walks on two legs (or four, or none) and looks where it is looking. */
-    static class Walker<T extends LivingEntity & GeoEntity, R extends LivingEntityRenderState & GeoRenderState> extends GeoEntityRenderer<T, R> {
-        enum Gait { BIPED, HEAVY, QUADRUPED, NONE }
+    public static class Walker<T extends LivingEntity & GeoEntity, R extends LivingEntityRenderState & GeoRenderState> extends GeoEntityRenderer<T, R> {
+        public enum Gait { BIPED, HEAVY, QUADRUPED, NONE }
 
         private final Gait gait;
 
-        Walker(EntityRendererProvider.Context context, EntityType<? extends T> type, Gait gait, float shadow, boolean glows, boolean holdsItems) {
+        public Walker(EntityRendererProvider.Context context, EntityType<? extends T> type, Gait gait, float shadow, boolean glows, boolean holdsItems) {
             this(context, new DefaultedEntityGeoModel<>(BuiltInRegistries.ENTITY_TYPE.getKey(type)), gait, shadow, glows, holdsItems);
         }
 
-        Walker(EntityRendererProvider.Context context, GeoModel<T> model, Gait gait, float shadow, boolean glows, boolean holdsItems) {
+        public Walker(EntityRendererProvider.Context context, GeoModel<T> model, Gait gait, float shadow, boolean glows, boolean holdsItems) {
             super(context, model);
             this.gait = gait;
             this.shadowRadius = shadow;

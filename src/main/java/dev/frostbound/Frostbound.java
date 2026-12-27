@@ -67,6 +67,7 @@ public final class Frostbound {
         SweetModule.load();
         TaleItems.load();
         dev.frostbound.cotton.Cotton.load();
+        dev.frostbound.wild.Wild.load();
         SweetModule.init(modBus);
         KeeperModule.init(modBus);
         ModBlocks.BLOCKS.register(modBus);
@@ -95,6 +96,7 @@ public final class Frostbound {
         dev.frostbound.range.RangeModule.init(modBus);
         dev.frostbound.gift.GiftModule.init(modBus);
         dev.frostbound.cotton.Cotton.init(modBus);
+        dev.frostbound.wild.Wild.init(modBus);
         dev.frostbound.raid.RaidModule.init(modBus);
         dev.frostbound.camp.CampModule.init(modBus);
         dev.frostbound.haunt.HauntModule.init(modBus);

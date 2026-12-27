@@ -8,12 +8,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 SETS = ('wildlife', 'legion', 'garrison', 'citadel', 'keeper', 'warband', 'haunts', 'crew', 'presents', 'orchard')
 
 
-def rigs():
+def rigs(wild=True):
+    """All of them by name; those of the lands (tools/mobs/wild) too, unless somebody writes them himself."""
     out = {}
     for s in SETS:
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), s + '.py')):
             for f in importlib.import_module(s).ALL:
                 out[f.__name__] = f
+    if wild:
+        import wildkit
+        for land in wildkit.lands():
+            for name, one in land.CREATURES.items():
+                out[name] = one['rig']
     return out
 
 

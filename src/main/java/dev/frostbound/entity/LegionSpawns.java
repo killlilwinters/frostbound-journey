@@ -90,7 +90,7 @@ public final class LegionSpawns {
         return footing && (EntitySpawnReason.ignoresLightRequirements(reason) || level.getRawBrightness(pos, 0) > 8);
     }
 
-    private static boolean nightHunter(EntityType<? extends Mob> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
+    public static boolean nightHunter(EntityType<? extends Mob> type, ServerLevelAccessor level, EntitySpawnReason reason, BlockPos pos, RandomSource random) {
         if (natural(reason) && !marching(level.getLevel().getServer())) return false;
         return Monster.checkSurfaceMonstersSpawnRules(type, level, reason, pos, random);
     }

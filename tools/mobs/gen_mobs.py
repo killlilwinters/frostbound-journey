@@ -400,7 +400,7 @@ def arena():
 
 
 def main():
-    for name, make in rigs().items():
+    for name, make in rigs(wild=False).items():
         make().bake().export(ASSETS)
     for coat, colour in ((1, 'red'), (2, 'blue'), (3, 'brown')):      # the elf's other coats are only textures
         png(Image.fromarray(rigs()['workshop_elf'](coat).bake().texture), 'entity', 'workshop_elf_' + colour)
