@@ -124,6 +124,13 @@ public final class OutpostModule {
         return BALLISTA.get().defaultBlockState().setValue(FixtureBlock.FACING, look);
     }
 
+    /** One that does not shoot by itself: somebody of the crew has to stand at it. */
+    public static void crewedBallista(net.minecraft.world.level.WorldGenLevel level, net.minecraft.core.BlockPos at, net.minecraft.core.Direction look) {
+        level.setBlock(at, ballista(look), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        if (level.getBlockEntity(at) instanceof BallistaEntity bow) bow.crewed(true);
+        level.scheduleTick(at, BALLISTA.get(), 5);
+    }
+
     /** The cloth of the Legion, for whoever else pitches a tent. */
     public static net.minecraft.world.level.block.state.BlockState warBanner(net.minecraft.core.Direction look) {
         return BANNER.get().defaultBlockState().setValue(FixtureBlock.FACING, look);

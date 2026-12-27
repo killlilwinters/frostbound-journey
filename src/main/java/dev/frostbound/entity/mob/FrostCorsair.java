@@ -6,6 +6,7 @@ import dev.frostbound.effect.ChilledEffect;
 import dev.frostbound.entity.MobItems;
 import dev.frostbound.entity.ai.RepeaterGoal;
 import dev.frostbound.isle.IsleModule;
+import dev.frostbound.outpost.BallistaCrewGoal;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import org.jspecify.annotations.Nullable;
 
-/** Frost Corsair: one of the captain's men. Most of them have a cutlass, and the best shots a repeater that the Legion gave them. */
+/** Frost Corsair: one of the captain's men. Most of them have a cutlass, and the best shots a repeater that the Legion gave them. Any of them can shoot the great crossbows on deck. */
 public class FrostCorsair extends Spectre implements RepeaterGoal.Gunner {
     private static final EntityDataAccessor<Boolean> RELOADING = SynchedEntityData.defineId(FrostCorsair.class, EntityDataSerializers.BOOLEAN);
     private static final RawAnimation HUNT = looping("move.hunt"), AIM = looping("attack.aim"), RELOAD = RawAnimation.begin().thenPlayAndHold("attack.reload");
@@ -51,6 +52,7 @@ public class FrostCorsair extends Spectre implements RepeaterGoal.Gunner {
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        goalSelector.addGoal(2, new BallistaCrewGoal(this, this::notices, () -> triggerAnim("action", "swing")));
         goalSelector.addGoal(3, new RepeaterGoal<>(this));
         goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.15, true) {
             @Override public boolean canUse() { return !armed() && super.canUse(); }

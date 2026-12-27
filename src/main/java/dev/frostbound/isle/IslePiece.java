@@ -178,6 +178,7 @@ final class IslePiece extends StructurePiece {
                 level.setBlock(at, OutpostModule.ballista(look), Block.UPDATE_CLIENTS);
                 level.scheduleTick(at, OutpostModule.ballista(look).getBlock(), 5);
             }
+            case "crew_ballista" -> OutpostModule.crewedBallista(level, at, look);
             case "boat" -> add(level, EntityTypes.SPRUCE_BOAT, at, look);
             case "captain" -> post(level, "frost_pirate_captain", at, look, lamp, 9);
             case "corsair" -> arm(post(level, "frost_corsair", at, look, at, 11), false);

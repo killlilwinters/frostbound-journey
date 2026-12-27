@@ -318,9 +318,9 @@ abstract class GhostShip extends Canvas {
         for (int x = -18; x <= -16; x++) for (int z = -7; z <= -4; z++) set(x, HIGH + 2, z, AIR);
         for (int x = 17; x <= BOW + 3; x++) for (int z = -3; z <= -1; z++) set(x, HIGH + 2, z, AIR);
         set(-17, HIGH + 1, -2, BEAM + "y");
-        mark(-17, HIGH + 2, -2, "ice_ballista", N);
+        mark(-17, HIGH + 2, -2, "crew_ballista", N);
         set(16, HIGH + 1, -2, BEAM + "y");
-        mark(16, HIGH + 2, -2, "ice_ballista", E);
+        mark(16, HIGH + 2, -2, "crew_ballista", E);
         for (int[] g : new int[][]{{-6, -5}, {5, 5}, {-6, 5}}) if (get(g[0], f + 1, g[1]).equals(ROPE) || get(g[0], f + 1, g[1]).startsWith(BEAM)) set(g[0], f + 2, g[1], GLIM);
         set(8, f, 0, "barrel facing=up");
         set(9, f, 0, "barrel facing=east");

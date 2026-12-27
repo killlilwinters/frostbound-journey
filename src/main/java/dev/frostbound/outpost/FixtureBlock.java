@@ -104,7 +104,7 @@ class FixtureBlock extends HorizontalDirectionalBlock {
         } else level.scheduleTick(pos, this, 4);
     }
 
-    static void shoot(ServerLevel level, Vec3 origin, Vec3 direction, boolean heavy, Player owner) {
+    static void shoot(ServerLevel level, Vec3 origin, Vec3 direction, boolean heavy, LivingEntity owner) {
         var tip = PotionContents.createItemStack(Items.TIPPED_ARROW, Potions.SLOWNESS);
         Arrow bolt = new Arrow(level, origin.x, origin.y, origin.z, tip, null);
         if (owner != null) bolt.setOwner(owner);

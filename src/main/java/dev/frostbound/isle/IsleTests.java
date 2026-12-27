@@ -14,7 +14,9 @@ import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.registry.ModEffects;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,6 +27,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -54,6 +57,7 @@ final class IsleTests {
         tests.register("lamp_ward", () -> IsleTests::ward);
         tests.register("lamp_keeper", () -> IsleTests::keeper);
         tests.register("lamp_crew", () -> IsleTests::crew);
+        tests.register("lamp_gunner", () -> IsleTests::gunner);
         tests.register(bus);
     }
 
@@ -301,6 +305,55 @@ final class IsleTests {
             t.assertFalse(IsleModule.wearsTricorn(player), "Everybody wears his hat");
             player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(IsleModule.TRICORN.get()));
             t.assertTrue(IsleModule.wearsTricorn(player), "Nobody can wear his hat");
+            CitadelTests.leave(player);
+            t.succeed();
+        });
+    }
+
+    /** The great crossbow of the ship: nothing without a gunner, a gunner who runs to it and hits, silence when he falls, and another who takes it back. */
+    private static void gunner(GameTestHelper t) {
+        floor(t);
+        ServerLevel level = t.getLevel();
+        BlockPos at = t.absolutePos(new BlockPos(3, 3, 7));
+        t.setBlock(new BlockPos(3, 2, 7), Blocks.SPRUCE_LOG);
+        dev.frostbound.outpost.OutpostModule.crewedBallista(level, at, Direction.NORTH);
+        ServerPlayer player = fighter(t, new BlockPos(13, 2, 7));
+        var bolts = new HashMap<UUID, Entity>();
+        t.onEachTick(() -> {
+            for (var bolt : level.getEntitiesOfClass(Arrow.class, new AABB(at).inflate(16))) bolts.put(bolt.getUUID(), bolt.getOwner());
+            player.setDeltaMovement(Vec3.ZERO);
+        });
+        FrostCorsair[] crew = new FrostCorsair[2];
+        float[] before = {900};
+        t.runAfterDelay(70, () -> {
+            t.assertTrue(bolts.isEmpty(), "It shoots although nobody stands at it");
+            crew[0] = bring(t, ModEntities.FROST_CORSAIR.get(), new BlockPos(6, 2, 12));
+            crew[0].arm(false);
+            before[0] = player.getHealth();
+        });
+        t.runAfterDelay(210, () -> {
+            t.assertTrue(crew[0].position().distanceTo(Vec3.atBottomCenterOf(at.below())) < 1.7 && crew[0].getX() < at.getX() + 0.9, "He does not stand behind it but at " + crew[0].position().subtract(Vec3.atBottomCenterOf(at)));
+            t.assertTrue(!bolts.isEmpty() && bolts.values().stream().allMatch(o -> o == crew[0]), "He stands at " + crew[0].position().subtract(Vec3.atBottomCenterOf(at)) + " and shoots " + bolts.size() + " times, " + level.getBlockState(at));
+            t.assertTrue(player.getHealth() < before[0], "He never hits");
+            crew[0].discard();
+        });
+        t.runAfterDelay(216, bolts::clear);
+        t.runAfterDelay(320, () -> {
+            t.assertTrue(bolts.isEmpty(), "It goes on without him");
+            // somebody takes it, and goes away
+            level.getBlockState(at).useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+            t.assertTrue(bolts.isEmpty() && level.getBlockState(at).toString().contains("phase=3"), "A player cannot take it");
+            crew[1] = bring(t, ModEntities.FROST_CORSAIR.get(), new BlockPos(5, 2, 3));
+            crew[1].arm(true);
+        });
+        t.runAfterDelay(480, () -> {
+            t.assertTrue(bolts.values().stream().anyMatch(o -> o == crew[1]) && !level.getBlockState(at).toString().contains("phase=3"), "Nobody takes it back: he is at " + crew[1].position().subtract(Vec3.atBottomCenterOf(at)) + " after " + crew[1].getTarget() + " at " + player.position().subtract(Vec3.atBottomCenterOf(at)) + ", " + level.getBlockState(at) + ", " + bolts.size() + " bolts, " + crew[1].goalSelector.getAvailableGoals().stream().filter(net.minecraft.world.entity.ai.goal.WrappedGoal::isRunning).map(g -> g.getGoal().getClass().getSimpleName()).toList());
+            // and whoever comes close has to be fought by hand
+            player.teleportTo(at.getX() + 2.5, at.getY() - 1, at.getZ() + 0.5);
+        });
+        t.runAfterDelay(500, () -> {
+            t.assertTrue(crew[1].getTarget() == player && crew[1].isAggressive(), "He stays at it while somebody stands before him, after " + crew[1].getTarget());
+            crew[1].discard();
             CitadelTests.leave(player);
             t.succeed();
         });

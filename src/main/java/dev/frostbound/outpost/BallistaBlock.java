@@ -1,6 +1,7 @@
 package dev.frostbound.outpost;
 
 import dev.frostbound.config.FrostboundConfig;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -9,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -23,7 +25,10 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
-/** The foot is this block and stays as it was put down. The bow is a {@link BallistaEntity} and turns: after whoever it is shooting at, or to where the player who fires it looks. */
+/**
+ * The foot is this block and stays as it was put down. The bow is a {@link BallistaEntity} and turns: after whoever it is shooting at, or to where the player who fires it looks.
+ * Those on the ship need one of the crew to shoot them, see {@link BallistaCrewGoal}.
+ */
 final class BallistaBlock extends FixtureBlock implements EntityBlock {
     /** From here on a line leaves the block of the ballista itself, whichever way it goes. */
     private static final double OUT = 0.9;
@@ -47,7 +52,7 @@ final class BallistaBlock extends FixtureBlock implements EntityBlock {
             change(level, pos, state, 0, 10);
             return;
         }
-        ServerPlayer target = target(level, ballista);
+        ServerPlayer target = ballista.deserted() ? null : target(level, ballista, ballista.foes());
         ballista.follow(target);
         if (target == null) change(level, pos, state, 0, 20);
         else if (phase == 0) {
@@ -60,19 +65,19 @@ final class BallistaBlock extends FixtureBlock implements EntityBlock {
             change(level, pos, state, 1, 26);
         } else {
             Vec3 direction = ballista.direction();
-            shoot(level, muzzle(level, ballista.pivot(), direction), direction, true, null);
+            shoot(level, muzzle(level, ballista.pivot(), direction), direction, true, ballista.gunner());
             change(level, pos, state, 2, 90);
         }
     }
 
     /** The nearest player it can see and tilt its bow to. */
-    private static ServerPlayer target(ServerLevel level, BallistaEntity ballista) {
+    static ServerPlayer target(ServerLevel level, BallistaEntity ballista, Predicate<LivingEntity> foes) {
         double nearest = FrostboundConfig.SERVER.ballistaRange.get();
         ServerPlayer target = null;
         for (ServerPlayer player : level.players()) {
             Vec3 eye = player.getEyePosition(), pivot = ballista.pivot();
             double distance = pivot.distanceTo(eye);
-            if (player.isCreative() || player.isSpectator() || !player.isAlive() || distance > nearest
+            if (player.isCreative() || player.isSpectator() || !player.isAlive() || !foes.test(player) || distance > nearest
                     || player.getY() < ballista.getBlockPos().getY() - 24 || !level.canSeeSky(player.blockPosition().above())) continue;
             Vec3 direction = eye.subtract(pivot).normalize();
             if (!BallistaEntity.tiltsTo(direction)) continue;

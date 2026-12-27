@@ -117,12 +117,6 @@ def glacial_cutlass():
     ], {**ICE, **WOOD, 'k': '#1f4058', 'c': '#8fe4ee', 'G': '#c2a055', 'H': '#ecd58c'})
 
 
-def _line(img, a, b, colour):
-    n = int(max(abs(a[0] - b[0]), abs(a[1] - b[1]))) or 1
-    for i in range(n + 1):
-        dot(img, round(a[0] + (b[0] - a[0]) * i / n), round(a[1] + (b[1] - a[1]) * i / n), colour)
-
-
 CRYSTAL_BOW = {'k': '#122c48', 'd': '#1f4f7c', 'm': '#3f82b4', 'l': '#7fbcd8', 'w': '#dcf3f7', 'K': '#2b1f1c', 'g': '#6b4a35', 'G': '#8f6a4a'}
 # The upper limb at rest, half drawn and fully drawn: it bends towards the string. The lower limb mirrors it.
 LIMBS = [[
@@ -181,47 +175,73 @@ def crystalline_bow(pull=-1):
     return img
 
 
+# Dark steel all over: a flat bow with blunt, hooked ends, three slits of ice side by side behind it for the three bolts of a burst, a broad fore-part up to where the drawn string is
+# held (12, 12), and a slim grip behind that. No more than twelve tones with a load on it, or surfaces.calm() joins some of them and the frames no longer match.
+REPEATER = [
+    '................',
+    '........mmmgk...',
+    '......mllggkkk..',
+    '....mmlggkk.....',
+    '...mggIk........',
+    '...mgIXSk.......',
+    '..mlIXVXSk......',
+    '..mgkSXVXSk.....',
+    '.mlg.kSXVXSk....',
+    '.mgk..kSXVXSk...',
+    '.mgk...kSXVSk...',
+    '.gk.....kSXSk...',
+    '.gkk.....kkkXk..',
+    '..k.........kXk.',
+    '............kglk',
+    '.............kk.']
+REPEATER_COLORS = dict(k='#191f27', g='#36414d', m='#4e5b69', l='#6b7a89', I='#6ea5bd', S='#29313b', X='#3a4450', V='#1c232b', a='#4e5b69', b='#718494', c='#9db3c1')
+# The upper half of the string, from the bow to where it is held; the lower half mirrors it. It runs where the game's own crossbow has it.
+REPEATER_STRINGS = {
+    'standby': [(12, 3), (11, 4), (10, 5), (9, 6), (8, 7)],
+    'pulling_0': [(12, 3), (12, 4), (11, 5), (10, 6), (10, 7), (9, 8), (9, 9)],
+    'pulling_1': [(12, 3), (12, 4), (11, 5), (11, 6), (11, 7), (11, 8), (10, 9), (10, 10)],
+    'pulling_2': [(12, y) for y in range(3, 13)],
+}
+# Three bolts at once: the middle one with the bright tip, and the points of the two beside it.
+VOLLEY = [
+    '................',
+    '.w..............',
+    '..wa............',
+    '..aw............',
+    '....t.i.........',
+    '.....tj.........',
+    '....ijtj........',
+    '......jtj.......',
+    '.......jtj......',
+    '........jtj.....',
+    '.........jt.....',
+    '...........f....']
+VOLLEY_COLORS = dict(w='#e9fdff', a='#a7efff', i='#a7efff', t='#7fa9bb', j='#3f5a6b', f='#9db3c1')
+FLARE = [
+    'wab.............',
+    'aabbd...........',
+    'bbabbd..........',
+    '.dbbYYd.........',
+    '..dbYbbd........',
+    '...ddbbd........',
+    '....dbdt........',
+    '......dtj.......',
+    '.......jtj......',
+    '........jtj.....',
+    '.........jtj....',
+    '..........jt....']
+FLARE_COLORS = dict(w='#e9fdff', a='#a7dfec', b='#5a9db8', d='#36414d', Y='#b0935a', t='#718494', j='#29313b')
+
+
 def frost_repeater(stage='standby'):
-    img = art([
-        '................',
-        '.........kk.....',
-        '......kkkGGk....',
-        '....kkGGGgkk....',
-        '...kGGggkk......',
-        '..kwGgSSk.......',
-        '..kGgSLSSk......',
-        '..kGkSSLSSk.....',
-        '.kGgk.SSLSSk....',
-        '.kGgk..SSLSSk...',
-        '.kGk....SSLSSk..',
-        '.kGk.....SSISSk.',
-        '..k.......SSISk.',
-        '...........SSkSk',
-        '............kSSk',
-        '.............kk.',
-    ], {'k': '#0f141b', 'G': '#59697a', 'g': '#36424f', 'S': '#2b323c', 'L': '#4f8fb8', 'I': '#1a2027', 'w': '#d6f4ff'})
-    string = '#7d95a8'
-    if stage == 'standby':
-        _line(img, (11, 3), (7, 7), string)
-        _line(img, (7, 7), (3, 11), string)
-        dot(img, 7, 7, '#cfe9f6')
-    else:
-        back = {'pulling_0': (9, 9), 'pulling_1': (10, 10)}.get(stage, (12, 12))
-        _line(img, (11, 3), back, string)
-        _line(img, back, (3, 11), string)
-        dot(img, *back, '#cfe9f6')
+    """The states of the game's own crossbow. Only the string and the load change from one to the next."""
+    img = art(REPEATER, REPEATER_COLORS)
+    for i, (x, y) in enumerate(REPEATER_STRINGS.get(stage, REPEATER_STRINGS['pulling_2'])):
+        tone = REPEATER_COLORS['c' if x - y < 2 else 'a' if i < 2 else 'b']         # dark at the bow, pale where it lies on the stock
+        dot(img, x, y, tone)
+        dot(img, y, x, tone)
     if stage in ('arrow', 'firework'):
-        for i in range(2, 11):
-            c = '#e9fdff' if i < 4 else ('#53d6f5' if i % 2 else '#2f9fd0')
-            if stage == 'firework':
-                c = '#e8f2f7' if i % 3 == 0 else '#3aa7d9'
-            dot(img, i, i, c)
-        dot(img, 3, 2, '#a7efff')
-        dot(img, 2, 3, '#a7efff')
-        dot(img, 1, 1, '#ffffff')
-        if stage == 'firework':
-            for x, y in ((1, 2), (2, 1), (1, 3), (3, 1)):
-                dot(img, x, y, '#6fd3f7')
+        img.alpha_composite(art(VOLLEY, VOLLEY_COLORS) if stage == 'arrow' else art(FLARE, FLARE_COLORS))
     return img
 
 

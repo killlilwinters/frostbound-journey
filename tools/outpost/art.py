@@ -124,70 +124,70 @@ def tablet(slab, corner, sign):
     return im
 
 
-# Limbs of cold iron, a stock of dark spruce, and a piece of ice where the two meet.
+# Slim limbs of cold iron with a piece of ice where they meet, and a stock of dark spruce: broad and in two tones as far as the drawn string is held (12,12), and right behind that
+# a slim, darker grip. The lower limb mirrors the upper one, so the light from the upper left falls right on both.
 CROSSBOW = [
-    "............ddk.",
-    ".......dddddlwk.",
-    ".....ddlllmmmmk.",
-    "...GGlmmmmkkkkk.",
-    "...GWGmkkk......",
-    "..dGGgSSK.......",
-    "..dlmSSLSK......",
-    ".dlmkSLSLSK.....",
-    ".dlmkKSLSLSK....",
-    ".dlmk.KSLSLSK...",
-    ".dmmk..KSLSLSK..",
-    ".dmk....KSLSLSK.",
-    "dlmk.....KSLSLSK",
-    "dwmk......KSLSSK",
-    "kkkk.......KSSSK",
-    "............KKK."]
-CROSSBOW_COLORS = dict(k="#1d3341", d="#3c6376", m="#5f8ba0", l="#93b9c8", w="#d3e8ec", K="#1a1109", S="#4a3220", L="#6a4a2e", g="#236f86", G="#62c3cf", W="#e0fbf8")
-# The upper half of the string, from the limb to where it is held; the lower half mirrors it.
+    "............mk..",
+    "........dmllwk..",
+    "......dmlmmmkk..",
+    "...GGmlmkkkk....",
+    "...GWgmk........",
+    "..dmggLSK.......",
+    "..mlmLLSLK......",
+    ".dlmkSLDLSK.....",
+    ".mmk.KLLDLSK....",
+    ".lmk..KSLDLSK...",
+    ".lmk...KSLDSK...",
+    ".lmk....KSLSK...",
+    "mwkk.....KKKDK..",
+    "kkk.........KSK.",
+    "............KDSK",
+    ".............KK."]
+CROSSBOW_COLORS = dict(k="#2f4f5e", d="#456c7e", m="#6590a4", l="#8fb4c2", w="#c0dbe1", K="#1d140d", S="#4a3323", L="#634732", D="#38261a", g="#3b8297", G="#6fbecb", W="#d5f3f3", a="#46535b", b="#66757d", c="#8c9ca3")
+# The upper half of the string, from the limb to where it is held; the lower half mirrors it. It runs where the game's own crossbow has it.
 STRINGS = {
-    "standby": [(12,4), (11,5), (10,6), (9,7), (8,8)],
-    "pulling_0": [(12,4), (12,5), (11,6), (11,7), (10,8), (9,9)],
-    "pulling_1": [(12,4), (12,5), (12,6), (11,7), (11,8), (11,9), (10,10)],
-    "pulling_2": [(12,y) for y in range(4,13)],
+    "standby": [(12, 3), (11, 4), (10, 5), (9, 6), (8, 7)],
+    "pulling_0": [(12, 3), (12, 4), (11, 5), (10, 6), (10, 7), (9, 8), (9, 9)],
+    "pulling_1": [(12, 3), (12, 4), (11, 5), (11, 6), (11, 7), (11, 8), (10, 9), (10, 10)],
+    "pulling_2": [(12, y) for y in range(3, 13)],
 }
 BOLT = [
     "................",
-    ".wwi............",
-    ".wWii...........",
-    ".iiit...........",
-    "..itTt..........",
-    "....tTt.........",
-    ".....tTt........",
-    "......tTt.......",
+    "................",
+    "..wW............",
+    "..Wii...........",
+    "..ittT..........",
+    "....TtT.........",
+    ".....TtT........",
+    "......TtT.......",
+    ".......TtT......",
+    "........TtT.....",
+    ".........Tff....",
+    "..........fi...."]
+BOLT_COLORS = dict(w="#f0fafa", W="#cbe6ea", i="#7db9c6", t="#a08558", T="#6a5335", f="#b9ccd0")
+ROCKET = [
+    "YYr.............",
+    "YRRRk...........",
+    "rRoRRk..........",
+    ".kRRYYk.........",
+    "..kRYRRk........",
+    "...kkRRk........",
+    "....kRkt........",
+    "......ktT.......",
     ".......tTt......",
     "........tTt.....",
-    ".........tTf....",
-    "..........ffi...",
-    "...........i...."]
-BOLT_COLORS = dict(w="#f2fcfb", W="#bfe9ee", i="#5fb3c6", t="#6b5538", T="#a58a5c", f="#cfdcdf")
-ROCKET = [
-    ".rr.............",
-    "rRRr............",
-    "rRRRr...........",
-    ".rRRrk..........",
-    "..rrYYk.........",
-    "....YRrk........",
-    ".....kRYk.......",
-    "......kYtk......",
-    ".......ktTt.....",
     ".........tTt....",
-    "..........tTt...",
-    "...........tt..."]
-ROCKET_COLORS = dict(r="#8f2a24", R="#c04a3c", k="#4a1613", Y="#e0b452", t="#2f2018", T="#7d6a4a")
+    "..........tt...."]
+ROCKET_COLORS = dict(r="#7e2b23", R="#a8453a", o="#c26452", k="#4b1c17", Y="#c49d55", t="#2b1f18", T="#6d5a40")
 
 
 def crossbow(stage):
-    """The states of the game's own crossbow: at rest, drawn in three steps, and loaded with an arrow or a rocket."""
+    """The states of the game's own crossbow: at rest, drawn in three steps, and loaded with an arrow or a rocket. Only the string and the load change from one to the next."""
     im = drawn(CROSSBOW, CROSSBOW_COLORS)
-    string = STRINGS.get(stage, STRINGS["pulling_2"])
-    for x, y in string:
+    for i, (x, y) in enumerate(STRINGS.get(stage, STRINGS["pulling_2"])):
+        tone = "c" if x-y < 2 else "a" if i < 2 else "b"                            # dark at the limb, pale where it lies on the stock
         for at in ((x,y), (y,x)):
-            im.putpixel(at, rgb(CROSSBOW_COLORS["l"] if (x,y) == string[-1] else "#5c6b74"))
+            im.putpixel(at, rgb(CROSSBOW_COLORS[tone]))
     if stage in ("arrow", "firework"):
         im.alpha_composite(drawn(BOLT, BOLT_COLORS) if stage == "arrow" else drawn(ROCKET, ROCKET_COLORS))
     return im

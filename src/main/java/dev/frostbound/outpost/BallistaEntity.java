@@ -1,5 +1,6 @@
 package dev.frostbound.outpost;
 
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
@@ -7,6 +8,8 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -15,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** Where the bow of a ballista points. The server decides, and every client turns the bow there smoothly. */
 final class BallistaEntity extends BlockEntity {
@@ -27,6 +31,10 @@ final class BallistaEntity extends BlockEntity {
     private float shownYaw, shownPitch, lastYaw, lastPitch;
     private boolean told;
     private int target = -1;
+    private boolean crewed, ready;
+    private @Nullable Mob gunner;
+    private Predicate<LivingEntity> foes = who -> true;
+    private long seen;
 
     BallistaEntity(BlockPos pos, BlockState state) {
         super(OutpostModule.BALLISTA_ENTITY.get(), pos, state);
@@ -57,6 +65,35 @@ final class BallistaEntity extends BlockEntity {
         if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
+    // ---- the crew
+    /** Whether it needs somebody to shoot it. The ones on the towers of the Legion shoot by themselves. */
+    boolean crewed() { return crewed; }
+
+    void crewed(boolean now) {
+        crewed = now;
+        setChanged();
+    }
+
+    /** Somebody is on his way to it, or stands at it already. He has to say so every tick, and whom he would shoot. */
+    void man(Mob who, boolean there, Predicate<LivingEntity> foes) {
+        gunner = who;
+        this.foes = foes;
+        ready = there;
+        seen = level == null ? 0 : level.getGameTime();
+    }
+
+    void leave(Mob who) { if (gunner == who) gunner = null; }
+
+    @Nullable Mob gunner() {
+        if (gunner != null && (!gunner.isAlive() || level == null || level.getGameTime() - seen > 5)) gunner = null;
+        return gunner;
+    }
+
+    Predicate<LivingEntity> foes() { return crewed ? foes : who -> true; }
+
+    /** Nobody stands at it who should. */
+    boolean deserted() { return crewed && (gunner() == null || !ready); }
+
     /** Keeps the bow on this player until told otherwise. */
     void follow(ServerPlayer player) {
         target = player == null ? -1 : player.getId();
@@ -65,7 +102,7 @@ final class BallistaEntity extends BlockEntity {
 
     static void follow(Level level, BlockPos pos, BlockState state, BallistaEntity ballista) {
         if (ballista.target < 0 || level.getGameTime() % 2 != 0) return;
-        if (state.getValue(FixtureBlock.PHASE) != 3 && level instanceof ServerLevel server && server.getEntity(ballista.target) instanceof ServerPlayer player && player.isAlive()) ballista.follow(player);
+        if (state.getValue(FixtureBlock.PHASE) != 3 && !ballista.deserted() && level instanceof ServerLevel server && server.getEntity(ballista.target) instanceof ServerPlayer player && player.isAlive()) ballista.follow(player);
         else ballista.target = -1;
     }
 
@@ -88,12 +125,14 @@ final class BallistaEntity extends BlockEntity {
         super.saveAdditional(out);
         out.putFloat("yaw", yaw);
         out.putFloat("pitch", pitch);
+        if (crewed) out.putBoolean("crewed", true);
     }
 
     @Override protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         yaw = input.getFloatOr("yaw", yaw);
         pitch = input.getFloatOr("pitch", pitch);
+        crewed = input.getBooleanOr("crewed", false);
         if (told) return;
         // the first thing a client hears about it is how it stands, not a turn
         told = true;

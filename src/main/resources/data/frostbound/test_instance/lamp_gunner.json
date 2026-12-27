@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "frostbound:lamp_gunner",
+  "environment": "frostbound:ship",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 600,
+  "setup_ticks": 1,
+  "required": true
+}
