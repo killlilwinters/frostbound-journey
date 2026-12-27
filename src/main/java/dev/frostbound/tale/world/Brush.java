@@ -17,8 +17,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.AbstractCandleBlock;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.BaseTorchBlock;
 import net.minecraft.world.level.block.Block;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.level.block.CarpetBlock;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -136,7 +139,11 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
     }
 
     private boolean noted(BlockPos p, BlockState s) {
-        if (joins(s) || light(s)) joints.add(p.immutable());
+        if (joins(s) || light(s) || s.getBlock() instanceof ChestBlock) joints.add(p.immutable());
+        else for (Direction d : Direction.Plane.HORIZONTAL) {                      // a fence or a pane that was here first has to notice the new block, or the hole where one was
+            BlockPos q = p.relative(d);
+            if (get(q).getBlock() instanceof CrossCollisionBlock) joints.add(q);
+        }
         // nobody opens a barrel for nothing: whatever is not filled by its builder holds the odds and ends of a household
         if (s.is(Blocks.BARREL) || s.is(CandleBlocks.WAX_SEALED_CRATE.get())) FeatureUtil.stockContainer(level, p, HOUSEHOLD, p.asLong());
         return true;
@@ -165,6 +172,7 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
         for (BlockPos p : all) {
             BlockState s = get(p);
             if (light(s) && (leansOut(p, s) || !s.canSurvive(level, p))) FeatureUtil.setForce(level, p, AIR);
+            else if (s.getBlock() instanceof ChestBlock) unblock(p, s);
         }
         for (BlockPos p : all) {
             BlockState s = get(p);
@@ -172,6 +180,17 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
             BlockState now = Block.updateFromNeighbourShapes(s, level, p);
             if (now != s && !now.isAir()) FeatureUtil.setForce(level, p, now);
         }
+    }
+
+    /** A chest does not open under a whole block. Whatever ended up like that becomes a barrel with the same things in it, unless it is buried on all sides and meant to be dug for. */
+    private void unblock(BlockPos p, BlockState s) {
+        if (!reach(p) || !get(p.above()).isRedstoneConductor(level, p.above()) || Direction.stream().allMatch(d -> get(p.relative(d)).canOcclude())) return;
+        if (!(level.getBlockEntity(p) instanceof RandomizableContainer chest)) return;
+        ResourceKey<LootTable> table = chest.getLootTable();
+        long seed = chest.getLootTableSeed();
+        FeatureUtil.set(level, p, AIR);
+        FeatureUtil.set(level, p, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, s.getValue(ChestBlock.FACING)));
+        if (table != null) FeatureUtil.stockContainer(level, p, table, seed);
     }
 
     boolean force(BlockPos p, Supplier<? extends Block> block) {

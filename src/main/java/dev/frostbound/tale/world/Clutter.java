@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.GrindstoneBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -190,7 +189,7 @@ final class Clutter {
             p.put(u - 1, v - 2, y, bed.setValue(BedBlock.PART, BedPart.HEAD));
         }
         if (chest != null) {
-            p.put(u + 1, v - 2, y, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, p.ahead));
+            p.put(u + 1, v - 2, y, barrel(p.right.getOpposite()));                                            // no chest: under the slope of the cloth its lid would not open
             b.stock(p.at(u + 1, v - 2, y), chest);
         }
         b.hang(p.at(u, v - 1, y + 1), 0, HarborBlocks.HARBOR_STORM_LANTERN);

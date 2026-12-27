@@ -136,7 +136,7 @@ public record FrozenCaveRiverFeature(ResourceKey<NormalNoise> course, float rive
         for (int y = c.floor; y > c.floor - 4; y--) {
             at.setY(y);
             BlockState here = level.getBlockState(at);
-            if (here.isAir() || !here.getFluidState().isEmpty() || isRock(here)) {
+            if ((here.isAir() || !here.getFluidState().isEmpty() || isRock(here)) && !FeatureUtil.overChest(level, at)) {
                 FeatureUtil.setForce(level, at, river ? ice(c.floor - y) : y == c.floor || y == c.floor - 1 && c.rise() > 1 ? bank(random, level, x, z, c) : Blocks.DEEPSLATE.defaultBlockState());
             }
         }
@@ -198,6 +198,10 @@ public record FrozenCaveRiverFeature(ResourceKey<NormalNoise> course, float rive
             BlockState crystal = CRYSTALS.get(hue[x][z]).get().defaultBlockState();
             for (int y = base; y != end; y += out) {
                 p.setY(y);
+                if (FeatureUtil.overChest(level, p)) {
+                    end = y;
+                    break;
+                }
                 if (y == base || level.getBlockState(p).isAir()) FeatureUtil.setForce(level, p, crystal);
             }
             BlockState cluster = CLUSTERS.get(hue[x][z]).get().defaultBlockState();

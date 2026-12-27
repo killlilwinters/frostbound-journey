@@ -46,6 +46,17 @@ public final class FeatureUtil {
         return set(level, pos, state);
     }
 
+    /** Moves {@code at} so far along one axis that a shape reaching from {@code from} to {@code to} beside it stays in the chunks that may be written now. */
+    public static BlockPos inside(BlockPos at, Direction.Axis axis, int from, int to) {
+        int in = at.get(axis) & 15, moved = Math.max(-16 - from, Math.min(31 - to, in));
+        return at.relative(axis, moved - in);
+    }
+
+    /** Whether a chest of a buried room stands right below. It would not open under a whole block. */
+    static boolean overChest(WorldGenLevel level, BlockPos pos) {
+        return level.getBlockState(pos.below()).getBlock() instanceof net.minecraft.world.level.block.ChestBlock;
+    }
+
     public static boolean isOpen(BlockState s) {
         return s.isAir() || (s.canBeReplaced() && s.getFluidState().isEmpty());
     }

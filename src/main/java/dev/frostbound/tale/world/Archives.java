@@ -106,7 +106,7 @@ final class Archives {
         if (arch || b.chance(0.4)) b.hang(p.at(arch ? 0 : b.any(-1, 1), v0 + wide / 2, h - 1), arch ? 1 : 0, LAMP);
     }
 
-    /** A length of wall that still stands among the trees. Some hide a chest where the stones are cracked. */
+    /** A length of wall that still stands among the trees. Some hide a barrel where the stones are cracked. */
     static boolean ruin(Brush b) {
         if (b.unevenness(6) > 5 || shelvesNear(b, 9)) return false;
         int bays = b.in(1, 3);
@@ -120,7 +120,7 @@ final class Archives {
 
     /** Behind cracked bricks in the foot of a pier. */
     private static void hoard(Plan p, int v) {
-        p.put(0, v, 1, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, p.right));
+        p.put(0, v, 1, Clutter.barrel(p.right));                                                          // the pier stands on it, so a chest would never open
         p.b.stock(p.at(0, v, 1), "archive_cache");
         p.put(1, v, 1, Blocks.CRACKED_STONE_BRICKS);
         p.put(1, v + 1, 1, Blocks.CRACKED_STONE_BRICKS);
