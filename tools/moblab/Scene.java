@@ -8,10 +8,12 @@ import static moblab.Assets.*;
 final class Scene {
     final JsonObject data;
     final Assets assets;
+    final Routes routes;
     final List<Quad> fixed=new ArrayList<>();
     final Map<String,Rig> rigs=new HashMap<>();
-    Scene(Assets assets,JsonElement value) throws IOException {
+    Scene(Assets assets,JsonElement value,JsonObject options) throws IOException {
         this.assets=assets;
+        routes=new Routes(assets);
         if(value.isJsonObject()) data=value.getAsJsonObject();
         else {
             String path=value.getAsString();
@@ -29,15 +31,22 @@ final class Scene {
             JsonObject b=element.getAsJsonObject();
             V start=V.read(b.get("at")),size=b.has("size")?V.read(b.get("size")):V.ONE;
             require(size.x>=1 && size.y>=1 && size.z>=1 && size.x*size.y*size.z<=512,"Invalid block fill");
-            for(int x=0;x<size.x;x++) for(int y=0;y<size.y;y++) for(int z=0;z<size.z;z++)
-                blocks.add(fixed,str(b,"block","snow_block"),start.add(new V(x,y,z)));
+            for(int x=0;x<size.x;x++) for(int y=0;y<size.y;y++) for(int z=0;z<size.z;z++) {
+                V at=start.add(new V(x,y,z));
+                String name=str(b,"block","snow_block");
+                blocks.add(fixed,name,at);
+                routes.add(name,at,b);
+            }
         }
         for(JsonElement element:arr(data,"actors")) {
             JsonObject actor=element.getAsJsonObject();
+            Rig rig=null;
             if(actor.has("mob")) {
                 String name=str(actor,"mob",""),variant=str(actor,"variant","");
-                rigs.put(name+":"+variant,assets.rig(name,variant));
+                rig=assets.rig(name,variant);
+                rigs.put(name+":"+variant,rig);
             }
+            routes.prepare(actor,rig,num(options,"time",0)+num(options,"duration",num(data,"duration",2)));
         }
     }
     static JsonObject pose(JsonObject source,double time) {
@@ -64,6 +73,7 @@ final class Scene {
             }
             if(key.has("animation")) animationStart=t;
             key.entrySet().forEach(e->{if(e.getValue().isJsonNull()) state.remove(e.getKey()); else state.add(e.getKey(),e.getValue());});
+            if(key.has("heading")) state.add("yaw",key.get("heading"));
             prev=t;
         }
         state.addProperty("local",time-animationStart+num(state,"offset",0));

@@ -24,7 +24,7 @@ class Preview {
         view=str(o,"yaw",str(o,"view","three_quarter"));
         time=num(o,"time",0);
         size=count(o,"size",sheet?288:640,64,sheet?640:1280);
-        scene=o.has("scene")?new Scene(assets,o.get("scene")):null;
+        scene=o.has("scene")?new Scene(assets,o.get("scene"),o):null;
         if(scene==null) {
             String[] names=str(o,"mob","").split(",");
             require(names.length<=10,"At most ten creatures");

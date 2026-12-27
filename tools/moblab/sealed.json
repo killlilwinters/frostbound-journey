@@ -1,0 +1,15 @@
+{
+  "duration": 3,
+  "blocks": [
+    {"block": "snow_block", "at": [-2, -1, -2], "size": [6, 1, 5]},
+    {"block": "spruce_planks", "at": [-1, 0, -1], "size": [3, 2, 1]},
+    {"block": "spruce_planks", "at": [-1, 0, 1], "size": [3, 2, 1]},
+    {"block": "spruce_planks", "at": [-1, 0, 0], "size": [1, 2, 1]},
+    {"block": "spruce_planks", "at": [1, 0, 0], "size": [1, 2, 1]}
+  ],
+  "actors": [
+    {"mob": "raccoon", "at": [2.6, 0, 0.5], "yaw": 90,
+     "keys": [{"t": 0.2, "walk_to": [0.5, 0, 0.5], "then": {"animation": "wash"}, "otherwise": {"animation": "search"}}]},
+    {"item": "cookie", "at": [0.5, 0.1, 0.5], "pitch": 80}
+  ]
+}

@@ -24,24 +24,31 @@ final class Check {
         }
     }
     static final Pattern HITBOX=Pattern.compile("registerEntityType\\(\\s*\"([a-z_0-9]+)\"[^;]*?\\.sized\\(([.0-9]+)[fF]?,\\s*([.0-9]+)");
-    void hitbox(Assets a,Rig r,List<Box> boxes) throws IOException {
-        if(boxes.isEmpty()) return;
+    static V dimensions(Assets a,String name) throws IOException {
+        if(name.equals("player")) return new V(.6,1.8,.6);
         for(String path:List.of("entity/ModEntities","cotton/Cotton","gift/GiftModule","citadel/CitadelModule","sweet/SweetModule","keeper/KeeperModule")) {
             byte[] data=a.bytes("src/main/java/dev/frostbound/"+path+".java");
             if(data==null) continue;
             Matcher matches=HITBOX.matcher(new String(data,java.nio.charset.StandardCharsets.UTF_8));
-            while(matches.find()) if(matches.group(1).equals(r.name)) {
+            while(matches.find()) if(matches.group(1).equals(name)) {
                 double width=Double.parseDouble(matches.group(2)),height=Double.parseDouble(matches.group(3));
-                double span=0,top=-1e6,low=1e6;
-                for(Box b:boxes) for(V p:b.points) {
-                    span=max(span,abs(p.x)*2/16); top=max(top,p.y/16); low=min(low,p.y/16);
-                }
-                String report=fmt("visible %.2f x %.2f, registered %.2f x %.2f blocks",span,top-low,width,height);
-                if((top-low)/height>2 || (top-low)/height<.48 || span/width>3.5) note("hitbox",report);
-                else dimensions=report;
-                return;
+                return new V(width,height,width);
             }
         }
+        return null;
+    }
+    void hitbox(Assets a,Rig r,List<Box> boxes) throws IOException {
+        if(boxes.isEmpty()) return;
+        V size=dimensions(a,r.name);
+        if(size==null) return;
+        double width=size.x,height=size.y;
+        double span=0,top=-1e6,low=1e6;
+        for(Box b:boxes) for(V p:b.points) {
+            span=max(span,abs(p.x)*2/16); top=max(top,p.y/16); low=min(low,p.y/16);
+        }
+        String report=fmt("visible %.2f x %.2f, registered %.2f x %.2f blocks",span,top-low,width,height);
+        if((top-low)/height>2 || (top-low)/height<.48 || span/width>3.5) note("hitbox",report);
+        else dimensions=report;
     }
     String dimensions="";
     void animation(Rig rig,Clip clip) {

@@ -68,6 +68,7 @@ public final class Moblab {
                 if(name.equals("film") && !o.has("frames")) o.addProperty("frames",6);
                 Preview p=new Preview(assets,o,true);
                 image=p.sheet();
+                if(p.scene!=null && !p.scene.routes.events.isEmpty()) message+="\n"+p.scene.routes.report();
                 if(name.equals("film")) message+="\n"+Png.film(p);
             }
             case "texture" -> {
