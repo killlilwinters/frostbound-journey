@@ -1,0 +1,16 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:tonic_toad",
+    "frostbound:bog_distiller"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:tonic_toad",
+    "frostbound:bog_distiller"
+  ],
+  "entity_type|minecraft:undead": [
+    "frostbound:bog_distiller"
+  ],
+  "entity_type|frostbound:frost_legion": [
+    "frostbound:bog_distiller"
+  ]
+}

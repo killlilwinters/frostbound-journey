@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_apothecary",
+  "function": "frostbound:wild_apothecary_draught_front",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 800,
+  "setup_ticks": 1,
+  "required": true
+}

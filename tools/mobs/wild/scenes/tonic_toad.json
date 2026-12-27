@@ -1,0 +1,204 @@
+{
+ "duration": 18.6,
+ "blocks": [
+  {
+   "block": "snow_block",
+   "at": [
+    -4,
+    -1,
+    -2
+   ],
+   "size": [
+    9,
+    1,
+    5
+   ]
+  },
+  {
+   "block": "frostbound:hearth_sage",
+   "at": [
+    1,
+    0,
+    0
+   ],
+   "size": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "block": "frostbound:hearth_sage",
+   "at": [
+    2,
+    0,
+    -1
+   ],
+   "size": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  }
+ ],
+ "actors": [
+  {
+   "mob": "tonic_toad",
+   "at": [
+    -2.6,
+    0,
+    0.5
+   ],
+   "yaw": -90,
+   "keys": [
+    {
+     "t": 2.4,
+     "at": [
+      0.35,
+      0,
+      0.5
+     ],
+     "animation": "tonic.eye"
+    },
+    {
+     "t": 4.4,
+     "at": [
+      0.35,
+      0,
+      0.5
+     ],
+     "animation": "tonic.lick"
+    },
+    {
+     "t": 5.5,
+     "at": [
+      0.35,
+      0,
+      0.5
+     ],
+     "animation": "tonic.chew"
+    },
+    {
+     "t": 7.7,
+     "at": [
+      0.35,
+      0,
+      0.5
+     ],
+     "animation": "tonic.consider"
+    },
+    {
+     "t": 10.2,
+     "at": [
+      0.35,
+      0,
+      0.5
+     ],
+     "animation": "tonic.swell",
+     "variant": "sage_1"
+    },
+    {
+     "t": 11,
+     "at": [
+      0.35,
+      0,
+      0.5
+     ],
+     "variant": "sage_2"
+    },
+    {
+     "t": 11.9,
+     "at": [
+      0.35,
+      0,
+      0.5
+     ],
+     "variant": "sage_3"
+    },
+    {
+     "t": 12.7,
+     "at": [
+      0.35,
+      0,
+      0.5
+     ],
+     "animation": "tonic.burp",
+     "variant": "sage_3"
+    },
+    {
+     "t": 14.5,
+     "at": [
+      0.35,
+      0,
+      0.5
+     ],
+     "animation": "tonic.hiccup",
+     "variant": "sage_2"
+    },
+    {
+     "t": 16,
+     "at": [
+      0.35,
+      0,
+      0.5
+     ],
+     "variant": "sage_1"
+    },
+    {
+     "t": 17.5,
+     "at": [
+      0.35,
+      0,
+      0.5
+     ],
+     "animation": "misc.idle",
+     "variant": ""
+    }
+   ]
+  },
+  {
+   "player": true,
+   "at": [
+    3.6,
+    0,
+    0.9
+   ],
+   "yaw": 90
+  },
+  {
+   "mob": "tonic_toad",
+   "variant": "sage_1",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "start": 19.6,
+   "keys": []
+  },
+  {
+   "mob": "tonic_toad",
+   "variant": "sage_2",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "start": 19.6,
+   "keys": []
+  },
+  {
+   "mob": "tonic_toad",
+   "variant": "sage_3",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "start": 19.6,
+   "keys": []
+  }
+ ]
+}
