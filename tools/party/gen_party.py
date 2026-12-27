@@ -24,16 +24,17 @@ TURNS = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270}
 BRASS = ("#735730", "#866739", "#93723f", "#a5834b", "#b49258", "#be9d64")
 OAK = ("#291a0c", "#301e0e", "#3a2411", "#3e2912", "#492f17", "#4f3218")
 SPRUCE = ("#553a1f", "#5a4424", "#70522e", "#7a5a34", "#82613a", "#886539")
+# Title, comparator output, and the label with its colors: each has a pattern of its own, so that no two are mistaken for each other. The dot in the middle is the hole.
 RECORDS = {
-    "midnight_aurora": ("Midnight Aurora", 14, ("#3f7f77", "#5fa595", "#8fc9b0")),
-    "peppermint_waltz": ("Peppermint Waltz", 10, ("#8e3b3a", "#b8564f", "#e0d3c4")),
-    "clockwork_toybox": ("Clockwork Toybox", 12, ("#735730", "#a5834b", "#be9d64")),
-    "dies_irae_in_frost": ("Dies Irae in Frost", 15, ("#4a3a66", "#8a6a34", "#c9a75c")),
-    "the_infinite_cold": ("The Infinite Cold", 13, ("#27345e", "#4a68a0", "#a9c3dc")),
-    "waltz_of_the_clockwork_pines": ("Waltz of the Clockwork Pines", 11, ("#39543f", "#6b7f4e", "#b79a5c")),
-    "the_keeper_of_the_seal": ("The Keeper of the Seal", 15, ("#1f2a3a", "#3f7f98", "#b9dbe6")),
-    "eight_bells_under_ice": ("Eight Bells under Ice", 14, ("#1c2f36", "#4f9c9c", "#bda669")),
-    "symphony_of_cocoa_and_brass": ("Symphony of Cocoa & Brass", 9, ("#5a3822", "#a5834b", "#d9b98a")),
+    "midnight_aurora": ("Midnight Aurora", 14, ("..aab..", ".abxcc.", "..bcc.."), dict(a="#8fc9b0", b="#4f988a", c="#7b62a6")),  # a wave of green and violet
+    "peppermint_waltz": ("Peppermint Waltz", 10, ("..abb..", ".abxba.", "..bba.."), dict(a="#e0d3c4", b="#b0443f")),  # a swirl
+    "clockwork_toybox": ("Clockwork Toybox", 12, (".abbba.", "abbxbba", ".aabaa."), dict(a="#a5834b", b="#d0ad6c")),  # one full plate
+    "dies_irae_in_frost": ("Dies Irae in Frost", 15, ("..aaa..", ".aaxbb.", "..bbb.."), dict(a="#5b4680", b="#c9a75c")),  # two halves
+    "the_infinite_cold": ("The Infinite Cold", 13, ("...a...", "aabxbaa", "...a..."), dict(a="#a9c3dc", b="#5b7fbe")),  # a snow star
+    "waltz_of_the_clockwork_pines": ("Waltz of the Clockwork Pines", 11, ("...a...", "..axa..", ".bbbbb."), dict(a="#6f9a58", b="#b79a5c")),  # a fir
+    "the_keeper_of_the_seal": ("The Keeper of the Seal", 15, (".aaaaa.", "a..x..a", ".aaaaa."), dict(a="#5fa9c0")),  # a ring
+    "eight_bells_under_ice": ("Eight Bells under Ice", 14, (".b.b.b.", "b.axa.b", ".b.b.b."), dict(a="#4f9c9c", b="#d2b768")),  # eight dots
+    "symphony_of_cocoa_and_brass": ("Symphony of Cocoa & Brass", 9, ("..aaa..", ".bbxbb.", "..ccc.."), dict(a="#7a4c2e", b="#d9b98a", c="#a5834b")),  # three stripes
 }
 
 
@@ -183,11 +184,12 @@ def particles():
 
 
 def discs():
-    for name, (_, _, (dark, mid, light)) in RECORDS.items():
+    for name, (_, _, label, colors) in RECORDS.items():
         im = Image.new("RGBA", (16, 16))
-        pixels(im, 0, 3, {"o": "#24222a", "v": "#3d3b44", "w": "#4d4b55", "u": "#17151b", "d": dark, "m": mid, "l": light, "x": "#17151b"},
-               ".....ooooo......", "..ooovvvvvooo...", ".ovvvvwvwwvvvo..", "oovwwvmlmvvwvvo.", "ovwvvmlxlmvvwvo.", "oovwvvdmdvwwvvo.",
+        pixels(im, 0, 3, {"o": "#24222a", "v": "#3d3b44", "w": "#4d4b55", "u": "#17151b"},
+               ".....ooooo......", "..ooovvvvvooo...", ".ovvvvwvwwvvvo..", "oovwwvvvvvvwvvo.", "ovwvvvvuvvvvwvo.", "oovwvvvvvvwwvvo.",
                "ouvvvwwvwvvvvuo.", ".uuuuvvvvvuuuu..", "..uuuuuuuuuuu...", ".....uuuuu......")
+        pixels(im, 4, 6, {**colors, "x": "#17151b"}, *label)
         save(im, f"item/music_disc_{name}")
         write(ART / f"models/item/music_disc_{name}.json", {"parent": "minecraft:item/template_music_disc", "textures": {"layer0": FB + f"item/music_disc_{name}"}})
         write(ART / f"items/music_disc_{name}.json", {"model": {"type": "minecraft:model", "model": FB + f"item/music_disc_{name}"}})
@@ -271,7 +273,7 @@ def data():
     for name, (category, pattern, key) in recipes.items():
         write(DATA / f"recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": category, "pattern": pattern, "key": key, "result": {"id": FB + name}})
     lengths = json.loads((HERE / "songs.json").read_text(encoding="utf-8")) if (HERE / "songs.json").exists() else {}
-    for name, (_, comparator, _) in RECORDS.items():
+    for name, (_, comparator, *_) in RECORDS.items():
         write(DATA / f"jukebox_song/{name}.json", {"sound_event": FB + "music_disc." + name, "description": {"translate": "jukebox_song.frostbound." + name},
                                                   "length_in_seconds": lengths.get(name, 60.0), "comparator_output": comparator})
     for test, ticks, environment in (("countdown", 560, "minecraft:default"), ("midnight", 160, FB + "alone")):
@@ -293,7 +295,7 @@ def data():
         "frostbound.clock.year.none": "No new year",
         "frostbound.clock.year.tooltip": "The next year comes from your computer's calendar. Click to leave it out, or pick any year with - and + (shift: ten at a time)",
         **{f"item.frostbound.music_disc_{name}": "Music Disc" for name in RECORDS},
-        **{f"jukebox_song.frostbound.{name}": f"The Frostbound Journey - {title}" for name, (title, _, _) in RECORDS.items()},
+        **{f"jukebox_song.frostbound.{name}": f"The Frostbound Journey - {title}" for name, (title, *_) in RECORDS.items()},
         "subtitles.frostbound.block.countdown_clock.toll": "Clock strikes",
         "subtitles.frostbound.block.countdown_clock.peal": "Bells ring in the year",
         "subtitles.frostbound.block.countdown_clock.tick": "Clock ticks",

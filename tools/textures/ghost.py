@@ -84,64 +84,50 @@ def plume() -> Image.Image:
 
 
 CHART = (
-    "....kkk.........",
-    "..kkppfkk...kkk.",
-    "kkppppfpwkkkpppk",
-    "kpsspsfsspfpppsk",
-    "kpssssfssswfpssk",
-    "kpppssfsswwsfssk",
-    "kpssssfslwwlsssk",
-    "kpspssfssLLssssk",
-    "kpssssfssLLsspsk",
-    "kpppssfssLLsfppk",
-    "kpsspsfsccccfssk",
-    "kpssssfsssssfssk",
-    "kppsssfsspssfspk",
-    "kppkkkfsssspfkk.",
-    "kkk..kkkppkkk...",
-    ".......kkk......")
+    ".........tttt...",
+    "..ttttttttPPPt..",
+    ".tPPPPPPPPPnpt..",
+    ".tPnnnNnnnnnPT..",
+    ".tpnnnggnnnnpT..",
+    "tPPnggvggnngpT..",
+    "tPnggvnnvgggPtT.",
+    "tPngvnnnnvvvNpT.",
+    "tpnvnnnYYnnnNpT.",
+    "tpnnNNnYynnnnpT.",
+    ".tpnnnnRRnnnnpT.",
+    ".tPnnnnRRonNnPT.",
+    ".tPnnnoooooNnPT.",
+    ".tPPPpPnnnPPppT.",
+    "..tttttpppPPTT..",
+    ".......TTTTT....")
+MARK = (
+    "...kk...",
+    "..kggk..",
+    ".kgWgmk.",
+    "..kkkk..",
+    "..kRrk..",
+    "..kcCk..",
+    ".kRRrrk.",
+    ".kkkkkk.")
+
+
+def drawn(rows: tuple[str, ...], key: dict[str, str], size: int = N) -> Image.Image:
+    img = Image.new("RGBA", (size, size))
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".":
+                img.putpixel((x, y), hx(key[c])[:3] + (255,))
+    return img
 
 
 def chart() -> Image.Image:
-    """A sea chart, folded twice, and on it one tower with a light."""
-    n, key = soft.noise("aurora_light_chart", "d"), {"k": "5b4a38", "p": "d9cba6", "f": "b39f78", "s": "8fb3b0", "l": "e6fff5", "w": "bfe3d6", "L": "a5564a", "c": "6b7a78"}
-    img = Image.new("RGBA", (N, N))
-    for y, row in enumerate(CHART):
-        for x, c in enumerate(row):
-            if c != ".":
-                g = 1 + (0.05 * float(n[y, x]) if c in "psk" else 0)
-                img.putpixel((x, y), tuple(int(np.clip(v * g, 0, 255)) for v in hx(key[c])[:3]) + (255,))
-    return img
-
-
-MARK = (
-    "................",
-    "..r....w....r...",
-    "...rr.www.rr....",
-    "....rwwwwwr.....",
-    "...wwwwYwwww....",
-    "....rwwwwwr.....",
-    "...rrkkkkkrr....",
-    "..r..kPPpk..r...",
-    ".....kRRrk......",
-    ".....kPPpk......",
-    ".....kRRrk......",
-    ".....kPPpk......",
-    "....kkRRrkk.....",
-    "...kgggggGGk....",
-    "..kgggGGgggGk...",
-    "..kkkkkkkkkkk...")
+    """A sheet like the game's filled map: the night sea, the aurora over it, and one tower with a light."""
+    return drawn(CHART, {"t": "8a7350", "T": "5f4c38", "P": "efe3c2", "p": "cdb88c", "n": "23495c", "N": "326478", "g": "79d6b0", "v": "8466ad", "y": "d8a94a", "Y": "fbe9a6", "R": "b04f40", "o": "8a9a96"})
 
 
 def mark() -> Image.Image:
-    """And how a map shows it."""
-    key = {"k": "22303a", "w": "a9f2e2", "Y": "ffffff", "r": "7fd6cc", "P": "e4e2da", "p": "b9bcb8", "R": "a8473f", "r2": "7e3632", "g": "7d8a8c", "G": "5f6c70"}
-    img = Image.new("RGBA", (N, N))
-    for y, row in enumerate(MARK):
-        for x, c in enumerate(row):
-            if c != ".":
-                img.putpixel((x, y), hx(key["r2" if c == "r" and y in (8, 10, 12) else c])[:3] + (255,))
-    return img
+    """And how a map shows it: in the size and the black outline of the game's own markers."""
+    return drawn(MARK, {"k": "000000", "m": "4fae98", "g": "8fe6cf", "W": "eafff6", "R": "b04038", "r": "7e2a26", "c": "d9d2c4", "C": "a89f90"}, 8)
 
 
 def draw(blocks: dict[str, Image.Image]) -> None:
