@@ -382,7 +382,7 @@ WARMING_FOOD = {
     "minecraft:suspicious_stew": 8, "minecraft:baked_potato": 4, "minecraft:honey_bottle": 6, "minecraft:cooked_porkchop": 3,
     "frostbound:marshmallow": 2, "frostbound:toasted_marshmallow_skewer": 20, "frostbound:campfire_smore": 100, "frostbound:caramel_apple": 12, "frostbound:golden_truffle": 40,
     "frostbound:rainbow_nectar": 15, "frostbound:sugar_rush_elixir": 10, "frostbound:mint_rush_tonic": 10, "frostbound:chocolate_bucket": 100, "frostbound:syrup_bucket": 40,
-    "frostbound:waffle": 8, "frostbound:cooked_crab_claw": 12,
+    "frostbound:waffle": 8, "frostbound:cooked_crab_claw": 12, "frostbound:honey_drops": 8,
 }
 
 

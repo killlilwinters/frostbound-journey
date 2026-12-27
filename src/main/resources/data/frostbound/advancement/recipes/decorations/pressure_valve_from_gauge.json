@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:pressure_valve_from_gauge"
+      }
+    },
+    "has_pressure_gauge": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:pressure_gauge"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_pressure_gauge"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:pressure_valve_from_gauge"
+    ]
+  }
+}

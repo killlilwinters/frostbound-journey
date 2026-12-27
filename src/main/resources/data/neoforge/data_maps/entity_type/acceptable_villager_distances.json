@@ -131,6 +131,12 @@
     },
     "frostbound:the_overdue": {
       "acceptable_villager_distance": 8.0
+    },
+    "frostbound:bog_distiller": {
+      "acceptable_villager_distance": 8.0
+    },
+    "frostbound:the_fitter": {
+      "acceptable_villager_distance": 8.0
     }
   }
 }

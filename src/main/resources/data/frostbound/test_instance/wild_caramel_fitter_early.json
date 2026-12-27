@@ -5,5 +5,6 @@
   "structure": "frostbound:test/arena",
   "max_ticks": 200,
   "setup_ticks": 1,
-  "required": true
+  "required": true,
+  "padding": 8
 }
