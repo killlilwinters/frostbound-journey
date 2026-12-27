@@ -1,0 +1,140 @@
+"""Start the shared renderer on demand and send one MCP call."""
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+JDK = Path(r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot")
+PORT = int(os.environ.get("MOBLAB_PORT", "47321"))
+HOST = "127.0.0.1"
+INIT = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+    "protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "moblab-cli", "version": "1"}}}
+
+
+def post(request):
+    connection = http.client.HTTPConnection(HOST, PORT, timeout=95)
+    try:
+        connection.request("POST", "/mcp", json.dumps(request).encode(),
+                           {"Content-Type": "application/json", "Accept": "application/json, text/event-stream"})
+        response = connection.getresponse()
+        if response.status == 202:
+            return None
+        if response.status != 200:
+            raise RuntimeError(f"HTTP {response.status}: {response.read(300)!r}")
+        return json.load(response)
+    finally:
+        connection.close()
+
+
+def running():
+    try:
+        info = post(INIT)["result"]["serverInfo"]
+        if info["name"] != "moblab":
+            raise RuntimeError(f"Another service is using port {PORT}")
+        return True
+    except ConnectionRefusedError:
+        return False
+
+
+def launch():
+    home = JDK if JDK.exists() else Path(os.environ["JAVA_HOME"])
+    cache = Path(os.environ.get("GRADLE_USER_HOME", Path.home() / ".gradle"))
+    gson = next((cache / "caches/modules-2/files-2.1/com.google.code.gson/gson/2.15.0").glob("*/gson-2.15.0.jar"), None)
+    if not gson:
+        raise RuntimeError("Gson 2.15.0 missing from the Gradle cache")
+    sources = sorted(HERE.glob("*.java"))
+    key = hashlib.sha256(b"".join(p.read_bytes() for p in sources)).hexdigest()[:16]
+    out = ROOT / "run" / "moblab"
+    classes = out / ("classes-" + key)
+    for folder in (out.parent, out, classes):
+        if folder.resolve() != folder:
+            raise RuntimeError(f"Unexpected output link at {folder}")
+        folder.mkdir(exist_ok=True)
+    if not (classes / "ready").exists():
+        subprocess.run([home / "bin/javac", "-J-Xmx128m", "-J-XX:ActiveProcessorCount=2",
+                        "-encoding", "UTF-8", "-cp", gson, "-d", classes, *sources], check=True)
+        (classes / "ready").touch()
+    flags = 0
+    if os.name == "nt":
+        flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS | subprocess.CREATE_NEW_PROCESS_GROUP
+    with (out / f"server-{PORT}.log").open("ab") as log:
+        return subprocess.Popen([home / "bin/java", "-Xms16m", "-Xmx320m", "-XX:ActiveProcessorCount=3",
+                                 "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=3", f"-Dmoblab.port={PORT}",
+                                 "-cp", os.pathsep.join(map(str, (classes, gson))), "moblab.Moblab"],
+                                cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                                creationflags=flags, start_new_session=os.name != "nt")
+
+
+def start():
+    if running():
+        return
+    # A second checkout that starts at the same time waits for the first compiler.
+    with socket.socket() as lock:
+        try:
+            lock.bind((HOST, PORT + 1))
+        except OSError:
+            child = None
+        else:
+            if running():
+                return
+            child = launch()
+        for _ in range(120):
+            if running():
+                return
+            if child and child.poll() is not None:
+                break
+            time.sleep(.15)
+    raise RuntimeError(f"Startup failed. See run/moblab/server-{PORT}.log")
+
+
+def call(tool, **args):
+    response = post({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {
+        "name": tool, "arguments": {"root": str(ROOT), **args}}})
+    if "error" in response:
+        raise RuntimeError(response["error"]["message"])
+    result = response["result"]
+    if result.get("isError"):
+        raise RuntimeError(result["content"][0]["text"])
+    return result["content"]
+
+
+def main():
+    start()
+    tool = sys.argv[1] if len(sys.argv) > 1 else "help"
+    if tool == "serve":
+        print(f"http://{HOST}:{PORT}/mcp")
+    elif tool == "stdio":
+        for line in sys.stdin.buffer:
+            start()
+            response = post(json.loads(line))
+            if response is not None:
+                print(json.dumps(response, separators=(",", ":")), flush=True)
+    elif tool == "help":
+        for entry in post({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]["tools"]:
+            print(entry["name"], "-", entry["description"])
+            print("  ", " ".join(entry["inputSchema"]["properties"]))
+    else:
+        args = {}
+        for arg in sys.argv[2:]:
+            name, value = arg.split("=", 1)
+            try:
+                args[name] = json.loads(value)
+            except ValueError:
+                args[name] = value
+        for entry in call(tool, **args):
+            if entry["type"] == "text":
+                print(entry["text"])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, RuntimeError, OSError, subprocess.CalledProcessError) as e:
+        sys.exit(str(e))
