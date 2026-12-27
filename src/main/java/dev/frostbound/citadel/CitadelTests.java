@@ -191,18 +191,18 @@ public final class CitadelTests {
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(king.mood() == FrostKing.Mood.FIGHTING, "He does not wake: " + king.mood()))
             .thenExecute(() -> {
-                t.assertTrue(king.headCount() == 2 && king.getMaxHealth() == 725.0F, "Health for two: " + king.getMaxHealth());
+                t.assertTrue(king.headCount() == 2 && king.getMaxHealth() == 760.0F, "Health for two: " + king.getMaxHealth());
                 late.teleportTo(door.x, door.y, door.z);
             })
             .thenExecuteAfter(25, () -> {
-                t.assertTrue(king.headCount() == 3 && king.getMaxHealth() == 950.0F && king.getHealth() > 900.0F, "Health for three: " + king.getHealth() + " of " + king.getMaxHealth());
+                t.assertTrue(king.headCount() == 3 && king.getMaxHealth() == 1020.0F && king.getHealth() > 965.0F, "Health for three: " + king.getHealth() + " of " + king.getMaxHealth());
                 falls.teleportTo(away.x, away.y, away.z);
                 hit(level, king, first, 9000.0F);
                 arena.pylons(level).forEach(pylon -> { for (int i = 0; i < 4; i++) hit(level, pylon, late, 9000.0F); });
             })
             .thenWaitUntil(() -> t.assertTrue(king.mood() == FrostKing.Mood.STUNNED, "He stands: " + king.mood() + ", pylons " + arena.pylons(level).size()))
             .thenExecute(() -> {
-                t.assertTrue(king.getMaxHealth() == 950.0F, "He weakens when somebody falls");
+                t.assertTrue(king.getMaxHealth() == 1020.0F, "He weakens when somebody falls");
                 hit(level, king, first, 9000.0F);
             })
             .thenExecuteAfter(5, () -> hit(level, king, late, 9000.0F))

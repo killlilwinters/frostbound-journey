@@ -19,7 +19,7 @@ garrison never needs the entity classes.
 | `undead_ice_archer` | Crypt skeleton (labyrinth ranged) | 0.6 × 1.99 | M4 |
 | `labyrinth_warden` | Elite knight, drops the Vault Key | 0.9 × 2.6 | M4 |
 | `ice_blaze`, `ice_piglin`, `ice_piglin_brute`, `frost_ghast`, `cryo_slime`, `zombified_ice_piglin` | Frozen Nether | vanilla sizes | M6 |
-| `frost_king` | Boss of the Great Hall, three phases, 500 health plus 225 for every further fighter | 1.7 × 3.5 | M7 |
+| `frost_king` | Boss of the Great Hall, three phases, 500 health plus 260 for every further fighter | 1.7 × 3.5 | M7 |
 | `permafrost_pylon` | Feeds the king's shield; Hearthfire doubles the damage it takes | 1.4 × 2.4 | M7 |
 | `ice_fissure`, `frost_nova` | The king's ground attacks, never saved | – | M7 |
 | `santa_claus` | Cannot be hurt. Captive, then host and royal shop | 0.8 × 2.1 | M7 |

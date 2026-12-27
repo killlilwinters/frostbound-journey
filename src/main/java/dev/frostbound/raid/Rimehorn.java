@@ -57,7 +57,7 @@ public class Rimehorn extends LegionMob {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-            .add(Attributes.MAX_HEALTH, 110.0)
+            .add(Attributes.MAX_HEALTH, 125.0)
             .add(Attributes.MOVEMENT_SPEED, 0.27)
             .add(Attributes.ARMOR, 4.0)
             .add(Attributes.ATTACK_DAMAGE, BUTT)

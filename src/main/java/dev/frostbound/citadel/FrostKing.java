@@ -271,7 +271,7 @@ public class FrostKing extends LegionMob {
         Advances.grant(arena().fighters(level), "great_hall");
     }
 
-    private static double might(int heads) { return 500.0 + (heads - 1) * 225.0; }
+    private static double might(int heads) { return 500.0 + (heads - 1) * 260.0; }
 
     /** Friends who come late make him stronger, by as much as he has left. Those who fall do not make him weaker. */
     private void gather(int heads) {
