@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:green_gift_block"
+    },
+    "title": {
+      "translate": "advancement.frostbound.wrapped_with_care"
+    },
+    "description": {
+      "translate": "advancement.frostbound.wrapped_with_care.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

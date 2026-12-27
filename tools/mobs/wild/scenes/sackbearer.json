@@ -1,0 +1,25 @@
+{
+  "duration": 8.5,
+  "blocks": [
+    {"block": "snow_block", "at": [-6, -1, -4], "size": [13, 1, 8]},
+    {"block": "frostbound:red_gift_block", "at": [-2, 0, 3]},
+    {"block": "frostbound:gold_gift_block", "at": [4, 0, 2]}
+  ],
+  "actors": [
+    {"mob": "sackbearer", "at": [-1.5, 0, 0], "yaw": -90,
+     "keys": [{"t": 0, "animation": "attack.open", "at": [-1.5, 0, 0]},
+              {"t": 1.6, "animation": "attack.lunge", "at": [-1.5, 0, 0]},
+              {"t": 2.1, "at": [0.5, 0, 0]},
+              {"t": 2.3, "animation": "misc.sling", "at": [0.5, 0, 0], "yaw": -90},
+              {"t": 3.0, "animation": "misc.carry", "at": [0.5, 0, 0], "yaw": -90},
+              {"t": 3.4, "at": [0, 0, 0.4], "yaw": 60},
+              {"t": 5.8, "animation": "misc.tip", "at": [-2.4, 0, 1.4], "yaw": 70},
+              {"t": 6.7, "animation": "misc.idle", "at": [-2.4, 0, 1.4], "yaw": 70}]},
+    {"mob": "workshop_elf", "at": [2.2, 0, 0], "yaw": 90,
+     "keys": [{"t": 0, "scale": 1, "at": [2.2, 0, 0]},
+              {"t": 1.89, "scale": 1, "at": [2.2, 0, 0]},
+              {"t": 1.9, "scale": 0.001, "at": [-3.4, 0, 0.9]},
+              {"t": 6.29, "scale": 0.001, "at": [-3.4, 0, 0.9]},
+              {"t": 6.3, "scale": 1, "at": [-3.4, 0, 0.9]}]}
+  ]
+}

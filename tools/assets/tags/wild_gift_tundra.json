@@ -1,0 +1,10 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:parcel_goose",
+    "frostbound:sackbearer"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:parcel_goose",
+    "frostbound:sackbearer"
+  ]
+}

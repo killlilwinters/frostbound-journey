@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:gift_tundra",
+  "spawners": [
+    {
+      "type": "frostbound:sackbearer",
+      "weight": 45,
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:fir_hedgehog",
+    "frostbound:hollow_caroler"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:fir_hedgehog",
+    "frostbound:hollow_caroler"
+  ]
+}
