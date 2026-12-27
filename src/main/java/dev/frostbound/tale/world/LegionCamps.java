@@ -272,7 +272,8 @@ public final class LegionCamps {
         b = b.moved(at.atY(y));
         Plan p = new Plan(b, b.at(), lot.front);
         Look k = Look.of(kind, camp);
-        String land = level.getBiome(heart).unwrapKey().map(key -> key.identifier().getPath()).orElse("");
+        // a lot can lie two chunks from its fire, and a chunk that is being made may only ask its next neighbors: anything farther stops the whole game
+        String land = (b.reach(heart) ? level.getBiome(heart) : level.getUncachedBiome(heart.getX(), heart.getY(), heart.getZ())).unwrapKey().map(key -> key.identifier().getPath()).orElse("");
         if (!lot.part.equals("stakes")) {
             if (steep(p, lot.half)) return;
             level(p, lot.half);
