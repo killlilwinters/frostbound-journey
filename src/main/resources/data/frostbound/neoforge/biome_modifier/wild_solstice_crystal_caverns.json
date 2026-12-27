@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:solstice_crystal_caverns",
+  "spawners": [
+    {
+      "type": "frostbound:prism",
+      "weight": 60,
+      "count": 1
+    }
+  ]
+}

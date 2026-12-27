@@ -1,12 +1,174 @@
 package dev.frostbound.wild.ornament;
 
+import dev.frostbound.citadel.CitadelTests;
+import dev.frostbound.wild.WildTests;
+import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Tried out without anybody watching. The names stand in TESTS of tools/mobs/wild/shattered_ornament_peaks.py as well. */
 public final class OrnamentTrials {
     private OrnamentTrials() {}
 
-    public static void register(DeferredRegister<Consumer<GameTestHelper>> tests) {}
+    public static void register(DeferredRegister<Consumer<GameTestHelper>> tests) {
+        tests.register("wild_ornament_swap", () -> OrnamentTrials::swap);
+        tests.register("wild_ornament_swap_no_way", () -> OrnamentTrials::swapNoWay);
+        tests.register("wild_ornament_swap_broken_off", () -> OrnamentTrials::swapBrokenOff);
+        tests.register("wild_ornament_ring_hits", () -> OrnamentTrials::ringHits);
+        tests.register("wild_ornament_ring_way_out", () -> OrnamentTrials::ringWayOut);
+        tests.register("wild_ornament_ring_found_out", () -> OrnamentTrials::ringFoundOut);
+    }
+
+    private static <T extends Entity> List<T> all(GameTestHelper t, Class<T> what) {
+        return t.getLevel().getEntitiesOfClass(what, AABB.encapsulatingFullBlocks(t.absolutePos(BlockPos.ZERO), t.absolutePos(new BlockPos(14, 7, 14))));
+    }
+
+    private static BaubleHermit hermit(GameTestHelper t, int x, Bauble color) {
+        BaubleHermit one = t.spawn(OrnamentLife.BAUBLE_HERMIT.get(), new BlockPos(x, 2, 7));
+        one.color(color);
+        return one;
+    }
+
+    // ------------------------------------------------------------------------- the hermits
+    /** There is a wall between them. They meet all the same, and each of them goes away in what the other one has come in. */
+    private static void swap(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        for (int z = 4; z <= 10; z++) for (int y = 2; y <= 4; y++) t.setBlock(new BlockPos(7, y, z), Blocks.STONE);
+        BaubleHermit one = hermit(t, 4, Bauble.GOLD), other = hermit(t, 10, Bauble.RED);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround() && other.onGround(), "They hang in the air"))
+            .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "They do not find each other"))
+            .thenWaitUntil(() -> {
+                t.assertTrue(one.acts().busy() || other.acts().busy(), "They are still on their way");
+                t.assertTrue(one.acts().is(BaubleHermit.SHOW) && other.acts().is(BaubleHermit.TAP) && one.distanceTo(other) < 1.9, "They began too early, " + one.distanceTo(other) + " apart");
+            })
+            .thenWaitUntil(() -> t.assertTrue(one.isBare() && other.isBare() && all(t, HermitBauble.class).size() == 2, "They do not get out"))
+            .thenWaitUntil(() -> t.assertTrue(!one.isBare() && !other.isBare(), "They do not get in again"))
+            .thenExecute(() -> t.assertTrue(one.color() == Bauble.RED && other.color() == Bauble.GOLD && all(t, HermitBauble.class).isEmpty(), "That was no swap: " + one.color() + ", " + other.color()))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(BaubleHermit.LOOK_BACK) && other.acts().is(BaubleHermit.LOOK_BACK), "Neither of them regrets it"))
+            .thenWaitUntil(() -> t.assertTrue(!one.acts().busy() && !other.acts().busy() && !one.swapping() && !other.swapping(), "They never stop looking"))
+            .thenSucceed();
+    }
+
+    private static void swapNoWay(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        for (int x = 9; x <= 11; x++) for (int z = 6; z <= 8; z++) for (int y = 2; y <= 5; y++) if (x != 10 || z != 7) t.setBlock(new BlockPos(x, y, z), Blocks.GLASS);
+        BaubleHermit one = hermit(t, 3, Bauble.GOLD), other = hermit(t, 10, Bauble.RED);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround() && other.onGround(), "They hang in the air"))
+            .thenExecute(() -> t.assertFalse(one.perform(t.getLevel()), "They think they can walk through glass"))
+            .thenIdle(40)
+            .thenExecute(() -> t.assertFalse(one.swapping() || other.swapping() || one.acts().busy() || one.errand().busy() || other.errand().busy(), "They set out all the same"))
+            .thenSucceed();
+    }
+
+    /** One of them is hurt when both have nothing on. Then it is over, but nobody stays like that, and nothing stays behind. */
+    private static void swapBrokenOff(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        BaubleHermit one = hermit(t, 5, Bauble.GREEN), other = hermit(t, 9, Bauble.PINK);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround() && other.onGround(), "They hang in the air"))
+            .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "They do not find each other"))
+            .thenWaitUntil(() -> t.assertTrue(one.isBare() && other.isBare(), "They do not get out"))
+            .thenExecute(() -> {
+                one.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 1);
+                t.assertFalse(one.swapping() || other.swapping(), "They go on as if nothing had happened");
+            })
+            .thenWaitUntil(() -> t.assertTrue(!one.isBare() && !other.isBare() && all(t, HermitBauble.class).isEmpty(), "Somebody still has nothing on"))
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------- the ring
+    private static ServerPlayer player(GameTestHelper t) {
+        ServerPlayer p = CitadelTests.fighter(t, t.absoluteVec(new Vec3(7.5, 2, 7.5)));
+        p.removeAllEffects();
+        return p;
+    }
+
+    private static List<TheShattered> images(GameTestHelper t) { return all(t, TheShattered.class).stream().filter(TheShattered::isImage).toList(); }
+
+    private static void begin(GameTestHelper t, TheShattered it, ServerPlayer p) {
+        p.setHealth(20);
+        it.setTarget(p);
+        t.assertTrue(it.acts().is(TheShattered.SPLIT) || it.perform(t.getLevel()), "It finds no room for the ring");
+    }
+
+    /** Whoever stays in the middle is hit, once, and not too hard. */
+    private static void ringHits(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        ServerPlayer p = player(t);
+        TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
+        t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheShattered.RING) && images(t).size() == 4, "There are " + images(t).size() + " pictures of it"))
+            .thenExecute(() -> p.setHealth(20))
+            .thenWaitUntil(() -> t.assertTrue(it.ring() == null, "The ring stays for ever"))
+            .thenExecute(() -> {
+                t.assertTrue(p.getHealth() < 17 && p.getHealth() >= 12, "It has taken " + (20 - p.getHealth()));
+                t.assertTrue(images(t).isEmpty() && !it.isInvisible() && it.isAlive(), "Something of the ring is left");
+                CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
+
+    /** Out on one side is in on the other. A broken picture cuts. Close to the glass one is safe at the end. */
+    private static void ringWayOut(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        ServerPlayer p = player(t);
+        TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
+        Vec3 middle = t.absoluteVec(new Vec3(7.5, 2, 7.5));
+        t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheShattered.RING) && it.acts().gone() > 8, "No ring"))
+            .thenExecute(() -> {
+                p.setHealth(20);
+                p.setPos(middle.add(MirrorRing.RADIUS + 0.6, 0, 0));
+            })
+            .thenIdle(2)
+            .thenExecute(() -> {
+                t.assertTrue(p.getX() < middle.x - 2 && p.getX() > middle.x - 3.4, "The mirror leads to " + p.position().subtract(middle));
+                TheShattered image = images(t).getFirst();
+                p.setPos(image.position().lerp(middle, 0.4));
+                image.hurtServer(t.getLevel(), t.getLevel().damageSources().playerAttack(p), 1);
+                t.assertTrue(image.isRemoved() && images(t).size() == 3, "A picture that does not break");
+                t.assertTrue(p.getHealth() < 19 && p.getHealth() > 17, "The glass has cut for " + (20 - p.getHealth()));
+                p.setHealth(20);
+                p.setPos(middle.add(2.9, 0, 0));
+            })
+            .thenWaitUntil(() -> t.assertTrue(it.ring() == null, "The ring stays for ever"))
+            .thenExecute(() -> {
+                t.assertTrue(p.getHealth() == 20, "Not even at the edge is one safe: " + (20 - p.getHealth()));
+                CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
+
+    /** Hit the right one, and it is over at once. Kill it, and it is over as well. */
+    private static void ringFoundOut(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        ServerPlayer p = player(t);
+        TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
+        t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheShattered.RING) && it.acts().gone() > 10, "No ring"))
+            .thenExecute(() -> {
+                it.hurtServer(t.getLevel(), t.getLevel().damageSources().playerAttack(p), 2);
+                t.assertTrue(it.acts().is(TheShattered.BROKEN) && it.ring() == null && images(t).isEmpty() && !it.isInvisible(), "It does not mind being found out");
+                p.setPos(t.absoluteVec(new Vec3(7.5, 2, 7.5)));
+            })
+            .thenWaitUntil(() -> t.assertFalse(it.acts().busy(), "It never recovers"))
+            .thenExecute(() -> begin(t, it, p))
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheShattered.RING), "No second ring"))
+            .thenExecute(() -> it.hurtServer(t.getLevel(), t.getLevel().damageSources().playerAttack(p), 900))
+            .thenIdle(2)
+            .thenExecute(() -> {
+                t.assertTrue(!it.isAlive() && images(t).isEmpty(), "Its pictures outlive it");
+                CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
 }

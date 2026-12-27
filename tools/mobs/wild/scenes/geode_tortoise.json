@@ -1,0 +1,20 @@
+{
+  "duration": 17,
+  "blocks": [
+    {"block": "stone", "at": [-3, -1, -2], "size": [3, 1, 5]},
+    {"block": "frostbound:mirror_ice", "at": [0, -1, -2], "size": [5, 1, 5]},
+    {"block": "frostbound:gold_solstice_crystal_block", "at": [-1, 0, 0], "size": [1, 2, 1]}
+  ],
+  "actors": [
+    {"mob": "geode_tortoise", "variant": "gold", "at": [-2.4, 0, 0.6], "yaw": -90,
+     "keys": [{"t": 0, "walk_to": [1.5, 0, 0.5], "then": {"animation": "misc.gaze", "yaw": -90}, "patience": 10, "otherwise": {"animation": "misc.idle"}},
+              {"t": 5.2, "animation": "misc.open"},
+              {"t": 7.2, "animation": "misc.pose"},
+              {"t": 10.2, "animation": "misc.clap"},
+              {"t": 11.1, "animation": "misc.slide", "at": [1.5, 0, 0.5], "yaw": -90},
+              {"t": 11.5, "at": [2.6, 0, 0.4], "yaw": 120},
+              {"t": 12.1, "at": [3.6, 0, 0.2], "yaw": 300},
+              {"t": 12.9, "at": [4.1, 0, 0.1], "yaw": 410},
+              {"t": 13.3, "animation": "misc.peek", "at": [4.1, 0, 0.1], "yaw": 420}]}
+  ]
+}

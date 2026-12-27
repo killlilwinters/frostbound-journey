@@ -1,0 +1,192 @@
+{
+  "entity.geode_tortoise.ambient": {
+    "subtitle": "subtitles.frostbound.entity.geode_tortoise.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.turtle.ambient_land",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.geode_tortoise.hurt": {
+    "subtitle": "subtitles.frostbound.entity.geode_tortoise.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.turtle.hurt",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.geode_tortoise.death": {
+    "subtitle": "subtitles.frostbound.entity.geode_tortoise.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.turtle.death",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.geode_tortoise.creak": {
+    "subtitle": "subtitles.frostbound.entity.geode_tortoise.creak",
+    "sounds": [
+      {
+        "name": "minecraft:block.barrel.open",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.25
+      }
+    ]
+  },
+  "entity.geode_tortoise.glitter": {
+    "subtitle": "subtitles.frostbound.entity.geode_tortoise.glitter",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 1.0
+      }
+    ]
+  },
+  "entity.geode_tortoise.clap": {
+    "subtitle": "subtitles.frostbound.entity.geode_tortoise.clap",
+    "sounds": [
+      {
+        "name": "minecraft:block.chest.close",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:block.deepslate.break",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.geode_tortoise.slide": {
+    "subtitle": "subtitles.frostbound.entity.geode_tortoise.slide",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.prism.ambient": {
+    "subtitle": "subtitles.frostbound.entity.prism.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.ambient",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.prism.hurt": {
+    "subtitle": "subtitles.frostbound.entity.prism.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_cluster.hit",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.prism.death": {
+    "subtitle": "subtitles.frostbound.entity.prism.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_cluster.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.prism.focus": {
+    "subtitle": "subtitles.frostbound.entity.prism.focus",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.prism.beam": {
+    "subtitle": "subtitles.frostbound.entity.prism.beam",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.hit",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.beacon.power_select",
+        "type": "event",
+        "pitch": 1.9,
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.prism.turn": {
+    "subtitle": "subtitles.frostbound.entity.prism.turn",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.prism.fail": {
+    "subtitle": "subtitles.frostbound.entity.prism.fail",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.7
+      }
+    ]
+  }
+}

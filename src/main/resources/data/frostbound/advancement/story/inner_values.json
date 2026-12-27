@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:gold_solstice_shard"
+    },
+    "title": {
+      "translate": "advancement.frostbound.inner_values"
+    },
+    "description": {
+      "translate": "advancement.frostbound.inner_values.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

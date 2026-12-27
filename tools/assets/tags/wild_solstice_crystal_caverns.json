@@ -1,0 +1,16 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:geode_tortoise",
+    "frostbound:prism"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:geode_tortoise",
+    "frostbound:prism"
+  ],
+  "entity_type|frostbound:frost_legion": [
+    "frostbound:prism"
+  ],
+  "entity_type|minecraft:fall_damage_immune": [
+    "frostbound:prism"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:gold_ornament_glass"
+    },
+    "title": {
+      "translate": "advancement.frostbound.fair_exchange"
+    },
+    "description": {
+      "translate": "advancement.frostbound.fair_exchange.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
