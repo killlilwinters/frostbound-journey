@@ -1,0 +1,10 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:patchwork_lamb",
+    "frostbound:coverlet"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:patchwork_lamb",
+    "frostbound:coverlet"
+  ]
+}

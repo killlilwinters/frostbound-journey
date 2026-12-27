@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_patchwork",
+  "function": "frostbound:wild_patchwork_lamb_helped",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 600,
+  "setup_ticks": 1,
+  "required": true
+}

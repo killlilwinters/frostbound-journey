@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:patchwork_downs",
+  "spawners": [
+    {
+      "type": "frostbound:coverlet",
+      "weight": 45,
+      "count": 1
+    }
+  ]
+}

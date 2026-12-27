@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:thermal_knit_yarn"
+    },
+    "title": {
+      "translate": "advancement.frostbound.loose_thread"
+    },
+    "description": {
+      "translate": "advancement.frostbound.loose_thread.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

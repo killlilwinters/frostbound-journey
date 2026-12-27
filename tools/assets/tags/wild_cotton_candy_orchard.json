@@ -1,0 +1,10 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:sugar_glider",
+    "frostbound:carder"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:sugar_glider",
+    "frostbound:carder"
+  ]
+}
