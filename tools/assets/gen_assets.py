@@ -708,7 +708,8 @@ def tags() -> None:
             item_tags.setdefault(t, []).append(me)
     block_tags.setdefault(f"{NS}:supports_frost_plants", []).extend([
         "#minecraft:substrate_overworld", "minecraft:snow_block", "minecraft:powder_snow", "minecraft:packed_ice",
-        f"{NS}:candy_cane_block", f"{NS}:red_candy_block", f"{NS}:white_candy_block", f"{NS}:gold_veined_ice"])
+        f"{NS}:candy_cane_block", f"{NS}:red_candy_block", f"{NS}:white_candy_block", f"{NS}:gold_veined_ice",
+        f"{NS}:cloud_block", f"{NS}:cotton_candy_cloud_pink", f"{NS}:cotton_candy_cloud_cyan"])
     # Rivers of syrup and blue ice stay bare and glossy when it snows, and so do sweets, crystals, toys and presents
     lollipops = [f"lollipop_{c}_swirl" for c in ("red", "orange", "yellow", "green", "blue", "purple", "pink")]
     gumdrops = [f"{c}_gumdrop_block" for c in ("red", "lime", "purple", "yellow")]

@@ -6,6 +6,6 @@ WORK="build/castle"
 OUT="$1"; VIEWS="$2"; shift 2
 mkdir -p "$WORK/classes"
 "$JDK/javac" -d "$WORK/classes" src/main/java/dev/frostbound/castle/{Canvas,Cogwheel,RaiderCastle,SantaCitadel,CloudIsland,CloudBridge,ReefIsland,ReefLink,Masonry,WorksShell,ConfectioneryWorks,SkyRail,GhostShip,LighthouseIsle,LittleBuild,GiantGift}.java tools/castle/Preview.java || exit 1
-"$JDK/java" -cp "$WORK/classes;src/main/resources" Preview "$WORK" "$@" || exit 1
+"$JDK/java" $JOPT -cp "$WORK/classes;src/main/resources" Preview "$WORK" "$@" || exit 1
 FILES=(); for s in "$@"; do FILES+=("$WORK/${s//:/_}.bin"); done
 "$LOCALAPPDATA/Programs/Python/Python313/python.exe" -I tools/castle/render.py "$OUT" "$VIEWS" "${FILES[@]}"

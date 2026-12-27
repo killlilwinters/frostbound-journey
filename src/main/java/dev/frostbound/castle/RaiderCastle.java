@@ -44,6 +44,11 @@ public final class RaiderCastle extends Canvas {
     private final Brush deepIce = (x, y, z) -> "blue_ice";
     private final Brush bone = (x, y, z) -> chance(0.88) ? "bone_block axis=y" : "calcite";
     private int gateZ, gateX, bridge;
+    /** A tower that still needs its way in: its middle, the height of its floor, and the sides of its ladder and of the yard. */
+    private record Way(int x, int z, int base, int ladder, int in) {}
+    private final List<Way> ways = new ArrayList<>();
+    /** The square tower that stands on the roof of a crowned keep: its middle and its top. */
+    private int[] upper;
 
     public RaiderCastle(long seed) {
         this(seed, null, null);
@@ -66,7 +71,7 @@ public final class RaiderCastle extends Canvas {
         drawBridge();
         for (Site pad : pads) {
             int deck = timberTower(pad.x, pad.z, pad.base, between(2, 3), between(13, 19), chance(0.5) ? "spire" : "beacon", 2);
-            int[] near = decks.stream().min((a, b) -> Double.compare(Math.hypot(a[0] - pad.x, a[2] - pad.z), Math.hypot(b[0] - pad.x, b[2] - pad.z))).orElseThrow();
+            int[] near = decks.stream().filter(t -> t.length == 3).min((a, b) -> Double.compare(Math.hypot(a[0] - pad.x, a[2] - pad.z), Math.hypot(b[0] - pad.x, b[2] - pad.z))).orElseThrow();
             ropeBridge(pad.x, deck, pad.z, near[0], near[1], near[2]);
         }
         switch (keep) {
@@ -77,6 +82,9 @@ public final class RaiderCastle extends Canvas {
             case STACK -> stackedKeep();
         }
         rooms();
+        ways.forEach(this::entrance);
+        toTheRoof();
+        if (upper != null) upperTower(upper[0], upper[1], upper[2]);
         for (int i = 0; i + 1 < decks.size(); i++) {
             int[] a = decks.get(i), b = decks.get(i + 1);
             if (chance(0.75)) chain(a[0], a[1] - 1, a[2], b[0], b[1] - 1, b[2], between(4, 8), (x, y, z) -> chance(0.6) ? "icicle vertical_direction=down" : LANTERN);
@@ -84,6 +92,8 @@ public final class RaiderCastle extends Canvas {
         camp();
         approach();
         drips(0.22);
+        backs();
+        shreds(8, "packed_ice", "blue_ice");
         finish();
     }
 
@@ -162,6 +172,7 @@ public final class RaiderCastle extends Canvas {
             }
             for (Site p : pads) {
                 double k = Math.hypot(x - p.x, z - p.z) - 5;
+                if (k <= 0) floor[column(x, z)] = p.base;
                 if (k < 14) {
                     low = Math.max(low, k <= 0 ? p.base : p.base - k * 1.7 - step);
                     if (k <= 0) high = p.base;
@@ -254,13 +265,14 @@ public final class RaiderCastle extends Canvas {
         Plan plan = pick("a", "b", "c").equals("a") ? Plan.SQUARE : chance(0.5) ? Plan.OCTAGON : Plan.ROUND;
         double r = 4 + rng.nextDouble() * 1.4;
         if (style < 9) {
-            stoneTower(plan, s.x, s.z, s.base, r, height, chance(0.5) ? "needle" : "jagged", stone);
-            return new int[]{s.x, s.base + height, s.z};
+            boolean pointed = chance(0.5);
+            stoneTower(plan, s.x, s.z, s.base, r, height, pointed ? "needle" : "jagged", stone);
+            return pointed ? new int[]{s.x, s.base + height, s.z, 0} : new int[]{s.x, s.base + height, s.z};       // four numbers: no deck to stand on
         }
         stoneTower(plan, s.x, s.z, s.base, r + 0.8, height + 4, "none", stone);
         ruin(s.x, s.z, 8, s.base + between(9, 13));
         for (int i = 0; i < 4; i++) shard(s.x + between(-3, 3), s.base - 2, s.z + between(-3, 3), s.x + between(-8, 8), s.base + between(12, 25), s.z + between(-8, 8), between(2, 3), deepIce, ice);
-        return new int[]{s.x, s.base + 9, s.z};
+        return new int[]{s.x, s.base + 9, s.z, 0};
     }
 
     private int inward(int x, int z) { return Math.abs(x) > Math.abs(z) ? (x > 0 ? 3 : 1) : (z > 0 ? 0 : 2); }
@@ -283,11 +295,7 @@ public final class RaiderCastle extends Canvas {
         }
         for (int d = 0; d < 4; d++) {
             int sx = cx + DX[d] * half, sz = cz + DZ[d] * half;
-            if (d == in) fill(sx, base + 1, sz, sx, base + 2, sz, AIR);
-            else {
-                // An arrow slit with a cold glow behind it.
-                fill(sx, base + 2, sz, sx, base + 4, sz, "iron_bars");
-            }
+            fill(sx, base + 2, sz, sx, base + 4, sz, "iron_bars");                                          // an arrow slit
             for (int y = base + 1; y <= top; y++) if (Math.abs(half) > 0)
                 for (int k = -half; k <= half; k += 2 * half) set(cx + k, y, cz + (d % 2 == 0 ? half : -half), POST);
         }
@@ -298,7 +306,111 @@ public final class RaiderCastle extends Canvas {
             set(lx, y, lz, "ladder facing=" + SIDES[climb ^ 2]);
         }
         set(lx, top + 1, lz, AIR);
+        ways.add(new Way(cx, cz, base, climb, in));
         return top;
+    }
+
+    /** Cuts the way into a tower where it is shortest, through its foot and whatever else is in front of it, with steps down or up to the yard; and a second one where that is hardly longer, to go through. */
+    private void entrance(Way t) {
+        var sides = new ArrayList<int[]>();                                                                 // side, first block of the wall, first column outside
+        for (int turned : new int[]{0, 1, 3, 2}) {
+            int d = (t.in + turned) & 3, from = 1;
+            if (d == t.ladder) continue;
+            while (from < 9 && open(t.x + DX[d] * from, t.base + 1, t.z + DZ[d] * from) && open(t.x + DX[d] * from, t.base + 2, t.z + DZ[d] * from)) from++;
+            for (int k = from; k < from + 12; k++) {
+                int x = t.x + DX[d] * k, z = t.z + DZ[d] * k, g = floorAt(x, z);
+                String here = get(x, g + 1, z) + get(x, t.base + 1, z);
+                if (here.contains("chest") || here.contains("ladder") || here.contains("bed ")) break;
+                if (Math.abs(g - t.base) > k - from || !open(x, g + 1, z) || !open(x, g + 2, z) || open(x, g, z) && !untouched(x, g, z)) continue;
+                sides.add(new int[]{d, from, k});
+                break;
+            }
+        }
+        sides.sort(java.util.Comparator.comparingInt(s -> s[2] - s[1]));                                    // the sort keeps the order of equals: the side of the yard first
+        for (int i = 0; i < Math.min(2, sides.size()); i++) {
+            int[] s = sides.get(i);
+            if (i == 0 || s[2] - s[1] <= 4) cut(t, s[0], s[1], s[2]);
+        }
+    }
+
+    private void cut(Way t, int d, int wall, int out) {
+        int dx = DX[d], dz = DZ[d], end = floorAt(t.x + dx * out, t.z + dz * out), h = t.base;
+        for (int k = wall; k <= out; k++) {
+            int x = t.x + dx * k, z = t.z + dz * k, left = out - k;
+            int next = end < t.base ? Math.min(t.base, end + left) : Math.max(t.base, end - left);
+            for (int y = Math.max(next, h) + 1; y <= Math.max(next, h) + 2; y++) set(x, y, z, AIR);
+            if (k < out || next != end) for (int y = next, n = 0; n < 9 && (n == 0 || open(x, y, z)); n++, y--) set(x, y, z, foot.at(x, y, z));
+            if (next < h) set(x, next + 1, z, "deepslate_brick_stairs facing=" + SIDES[d ^ 2]);
+            if (next > h) {                                                                                   // the step up stands in the column before
+                set(x - dx, h + 1, z - dz, "deepslate_brick_stairs facing=" + SIDES[d]);
+                set(x - dx, h + 3, z - dz, AIR);
+            }
+            h = next;
+        }
+    }
+
+    /** Every ladder keeps its wall, also where a footbridge has broken through beside it or the wall has crumbled. */
+    private void backs() {
+        frame(0, 0, 0, 0);
+        for (int x = -reach + 1; x < reach; x++) for (int z = -reach + 1; z < reach; z++) for (int y = 1; y < up; y++) {
+            String s = get(x, y, z);
+            if (!s.startsWith("ladder facing=")) continue;
+            int d = List.of(SIDES).indexOf(s.substring(14)) ^ 2, bx = x + DX[d], bz = z + DZ[d];
+            if (!open(bx, y, bz)) continue;
+            int below = y;
+            while (below > y - 9 && !full(cell(bx, below, bz))) below--;
+            set(bx, y, bz, full(cell(bx, below, bz)) ? get(bx, below, bz) : POST);
+        }
+    }
+
+    /** A ladder from the armory out through the ceiling, at the wall where the way is shortest. */
+    private void toTheRoof() {
+        int[] best = null;
+        for (int a : new int[]{-7, 7, -5, 5, -3, 3}) for (int d = 0; d < 4; d++) {
+            int x = DX[d] * 8 + (DZ[d] == 0 ? 0 : a), z = DZ[d] * 8 + (DZ[d] == 0 ? a : 0), inX = x - DX[d], inZ = z - DZ[d];
+            if (!open(x, 16, z) || !open(x, 17, z) || !open(inX, 16, inZ) || open(x, 15, z)) continue;
+            for (int y = 16; y < 46 && !open(x + DX[d], y, z + DZ[d]); y++) {
+                boolean out = y > 22 && open(x, y + 1, z) && open(x, y + 2, z) && !open(inX, y, inZ) && open(inX, y + 1, inZ) && open(inX, y + 2, inZ);
+                if (!out) continue;
+                if (best == null || y < best[3]) best = new int[]{x, z, d, y};
+                break;
+            }
+        }
+        if (best != null) for (int y = 16; y <= best[3]; y++) set(best[0], y, best[1], "ladder facing=" + SIDES[best[2] ^ 2]);
+    }
+
+    /** What the tower on the roof is good for: a door, three floors with a ladder, and at the top what the raiders did not want to share. */
+    private void upperTower(int ox, int oz, int high) {
+        int side = ox > 0 ? -1 : 1;
+        String out = side > 0 ? E : W, in = side > 0 ? W : E;
+        for (int k = 5; k <= 8; k++) fill(ox + side * k, 27, oz, ox + side * k, 28, oz, AIR);
+        set(ox + side * 7, 26, oz, "deepslate_brick_stairs facing=" + in);
+        set(ox + side * 8, 26, oz, AIR);
+        int last = 26;
+        for (int y = 33; y < high - 4; last = y, y += 6) {
+            fill(ox - 4, y, oz - 4, ox + 4, y, oz + 4, PLANK);
+            for (int z = -4; z <= 4; z += 4) fill(ox - 4, y - 1, oz + z, ox + 4, y - 1, oz + z, XLOG);
+            set(ox, y - 2, oz, CHAIN);
+            set(ox, y - 3, oz, LANTERN);
+        }
+        for (int y = 27; y <= high; y++) set(ox - side * 4, y, oz - 2, "ladder facing=" + out);
+        for (int y = high + 1; y <= high + 3; y++) set(ox - side * 4, y, oz - 2, AIR);
+        chest(ox + side * 3, last + 1, oz + 4, "keep", N);
+        set(ox + side * 4, last + 1, oz + 4, "barrel facing=up");
+        set(ox - side * 2, last + 1, oz + 4, "smithing_table");
+        for (int i = -1; i <= 1; i++) set(ox + side * 2, last + 1, oz - 3 + i, i == 0 ? "gray_carpet" : "light_gray_carpet");
+        mark(ox, 27, oz + 2, "spawn_frost_pillager", N);
+        mark(ox + side, last + 1, oz, "spawn_frost_pillager", N);
+        set(ox - side * 3, 27, oz + 4, "barrel facing=up");
+        set(ox - side * 2, 27, oz + 4, "barrel facing=north");
+        set(ox - side * 3, 28, oz + 4, "frostbound:cryo_glowstone");
+    }
+
+    /** A banner on the outermost wall one meets on this side, coming from outside. */
+    private void banner(int cx, int y, int cz, int d, int from) {
+        int k = from;
+        while (k > 1 && open(cx + DX[d] * (k - 1), y, cz + DZ[d] * (k - 1))) k--;
+        if (k > 1) mark(cx + DX[d] * k, y, cz + DZ[d] * k, BANNER, SIDES[d]);
     }
 
     /** One floor of a timber frame. kind: 0 open with braces, 1 masonry, 2 planks. */
@@ -412,25 +524,27 @@ public final class RaiderCastle extends Canvas {
     private void giantBallista(int cx, int y, int cz, int d) {
         int fx = DX[d], fz = DZ[d], sx = DX[(d + 1) & 3], sz = DZ[(d + 1) & 3];
         String along = fx == 0 ? ZLOG : XLOG, across = fx == 0 ? XLOG : ZLOG;
-        fill(cx, y, cz, cx, y + 1, cz, POST);
+        fill(cx, y, cz, cx, y + 2, cz, POST);
         for (int k = -1; k <= 1; k += 2) {
             set(cx + sx * k, y, cz + sz * k, "spruce_stairs facing=" + SIDES[k > 0 ? (d + 3) & 3 : (d + 1) & 3]);
         }
         for (int i = -4; i <= 6; i++) {
             int h = y + 2 + Math.floorDiv(i + 4, 3);
             set(cx + fx * i, h, cz + fz * i, along);
+            if (i > -4 && (i + 4) % 3 == 0) soft(cx + fx * i, h - 1, cz + fz * i, along);                      // where the stock steps up it overlaps
             if (i >= -1 && i <= 5) set(cx + fx * i, h + 1, cz + fz * i, i > 3 ? "blue_ice" : "packed_ice");
         }
         for (int i = 6; i <= 8; i++) set(cx + fx * i, y + 6 + (i == 8 ? 1 : 0), cz + fz * i, i == 8 ? "packed_ice" : "blue_ice");
-        for (int k = 1; k <= 7; k++) {
+        for (int k = 1, was = 0; k <= 7; was = k * k / 9, k++) {
             int back = k * k / 9, h = y + 5 + k / 4;
             for (int side = -1; side <= 1; side += 2) {
                 int x = cx + fx * (4 - back) + sx * k * side, z = cz + fz * (4 - back) + sz * k * side;
                 set(x, h, z, k < 3 ? across : ice.at(x, h, z));
+                for (int i = was; i < back; i++) soft(cx + fx * (4 - i) + sx * k * side, h, cz + fz * (4 - i) + sz * k * side, ice.at(x, h, z));       // an arm is one piece
                 if (k < 6) set(x, h + 1, z, k < 3 ? "blue_ice" : "packed_ice");
                 if (k == 7) {
                     spike(x, h + 1, z, 2);
-                    for (int i = 1; i < 6; i++) soft(x - sx * side * i - fx * (i / 2), h - 1, z - sz * side * i - fz * (i / 2), "iron_chain axis=" + (sx == 0 ? "z" : "x"));
+                    for (int i = 1; i < 8; i++) soft(x - sx * side * i, h, z - sz * side * i, "iron_chain axis=" + (sx == 0 ? "z" : "x"));       // the string, from tip to tip
                 }
             }
         }
@@ -449,7 +563,7 @@ public final class RaiderCastle extends Canvas {
             while (get(cx + DX[climb] * (wall + 1), base + 2, cz + DZ[climb] * (wall + 1)).equals(AIR)) wall++;
             // under a pointed roof there is nothing above the last floor
             for (int y = base + 1; y <= (crown.equals("needle") ? last : top); y++) set(cx + DX[climb] * wall, y, cz + DZ[climb] * wall, "ladder facing=" + SIDES[in]);
-            for (int k = 1; k < 9 && !untouched(cx + DX[in] * k, base + 2, cz + DZ[in] * k); k++) fill(cx + DX[in] * k, base + 1, cz + DZ[in] * k, cx + DX[in] * k, base + 2, cz + DZ[in] * k, AIR);
+            ways.add(new Way(cx, cz, base, climb, in));
             for (int y = base + 4; y < top - 3; y += 6) for (int d = 0; d < 4; d++) if (d != climb && !(d == in && y < base + 6)) slit(cx, y, cz, d);
         }
         crown(plan, cx, cz, top, r, crown, brush);
@@ -485,7 +599,7 @@ public final class RaiderCastle extends Canvas {
             int h = (int) (r * 3.1) + between(3, 8);
             spire(plan, cx, cz, r + 2.2, top + 3, h, 1.45, roof);
             spike(cx, top + 4 + h, cz, 5);
-            for (int d = 0; d < 4; d++) if (chance(0.4)) mark(cx + DX[d] * (int) Math.ceil(r + 1), top - 3, cz + DZ[d] * (int) Math.ceil(r + 1), BANNER, SIDES[d]);
+            for (int d = 0; d < 4; d++) if (chance(0.4)) banner(cx, top - 3, cz, d, (int) Math.ceil(r + 3));
             return;
         }
         for (int[] c : ring(plan, cx, cz, r + 1.3)) {
@@ -537,14 +651,14 @@ public final class RaiderCastle extends Canvas {
                     if (merlon) { set(x, 12, z - 3, chance(0.5) ? "cobbled_deepslate" : POST); set(x, 13, z - 3, "pointed_dripstone vertical_direction=up"); set(x, 14, z - 3, "pointed_dripstone vertical_direction=up"); }
                 }
                 for (int x : new int[]{-3, 3}) { fill(x, 6, z - 3, x, 9, z - 3, CHAIN); set(x, 5, z - 3, LANTERN); plate(x, 10, z - 3, 0); }
-                mark(0, 9, z - 4, BANNER, N);
+                mark(0, 10, z - 4, BANNER, N);
                 mark(-3, 11, z, "spawn_frost_pillager", N);
             }
             case JAWS -> {
                 stoneTower(Plan.OCTAGON, gateX + 2, z + 1, 0, 5, right, "jagged", stone);
                 stoneTower(Plan.OCTAGON, -gateX - 2, z + 1, 0, 5.3, left + 3, "needle", stone);
                 decks.addFirst(new int[]{gateX + 2, right, z + 1});
-                decks.addLast(new int[]{-gateX - 2, left + 3, z + 1});
+                decks.addLast(new int[]{-gateX - 2, left + 3, z + 1, 0});
                 skull(0, 1, z - 14, 1.0, false);
             }
             case CLAWS -> {
@@ -604,6 +718,7 @@ public final class RaiderCastle extends Canvas {
             for (int i = 0; i < 6; i++) {
                 double d = 1 + i * 2.1;
                 int x = cx + (int) Math.round(s * (3.1 + d * 0.27) * k), z = front + (int) Math.round(d * k), length = i == 1 ? 4 : i % 2 == 0 ? 2 : 3;
+                for (int in = 0; in <= 1; in++) soft(x - s * in, base + (int) Math.round(5 * k) + 1, z, "bone_block axis=y");                   // the gum it sits in
                 for (int j = 0; j < length * k; j++) set(x, base + (int) Math.round(5 * k) - j, z, j < length * k - 2 ? "bone_block axis=y" : "pointed_dripstone vertical_direction=down");
                 if (!closed && i > 0) for (int j = 0; j < 2; j++) soft(cx + (int) Math.round(s * (3.7 + d * 0.16) * k), base + 1 + j, z, "pointed_dripstone vertical_direction=up");
             }
@@ -686,6 +801,7 @@ public final class RaiderCastle extends Canvas {
             if (t < 0 || t > 1 || s > 1.9) continue;
             double y = y1 + (y2 - y1) * t - 5 * 4 * t * (1 - t) * Math.min(1, length / 30);
             int h = (int) Math.floor(y);
+            if (s < 1.2 && t * length > 2.5 && (1 - t) * length > 2.5) for (int up = 1; up <= 3; up++) if (!untouched(x, h + up, z)) set(x, h + up, z, AIR);     // through the parapet
             if (!untouched(x, h, z)) continue;
             if (s < 1.2) set(x, h, z, "spruce_slab type=" + (y - h > 0.5 ? "top" : "bottom"));
             else if (untouched(x, h + 1, z)) { set(x, h, z, "spruce_fence"); set(x, h + 1, z, "spruce_fence"); }
@@ -731,13 +847,14 @@ public final class RaiderCastle extends Canvas {
         mass(Plan.SQUARE, ox, oz, 27, high - 1, y -> 4, (x, y, z) -> AIR);
         for (int d = 0; d < 4; d++) for (int y = 30; y < high - 4; y += 6) slit(ox, y, oz, d);
         crown(Plan.SQUARE, ox, oz, high, 6, "jagged", dark);
+        upper = new int[]{ox, oz, high};
         for (int k = 0; k < 4; k++) {
             int x = ox + (k % 2 == 0 ? 7 : -7), z = oz + (k < 2 ? 7 : -7), h = between(5, 11);
             mass(Plan.SQUARE, x, z, high - 4, high + h, y -> 1.0, dark);
             spike(x, high + h + 1, z, 4);
             fill(x, high - 7, z, x, high - 5, z, dark);
         }
-        for (int d = 0; d < 4; d++) mark(ox + DX[d] * 8, high - 3, oz + DZ[d] * 8, BANNER, SIDES[d]);
+        for (int d = 0; d < 4; d++) banner(ox, high - 3, oz, d, 9);
         bartizan(-ox * 3 - Integer.signum(-ox), -10, 13, 3.3, between(17, 23));
         bartizan(Integer.signum(-ox) * 11, 10, 10, 3.8, between(27, 35));
     }
@@ -969,6 +1086,7 @@ public final class RaiderCastle extends Canvas {
         set(8, 16, 4, "anvil facing=north");
         furnish();
         for (int[] c : new int[][]{{0, 7, 6}, {0, 7, -6}, {3, 14, 0}, {-3, 14, 4}, {3, 21, 3}, {-3, 21, -3}}) {
+            soft(c[0], c[1], c[2], CHAIN);                                                                  // where no beam runs it reaches the boards
             set(c[0], c[1] - 1, c[2], CHAIN);
             set(c[0], c[1] - 2, c[2], LANTERN);
         }
@@ -1052,6 +1170,7 @@ public final class RaiderCastle extends Canvas {
     private boolean claim(int x, int z, int r) {
         if (edge(x, z) > -5 - r || Math.hypot(x, z) < 17 + r || Math.abs(x) < 4 + r && z < 0) return false;
         for (Site s : ring) if (Math.hypot(x - s.x, z - s.z) < 7 + r) return false;
+        for (Way t : ways) if (Math.hypot(x - t.x, z - t.z) < 7 + r) return false;                         // the towers of the keep
         for (double[] t : taken) if (Math.hypot(x - t[0], z - t[1]) < t[2] + r + 1) return false;
         taken.add(new double[]{x, z, r});
         return true;

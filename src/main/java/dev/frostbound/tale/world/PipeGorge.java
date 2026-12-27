@@ -313,7 +313,7 @@ final class PipeGorge {
             // what hangs on something comes last
             plan.entrySet().stream().sorted(java.util.Comparator.comparingInt(e -> -e.getKey().getY())).forEach(e -> {
                 BlockState s = e.getValue();
-                if (s.is(Blocks.LADDER) ? c.b.get(e.getKey().east()).canOcclude() : (s.is(Blocks.LANTERN) || s.is(Blocks.IRON_CHAIN)) && !FeatureUtil.isOpen(c.b.get(e.getKey().above()))) c.b.open(e.getKey(), s);
+                if (s.is(Blocks.LADDER) ? s.canSurvive(c.b.level(), e.getKey()) : (s.is(Blocks.LANTERN) || s.is(Blocks.IRON_CHAIN)) && !FeatureUtil.isOpen(c.b.get(e.getKey().above()))) c.b.open(e.getKey(), s);
             });
             for (BlockPos p : plan.keySet()) if (plan.get(p).is(copper) && !plan.containsKey(p.below()) && c.b.chance(0.09) && FeatureUtil.isOpen(c.b.get(p.below())) && FeatureUtil.isOpen(c.b.get(p.below(3)))) c.b.icicle(p.below(), c.b.in(1, 3));
         }

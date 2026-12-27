@@ -6,6 +6,8 @@ import dev.frostbound.core.ServerTasks;
 import dev.frostbound.entity.ModEntities;
 import dev.frostbound.entity.golem.NutcrackerGolem;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
@@ -61,6 +63,13 @@ public final class VillageGuards {
         NutcrackerGolem guard = ModEntities.NUTCRACKER_GOLEM.get().create(level, EntitySpawnReason.MOB_SUMMONED);
         if (guard == null) return null;
         guard.snapTo(instead.position(), instead.getYRot(), 0);
+        if (!level.noCollision(guard)) {                                                                          // a nutcracker is taller than an iron golem, and its hat should not end up in a roof
+            for (BlockPos p : BlockPos.withinClippedManhattan(instead.blockPosition(), 8, 4, 8)) {
+                guard.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, instead.getYRot(), 0);
+                if (level.noCollision(guard) && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) break;
+                guard.snapTo(instead.position(), instead.getYRot(), 0);
+            }
+        }
         level.addFreshEntity(guard);
         return guard;
     }

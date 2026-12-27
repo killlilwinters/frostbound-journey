@@ -1,5 +1,6 @@
 package dev.frostbound.worldgen.feature;
 
+import dev.frostbound.keeper.KeeperBlocks;
 import dev.frostbound.cotton.CottonCandyBlock;
 import dev.frostbound.nether.EverfrostIcicleBlock;
 import dev.frostbound.nether.NetherModule;
@@ -74,13 +75,23 @@ public final class FeatureUtil {
             && !s.is(BlockTags.LOGS) && !(s.getBlock() instanceof HangingDecorBlock);
     }
 
-    /** Y of the topmost ground block in this column (ignores trees), or Integer.MIN_VALUE if none nearby. */
+    /** Earth that a builder may have heaped up. */
+    private static boolean isSoil(BlockState s) {
+        return s.is(BlockTags.DIRT) || s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.PODZOL) || s.is(Blocks.COARSE_DIRT) || s.is(Blocks.ROOTED_DIRT) || s.is(Blocks.MUD) || s.is(Blocks.MOSS_BLOCK) || s.is(KeeperBlocks.CURSED_PERMAFROST.get());
+    }
+
+    /**
+     * Y of the topmost ground block in this column (ignores trees), or Integer.MIN_VALUE if none nearby. The map of heights knows only the land as it was before anything was built,
+     * so from there it goes up through the earth of a hill that has been heaped up since.
+     */
     public static int groundY(WorldGenLevel level, int x, int z) {
         int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, top, z);
         for (int y = top; y > Math.max(level.getMinY(), top - 48); y--) {
             m.setY(y);
-            if (isGround(level.getBlockState(m))) return y;
+            if (!isGround(level.getBlockState(m))) continue;
+            while (isSoil(level.getBlockState(m.setY(y + 1)))) y++;
+            return level.getBlockState(m.setY(y + 1)).is(Blocks.SNOW_BLOCK) && isOpen(level.getBlockState(m.setY(y + 2))) && isSoil(level.getBlockState(m.setY(y))) ? y + 1 : y;
         }
         return Integer.MIN_VALUE;
     }

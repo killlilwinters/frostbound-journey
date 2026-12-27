@@ -294,6 +294,7 @@ final class Forecourt {
         Dom.figure(b, p.at(2, -5, deep + 1), p.right.getOpposite());
         Dom.figure(b, p.at(-2, -6, deep + 1), p.right);
         p.finish();
+        Doorway.lead(b, p.at(0, door + 1, 1), p.ahead, () -> Ruins.stone(b, 0, 0.8), () -> Blocks.STONE_BRICKS, () -> Blocks.MOSSY_STONE_BRICK_STAIRS);      // the ground may rise before it
     }
 
     /** The candles in the crypts burn. Somebody comes by with a light, now and then, and it is not hard to guess who. */

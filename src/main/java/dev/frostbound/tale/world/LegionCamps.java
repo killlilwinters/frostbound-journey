@@ -221,6 +221,12 @@ public final class LegionCamps {
             double worn = 1.05 - d / (wide * 0.8) + 0.35 * Math.sin(x * 0.9 + z * 0.4) * Math.sin(z * 0.7 - x * 0.3);
             if (worn > 0.38 + 0.14 * b.random().nextDouble()) b.force(q, (below ? b.any(Blocks.BLACKSTONE, Blocks.BASALT, Blocks.SOUL_SOIL) : b.isOpen(q.above()) && b.random().nextInt(8) > 0 ? Blocks.DIRT_PATH : b.random().nextInt(3) == 0 ? Blocks.GRAVEL : Blocks.COARSE_DIRT).defaultBlockState());
         }
+        if (!below) Boughs.prune(b, Math.max(clip.minX(), heart.getX() - wide - 4), Math.max(clip.minZ(), heart.getZ() - wide - 4), Math.min(clip.maxX(), heart.getX() + wide + 4),
+            Math.min(clip.maxZ(), heart.getZ() + wide + 4), heart.getY() - 8, heart.getY() + 34, false, LegionCamps::crown);
+    }
+
+    private static boolean crown(BlockState s) {
+        return FeatureUtil.isFoliage(s) || s.is(BlockTags.LOGS) && grown(s);
     }
 
     /** The most that the ground under a lot may be cut down or filled up. */

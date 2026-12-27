@@ -97,7 +97,7 @@ public final class TaleFeatures {
         grow("star_plaza", Outposts.WATCH, Observatory::plaza);
         grow("lone_telescope", Outposts.WATCH, Observatory::outlook);
         grow("armillary_sphere", Outposts.WATCH, Observatory::armillary);
-        add("cliff_gantry", Observatory::gantry);
+        grow("cliff_gantry", Outposts.WATCH, Observatory::gantry);
         add("starstone", Observatory::starstone);
     }
 

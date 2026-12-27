@@ -1,13 +1,15 @@
 package dev.frostbound.keeper;
 
-import static dev.frostbound.registry.ModBlocks.plant;
 import static dev.frostbound.registry.ModBlocks.register;
 import static dev.frostbound.registry.ModBlocks.simple;
 
 import dev.frostbound.Frostbound;
 import dev.frostbound.block.FrostPlantBlock;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LanternBlock;
@@ -15,6 +17,8 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -31,7 +35,13 @@ public final class KeeperBlocks {
     public static final DeferredBlock<RotatedPillarBlock> ICE_BOUND_LOG = register("ice_bound_log", RotatedPillarBlock::new, p -> p.mapColor(MapColor.ICE).strength(3.0f).friction(0.98f).sound(BlockSoundSets.GLASS));
     public static final DeferredBlock<TransparentBlock> ICE_BOUND_LEAVES = register("ice_bound_leaves", TransparentBlock::new, p -> p.mapColor(MapColor.ICE).strength(0.8f).friction(0.98f).sound(BlockSoundSets.GLASS)
             .noOcclusion().isRedstoneConductor((s, l, pos) -> false).isSuffocating((s, l, pos) -> false));
-    public static final DeferredBlock<FrostPlantBlock> RIMED_HUSK = plant("rimed_husk", MapColor.ICE, 0, 12, 13);
+    /** What the grass has become. It is long dead and stands wherever it froze. */
+    public static final DeferredBlock<FrostPlantBlock> RIMED_HUSK = register("rimed_husk", p -> new FrostPlantBlock(p, 12, 13) {
+        @Override
+        protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+            return state.isFaceSturdy(level, pos, Direction.UP);
+        }
+    }, p -> p.mapColor(MapColor.ICE).noCollision().instabreak().sound(BlockSoundSets.GRASS).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
     public static final DeferredBlock<IronBarsBlock> RIMED_GLASS_PANE = register("rimed_glass_pane", IronBarsBlock::new, p -> p.strength(0.3f).sound(BlockSoundSets.GLASS).noOcclusion());
     /** A lantern whose flame has frozen. */
     public static final DeferredBlock<LanternBlock> FROZEN_LANTERN = register("frozen_lantern", LanternBlock::new, p -> p.mapColor(MapColor.METAL).forceSolidOn().strength(3.5f).sound(BlockSoundSets.LANTERN).noOcclusion()

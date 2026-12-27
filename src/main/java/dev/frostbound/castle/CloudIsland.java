@@ -685,8 +685,8 @@ public final class CloudIsland extends Canvas {
             int y = height(x, z) + 1;
             if (y < 1 || path[column(x, z)] || cell(x, y, z) != 0) continue;
             String under = palette.get(cell(x, y - 1, z));
-            if (under.endsWith("ice") || !chance(under.startsWith("grass") ? 0.07 : 0.03)) continue;
-            set(x, y, z, under.startsWith("grass") ? pick("frostbound:frosted_fern", "frostbound:holly_bush", "frostbound:frost_poinsettia", "frostbound:frosted_fern", "frostbound:frost_tuft") : "frostbound:frost_tuft");
+            if (!under.startsWith("grass") && !under.endsWith("cloud_block") || !chance(under.startsWith("grass") ? 0.07 : 0.03)) continue;
+            set(x, y, z, under.startsWith("grass") ? pick("frostbound:frosted_fern", "frostbound:holly_bush", "frostbound:frost_poinsettia", "frostbound:frosted_fern", "frostbound:frosted_fern") : "frostbound:frost_tuft");
         }
     }
 

@@ -202,7 +202,8 @@ public record FrozenCaveRiverFeature(ResourceKey<NormalNoise> course, float rive
                     end = y;
                     break;
                 }
-                if (y == base || level.getBlockState(p).isAir()) FeatureUtil.setForce(level, p, crystal);
+                BlockState now = level.getBlockState(p);
+                if (y == base || now.isAir() || now.getBlock() instanceof AmethystClusterBlock) FeatureUtil.setForce(level, p, crystal);            // a neighbor's shard gives way
             }
             BlockState cluster = CLUSTERS.get(hue[x][z]).get().defaultBlockState();
             p.setY(end);

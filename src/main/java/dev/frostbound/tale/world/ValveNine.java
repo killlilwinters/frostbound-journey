@@ -208,15 +208,16 @@ final class ValveNine {
                 if (k < 3) p.put(u, v + Integer.signum(v) * k, k - 3, Brush.pillar(BEAM, p.ahead.getAxis()));
             }
         }
-        for (int y : new int[] {-10, -19}) for (int k = -5; k <= 5; k++) for (int side = -6; side <= 6; side += 12) {
+        for (int y : new int[] {-9, -16, -23}) for (int k = -5; k <= 5; k++) for (int side = -6; side <= 6; side += 12) {      // frames at the height of the collars
             p.open(k, side, y, Brush.pillar(BEAM, p.right.getAxis()));
             p.open(side, k, y, Brush.pillar(BEAM, p.ahead.getAxis()));
-            if (Math.abs(k) == 3) {                                                                 // braces from the frame to the trunk
-                p.open(k, Integer.signum(side) * 3, y, Brush.pillar(BEAM, p.right.getAxis()));
-            }
         }
-        b.hang(p.at(6, 5, -11), 1, () -> Blocks.LANTERN);
-        b.hang(p.at(-6, -5, -11), 1, () -> Blocks.LANTERN);
+        for (int y : new int[] {-9, -16, -23}) for (int k = 3; k <= 5; k++) for (int side = -1; side <= 1; side += 2) {      // and braces from them to the trunk
+            p.open(0, side * k, y, Brush.pillar(BEAM, p.ahead.getAxis()));
+            p.open(side * k, 0, y, Brush.pillar(BEAM, p.right.getAxis()));
+        }
+        b.hang(p.at(6, 5, -10), 1, () -> Blocks.LANTERN);
+        b.hang(p.at(-6, -5, -10), 1, () -> Blocks.LANTERN);
     }
 
     /** A round wall of brick with copper ribs. */

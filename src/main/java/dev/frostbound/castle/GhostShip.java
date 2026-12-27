@@ -324,7 +324,7 @@ abstract class GhostShip extends Canvas {
         for (int[] g : new int[][]{{-6, -5}, {5, 5}, {-6, 5}}) if (get(g[0], f + 1, g[1]).equals(ROPE) || get(g[0], f + 1, g[1]).startsWith(BEAM)) set(g[0], f + 2, g[1], GLIM);
         set(8, f, 0, "barrel facing=up");
         set(9, f, 0, "barrel facing=east");
-        set(9, f, 1, "frostbound:hanging_fishing_net axis=x");
+        set(9, f, 1, "frostbound:wax_sealed_crate");
         set(4, f, -2, "barrel facing=up");
         set(3, f, 3, "frostbound:wax_sealed_crate");
         set(13, f, -2, "frostbound:wax_sealed_crate");

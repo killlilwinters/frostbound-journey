@@ -14,6 +14,14 @@
     `Canvas.set`, so new builders need no hooks.
   - The rules are in `tools/worldlab/rules.py`, one function each. What is meant to be so goes into `tools/worldlab/meant.txt` with the reason, and is then left out.
   - The worlds lie in `run/lab/worlds`. They can be deleted at any time.
+  - The castles, the ship, the lighthouse and Santa's islands need no world: `tools/castle/preview.sh out.jpg front WORKS` draws them into `build/castle/WORKS.bin`, and
+    `python tools/worldlab/drawing.py build/castle/WORKS.bin m1` runs the rules over the drawing (`m1` is any lab world; it lends the shapes of the blocks). With a place behind it (`17,1,-32`) it says
+    what cannot be reached on foot from there, with several places whether the others can.
+  - Check a large world place by place (`check world=w1 place="abbey 1"`), several side by side; all at once takes minutes. A place is a box, so a building cut by its edge may look like a closed room:
+    ask `walk` with a larger box before repairing anything.
+- **What a builder heaps up is not in the height maps.** `WORLD_SURFACE_WG` and `OCEAN_FLOOR_WG` stay as they were while features are placed; `FeatureUtil.groundY` therefore climbs through soil.
+  And features cause no neighbor updates: a lamp whose ceiling is gone stays where it is until somebody touches it. `Brush.finish()` takes such things away; a new kind of block that hangs, leans or
+  stands on something belongs into its `loose()` list.
 - `tools/dev/scan_world.py <save>/dimensions/minecraft/overworld/region` walks through a saved world without the game (about 45 seconds for 6000 chunks) and lists panes
   and fences that do not join, stairs and ladders under a ceiling, blocked doors, chests that cannot open, walled-in fires and things that hang on nothing.
 - Check order: `compileJava`, then `runGameTestServer` (must end with "All N required tests passed").

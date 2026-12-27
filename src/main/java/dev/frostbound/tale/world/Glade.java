@@ -2,6 +2,7 @@ package dev.frostbound.tale.world;
 
 import com.google.common.base.Suppliers;
 import dev.frostbound.block.Crowns;
+import dev.frostbound.block.HangingDecorBlock;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.sweet.SweetBlocks;
 import dev.frostbound.tale.ArchiveBlocks;
@@ -488,7 +489,8 @@ final class Glade {
             int top = b.level().getHeight(Heightmap.Types.WORLD_SURFACE, x, z), g = b.ground(x, z, NONE);
             for (int y = top; g != NONE && y > g + 1; y--) {
                 BlockState now = b.get(p.set(x, y, z));
-                if (FeatureUtil.isFoliage(now) || now.is(Blocks.SNOW) && y > g + 2) FeatureUtil.setForce(b.level(), p, Brush.AIR);
+                boolean loose = now.getBlock() instanceof HangingDecorBlock && b.get(p.above()).isAir();                     // tinsel whose bough has just gone
+                if (loose || FeatureUtil.isFoliage(now) || now.is(Blocks.SNOW) && y > g + 2) FeatureUtil.setForce(b.level(), p, Brush.AIR);
             }
         }
     }

@@ -44,6 +44,23 @@ final class Archives {
         return b.near(SHELF, radius, 0, 6, 3) || b.near(MOSSY_SHELF, radius, 0, 6, 3);
     }
 
+    /** Whether a library tree stands where a long wall would run into it: nothing else has a trunk this thick. */
+    private static boolean treeNear(Brush b) {
+        for (int x = -15; x <= 15; x += 3) for (int z = -15; z <= 15; z += 3) {
+            BlockPos q = b.at().offset(x, 4, z);
+            if (!b.reach(q) || !b.is(q, () -> Blocks.SPRUCE_LOG)) continue;
+            int round = 0;
+            for (Direction d : Direction.Plane.HORIZONTAL) if (b.is(q.relative(d), () -> Blocks.SPRUCE_LOG)) round++;
+            if (round >= 3) return true;
+        }
+        return false;
+    }
+
+    /** Looks at every block: the ring of shelves round an enchanting table slips through a wider mesh. */
+    static boolean near(Brush b, int radius) {
+        return b.near(SHELF, radius, 0, 6, 1) || b.near(MOSSY_SHELF, radius, 0, 6, 1);
+    }
+
     private static void lectern(Plan p, int u, int v, int y, Direction reader) {
         p.put(u, v, y, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, reader).setValue(LecternBlock.HAS_BOOK, true));
         if (p.b.reach(p.at(u, v, y)) && p.b.level().getBlockEntity(p.at(u, v, y)) instanceof LecternBlockEntity lectern) lectern.setBook(LoreBooks.any(p.b.random()));
@@ -108,7 +125,7 @@ final class Archives {
 
     /** A length of wall that still stands among the trees. Some hide a barrel where the stones are cracked. */
     static boolean ruin(Brush b) {
-        if (b.unevenness(6) > 5 || shelvesNear(b, 9)) return false;
+        if (b.unevenness(6) > 5 || shelvesNear(b, 9) || treeNear(b)) return false;
         int bays = b.in(1, 3);
         Plan p = new Plan(b, b.at().relative(Direction.NORTH, 0), b.side());
         Plan wall = new Plan(b, p.at(0, -bays * 3 - 1, 0), p.ahead);
@@ -349,6 +366,7 @@ final class Archives {
             }
         }
         for (int y = 1; y <= deck; y++) p.put(0, 4, y, Plan.ladder(front));
+        for (int y = 0; y > -7 && b.isOpen(p.at(0, 4, y)) && p.get(0, 3, y).canOcclude(); y--) p.put(0, 4, y, Plan.ladder(front));      // where the ground falls away before it
         for (int k = 1; k <= 2; k++) p.clear(0, 4, deck + k);
         Direction away = front.getOpposite();
         p.put(b.any(-1, 1), -4, deck + 1, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, away));

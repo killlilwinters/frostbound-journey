@@ -259,6 +259,7 @@ final class House {
         p.set(sill.above(2), Brush.pillar(style.log, out.getClockWise().getAxis()));
         BlockPos step = sill.below().relative(out);
         if (b.isOpen(step)) b.force(step, style.base.apply(b));
+        Doorway.lead(b, step.above(), out, () -> style.base.apply(b), style.plank, style.stairs);
         BlockPos lamp = sill.relative(out).above(2).relative(out.getClockWise());
         if (b.reach(lamp) && !Block.canSupportCenter(b.level(), lamp.above(), Direction.DOWN)) b.open(lamp.above(), Brush.pillar(style.log, out.getAxis()));      // no eaves here: the end of a beam sticks out of the wall
         b.open(lamp, Plan.hung(style.lamp));

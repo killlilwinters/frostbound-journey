@@ -400,7 +400,7 @@ final class Halfway {
         for (int u = -2; u <= 2; u++) for (int v = -2; v <= 1; v++) {
             p.put(u, v, 0, PLANKS);
             if (v == -2 || Math.abs(u) == 2 && v < 1) for (int y = 1; y <= 3; y++) p.put(u, v, y, y == 2 && Math.abs(u) == 2 && v == -1 ? Blocks.GLASS_PANE.defaultBlockState() : PLANKS.get().defaultBlockState());
-            p.put(u, v, 4, Plan.slab(() -> Blocks.DEEPSLATE_TILE_SLAB, false));
+            p.put(u, v, 4, v == 1 ? Blocks.DEEPSLATE_TILES.defaultBlockState() : Plan.slab(() -> Blocks.DEEPSLATE_TILE_SLAB, false));   // the edge is whole, so that the garland holds
             b.snow(p.at(u, v, 4));
         }
         for (int u = -2; u <= 2; u += 4) for (int y = 1; y <= 3; y++) p.put(u, 1, y, FENCE);

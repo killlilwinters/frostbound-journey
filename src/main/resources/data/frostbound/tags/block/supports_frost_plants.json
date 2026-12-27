@@ -24,6 +24,9 @@
     "frostbound:candy_cane_block",
     "frostbound:red_candy_block",
     "frostbound:white_candy_block",
-    "frostbound:gold_veined_ice"
+    "frostbound:gold_veined_ice",
+    "frostbound:cloud_block",
+    "frostbound:cotton_candy_cloud_pink",
+    "frostbound:cotton_candy_cloud_cyan"
   ]
 }

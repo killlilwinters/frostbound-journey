@@ -206,7 +206,7 @@ final class Dom {
     private BlockState belfry(int p, int q, int y, int cx, int cz, int x, int z, int s) {
         if (cx == STEPS_X && cz == STEPS_Z) return Plan.ladder(way(-s, 0));                                 // on through both floors, up into the spire
         if (y == 51) return Blocks.DARK_OAK_PLANKS.defaultBlockState();
-        if (y == 66 && q == 0) return Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, site.side().getAxis());
+        if (y == 70 && q == 0) return Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, site.side().getAxis());
         if (y == 72) return stone(x, y, z);
         if (p == 4 && q == 4 && y == 52) return Blocks.SOUL_LANTERN.defaultBlockState();
         if (s > 0 && y >= 57 && y <= 65) {
@@ -214,7 +214,7 @@ final class Dom {
             if (d <= r && (d > r - 1.1 || y >= 64)) return StarBlocks.WEATHERED_BRASS_BLOCK.get().defaultBlockState();
             if (d < 0.5 && y < 63) return y == 57 ? Blocks.IRON_BLOCK.defaultBlockState() : Brush.CHAIN;
         }
-        if (s < 0 && p == 0 && q == 0 && y > 58 && y < 66) return Brush.CHAIN;                                 // a chain that ends in the air
+        if (p == 0 && q == 0 && y > 58 && y < 70) return Brush.CHAIN;                                          // the bell hangs above the windows, where the beam rests in the wall. In the other tower the chain ends in the air
         return AIR;
     }
 
@@ -266,7 +266,7 @@ final class Dom {
     private BlockState roofs(int x, int y, int z) {
         int a = Math.abs(x), c = Math.abs(z - CROSS);
         int here = Math.max(z >= 22 && z <= EAST ? ridge(a) : -1, a <= 31 ? ridge(c) : -1);
-        if (y > here) return y == here + 1 && (x + z) % 2 == 0 && (a == 0 && z > 24 && z < EAST && c > 9 || c == 0 && a > 9 && a < 30) ? WALL.get().defaultBlockState() : null;       // cresting
+        if (y > here) return y == here + 1 && (x + z) % 2 == 0 && !hole(x, z) && (a == 0 && z > 24 && z < EAST && c > 9 || c == 0 && a > 9 && a < 30) ? WALL.get().defaultBlockState() : null;       // cresting
         int lower = Math.min(Math.max(z >= 22 && z <= EAST ? ridge(a + 1) : -1, a <= 31 ? ridge(c) : -1), Math.max(z >= 22 && z <= EAST ? ridge(a) : -1, a <= 31 ? ridge(c + 1) : -1));
         if (hole(x, z)) return AIR;
         return y > lower || y == here ? roof() : AIR;
@@ -322,7 +322,7 @@ final class Dom {
             double low = 19 + 8 * (1 - Math.pow((a - 8) / 8.0, 2)), line = 29.5 - (a - 8) * 0.75, high = 27 + 6 * (1 - Math.pow((a - 8) / 8.0, 2)), second = 35 - (a - 8) * 0.55;
             if (y >= low && y <= line || y >= high && y <= second) return y + 1 > line && y <= line || y + 1 > second && y <= second ? Brush.stairs(STAIRS, outward.getOpposite(), false) : stone(x, y, z);
         }
-        if (b == 0 && (a == 20 || a == 21) && y == 21) return a == 20 ? Brush.stairs(STAIRS, outward.getOpposite(), true) : WALL.get().defaultBlockState();      // what looks down from there
+        if (b == 0 && (a == 18 || a == 19) && y == 21) return a == 18 ? Brush.stairs(STAIRS, outward.getOpposite(), true) : WALL.get().defaultBlockState();      // what looks down from there
         return null;
     }
 
@@ -536,7 +536,11 @@ final class Dom {
 
     /** One of the hooded figures. */
     static void figure(Brush b, BlockPos p, Direction look) {
-        if (!b.isOpen(p) || !b.isOpen(p.above()) || !b.get(p.below()).canOcclude()) return;
+        if (b.get(p.below()).getBlock() instanceof net.minecraft.world.level.block.StairBlock && !b.get(p.below()).isFaceSturdy(b.level(), p.below(), Direction.UP)) {      // in the pew, not on it
+            p = p.below();
+            b.force(p, AIR);
+        }
+        if (!b.isOpen(p) || !b.isOpen(p.above()) || !b.get(p.below()).isFaceSturdy(b.level(), p.below(), Direction.UP)) return;
         BlockState m = CathedralBlocks.HOODED_MOURNER.get().defaultBlockState().setValue(MournerBlock.TURN, MournerBlock.facing(look));
         b.force(p, m);
         b.force(p.above(), m.setValue(MournerBlock.HALF, DoubleBlockHalf.UPPER));
@@ -571,7 +575,7 @@ final class Dom {
         if (!b.isOpen(p) || !b.isOpen(p.above()) || !b.get(p.below()).canOcclude()) return;
         WeepingFrostStatue statue = KeeperModule.STATUE.get().create(b.level().getLevel(), EntitySpawnReason.STRUCTURE);
         if (statue == null) return;
-        statue.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, look.toYRot(), 0);
+        if (!Town.settle(b, statue, p, look.toYRot())) return;
         statue.setYBodyRot(look.toYRot());
         statue.setYHeadRot(look.toYRot());
         statue.stance((p.getX() + p.getZ()) % 2 == 0 ? WeepingFrostStatue.Stance.PRAYING : WeepingFrostStatue.Stance.WEEPING);

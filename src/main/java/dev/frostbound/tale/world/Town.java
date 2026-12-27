@@ -12,6 +12,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
@@ -201,12 +202,27 @@ final class Town {
         }
     }
 
+    /** Puts a creature where it fits: here, or up to a block and a half to one side. The place beside a wall that is wide enough for a cat is too narrow for a horse. */
+    public static boolean settle(ServerLevelAccessor level, Mob mob, BlockPos at, float yaw) {
+        for (int far = 0; far <= 3; far++) for (int x = -far; x <= far; x++) for (int z = -far; z <= far; z++) {
+            if (Math.max(Math.abs(x), Math.abs(z)) != far) continue;
+            mob.snapTo(at.getX() + 0.5 + x * 0.5, at.getY(), at.getZ() + 0.5 + z * 0.5, yaw, 0);
+            BlockPos under = mob.blockPosition().below();
+            if (level.noCollision(mob) && level.getBlockState(under).isFaceSturdy(level, under, Direction.UP)) return true;
+        }
+        return false;
+    }
+
+    static boolean settle(Brush b, Mob mob, BlockPos at, float yaw) {
+        return settle(b.level(), mob, at, yaw);
+    }
+
     /** Somebody who stayed behind. */
     static void animal(Brush b, BlockPos at, EntityType<? extends Mob> type) {
         if (!b.isOpen(at) || !b.reach(at)) return;
         Mob mob = type.create(b.level().getLevel(), EntitySpawnReason.STRUCTURE);
         if (mob == null) return;
-        mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, b.random().nextFloat() * 360, 0);
+        if (!settle(b, mob, at, b.random().nextFloat() * 360)) return;
         mob.finalizeSpawn(b.level(), b.level().getCurrentDifficultyAt(at), EntitySpawnReason.STRUCTURE, null);
         mob.setPersistenceRequired();
         b.level().addFreshEntityWithPassengers(mob);

@@ -166,7 +166,7 @@ final class DeadZone {
         if (s == null || share(s, x0 + 8, z0 + 8) <= 0) return false;
         hush(b, s, x0, z0);
         Pass pass = new Pass(b.moved(new BlockPos(x0 + 8, s.heart().getY(), z0 + 8)), s, new Dom(s), new LinkedHashSet<>());
-        pass.fell(x0, z0);
+        int beside = pass.fell(x0, z0) ? MARGIN : 0;
         for (int x = x0 - MARGIN; x < x0 + 16 + MARGIN; x++) for (int z = z0 - MARGIN; z < z0 + 16 + MARGIN; z++) {
             double share = share(s, x, z);
             if (share > 0) pass.column(x, z, share);
@@ -174,6 +174,7 @@ final class DeadZone {
         pass.join();
         for (int x = x0; x < x0 + 16; x++) for (int z = z0; z < z0 + 16; z++) pass.thorns(x, z);
         pass.caught(x0, z0);
+        Boughs.prune(pass.b, x0 - beside, z0 - beside, x0 + 15 + beside, z0 + 15 + beside, s.heart().getY() - 24, s.heart().getY() + 56, true, t -> FeatureUtil.isFoliage(t) || t.is(BlockTags.LOGS));
         return true;
     }
 
@@ -188,7 +189,7 @@ final class DeadZone {
 
     private record Pass(Brush b, Settlement.Site s, Dom dom, Set<BlockPos> cracks) {
         /** Takes out whatever trees have come up in the clearing. All of them are looked for first, since a trunk is only known by the leaves on it. */
-        void fell(int x0, int z0) {
+        boolean fell(int x0, int z0) {
             List<BlockPos> gone = new ArrayList<>();
             for (int x = x0 - MARGIN; x < x0 + 16 + MARGIN; x++) for (int z = z0 - MARGIN; z < z0 + 16 + MARGIN; z++) {
                 if (!Abbey.bare(s, s.u(x, z), s.v(x, z)) ) continue;
@@ -197,7 +198,7 @@ final class DeadZone {
                 for (int y = top; y > Math.min(top - 60, s.heart().getY() - 2) && y > b.level().getMinY() + 1; y--) {      // also under the roof of the church, which is higher than that
                     BlockState now = b.get(p.setY(y));
                     if (soil(now)) break;
-                    if (FeatureUtil.isFoliage(now) || petal(now) || now.is(TaleBlocks.GIANT_BELLFLOWER_STEM.get()) || now.is(BlockTags.LOGS) && grown(p)) gone.add(p.immutable());
+                    if (FeatureUtil.isFoliage(now) || petal(now) || now.is(TaleBlocks.GIANT_BELLFLOWER_STEM.get()) || now.is(BlockTags.LOGS) && !now.is(KeeperBlocks.ICE_BOUND_LOG.get()) && grown(p)) gone.add(p.immutable());        // the bare trees of the abbey were put there
                 }
             }
             for (BlockPos p : gone) {
@@ -205,6 +206,7 @@ final class DeadZone {
                 if (b.get(p.above()).getBlock() instanceof SnowLayerBlock) set(p.above(), AIR);
             }
             for (BlockPos p : gone) for (BlockPos q = p.below(); hangs(b.get(q)); q = q.below()) set(q, AIR);          // and whatever it had on its branches
+            return !gone.isEmpty();
         }
 
         /** Everything in one column, from the top down to a few blocks below the ground. */

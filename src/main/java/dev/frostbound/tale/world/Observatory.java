@@ -312,7 +312,7 @@ final class Observatory {
         Block rock = b.any(Blocks.GRANITE, Blocks.ANDESITE, Blocks.STONE);
         for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) for (int y = -1; y <= 4; y++) {
             double d = x * x / (rx * rx) + z * z / (rz * rz) + y * y / (h * h) + 0.3 * b.random().nextDouble();
-            if (d < 1.1) b.open(b.at().offset(x, y, z), rock.defaultBlockState());
+            if (d < 1.1 && !b.get(b.at().offset(x, y - 1, z)).isAir()) b.open(b.at().offset(x, y, z), rock.defaultBlockState());
         }
         for (int k = 0; k < 16; k++) {
             BlockPos q = b.at().offset(b.in(-3, 3), b.in(0, 4), b.in(-3, 3));

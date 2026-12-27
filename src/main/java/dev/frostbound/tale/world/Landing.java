@@ -315,9 +315,8 @@ final class Landing {
         for (int u = -2; u <= 2; u += 4) for (int y = -1; y > -10 && soft(b, q.at(u, 2, y)); y--) q.put(u, 2, y, LOG.get());
         for (int y = 1; y <= 3; y++) q.put(-2, 1, y, Brush.pillar(LOG, Direction.Axis.Y));
         for (int v = 2; v <= 15 && CocoaValley.wet(b, q.at(-2, v, 0)) && b.isOpen(q.at(-2, v, 3)); v++) q.put(-2, v, 3, Brush.pillar(() -> Blocks.IRON_CHAIN, q.ahead.getAxis()));
-        q.put(2, 1, 1, SweetBlocks.CANDY_CANE_FENCE);
-        q.put(2, 1, 2, SweetBlocks.CANDY_CANE_FENCE);
-        q.put(2, 1, 3, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR).setValue(BellBlock.FACING, q.ahead));
+        q.put(2, 1, 1, Brush.pillar(LOG, Direction.Axis.Y));
+        q.put(2, 1, 2, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR).setValue(BellBlock.FACING, q.ahead));
         Clutter.sign(b, q.at(2, 0, 1), q.ahead.getOpposite(), "landing.bell");
         Town.terrace(p, 3, -5, 9, 1);
         new House(p, STYLE).iced().wing(4, -4, 8, 0, 1).raise().door(6, 0).windows(1.0).furnish(House.Room.PARLOUR, 0, 5, -3, 7, -1, "sweetwater_store").weather();

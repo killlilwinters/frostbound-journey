@@ -43,6 +43,7 @@ public final class LighthouseIsle extends GhostShip {
         gangplank(-19, -37, 3, -25, -24, 7);
         sea();
         icicles();
+        shreds(3, "frostbound:spectral_sail", "frostbound:frost_rimed_sail");
         finish();
     }
 
@@ -274,7 +275,7 @@ public final class LighthouseIsle extends GhostShip {
         set(-40, 4, -36, "frostbound:wax_sealed_crate");
         set(-40, 8, -32, RAIL);
         set(-40, 9, -33, RAIL);
-        String[][] goods = {{"barrel facing=up", "barrel facing=up"}, {"frostbound:wax_sealed_crate"}, {"barrel facing=north", "frostbound:hanging_fishing_net axis=x"}, {"composter"}, {"hay_block axis=x", "hay_block axis=z"}, {"barrel facing=east"}};
+        String[][] goods = {{"barrel facing=up", "barrel facing=up"}, {"frostbound:wax_sealed_crate"}, {"barrel facing=north", "barrel facing=up"}, {"composter"}, {"hay_block axis=x", "hay_block axis=z"}, {"barrel facing=east"}};
         for (int[] g : new int[][]{{-37, -31, 0}, {-36, -31, 1}, {-37, -30, 3}, {-26, -27, 2}, {-25, -27, 5}, {-8, -31, 0}, {-7, -31, 1}, {-9, -31, 5}, {3, -31, 4}, {-15, -35, 3}, {-15, -36, 1}}) {
             String[] heap = goods[g[2]];
             for (int k = 0; k < heap.length; k++) set(g[0], 3 + k, g[1], heap[k]);
@@ -375,6 +376,7 @@ public final class LighthouseIsle extends GhostShip {
         for (int x = 1; x <= 3; x++) for (int y = f; y <= f + 1; y++) if (x < 3 || y == f) set(x, y, x == 3 ? 4 : 5, "spruce_log axis=" + (x == 3 ? "x" : "z"));
         set(-2, f, 5, "frostbound:cocoa_crate");
         set(-3, f, 4, "composter");
+        for (int x = -4; x <= 4; x++) soft(x, FLOOR - 1, -3, "spruce_log axis=x");                              // the pole they hang from
         for (int x = -2; x <= 2; x += 2) set(x, FLOOR - 2, -3, x == 0 ? "frostbound:hanging_fishing_net axis=x" : "frostbound:hanging_hide axis=x");
         set(0, FLOOR - 2, 0, HUNG);
         set(3, FLOOR - 1, 3, "cobweb");
@@ -422,14 +424,14 @@ public final class LighthouseIsle extends GhostShip {
             set(s, y + 3, -10, "stone_brick_stairs half=top facing=" + (s > 0 ? E : W));
             set(3 * s, y + 2, -11, "iron_chain axis=y");
             soft(3 * s, y + 1, -11, HUNG);
-            soft(3 * s, y + 3, -11, "stone_brick_slab type=top");
+            for (int x = 2; x <= 3; x++) soft(x * s, y + 3, -11, "stone_brick_slab type=top");
         }
         set(0, y + 4, -10, "chiseled_stone_bricks");
         // the leaves of the door have been broken in
         set(-1, y, -7, "spruce_trapdoor facing=west half=bottom open=true");
         set(1, y, -8, "spruce_trapdoor facing=south half=bottom open=false");
         set(1, y, -6, "spruce_slab type=bottom");
-        stand(0, y, -9, "brute", N);
+        stand(0, y, -12, "brute", N);
     }
 
     private void windows() {
@@ -466,7 +468,7 @@ public final class LighthouseIsle extends GhostShip {
             set(c[0], LAMP + 1, c[1], corner ? POST : RAIL);
             if (corner && i++ % 2 == 0) set(c[0], LAMP + 2, c[1], LIGHT);
         }
-        stand(8, LAMP + 1, -2, "archer", E);
+        stand(8, LAMP + 1, 0, "archer", E);
         stand(-8, LAMP + 1, 2, "corsair_shot", W);
     }
 
@@ -509,6 +511,7 @@ public final class LighthouseIsle extends GhostShip {
         set(0, STAR, 0, "frostbound:aurora_star_block");
         set(0, y2 + 2, 0, BRASS);
         for (int d = 0; d < 4; d++) set(DX[d], y2 + 2, DZ[d], BRASS);
+        for (int y = y2 + 3; y < tip && open(0, y, 0); y++) set(0, y, 0, BRASS);                                // it hangs from the tip of the roof
         chest(4, f, -4, "lighthouse_lamp", S);
         set(-4, f, -4, "barrel facing=up");
         set(-4, f, 4, "barrel facing=up");
@@ -525,6 +528,7 @@ public final class LighthouseIsle extends GhostShip {
         set(-6, f + 1, 0, "frostbound:stormproof_wax_lantern");
         set(-6, f, -2, "frostbound:wax_sealed_crate");
         chest(-5, f, -3, "lighthouse_store", E);
+        for (int x = -2; x <= 2; x++) set(x, f + 3, 6, "spruce_log axis=x");
         for (int x = -2; x <= 2; x++) set(x, f + 2, 6, x % 2 == 0 ? "frostbound:hanging_hide axis=x" : "frostbound:hanging_fishing_net axis=x");
         for (int x = -2; x <= 0; x++) set(x, f, 6, "spruce_slab type=bottom");
         set(1, f, 6, "frostbound:wax_sealed_crate");
@@ -542,7 +546,7 @@ public final class LighthouseIsle extends GhostShip {
         for (int x = -1; x <= 1; x++) for (int z = -5; z <= -4; z++) set(x, f, z, "brown_carpet");
         // the door has been open for two winters
         for (int[] d : new int[][]{{0, -9, 2}, {-1, -8, 3}, {0, -7, 2}, {-1, -6, 2}, {-2, -6, 3}, {2, -6, 1}, {-3, -5, 1}}) soft(d[0], f, d[1], "snow layers=" + d[2]);
-        note(-6, f + 3, 0, "light_rules", E);
+        note(-6, f + 2, -2, "light_rules", E);
         set(-2, f + 4, -2, "frostbound:harbor_storm_lantern hanging=true");
         stand(-2, f, 1, "walker", N);
         stand(2, f, 2, "walker", N);
@@ -738,8 +742,8 @@ public final class LighthouseIsle extends GhostShip {
         set(-1, f, 6, "barrel facing=north");
         set(-2, f, 6, "coal_block");
         set(3, f + 4, -3, HUNG);
-        stand(-2, f, -3, "corsair", S);
-        stand(2, f, 1, "corsair_shot", S);
+        stand(3, f, -1, "corsair", W);
+        stand(2, f, 2, "corsair_shot", S);
     }
 
     // ---- outside ----
@@ -909,7 +913,7 @@ public final class LighthouseIsle extends GhostShip {
         int wx = 38, wz = -26;
         tube(new double[]{wx, -8, wz}, new double[]{wx + 4, 9, wz + 2}, 0.3, 0.3, (x, y, z) -> "stripped_spruce_log axis=y");
         for (int z = -3; z <= 3; z++) soft(wx + 3, 6, wz + 1 + z, "stripped_spruce_log axis=z");
-        for (int z = -2; z <= 2; z++) for (int y = 3; y <= 5; y++) if (hash(z, y, salt + 9) < 0.55) soft(wx + 3, y, wz + 1 + z, "frostbound:frost_rimed_sail");
+        for (int z = -2; z <= 2; z++) for (int y = 5; y > 5 - (int) (hash(z, 3, salt + 9) * 3.9); y--) soft(wx + 3, y, wz + 1 + z, "frostbound:frost_rimed_sail");
         for (int x = -5; x <= 5; x++) for (int z = -2; z <= 2; z++) for (int y = -2; y <= 2; y++)
             if (Math.abs(z) == 2 - (y < 0 ? 1 : 0) && y <= 2 - Math.abs(x + 1) / 3 && hash(x, y + 9 * z, salt + 10) < 0.8) soft(wx + x, y, wz + z, "spruce_planks");
     }

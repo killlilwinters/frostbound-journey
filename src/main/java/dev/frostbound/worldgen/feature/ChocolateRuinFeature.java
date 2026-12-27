@@ -67,7 +67,8 @@ public record ChocolateRuinFeature() implements Feature {
                 }
             }
         }
-        BlockPos chest = base.offset(w / 2, 0, d / 2).relative(doorSide.getOpposite(), (doorSide.getAxis() == Direction.Axis.X ? w : d) / 2 - 1);
+        int size = doorSide.getAxis() == Direction.Axis.X ? w : d, back = doorSide.getAxisDirection() == Direction.AxisDirection.POSITIVE ? size / 2 - 1 : size - 2 - size / 2;
+        BlockPos chest = base.offset(w / 2, 0, d / 2).relative(doorSide.getOpposite(), back);
         FeatureUtil.setForce(level, chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, doorSide));
         FeatureUtil.stockContainer(level, chest, LOOT, random);
         BlockPos corner = base.offset(1, 0, 1);

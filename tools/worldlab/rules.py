@@ -124,6 +124,7 @@ def told(v, who, run):
 
 
 # what is there for a reason, one block at a time
+UNSEEN = r"^(light|squall_emitter|frost_lance|barrier|structure_void)$"      # nobody sees them, or they are longer than one block
 PRECIOUS = r"(?<!trap)door$|_bed$|ladder|chest$|barrel|lantern|sign$|lectern|campfire|furnace|smoker|stove|_table$|anvil|bell$|bookshelf|loom|cauldron|brewing|grindstone|stonecutter|composter|candle|torch|(?<!_)rail$|spawner|statue|bauble|crate|pot$|banner"
 
 
@@ -298,7 +299,7 @@ def things(v):
 @rule
 def floating(v):
     """Blocks that hang together with nothing that stands on the ground, and small things that touch the rest only with an edge or a corner."""
-    there = ~v.lab.is_("aLw")[v.ids] & ~(v.lab.is_("W") & ~v.lab.solid)[v.ids]
+    there = ~(v.lab.is_("aLw") | v.lab.like(UNSEEN))[v.ids] & ~(v.lab.is_("W") & ~v.lab.solid)[v.ids]
     start = np.zeros(v.size, bool)
     start[:, 0, :] = True
     for side in (np.s_[0], np.s_[-1], np.s_[:, :, 0], np.s_[:, :, -1]):

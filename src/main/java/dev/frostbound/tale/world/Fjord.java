@@ -588,6 +588,7 @@ final class Fjord {
         p.put(-2, 0, 1, bed.setValue(BedBlock.PART, BedPart.FOOT));
         p.put(-2, 1, 1, bed.setValue(BedBlock.PART, BedPart.HEAD));
         crown(p, h, (int) Math.round(h * tilt));
+        Doorway.lead(b, p.at(0, back - 1, 1), out.getOpposite(), () -> masonry(b, 1), () -> Blocks.SPRUCE_PLANKS, () -> Blocks.COBBLESTONE_STAIRS);
         p.finish();
         return true;
     }

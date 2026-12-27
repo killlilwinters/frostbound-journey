@@ -407,11 +407,11 @@ public class Canvas {
         if (open(px, y, pz)) set(px, y, pz, "iron_trapdoor facing=" + SIDES[side] + " half=bottom open=true");
     }
 
-    /** A chain that sags between two points and steps along the grid, like the ones on a siege tower. */
+    /** A chain that sags between two points and steps along the grid, like the ones on a siege tower. Things hang from it only where a link points down. */
     protected void chain(int x1, int y1, int z1, int x2, int y2, int z2, double sag, Brush pendant) {
         int steps = Math.abs(x2 - x1) + Math.abs(z2 - z1);
         if (steps == 0) return;
-        int x = x1, z = z1, y = y1;
+        int x = x1, z = z1, y = y1, hooks = 0;
         for (int i = 1; i <= steps; i++) {
             double t = i / (double) steps;
             boolean alongX = Math.abs(x + Integer.signum(x2 - x) - (x1 + (x2 - x1) * t)) + Math.abs(z - (z1 + (z2 - z1) * t))
@@ -420,18 +420,16 @@ public class Canvas {
             if (z == z2) alongX = true;
             if (alongX) x += Integer.signum(x2 - x); else z += Integer.signum(z2 - z);
             int next = (int) Math.round(y1 + (y2 - y1) * t - sag * 4 * t * (1 - t));
-            while (y != next) {
-                soft(x, y, z, "iron_chain axis=y");
-                y += Integer.signum(next - y);
-            }
-            soft(x, y, z, "iron_chain axis=" + (alongX ? "x" : "z"));
-            if (pendant != null && i % 5 == 2 && i < steps - 1) {
+            int low = Math.min(y, next), high = Math.max(y, next);
+            for (int h = low; h <= high; h++) soft(x, h, z, "iron_chain axis=" + (h < high ? "y" : alongX ? "x" : "z"));
+            y = next;
+            if (pendant != null && low < high && i < steps - 1 && hooks++ % 2 == 0) {
                 String hung = pendant.at(x, y, z);
                 if (hung == null) continue;
                 int length = hung.startsWith("icicle") ? 0 : between(1, 3);
-                for (int k = 1; k <= length; k++) soft(x, y - k, z, "iron_chain axis=y");
+                for (int k = 1; k <= length; k++) soft(x, low - k, z, "iron_chain axis=y");
                 for (int k = 1; k <= (length == 0 ? 2 : 1); k++)                                             // unless the chain went through something here
-                    if (get(x, y - length - k + 1, z).startsWith(k == 1 ? "iron_chain" : hung)) soft(x, y - length - k, z, hung);
+                    if (get(x, low - length - k + 1, z).startsWith(k == 1 ? "iron_chain" : hung)) soft(x, low - length - k, z, hung);
             }
         }
     }
@@ -452,6 +450,7 @@ public class Canvas {
     /**
      * Strings of lights along the eaves, gables and parapets that look out into the open, hung at their outer edge.
      * They need some height under them and company beside them, so that steps in a slope and odd corners stay bare.
+     * An upside-down stair has nothing to hold on to at its outer edge, so there they run along the wall below it.
      */
     protected void strings(String lights, int from, String... ledges) {
         frame(0, 0, 0, 0);
@@ -461,9 +460,11 @@ public class Canvas {
             String ledge = palette.get(cell(x, y + 1, z));
             if (java.util.Arrays.stream(ledges).noneMatch(ledge::contains)) continue;
             var spec = new StringBuilder();
+            boolean thin = ledge.contains("half=top") || ledge.contains("type=top");
             for (int d = 0; d < 4; d++) {
                 boolean edge = cell(x + DX[d], y, z + DZ[d]) == 0 && cell(x + DX[d], y + 1, z + DZ[d]) == 0 && cell(x + 2 * DX[d], y, z + 2 * DZ[d]) == 0;
-                if (edge && (full(cell(x - DX[d], y, z - DZ[d])) || full(cell(x - 2 * DX[d], y, z - 2 * DZ[d])))) spec.append(' ').append(SIDES[d]).append("=true");
+                boolean wall = full(cell(x - DX[d], y, z - DZ[d]));
+                if (edge && (wall || !thin && full(cell(x - 2 * DX[d], y, z - 2 * DZ[d])))) spec.append(' ').append(SIDES[thin ? d ^ 2 : d]).append("=true");
             }
             if (!spec.isEmpty()) hung.put(column(x, z) * layers + y, lights + spec);
         }
@@ -491,10 +492,31 @@ public class Canvas {
 
     private static final String[] THIN = {"_fence", "_wall", "_bars", "_pane", "_hide_slab", "hanging_hide", "_net", "porcelain_angel", "_headstone", "stocking", "water", "_chain", "icicle", "_trapdoor", "_slab", "_stairs", "lantern",
             "campfire", "ladder", "lever", "_skull", "_bed", "snow", "_carpet", "cobweb", "_door", "torch", "_crystal", "pointed_dripstone",
-            "_fence_gate", "anvil", "_button", "_rod", "string_lights", "rail", "_railing", "_sign", "lectern", "_lollipop", "_tuft", "_sprout", "_cluster", "telescope", "_mugs", "_plate", "hot_cocoa", "_banner"};
+            "_fence_gate", "anvil", "_button", "_rod", "string_lights", "rail", "_railing", "_sign", "lectern", "_lollipop", "_tuft", "_sprout", "_cluster", "telescope", "_garland", "_leaves", "frost_lance", "_mugs", "_plate", "hot_cocoa", "_banner"};
     private static final String PIPE = "frostbound:glass_fluid_pipe", FITTING = "frostbound:copper_p";
 
     private boolean piped(int id) { return palette.get(id).startsWith(PIPE) || palette.get(id).startsWith(FITTING); }
+
+    /** Takes away the shreds of this stuff that touch nothing but more of it, from the height {@code low} upwards. */
+    protected void shreds(int low, String... stuff) {
+        List<String> kinds = List.of(stuff);
+        var seen = new java.util.HashSet<List<Integer>>();
+        for (int x = -reach; x <= reach; x++) for (int z = -reach; z <= reach; z++) for (int y = low; y <= up; y++) {
+            if (!kinds.contains(palette.get(cell(x, y, z))) || !seen.add(List.of(x, y, z))) continue;
+            var rag = new ArrayList<>(List.of(List.of(x, y, z)));
+            boolean held = false;
+            for (int i = 0; i < rag.size(); i++) for (int d = 0; d < 6; d++) {
+                List<Integer> at = rag.get(i), to = List.of(at.get(0) + (d < 4 ? DX[d] : 0), at.get(1) + (d == 4 ? 1 : d == 5 ? -1 : 0), at.get(2) + (d < 4 ? DZ[d] : 0));
+                int there = cell(to.get(0), to.get(1), to.get(2));
+                if (to.get(1) >= low && kinds.contains(palette.get(there))) {
+                    if (seen.add(to)) rag.add(to);
+                } else held |= there > 1;
+            }
+            if (held) continue;
+            frame(0, 0, 0, 0);
+            for (List<Integer> at : rag) set(at.get(0), at.get(1), at.get(2), AIR);
+        }
+    }
 
     /** Works out what depends on neighbours: fence and wall arms, bars, pipes, and the taper of icicles. */
     protected void finish() {

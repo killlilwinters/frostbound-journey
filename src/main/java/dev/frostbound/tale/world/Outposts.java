@@ -214,7 +214,10 @@ final class Outposts {
         House h = new House(p, QUILTERS).wing(-8, -5, 4, 2, 2).wing(1, -3, 8, 4, 1).raise();
         h.door(-3, 2).door(5, 4).hearth(-8, -1, true).ladder(4, -3, 0).windows(1.0);
         for (int k = 0; k < 4; k++) h.keep(-6 + k * 3, -3, 1, Blocks.LOOM.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, p.ahead)).keep(-6 + k * 3, -2, 1, Brush.stairs(() -> Blocks.SPRUCE_STAIRS, p.ahead, false));
-        for (int k = 0; k < 10; k++) p.open(b.in(2, 7), b.in(-2, 3), 1 + k % 2, WoolBlocks.YARN.get(b.in(0, 4)).get());
+        for (int k = 0; k < 10; k++) {
+            int u = b.in(2, 7), v = b.in(-2, 3);
+            p.open(u, v, b.isOpen(p.at(u, v, 1)) ? 1 : 2, WoolBlocks.YARN.get(b.in(0, 4)).get());
+        }
         Clutter.lectern(b, p.at(0, 0, 1), p.ahead, "quilt");
         h.keep(0, 0, 1, p.get(0, 0, 1)).furnish(House.Room.NETS, 0, -7, -4, 3, 1, "quilter_store").furnish(House.Room.PARLOUR, 1, -7, -4, 3, 1, null).furnish(House.Room.BUNKS, 1, -7, -4, 3, 1, "quilter_store").weather();
         Clutter.plaque(b, p.at(-2, 3, 2), p.ahead, "quilt.weavers");
@@ -388,7 +391,7 @@ final class Outposts {
     }
 
     static boolean scribeWayside(Brush b) {
-        if (b.unevenness(2) > 2 || SCRIBES.covers(b, 4)) return false;
+        if (b.unevenness(2) > 2 || SCRIBES.covers(b, 4) || Archives.near(b, 9)) return false;
         Plan p = new Plan(b, b.at(), b.side());
         switch (b.in(0, 3)) {
             case 0 -> {

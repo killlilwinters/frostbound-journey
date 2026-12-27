@@ -194,7 +194,11 @@ final class Harbor {
                 case 2 -> {
                     if (b.isOpen(p.at(u + 1, v, 1)) && b.isOpen(p.at(u + 2, v, 1)) && b.isOpen(p.at(u + 3, v, 1))) Clutter.rack(p, u, v, 1, 3);
                 }
-                case 3 -> p.open(u, v, 1, NET.get().defaultBlockState().setValue(HangingNetBlock.TIP, true));
+                case 3 -> {                                                                                      // a net hung out to dry between two posts
+                    if (!b.isOpen(p.at(u + 1, v, 1)) || !b.isOpen(p.at(u + 2, v, 1)) || !p.get(u + 2, v, 0).canOcclude()) continue;
+                    for (int post = 0; post <= 2; post += 2) for (int y = 1; y <= 2; y++) p.open(u + post, v, y, Blocks.SPRUCE_FENCE);
+                    p.open(u + 1, v, 2, NET.get().defaultBlockState().setValue(HangingNetBlock.AXIS, p.right.getAxis()).setValue(HangingNetBlock.TIP, true));
+                }
                 case 4 -> p.open(u, v, 1, Blocks.CAULDRON);
                 default -> Clutter.woodpile(p, u, v, 1, () -> Blocks.SPRUCE_LOG);
             }

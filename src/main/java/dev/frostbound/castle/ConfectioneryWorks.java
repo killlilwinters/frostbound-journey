@@ -57,14 +57,31 @@ public final class ConfectioneryWorks extends WorksShell {
     private void chainUp(int x, int y, int z) { while (y < up && open(x, y, z)) set(x, y++, z, CHAIN); }
 
     private void hang(int x, int top, int low, int z, String lamp) {
+        toRoof(x, top + 1, z);
         for (int y = top; y > low; y--) soft(x, y, z, CHAIN);
         set(x, low, z, lamp);
+    }
+
+    /** Goes on with a chain that began lower down, if there is a roof over it at all. */
+    private void toRoof(int x, int y, int z) {
+        int end = y;
+        while (end < up && open(x, end, z)) end++;
+        if (end < up) for (; y < end; y++) set(x, y, z, CHAIN);
+    }
+
+    /** The same for a pipe two blocks thick: up to the roof over each quarter of it. */
+    private void ductToRoof(int x, int y, int z) {
+        for (int a = 0; a <= 1; a++) for (int b = 0; b <= 1; b++) {
+            int end = y;
+            while (end < up && open(x + a, end, z + b)) end++;
+            if (end < up) for (int h = y; h < end; h++) set(x + a, h, z + b, COPPER);
+        }
     }
 
     /** A lamp under a bracket on the wall that lies on side {@code d} of it. */
     private void sconce(int x, int y, int z, int d, String lamp) {
         if (!open(x, y, z) || !open(x, y + 1, z) || !full(cell(x + DX[d], y + 1, z + DZ[d]))) return;
-        set(x, y + 1, z, "dark_oak_stairs half=top facing=" + SIDES[d]);
+        set(x, y + 1, z, "dark_oak_fence");                                                                   // joined to the wall; under a stair a lantern does not hold
         set(x, y, z, lamp + " hanging=true");
     }
 
@@ -396,7 +413,7 @@ public final class ConfectioneryWorks extends WorksShell {
         fill(29, 1, -29, 31, 1, -27, "red_carpet");
         pile(40, 42, 1, -28, -26, 3, goods);
         strung(28, 42, 4, -41, -26);
-        note(38, 3, -40, "works.post_1", S);
+        note(39, 3, -40, "works.post_1", S);
         post(37, 1, -30, "works.post_2", 1);
         chest(41, 1, -40, "works_office", S);
         for (int x : new int[]{30, 35, 40}) hang(x, 4, 4, -35, "lantern hanging=true");
@@ -499,6 +516,7 @@ public final class ConfectioneryWorks extends WorksShell {
         mass(Plan.ROUND, cx, cz, y1, y2, y -> r, (x, y, z) -> (y - y1) % 4 == 0 ? CUT : COPPER);
         mass(Plan.ROUND, cx, cz, y2 + 1, y2 + 2, y -> r - (y - y2), (x, y, z) -> CUT);
         duct(cx, y2 + 3, cz, cx, 19, cz);
+        ductToRoof(cx, 20, cz);
     }
 
     private void boilerRoom() {
@@ -519,6 +537,7 @@ public final class ConfectioneryWorks extends WorksShell {
         duct(25, 6, -12, 25, 19, -12);
         duct(25, 5, 2, 25, 19, 2);
         duct(37, 9, 3, 37, 19, 3);
+        for (int[] p : new int[][]{{25, -12}, {25, 2}, {37, 3}}) ductToRoof(p[0], 20, p[1]);
         duct(25, 16, -12, 37, 16, -12);
         duct(37, 16, -11, 37, 16, 3);
         // the fire doors
@@ -576,7 +595,10 @@ public final class ConfectioneryWorks extends WorksShell {
         sconces(19, 43, 4, -21, 13, 6, "waxed_copper_lantern");
         strung(19, 43, 10, -21, 13);
         for (int x = 20; x <= 42; x += 3) soft(x, 12, -21, GARLAND + S);
-        for (int z = -18; z <= 12; z += 3) { soft(19, 12, z, GARLAND + E); soft(43, 12, z, GARLAND + W); }
+        for (int z = -18; z <= 12; z += 3) {
+            if (full(cell(18, 12, z))) soft(19, 12, z, GARLAND + E);
+            if (full(cell(44, 12, z))) soft(43, 12, z, GARLAND + W);
+        }
         pile(42, 43, 1, 8, 12, 3, goods);
         pile(19, 20, 1, -21, -18, 3, (x, y, z) -> pick("coal_block", "barrel facing=up", "coal_block"));
         chest(43, 8, 12, "works_pantry", W);
@@ -632,6 +654,7 @@ public final class ConfectioneryWorks extends WorksShell {
         for (int[] c : new int[][]{{12, 23}, {40, 34}, {39, 24}}) {
             set(c[0], 1, c[1], "frostbound:chocolate_cauldron");
             for (int y = 3; y <= 5; y++) soft(c[0], y, c[1], y == 3 ? "hopper facing=down" : CHAIN);
+            toRoof(c[0], 6, c[1]);
         }
         // somebody has opened the box with the wires in it
         for (int[] w : new int[][]{{34, 1, 27}, {35, 1, 27}, {35, 1, 26}, {36, 1, 26}}) set(w[0], w[1], w[2], "redstone_wire power=9");
@@ -696,6 +719,7 @@ public final class ConfectioneryWorks extends WorksShell {
         // the fountain, three bowls high
         int fx = -3, fz = 17;
         mass(Plan.OCTAGON, fx, fz, 1, 1, y -> 3.1, (x, y, z) -> Plan.OCTAGON.reach(x - fx, z - fz) > 2.2 ? CUT : CHOC);
+        set(fx, 1, fz, STONE);
         mass(Plan.ROUND, fx, fz, 2, 2, y -> 1.0, (x, y, z) -> STONE);
         mass(Plan.ROUND, fx, fz, 3, 3, y -> 1.9, (x, y, z) -> Math.abs(x - fx) + Math.abs(z - fz) > 1 ? "waxed_cut_copper_slab type=top" : CHOC);
         set(fx, 4, fz, COPPER);
@@ -740,7 +764,7 @@ public final class ConfectioneryWorks extends WorksShell {
         }
         chest(0, 1, 36, "works_ovens", N);
         set(-9, 1, 23, "frostbound:chocolate_cauldron");
-        note(-9, 3, 20, "works.oven", E);
+        note(-10, 3, 20, "works.oven", E);
         mark(-6, 1, 13, "nettie_nougat", S);                                                                    // beside the fountain: on its rim she let the chocolate out
         mark(-1, 1, 24, "workshop_elf", S);
         mark(2, 1, 29, "workshop_elf", W);
@@ -1069,7 +1093,7 @@ public final class ConfectioneryWorks extends WorksShell {
         set(-21, 11, -18, "smithing_table");
         set(-20, 11, -18, "anvil facing=west");
         chest(-19, 11, -18, "works_tools", W);
-        note(-24, 13, -35, "works.engine", W);
+        post(-24, 11, -35, "works.engine", 1);
         // the loft: sugar in sacks, and the door to the roof
         for (int[] s : new int[][]{{-39, -40}, {-38, -40}, {-39, -38}, {-24, -26}, {-38, -30}, {-39, -30}, {-39, -26}, {-38, -26}}) pile(s[0], s[0] + 1, 21, s[1], s[1] + 1, 2, (x, y, z) -> pick("white_wool", "white_wool", "brown_wool"));
         for (int z : new int[]{-39, -33, -27, -18, -12}) for (int x : new int[]{-37, -31, -25}) if (cell(x, 24, z) == 1) hang(x, 31, 24, z, "lantern hanging=true");
@@ -1100,7 +1124,7 @@ public final class ConfectioneryWorks extends WorksShell {
             }
         }
         // from the last step back to the door of the loft and to the foot of the ladder, beside the stairs and not over them
-        for (int x : new int[]{-3, -2, 2, 3}) set(cx + x, 20, cz + 3, "dark_oak_planks");
+        for (int x : new int[]{-3, -2, 3}) set(cx + x, 20, cz + 3, "dark_oak_planks");      // the last step itself stays a step
         fill(cx - 3, 20, cz + 1, cx + 3, 20, cz + 2, "dark_oak_planks");
         fill(cx - 2, 21, cz + 1, cx + 3, 21, cz + 1, "dark_oak_fence");
         // to the hall, but only from this side

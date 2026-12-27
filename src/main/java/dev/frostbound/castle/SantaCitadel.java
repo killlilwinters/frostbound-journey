@@ -136,9 +136,11 @@ public final class SantaCitadel extends Canvas {
             double apart = lamp ? 9 : 7;
             if (taken.stream().anyMatch(t -> Math.hypot(t[0] - x, t[1] - z) < apart)) continue;
             if (lamp && taken.size() % 2 == 0) {
-                set(x, 1, z, "stone_brick_wall");
-                fill(x, 2, z, x, 3, z, "spruce_fence");
-                set(x, 4, z, "frostbound:star_lantern");
+                if (rim < 0.9) {                                                                                  // farther out there may be no cloud left to stand on
+                    set(x, 1, z, "stone_brick_wall");
+                    fill(x, 2, z, x, 3, z, "spruce_fence");
+                    set(x, 4, z, "frostbound:star_lantern");
+                }
             } else if (at[2] >= 9 && rim < 0.88 && firs < 26) {
                 firs++;
                 int height = 7 + rng.nextInt(7);
@@ -392,6 +394,11 @@ public final class SantaCitadel extends Canvas {
                     : was.equals("iron_block") ? BRASS : was.startsWith("frostbound:ice_lantern") ? was.replace("ice_lantern", "star_lantern") : null;
             if (now != null) set(s * x, y, z, now);
         }
+        for (int s : new int[]{-1, 1}) for (int z : new int[]{7, 27}) for (int y = 26; !solid(get(s * 19, y, z)) || y == 26; y++) set(s * 19, y, z, "iron_chain axis=y");       // all the way up to the roof
+    }
+
+    private static boolean solid(String block) {
+        return !block.equals(AIR) && !block.equals("untouched") && !block.startsWith("light ") && !block.contains("string_lights") && !block.contains("chain");
     }
 
     /** Tie beams across the nave at every truss, garlanded, with a wagon wheel of lanterns on either side of the carpet. */
@@ -413,7 +420,7 @@ public final class SantaCitadel extends Canvas {
         }
         for (int s : new int[]{-1, 1}) for (int z = POSTS[0]; z <= POSTS[3]; z++) if (open(s * 9, 18, z)) {
             set(s * 9, 18, z, "dark_oak_log axis=z");
-            soft(s * 9, 17, z, STRINGS);
+            soft(s * 9, 17, z, STRINGS + " east=true west=true");
         }
     }
 
@@ -584,7 +591,7 @@ public final class SantaCitadel extends Canvas {
             for (int x = cx - 1; x <= cx; x++) set(x, 1, z, leg ? "spruce_planks" : "spruce_slab type=top");
             set(cx - 3, 1, z, "spruce_stairs facing=" + W);
             if (z % 5 != 0) set(cx + 1, 1, z, "spruce_stairs facing=" + E);
-            for (int x = cx - 1; x <= cx; x++) set(x, 2, z, pick("red_carpet", "red_carpet", "white_carpet", "candle candles=2 lit=true", "cake", "frostbound:frost_poinsettia", "red_carpet", "green_carpet"));
+            for (int x = cx - 1; x <= cx; x++) set(x, 2, z, pick("red_carpet", "red_carpet", "white_carpet", "candle candles=2 lit=true", "cake", "potted_poppy", "red_carpet", "green_carpet"));
         }
     }
 
@@ -893,7 +900,7 @@ public final class SantaCitadel extends Canvas {
             boolean hole = (Math.abs(a - x) <= 2 || Math.abs(b - z) <= 2) && y > 34 && y < 42 - Math.min(Math.abs(a - x), Math.abs(b - z)) / 2;
             return hole ? AIR : brick.at(a, y, b);
         });
-        mass(Plan.ROUND, x, z, 40, 42, y -> 1.8, (a, y, b) -> GLOW);
+        mass(Plan.ROUND, x, z, 40, 43, y -> 1.8, (a, y, b) -> GLOW);
         crenels(Plan.OCTAGON, x, z, 8.2, 34);
         needle(Plan.OCTAGON, x, z, 7.6, 44, 24, green);
     }

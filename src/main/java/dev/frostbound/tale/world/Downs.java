@@ -71,7 +71,7 @@ final class Downs {
             for (int k = y; k >= Math.max(low, y - 14); k--) {
                 if (k == low && low < y) break;
                 BlockPos p = new BlockPos(x, k, z);
-                if (!FeatureUtil.isGround(b.get(p)) || b.get(p).is(Blocks.ICE) || b.get(p).is(Blocks.DIRT_PATH) || b.get(p).is(Blocks.GRAVEL)) continue;
+                if (!Chasm.natural(b.get(p)) || b.get(p).is(Blocks.ICE) || b.get(p).is(Blocks.DIRT_PATH) || b.get(p).is(Blocks.GRAVEL)) continue;
                 b.force(p, patch(seed, x, k, z));
                 sewn = true;
             }

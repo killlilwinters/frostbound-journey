@@ -64,6 +64,7 @@ final class OutpostTests {
             while (!pending.isEmpty()) {
                 var p = pending.poll();
                 if (!reached.add(p)) continue;
+                for (int y = -1; y <= 1; y += 2) if ((ladder(plan, p) || ladder(plan, p.above(y))) && free(plan, p.above(y)) && free(plan, p.above(y + 1))) pending.add(p.above(y));      // up or down a ladder
                 for (Direction d : Direction.Plane.HORIZONTAL) for (int y = 1; y >= -3; y--) {
                     var q = p.relative(d).above(y);
                     if (!castle.inside(q.getX(), q.getY() + 2, q.getZ()) || !stands(plan, q) || y == 1 && !free(plan, p.above(2))) continue;
@@ -84,6 +85,11 @@ final class OutpostTests {
             }
         }
         test.succeed();
+    }
+
+    private static boolean ladder(CastlePiece.Plan plan, BlockPos p) {
+        int id = plan.castle().cell(p.getX(), p.getY(), p.getZ());
+        return id > 1 && plan.states()[id].is(Blocks.LADDER);
     }
 
     private static boolean free(CastlePiece.Plan plan, BlockPos p) {

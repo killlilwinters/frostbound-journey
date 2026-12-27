@@ -178,8 +178,33 @@ final class Settlement {
             int x = cx * kind.cell + margin + random.nextInt(kind.cell - 2 * margin), z = cz * kind.cell + margin + random.nextInt(kind.cell - 2 * margin);
             if (kind.biome != null && !land.is(x, z, kind.biome) || Minster.distance(level.getSeed(), x, z) < Minster.RADIUS + kind.radius) continue;
             Site s = kind.lie.fit(land, x, z, own);
-            if (s != null) return s;
+            if (s != null && !crowded(land, kind, s.heart)) return s;
         }
         return null;
+    }
+
+    /** Every kind of place, the ones hardest to find room for first. Each keeps clear of those before it, never of those after it, so no two of them can wait for each other. */
+    private static final class Rank {
+        static final List<Kind> ALL = List.of(Glade.TOWN.kind, Trestle.TOWN.kind, ValveNine.TOWN.kind, AlmondGulch.TOWN.kind, Landing.TOWN.kind, Survey.TOWN.kind, Toastwood.TOWN.kind, SpindleHollow.TOWN.kind,
+            Harbor.HARBOR, Harbor.COVE, Outposts.WATCH.kind, Outposts.CURE.kind, Outposts.SCRIBES.kind, Outposts.QUILT_GREEN.kind, Outposts.MUSIC_SCHOOL.kind, Hamlets.GUILD.kind, Hamlets.BATH_HOUSES.kind,
+            Hamlets.FEAST.kind, Hamlets.POST.kind, WaferArch.TOWN.kind);
+    }
+
+    /** Whether a place of another kind already lies here. Two lands meet anywhere, and the towns of both would be built into each other. */
+    private static boolean crowded(Land land, Kind kind, BlockPos heart) {
+        int x = heart.getX(), z = heart.getZ();
+        for (Kind other : Rank.ALL) {
+            if (other == kind) return false;
+            if (kind == WaferArch.TOWN.kind && other == AlmondGulch.TOWN.kind) continue;         // the arch sees to that itself, and likes to stand close by
+            int apart = kind.radius + other.radius;
+            if (other.biome != null && !touches(land, x, z, apart, other.biome)) continue;
+            if (near(land.level, other, x, z, apart) != null) return true;
+        }
+        return false;
+    }
+
+    private static boolean touches(Land land, int x, int z, int reach, ResourceKey<Biome> biome) {
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) if (land.is(x + dx * reach / 2, z + dz * reach / 2, biome)) return true;
+        return false;
     }
 }

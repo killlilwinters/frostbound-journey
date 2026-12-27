@@ -198,6 +198,8 @@ final class Abbey {
             if (y == NONE || Math.abs(y - about) > 16) continue;
             Brush here = b.moved(q.atY(y));
             l.part.build(new Plan(here, here.at(), s.front()), here, s);
+            int wide = l.half + 6;
+            Boughs.prune(here, q.getX() - wide, q.getZ() - wide, q.getX() + wide, q.getZ() + wide, y - 4, y + 30, false, t -> t.is(KeeperBlocks.ICE_BOUND_LEAVES.get()) || t.is(KeeperBlocks.ICE_BOUND_LOG.get()));
         }
     }
 
@@ -325,7 +327,7 @@ final class Abbey {
         Clutter.plaque(b, p.at(-4, 4, 3), p.ahead, "abbey.dusk");
         Cathedral.ivy(b, p.at(-6, 4, b.in(5, 9)), p.ahead.getOpposite(), 6);
         Cathedral.ivy(b, p.at(7, 4, b.in(5, 9)), p.ahead.getOpposite(), 7);
-        Clutter.cart(p, 1, 8, 1, true);
+        Clutter.parkedCart(p, 1, 8, true);
     }
 
     // ------------------------------------------------------------------------- beside the church
@@ -561,7 +563,7 @@ final class Abbey {
         p.open(-3, 3, 1, Clutter.barrel(Direction.UP));
         for (int k = 0; k < 3; k++) Cathedral.rose(b, p.at(5, k - 2, 1));
         Clutter.plaque(b, p.at(3, 6, 2), p.ahead, "abbey.sexton");
-        Clutter.cart(p, -4, 9, 1, false);
+        Clutter.parkedCart(p, -4, 9, false);
         Clutter.snowman(p, 6, 7, 1, p.ahead);
     }
 

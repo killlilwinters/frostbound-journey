@@ -334,6 +334,8 @@ final class SweetTests {
         level.setBlockAndUpdate(from.offset(6, 0, 2), Block.updateFromNeighbourShapes(SweetBlocks.GLASS_FLUID_PIPE.get().defaultBlockState(), level, from.offset(6, 0, 2)));
         BlockPos valve = from.offset(13, 0, 0);
         level.setBlockAndUpdate(valve, SweetBlocks.COPPER_PIPE_VALVE.get().defaultBlockState().setValue(DirectionalBlock.FACING, Direction.EAST));
+        // walled in: a spring that runs off somewhere stirs the pump, which then draws chocolate again
+        for (int[] at : new int[][]{{-2, 0}, {-1, -1}, {-1, 1}}) level.setBlockAndUpdate(from.offset(at[0], 0, at[1]), Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(from.offset(-1, 0, 0), SweetFluids.CHOCOLATE.get().getSource().createLegacyBlock());
         level.setBlockAndUpdate(from, SweetBlocks.COPPER_PUMP_JOINT.get().defaultBlockState());
         BlockState middle = level.getBlockState(from.offset(6, 0, 0));

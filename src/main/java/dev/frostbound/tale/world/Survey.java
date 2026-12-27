@@ -45,7 +45,7 @@ final class Survey {
         }
     }
 
-    static final Town TOWN = new Town(Town.inland(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS, 384, 48, 9106, 26, 7), 8,
+    static final Town TOWN = new Town(Town.inland(FrostboundBiomes.PEPPERMINT_GEYSER_SPRINGS, 384, 48, 9109, 26, 7), 8,
         b -> (b.chance(0.9) ? Blocks.SPRUCE_PLANKS : Blocks.STRIPPED_SPRUCE_WOOD).defaultBlockState(), () -> Blocks.SPRUCE_FENCE, () -> Blocks.LANTERN, Survey::plan);
 
     // ------------------------------------------------------------------------- how they build

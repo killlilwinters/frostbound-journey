@@ -1,5 +1,7 @@
 package dev.frostbound.tale.world;
 
+import dev.frostbound.block.HangingDecorBlock;
+import dev.frostbound.block.WallDecorBlock;
 import dev.frostbound.cotton.FlossBlock;
 import dev.frostbound.Frostbound;
 import dev.frostbound.tale.CandleBlocks;
@@ -7,7 +9,13 @@ import dev.frostbound.nether.EverfrostIcicleBlock;
 import dev.frostbound.nether.NetherModule;
 import dev.frostbound.worldgen.feature.CanyonWalls;
 import dev.frostbound.worldgen.feature.FeatureUtil;
+import dev.frostbound.sweet.CocoaMugsBlock;
 import dev.frostbound.tale.HangingNetBlock;
+import dev.frostbound.tale.LooseYarnBlock;
+import dev.frostbound.tale.PotionChimeBlock;
+import dev.frostbound.tale.SleighBellBlock;
+import dev.frostbound.tale.TomesBlock;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -23,14 +31,17 @@ import net.minecraft.world.level.block.AbstractCandleBlock;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.BaseTorchBlock;
+import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.level.block.CarpetBlock;
+import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SignBlock;
@@ -149,7 +160,7 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
     }
 
     private boolean noted(BlockPos p, BlockState s) {
-        if (joins(s) || light(s) || s.getBlock() instanceof ChestBlock) joints.add(p.immutable());
+        if (joins(s) || light(s) || loose(s) || s.getBlock() instanceof ChestBlock) joints.add(p.immutable());
         else for (Direction d : Direction.Plane.HORIZONTAL) {                      // a fence or a pane that was here first has to notice the new block, or the hole where one was
             BlockPos q = p.relative(d);
             if (get(q).getBlock() instanceof CrossCollisionBlock) joints.add(q);
@@ -169,6 +180,13 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
             || block instanceof SignBlock || block instanceof ButtonBlock || block instanceof BaseTorchBlock || block instanceof CakeBlock;
     }
 
+    /** Whatever else falls as soon as the thing it stands on, hangs from or leans against is gone. */
+    private static boolean loose(BlockState s) {
+        Block block = s.getBlock();
+        return block instanceof TomesBlock || block instanceof CocoaMugsBlock || block instanceof LooseYarnBlock || block instanceof SleighBellBlock || block instanceof PotionChimeBlock
+            || block instanceof HangingDecorBlock || block instanceof WallDecorBlock || block instanceof BellBlock || block instanceof LadderBlock || block instanceof CaveVines;
+    }
+
     /** Whether it is fixed to a wall that is out of reach, and so not one of ours. */
     private boolean leansOut(BlockPos p, BlockState s) {
         return s.hasProperty(BlockStateProperties.HORIZONTAL_FACING) && !reach(p.relative(s.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite()));
@@ -180,6 +198,10 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
         for (BlockPos p : joints) for (Direction d : Direction.Plane.HORIZONTAL) all.add(p.relative(d));
         // a lamp whose ceiling has fallen in since comes down with all of its chain, link by link from the top
         for (BlockPos p : joints) if (get(p).getBlock() instanceof ChainBlock && get(p.above()).isAir()) FeatureUtil.setForce(level, p, AIR);
+        joints.stream().sorted(Comparator.comparingInt(p -> -p.getY())).forEach(p -> {
+            BlockState s = get(p);
+            if (loose(s) && !leansOut(p, s) && !s.canSurvive(level, p)) FeatureUtil.setForce(level, p, AIR);
+        });
         joints.clear();
         for (BlockPos p : all) {
             BlockState s = get(p);
@@ -240,7 +262,7 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
 
     void icicle(BlockPos top, int length) {
         BlockState icicle = NetherModule.EVERFROST_ICICLE.get().defaultBlockState();
-        if (get(top.above()).isAir()) return;
+        if (!reach(top.above()) || !EverfrostIcicleBlock.holds(level, top.above(), Direction.DOWN)) return;
         int room = 0;
         while (room < length && reach(top) && get(top.below(room)).isAir()) room++;
         for (int i = 0; i < room; i++) FeatureUtil.set(level, top.below(i), EverfrostIcicleBlock.segment(icicle, Direction.DOWN, i, room));

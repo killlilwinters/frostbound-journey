@@ -127,6 +127,19 @@ final class Clutter {
         }
     }
 
+    /** The same cart where the ground is not quite level: it stands as high as its wheels need, and not at all on a slope. */
+    static void parkedCart(Plan p, int u, int v, boolean loaded) {
+        int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
+        for (int l = -1; l <= 2; l++) for (int w = -1; w <= 2; w++) {
+            BlockPos q = p.at(u + w, v - l, 0);
+            int g = p.b.ground(q.getX(), q.getZ(), Settlement.NONE);
+            if (g == Settlement.NONE) return;
+            low = Math.min(low, g);
+            high = Math.max(high, g);
+        }
+        if (high - low <= 1) cart(p, u, v, high - p.o.getY() + 1, loaded);
+    }
+
     /** A hand cart with its shafts toward v + . Millstones serve as its wheels. */
     static void cart(Plan p, int u, int v, int y, boolean loaded) {
         Brush b = p.b;
@@ -192,7 +205,7 @@ final class Clutter {
             p.put(u + 1, v - 2, y, barrel(p.right.getOpposite()));                                            // no chest: under the slope of the cloth its lid would not open
             b.stock(p.at(u + 1, v - 2, y), chest);
         }
-        b.hang(p.at(u, v - 1, y + 1), 0, HarborBlocks.HARBOR_STORM_LANTERN);
+        b.hang(p.at(u, v - 2, y + 1), 0, HarborBlocks.HARBOR_STORM_LANTERN);                                      // at the back, so that nobody walks into it
     }
 
     /** A ring of logs to sit on, round a fire that is out more often than not. */

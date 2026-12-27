@@ -138,7 +138,7 @@ final class GulchGrounds {
 
     private static boolean settle(Brush b, BlockPos at, Mob who) {
         if (who == null || !b.isOpen(at) || !b.isOpen(at.above()) || !b.reach(at) || !b.get(at.below()).canOcclude()) return false;
-        who.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, b.random().nextFloat() * 360, 0);
+        if (!Town.settle(b, who, at, b.random().nextFloat() * 360)) return false;
         who.finalizeSpawn(b.level(), b.level().getCurrentDifficultyAt(at), EntitySpawnReason.STRUCTURE, null);
         return true;
     }
@@ -306,7 +306,6 @@ final class GulchGrounds {
         b.stock(p.at(-2, back + 1, 1), "gulch_ranch");
         p.put(-2, back + 2, 1, Blocks.HAY_BLOCK);
         p.put(-2, back + 1, 2, Blocks.HAY_BLOCK);
-        p.put(-1, back + 1, 1, Blocks.HAY_BLOCK);
         p.put(2, back + 1, 1, AlmondGulch.facing(Blocks.ANVIL, p.ahead));
         p.put(2, back + 2, 1, Blocks.SMITHING_TABLE);
         p.put(1, back + 1, 1, water(2));
