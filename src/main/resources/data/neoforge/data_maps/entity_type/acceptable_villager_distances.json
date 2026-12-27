@@ -113,6 +113,12 @@
     },
     "frostbound:globebearer": {
       "acceptable_villager_distance": 8.0
+    },
+    "frostbound:hollow_caroler": {
+      "acceptable_villager_distance": 10.0
+    },
+    "frostbound:sackbearer": {
+      "acceptable_villager_distance": 10.0
     }
   }
 }
