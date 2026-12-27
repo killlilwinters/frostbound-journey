@@ -1,8 +1,8 @@
 {
   "subtitles.frostbound.block.deep_snow.step": "Snow crunches",
   "subtitles.frostbound.block.steam_vent.hiss": "Steam hisses",
-  "subtitles.frostbound.block.clockwork_gear.tick": "Clockwork ticks",
-  "subtitles.frostbound.block.clockwork_gear.clack": "Clockwork clacks",
+  "subtitles.frostbound.block.clockwork.tick": "Clockwork ticks",
+  "subtitles.frostbound.block.clockwork.clack": "Clockwork clacks",
   "subtitles.frostbound.block.outpost_vault.unlock": "Padlock falls open",
   "subtitles.frostbound.block.outpost_vault.grind": "Vault grinds open"
 }

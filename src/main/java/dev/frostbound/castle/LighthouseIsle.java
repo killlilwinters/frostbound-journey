@@ -712,9 +712,8 @@ public final class LighthouseIsle extends GhostShip {
     private void clockwork(int f) {
         // way up: south, way down: east
         for (int y = f; y <= f + 4; y++) set(0, y, 0, y < f + 2 ? "iron_chain axis=y" : BRASS);
-        set(-1, f + 3, 0, "frostbound:clockwork_gear axis=x size=2 reversed=false brass=true");
-        set(0, f + 3, -2, "frostbound:clockwork_gear axis=z size=2 reversed=true brass=true");
-        set(0, f + 3, -1, BRASS);
+        cogwheel(-1, f + 2, 0, 2, "x", "frostbound:weathered_clockwork_block", "stripped_dark_oak_log");
+        cogwheel(0, f + 2, -3, 2, "z", "frostbound:weathered_clockwork_block", "stripped_dark_oak_log");
         for (int s = -1; s <= 1; s += 2) for (int y = f; y <= f + 4; y++) set(-4, y, 3 * s, "frostbound:weathered_brass_block");
         for (int z = -2; z <= 2; z++) set(-4, f + 4, z, "frostbound:weathered_brass_block");
         set(-6, f, -2, "frostbound:brass_pipe axis=y bend=none");

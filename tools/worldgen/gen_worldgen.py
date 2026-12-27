@@ -349,11 +349,9 @@ def build_features() -> dict[str, list[str | None]]:
                                                 "default": placed("fairy_light_spruce_checked", fairy_spruce, []),
                                                 "features": [{"chance": 0.4, "feature": placed("fairy_light_pine_checked",
                                                                                                fairy_pine, [])}]})
-    gear = feature("giant_clockwork_gear", {"type": f"{NS}:giant_gear", "radius": uni(4, 10),
-                                            "rim": weighted((fb("brass_block"), 3), ("minecraft:cut_copper", 2), ("minecraft:exposed_copper", 3),
-                                                            ("minecraft:weathered_copper", 2), ("minecraft:oxidized_copper", 1)),
-                                            "hub": st(fb("brass_block"))})
-    wall_gear = feature("cliff_clockwork_gear", FEATURES["giant_clockwork_gear"] | {"radius": uni(5, 11), "on_walls": True})
+    gear = feature("giant_clockwork_gear", {"type": f"{NS}:giant_gear", "size": uni(4, 10),
+                                            "metal": weighted((fb("weathered_clockwork_block"), 3), (fb("clockwork_block"), 1))})
+    wall_gear = feature("cliff_clockwork_gear", FEATURES["giant_clockwork_gear"] | {"size": uni(5, 12), "on_walls": True})
     pendulum = feature("clockwork_pendulum", {"type": f"{NS}:pendulum"})
     ice_span = feature("ice_span", {"type": f"{NS}:canyon_span", "main": st("minecraft:packed_ice"), "stripe": st("minecraft:blue_ice"),
                                     "striped": False, "radius": 2.2, "rise": 0.3, "floor_below": 82})

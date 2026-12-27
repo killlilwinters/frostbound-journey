@@ -28,12 +28,9 @@ public final class SantaCitadel extends Canvas {
     private final Brush green = (x, y, z) -> noise(x + y * 0.8, z - y * 0.8, 3.5, 23) > 0.66 ? SNOW : chance(0.3) ? "waxed_weathered_copper" : chance(0.12) ? "waxed_oxidized_cut_copper" : "waxed_weathered_cut_copper";
     private final Brush copper = (x, y, z) -> chance(0.82) ? COPPER : "waxed_cut_copper";
 
-    private final boolean drawn;
 
-    /** {@code drawn} shows clockwork and moving gifts as plain blocks, for the offline preview. */
-    public SantaCitadel(boolean drawn, boolean annex) {
+    public SantaCitadel(boolean annex) {
         super(annex ? 2413 : 2412, annex ? R : SHORE, DOWN, UP);
-        this.drawn = drawn;
         if (annex) {
             toyIsland();
             strings(STRINGS, 2, LEDGES);
@@ -743,7 +740,9 @@ public final class SantaCitadel extends Canvas {
                 for (int y = i == 0 ? -3 : 25 + i * 3 - 3; y <= 25 + i * 3; y++) if (x <= 28 - i * 2) set(s * x, y, z, y < 7 ? stone.at(x, y, z) : brick.at(x, y, z));
             window(s * 22, 8, front + 6, 0, 1, 8);
             window(s * 22, 20, front + 6, 0, 1, 4);
+            trestle(s * 24, 47, -14, "z", "dark_oak_log");
             gear(s * 24, 47, -14, 10, "z");
+            trestle(s * 34, 38, -15, "z", "dark_oak_log");
             gear(s * 34, 38, -15, 6, "z");
         }
         clock(0, 31, front - 1, 7.4);
@@ -751,8 +750,8 @@ public final class SantaCitadel extends Canvas {
         fill(-12, CLOCK + 1, front + 2, 12, 38, -13, AIR);
         for (int x : new int[]{-12, -6, 6, 12}) { fill(x, CLOCK + 1, -13, x, 38, -13, DARK); fill(x, 38, front + 2, x, 38, -13, "dark_oak_log axis=z"); }
         gear(-5, 31, -18, 5, "z");
-        gear(4, 34, -17, 4, "z");
-        gear(5, 27, -16, 3, "z");
+        gear(3, 32, -18, 3, "z");
+        gear(8, 32, -18, 2, "z");
         fill(-12, 38, -15, 12, 38, -15, "dark_oak_log axis=x");
         for (int x : new int[]{-9, 0, 9}) set(x, 37, -15, LIGHT);
         for (int x : new int[]{-9, 0, 9}) { fill(x, 32, -20, x, 38, -20, "iron_chain axis=y"); set(x, 31, -20, "frostbound:solstice_chandelier"); }
@@ -797,16 +796,8 @@ public final class SantaCitadel extends Canvas {
         }
     }
 
-    /** Clockwork is a block entity in the game; the preview shows it as a plain wheel. */
-    private void gear(int cx, int cy, int cz, int r, String axis) {
-        if (!drawn) { set(cx, cy, cz, "frostbound:clockwork_gear axis=" + axis + " size=" + r + " reversed=" + (r % 2 == 0)); return; }
-        for (int a = -r - 1; a <= r + 1; a++) for (int b = -r - 1; b <= r + 1; b++) {
-            double d = Math.hypot(a, b), angle = Math.toDegrees(Math.atan2(b, a)) + 360;
-            boolean tooth = d <= r + 0.9 && d > r - 0.2 && Math.floorMod((int) Math.round(angle), 30) < 15;
-            boolean rim = d <= r && d > r - 1.9, spoke = d <= r && (Math.abs(a) < 1 || Math.abs(b) < 1 || Math.abs(Math.abs(a) - Math.abs(b)) < 1), hub = d < 2.2;
-            if (tooth || rim || spoke || hub) soft(cx + (axis.equals("z") ? a : 0), cy + b, cz + (axis.equals("z") ? 0 : a), hub ? BRASS : rim || tooth ? "waxed_exposed_cut_copper" : "stripped_spruce_wood");
-        }
-    }
+    /** A cogwheel of the clock: rim of clockwork, hub of brass, spokes of spruce. */
+    private int gear(int cx, int cy, int cz, int most, String axis) { return cogwheel(cx, cy, cz, most, axis, "frostbound:clockwork_block", "stripped_spruce_log"); }
 
     // ---- the tall tower ----
 
@@ -844,7 +835,7 @@ public final class SantaCitadel extends Canvas {
         stack(50, -8, 1, 65, 1);
         stack(50, 0, 1, 72, 1);
         stack(35, 14, 13, 53, 1);
-        gear(47, 34, -14, 4, "z");
+        gear(47, 34, -16, 4, "z");
         // Loom shed.
         walls(41, 34, 10, 16, -2, 11, brick);
         for (int z = 18; z <= 50; z++) for (int x = 30; x <= 52; x++) {
@@ -1191,11 +1182,10 @@ public final class SantaCitadel extends Canvas {
 
     // ---- inside the wings ----
 
-    /** A moving belt. The gifts on it are drawn by the game; the preview lays them out by hand. */
+    /** A moving belt. The game draws the gifts on it. */
     private void belt(int x, int y, int z, int side, int length) {
         for (int i = 0; i < length; i++) {
             set(x + DX[side] * i, y, z + DZ[side] * i, "frostbound:toy_conveyor facing=" + SIDES[side]);
-            if (drawn && i % 5 == 2) soft(x + DX[side] * i, y + 1, z + DZ[side] * i, gift());
         }
     }
 
@@ -1330,7 +1320,7 @@ public final class SantaCitadel extends Canvas {
         chest(-32, 1, 12, "citadel_supplies", W);
         set(-33, 1, 2, "frostbound:cocoa_cauldron");
         gear(-32, 9, 5, 4, "x");
-        gear(-32, 13, 11, 3, "x");
+        gear(-32, 10, 12, 3, "x");
         mark(-37, 1, 9, "workshop_elf", W);
         // A covered way to the packing house.
         fill(-38, 0, 25, -34, 0, 28, "spruce_planks");

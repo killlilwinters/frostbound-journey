@@ -541,7 +541,7 @@ public final class GiantGift extends Canvas {
             set(s * w, tall - 1, -w, "iron_chain axis=y");
             set(s * w, 0, w, "frostbound:brass_block");
         }
-        set(half + 1, 0, -1, "frostbound:clockwork_gear");
+        cogwheel(half + 1, 2, -1, 2, "x", "frostbound:clockwork_block", "stripped_spruce_log");             // what winds them up
         claws(-3, 1, 3);
     }
 

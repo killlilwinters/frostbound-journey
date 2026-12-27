@@ -10,7 +10,7 @@ import math
 import numpy as np
 from PIL import Image
 
-from soft import N, _rng, courses, hx, noise, pal, plate, ramp, slopes, spread, tones
+from soft import N, _rng, courses, hx, noise, overgrow, pal, plate, ramp, slopes, spread, tones
 
 
 def clear() -> Image.Image:
@@ -780,4 +780,58 @@ def wafer_edge() -> Image.Image:
             else:
                 first = y in (0, 5, 11)
                 px[x, y] = sheet[int(np.clip(round(1.5 + 1.0 * first + 1.3 * v[y, x] - 0.6 * (y in (2, 8, 13))), 0, 3))]
+    return img
+
+
+# --------------------------------------------------------------------------- clockwork
+COG = """
+................
+................
+................
+.......##.......
+....##.##.##....
+....########....
+.....######.....
+...####..####...
+...####..####...
+.....######.....
+....########....
+....##.##.##....
+.......##.......
+................
+................
+................
+""".split()
+CLOCKWORK = pal("674b2e 7e5c37 936b42 a67b4d b68b5a c69c6b d6b080")
+AGED_CLOCKWORK = pal("5a4a34 6a5a3f 7b6a4b 8c7a57 9b8a65 ab9b77 bbae8c")
+VERDIGRIS = pal("4f6a5a 5d7a68 6d8b77 7f9c87 93ad98")
+
+
+def clockwork(name: str, colours: list, patina: float = 0) -> Image.Image:
+    """The plate that a cogwheel is built of, with the relief of a little cogwheel pressed into it, no stronger than the one on the game's chiseled copper."""
+    img = spread(slopes(name, 45, 6.0, 2.0, 0.08, 0.7), colours[2:5], [0.3, 0.42, 0.28])
+    wheel = np.array([[ch == "#" for ch in row] for row in COG])
+    grain = noise(name + ".grain", "d")
+    if patina:
+        near = np.array([[1.0 if min(x, 15 - x) + min(y, 15 - y) < 5 else 0.2 if not wheel[y, x] else -0.6 for x in range(N)] for y in range(N)])
+        img = overgrow(img, name + "_patina", VERDIGRIS, patina, near, keep=0.3)
+    px = img.load()
+
+    def tone(x: int, y: int, k: int, t: float = 1.0) -> None:
+        px[x, y] = blend(px[x, y], colours[k], t)
+
+    for y in range(N):
+        for x in range(N):
+            up, left, down, right = wheel[y - 1, x], wheel[y, x - 1], wheel[(y + 1) % N, x], wheel[y, (x + 1) % N]
+            if wheel[y, x]:
+                k = 5 if not up or not left else 3 if not down or not right else 4
+                tone(x, y, 3 if k == 4 and grain[y, x] < -0.5 else k, 0.85)
+            elif up or left:
+                tone(x, y, 1, 0.75 if up else 0.55)
+    for i in range(N):
+        tone(i, 15, 0 if grain[15, i] < 0.3 else 1)
+        tone(15, i, 0 if grain[i, 15] < 0.3 else 1)
+        if i < 15:
+            tone(i, 0, 5 if grain[0, i] > -0.5 else 4, 0.9)
+            tone(0, i, 5 if grain[i, 0] > -0.2 else 4, 0.9)
     return img

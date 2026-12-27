@@ -324,7 +324,7 @@
   "frostbound:chocolate_bricks": {},
   "frostbound:chocolate_cauldron": {},
   "frostbound:chocolate_pebbles": {},
-  "frostbound:clockwork_gear": {},
+  "frostbound:clockwork_block": {},
   "frostbound:cloud_block": {},
   "frostbound:cocoa_cauldron": {},
   "frostbound:cocoa_crate": {},
@@ -2241,6 +2241,7 @@
   },
   "frostbound:weapon_rack": {},
   "frostbound:weathered_brass_block": {},
+  "frostbound:weathered_clockwork_block": {},
   "frostbound:weathered_brass_slab": {
    "type": [
     "bottom",

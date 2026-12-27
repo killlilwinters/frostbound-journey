@@ -6,15 +6,10 @@ package dev.frostbound.castle;
  */
 abstract class Masonry extends Canvas {
     protected static final String PANE = "frostbound:candlelit_glass", SKY = "frostbound:frosted_greenhouse_glass", BRICK = "bricks", DARK = "frostbound:chocolate_bricks", SNOW = "snow_block",
-            COPPER = "waxed_copper_block", CUT = "waxed_cut_copper", BRASS = "frostbound:brass_block", CHAIN = "iron_chain axis=y", LAMP = "frostbound:star_lantern", HUNG = LAMP + " hanging=true",
+            COPPER = "waxed_copper_block", CUT = "waxed_cut_copper", BRASS = "frostbound:brass_block", CLOCKWORK = "frostbound:clockwork_block", CHAIN = "iron_chain axis=y", LAMP = "frostbound:star_lantern", HUNG = LAMP + " hanging=true",
             STRINGS = "frostbound:colored_string_lights", LINING = "spruce_planks", LEDGE = "stone_brick_slab type=top";
-    /** The drawing shows moving machines as plain blocks, for the offline preview. */
-    protected final boolean drawn;
 
-    protected Masonry(long seed, int reach, int down, int up, boolean drawn) {
-        super(seed, reach, down, up);
-        this.drawn = drawn;
-    }
+    protected Masonry(long seed, int reach, int down, int up) { super(seed, reach, down, up); }
 
     protected void rest() { frame(0, 0, 0, 0); }
 
@@ -140,19 +135,8 @@ abstract class Masonry extends Canvas {
         }
     }
 
-    /** A wheel of clockwork. In the game its hub is all there is; the preview shows it as a plain wheel. */
-    protected void gear(int cx, int cy, int cz, int r, String axis, boolean reversed) {
-        if (!drawn) {
-            set(cx, cy, cz, "frostbound:clockwork_gear axis=" + axis + " size=" + r + " reversed=" + reversed + " brass=true");
-            return;
-        }
-        for (int a = -r - 1; a <= r + 1; a++) for (int b = -r - 1; b <= r + 1; b++) {
-            double d = Math.hypot(a, b), angle = Math.toDegrees(Math.atan2(b, a)) + 360;
-            boolean tooth = d <= r + 0.9 && d > r - 0.2 && Math.floorMod((int) Math.round(angle), 30) < 15, rim = d <= r && d > r - 1.9,
-                    spoke = d <= r && (Math.abs(a) < 1 || Math.abs(b) < 1 || Math.abs(Math.abs(a) - Math.abs(b)) < 1), hub = d < 2.2;
-            if (tooth || rim || spoke || hub) soft(cx + (axis.equals("z") ? a : 0), cy + b, cz + (axis.equals("z") ? 0 : a), hub ? BRASS : rim || tooth ? "frostbound:weathered_brass_block" : "stripped_dark_oak_log axis=y");
-        }
-    }
+    /** A cogwheel of the Works: rim of clockwork, hub of brass, spokes of dark oak. */
+    protected int gear(int cx, int cy, int cz, int most, String axis) { return cogwheel(cx, cy, cz, most, axis, CLOCKWORK, "stripped_dark_oak_log"); }
 
     /** A round clock on a wall that looks to this side. It stopped at eight minutes to twelve. */
     protected void clock(int side, int line, int middle, int cy, double r) {

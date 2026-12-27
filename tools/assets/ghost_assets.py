@@ -102,7 +102,7 @@ def recipes(shaped) -> None:
     shaped("spectral_window", [" P ", "PGP", " P "], {"P": n("spectral_planks"), "G": "minecraft:glowstone"}, n("spectral_window"), 2)
     shaped("spectral_lantern", ["NNN", "NDN", "NNN"], {"N": "minecraft:iron_nugget", "D": n("aurora_dust")}, n("spectral_lantern"), 1)
     shaped("spectral_sail", ["WWW", "WDW", "WWW"], {"W": "minecraft:white_wool", "D": n("aurora_dust")}, n("spectral_sail"), 8)
-    shaped("aurora_lamp_cradle", ["B B", "BGB", " B "], {"B": n("clockwork_brass"), "G": n("clockwork_gear")}, n("aurora_lamp_cradle"), 1)
+    shaped("aurora_lamp_cradle", ["B B", "BGB", " B "], {"B": n("clockwork_brass"), "G": n("clockwork_block")}, n("aurora_lamp_cradle"), 1)
 
 
 def tricorn() -> list[dict]:

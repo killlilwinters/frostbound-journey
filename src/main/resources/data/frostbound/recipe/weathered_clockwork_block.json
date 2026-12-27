@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "#W#",
+    "###"
+  ],
+  "key": {
+    "#": "frostbound:clockwork_block",
+    "W": "minecraft:water_bucket"
+  },
+  "result": {
+    "id": "frostbound:weathered_clockwork_block",
+    "count": 8
+  }
+}

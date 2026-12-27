@@ -3022,20 +3022,20 @@
       "frostbound:block/steam_vent/hiss3"
     ]
   },
-  "block.clockwork_gear.tick": {
-    "subtitle": "subtitles.frostbound.block.clockwork_gear.tick",
+  "block.clockwork.tick": {
+    "subtitle": "subtitles.frostbound.block.clockwork.tick",
     "sounds": [
-      "frostbound:block/clockwork_gear/small1",
-      "frostbound:block/clockwork_gear/small2",
-      "frostbound:block/clockwork_gear/small3"
+      "frostbound:block/clockwork/small1",
+      "frostbound:block/clockwork/small2",
+      "frostbound:block/clockwork/small3"
     ]
   },
-  "block.clockwork_gear.clack": {
-    "subtitle": "subtitles.frostbound.block.clockwork_gear.clack",
+  "block.clockwork.clack": {
+    "subtitle": "subtitles.frostbound.block.clockwork.clack",
     "sounds": [
-      "frostbound:block/clockwork_gear/large1",
-      "frostbound:block/clockwork_gear/large2",
-      "frostbound:block/clockwork_gear/large3"
+      "frostbound:block/clockwork/large1",
+      "frostbound:block/clockwork/large2",
+      "frostbound:block/clockwork/large3"
     ]
   },
   "block.outpost_vault.unlock": {

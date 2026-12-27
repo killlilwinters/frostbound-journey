@@ -49,21 +49,6 @@ def machines():
     state("toy_conveyor", {f"facing={d}": ref("toy_conveyor", **({"y": a} if a else {})) for d, a in SIDES.items()})
     item("toy_conveyor")
 
-    # The gear's wheel is drawn by CitadelClient; the block model is the hub, and the item shows a small wheel.
-    write(ART / "blockstates/clockwork_gear.json", {"variants": {"": ref("clockwork_gear")}})
-    wood, copper, brass = "wood", "copper", "brass"
-    wheel = [box(brass, (6, 6, 6), (10, 10, 10)), box(copper, (7, 7, 4), (9, 9, 12))]
-    for angle in (0, 45):
-        for a, b in (((7, 1, 7), (9, 15, 9)), ((1, 7, 7), (15, 9, 9))):
-            wheel.append(box(wood, a, b) if not angle else turned(box(wood, a, b), "z", 45, (8, 8, 8)))
-    for angle in (0, 45):
-        for a, b in (((5, 13, 6), (11, 15, 10)), ((5, 1, 6), (11, 3, 10)), ((13, 5, 6), (15, 11, 10)), ((1, 5, 6), (3, 11, 10)),
-                     ((7, 15, 6), (9, 16, 10)), ((7, 0, 6), (9, 1, 10)), ((15, 7, 6), (16, 9, 10)), ((0, 7, 6), (1, 9, 10))):
-            e = box(brass if 16 in (a[0] + 1, b[0], b[1]) or 0 in a[:2] else copper, a, b)
-            wheel.append(e if not angle else turned(e, "z", 45, (8, 8, 8)))
-    model("clockwork_gear", wheel, FB + "block/brass_block", wood=MC + "block/stripped_spruce_log", copper=MC + "block/exposed_cut_copper", brass=FB + "block/brass_block")
-    item("clockwork_gear")
-
     # The brazier: an iron basket on a short foot, coals inside, and a flame when someone has stoked it.
     basket = [box("iron", (5, 0, 5), (11, 2, 11)), box("iron", (7, 2, 7), (9, 6, 9)), box("iron", (4, 6, 4), (12, 7, 12))]
     for x0, z0, x1, z1 in ((3, 3, 13, 4), (3, 12, 13, 13), (3, 4, 4, 12), (12, 4, 13, 12)):
@@ -129,15 +114,14 @@ def machines():
     art.blocks(ART / "textures/block")
 
 
-NAMES = dict(clockwork_gear="Clockwork Gear", toy_conveyor="Toy Conveyor", hearth_brazier="Hearth Brazier", waystone_bell="Waystone Bell", santa_ice_cage="Rune-Etched Ice", candlelit_glass="Candlelit Glass",
+NAMES = dict(toy_conveyor="Toy Conveyor", hearth_brazier="Hearth Brazier", waystone_bell="Waystone Bell", santa_ice_cage="Rune-Etched Ice", candlelit_glass="Candlelit Glass",
              solstice_chandelier="Solstice Chandelier")
 
 
 def data():
-    for name in ("clockwork_gear", "toy_conveyor", "hearth_brazier", "waystone_bell", "candlelit_glass", "solstice_chandelier"):
+    for name in ("toy_conveyor", "hearth_brazier", "waystone_bell", "candlelit_glass", "solstice_chandelier"):
         write(DATA / f"loot_table/blocks/{name}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": FB + name}],
               "condition": {"type": "minecraft:survives_explosion"}}]})
-    shaped("clockwork_gear", 1, [" B ", "BSB", " B "], B=FB + "clockwork_brass", S="minecraft:spruce_planks")
     shaped("toy_conveyor", 4, ["LLL", "B B"], L="minecraft:leather", B=FB + "clockwork_brass")
     shaped("hearth_brazier", 1, ["I I", "ICI", " I "], I="minecraft:iron_ingot", C="minecraft:coal_block")
     shaped("candlelit_glass", 8, ["GGG", "GTG", "GGG"], G="minecraft:glass", T="minecraft:candle")
@@ -148,7 +132,7 @@ def data():
     lang["message.frostbound.waystone_bell"] = "The bell will call you back here."
     write(ROOT / "tools/assets/lang/citadel.json", lang)
     write(ROOT / "tools/assets/tags/citadel.json", {
-        "minecraft:mineable/pickaxe": [FB + n for n in ("clockwork_gear", "toy_conveyor", "hearth_brazier", "waystone_bell", "solstice_chandelier")],
+        "minecraft:mineable/pickaxe": [FB + n for n in ("toy_conveyor", "hearth_brazier", "waystone_bell", "solstice_chandelier")],
         "item|frostbound:festive_hats": [FB + n for n in ("santa_hat", "elf_cap", "red_pom_pom_beanie", "woolen_ear_flap_hat", "fur_trapper_hat")],
         "item|minecraft:swords": [FB + "solstice_scepter"],
         "frostbound:warmth_sources": [FB + "hearth_brazier"],

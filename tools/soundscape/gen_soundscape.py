@@ -179,13 +179,13 @@ def blaze_death(seed):
 
 FILES = {
     'block/deep_snow/crunch': (crunch, 6, 0.36), 'block/steam_vent/hiss': (hiss, 3, 0.75),
-    'block/clockwork_gear/small': (lambda s: tooth(s, False), 3, 0.7), 'block/clockwork_gear/large': (lambda s: tooth(s, True), 3, 0.85),
+    'block/clockwork/small': (lambda s: tooth(s, False), 3, 0.7), 'block/clockwork/large': (lambda s: tooth(s, True), 3, 0.85),
     'block/outpost_vault/padlock': (padlock, 1, 0.95), 'block/outpost_vault/grind': (grind, 2, 0.8),
     'entity/ice_blaze/breath': (blaze_breath, 4, 0.75), 'entity/ice_blaze/hurt': (blaze_hurt, 3, 0.85), 'entity/ice_blaze/death': (blaze_death, 1, 0.9),
 }
 EVENTS = {
     'block.deep_snow.step': 'block/deep_snow/crunch', 'block.steam_vent.hiss': 'block/steam_vent/hiss',
-    'block.clockwork_gear.tick': 'block/clockwork_gear/small', 'block.clockwork_gear.clack': 'block/clockwork_gear/large',
+    'block.clockwork.tick': 'block/clockwork/small', 'block.clockwork.clack': 'block/clockwork/large',
     'block.outpost_vault.unlock': 'block/outpost_vault/padlock', 'block.outpost_vault.grind': 'block/outpost_vault/grind',
     'entity.ice_blaze.ambient': 'entity/ice_blaze/breath', 'entity.ice_blaze.hurt': 'entity/ice_blaze/hurt', 'entity.ice_blaze.death': 'entity/ice_blaze/death',
 }

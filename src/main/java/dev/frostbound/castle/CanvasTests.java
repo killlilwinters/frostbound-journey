@@ -74,9 +74,9 @@ public final class CanvasTests {
         int seed = 100;
         for (var keep : RaiderCastle.Keep.values()) for (var gate : RaiderCastle.Gate.values()) for (int i = 0; i < 2; i++, seed++) all.put("castle " + seed + " " + keep + " " + gate, new RaiderCastle(seed, keep, gate));
         for (long s : new long[] {1, 327965, -88112233L}) all.put("lighthouse " + s, new LighthouseIsle(s));
-        all.put("citadel", new SantaCitadel(false, false));
-        all.put("citadel annex", new SantaCitadel(false, true));
-        all.put("works", new ConfectioneryWorks(false));
+        all.put("citadel", new SantaCitadel(false));
+        all.put("citadel annex", new SantaCitadel(true));
+        all.put("works", new ConfectioneryWorks());
         for (var kind : CloudIsland.Kind.values()) for (int i = 0; i < 3; i++) {
             int radius = 17 + 5 * i;
             try {

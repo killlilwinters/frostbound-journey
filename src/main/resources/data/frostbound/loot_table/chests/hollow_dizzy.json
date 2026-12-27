@@ -156,7 +156,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "frostbound:clockwork_gear",
+          "name": "frostbound:clockwork_block",
           "weight": 7,
           "modifier": [
             {

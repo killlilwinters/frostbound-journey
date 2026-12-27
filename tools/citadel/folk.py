@@ -43,7 +43,7 @@ def show(key, price, flight, *bursts):
 
 SANTA = {
     "machines": (6, [
-        sell(FB + "clockwork_gear", 4, 5), sell(FB + "toy_conveyor", 8, 6), sell(FB + "brass_pipe", 8, 4), sell(FB + "steam_vent", 2, 4),
+        sell(FB + "clockwork_block", 8, 5), sell(FB + "toy_conveyor", 8, 6), sell(FB + "brass_pipe", 8, 4), sell(FB + "steam_vent", 2, 4),
         sell(FB + "solstice_chandelier", 1, 6), sell(FB + "brass_block", 8, 6), sell(FB + "candlelit_glass", 16, 4),
         sell(FB + "hearth_brazier", 2, 5), sell(FB + "star_lantern", 4, 3), sell(FB + "waystone_bell", 1, 2, DIAMOND, uses=3)]),
     "hats": (5, [

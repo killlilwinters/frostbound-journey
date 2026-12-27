@@ -75,7 +75,7 @@ def chests(e, lore) -> dict[str, list]:
     floss = [e(n(f"{c}_floss"), 3, 2, 7) for c, _ in COLORS]
     return {
         # the machine room of Old Dizzy: tools, sugar, and the pay that was to be handed out on the twenty-fifth
-        "hollow_dizzy": [(1, 1, [lore("dizzy_log")]), (4, 6, [e(mc("sugar"), 11, 6, 20), e(mc("copper_ingot"), 11, 4, 12), e(mc("iron_ingot"), 8, 2, 6), e(mc("redstone"), 7, 3, 9), e(mc("coal"), 7, 3, 10), e(n("clockwork_gear"), 7, 1, 3),
+        "hollow_dizzy": [(1, 1, [lore("dizzy_log")]), (4, 6, [e(mc("sugar"), 11, 6, 20), e(mc("copper_ingot"), 11, 4, 12), e(mc("iron_ingot"), 8, 2, 6), e(mc("redstone"), 7, 3, 9), e(mc("coal"), 7, 3, 10), e(n("clockwork_block"), 7, 1, 3),
                                                          e(mc("gold_ingot"), 7, 2, 6), e(mc("emerald"), 8, 2, 7), e(n("aurora_dust"), 6, 1, 4)]),
                          (1, 2, [e(n("sugar_spinner"), 8), e(mc("diamond"), 6, 1, 3), e(n("raw_aurora_star"), 4), e(mc("golden_apple"), 4), e(mc("experience_bottle"), 6, 3, 8)])],
         "hollow_weigher": [(1, 1, [lore("scruple_ledger"), e(mc("paper"), 2, 2, 8)]), (3, 5, [e(mc("emerald"), 9, 1, 5), e(mc("gold_nugget"), 9, 3, 12), e(mc("iron_nugget"), 9, 3, 12), e(mc("paper"), 8, 2, 8), e(mc("ink_sac"), 5, 1, 3),
@@ -88,7 +88,7 @@ def chests(e, lore) -> dict[str, list]:
         "hollow_stall": [(3, 5, [*cones, *candy, e(mc("paper"), 7, 1, 6), e(mc("sugar"), 9, 3, 10), e(mc("emerald"), 8, 1, 4), e(n("cotton_candy_rips"), 9, 2, 8), e(mc("pink_dye"), 4, 1, 3), e(mc("yellow_dye"), 4, 1, 3)])],
         "orchard_basket": [(2, 4, [*candy, *floss, e(n("cotton_candy_rips"), 10, 2, 8), e(mc("shears"), 4), e(mc("apple"), 5, 1, 3), e(mc("bread"), 5, 1, 3), e(mc("emerald"), 3, 1, 2), e(mc("sweet_berries"), 5, 2, 6)])],
         # everything that shines, and what was meant for supper
-        "raccoon_den": [(4, 7, [e(mc("gold_nugget"), 12, 2, 9), e(mc("copper_nugget"), 10, 3, 12), e(mc("iron_nugget"), 9, 2, 8), e(mc("amethyst_shard"), 8, 1, 4), e(mc("emerald"), 8, 1, 3), e(mc("glass_bottle"), 6, 1, 3), e(n("clockwork_gear"), 6),
+        "raccoon_den": [(4, 7, [e(mc("gold_nugget"), 12, 2, 9), e(mc("copper_nugget"), 10, 3, 12), e(mc("iron_nugget"), 9, 2, 8), e(mc("amethyst_shard"), 8, 1, 4), e(mc("emerald"), 8, 1, 3), e(mc("glass_bottle"), 6, 1, 3), e(n("clockwork_block"), 6),
                                 e(mc("string"), 5, 1, 4), e(n("ruby_solstice_shard"), 5, 1, 2), e(n("gold_solstice_shard"), 5, 1, 2), e(n("cotton_candy_rips"), 7, 1, 5)]),
                         (1, 1, [e(mc("diamond"), 5), e(mc("clock"), 6), e(mc("bell"), 3), e(mc("spyglass"), 5), e(mc("name_tag"), 5), e(mc("gold_ingot"), 8, 1, 3), lore("washed_supper")])],
     }
@@ -109,6 +109,6 @@ def extras(g) -> None:
     """What a raccoon carries about and thinks is worth giving: whatever shines."""
     e, n, mc = g.item_entry, lambda s: f"{NS}:{s}", lambda s: f"minecraft:{s}"
     found = [e(mc("gold_nugget"), 12, 1, 4), e(mc("copper_nugget"), 12, 2, 6), e(mc("iron_nugget"), 10, 2, 5), e(mc("glass_bottle"), 7), e(mc("amethyst_shard"), 8, 1, 2), e(mc("emerald"), 6), e(mc("feather"), 6, 1, 3),
-             e(mc("string"), 6, 1, 3), e(n("clockwork_gear"), 6), e(n("clockwork_scrap"), 6, 1, 2), e(n("small_red_lollipop"), 5), e(n("small_yellow_lollipop"), 5), e(n("ruby_solstice_shard"), 4), e(n("gold_solstice_shard"), 4),
+             e(mc("string"), 6, 1, 3), e(n("clockwork_block"), 6), e(n("clockwork_scrap"), 6, 1, 2), e(n("small_red_lollipop"), 5), e(n("small_yellow_lollipop"), 5), e(n("ruby_solstice_shard"), 4), e(n("gold_solstice_shard"), 4),
              e(n("aurora_dust"), 5, 1, 2), e(mc("bell"), 1), e(mc("spyglass"), 1), e(mc("name_tag"), 2), e(mc("clock"), 1), e(mc("diamond"), 1)]
     g.w(os.path.join(g.DATA, NS, "loot_table", "gameplay", "raccoon_treasure.json"), {"type": "minecraft:gift", "pools": [{"rolls": 1, "entries": found}], "random_sequence": f"{NS}:gameplay/raccoon_treasure"})

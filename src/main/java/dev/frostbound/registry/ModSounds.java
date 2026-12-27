@@ -15,8 +15,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> FROSTBITE = sound("player.frostbite");
     public static final DeferredHolder<SoundEvent, SoundEvent> DEEP_SNOW_STEP = sound("block.deep_snow.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM_HISS = sound("block.steam_vent.hiss");
-    public static final DeferredHolder<SoundEvent, SoundEvent> GEAR_TICK = sound("block.clockwork_gear.tick");
-    public static final DeferredHolder<SoundEvent, SoundEvent> GEAR_CLACK = sound("block.clockwork_gear.clack");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEAR_TICK = sound("block.clockwork.tick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEAR_CLACK = sound("block.clockwork.clack");
     public static final DeferredHolder<SoundEvent, SoundEvent> VAULT_UNLOCK = sound("block.outpost_vault.unlock");
     public static final DeferredHolder<SoundEvent, SoundEvent> VAULT_GRIND = sound("block.outpost_vault.grind");
 

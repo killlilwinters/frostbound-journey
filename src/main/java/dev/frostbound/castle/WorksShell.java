@@ -13,8 +13,8 @@ abstract class WorksShell extends Masonry {
     /** The floor of the station on the roof. */
     static final int DECK = 20;
 
-    protected WorksShell(boolean drawn) {
-        super(2414, REACH, DOWN, UP, drawn);
+    protected WorksShell() {
+        super(2414, REACH, DOWN, UP);
         island();
         tempering();
         ovens();
@@ -340,15 +340,10 @@ abstract class WorksShell extends Masonry {
 
     private void wheels() {
         for (int z : new int[]{-45, -44}) set(-36, 14, z, BRASS);
-        gear(-36, 14, -46, 7, "z", false);
+        gear(-36, 14, -46, 7, "z");
         // the great wheel on the roof stands in a trestle of its own
-        int cx = -13, cy = 34, cz = -24;
-        for (int s : new int[]{-1, 1}) for (int leg : new int[]{-1, 1}) for (int k = 0; k <= 14; k++) {
-            int x = cx + leg * (k * 2 / 5), y = cy - k;
-            if (open(x, y, cz + 2 * s)) set(x, y, cz + 2 * s, BEAM + " axis=y");
-        }
-        for (int z = -2; z <= 2; z++) if (z != 0) set(cx, cy, cz + z, z == -2 || z == 2 ? BRASS : "stripped_spruce_log axis=z");
-        gear(cx, cy, cz, 8, "z", true);
+        trestle(-14, 36, -24, "z", BEAM);
+        gear(-14, 36, -24, 8, "z");
     }
 
     private void station() {

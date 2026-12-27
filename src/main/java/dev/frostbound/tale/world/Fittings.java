@@ -1,5 +1,7 @@
 package dev.frostbound.tale.world;
 
+import dev.frostbound.castle.Cogwheel;
+import dev.frostbound.citadel.CitadelModule;
 import dev.frostbound.keeper.BellRopeBlock;
 import dev.frostbound.keeper.CreepingFrostBlock;
 import dev.frostbound.keeper.KeeperBlocks;
@@ -361,17 +363,17 @@ final class Fittings {
 
     /** The great clock, one flight up. It stopped at six, and ice has grown between its teeth. */
     private void clock() {
-        wheel(-18, 35, 14, 4, 1);
-        wheel(-12, 32, 14, 2, 0);
-        wheel(-12, 39, 13, 3, 1);
+        wheel(-18, 35, 4);
+        wheel(-12, 31, 2);
+        wheel(-12, 39, 2);
         for (int x : new int[] {-23, -9}) for (int y = 27; y <= 44; y++) put(x, y, 14, Brush.pillar(() -> Blocks.DARK_OAK_LOG, Direction.Axis.Y));
         for (int x = -22; x <= -10; x++) put(x, 44, 14, Brush.pillar(() -> Blocks.DARK_OAK_LOG, f.d().way(1, 0).getAxis()));
         for (int y = 33; y <= 49; y++) put(-16, y, 9, Brush.CHAIN);                                                   // the pendulum
         for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) if (x * y == 0) put(-16 + x, 31 + y, 9, StarBlocks.WEATHERED_BRASS_BLOCK.get().defaultBlockState());
-        for (int[] ice : new int[][] {{-15, 33, 14}, {-14, 34, 14}, {-15, 34, 13}, {-18, 30, 13}, {-13, 36, 13}, {-16, 29, 9}, {-16, 28, 9}, {-16, 27, 9}, {-15, 27, 9}, {-16, 27, 10}}) put(ice[0], ice[1], ice[2], Blocks.BLUE_ICE.defaultBlockState());
+        for (int[] ice : new int[][] {{-15, 33, 14}, {-14, 34, 14}, {-15, 34, 13}, {-18, 31, 13}, {-13, 38, 13}, {-16, 29, 9}, {-16, 28, 9}, {-16, 27, 9}, {-15, 27, 9}, {-16, 27, 10}}) put(ice[0], ice[1], ice[2], Blocks.BLUE_ICE.defaultBlockState());
         put(-22, 27, 6, () -> Blocks.SMITHING_TABLE);
         put(-22, 27, 7, OAK);
-        put(-22, 28, 7, dev.frostbound.citadel.CitadelModule.GEAR);
+        put(-22, 28, 7, CitadelModule.WEATHERED_CLOCKWORK_BLOCK);
         put(-9, 27, 5, Blocks.SOUL_LANTERN.defaultBlockState());
         put(-10, 27, 17, Clutter.crate());
         put(-9, 27, 17, Clutter.barrel(Direction.UP));
@@ -382,14 +384,15 @@ final class Fittings {
         if (f.here(board)) Clutter.plaque(f.b(), board, f.d().way(0, -1), "abbey.clock");
     }
 
-    /** A cog wheel that stands across the tower. */
-    private void wheel(int cx, int cy, int z, int radius, int turn) {
-        for (int x = -radius - 1; x <= radius + 1; x++) for (int y = -radius - 1; y <= radius + 1; y++) {
-            double r = Math.hypot(x, y), a = Math.atan2(y, x);
-            boolean rim = Math.abs(r - radius) < 0.6, spoke = r < radius && (x == 0 || y == 0), tooth = r >= radius + 0.6 && r < radius + 1.3 && Math.floorMod((int) Math.round(a * (radius * 2) / Math.PI) + turn, 2) == 0;
-            if (rim || tooth) put(cx + x, cy + y, z, StarBlocks.WEATHERED_BRASS_BLOCK.get().defaultBlockState());
-            else if (spoke) put(cx + x, cy + y, z, r < 1 ? Blocks.COPPER_BLOCK.waxed().weathered().defaultBlockState() : Brush.CHAIN.setValue(RotatedPillarBlock.AXIS, x == 0 ? Direction.Axis.Y : f.d().way(1, 0).getAxis()));
-        }
+    /** A cogwheel in the frame that stands across the tower. Its axle rests on a beam behind it, which runs to the post at the side it is nearer to. */
+    private void wheel(int cx, int cy, int size) {
+        Direction.Axis across = f.d().way(1, 0).getAxis();
+        for (int x = cx < -16 ? -23 : cx; x <= (cx < -16 ? cx : -9); x++) put(x, cy, 15, Brush.pillar(() -> Blocks.DARK_OAK_LOG, across));
+        Cogwheel.draw(size, (x, y, part) -> put(cx + x, cy + y, 14, switch (part) {
+            case HUB -> ModBlocks.BRASS_BLOCK.get().defaultBlockState();
+            case SPOKE -> Brush.pillar(() -> Blocks.STRIPPED_DARK_OAK_LOG, x == 0 ? Direction.Axis.Y : across);
+            default -> CitadelModule.WEATHERED_CLOCKWORK_BLOCK.get().defaultBlockState();
+        }));
     }
 
     // ------------------------------------------------------------------------- what holds the seal

@@ -259,7 +259,9 @@ PAINT = {
     "golden_wax_block": lambda: wax("golden_wax_block", "b98e38", "d6ae53", 35), "shrine_wax": lambda: wax("shrine_wax", "dfd5bd", "f3ecdc"),
     "molten_wax_puddle": lambda: wax("molten_wax_puddle", "d59d3a", "eec462", 15),
     "frostcap_stem": lambda: wax("frostcap_stem", "b8b1a2", "dfdacf"), "frostcap_stem_top": lambda: wax("frostcap_stem_top", "bfb8a9", "ddd7ca", 15), "frostcap_gills": lambda: wax("frostcap_gills", "a0957f", "d6cdb9"),
-    "brass_block": brass, "weathered_brass_block": old_brass, "worn_iron": lambda: iron("worn_iron", "6d7271", "888e8c"), "chandelier_metal": lambda: iron("chandelier_metal", "858f97", "a9b3ba"),
+    "brass_block": brass, "weathered_brass_block": old_brass,
+    "clockwork_block": lambda: native.clockwork("clockwork_block", native.CLOCKWORK), "weathered_clockwork_block": lambda: native.clockwork("weathered_clockwork_block", native.AGED_CLOCKWORK, 0.22),
+    "worn_iron": lambda: iron("worn_iron", "6d7271", "888e8c"), "chandelier_metal": lambda: iron("chandelier_metal", "858f97", "a9b3ba"),
     "lighthouse_beacon_block_top": lambda: iron("lighthouse_top", "574725", "85703f"), "verdigris_greenhouse_frame": frame_iron,
 }
 
@@ -270,7 +272,7 @@ ELSEWHERE = ("worn_iron", "cracked_glacial_wall_0", "cracked_glacial_wall_1", "c
 LEAVE = ("aurora_portal", "solstice_crystal", "ornament_glass", "prism_", "_glass", "glowstone", "note_chime", "aurora_star", "flame", "string_lights", "stained_light", "lantern", "_still", "_flow", "mourner_void",
          "star_chart_lines", "ice_cage", "creeping_frost", "seal_ice", "ice_bound", "cursed_permafrost", "spire_anchor", "relic_")
 # Painted in native.py the way they should be: another pass would only blur them.
-NATIVE = ("fairy_light_spruce_leaves", "ornament_spruce_leaves", "star_blossom_leaves", "runic_deepslate", "gift_block", "gilded_", "wafer_block", "white_icing", "toy_block_", "peppermint_stone", "peppermint_log_top", "aurora_moss", "frost_coral_", "bonsai_leaves", "_sage_bush", "_thyme_bush")
+NATIVE = ("clockwork_block", "fairy_light_spruce_leaves", "ornament_spruce_leaves", "star_blossom_leaves", "runic_deepslate", "gift_block", "gilded_", "wafer_block", "white_icing", "toy_block_", "peppermint_stone", "peppermint_log_top", "aurora_moss", "frost_coral_", "bonsai_leaves", "_sage_bush", "_thyme_bush")
 # Pieces of a larger picture: their edges belong to the neighbour and not to themselves.
 PIECES = ("storybook_page", "star_chart_tile", "giant_toy", "bed_", "tapestry", "banner")
 DOWN = ("log", "bark", "pillar", "stem", "cone", "kelp", "cylinder", "pipe", "robe", "bell", "candy_stick", "sheet", "coral_pillar")

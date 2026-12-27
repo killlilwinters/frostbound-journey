@@ -32,7 +32,7 @@ public final class WorksSite {
 
     // All of this is drawn once, on first need. Nothing in it depends on the world's seed.
     private static final class Works {
-        static final Drawing DRAWN = Drawing.of(new ConfectioneryWorks(false), CENTRE);
+        static final Drawing DRAWN = Drawing.of(new ConfectioneryWorks(), CENTRE);
     }
 
     private static final class Ways {

@@ -1,6 +1,5 @@
 {
   "minecraft:mineable/pickaxe": [
-    "frostbound:clockwork_gear",
     "frostbound:toy_conveyor",
     "frostbound:hearth_brazier",
     "frostbound:waystone_bell",

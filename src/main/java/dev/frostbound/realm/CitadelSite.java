@@ -17,7 +17,7 @@ public final class CitadelSite {
 
     /** Drawn once, on first need. Nothing in it depends on the world's seed. */
     private static final class Drawn {
-        static final List<Drawing> PARTS = List.of(Drawing.of(new SantaCitadel(false, false), CENTRE), Drawing.of(new SantaCitadel(false, true), ANNEX));
+        static final List<Drawing> PARTS = List.of(Drawing.of(new SantaCitadel(false), CENTRE), Drawing.of(new SantaCitadel(true), ANNEX));
     }
 
     public static BlockPos at(int[] local) { return CENTRE.offset(local[0], local[1], local[2]); }

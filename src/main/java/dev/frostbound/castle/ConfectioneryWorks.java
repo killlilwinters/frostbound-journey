@@ -31,8 +31,7 @@ public final class ConfectioneryWorks extends WorksShell {
     public static final int[][] COLD = {SMOKE, {39, 40, 8}, {30, 36, 8}};
     private static final double[][] RIVER = {{-11, 5}, {-5, 0.5}, {5, -3}, {10, -9}, {8, -16}, {0, -20}, {-8, -22.5}, {-19, -26}};
 
-    public ConfectioneryWorks(boolean drawn) {
-        super(drawn);
+    public ConfectioneryWorks() {
         riverHall();
         lodges();
         offices(5);
@@ -258,8 +257,8 @@ public final class ConfectioneryWorks extends WorksShell {
         }
         for (int z : new int[]{-27, -13, 1}) for (int s = -1; s <= 1; s++) hang(s * 7, 13, s == 0 ? 9 : 8, z, "frostbound:solstice_chandelier");
         for (int z : new int[]{-20, -6}) for (int x : new int[]{-10, 0, 10}) hang(x, 13, 7, z, "frostbound:solstice_chandelier");
-        gear(16, 11, -16, 2, "x", false);
-        gear(-16, 11, -10, 2, "x", true);
+        gear(16, 11, -16, 2, "x");
+        gear(-16, 11, -10, 2, "x");
     }
 
     private void galleries() {
@@ -567,9 +566,10 @@ public final class ConfectioneryWorks extends WorksShell {
         for (int x = 28; x <= 32; x++) set(x, 5, 13, CUT);
         for (int x = 29; x <= 31; x++) set(x, 6, 13, BULB);
         note(27, 2, 13, "works.shutter", N);
-        gear(19, 14, -13, 3, "x", false);
-        gear(19, 14, 5, 4, "x", true);
-        gear(43, 14, -4, 4, "x", false);
+        for (int z : new int[]{-13, 5}) set(18, 14, z, CUT);                                             // bearings in the wall
+        gear(19, 14, -13, 3, "x");
+        gear(19, 14, 5, 4, "x");
+        gear(43, 14, -4, 3, "x");
         for (int z = -19; z <= 11; z += 6) for (int x : new int[]{22, 40}) hang(x, 17, 11, z, "waxed_copper_lantern hanging=true");
         for (int z = -16; z <= 8; z += 6) hang(31, 17, 5, z == -4 ? -6 : z, "waxed_copper_lantern hanging=true");
         for (int z : new int[]{-17, -12, -6, 1, 7}) { sconce(22, -2, z, 3, "waxed_copper_lantern"); sconce(40, -2, z, 1, "waxed_copper_lantern"); }
@@ -1021,11 +1021,11 @@ public final class ConfectioneryWorks extends WorksShell {
         for (int x = -42; x <= -19; x++) for (int z = -42; z <= -22; z++) set(x, DECK, z, LINING);
         // the shaft of the wheel outside, and what it turns
         for (int z = -43; z <= -14; z++) set(-36, 14, z, z % 6 == 0 ? BRASS : "stripped_dark_oak_log axis=z");
-        for (int z : new int[]{-38, -28, -18}) gear(-36, 14, z, 3, "z", z == -28);
+        for (int z : new int[]{-38, -28, -18}) gear(-36, 14, z, 3, "z");
         for (int z : new int[]{-40, -24, -14}) { fill(-36, 11, z, -36, 13, z, POST); fill(-36, 15, z, -36, 19, z, CHAIN); }
-        gear(-29, 15, -28, 4, "z", false);
         for (int z : new int[]{-30, -26}) fill(-29, 11, z, -29, 14, z, POST);
         for (int z = -30; z <= -26; z++) if (z != -28) set(-29, 15, z, BRASS);
+        gear(-29, 15, -28, 4, "z");
         for (int[] l : new int[][]{{-39, -33}, {-39, -22}, {-25, -26}, {-33, -15}, {-32, -33}}) hang(l[0], 19, 15, l[1], "waxed_copper_lantern hanging=true");
         sconces(-42, -19, 14, -42, -10, 6, "waxed_copper_lantern");
         // the engine: a boiler lying on two saddles, a flywheel, and the pipe that lets it breathe
@@ -1040,7 +1040,7 @@ public final class ConfectioneryWorks extends WorksShell {
         duct(-29, 17, -19, -29, 19, -19);
         soft(-29, 17, -15, BRASS);
         soft(-29, 18, -15, "lightning_rod facing=up");
-        gear(-24, 14, -17, 3, "x", true);
+        gear(-24, 14, -17, 3, "x");
         fill(-26, 14, -17, -25, 14, -17, BRASS);
         soft(-32, 14, -17, JOINT);
         soft(-32, 13, -17, "frostbound:copper_pipe_valve facing=west");
@@ -1131,8 +1131,8 @@ public final class ConfectioneryWorks extends WorksShell {
         }
         // the clock room
         set(cx + 1, 32, cz, "frostbound:brass_block");
-        gear(cx + 2, 36, cz, 2, "x", false);
-        gear(cx - 2, 36, cz, 2, "x", true);
+        gear(cx + 2, 36, cz, 2, "x");
+        gear(cx - 2, 36, cz, 2, "x");
         seat(cx + 3, 32, cz + 3, E);
         set(cx + 3, 32, cz + 2, "barrel facing=up");
         set(cx + 3, 33, cz + 2, "frostbound:cocoa_mugs");

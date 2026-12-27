@@ -31,8 +31,6 @@ public final class CitadelModule {
     private static final DeferredRegister.Entities MOBS = DeferredRegister.createEntities(Frostbound.MODID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Frostbound.MODID);
 
-    public static final DeferredBlock<ClockworkGearBlock> GEAR = BLOCKS.registerBlock("clockwork_gear", ClockworkGearBlock::new,
-            p -> p.strength(2, 6).noOcclusion().sound(BlockSoundSets.COPPER));
     public static final DeferredBlock<ToyConveyorBlock> CONVEYOR = BLOCKS.registerBlock("toy_conveyor", ToyConveyorBlock::new,
             p -> p.strength(1.5F, 4).noOcclusion().sound(BlockSoundSets.COPPER));
     public static final DeferredBlock<HearthBrazierBlock> BRAZIER = BLOCKS.registerBlock("hearth_brazier", HearthBrazierBlock::new,
@@ -71,10 +69,10 @@ public final class CitadelModule {
     static final DeferredItem<Item> STAR = ITEMS.registerSimpleItem("solstice_star");
 
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachineEntity>> MACHINE = ENTITIES.register("citadel_machine",
-            () -> new BlockEntityType<>(MachineEntity::new, GEAR.get(), CONVEYOR.get(), WorksModule.CONVEYOR.get()));
+            () -> new BlockEntityType<>(MachineEntity::new, CONVEYOR.get(), WorksModule.CONVEYOR.get()));
 
     public static void init(IEventBus modBus) {
-        for (var block : java.util.List.of(GEAR, CONVEYOR, BRAZIER, BELL, CANDLELIT_GLASS, CHANDELIER)) ModItems.CREATIVE_ORDER.add(ITEMS.registerSimpleBlockItem(block));
+        for (var block : java.util.List.of(CONVEYOR, BRAZIER, BELL, CANDLELIT_GLASS, CHANDELIER)) ModItems.CREATIVE_ORDER.add(ITEMS.registerSimpleBlockItem(block));
         ModItems.CREATIVE_ORDER.add(SCEPTER);
         for (var mob : java.util.List.of(ELF, SANTA, FROST_KING)) {
             ModItems.CREATIVE_ORDER.add(ITEMS.registerItem(mob.getId().getPath() + "_spawn_egg", SpawnEggItem::new, p -> p.spawns(mob.get())));

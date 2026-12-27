@@ -25,6 +25,8 @@ public class Canvas {
     public record Chest(int x, int y, int z, String table) {}
     /** Words on a sign, or a book on a lectern. */
     public record Text(int x, int y, int z, String key) {}
+    /** A cogwheel built of blocks. {@code alongX}: its axle lies along X, else along Z. {@code asked} is the size it was meant to have; {@code held}: its axle ends in something solid. */
+    public record Wheel(int x, int y, int z, int size, boolean alongX, int asked, boolean held) {}
 
     /** Picks the block for a cell; null leaves the cell as it is. */
     public interface Brush { String at(int x, int y, int z); }
@@ -48,6 +50,7 @@ public class Canvas {
     public final List<Marker> markers = new ArrayList<>();
     public final List<Chest> chests = new ArrayList<>();
     public final List<Text> signs = new ArrayList<>(), books = new ArrayList<>();
+    public final List<Wheel> wheels = new ArrayList<>();
     /** How far this drawing reaches from its centre. Castles use {@link #R}, {@link #DOWN} and {@link #UP}. */
     public final int reach, down, up;
     private final int size, layers;
@@ -226,6 +229,53 @@ public class Canvas {
     protected void book(int x, int y, int z, String id, String facing) {
         set(x, y, z, "lectern has_book=true facing=" + facing);
         books.add(new Text(turnedX(x, z), y + oy, turnedZ(x, z), id));
+    }
+
+    /** The longest axle a wheel may stand away from a wall. */
+    private static final int AXLE = 7;
+
+    /**
+     * Builds a cogwheel of blocks round an axle that lies along {@code axis}. Nothing is built into anything: if a wheel of this size would cut into what stands there, the next smaller one is
+     * taken, and none at all when even the smallest has no room. The axle goes on to the nearest wall or post, on both sides where there is one. Returns the wheel's size.
+     */
+    protected int cogwheel(int cx, int cy, int cz, int most, String axis, String metal, String wood) {
+        boolean alongX = axis.equals("x"), held = false;
+        int size = Cogwheel.fitting(most);
+        for (; size > 0; size = Cogwheel.smaller(size)) {
+            boolean[] room = {true};
+            Cogwheel.draw(size, (a, b, part) -> room[0] &= a == 0 && b == 0 || open(alongX ? cx : cx + a, cy + b, alongX ? cz + a : cz));
+            if (room[0]) break;
+        }
+        if (size > 0) {
+            Cogwheel.draw(size, (a, b, part) -> set(alongX ? cx : cx + a, cy + b, alongX ? cz + a : cz, switch (part) {
+                case HUB -> "frostbound:brass_block";
+                case SPOKE -> wood + " axis=" + (a == 0 ? "y" : alongX ? "z" : "x");
+                default -> metal;
+            }));
+            for (int s = -1; s <= 1; s += 2) {
+                int n = 1;
+                while (n <= AXLE && open(alongX ? cx + s * n : cx, cy, alongX ? cz : cz + s * n)) n++;
+                if (n > AXLE || !full(cell(turnedX(alongX ? cx + s * n : cx, alongX ? cz : cz + s * n), cy + oy, turnedZ(alongX ? cx + s * n : cx, alongX ? cz : cz + s * n)))) continue;
+                held = true;
+                for (int i = 1; i < n; i++) set(alongX ? cx + s * i : cx, cy, alongX ? cz : cz + s * i, wood + " axis=" + axis);
+            }
+        }
+        wheels.add(new Wheel(turnedX(cx, cz), cy + oy, turnedZ(cx, cz), size, alongX == ((turn & 1) == 0), most, held));
+        return size;
+    }
+
+    /** Two frames of beams, one on each side of a wheel to come, for its axle to rest on. They stand on whatever is below, with their legs a little apart. */
+    protected void trestle(int cx, int cy, int cz, String axis, String beam) {
+        boolean alongX = axis.equals("x");
+        for (int s = -2; s <= 2; s += 4) {
+            int x = alongX ? cx + s : cx, z = alongX ? cz : cz + s;
+            for (int leg = -1; leg <= 1; leg += 2) for (int k = 1; k < 40; k++) {
+                int lx = alongX ? x : x + leg * (k / 3), lz = alongX ? z + leg * (k / 3) : z;
+                if (full(cell(turnedX(lx, lz), cy - k + oy, turnedZ(lx, lz))) && !get(lx, cy - k, lz).startsWith(beam)) break;
+                set(lx, cy - k, lz, beam + " axis=y");
+            }
+            set(x, cy, z, "frostbound:brass_block");
+        }
     }
 
     // ---- chance ----

@@ -241,7 +241,7 @@ STALLS = dict(
            ("candle candles=2 lit=true", "cocoa_cauldron", "chocolate_bricks"), False),
     chestnuts=("food", "yellow", ("roast_goose", "baked_potato", "bread", "roast_goose", "cooked_salmon", "baked_potato"),
                ("barrel facing=up", FIRE, "barrel facing=up"), True),
-    toys=("gifts", "yellow", ("reindeer_plushie", "sled", "snowman_plushie", "toy_block_a", "clockwork_gear", "toy_block_b"),
+    toys=("gifts", "yellow", ("reindeer_plushie", "sled", "snowman_plushie", "toy_block_a", "clockwork_block", "toy_block_b"),
           ("reindeer_plushie facing=south", "toy_block_c", "snowman_plushie facing=south"), True),
     baubles=("gifts", "green", ("red_ornament_glass", "gold_ornament_glass", "blue_ornament_glass", "solstice_star", "porcelain_angel", "purple_ornament_glass"),
              ("red_ornament_glass", "porcelain_angel rotation=0", "gold_ornament_glass"), True),
@@ -255,8 +255,8 @@ STALLS = dict(
              ("firework_rack", "barrel facing=up", "tnt"), True),
     greenery=("craft", "green", ("holly_bush", "spruce_sapling", "frost_poinsettia", "festive_garland", "holly_bush", "spruce_sapling"),
               ("potted_spruce_sapling", BOUGH, "potted_spruce_sapling"), False),
-    clocks=("craft", "cyan", ("clock", "clockwork_gear", "spyglass", "clockwork_brass", "clock", "clockwork_scrap"),
-            ("brass_block", "lantern", "clockwork_gear"), True),
+    clocks=("craft", "cyan", ("clock", "clockwork_block", "spyglass", "clockwork_brass", "clock", "clockwork_scrap"),
+            ("brass_block", "lantern", "clockwork_block"), True),
 )
 
 

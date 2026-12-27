@@ -132,7 +132,7 @@ KITS = {
     "party": fixed("f:party_popper 6-9", "f:sparkler 6-9", "firework_rocket 10-16", "f:colored_string_lights 8-12", "cake", "jukebox"),
     "gardener": fixed("bone_meal 16-24", "f:frost_poinsettia 3-5", "f:snowdrop_cluster 3-5", "flower_pot 4", "f:frosted_greenhouse_glass 8-12", "iron_hoe", "f:ember_thyme 4-7"),
     "apothecary": fixed("brewing_stand", "potion +thaw", "potion +regen", "potion +frost", "glass_bottle 6", "f:hearth_sage 4-7", "blaze_powder 3"),
-    "tinkerer": fixed("f:clockwork_scrap 8-12", "f:clockwork_gear 3-5", "redstone 16-24", "piston 3", "f:clockwork_brass 4-6", "comparator 2", "f:festive_locomotive"),
+    "tinkerer": fixed("f:clockwork_scrap 8-12", "f:clockwork_block 3-5", "redstone 16-24", "piston 3", "f:clockwork_brass 4-6", "comparator 2", "f:festive_locomotive"),
     "traveler": fixed("f:snowshoes", "f:hot_cocoa_mug", "campfire", "compass", "f:toasted_marshmallow_skewer 4", "f:flare 3", "white_bed"),
     "painter": fixed("painting 3", "item_frame 4", "red_dye 5", "green_dye 5", "yellow_dye 5", "purple_dye 5", "f:gold_ornament_glass 5", "f:green_ornament_glass 5"),
 }
@@ -168,12 +168,12 @@ GIANTS = {
              some(1, 1, "f:quilted_tapestry @8", "f:fur_trapper_hat @5", "f:snowshoes @6", "potion +hearth @7", "enchanted_book +ench @7", "f:north_star_compass @3", "clock @6")],
     "den": [nest("treasure"), nest("sack"), some(4, 6, "cookie 4-10", "gold_nugget 5-15", "f:snowball_grenade 3-7", "f:clockwork_scrap 2-5", "f:rimed_hide 2-5", "f:small_green_lollipop 1-3", "f:toy_block_a 1-3", "emerald 2-6", "f:festive_fair_token 2-6", "f:red_stocking")],
     "brute": [nest("treasure_rare"), nest("treasure"), some(3, 5, "f:rimed_hide 3-7", "f:ice_solstice_shard 3-7", "bone 4-9", "iron_ingot 4-10", "f:raw_aurora_star 1-2", "blue_ice 3-7", "emerald 4-9")],
-    "train": [nest("treasure"), some(4, 6, "powered_rail 6-14", "rail 16-32", "minecart", "f:clockwork_scrap 3-7", "f:clockwork_gear 1-2", "redstone 6-14", "f:toy_block_b 2-5", "coal 6-14", "f:snowman_plushie"),
+    "train": [nest("treasure"), some(4, 6, "powered_rail 6-14", "rail 16-32", "minecart", "f:clockwork_scrap 3-7", "f:clockwork_block 1-2", "redstone 6-14", "f:toy_block_b 2-5", "coal 6-14", "f:snowman_plushie"),
               some(1, 1, "chest_minecart @6", "f:clockwork_heart @2", "tnt_minecart @4", "f:music_disc_clockwork_toybox @3")],
     "village": [nest("treasure"), some(4, 6, "spruce_log 12-24", "f:string_lights 6-12", "lantern 2-5", "f:gingerbread_bricks 12-24", "f:quilted_turf_green 8-16", "glowstone 2-6", "f:evergreen_wreath 1-3", "white_wool 6-12", "brush", "emerald 2-6")],
     "sweets": [nest("sack"), some(5, 7, "f:small_red_lollipop 2-4", "f:small_pink_lollipop 2-4", "f:small_purple_lollipop 2-4", "f:pink_cotton_candy_cone 1-2", "f:cotton_candy_rips 4-9", "f:marshmallow 5-12", "f:peppermint_bark 4-9", "f:gingerbread_cookie 5-12", "f:caramel_apple 1-4", "cake", "f:dark_chocolate_planks 12-24"),
                some(1, 1, "f:golden_truffle 1-3 @8", "f:sugar_rush_elixir @6", "f:mint_rush_tonic @6", "f:rainbow_nectar 1-2 @5")],
-    "sentries": [nest("treasure_rare"), nest("treasure"), some(3, 4, "iron_ingot 5-12", "f:clockwork_scrap 3-7", "f:clockwork_gear 1-3", "gold_ingot 3-7", "iron_block 1-2", "emerald 4-9")],
+    "sentries": [nest("treasure_rare"), nest("treasure"), some(3, 4, "iron_ingot 5-12", "f:clockwork_scrap 3-7", "f:clockwork_block 1-3", "gold_ingot 3-7", "iron_block 1-2", "emerald 4-9")],
     "mimic": [nest("treasure_rare"), some(3, 5, "f:ice_solstice_shard 3-7", "paper 4-12", "bone 4-9", "gold_ingot 3-7", "emerald 4-9", "blue_ice 2-5")],
 }
 

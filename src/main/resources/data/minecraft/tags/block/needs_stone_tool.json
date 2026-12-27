@@ -3,6 +3,8 @@
   "values": [
     "frostbound:ornament_cap",
     "frostbound:brass_block",
+    "frostbound:clockwork_block",
+    "frostbound:weathered_clockwork_block",
     "frostbound:brass_pipe",
     "frostbound:steam_vent",
     "frostbound:runic_deepslate"

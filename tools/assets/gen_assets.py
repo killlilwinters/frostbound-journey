@@ -33,7 +33,7 @@ class B:
     model: str = "cube"
     tool: str | None = "pickaxe"     # mineable/<tool>
     tier: str | None = None          # needs_stone_tool / needs_iron_tool / needs_diamond_tool
-    # self | none | ore:<item> | silk:<fallback item or ''> | cluster:<shard> | leaves | shears | crop:<item>:<min>:<max>
+    # self | none | scrap | ore:<item> | silk:<fallback item or ''> | cluster:<shard> | leaves | shears | crop:<item>:<min>:<max>
     loot: str = "self"
     tags: list[str] = field(default_factory=list)
     item_tags: list[str] = field(default_factory=list)
@@ -101,6 +101,8 @@ BLOCKS: list[B] = [
     B("gold_crystal_cluster", "Warm-Gold Crystal Cluster", model="cluster", loot="cluster:gold_solstice_shard"),
     # ---- Clockwork Frostwood Gorge
     B("brass_block", "Brass Block", tier="needs_stone_tool"),
+    B("clockwork_block", "Clockwork Block", tier="needs_stone_tool", loot="scrap"),
+    B("weathered_clockwork_block", "Weathered Clockwork Block", tier="needs_stone_tool", loot="scrap"),
     B("brass_pipe", "Brass Pipe", model="pipe", tier="needs_stone_tool"),
     B("steam_vent", "Steam Vent", model="vent", tier="needs_stone_tool", tags=[f"{NS}:warmth_sources"]),
     B("fairy_light_spruce_leaves", "Twinkle-Light Spruce Leaves", model="trimmed_leaves", tool="hoe", loot="leaves", tags=["minecraft:leaves"],
@@ -503,6 +505,15 @@ def loot(b: B) -> None:
             {"type": "minecraft:item", "modifier": [{"type": "minecraft:set_count", "count": 2},
                                                     {"type": "minecraft:explosion_decay"}], "name": f"{NS}:{arg}"}]}],
             "rolls": 1}]))
+    elif kind == "scrap":                           # like glowstone: whole with silk touch, else it falls into the pieces it is made of, never more than went in
+        w(path, table(me, [{"entries": [{"type": "minecraft:alternatives", "children": [
+            {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": me},
+            {"type": "minecraft:item", "modifier": [
+                {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 4}},
+                {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune",
+                 "formula": "minecraft:uniform_bonus_count", "parameters": {"bonusMultiplier": 1}},
+                {"type": "minecraft:limit_count", "limit": {"max": 4}},
+                {"type": "minecraft:explosion_decay"}], "name": f"{NS}:clockwork_scrap"}]}], "rolls": 1}]))
     elif kind == "toy":
         w(path, table(me, [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:alternatives", "children": [
             *({"type": "minecraft:item", "name": f"{NS}:{paint}_toy_planks", "condition": {
@@ -872,6 +883,8 @@ def recipes() -> None:
         shaped(f"{c}_solstice_crystal_block", ["##", "##"], {"#": n(f"{c}_solstice_shard")}, n(f"{c}_solstice_crystal_block"))
     shaped("brass_block", ["###", "###", "###"], {"#": n("clockwork_scrap")}, n("brass_block"))
     shapeless("clockwork_scrap_from_brass", [n("brass_block")], n("clockwork_scrap"), 9)
+    shaped("clockwork_block", ["##", "##"], {"#": n("clockwork_scrap")}, n("clockwork_block"))
+    shaped("weathered_clockwork_block", ["###", "#W#", "###"], {"#": n("clockwork_block"), "W": "minecraft:water_bucket"}, n("weathered_clockwork_block"), 8)
     shaped("brass_pipe", ["#", "#", "#"], {"#": n("brass_block")}, n("brass_pipe"), 3)
     shaped("steam_vent", [" P ", "#F#", "###"], {"P": n("brass_pipe"), "#": n("brass_block"), "F": "minecraft:campfire"},
            n("steam_vent"))
