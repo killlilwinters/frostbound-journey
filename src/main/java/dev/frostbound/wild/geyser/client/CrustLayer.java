@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -46,15 +47,15 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
 public final class CrustLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private record Seen(int stage, float shiver, boolean overCoat) {}
 
-    /** One crystal: from which step on, where on the back (from the neck down, the back at 2), how thick and long, which way, and where shaft and point are on the texture. The table is CRUST in peppermint_geyser_springs.py. */
+    /** One crystal: from which step on, where on the back (from the neck down, the back at 2), how thick and long, which way, and where the shaft and the box that makes its edge are on the texture. The table is CRUST in peppermint_geyser_springs.py. */
     private record Crystal(int stage, double x, double y, double z, int thick, int length, int back, int side, int u, int v, int tipU, int tipV) {}
 
     private static final Crystal[] ALL = {
-        new Crystal(1, 2, 4, 2, 1, 3, -60, -10, 16, 24, 0, 0), new Crystal(1, -1, 5.6, 2, 2, 3, -74, 12, 52, 16, 20, 24),
-        new Crystal(2, -2.8, 2.6, 1.8, 2, 5, -46, 18, 16, 16, 24, 24), new Crystal(2, 1.4, 8, 2, 2, 4, -80, -16, 44, 16, 20, 24),
-        new Crystal(3, 3, 1.2, 0.8, 2, 6, -24, -26, 0, 16, 20, 24), new Crystal(3, -2, 9.2, 2, 3, 5, -72, 14, 52, 0, 0, 24),
-        new Crystal(4, 0.2, 2.4, 1.8, 3, 9, -42, -6, 28, 0, 0, 24), new Crystal(4, 3.2, 6, 1.8, 3, 5, -66, -34, 52, 0, 0, 24), new Crystal(4, -3.6, 1, 1, 2, 5, -20, 34, 24, 16, 20, 24),
-        new Crystal(5, -1.6, 1.4, 1.4, 4, 12, -26, 10, 0, 0, 32, 16), new Crystal(5, 2.2, 1.2, 1.6, 3, 10, -34, -16, 16, 0, 8, 24), new Crystal(5, -3.4, 7, 1.8, 3, 7, -70, 34, 40, 0, 8, 24), new Crystal(5, 0.6, 10.6, 1.8, 2, 6, -86, -4, 8, 16, 24, 24),
+        new Crystal(1, 2, 4, 2, 1, 3, -60, -10, 18, 24, 0, 0), new Crystal(1, -1, 5.6, 2, 2, 3, -74, 12, 10, 24, 22, 24),
+        new Crystal(2, -2.8, 2.6, 1.8, 2, 5, -46, 18, 30, 16, 26, 24), new Crystal(2, 1.4, 8, 2, 2, 4, -80, -16, 46, 16, 22, 24),
+        new Crystal(3, 3, 1.2, 0.8, 2, 6, -24, -26, 0, 16, 22, 24), new Crystal(3, -2, 9.2, 2, 3, 5, -72, 14, 52, 0, 54, 16),
+        new Crystal(4, 0.2, 2.4, 1.8, 3, 9, -42, -6, 28, 0, 54, 16), new Crystal(4, 3.2, 6, 1.8, 3, 5, -66, -34, 52, 0, 54, 16), new Crystal(4, -3.6, 1, 1, 2, 5, -20, 34, 38, 16, 22, 24),
+        new Crystal(5, -1.6, 1.4, 1.4, 4, 12, -26, 10, 0, 0, 16, 16), new Crystal(5, 2.2, 1.2, 1.6, 3, 10, -34, -16, 16, 0, 0, 24), new Crystal(5, -3.4, 7, 1.8, 3, 7, -70, 34, 40, 0, 0, 24), new Crystal(5, 0.6, 10.6, 1.8, 2, 6, -86, -4, 8, 16, 26, 24),
     };
     private static final ContextKey<Seen> SEEN = new ContextKey<>(Frostbound.id("rock_candy_crust"));
     private static final ModelLayerLocation LAYER = new ModelLayerLocation(Frostbound.id("rock_candy_crust"), "main");
@@ -78,10 +79,12 @@ public final class CrustLayer extends RenderLayer<AvatarRenderState, PlayerModel
                 Crystal c = ALL[k];
                 if (c.stage != step) continue;
                 float half = c.thick / 2F;
-                int tip = c.thick - 1;
-                CubeListBuilder boxes = CubeListBuilder.create().texOffs(c.u, c.v).addBox(-half, 1 - c.length, -half, c.thick, c.length, c.thick);
-                if (tip > 0) boxes.texOffs(c.tipU, c.tipV).addBox(-tip / 2F, 1.02F - c.length - tip, -tip / 2F, tip, tip, tip);
-                of.addOrReplaceChild("crystal_" + k, boxes, PartPose.offsetAndRotation((float) c.x, (float) c.y, (float) c.z, c.back * Mth.DEG_TO_RAD, 0, c.side * Mth.DEG_TO_RAD));
+                PartDefinition shaft = of.addOrReplaceChild("crystal_" + k, CubeListBuilder.create().texOffs(c.u, c.v).addBox(-half, 1 - c.length, -half, c.thick, c.length, c.thick),
+                    PartPose.offsetAndRotation((float) c.x, (float) c.y, (float) c.z, c.back * Mth.DEG_TO_RAD, 0, c.side * Mth.DEG_TO_RAD));
+                if (c.thick == 1) continue;
+                int wide = c.thick - 1, deep = c.thick == 2 ? 1 : c.thick;
+                shaft.addOrReplaceChild("edge", CubeListBuilder.create().texOffs(c.tipU, c.tipV).addBox(-wide / 2F, -wide / 2F, -deep / 2F, wide, wide, deep, new CubeDeformation(c.thick == 2 ? 0.2F : c.thick == 3 ? -0.02F : -0.11F)),
+                    PartPose.offsetAndRotation(0, 1.05F - c.length, 0, 0, 0, Mth.PI / 4));
             }
         }
         return LayerDefinition.create(mesh, 64, 32);

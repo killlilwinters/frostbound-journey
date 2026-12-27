@@ -107,6 +107,12 @@
     },
     "frostbound:frozen_prima": {
       "acceptable_villager_distance": 8.0
+    },
+    "frostbound:encruster": {
+      "acceptable_villager_distance": 8.0
+    },
+    "frostbound:globebearer": {
+      "acceptable_villager_distance": 8.0
     }
   }
 }

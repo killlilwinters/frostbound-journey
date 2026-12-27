@@ -6,6 +6,7 @@ import math
 import os
 import sys
 
+from haunts import angles, standard
 from wildkit import *
 
 LAND = 'peppermint_geyser_springs'
@@ -38,8 +39,8 @@ MINT = ramp('#5cae96', '#79c9b0', '#98dcc7', '#b8ecdc', '#dcf7ee', n=8)
 WHITE = ramp('#b9c6c2', '#d2dcd8', '#e6edea', '#f8fbf9', n=7)
 
 
-def facets(pal, alpha=232):
-    """A crystal has a light side, a dark side and one that is neither, on every face again, and is darkest where it grows out of something."""
+def facets(pal, alpha=232, end=None):
+    """A crystal has a light side, a dark side and one that is neither, on every face again, and is darkest where it grows out of something. `end` is how light its end is, from 0 to 1."""
     def paint(f):
         n = len(pal)
         for name, a in zip(f.NAMES, f.all()):
@@ -47,7 +48,7 @@ def facets(pal, alpha=232):
             for y in range(h):
                 for x in range(w):
                     if name in ('top', 'bottom'):
-                        v = n - 2.2 if name == 'top' else 1
+                        v = (n - 2.2 if end is None else (n - 1) * end) if name == 'top' else 1
                     else:
                         side = 1.5 * (.5 - (x + .5) / w) * 2 if w > 1 else .4
                         v = n * .52 + side + (.42 - (y + .5) / h) * 2.6 + dict(front=.3, right=.7, left=-.7, back=0)[name]
@@ -56,13 +57,18 @@ def facets(pal, alpha=232):
     return paint
 
 
+POINT = {2: ((1, 1, 1), .2), 3: ((2, 2, 3), -.02), 4: ((3, 3, 4), -.11)}                         # how big the box is that makes the edge, and how much it is blown up
+
+
 def crystal(bone, at, w, long_, rot, pal, name):
-    """One prism with its point, growing out of `at`."""
+    """One prism growing out of `at`, cut to an edge like quartz: a box on its corner, half of it sunk into the shaft. Never a smaller box on top of a bigger one: that looks like a bottle."""
     x, y, z = at
-    bone.cube((x - w / 2, y - 1, z - w / 2), (w, long_, w), facets(pal), rot=rot, pivot=at, share=f'{name}{w}{long_}')
+    bone.cube((x - w / 2, y - 1, z - w / 2), (w, long_, w), facets(pal, end=.62 if w > 1 else None), rot=rot, pivot=at, share=f'{name}{w}{long_}')
     if w > 1:
-        t = w - 1
-        bone.cube((x - t / 2, y + long_ - 1.02, z - t / 2), (t, max(1, t), t), facets(pal[1:]), rot=rot, pivot=at, share=f'{name}t{t}')
+        size, more = POINT[w]
+        turned = standard(rot)
+        middle = tuple(np.array(at, float) + turned @ np.array([0, long_ - 1.05, 0]))
+        bone.cube(tuple(m - s / 2 for m, s in zip(middle, size)), size, facets(pal[1:]), rot=tuple(round(v, 3) for v in angles(turned @ standard((0, 0, 45)))), pivot=middle, share=f'{name}t{w}', inflate=more)
 
 
 # ------------------------------------------------------------------------------------------------------- geyser otter
@@ -284,7 +290,7 @@ def encruster():
     head.cube((-5.2, 23, -9.1), (8, 2, 8), cap)
     head.cube((-4.2, 25, -7.6), (7, 2, 6), cap)
     crystal(head, (1.4, 20, -8.2), 2, 4, (34, 0, -30), MINT, 'm')
-    crystal(head, (2, 22.4, -6.6), 2, 5, (12, 0, -46), WHITE, 'w')
+    crystal(head, (2.2, 21.8, -5.4), 2, 5, (0, 0, -52), WHITE, 'w')
     crystal(head, (.4, 18.4, -8.4), 1, 3, (60, 0, -10), WHITE, 'w')
     # what it has grown into: a whole hillside of it, on one shoulder
     hump = torso.bone('hump', (2, 18, 3))
@@ -320,7 +326,7 @@ def encruster():
         leg.cube((sx * 2.5 - 2.5, 0, -1.7), (5, 4, 5), sugared(MINT[1:6], 2), share='shin', mirror=sx > 0)
     crystal(r.by_name['leg_l'], (4.4, 1.4, 1), 2, 4, (0, 0, -50), WHITE, 'w')
     crystal(r.by_name['leg_l'], (3.6, 1.2, 2.8), 2, 4, (-50, 0, -16), MINT, 'm')
-    crystal(r.by_name['leg_r'], (-4.2, 1.2, 2), 1, 3, (-30, 0, 42), WHITE, 'w')
+    crystal(r.by_name['leg_r'], (-4.4, 1.6, 1.6), 2, 4, (-12, 0, 52), WHITE, 'w')
     encruster_moves(r)
     return r
 
@@ -481,6 +487,6 @@ def make():
     right.transpose(Image.Transpose.FLIP_LEFT_RIGHT).save(f'{ASSETS}/textures/gui/crust/right.png')
     if '--crust' in sys.argv:                                                               # the numbers for CrustLayer.java
         for bone in one.bones[1:]:
-            print(bone.name, [(c.size, c.uv, c.origin, c.pivot, c.rot) for c in bone.cubes], (one.tw, one.th))
+            print(bone.name, [(c.size, c.uv) for c in bone.cubes], (one.tw, one.th))
     write(f'{DATA}/frostbound/recipe/mint_rock_candy_from_seed_string.json', {'type': 'minecraft:crafting_shapeless', 'category': 'building', 'ingredients': [FB + 'seed_string', *['minecraft:sugar'] * 8],
                                                                              'result': {'id': FB + 'mint_rock_candy', 'count': 4}})
