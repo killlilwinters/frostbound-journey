@@ -76,9 +76,10 @@ final class MobGameTests {
         functions.register(bus);
         bus.addListener((RegisterGameTestsEvent event) -> {
             var environment = event.registerEnvironment(Frostbound.id("mobs"));
+            var quiet = event.registerEnvironment(Frostbound.id("mobs_quiet"));                                       // a battle cry carries as far as the arena next door and would wake the sleeper
             CASES.forEach((name, c) -> event.registerTest(Frostbound.id(name), new FunctionGameTestInstance(
                 ResourceKey.create(Registries.TEST_FUNCTION, Frostbound.id(name)),
-                new TestData<>(environment, Frostbound.id("test/arena"), c.maxTicks(), 1, true))));
+                new TestData<>(name.equals("mob_iceman_lurks") ? quiet : environment, Frostbound.id("test/arena"), c.maxTicks(), 1, true))));
         });
     }
 
