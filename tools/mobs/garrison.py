@@ -589,7 +589,7 @@ def tallow_mimic():
     for s, sx in (('r', -1), ('l', 1)):
         m = sx > 0
         arm = body.bone('arm_' + s, (sx * 7, 9, 0))
-        arm.cube((sx * 9 - 2, 2, -2.5), (4, 9, 5), runs, mirror=m, share='arm')
+        arm.cube((sx * 9 - 2, 2, -2.5), (4, 9, 5), runs, mirror=m, share='arm', inflate=-.03)
         arm.cube((sx * 9 - 2.5, -.5, -3), (5, 4, 6), lambda f: f.material(wax[1:5], grain=.5, fall=.5), mirror=m, share='fist')
     a = r.anim('misc.idle', 3.0, True)
     a.wave('body', (0, 0, 1.5)).wave('arm_r', (4, 0, 2), base=(0, 0, 6)).wave('arm_l', (4, 0, 2), phase=.5, base=(0, 0, -6))

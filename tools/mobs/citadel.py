@@ -83,7 +83,7 @@ def frost_king():
     torso.cube((-9.5, 37.5, -6), (19, 4, 12), pelt)
     torso.cube((-6, 40.5, -4.5), (12, 2, 9), pelt)
     cape = torso.bone('cape', (0, 39, 5.6), (5, 0, 0))
-    cape.cube((-9, 4, 5.7), (18, 35, 1), lambda f: f.material(CLOTH, grain=.8, fall=1.6, streak=.9).tatter(11, edge=SHARD[2:]))
+    cape.cube((-9, 4, 5.7), (18, 35, 1), lambda f: f.material(CLOTH, grain=.8, fall=1.6, streak=.9).tatter(11, edge=SHARD[2:]), inflate=-.03)
 
     # ---- head ----
     head = torso.bone('head', (0, 41, -1))

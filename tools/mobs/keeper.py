@@ -659,7 +659,7 @@ def weeping_frost_statue():
             '..t..g..',
             '..t..t..',
             '........'], {'k': dark[0], 'd': dark[1], 'G': GLOW, 'g': DIM, 't': ice[5]}, glow='Gg')
-    head.cube((-4, 24, -4), (8, 10, 8), face)
+    head.cube((-4, 24, -4), (8, 10, 8), face, inflate=-.03)                                      # as wide as the body, and bowed into it
     head.cube((-1, 25, -6), (2, 4, 2), lambda f: f.material(ice[1:], grain=.5, fall=.9))
     head.cube((-4, 24, -4), (8, 10, 8), lambda f: cowl(f, ice, dark), inflate=.6)
     for x, h in ((-1.6, 5), (1.8, 6), (-3, 3)):                # what ran down its face and froze there
