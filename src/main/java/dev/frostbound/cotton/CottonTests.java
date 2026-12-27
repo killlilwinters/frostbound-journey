@@ -42,6 +42,7 @@ final class CottonTests {
         tests.register("cotton_wash", () -> CottonTests::wash);
         tests.register("cotton_chance", () -> CottonTests::chance);
         tests.register("cotton_supper", () -> CottonTests::supper);
+        tests.register("cotton_mouthful", () -> CottonTests::mouthful);
         tests.register("cotton_sugar", () -> CottonTests::sugar);
         tests.register("cotton_weaver", () -> CottonTests::weaver);
         tests.register("cotton_tree", () -> CottonTests::tree);
@@ -115,6 +116,17 @@ final class CottonTests {
     }
 
     /** Far from any water it simply eats. Fed three times by hand, it knows who did it. */
+    private static void mouthful(GameTestHelper t) {
+        floor(t, Blocks.GRASS_BLOCK);
+        ServerLevel level = t.getLevel();
+        Raccoon raccoon = t.spawn(Cotton.RACCOON.get(), new BlockPos(5, 2, 5));
+        raccoon.carry(Flavor.LEMON);
+        raccoon.kill(level);
+        t.assertTrue(level.getEntitiesOfClass(ItemEntity.class, hall(t), i -> i.getItem().is(Cotton.CANDY.get(Flavor.LEMON).asItem())).size() == 1, "The candy in its mouth is lost");
+        level.getEntitiesOfClass(ItemEntity.class, hall(t)).forEach(ItemEntity::discard);
+        t.succeed();
+    }
+
     private static void supper(GameTestHelper t) {
         floor(t, Blocks.GRASS_BLOCK);
         ServerLevel level = t.getLevel();

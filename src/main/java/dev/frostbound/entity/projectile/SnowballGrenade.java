@@ -45,7 +45,7 @@ public class SnowballGrenade extends ThrowableItemProjectile {
         DamageSource source = damageSources().thrown(this, getOwner());
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(RADIUS))) {
             double dist = victim.distanceTo(this);
-            if (dist > RADIUS) continue;
+            if (dist > RADIUS || !Bursts.reaches(this, victim)) continue;
             float falloff = 1.0F - 0.6F * (float) (dist / RADIUS);
             victim.knockback(1.6 * falloff, getX() - victim.getX(), getZ() - victim.getZ(), source, 0.0F);
             if (victim == getOwner()) continue; // a snowball jump costs nothing

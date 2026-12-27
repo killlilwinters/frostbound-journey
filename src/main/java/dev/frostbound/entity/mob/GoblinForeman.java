@@ -80,7 +80,7 @@ public class GoblinForeman extends SnowballGoblin {
         triggerAnim("action", "whistle");
         playSound(MobSounds.FOREMAN_WHISTLE.get(), 2.0F, 1.0F);
         LivingEntity target = getTarget();
-        int come = 2 + level.getPlayers(p -> p.closerThan(this, 32) && !p.isSpectator()).size();
+        int come = 2 + level.getPlayers(p -> p.closerThan(this, 32) && !p.isCreative() && !p.isSpectator()).size();
         for (int tries = 0; tries < 60 && come > 0; tries++) {
             BlockPos at = blockPosition().offset(getRandom().nextInt(15) - 7, getRandom().nextInt(3) - 1, getRandom().nextInt(15) - 7);
             if (!level.getBlockState(at.below()).isCollisionShapeFullBlock(level, at.below()) || !level.getBlockState(at).isAir() || !level.getBlockState(at.above()).isAir()) continue;

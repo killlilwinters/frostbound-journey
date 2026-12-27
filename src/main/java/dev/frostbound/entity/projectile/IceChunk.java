@@ -48,7 +48,7 @@ public class IceChunk extends ThrowableItemProjectile {
         DamageSource source = damageSources().thrown(this, getOwner());
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(RADIUS), this::canHitEntity)) {
             double dist = Math.max(0.0, victim.distanceTo(this) - victim.getBbWidth() / 2.0);
-            if (dist > RADIUS) continue;
+            if (dist > RADIUS || !Bursts.reaches(this, victim)) continue;
             float falloff = 1.0F - 0.6F * (float) (dist / RADIUS);
             if (victim.hurtServer(level, source, DAMAGE * falloff)) {
                 victim.knockback(0.8 * falloff, getX() - victim.getX(), getZ() - victim.getZ(), source, DAMAGE);

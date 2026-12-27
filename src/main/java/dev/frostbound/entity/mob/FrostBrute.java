@@ -27,10 +27,12 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -161,9 +163,11 @@ public class FrostBrute extends LegionMob {
             v -> ChilledEffect.apply(v, 5, 1, this));
     }
 
-    private void hurlIce(ServerLevel level, LivingEntity target) {
+    public void hurlIce(ServerLevel level, LivingEntity target) {
         IceChunk chunk = new IceChunk(level, this);
-        chunk.setPos(getX(), getY() + 3.3, getZ());
+        // from above its head, or from the hip where the ceiling is too low for that and for the arc
+        boolean low = level.clip(new ClipContext(getEyePosition(), position().add(0, 4.4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS;
+        chunk.setPos(getX(), getY() + (low ? 1.5 : 3.3), getZ());
         Vec3 aim = target.position().add(target.getDeltaMovement().multiply(6, 0, 6));
         double dx = aim.x - getX();
         double dz = aim.z - getZ();

@@ -191,7 +191,7 @@ public class FrostPirateCaptain extends Spectre {
         setHealth(getMaxHealth() * whole);
     }
 
-    private int party(ServerLevel level) { return Math.clamp(level.getPlayers(p -> p.closerThan(this, 64) && !p.isSpectator()).size(), 1, 8); }
+    private int party(ServerLevel level) { return Math.clamp(level.getPlayers(p -> p.closerThan(this, 64) && !p.isCreative() && !p.isSpectator()).size(), 1, 8); }
 
     /** With him the ward on the lamp goes. */
     @Override

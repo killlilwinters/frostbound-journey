@@ -63,6 +63,8 @@ final class MobGameTests {
         CASES.put("mob_snow_golem_dressing", new Case(400, MobGameTests::snowGolemDressing));
         CASES.put("mob_reindeer_taming", new Case(200, MobGameTests::reindeerTaming));
         CASES.put("mob_ice_weapons", new Case(200, MobGameTests::iceWeapons));
+        CASES.put("mob_burst_walls", new Case(100, MobGameTests::burstWalls));
+        CASES.put("mob_low_ceiling", new Case(400, MobGameTests::lowCeiling));
         CASES.put("mob_sled", new Case(60, MobGameTests::sled));
     }
 
@@ -78,6 +80,30 @@ final class MobGameTests {
                 ResourceKey.create(Registries.TEST_FUNCTION, Frostbound.id(name)),
                 new TestData<>(environment, Frostbound.id("test/arena"), c.maxTicks(), 1, true))));
         });
+    }
+
+    /** A lump of ice that bursts on a wall hurts whoever stands before it and nobody behind it. */
+    private static void burstWalls(GameTestHelper test) {
+        for (BlockPos p : BlockPos.betweenClosed(1, 1, 7, 13, 4, 7)) test.setBlock(p, Blocks.STONE);
+        Mob before = test.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(5, 1, 6)), behind = test.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(7, 1, 8));
+        var chunk = ModEntities.ICE_CHUNK.get().create(test.getLevel(), EntitySpawnReason.EVENT);
+        Vec3 from = test.absoluteVec(new Vec3(7.5, 2.0, 3.5));
+        chunk.snapTo(from.x, from.y, from.z);
+        chunk.setDeltaMovement(test.absoluteVec(new Vec3(7.5, 2.0, 4.5)).subtract(from));
+        test.getLevel().addFreshEntity(chunk);
+        test.startSequence().thenWaitUntil(() -> test.assertTrue(chunk.isRemoved(), "It flies on")).thenExecute(() -> {
+            test.assertTrue(before.getHealth() < before.getMaxHealth(), "Nobody is hurt before the wall");
+            test.assertTrue(behind.getHealth() == behind.getMaxHealth(), "It hurts through the wall");
+        }).thenSucceed();
+    }
+
+    /** Under a ceiling of three blocks the throw of the brute reaches somebody all the same. */
+    private static void lowCeiling(GameTestHelper test) {
+        for (BlockPos p : BlockPos.betweenClosed(1, 4, 1, 13, 4, 13)) test.setBlock(p, Blocks.STONE);
+        FrostBrute brute = test.spawnWithNoFreeWill(ModEntities.FROST_BRUTE.get(), new BlockPos(3, 1, 7));
+        Mob cow = test.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(12, 1, 7));
+        test.startSequence().thenExecuteAfter(5, () -> { for (int k = 0; k < 5; k++) brute.hurlIce(test.getLevel(), cow); })
+            .thenWaitUntil(() -> test.assertTrue(cow.getHealth() < cow.getMaxHealth(), "It bursts against the ceiling")).thenSucceed();
     }
 
     private static final BlockPos WEST = new BlockPos(3, 1, 7);
