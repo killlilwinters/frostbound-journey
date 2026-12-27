@@ -1,6 +1,7 @@
 """The raiders' gear: item icons, the war banner, and block models that borrow vanilla's own wood, stone and ice wherever they can.
 
-Rules for everything here: no outlines, few colours of nearly the same brightness, one texture pixel per model pixel.
+Rules for the blocks: no outlines, few colors of nearly the same brightness, one texture pixel per model pixel.
+Rules for the icons: 6 to 12 colors in clusters, light from the upper left, and a rim in the thing's own dark tone.
 """
 import sys
 from pathlib import Path
@@ -18,29 +19,230 @@ DEEP, AZURE, MINT, WHITE = "#39505f", "#5a8ba8", "#98c8d4", "#dbe6e8"
 OAK, GRAIN, BRASS, GOLD = "#4a3424", "#7c5a3b", "#a9803f", "#d3b46d"
 
 
-def tablet(glyph):
-    im = Image.new("RGBA", (16,16))
-    p = ImageDraw.Draw(im)
-    p.polygon([(4,0),(11,0),(14,3),(14,13),(11,15),(3,15),(1,13),(1,3)], IRON, INK)
-    p.line([(2,12),(2,3),(4,1),(11,1),(13,3)], FROST)
-    p.rectangle((4,3,11,12), DEEP, EDGE)
-    p.line((4,13,11,13), AZURE)
-    for y, row in enumerate(glyph):
+def rgb(h):
+    return tuple(int(h[i:i+2],16) for i in (1,3,5)) + (255,)
+
+
+def drawn(rows, colors, size=16):
+    """A picture from rows of letters; a dot stays empty."""
+    im = Image.new("RGBA", (size,size))
+    for y, row in enumerate(rows):
         for x, c in enumerate(row):
-            if c == "#":
-                p.point((5+x,4+y), WHITE if y < 3 else MINT)
+            if c != ".":
+                im.putpixel((x,y), rgb(colors[c]))
     return im
 
 
+# Cool gray stone: r and s are its rim, f is rime, g is cut into it, and h is the lower lip of a cut, where the light catches.
+STONE = dict(r="#252b33", s="#3b424c", d="#454e59", a="#525b66", b="#6b7580", c="#87929c", g="#2f3640", h="#8f9ba6", f="#b9ced5")
+# What is left of each slab, where its sign begins, and the sign: a flame over its hearth, three pylons, a sword, a wave that spreads from one blow.
+TABLETS = {
+    "hearth": ([
+        "................",
+        "...ssssss.......",
+        "..sffccccs......",
+        "..sfccbbbbs.....",
+        ".sccbbbbbbbs....",
+        ".scbbbbbbbbass..",
+        ".scbbbbbbbbbbbs.",
+        ".sbbbbbbbbbbbar.",
+        "..sbbbbbbbbbbar.",
+        "..sbbbbbbbbbbar.",
+        ".sbbbbbbbbbbbar.",
+        ".sbbbbbbbbbbaar.",
+        ".saabbbbbaaaar..",
+        ".rdddaaaaddddr..",
+        "..rrdddddddrr...",
+        "....rrrrrrr....."],
+        (4,3), ["...g...", "..gg...", "..ggg..", ".gghgg.", ".gh.gg.", ".gg.gg.", "..ggg..", ".......", "ggggggg"]),
+    "pylons": ([
+        "................",
+        "....ssss..sss...",
+        "..ssffccsscccs..",
+        "..sffcbbbbbbbbs.",
+        "..sfcbbbbbbbbbr.",
+        "..scbbbbbbbbbbr.",
+        "..scbbbbbbbbbar.",
+        "...sbbbbbbbbbar.",
+        "...sbbbbbbbbbar.",
+        "..scbbbbbbbbbar.",
+        "..sbbbbbbbbbbar.",
+        "..sbbbbbbbbaar..",
+        "..sabbbbbbaar...",
+        "..rdaaaaaddr....",
+        "..rddddddrr.....",
+        "...rrrrrr......."],
+        (4,4), ["...g...", "...g...", "g..g..g", "g..g..g", "g..g..g", "g..g..g", ".......", "ggggggg"]),
+    "embers": ([
+        "................",
+        ".......sssss....",
+        ".sss.ssffcccs...",
+        ".sfcsffcbbbbbs..",
+        ".sfccccbbbbbbbs.",
+        ".scbbbbbbbbbbar.",
+        ".scbbbbbbbbbbar.",
+        ".sbbbbbbbbbbar..",
+        ".sbbbbbbbbbbar..",
+        ".sabbbbbbbbbbar.",
+        "..sabbbbbbbbbar.",
+        "...sabbbbbbbbar.",
+        "...rdabbbbbaaar.",
+        "....rdaaaaaaddr.",
+        "....rddddddddr..",
+        ".....rrrrrrrr..."],
+        (3,3), [".......gg", "......ggg", ".....ggg.", "g...ggg..", "gg.ggg...", ".gggg....", "..ggg....", ".gg.gg...", "gg...gg.."]),
+    "nova": ([
+        ".........sss....",
+        ".....sssscccs...",
+        "....sfcccbbbbs..",
+        "...sffcbbbbbbbs.",
+        "..sffcbbbbbbbar.",
+        ".sffcbbbbbbbbar.",
+        ".sfcbbbbbbbbbar.",
+        ".scbbbbbbbbbar..",
+        ".sbbbbbbbbbbar..",
+        ".sbbbbbbbbbbbar.",
+        ".sbbbbbbbbbbbar.",
+        ".sabbbbbbbbbaar.",
+        ".raaaabbbbaaadr.",
+        ".rdddaaaaaddddr.",
+        "..rrrddddddrrr..",
+        ".....rrrrrr....."],
+        (4,3), ["..ggg..", ".g...g.", "g..g..g", "g.ggg.g", "g..g..g", ".g...g.", "..ggg.."]),
+}
+
+
+def tablet(slab, corner, sign):
+    """A broken piece of stone with a sign carved in it."""
+    im = drawn(slab, STONE)
+    cut = {(corner[0]+x, corner[1]+y) for y, row in enumerate(sign) for x, c in enumerate(row) if c == "g"}
+    for at in cut:
+        im.putpixel(at, rgb(STONE["g"]))
+    for x, y in cut:
+        if not cut & {(x-1,y+1), (x,y+1), (x+1,y+1)}:
+            im.putpixel((x,y+1), rgb(STONE["h"]))
+    return im
+
+
+# Limbs of cold iron, a stock of dark spruce, and a piece of ice where the two meet.
+CROSSBOW = [
+    "............ddk.",
+    ".......dddddlwk.",
+    ".....ddlllmmmmk.",
+    "...GGlmmmmkkkkk.",
+    "...GWGmkkk......",
+    "..dGGgSSK.......",
+    "..dlmSSLSK......",
+    ".dlmkSLSLSK.....",
+    ".dlmkKSLSLSK....",
+    ".dlmk.KSLSLSK...",
+    ".dmmk..KSLSLSK..",
+    ".dmk....KSLSLSK.",
+    "dlmk.....KSLSLSK",
+    "dwmk......KSLSSK",
+    "kkkk.......KSSSK",
+    "............KKK."]
+CROSSBOW_COLORS = dict(k="#1d3341", d="#3c6376", m="#5f8ba0", l="#93b9c8", w="#d3e8ec", K="#1a1109", S="#4a3220", L="#6a4a2e", g="#236f86", G="#62c3cf", W="#e0fbf8")
+# The upper half of the string, from the limb to where it is held; the lower half mirrors it.
+STRINGS = {
+    "standby": [(12,4), (11,5), (10,6), (9,7), (8,8)],
+    "pulling_0": [(12,4), (12,5), (11,6), (11,7), (10,8), (9,9)],
+    "pulling_1": [(12,4), (12,5), (12,6), (11,7), (11,8), (11,9), (10,10)],
+    "pulling_2": [(12,y) for y in range(4,13)],
+}
+BOLT = [
+    "................",
+    ".wwi............",
+    ".wWii...........",
+    ".iiit...........",
+    "..itTt..........",
+    "....tTt.........",
+    ".....tTt........",
+    "......tTt.......",
+    ".......tTt......",
+    "........tTt.....",
+    ".........tTf....",
+    "..........ffi...",
+    "...........i...."]
+BOLT_COLORS = dict(w="#f2fcfb", W="#bfe9ee", i="#5fb3c6", t="#6b5538", T="#a58a5c", f="#cfdcdf")
+ROCKET = [
+    ".rr.............",
+    "rRRr............",
+    "rRRRr...........",
+    ".rRRrk..........",
+    "..rrYYk.........",
+    "....YRrk........",
+    ".....kRYk.......",
+    "......kYtk......",
+    ".......ktTt.....",
+    ".........tTt....",
+    "..........tTt...",
+    "...........tt..."]
+ROCKET_COLORS = dict(r="#8f2a24", R="#c04a3c", k="#4a1613", Y="#e0b452", t="#2f2018", T="#7d6a4a")
+
+
+def crossbow(stage):
+    """The states of the game's own crossbow: at rest, drawn in three steps, and loaded with an arrow or a rocket."""
+    im = drawn(CROSSBOW, CROSSBOW_COLORS)
+    string = STRINGS.get(stage, STRINGS["pulling_2"])
+    for x, y in string:
+        for at in ((x,y), (y,x)):
+            im.putpixel(at, rgb(CROSSBOW_COLORS["l"] if (x,y) == string[-1] else "#5c6b74"))
+    if stage in ("arrow", "firework"):
+        im.alpha_composite(drawn(BOLT, BOLT_COLORS) if stage == "arrow" else drawn(ROCKET, ROCKET_COLORS))
+    return im
+
+
+def crossbow_states(ref):
+    """The item definition of the game's own crossbow, with our pictures in it."""
+    return dict(type="minecraft:select", property="minecraft:charge_type",
+                cases=[dict(when="arrow", model=ref("_arrow")), dict(when="rocket", model=ref("_firework"))],
+                fallback=dict(type="minecraft:condition", property="minecraft:using_item", on_false=ref(""),
+                              on_true=dict(type="minecraft:range_dispatch", property="minecraft:crossbow/pull",
+                                           entries=[dict(threshold=0.58, model=ref("_pulling_1")), dict(threshold=1.0, model=ref("_pulling_2"))],
+                                           fallback=ref("_pulling_0"))))
+
+
+# A sheet like the game's filled map: the raiders' snow, their woods, a frozen river, and a red cross where they sit.
+RAIDER_MAP = [
+    "....tttttt......",
+    ".tttPPPPPPttttt.",
+    "tPPPpssssPPPPPt.",
+    "tPsssssSspFFsPT.",
+    "tpsFFsssSsfFFpT.",
+    "tPFFfsssssffFPT.",
+    ".tffsXXssXXfspT.",
+    ".tpsssXXXXsssPT.",
+    ".tPSsssXXsssspT.",
+    ".tPSSsXXXXssspT.",
+    "tPsSsXXssXXsFPT.",
+    "tPbbSssssssFFPT.",
+    "tpbbbbbssFfFfpT.",
+    "tPPpPbbbbbffPPT.",
+    ".TTTTPPppPPTTT..",
+    ".....TTTTTT....."]
+RAIDER_MAP_COLORS = dict(t="#8a7350", T="#5f4c38", P="#efe3c2", p="#cdb88c", s="#d3dad3", S="#aebdbc", F="#4f6b52", f="#374f40", X="#a32a24", b="#5b86a0")
+# Two towers with roofs of ice and a gate, in the size and the black outline of the game's own markers.
+OUTPOST_MARK = [
+    ".kk..kk.",
+    "kIikkIik",
+    "kIikkIik",
+    "kssSSssk",
+    "kSssssSk",
+    "kSsKKsSk",
+    "kSsKKsSk",
+    "kkkkkkkk"]
+OUTPOST_MARK_COLORS = dict(k="#000000", I="#b9dde6", i="#6fa6bd", s="#7d8891", S="#565f69", K="#1d2229")
+
+
 def items():
-    for key, glyph in {
-        "hearth":["..#...","..##..",".###..","#.###.","##.###","#..#.#",".####.","######"],
-        "pylons":["..##..","..##..","#.##.#","#.##.#","#.##.#","#.##.#","#....#","######"],
-        "embers":["...###","..####","..###.",".###..","####..",".##.#.","##....","#....."],
-        "nova":["..#...","#.#..#",".####.","######",".####.","#.#..#","..#...","......"],
-    }.items():
-        yield "tablet_"+key, tablet(glyph)
-    for key in ("vault_key","glacial_aegis","hearthfire_blade","frost_piercing_crossbow","frost_raider_explorer_map"):
+    for key, parts in TABLETS.items():
+        yield "tablet_"+key, tablet(*parts)
+    yield "frost_raider_explorer_map", drawn(RAIDER_MAP, RAIDER_MAP_COLORS)
+    yield "frost_piercing_crossbow", crossbow("standby")
+    for stage in ("pulling_0", "pulling_1", "pulling_2", "arrow", "firework"):
+        yield "frost_piercing_crossbow_"+stage, crossbow(stage)
+    for key in ("vault_key","glacial_aegis","hearthfire_blade"):
         im = Image.new("RGBA", (16,16))
         d = ImageDraw.Draw(im)
         if key == "vault_key":
@@ -62,7 +264,7 @@ def items():
             d.line((7,6,7,8), AZURE)
             for x in (2,13):
                 d.point((x,3), WHITE)
-        elif key == "hearthfire_blade":
+        else:
             d.line((1,14,6,9), INK, 4)
             d.line((1,14,6,9), GRAIN, 2)
             d.polygon([(4,9),(11,2),(15,0),(14,5),(7,12)], INK)
@@ -73,28 +275,7 @@ def items():
             d.line((2,7,8,13), BRASS, 2)
             d.rectangle((4,9,6,11), GOLD, "#a94f2f")
             d.rectangle((0,13,2,15), GOLD, BRASS)
-        elif key == "frost_piercing_crossbow":
-            d.line([(1,6),(4,12),(10,15)], EDGE)
-            d.line((1,14,13,2), INK, 4)
-            d.line((1,14,13,2), GRAIN, 2)
-            d.line((5,10,14,1), MINT)
-            d.line([(1,7),(4,4),(8,4),(12,8),(12,12),(9,15)], INK, 4)
-            d.line([(1,6),(4,3),(8,3),(13,8),(13,12),(10,15)], AZURE, 2)
-            d.line([(1,5),(4,2),(8,2),(14,8),(14,12)], FROST)
-            d.polygon([(10,1),(15,0),(14,5)], WHITE, MINT)
-            d.rectangle((7,6,9,8), GOLD, BRASS)
-        else:
-            d.polygon([(0,3),(5,1),(10,3),(15,1),(15,12),(10,14),(5,12),(0,14)], GOLD, OAK)
-            d.line([(1,7),(4,6),(6,7),(6,10),(10,11),(14,9)], AZURE, 2)
-            for x in (5,10):
-                d.line((x,3,x,12), BRASS)
-            d.line((9,4,13,8), "#8c3c3a", 2)
-            d.line((9,8,13,4), "#8c3c3a", 2)
         yield key, im
-
-
-def rgb(h):
-    return tuple(int(h[i:i+2],16) for i in (1,3,5)) + (255,)
 
 
 def smooth(rng, cell):
@@ -298,10 +479,14 @@ def paint(root, blocks, weapons, tablets, write):
 
     for name, im in items():
         save("item",name,im)
-        parent = "minecraft:item/handheld" if name in (weapons[0], weapons[2]) else "minecraft:item/generated"
+        parent = "minecraft:item/handheld" if name == weapons[0] else "minecraft:item/generated"
+        if name.startswith(weapons[2]):
+            parent = "minecraft:item/crossbow" if name == weapons[2] else "frostbound:item/"+weapons[2]
         model = dict(parent=parent, textures=dict(layer0="frostbound:item/"+name))
         write(root / f"models/item/{name}.json", model)
-        obj = ref("item/"+name)
+        if name.startswith(weapons[2]+"_"):                                         # a state, not an item of its own
+            continue
+        obj = crossbow_states(lambda state: ref("item/"+name+state)) if name == weapons[2] else ref("item/"+name)
         if name == "glacial_aegis":
             display = {f"firstperson_{side}hand":dict(rotation=[0,0,0], translation=[-6,4,1], scale=[1.25]*3)
                        for side in ("left","right")}
@@ -309,16 +494,7 @@ def paint(root, blocks, weapons, tablets, write):
             obj = dict(type="minecraft:condition", property="minecraft:using_item",
                        on_true=ref("item/"+name+"_blocking"), on_false=obj)
         write(root / f"items/{name}.json",dict(model=obj))
-    fort = Image.new("RGBA",(16,16))
-    d = ImageDraw.Draw(fort)
-    d.rectangle((1,7,14,14), IRON, INK)
-    for x in (1,10):
-        d.rectangle((x,4,x+4,13), EDGE, INK)
-        d.polygon([(x-1,4),(x+2,0),(x+5,4)], MINT, INK)
-        d.line((x+2,6,x+2,8), DEEP)
-    d.rectangle((6,10,9,14), INK)
-    d.line((6,8,9,8), FROST)
-    save("map/decorations","frost_raider_outpost",fort)
+    save("map/decorations", "frost_raider_outpost", drawn(OUTPOST_MARK, OUTPOST_MARK_COLORS, 8))
     chest.export(root)
     save("block", "worn_iron", worn_iron())
     save("block", "war_banner", banner())
