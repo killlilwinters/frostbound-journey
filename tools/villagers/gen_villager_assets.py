@@ -314,11 +314,11 @@ def rect(im, x, y, w, h, color):
     im.paste(PALETTE[color], (x, y, x+w, y+h))
 
 
-def pixels(im, x, y, *rows):
+def pixels(im, x, y, *rows, colors=PALETTE):
     for dy, row in enumerate(rows):
         for dx, color in enumerate(row):
             if color != ".":
-                rect(im, x+dx, y+dy, 1, 1, color)
+                im.paste(colors[color], (x+dx, y+dy, x+dx+1, y+dy+1))
 
 
 def cloth(im, box, ramp, seed=13):
@@ -342,6 +342,28 @@ def save(im, path):
     im.save(path)
 
 
+# A fat paper tube with its mouth open, and three pieces of confetti.
+POPPER = [
+    "..........gg....",
+    "...v..........y.",
+    "...vv.........y.",
+    ".......kkk......",
+    "......kHYYk.....",
+    ".....kRYDDYk....",
+    ".....kRRYDDYk...",
+    "....krCRRYDDYk..",
+    "....kRrCRRYDYk..",
+    "...kRRrCCRRYHk..",
+    "...kRRRrcCRrk...",
+    "..kCRRRrrcrk....",
+    "..kcCRRrrkk.....",
+    ".kRrccrkk.......",
+    ".kRrrkk.........",
+    "..kkk...........",
+]
+POPPER_COLORS = dict(k="#4a1316", R="#b8322f", r="#86211f", C="#e3d3b2", c="#b59c78", Y="#cf9c3a", H="#f0cf78", D="#4a2a1c", g="#5a9a4c", y="#e3b548", v="#8a5fa8")
+
+
 def icons():
     designs = {
         "sparkler": (1, 0, [
@@ -354,11 +376,6 @@ def icons():
             "", ".............c", "............cb", "...........cb", "..........cb", ".........cb", "........cb", ".......cb", "......as",
             ".....as", "....as", "...as", "..as", ".as", "as",
         ]),
-        "party_popper": (1, 0, [
-            ".........G..R", ".....t..GG....G", ".......W..q.i", "...G.ii..p..im", "......i.m.G..m",
-            "....bGGb....t", "...bWrrGb.G", "...rGWWrGb", "..rRiGGWrGb", "..iRRirGGb",
-            ".rGiiirrb", ".iWGrrb", "riiGb", "rib", "b",
-        ]),
         "flare_gun": (0, 1, [
             "..........kk..k", "....kkkrrRRRRRRk", "...kssRiiWWiiRRk",
             "...kaaiiiGGiirrk", "..ksssirrrrrrrrk", "..kakkssskkkkkk", ".kbddk..sk",
@@ -369,9 +386,9 @@ def icons():
             "..rRiirb", ".rRiirb", "khiirb", "gGhrb", "bGGg", ".bg",
         ]),
     }
-    for name, (x, y, rows) in designs.items():
+    for name, (x, y, rows) in [*designs.items(), ("party_popper", (0, 0, POPPER))]:
         im = Image.new("RGBA", (16, 16))
-        pixels(im, x, y, *rows)
+        pixels(im, x, y, *rows, colors=POPPER_COLORS if rows is POPPER else PALETTE)
         save(im, ASSETS / f"textures/item/{name}.png")
         parent = "handheld" if name.startswith("sparkler") else "generated"
         write(ASSETS / f"models/item/{name}.json", {
