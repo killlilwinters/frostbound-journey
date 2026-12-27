@@ -47,6 +47,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypeIds;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -79,7 +80,8 @@ final class Warband {
         Codec.FLOAT.fieldOf("strength").forGetter(w -> w.strength),
         UUIDUtil.CODEC.listOf().fieldOf("soldiers").forGetter(w -> new ArrayList<>(w.soldiers)),
         UUIDUtil.CODEC.listOf().fieldOf("heroes").forGetter(w -> new ArrayList<>(w.heroes)),
-        Codec.INT.fieldOf("end").forGetter(w -> w.end.ordinal())).apply(i, Warband::new));
+        Codec.INT.fieldOf("end").forGetter(w -> w.end.ordinal()),
+        Codec.unboundedMap(UUIDUtil.STRING_CODEC, BlockPos.CODEC).optionalFieldOf("seen_at", Map.of()).forGetter(w -> w.seenAt)).apply(i, Warband::new));
 
     final BlockPos centre;
     private List<BlockPos> way;
@@ -109,7 +111,7 @@ final class Warband {
         this.next = began + MUSTER;
     }
 
-    private Warband(BlockPos centre, List<BlockPos> way, boolean forced, int waves, int wave, long began, long next, float strength, List<UUID> soldiers, List<UUID> heroes, int end) {
+    private Warband(BlockPos centre, List<BlockPos> way, boolean forced, int waves, int wave, long began, long next, float strength, List<UUID> soldiers, List<UUID> heroes, int end, Map<UUID, BlockPos> seenAt) {
         this.centre = centre;
         this.way = way;
         this.forced = forced;
@@ -120,6 +122,7 @@ final class Warband {
         this.strength = strength;
         this.soldiers.addAll(soldiers);
         this.heroes.addAll(heroes);
+        for (UUID id : soldiers) this.seenAt.put(id, seenAt.getOrDefault(id, centre));                               // whoever fell in the very moment the server stopped is not waited for all night
         this.end = End.values()[Math.clamp(end, 0, End.values().length - 1)];
     }
 
@@ -218,7 +221,7 @@ final class Warband {
             UUID id = it.next();
             Entity e = level.getEntity(id);
             if (e != null && e.isAlive()) seenAt.put(id, e.blockPosition());
-            else if (e != null || seenAt.containsKey(id) && level.isPositionEntityTicking(seenAt.get(id))) {
+            else if (e != null || seenAt.containsKey(id) && level.isPositionEntityTicking(seenAt.get(id)) && level.areEntitiesLoaded(ChunkPos.pack(seenAt.get(id)))) {
                 if (e != null) seenAt.put(id, e.blockPosition());
                 fell = seenAt.remove(id);
                 it.remove();
@@ -364,14 +367,11 @@ final class Warband {
         bar.setProgress(how == End.HELD ? 0 : 1);
         bar.setName(Component.translatable("raid.frostbound." + how.name().toLowerCase(java.util.Locale.ROOT)));
         if (how == End.HELD) {
-            List<ServerPlayer> winners = new ArrayList<>();
-            for (UUID id : heroes) if (level.getEntity(id) instanceof ServerPlayer p && !p.isSpectator()) winners.add(p);
-            for (ServerPlayer p : winners) {
-                p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, HERO, Math.min(2, waves - 3), false, false, true));
-                p.awardStat(Stats.RAID_WIN);
-                CriteriaTriggers.RAID_WIN.trigger(p);
+            for (UUID id : heroes) {                                                                                      // wherever they are by now, and whoever is not there gets it later
+                ServerPlayer p = level.getServer().getPlayerList().getPlayer(id);
+                if (p == null || !p.isAlive()) LegionRaids.get(level.getServer()).owe(id, waves);
+                else if (!p.isSpectator()) honor(p, waves);
             }
-            Advances.grant(winners, "village_held");
             ring(level);
             for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(centre).inflate(72, 28, 72))) level.broadcastEntityEvent(v, (byte) 14);
             baggage(level);
@@ -379,6 +379,14 @@ final class Warband {
             for (ServerPlayer p : near(level)) afar(p, MobSounds.FAR_HORN, centre, 3.0F, 0.8F);
         }
         return true;
+    }
+
+    /** The thanks of a village that has withstood so many waves. */
+    static void honor(ServerPlayer p, int waves) {
+        p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, HERO, Math.clamp(waves - 3, 0, 2), false, false, true));
+        p.awardStat(Stats.RAID_WIN);
+        CriteriaTriggers.RAID_WIN.trigger(p);
+        Advances.grant(List.of(p), "village_held");
     }
 
     /** What they had with them, where the last of them fell. */

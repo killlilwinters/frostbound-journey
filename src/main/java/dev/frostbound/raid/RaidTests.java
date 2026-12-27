@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** One village, one night, three waves; and what the two newcomers can do and cannot. */
@@ -86,6 +87,11 @@ final class RaidTests {
             t.assertTrue(player[0].getData(RaidModule.UNDER_RAID) || level.getServer().getTickCount() % 20 != 0, "The player's client is not told");
             Warband copy = Warband.CODEC.parse(NbtOps.INSTANCE, Warband.CODEC.encodeStart(NbtOps.INSTANCE, band[0]).getOrThrow()).getOrThrow();
             t.assertTrue(copy.wave() == 1 && copy.waves() == 3 && copy.left() == band[0].left() && copy.muster().equals(band[0].muster()), "It is another raid after a restart");
+            // somebody fell in the moment the server stopped: the copy does not wait for him
+            LegionMob one = band[0].soldiers(level).getFirst();
+            one.discard();
+            copy.tick(level);
+            t.assertTrue(copy.left() == band[0].left() - 1, "After a restart " + copy.left() + " of " + band[0].left() + " are left");
         }).thenWaitUntil(() -> t.assertTrue(band[0].soldiers(level).stream().anyMatch(m -> m.blockPosition().closerThan(VILLAGE, 12)),
             "The nearest is still " + band[0].soldiers(level).stream().mapToDouble(m -> Math.sqrt(m.blockPosition().distSqr(VILLAGE))).min().orElse(-1) + " away"))
         .thenExecute(() -> beat(level, band[0], player[0])).thenWaitUntil(() -> next(t, level, band[0], 2)).thenExecute(() -> {
@@ -96,6 +102,14 @@ final class RaidTests {
         .thenWaitUntil(() -> t.assertTrue(band[0].end() == Warband.End.HELD, "After the last wave it is " + band[0].end())).thenExecute(() -> {
             t.assertTrue(player[0].hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && Advances.has(player[0], "village_held"), "Nobody says thank you");
             t.assertTrue(band[0].stash != null && level.getBlockEntity(band[0].stash) instanceof RandomizableContainerBlockEntity box && Warband.BAGGAGE.equals(box.getLootTable()), "They have left nothing behind");
+            // one who had to go before the end
+            ServerPlayer late = CitadelTests.fighter(t, Vec3.atBottomCenterOf(VILLAGE.offset(-3, 0, 0)));
+            LegionRaids.back(new PlayerEvent.PlayerLoggedInEvent(late));
+            t.assertFalse(Advances.has(late, "village_held"), "Thanks for nothing");
+            raids.owe(late.getUUID(), 3);
+            LegionRaids.back(new PlayerEvent.PlayerLoggedInEvent(late));
+            t.assertTrue(late.hasEffect(MobEffects.HERO_OF_THE_VILLAGE) && Advances.has(late, "village_held"), "Whoever was away at the end is forgotten");
+            CitadelTests.leave(late);
             t.assertTrue(raids.at(VILLAGE) == null, "It goes on although it is over");
             t.assertTrue(level.getEntitiesOfClass(Villager.class, new AABB(VILLAGE).inflate(12)).size() == 4, "Villagers are missing");
             level.getEntitiesOfClass(Villager.class, new AABB(VILLAGE).inflate(12)).forEach(net.minecraft.world.entity.Entity::discard);
