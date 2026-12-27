@@ -295,13 +295,12 @@ def tomes() -> Image.Image:
 
 
 def tome_item() -> Image.Image:
-    """The pile as the block has it at its highest: red below, then blue, green and brown. One sees the backs with their gilding, and round the corner the leaves.
-    Those of the blue one are old and tan: next to the red one below, white leaves would make a flag."""
+    """The pile as the block has it at its highest: red below, then green, blue and brown, because blue on red with white leaves would be a flag. One sees the backs with their gilding, and round the corner the leaves."""
     img = new()
     px = img.load()
     for book, (left, y) in enumerate(((1, 13), (2, 10), (1, 7), (2, 4))):
-        c = LEATHER[(0, 1, 2, 5)[book]]
-        light, dark, leaf = shade(c, 1.22), shade(c, 0.48), hx("b0955f") if book == 1 else PARCHMENT[2]
+        c = LEATHER[(0, 2, 1, 5)[book]]
+        light, dark, leaf = shade(c, 1.22), shade(c, 0.48), PARCHMENT[2]
         for k in range(13):
             up = 0 if k < 9 else 1 if k < 11 else 2
             for row, tone in enumerate((light if k else c, c, dark) if k < 9 else (c, leaf, dark) if k < 12 else (dark,) * 3):

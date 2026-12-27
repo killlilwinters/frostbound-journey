@@ -106,7 +106,7 @@ def frostcap() -> dict[str, Image.Image]:
         "...abccbbbwa....",
         "......ast.......",
         ".......st.......",
-        ".......st......."], inks("abcdewst", "17384a 1f4a60 2c6478 3f8294 5a9fae b9d3d4 9fa69a d0d4c8"))
+        ".......st......."], inks("abcdewst", "1f5878 2b7196 3a8db4 4ea6cb 74c2dd d5eef5 9fa69a d0d4c8"))
     return {"cap": img, "stem": stem, "item": item}
 
 

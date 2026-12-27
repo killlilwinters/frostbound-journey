@@ -177,7 +177,7 @@ def model(b, g) -> str | None:
             pages = {"from": [x0 + i["west"], y + 0.75, z0 + i["north"]], "to": [x1 - i["east"], y + 2.25, z1 - i["south"]],
                      "faces": {d: back if d == spine else leaf for d in SIDES}}
             return [lid(y, y + 0.75), lid(y + 2.25, y + 3), pages]
-        stack = [book(0, 0, 3, 4, 13, 12, "north"), book(2, 3, 4, 3, 12, 13, "west"), book(1, 6, 3, 5, 12, 12, "south"), book(3, 9, 5, 4, 12, 12, "east")]
+        stack = [book(0, 0, 3, 4, 13, 12, "north"), book(1, 3, 4, 3, 12, 13, "west"), book(2, 6, 3, 5, 12, 12, "south"), book(3, 9, 5, 4, 12, 12, "east")]          # never blue on red: with the leaves above that would be a flag
         for n in range(1, 5):
             put(f"{b.id}_{n}", shape({"books": t(b.id)}, [e for one in stack[:n] for e in one]))
         g.w(bs, {"variants": {f"books={n},facing={d}": turn(f"{me}_{n}", k) for n in range(1, 5) for k, d in enumerate(SIDES)}})

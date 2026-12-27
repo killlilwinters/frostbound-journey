@@ -206,54 +206,54 @@
         "up": {
           "uv": [
             0,
-            9,
+            5,
             12,
-            11
+            7
           ],
           "texture": "#books"
         },
         "down": {
           "uv": [
             0,
-            9,
+            5,
             12,
-            11
+            7
           ],
           "texture": "#books"
         },
         "north": {
           "uv": [
             1,
-            8,
+            4,
             11,
-            9
+            5
           ],
           "texture": "#books"
         },
         "east": {
           "uv": [
             1,
-            8,
+            4,
             11,
-            9
+            5
           ],
           "texture": "#books"
         },
         "south": {
           "uv": [
             1,
-            8,
+            4,
             11,
-            9
+            5
           ],
           "texture": "#books"
         },
         "west": {
           "uv": [
             1,
-            8,
+            4,
             11,
-            9
+            5
           ],
           "texture": "#books"
         }
@@ -274,54 +274,54 @@
         "up": {
           "uv": [
             0,
-            9,
+            5,
             12,
-            11
+            7
           ],
           "texture": "#books"
         },
         "down": {
           "uv": [
             0,
-            9,
+            5,
             12,
-            11
+            7
           ],
           "texture": "#books"
         },
         "north": {
           "uv": [
             1,
-            8,
+            4,
             11,
-            9
+            5
           ],
           "texture": "#books"
         },
         "east": {
           "uv": [
             1,
-            8,
+            4,
             11,
-            9
+            5
           ],
           "texture": "#books"
         },
         "south": {
           "uv": [
             1,
-            8,
+            4,
             11,
-            9
+            5
           ],
           "texture": "#books"
         },
         "west": {
           "uv": [
             1,
-            8,
+            4,
             11,
-            9
+            5
           ],
           "texture": "#books"
         }
@@ -342,36 +342,36 @@
         "north": {
           "uv": [
             12,
-            8,
+            4,
             16,
-            9
+            5
           ],
           "texture": "#books"
         },
         "east": {
           "uv": [
             12,
-            8,
+            4,
             16,
-            9
+            5
           ],
           "texture": "#books"
         },
         "south": {
           "uv": [
             12,
-            8,
+            4,
             16,
-            9
+            5
           ],
           "texture": "#books"
         },
         "west": {
           "uv": [
             0,
-            9,
+            5,
             11,
-            10
+            6
           ],
           "texture": "#books"
         }
