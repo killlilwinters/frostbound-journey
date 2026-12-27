@@ -171,16 +171,16 @@ final class Survey {
         Plan p = inward(at, s);
         Town.terrace(p, -10, -9, 10, 10);
         House h = new House(p, STYLE).iced().wing(-8, -7, 8, 4, 1, true, false).wing(-3, 3, 3, 7, 1).raise();
-        h.door(0, 7).windows(1.0).hearth(8, -1, true);
+        h.door(0, 7).hearth(8, -1, true).windows(1.0);
         for (int u = -5; u <= 6; u++) for (int v = -3; v <= 2; v++) {
             double d = Math.hypot((u - 0.5) / 5.6, (v + 0.5) / 3.0);
-            boolean in = d < 1, deep = d < 0.72;
+            boolean fire = u == 6 && Math.abs(v + 1) <= 1, in = d < 1 && u < 6, deep = d < 0.72;             // dry feet in front of the hearth
             if (d > 1.32) continue;
             for (int y = 1; y <= 3; y++) h.keep(u, v, y, Brush.AIR);
             p.put(u, v, -3, Springs.STONE);
             p.put(u, v, -2, deep ? Springs.STONE.get().defaultBlockState() : Springs.STONE.get().defaultBlockState());
             p.put(u, v, -1, deep ? Springs.WATER : Springs.STONE);
-            p.put(u, v, 0, in ? Springs.WATER : Springs.STONE);
+            if (!fire) p.put(u, v, 0, in ? Springs.WATER : Springs.STONE);
         }
         // four cabins with a bench each; one has been occupied for a long time
         for (int k = 0; k < 4; k++) {

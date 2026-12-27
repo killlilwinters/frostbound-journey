@@ -41,7 +41,7 @@ final class Hamlets {
     private static void postHouse(Plan p, Brush b, Settlement.Site s) {
         Town.terrace(p, -11, -8, 11, 10);
         House h = new House(p, BIRCH).wing(-8, -6, 6, 2, 2).wing(1, -3, 8, 5, 1).shed(-8, 2, 1, 5).raise();
-        h.door(-3, 2).door(5, 5).hearth(-8, -2, true).ladder(6, -4, 0).windows(1.0);
+        h.door(-3, 2).door(5, 5).hearth(-8, 0, true).ladder(6, -4, 0).windows(1.0);
         // the counter, and behind it a wall of pigeonholes, one for every house in the valley
         for (int u = -6; u <= -1; u++) {
             h.keep(u, -2, 1, u == -4 ? Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.OPEN, true) : TaleBlocks.SILVER_BIRCH_PLANKS.get().defaultBlockState());
@@ -87,7 +87,7 @@ final class Hamlets {
             () -> Blocks.DARK_OAK_SLAB, () -> Blocks.DARK_OAK_FENCE, () -> Blocks.DEEPSLATE_TILE_STAIRS, () -> Blocks.DEEPSLATE_TILE_SLAB, () -> Blocks.DEEPSLATE_TILES, () -> Blocks.DARK_OAK_DOOR, () -> Blocks.DARK_OAK_TRAPDOOR,
             TaleBlocks.CRIMSON_BERRY_LANTERN, 0.2);
         House h = new House(p, brick).wing(-6, -6, 3, 1, 1).shed(-6, 1, 6, 6).raise();
-        h.door(-2, 1).windows(0.9).hearth(-6, -3, false);
+        h.door(-2, 1).hearth(-6, -3, false).windows(0.9);
         for (int y = 1; y <= 9; y++) for (int u = 4; u <= 6; u++) for (int v = -5; v <= -3; v++) if (y < 4 || u == 5 && v == -4 || Math.abs(u - 5) + Math.abs(v + 4) == 1 && y < 7) {
             p.put(u, v, y, u == 5 && v == -4 && y > 1 ? Brush.AIR : Blocks.BRICKS.defaultBlockState());
         }

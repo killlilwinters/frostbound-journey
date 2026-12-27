@@ -85,6 +85,10 @@ final class Town {
         });
     }
 
+    Lot[] lots(Settlement.Site s) {
+        return plan.apply(s);
+    }
+
     private Settlement.Site near(Brush b) {
         return Settlement.near(b.level(), kind, b.at().getX(), b.at().getZ(), reach);
     }

@@ -94,6 +94,15 @@ record Brush(WorldGenLevel level, RandomSource random, BlockPos at, Set<BlockPos
         return reach(p) && FeatureUtil.isOpen(level.getBlockState(p));
     }
 
+    /** Whether nothing at all is beside this place, not even along an edge. */
+    boolean alone(BlockPos p) {
+        for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
+            int far = q.distManhattan(p);
+            if ((far == 1 || far == 2) && !get(q).isAir()) return false;
+        }
+        return true;
+    }
+
     boolean is(BlockPos p, Supplier<? extends Block> block) {
         return get(p).is(block.get());
     }

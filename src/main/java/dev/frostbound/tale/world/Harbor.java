@@ -149,6 +149,15 @@ final class Harbor {
 
     private static final Building[] TOWN = {Harbor::customs, Harbor::tavern, Harbor::warehouse, Harbor::sailLoft, Harbor::slipway, Harbor::fishMarket, Harbor::cottages};
 
+    static int buildings() {
+        return TOWN.length;
+    }
+
+    static void building(int k, Plan p, Brush b) {
+        TOWN[k].build(p, b);
+        yard(p, b);
+    }
+
     /** Whatever building of the town has its middle in this chunk. */
     static boolean town(Brush b) {
         int x0 = b.at().getX() & ~15, z0 = b.at().getZ() & ~15;
@@ -169,8 +178,7 @@ final class Harbor {
             if ((heart.getX() & ~15) != x0 || (heart.getZ() & ~15) != z0) continue;
             Brush here = b.moved(heart);
             Plan p = new Plan(here, heart, s.front());
-            TOWN[order[i]].build(p, here);
-            yard(p, here);
+            building(order[i], p, here);
             p.finish();
         }
         return true;
@@ -385,6 +393,12 @@ final class Harbor {
         Brush here = b.moved(heart);
         Plan p = new Plan(here, heart, s.front());
         coveGround(p, here);
+        den(p, here);
+        p.finish();
+        return true;
+    }
+
+    static void den(Plan p, Brush here) {
         House h = new House(p, DRIFTWOOD).wing(-8, -6, -2, -1, 1).wing(-6, -4, -3, 2, 1).raise();
         h.door(-4, 2).hearth(-8, -4, true).windows(0.7);
         Clutter.lectern(here, p.at(-4, -2, 1), p.ahead, "wrasse");
@@ -420,8 +434,6 @@ final class Harbor {
             p.put(xu, xv, -2, Blocks.CHEST);
             here.stock(p.at(xu, xv, -2), "smuggler_cache");
         }
-        p.finish();
-        return true;
     }
 
     private static void coveGround(Plan p, Brush b) {

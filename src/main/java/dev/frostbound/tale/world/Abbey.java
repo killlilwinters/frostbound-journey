@@ -117,6 +117,11 @@ final class Abbey {
         new Lot(-19, -18, 10, Abbey::sexton), new Lot(5, -15, 14, Abbey::hostel), new Lot(-19, 6, 11, Abbey::refectory), new Lot(22, 9, 10, Abbey::scriptorium), new Lot(-15, 30, 10, Abbey::cloister), new Lot(12, 31, 9, Abbey::garden),
         new Lot(0, 3, 4, Abbey::square)};
 
+    /** The houses of the village, for the test that walks through all of them. */
+    static java.util.Map<String, Town.Part> village() {
+        return java.util.Map.of("sexton", Abbey::sexton, "hostel", Abbey::hostel, "refectory", Abbey::refectory, "scriptorium", Abbey::scriptorium);
+    }
+
     private Abbey() {}
 
     /** A crypt with its door toward (u, v), and one with a stair. */
