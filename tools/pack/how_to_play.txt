@@ -42,6 +42,17 @@ ONE TIME ONLY
    Everybody else: Network, Join Network, the same name and password.
 
 
+IF YOU ALREADY PLAYED AN OLDER VERSION
+
+Skip steps 1 to 7. Everybody updates before you play together again.
+1. Close Minecraft. Delete the folder C:\Frostbound\mods, and put the "mods" folder
+   from the new file in its place.
+2. Delete the folder C:\Frostbound\Distant_Horizons_server_data if there is one.
+   It remembers the far land of your old world.
+3. Whoever opens the world creates a new one. Do not open your old world with the
+   new version: old houses stay as they were, and its gears are gone.
+
+
 EVERY TIME YOU PLAY
 
 1. Open Radmin VPN and check that it is switched on and shows your friends.
