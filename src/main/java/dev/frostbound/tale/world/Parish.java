@@ -138,8 +138,9 @@ final class Parish {
         if (post) {
             for (int k = 2; k <= (worn < 0.6 ? 4 : 2); k++) b.force(q.above(k), Ruins.stone(b, k, 0.55));
             if (worn < 0.6) b.force(q.above(5), Plan.slab(Blocks.MOSSY_STONE_BRICK_SLAB, false));
-        } else if (worn < 0.72) for (int k = 2; k <= 3; k++) if (!b.chance(k == 3 ? 0.12 : 0.05)) b.force(q.above(k), Blocks.IRON_BARS.defaultBlockState());
-        else break1(b, q);
+        } else if (worn < 0.72) {
+            for (int k = 2; k <= 3 && !b.chance(k == 3 ? 0.12 : 0.05); k++) b.force(q.above(k), Blocks.IRON_BARS.defaultBlockState());
+        } else break1(b, q);
     }
 
     private static void break1(Brush b, BlockPos q) {

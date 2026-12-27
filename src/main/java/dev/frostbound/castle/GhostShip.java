@@ -225,9 +225,9 @@ abstract class GhostShip extends Canvas {
 
     private void below() {
         // hatches: from the deck to the lower deck, and from there to the hold
-        for (int x = -3; x <= -1; x++) for (int z = -1; z <= 1; z++) set(x, DECK, z, AIR);
-        for (int x = -4; x <= 0; x++) for (int z = -2; z <= 2; z++) if (Math.max(Math.abs(x + 2) - 1, Math.abs(z)) == 2 - (Math.abs(x + 2) == 2 ? 1 : 0) || Math.abs(x + 2) == 2 || Math.abs(z) == 2)
-            soft(x, DECK + 1, z, HALF + "bottom");
+        // the hole begins over the third step already, where a head would otherwise meet the deck
+        for (int x = -4; x <= -2; x++) for (int z = -1; z <= 1; z++) set(x, DECK, z, AIR);
+        for (int x = -5; x <= -1; x++) for (int z = -2; z <= 2; z++) if (Math.abs(z) == 2 || x == -5 || x == -1 && z == 1) soft(x, DECK + 1, z, HALF + "bottom");
         for (int k = 0; k < 5; k++) for (int z = -1; z <= 0; z++) {
             set(-6 + k, LOWER + 1 + k, z, STEP + " half=bottom facing=east");
             for (int y = LOWER + 1; y < LOWER + 1 + k; y++) set(-6 + k, y, z, TIMBER);
@@ -314,8 +314,13 @@ abstract class GhostShip extends Canvas {
         set(-15, HIGH + 1, 0, BEAM + "y");
         set(-14, HIGH + 1, 0, "spruce_trapdoor facing=east half=bottom open=true");
         set(-15, HIGH + 2, 0, "spruce_trapdoor facing=east half=bottom open=false");
-        mark(-17, HIGH + 1, -2, "ice_ballista", N);
-        mark(16, HIGH + 1, 0, "ice_ballista", E);
+        // both on a post, at eye level and above the bulwark, with a gap in the rail before them; the one in the bows stands beside the bowsprit
+        for (int x = -18; x <= -16; x++) for (int z = -7; z <= -4; z++) set(x, HIGH + 2, z, AIR);
+        for (int x = 17; x <= BOW + 3; x++) for (int z = -3; z <= -1; z++) set(x, HIGH + 2, z, AIR);
+        set(-17, HIGH + 1, -2, BEAM + "y");
+        mark(-17, HIGH + 2, -2, "ice_ballista", N);
+        set(16, HIGH + 1, -2, BEAM + "y");
+        mark(16, HIGH + 2, -2, "ice_ballista", E);
         for (int[] g : new int[][]{{-6, -5}, {5, 5}, {-6, 5}}) if (get(g[0], f + 1, g[1]).equals(ROPE) || get(g[0], f + 1, g[1]).startsWith(BEAM)) set(g[0], f + 2, g[1], GLIM);
         set(8, f, 0, "barrel facing=up");
         set(9, f, 0, "barrel facing=east");

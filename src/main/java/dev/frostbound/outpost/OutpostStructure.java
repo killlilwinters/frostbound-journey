@@ -4,11 +4,18 @@ import com.mojang.serialization.MapCodec;
 import dev.frostbound.Frostbound;
 import dev.frostbound.entity.FrostSpawns;
 import dev.frostbound.tale.world.Minster;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -20,11 +27,13 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -39,28 +48,130 @@ final class OutpostStructure extends Structure {
 
     @Override public StructureType<?> type() { return OutpostModule.STRUCTURE.get(); }
 
+    /** How far apart the places are where the land over the dungeon is measured, and how much of it has to lie over every roof. */
+    private static final int GRID = 8, COVER = 6;
+    /** Where the castle may stand, seen from the middle of its chunk. Further out its last rooms would be too far from that chunk to be built at all. */
+    private static final int[][] PLACES = {{0, 0}, {16, 0}, {0, 16}, {-16, 0}, {0, -16}, {32, 0}, {0, 32}, {-32, 0}, {0, -32}, {24, 24}, {-24, 24}, {-24, -24}, {24, -24}};
+
+    /** A place for an outpost, the rooms under it, and how many more turns of stairs lead down to them. */
+    record Spot(BlockPos centre, long design, long rooms, int turns) {}
+
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        if (!context.couldValidBiomeExistOnTopOfChunkCenter()) return Optional.empty();
-        int x = context.chunkPos().getMiddleBlockX(), z = context.chunkPos().getMiddleBlockZ();
-        if (Minster.distance(context.seed(), x, z) < Minster.KEEP_AWAY) return Optional.empty();
-        // The courtyard sits a little above most of the land it covers, so the castle always has a mound to stand on.
-        int[] heights = new int[25];
-        for (int i = 0; i < heights.length; i++) heights[i] = context.chunkGenerator().getFirstOccupiedHeight(
-                x + (i % 5 - 2) * 15, z + CastlePiece.KEEP_Z + (i / 5 - 2) * 15, Heightmap.Types.WORLD_SURFACE_WG,
-                context.heightAccessor(), context.randomState());
-        Arrays.sort(heights);
-        int yard = heights[15] + 4;
-        if (heights[24] - heights[0] > 48 || yard - 50 < context.heightAccessor().getMinY() || yard + 84 > context.heightAccessor().getMaxY())
-            return Optional.empty();
-        BlockPos centre = new BlockPos(x, yard, z);
-        return Optional.of(new GenerationStub(centre, builder -> {
-            builder.addPiece(new CastlePiece(CastlePiece.Design.at(context.random().nextLong(), Math.floorDiv(context.chunkPos().x(), SPACING),
+        return Optional.ofNullable(search(context)).map(spot -> new GenerationStub(spot.centre, builder -> {
+            BlockPos centre = spot.centre;
+            builder.addPiece(new CastlePiece(CastlePiece.Design.at(spot.design, Math.floorDiv(context.chunkPos().x(), SPACING),
                     Math.floorDiv(context.chunkPos().z(), SPACING)), centre.south(CastlePiece.KEEP_Z)));
-            for (var piece : OutpostLayout.generate(context.random().nextLong())) {
-                builder.addPiece(new Part(context.structureTemplateManager(), centre.below(6), piece));
-            }
+            List<Part> parts = parts(context.structureTemplateManager(), spot);
+            for (Part part : parts) if (!shaft(part)) builder.addPiece(new CoverPiece(part.getBoundingBox()));
+            parts.forEach(builder::addPiece);
         }));
+    }
+
+    static List<Part> parts(StructureTemplateManager templates, Spot spot) {
+        return OutpostLayout.generate(spot.rooms, spot.turns).stream().map(piece -> new Part(templates, spot.centre.below(6), piece)).toList();
+    }
+
+    /** The stairs right under the keep. They come up out of the ground on purpose. */
+    private static boolean shaft(Part part) { return part.name().contains("keep_shaft"); }
+
+    /**
+     * The rooms reach ninety blocks away from the keep, much further than the castle does, and wherever the land falls away they used to stand in the open. So look for a place where all of them
+     * lie well under the ground: with longer stairs, with the wing of the warden on the other side, or a little further on.
+     */
+    static Spot search(GenerationContext context) {
+        if (!context.couldValidBiomeExistOnTopOfChunkCenter()) return null;
+        int x0 = context.chunkPos().getMiddleBlockX(), z0 = context.chunkPos().getMiddleBlockZ();
+        long design = context.random().nextLong(), rooms = context.random().nextLong();
+        var land = new HashMap<Long, Integer>();
+        var surface = new HashMap<Long, Integer>();                                 // the places share many of their points, and a height costs much more than all the rest
+        for (int[] place : PLACES) {
+            int x = x0 + place[0], z = z0 + place[1];
+            if (Minster.distance(context.seed(), x, z) < Minster.KEEP_AWAY) continue;
+            // the wrong land is by far the most common reason to give up, and one height is enough to see it
+            BlockPos sight = new BlockPos(x, surface.computeIfAbsent(ChunkPos.pack(x, z), k -> height(context, x, z, Heightmap.Types.WORLD_SURFACE_WG)) + 4, z);
+            if (!context.isValidBiome(new GenerationStub(sight, builder -> {}))) continue;
+            // The courtyard sits a little above most of the land it covers, so the castle always has a mound to stand on.
+            int[] heights = new int[25];
+            for (int i = 0; i < heights.length; i++) {
+                int px = x + (i % 5 - 2) * 16, pz = z + CastlePiece.KEEP_Z + (i / 5 - 2) * 16;
+                heights[i] = surface.computeIfAbsent(ChunkPos.pack(px, pz), k -> height(context, px, pz, Heightmap.Types.WORLD_SURFACE_WG));
+            }
+            Arrays.sort(heights);
+            BlockPos centre = new BlockPos(x, heights[15] + 4, z);
+            if (heights[24] - heights[0] > 48 || centre.getY() - 50 < context.heightAccessor().getMinY() || centre.getY() + 84 > context.heightAccessor().getMaxY()
+                    || !context.isValidBiome(new GenerationStub(centre, builder -> {}))) continue;
+            for (int other = 0; other < 3; other++) {
+                Spot spot = new Spot(centre, design, rooms + other * 0x9E3779B97F4A7C15L, 0);
+                int bare = bare(context, land, spot), turns = Math.max(0, Math.ceilDiv(bare, OutpostLayout.TURN));
+                if (turns <= 2 && centre.getY() - 50 - turns * OutpostLayout.TURN >= context.heightAccessor().getMinY()) return new Spot(centre, design, spot.rooms, turns);
+            }
+        }
+        return null;
+    }
+
+    private static int height(GenerationContext context, int x, int z, Heightmap.Types what) {
+        return context.chunkGenerator().getFirstOccupiedHeight(x, z, what, context.heightAccessor(), context.randomState());
+    }
+
+    /** How many blocks deeper the rooms have to lie so that all of them are covered. */
+    private static int bare(GenerationContext context, Map<Long, Integer> land, Spot spot) {
+        int most = Integer.MIN_VALUE;
+        for (Part part : parts(context.structureTemplateManager(), spot)) {
+            if (shaft(part)) continue;
+            BoundingBox box = part.getBoundingBox();
+            for (int gx = Math.floorDiv(box.minX() - 3, GRID); gx <= Math.ceilDiv(box.maxX() + 3, GRID); gx++) for (int gz = Math.floorDiv(box.minZ() - 3, GRID); gz <= Math.ceilDiv(box.maxZ() + 3, GRID); gz++) {
+                int x = gx * GRID, z = gz * GRID;
+                int top = land.computeIfAbsent(ChunkPos.pack(x, z), k -> height(context, x, z, Heightmap.Types.OCEAN_FLOOR_WG));
+                // the castle brings its own hill
+                if (Math.hypot(x - spot.centre.getX(), z - spot.centre.getZ() - CastlePiece.KEEP_Z) < 26) top = Math.max(top, spot.centre.getY() - 8);
+                most = Math.max(most, box.maxY() + COVER - top);
+            }
+        }
+        return most;
+    }
+
+    /** For the terrain map: how many places of the grid within {@code reach} blocks get an outpost, and how each of them lies. */
+    static List<String> survey(ServerLevel level, int reach) {
+        var outpost = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValueOrThrow(ResourceKey.create(Registries.STRUCTURE, Frostbound.id(OutpostModule.ID)));
+        var spread = (RandomSpreadStructurePlacement) level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET)
+                .getValueOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, Frostbound.id(OutpostModule.ID))).placement();
+        var source = level.getChunkSource();
+        var generator = source.getGenerator();
+        List<String> lines = new ArrayList<>();
+        int cells = reach / 16 / spread.spacing(), found = 0, before = 0, hung = 0, moved = 0;
+        long most = 0, all = 0;
+        int[] turns = new int[3];
+        for (int gx = -cells; gx < cells; gx++) for (int gz = -cells; gz < cells; gz++) {
+            ChunkPos at = spread.getPotentialStructureChunk(level.getSeed(), gx * spread.spacing(), gz * spread.spacing());
+            var context = new GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(), source.randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED),
+                    source.randomState(), level.getStructureTemplateManager(), level.getSeed(), at, level, outpost.biomes()::contains);
+            long start = System.nanoTime();
+            Spot spot = search(context);
+            long took = System.nanoTime() - start;
+            most = Math.max(most, took / 1_000_000);
+            all += took / 1_000;
+            // what it was like when only the ground under the castle counted
+            int x = at.getMiddleBlockX(), z = at.getMiddleBlockZ();
+            int[] h = new int[25];
+            for (int i = 0; i < 25; i++) h[i] = height(context, x + (i % 5 - 2) * 15, z + CastlePiece.KEEP_Z + (i / 5 - 2) * 15, Heightmap.Types.WORLD_SURFACE_WG);
+            Arrays.sort(h);
+            BlockPos old = new BlockPos(x, h[15] + 4, z);
+            boolean stood = context.isValidBiome(new GenerationStub(old, builder -> {})) && Minster.distance(level.getSeed(), x, z) >= Minster.KEEP_AWAY && h[24] - h[0] <= 48 && old.getY() - 50 >= level.getMinY();
+            var random = new GenerationContext(level.registryAccess(), generator, generator.getBiomeSource(), context.climateSampler(), source.randomState(), level.getStructureTemplateManager(), level.getSeed(), at, level, outpost.biomes()::contains).random();
+            long design = random.nextLong(), rooms = random.nextLong();
+            int bare = stood ? bare(context, new HashMap<>(), new Spot(old, design, rooms, 0)) - COVER : 0;
+            if (stood) before++;
+            if (stood && bare > 0) hung++;
+            if (spot != null) {
+                found++;
+                turns[spot.turns]++;
+                if (spot.centre.getX() != x || spot.centre.getZ() != z) moved++;
+            }
+            if (stood || spot != null) lines.add("outpost " + (spot == null ? "none" : spot.centre.toShortString() + " turns " + spot.turns) + (stood ? "; before " + old.toShortString() + (bare > 0 ? " bare by " + bare : "") : "; none before"));
+        }
+        lines.add("outposts " + found + " of " + 4 * cells * cells + " places, " + before + " before, of which " + hung + " stuck out; turns " + Arrays.toString(turns) + ", moved " + moved + ", slowest search " + most + " ms, all together " + all / 1000 + " ms");
+        return lines;
     }
 
     static final class Part extends TemplateStructurePiece {
@@ -68,6 +179,8 @@ final class OutpostStructure extends Structure {
             super(OutpostModule.PART.get(), 0, manager, Frostbound.id(p.path()), Frostbound.id(p.path()).toString(),
                     settings(p.rotation()), base.offset(p.origin()));
         }
+
+        String name() { return templateName; }
 
         Part(StructurePieceSerializationContext context, CompoundTag tag) {
             super(OutpostModule.PART.get(), tag, context.structureTemplateManager(),

@@ -65,13 +65,14 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  *   lang uk_ua         # read everything in this language from now on. Buttons then answer to their keys: press gui.done
  *   read taster 2      # open this lore book at this page
  *   advancements       # open the advancements at the mod's own tab
+ *   isle 0 9 0 5 8 0   # stand on the lighthouse island here and look at a point of it, both in the coordinates of its drawing
  *   quit               # close the game
  * </pre>
  */
 public final class AutoShot {
     private final Deque<String> steps = new ArrayDeque<>();
     private int waitTicks = 0;
-    private int warmup = 60;
+    private volatile int warmup = 60;
 
     private AutoShot(Path script) throws IOException {
         for (String raw : Files.readAllLines(script)) {
@@ -86,10 +87,25 @@ public final class AutoShot {
         try {
             AutoShot director = new AutoShot(Path.of(path));
             gameBus.addListener(ClientTickEvent.Post.class, e -> director.tick());
+            Thread.ofPlatform().daemon().name("autoshot limit").start(() -> director.limit());
             Frostbound.LOGGER.info("[AutoShot] loaded {} steps from {}", director.steps.size(), path);
         } catch (IOException e) {
             Frostbound.LOGGER.error("[AutoShot] cannot read script {}", path, e);
         }
+    }
+
+    /** A game that nobody watches must not run for ever: it is over after a quarter of an hour, or after six minutes if no world has opened by then. */
+    private void limit() {
+        try {
+            for (int minute = 1; minute <= 15; minute++) {
+                Thread.sleep(60_000);
+                if (minute == 6 && warmup == 60) break;
+            }
+        } catch (InterruptedException e) {
+            return;
+        }
+        Frostbound.LOGGER.error("[AutoShot] gave up, {} steps left", steps.size());
+        Runtime.getRuntime().halt(3);
     }
 
     private void tick() {
@@ -103,7 +119,7 @@ public final class AutoShot {
             String line = steps.poll();
             String op = line.contains(" ") ? line.substring(0, line.indexOf(' ')) : line;
             String arg = line.contains(" ") ? line.substring(line.indexOf(' ') + 1).strip() : "";
-            if (server == null && java.util.Set.of("goto", "near", "frame", "gorge", "struct", "clearing", "site", "ruin").contains(op)) {
+            if (server == null && java.util.Set.of("goto", "near", "frame", "gorge", "struct", "clearing", "site", "ruin", "isle").contains(op)) {
                 Frostbound.LOGGER.warn("[AutoShot] only in single player: {}", line);
                 continue;
             }
@@ -145,6 +161,10 @@ public final class AutoShot {
                 case "site" -> {
                     String[] a = arg.split(" ");
                     server.execute(() -> standIn(server, a));
+                }
+                case "isle" -> {
+                    int[] a = java.util.Arrays.stream(arg.split(" ")).mapToInt(Integer::parseInt).toArray();
+                    server.execute(() -> onIsle(server, a));
                 }
                 case "ruin" -> {
                     String[] a = arg.split(" ");
@@ -227,6 +247,19 @@ public final class AutoShot {
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = (float) Math.toDegrees(-Math.atan2(dy, Math.hypot(dx, dz)));
         Frostbound.LOGGER.info("[AutoShot] {} at {} facing {}; camera {}", a[0], place.heart().toShortString(), place.front(), eye.toShortString());
         server.getCommands().performPrefixedCommand(source(server, "site"), String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", eye.getX() + 0.5, eye.getY() - 0.62, eye.getZ() + 0.5, yaw, pitch));
+    }
+
+    /** {@code isle x y z lookX lookY lookZ}: stands on the lighthouse island one is at, in the coordinates of its drawing, and looks at a point of it. */
+    private static void onIsle(IntegratedServer server, int[] n) {
+        var players = server.getPlayerList().getPlayers();
+        if (players.isEmpty()) return;
+        ServerLevel level = players.getFirst().level();
+        BlockPos here = players.getFirst().blockPosition(), eye = dev.frostbound.isle.IsleModule.place(level, here, n[0], n[1], n[2]), look = dev.frostbound.isle.IsleModule.place(level, here, n[3], n[4], n[5]);
+        if (eye == null) {
+            Frostbound.LOGGER.warn("[AutoShot] no lighthouse island at {}", here.toShortString());
+            return;
+        }
+        server.getCommands().performPrefixedCommand(source(server, "isle"), String.format(java.util.Locale.ROOT, "tp @a %.1f %.2f %.1f facing %.1f %.1f %.1f", eye.getX() + 0.5, eye.getY() - 0.62, eye.getZ() + 0.5, look.getX() + 0.5, look.getY() + 0.5, look.getZ() + 0.5));
     }
 
     /** {@code ruin <kind> <n> [back] [up] [turn]}: before the n-th ruin of this kind, counted from the cathedral outward. */

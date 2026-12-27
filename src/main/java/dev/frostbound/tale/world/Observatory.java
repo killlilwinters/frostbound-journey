@@ -217,8 +217,8 @@ final class Observatory {
         }
         Brush b = at.moved(middle.atY(y));
         Plan p = new Plan(b, b.at(), out);
+        deck(p, 0, -3, 7.5, 0, 14);                                                                       // the lower one first: it clears the air above it, and the upper one reaches over it
         deck(p, 0, -13, 6.6, 2, 18);
-        deck(p, 0, -3, 7.5, 0, 14);
         mosaic(p, 0, -2, 4.2, 0);
         mosaic(p, 0, -13, 4.2, 2);
         for (int u = -2; u <= 2; u++) for (int s = 0; s < 2; s++) {                                        // the steps between them

@@ -211,7 +211,9 @@ final class Fittings {
             put(x, 3, z, OAK);
             boolean corner = x != -5 && z != 56;
             if (corner) for (int y = 1; y <= 2; y++) put(x, y, z, y == 1 ? soot() : finial());
-            if ((x != -5 || z != 56) && !(x == -6 && z == 57)) put(x, 4, z, x == -4 && z == 56 ? Brush.AIR : FENCE.get().defaultBlockState());
+            boolean back = x == -6 && z == 56, way = x == -6 && z == 57;                                              // a panelled back against the pier, and the head of the stair
+            if ((x != -5 || z != 56) && !way) put(x, 4, z, x == -4 && z == 56 ? Brush.AIR : (back ? OAK : FENCE).get().defaultBlockState());
+            if (back || corner && !way) for (int y = 5; y <= 7; y++) put(x, y, z, (back ? OAK : FENCE).get().defaultBlockState());       // they carry the lid
             put(x, 8, z, x == -5 && z == 56 ? OAK.get().defaultBlockState() : corner ? Plan.slab(OAK_SLAB, false) : stairs(STAIR, Integer.signum(-5 - x), Integer.signum(56 - z), false));
         }
         put(-5, 9, 56, shaft());

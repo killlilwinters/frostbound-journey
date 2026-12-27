@@ -28,8 +28,10 @@ public final class OutpostTracker extends SavedData {
     static void conquer(ServerLevel level, BlockPos vault) {
         var tracker = level.getDataStorage().computeIfAbsent(TYPE);
         // Stable centre of the start chunk. Never conflate exploration-map references with conquest.
-        BlockPos centre = vault.subtract(OutpostLayout.CHEST_OFFSET);
-        if (tracker.conquered.add(new BlockPos(centre.getX(), 0, centre.getZ()))) tracker.setDirty();
+        // The castle may stand a little away from it, so ask the structure whose vault this is.
+        var structure = level.registryAccess().getOrThrow(ResourceKey.create(Registries.STRUCTURE, Frostbound.id(OutpostModule.ID))).value();
+        var start = level.structureManager().getStructureAt(vault, structure);
+        if (start != null && tracker.conquered.add(start.getChunkPos().getMiddleBlockPosition(0))) tracker.setDirty();
     }
 
     static boolean isConquered(ServerLevel level, ChunkPos start) {
@@ -55,9 +57,10 @@ public final class OutpostTracker extends SavedData {
         for (var pos : candidates) {
             var result = manager.checkStructurePresence(pos, structure, spread, false);
             if (result == StructureCheckResult.START_NOT_PRESENT) continue;
-            if (result == StructureCheckResult.START_PRESENT || manager.getStartForStructure(structure,
-                    level.getChunk(pos.x(), pos.z(), ChunkStatus.STRUCTURE_STARTS)) != null)
-                return Optional.of(pos.getMiddleBlockPosition(level.getSeaLevel()));
+            var start = manager.getStartForStructure(structure, level.getChunk(pos.x(), pos.z(), ChunkStatus.STRUCTURE_STARTS));
+            if (start == null) continue;
+            for (var piece : start.getPieces()) if (piece instanceof CastlePiece castle) return Optional.of(castle.yard().atY(level.getSeaLevel()));
+            return Optional.of(pos.getMiddleBlockPosition(level.getSeaLevel()));
         }
         return Optional.empty();
     }

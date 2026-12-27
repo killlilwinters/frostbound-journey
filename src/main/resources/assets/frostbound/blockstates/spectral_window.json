@@ -1,7 +1,9 @@
 {
   "variants": {
     "": {
-      "model": "frostbound:block/spectral_window"
+      "type": "frostbound:joined_glass",
+      "texture": "frostbound:block/spectral_window",
+      "light": 9
     }
   }
 }

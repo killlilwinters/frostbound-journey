@@ -10,7 +10,6 @@ import net.minecraft.world.level.block.Rotation;
 /** What lies under the castle. X and Z from the centre of the start chunk, Y from six blocks below the courtyard. One grid step is nine blocks. */
 final class OutpostLayout {
     private static final BlockPos VAULT_ORIGIN = new BlockPos(-2, -23, 63);
-    static final BlockPos CHEST_OFFSET = VAULT_ORIGIN.offset(11,5,21);
     record Piece(String path, BlockPos origin, Rotation rotation) {}
     private record Cell(int x, int z) {
         Cell step(int d) { return new Cell(x + DX[d], z + DZ[d]); }
@@ -23,8 +22,15 @@ final class OutpostLayout {
     private final List<Piece> pieces = new ArrayList<>();
     private final Random random;
 
-    static List<Piece> generate(long seed) {
-        return List.copyOf(new OutpostLayout(seed).pieces);
+    /** One turn of the stairs, which is how high outpost_keep_shaft_turn is. */
+    static final int TURN = 22;
+
+    /** @param turns how many more times the stairs go round before they come to the labyrinth. Each turn lays everything deeper. */
+    static List<Piece> generate(long seed, int turns) {
+        var pieces = new ArrayList<Piece>();
+        for (Piece p : new OutpostLayout(seed).pieces) pieces.add(new Piece(p.path, p.origin.below(TURN * turns), p.rotation));
+        for (int i = 1; i <= turns; i++) pieces.add(new Piece("frost_outpost/outpost_keep_shaft_turn", new BlockPos(-6, -TURN * i, 1), Rotation.NONE));
+        return List.copyOf(pieces);
     }
 
     private OutpostLayout(long seed) {

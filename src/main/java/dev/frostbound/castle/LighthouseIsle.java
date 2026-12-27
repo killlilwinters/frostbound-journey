@@ -39,7 +39,7 @@ public final class LighthouseIsle extends GhostShip {
         tower();
         terrace();
         yard();
-        ship(-35, -17, -2);
+        ship(SHIP_X, SHIP_Z, -2);
         gangplank(-19, -37, 3, -25, -24, 7);
         sea();
         icicles();
@@ -96,6 +96,8 @@ public final class LighthouseIsle extends GhostShip {
             soil[c] = h >= 10 && h == Math.max(Math.max(stack, left), neck) && crag < h + 1;
         }
     }
+
+    static final int SHIP_X = -35, SHIP_Z = -17;
 
     private int top(int x, int z) { return inside(x, 0, z) ? top[column(x, z)] : NOTHING; }
 
@@ -771,6 +773,7 @@ public final class LighthouseIsle extends GhostShip {
         set(24, h + 1, -7, "soul_campfire lit=true");
         mark(20, top(20, -13) + 1, -13, "war_banner", N);
         mark(19, top(19, -5) + 1, -5, "weapon_rack", W);
+        set(28, top(28, -16) + 1, -16, "spruce_log axis=y");
         mark(28, top(28, -16) + 1, -16, "ice_ballista", N);
         set(23, top(23, -12) + 1, -12, "frostbound:wax_sealed_crate");
         chest(24, top(24, -12) + 1, -12, "lighthouse_band", S);

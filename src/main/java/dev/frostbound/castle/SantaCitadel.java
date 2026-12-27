@@ -60,6 +60,10 @@ public final class SantaCitadel extends Canvas {
         pipes();
         skyBridge(-43, -14, CLOCK, -20, W);
         skyBridge(14, 42, CLOCK, -20, E);
+        for (int x : new int[]{-13, 13}) {                                                                   // through the wall into the clock room
+            fill(x, CLOCK, -21, x, CLOCK, -19, "spruce_planks");
+            fill(x, CLOCK + 1, -21, x, CLOCK + 3, -19, AIR);
+        }
         hall();
         gateWall();
         furnish();
@@ -443,7 +447,7 @@ public final class SantaCitadel extends Canvas {
             if (gap) continue;
             boolean post = Math.floorMod(z, 5) == 2;
             soft(s * 17, LOFT + 1, z, post ? POST : "spruce_fence");
-            if (post) soft(s * 17, LOFT + 2, z, "frostbound:star_lantern hanging=false");
+            if (post && get(s * 17, LOFT + 1, z).equals(POST)) soft(s * 17, LOFT + 2, z, "frostbound:star_lantern hanging=false");
         }
         for (int i = 0; i < POSTS.length; i++) {
             int z = POSTS[i];
@@ -749,6 +753,7 @@ public final class SantaCitadel extends Canvas {
         gear(-5, 31, -18, 5, "z");
         gear(4, 34, -17, 4, "z");
         gear(5, 27, -16, 3, "z");
+        fill(-12, 38, -15, 12, 38, -15, "dark_oak_log axis=x");
         for (int x : new int[]{-9, 0, 9}) set(x, 37, -15, LIGHT);
         for (int x : new int[]{-9, 0, 9}) { fill(x, 32, -20, x, 38, -20, "iron_chain axis=y"); set(x, 31, -20, "frostbound:solstice_chandelier"); }
         // The clockmaker's bench under the works.
@@ -820,6 +825,7 @@ public final class SantaCitadel extends Canvas {
             return along <= 4 && along != 0 && y < 77 - Math.abs(along - 2) ? AIR : stone.at(x, y, z);
         });
         for (int y = 75; y <= 77; y++) mass(Plan.ROUND, 0, cz, y, y, v -> 1.8, (x, v, z) -> GLOW);
+        set(0, 78, cz, "iron_chain axis=y");
         crenels(Plan.SQUARE, 0, cz, 8.6, 69);
         needle(Plan.SQUARE, 0, cz, 7.4, 79, 20, green);
         for (int x : new int[]{-8, 8}) for (int z : new int[]{cz - 8, cz + 8}) turret(x, z, 2.2, 38, 70, 13, stone, green);
@@ -921,8 +927,10 @@ public final class SantaCitadel extends Canvas {
         set(x - 6, 27, z - 6, "frostbound:reindeer_plushie facing=south");
         set(x + 6, 26, z - 6, "cartography_table");
         chest(x + 5, 26, z - 6, "citadel_supplies", S);
-        set(x, 34, z + 3, LIGHT);
-        set(x, 34, z - 3, LIGHT);
+        for (int s : new int[]{-3, 3}) {
+            fill(x - 6, 35, z + s, x + 6, 35, z + s, "dark_oak_log axis=x");
+            set(x, 34, z + s, LIGHT);
+        }
     }
 
     // ---- stairs and doors ----
@@ -1000,7 +1008,11 @@ public final class SantaCitadel extends Canvas {
         cut(0, 41, -14, 2, 11, 1, 4);
         for (int x = -1; x <= 1; x++) for (int z = -10; z <= -6; z++) set(x, 41, z, "spruce_planks");
         spiral(0, 0, 41, 69, 0, 1);
-        for (int x = -5; x <= 5; x++) for (int z : new int[]{-5, 5}) if (Math.abs(x) % 5 == 0) for (int y = 47; y <= 66; y += 9) set(x, y, z, LIGHT);
+        for (int x = -5; x <= 5; x++) for (int z : new int[]{-5, 5}) if (Math.abs(x) % 5 == 0) for (int y = 47; y <= 66; y += 9) {
+            int h = x == 0 && y == 56 ? 60 : y;                                                              // not before the window
+            set(x, h + 1, z, "dark_oak_log axis=z");
+            set(x, h, z, LIGHT);
+        }
     }
 
     /** A gallery round a stairwell, so that every side of the tower can be reached from it. */
@@ -1047,7 +1059,10 @@ public final class SantaCitadel extends Canvas {
                     else set(x, 2, z, "stone_brick_wall");
                 }
             }
-            if (along % 6 == 3) for (int x : new int[]{-6, 6}) soft(x + Integer.signum(x), 0, z, LIGHT);
+            if (along % 6 == 3) for (int x : new int[]{-7, 7}) {                                         // from the end of a beam that sticks out of the parapet
+                soft(x, 1, z, "dark_oak_log axis=x");
+                soft(x, 0, z, LIGHT);
+            }
         }
         for (int x = -7; x <= 7; x++) for (int z = -56; z <= -49; z++) if (Math.abs(x) < 5 && open(x, 0, z)) set(x, 0, z, "stone_bricks");
     }
@@ -1256,6 +1271,7 @@ public final class SantaCitadel extends Canvas {
             fill(x, 4, z, x, 11, z, POST);
             set(x, 1, z + 1, "white_wool");
             set(x, 1, z - 1, pick("red_wool", "green_wool", "blue_wool"));
+            if (x < 41) fill(32, 10, z + 3, 50, 10, z + 3, "dark_oak_log axis=x");                          // tie beams from wall to wall
             set(x < 41 ? 37 : 46, 9, z + 3, LIGHT);
         }
         heap(35, 1, 47, 3.2, 4);
@@ -1277,7 +1293,11 @@ public final class SantaCitadel extends Canvas {
     private void door(int x, int z, int side) {
         cut(x, 0, z, side + 2 & 3, 2, 1, 5);
         cut(x, 0, z, side, 3, 1, 5);
-        for (int s : new int[]{-2, 2}) soft(x + Math.abs(DZ[side]) * s + DX[side], 4, z + Math.abs(DX[side]) * s + DZ[side], LIGHT);
+        for (int s : new int[]{-2, 2}) {                                                                      // under the end of a beam, where no roof reaches over them
+            int lx = x + Math.abs(DZ[side]) * s + DX[side], lz = z + Math.abs(DX[side]) * s + DZ[side];
+            soft(lx, 5, lz, "dark_oak_log axis=" + (DX[side] == 0 ? "z" : "x"));
+            soft(lx, 4, lz, LIGHT);
+        }
     }
 
     /** Three boilers with their fires lit, feeding the pipes in the roof. */
@@ -1327,7 +1347,7 @@ public final class SantaCitadel extends Canvas {
         present(-39, 1, 43, 3, "red_wool", "white_wool");
         present(-35, 1, 43, 3, "blue_wool", "yellow_wool");
         benches(-33, 1, 31, 40);
-        for (int x = -50; x <= -32; x += 6) { fill(x, 14, 30, x, 14, 46, "dark_oak_log axis=z"); for (int z : new int[]{34, 42}) set(x + (x < -45 ? 1 : 0), 13, z, LIGHT); }
+        for (int x = -50; x <= -32; x += 6) { fill(x, 14, 30, x, 14, 46, "dark_oak_log axis=z"); for (int z : new int[]{34, 42}) set(x, 13, z, LIGHT); }
         set(-40, 1, 31, "frostbound:elf_gift_crate");
         set(-41, 1, 31, "frostbound:elf_gift_crate");
         chest(-32, 1, 42, "citadel_supplies", W);

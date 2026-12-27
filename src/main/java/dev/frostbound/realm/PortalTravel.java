@@ -38,22 +38,41 @@ final class PortalTravel {
         } else {
             if (from.dimension() != Level.OVERWORLD) return null;
             entity.getSelfAndPassengers().forEach(e -> e.setData(HOME, pos.immutable()));
-            prepareArrival(to);
-            landing = arrivalSlot(to, entity);
+            landing = arrive(to, entity);
         }
         return new TeleportTransition(to, Vec3.atBottomCenterOf(landing), Vec3.ZERO, returning ? entity.getYRot() : 0,
                 0, TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET).then(Entity::resetFallDistance));
     }
 
+    /** Where this one comes out in Santa's realm, with room to stand and the way home beside it. */
+    static BlockPos arrive(ServerLevel level, Entity entity) {
+        prepareArrival(level);
+        BlockPos feet = arrivalSlot(level, entity);
+        if (!safe(level, feet, entity)) clear(level, feet, entity);
+        return feet;
+    }
+
     static BlockPos arrivalSlot(ServerLevel level, Entity entity) {
-        // Earlier arrivals are already in the level when the next server-thread transition runs.
+        // Earlier arrivals are already in the level when the next server-thread transition runs. What players have built here stays, so first look for a place between it.
+        BlockPos built = null;
         for (int i = 0; i < 9; i++) {
             int slot = Math.floorMod(entity.getId() + i, 9);
             BlockPos p = ARRIVAL.offset((slot % 3 - 1) * 2, 0, (slot / 3 - 1) * 2);
-            if (level.getEntities(entity, entity.getDimensions(entity.getPose()).makeBoundingBox(Vec3.atBottomCenterOf(p))).isEmpty())
-                return p;
+            if (!level.getEntities(entity, entity.getDimensions(entity.getPose()).makeBoundingBox(Vec3.atBottomCenterOf(p))).isEmpty()) continue;
+            if (safe(level, p, entity)) return p;
+            if (built == null) built = p;
         }
-        return ARRIVAL;
+        return built != null ? built : ARRIVAL;
+    }
+
+    /** Makes just enough room where somebody has filled the whole landing. What stood there drops. */
+    private static void clear(ServerLevel level, BlockPos feet, Entity entity) {
+        int radius = (int) Math.ceil((entity.getBbWidth() - 1) / 2), height = Math.max(2, (int) Math.ceil(entity.getBbHeight()) + (entity.isVehicle() ? 2 : 0));
+        for (BlockPos p : BlockPos.betweenClosed(feet.offset(-radius, 0, -radius), feet.offset(radius, height - 1, radius))) if (!level.isEmptyBlock(p)) level.destroyBlock(p, true);
+        if (!solidFloor(level, feet.below())) {
+            level.destroyBlock(feet.below(), true);
+            level.setBlock(feet.below(), ModBlocks.CLOUD_BLOCK.get().defaultBlockState(), Block.UPDATE_ALL);
+        }
     }
 
     private static BlockPos returnLanding(ServerLevel level, Entity entity) {
@@ -105,7 +124,8 @@ final class PortalTravel {
     }
 
     static void prepareArrival(ServerLevel level) {
-        clearPad(level, ARRIVAL, 3);
+        for (BlockPos floor : BlockPos.betweenClosed(ARRIVAL.offset(-3, -1, -3), ARRIVAL.offset(3, -1, 3)))
+            if (level.isEmptyBlock(floor)) level.setBlock(floor, ModBlocks.CLOUD_BLOCK.get().defaultBlockState(), Block.UPDATE_CLIENTS);
         if (PortalFrame.find(level, RETURN.foot(), Direction.Axis.X, true) != null) return;
         for (int x = -1; x <= RETURN.width(); x++) {
             for (int y = -1; y <= RETURN.height(); y++) {

@@ -444,21 +444,47 @@ def rack_models():
                 weapon_rack_inventory=model(*frame, post(13), post(0)))
 
 
-def fixtures():
-    spikes = [box("deep", (x,16,z), (x+2,22,z+2)) for x in (3,7,11) for z in (3,7,11)] + \
-             [box("ice", (x,22,z), (x+1,27,z+1)) for x in (3,8,12) for z in (4,7,12)]
-    plate = [box("brick", (0,0,0), (16,15,16)), box("tile", (0,15,0), (16,16,16))]
-    holes = [dict(box("steel", (x,16,z), (x+2,16.05,z+2), faces=("up",))) for x in (3,7,11) for z in (3,7,11)]
-    # A heavy crossbow on a turning post. It aims north, the bow is swept back and strung.
-    ballista = [boxes("wood", (1,0,1), (15,2,15)), box("post", (5,2,5), (11,9,11)), box("steel", (4,7,4), (12,9,12)),
+def flatten(items):
+    return [e for item in items for e in (item if isinstance(item, list) else [item])]
+
+
+def raised(element, by):
+    e = dict(element)
+    for key in ("from", "to"):
+        e[key] = [e[key][0], e[key][1] + by, e[key][2]]
+    if "rotation" in e:
+        o = e["rotation"]["origin"]
+        e["rotation"] = dict(e["rotation"], origin=[o[0], o[1] + by, o[2]])
+    return e
+
+
+def ballista():
+    """A heavy crossbow on a turning post, in three parts: the foot stays, the fork on it turns, and the bow tilts in the fork about the pin at y 12.
+    It aims north, the bow is swept back and strung."""
+    foot = [boxes("wood", (1,0,1), (15,2,15)), box("post", (5,2,5), (11,8,11))]
+    mount = [box("steel", (4,7,4.5), (12,9,11.5)), box("steel", (4,9,6), (5.8,12.8,10)), box("steel", (10.2,9,6), (12,12.8,10)), box("iron", (3.4,11.2,7.2), (12.6,12.6,8.8))]      # the string passes over it
+    bow = [raised(e, 2) for e in flatten([
                 boxes("dark", (6,9,-4), (10,12,20)), boxes("post", (7,12,-5), (9,13,15)), box("steel", (5,9,16), (11,13,18)),
                 box("post", (5,10,-5), (11,13,-1)), box("post", (-3,10,-3), (5,12,0)), box("post", (11,10,-3), (19,12,0)),
                 box("post", (-8,10,0), (-3,12,3)), box("post", (19,10,0), (24,12,3)), box("iron", (-9,9,2), (-7,13,4)), box("iron", (23,9,2), (25,13,4)),
                 turned(box("string", (-8,11,3), (8,11.5,3.5)), "y", -22.5, (-8,11,3)), turned(box("string", (8,11,3), (24,11.5,3.5)), "y", 22.5, (24,11,3)),
                 boxes("post", (7.5,13,-8), (8.5,14,12)), box("ice", (7,12.5,-12), (9,14.5,-8)), box("deep", (7.5,13,-14), (8.5,14,-12)),
-                box("iron", (2,9,12), (6,10,13)), box("iron", (10,9,12), (14,10,13))]
+                box("iron", (2,9,12), (6,10,13)), box("iron", (10,9,12), (14,10,13))])]
+    return [flatten(foot), mount, bow]
+
+
+def ballista_models():
+    parts = ballista()
+    return dict(ice_ballista_mount=model(*parts[1]), ice_ballista_bow=model(*parts[2]), ice_ballista_inventory=model(*flatten(parts)))
+
+
+def fixtures():
+    spikes = [box("deep", (x,16,z), (x+2,22,z+2)) for x in (3,7,11) for z in (3,7,11)] + \
+             [box("ice", (x,22,z), (x+1,27,z+1)) for x in (3,8,12) for z in (4,7,12)]
+    plate = [box("brick", (0,0,0), (16,15,16)), box("tile", (0,15,0), (16,16,16))]
+    holes = [dict(box("steel", (x,16,z), (x+2,16.05,z+2), faces=("up",))) for x in (3,7,11) for z in (3,7,11)]
     return {
-        "ice_ballista": [model(*ballista)], "war_banner": [banner_model()],
+        "ice_ballista": [model(*ballista()[0])], "war_banner": [banner_model()],
         # both traps are ordinary masonry until you look closely
         "ice_dart_trap": [model(box("brick", (0,0,0), (16,16,16), cull=SIDES), box("steel", (4,4,-0.5), (12,12,0), faces=("north","east","west","up","down")),
                                 box("deep", (6,6,-1), (10,10,-0.5), faces=("north","east","west","up","down")), particle="brick")],
@@ -528,8 +554,13 @@ def paint(root, blocks, weapons, tablets, write):
         write(root / f"blockstates/{name}.json", dict(variants={
             f"facing={d},phase={phase}": dict(model="frostbound:block/"+name+("_extended" if len(states) > 1 and phase == 1 else ""), y=i*90)
             for i, d in facings for phase in range(4)}))
+    # the ballista in the hand is all three parts, and the two that move are drawn by its renderer
+    for name, m in ballista_models().items():
+        write(root / f"models/block/{name}.json", m)
+        if name != "ice_ballista_inventory":
+            write(root / f"items/{name}.json", dict(model=ref("block/" + name)))
     for name, item in dict(weapon_rack="weapon_rack_inventory", cracked_glacial_wall="cracked_glacial_wall_0", war_banner="war_banner",
-                           ice_ballista="ice_ballista", ice_dart_trap="ice_dart_trap", frost_spike_trap="frost_spike_trap").items():
+                           ice_ballista="ice_ballista_inventory", ice_dart_trap="ice_dart_trap", frost_spike_trap="frost_spike_trap").items():
         write(root / f"items/{name}.json", dict(model=ref("block/"+item)))
     known = {"outpost_vault_chest", "squall_emitter", "outpost_sentry", "mine_icicle", "cracked_glacial_wall", "weapon_rack", *fixtures()}
     assert known == set(blocks), known ^ set(blocks)

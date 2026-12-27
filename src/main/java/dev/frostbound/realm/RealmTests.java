@@ -323,6 +323,13 @@ final class RealmTests {
         BlockPos available = PortalTravel.arrivalSlot(level, second);
         t.assertTrue(!available.equals(occupied) && PortalTravel.safe(level, available, second), "Unsafe simultaneous entry");
         first.discard();
+        // what somebody has built on the landing is still there after the next journey, even if they have filled all of it
+        for (BlockPos p : BlockPos.betweenClosed(PortalTravel.ARRIVAL.offset(-3, 0, -3), PortalTravel.ARRIVAL.offset(3, 0, 3))) if (level.isEmptyBlock(p)) level.setBlock(p, Blocks.CHEST.defaultBlockState(), 2);
+        long before = BlockPos.betweenClosedStream(PortalTravel.ARRIVAL.offset(-3, 0, -3), PortalTravel.ARRIVAL.offset(3, 0, 3)).filter(p -> level.getBlockState(p).is(Blocks.CHEST)).count();
+        BlockPos squeezed = PortalTravel.arrive(level, second);
+        long after = BlockPos.betweenClosedStream(PortalTravel.ARRIVAL.offset(-3, 0, -3), PortalTravel.ARRIVAL.offset(3, 0, 3)).filter(p -> level.getBlockState(p).is(Blocks.CHEST)).count();
+        t.assertTrue(PortalTravel.safe(level, squeezed, second) && before > 20 && after == before - 1, "The landing lost " + (before - after) + " of " + before + " chests");
+        for (BlockPos p : BlockPos.betweenClosed(PortalTravel.ARRIVAL.offset(-3, 0, -3), PortalTravel.ARRIVAL.offset(3, 0, 3))) if (level.getBlockState(p).is(Blocks.CHEST)) level.removeBlock(p, false);
         t.assertTrue(PortalFrame.find(level, PortalTravel.RETURN.foot(), Direction.Axis.X, true) != null, "No return portal");
         for (float hp : new float[]{.5F, 1, 3, 20, 40})
             t.assertTrue(CloudUpdraftHandler.nonlethal(hp, 40) < hp, "Lethal chill");

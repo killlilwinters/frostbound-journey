@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 
 NS = "frostbound"
-MODELS = ("ghost_sail", "lamp_cradle")
+MODELS = ("ghost_sail", "ghost_window", "lamp_cradle")
 LOGS = ["minecraft:logs"]
 # Snow falls through the ship and does not stay
 BARE = [f"spectral_{part}" for part in ("log", "planks", "stairs", "slab", "fence", "sail", "window")]
@@ -16,7 +16,7 @@ def blocks(B) -> list:
     return [B("spectral_log", "Spectral Log", model="column", tool="axe", tags=LOGS, item_tags=LOGS),
             B("spectral_planks", "Spectral Planks", model="varied", tool="axe", tags=["minecraft:planks"], item_tags=["minecraft:planks"]),
             *family(B, "spectral", "Spectral", "spectral_planks", "slf", "axe"),
-            B("spectral_window", "Spectral Porthole", model="lit_glass", tool="axe"),
+            B("spectral_window", "Spectral Porthole", model="ghost_window", tool="axe"),
             B("spectral_sail", "Spectral Sail", model="ghost_sail", tool="hoe"),
             B("spectral_lantern", "Spectral Lantern", model="lantern"),
             B("aurora_lamp_cradle", "Aurora Lamp Cradle", model="lamp_cradle")]
@@ -43,6 +43,9 @@ def model(b, g) -> str:
         for name in names:
             g.w(os.path.join(models, name + ".json"), g.glowing_cube(f"{NS}:block/{name}", 7))
         g.w(state, {"variants": {"": [{"model": f"{NS}:block/{name}"} for name in names]}})
+    elif b.model == "ghost_window":             # one can see through it, it shines a little by itself, and portholes beside each other join
+        g.w(os.path.join(models, b.id + ".json"), g.glowing_cube(f"{NS}:block/{b.id}", 9))
+        g.w(state, {"variants": {"": {"type": f"{NS}:joined_glass", "texture": f"{NS}:block/{b.id}", "light": 9}}})
     else:
         g.w(os.path.join(models, b.id + ".json"), {"parent": "minecraft:block/block", "textures": {"brass": f"{NS}:block/brass_block", "dark": f"{NS}:block/weathered_brass_block", "glow": f"{NS}:block/spectral_sail", "particle": f"{NS}:block/brass_block"},
                                                    "elements": CRADLE})

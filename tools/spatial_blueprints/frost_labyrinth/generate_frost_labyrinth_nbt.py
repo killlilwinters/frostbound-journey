@@ -83,6 +83,10 @@ def tag(value):
     return 10, bytes(data) + b"\x00"
 
 
+# what a bar does not hold on to, beside everything that is not a whole block by its name
+OPEN = {"air","structure_block","cobweb","stone_pressure_plate","chest","barrel","snow","soul_campfire","campfire","candle","iron_door","lectern","anvil","brewing_stand","cauldron","decorated_pot","skeleton_skull"}
+
+
 class Piece:
     def __init__(self, name, weight, title, size=(9,6,9), **notes):
         self.name, self.size, self.title = name, size, title
@@ -133,7 +137,17 @@ class Piece:
             self.put(x,y-i,z,CHAIN)
         self.put(x,y-length-1,z,LIGHT)
 
+    def join_bars(self):
+        """The template keeps the arms of its bars, and nothing looks at them again when it is placed. So they reach for what is really beside them, and never into a gap."""
+        def holds(s):
+            return s is not None and s.split()[0].split(":")[-1] not in OPEN and not any(k in s for k in ("torch","lantern","stairs","slab","fence","ladder","chain","trapdoor","carpet"))
+        for (x,y,z),s in list(self.cells.items()):
+            if s.startswith("iron_bars"):
+                arms = [d for d,(dx,dz) in DIR.items() if holds(self.get(x+dx,y,z+dz))]
+                self.cells[x,y,z] = " ".join(["iron_bars",*(d+"=true" for d in sorted(arms))])
+
     def encode(self):
+        self.join_bars()
         palette = sorted(set(self.cells.values()))
         indices = {s:i for i,s in enumerate(palette)}
         blocks = []
@@ -937,7 +951,7 @@ def cutaway(b,index):
             shape(0,.5,.5 if "south" in spec else 0,1,.5,.5)
         elif k=="iron_bars":
             for i in (.2,.75):
-                if spec==BARS_X:
+                if "east" in spec:
                     shape(i,0,.45,.09,1,.1)
                     shape(0,i,.45,1,.08,.1)
                 else:

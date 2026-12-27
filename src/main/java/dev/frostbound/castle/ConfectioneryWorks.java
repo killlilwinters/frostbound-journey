@@ -54,6 +54,9 @@ public final class ConfectioneryWorks extends WorksShell {
 
     // ---- small things ----
 
+    /** A chain from y up to whatever roof there is over it. */
+    private void chainUp(int x, int y, int z) { while (y < up && open(x, y, z)) set(x, y++, z, CHAIN); }
+
     private void hang(int x, int top, int low, int z, String lamp) {
         for (int y = top; y > low; y--) soft(x, y, z, CHAIN);
         set(x, low, z, lamp);
@@ -597,7 +600,7 @@ public final class ConfectioneryWorks extends WorksShell {
             set(x, 7, 28, BELT + E);
             if (x % 8 == 1) for (int s : new int[]{27, 29}) {
                 for (int y = 1; y <= 6; y++) soft(x, y, s, y == 6 ? BRASS : "waxed_copper_bars");
-                for (int y = 8; y <= 11; y++) soft(x, y, s, CHAIN);
+                chainUp(x, 8, s);
             }
         }
         // and two across, higher still, on girders
@@ -655,9 +658,9 @@ public final class ConfectioneryWorks extends WorksShell {
         chest(36, 1, 38, "works_pantry", N);
         note(33, 3, 16, "works.belt_1", S);
         note(24, 4, 40, "works.belt_2", N);
-        for (int x = 13; x <= 40; x += 9) for (int z : new int[]{24, 32}) hang(x, 11, 7, z, "waxed_copper_lantern hanging=true");
-        for (int x : new int[]{13, 23, 32, 41}) hang(x, 11, 8, 35, "waxed_copper_lantern hanging=true");
-        for (int x : new int[]{18, 27, 35}) for (int z : new int[]{18, 38}) hang(x, 11, 8, z, "waxed_copper_lantern hanging=true");
+        for (int x = 13; x <= 40; x += 9) for (int z : new int[]{24, 32}) { hang(x, 11, 7, z, "waxed_copper_lantern hanging=true"); chainUp(x, 12, z); }
+        for (int x : new int[]{13, 23, 32, 41}) { hang(x, 11, 8, 35, "waxed_copper_lantern hanging=true"); chainUp(x, 12, 35); }
+        for (int x : new int[]{18, 27, 35}) for (int z : new int[]{18, 38}) { hang(x, 11, 8, z, "waxed_copper_lantern hanging=true"); chainUp(x, 12, z); }
         strung(9, 43, 5, 16, 40);
         for (int[] g : new int[][]{{22, 20}, {33, 21}, {41, 28}, {11, 25}, {26, 36}, {18, 37}, {31, 22}, {20, 28}}) stand(g[0], 2, g[1], "snowball_goblin", N);
         // on to the ovens
@@ -698,7 +701,10 @@ public final class ConfectioneryWorks extends WorksShell {
         mass(Plan.ROUND, fx, fz, 3, 3, y -> 1.9, (x, y, z) -> Math.abs(x - fx) + Math.abs(z - fz) > 1 ? "waxed_cut_copper_slab type=top" : CHOC);
         set(fx, 4, fz, COPPER);
         set(fx, 5, fz, "frostbound:steam_exhaust_vent");
-        for (int d = 0; d < 4; d++) set(fx + DX[d] * 2, 2, fz + DZ[d] * 2, CHOC + " level=8");
+        for (int d = 0; d < 4; d++) {                                                                        // over four gaps in the rim of the bowl, so that it keeps on running
+            set(fx + DX[d] * 2, 3, fz + DZ[d] * 2, CHOC + " level=1");
+            set(fx + DX[d] * 2, 2, fz + DZ[d] * 2, CHOC + " level=8");
+        }
         // sugar clouds under glass, where they are quite happy
         dome(3, 13, PINK);
         dome(3, 34, CYAN);
@@ -1096,10 +1102,12 @@ public final class ConfectioneryWorks extends WorksShell {
         }
         for (int x = -3; x <= 3; x++) set(cx + x, 20, cz + 3, "dark_oak_planks");
         for (int x = -3; x <= 3; x++) if (x != -3) set(cx + x, 21, cz + 2, "dark_oak_fence");
+        for (int z = 1; z <= 2; z++) set(cx - 3, 20, cz + z, "dark_oak_planks");                              // on to the foot of the ladder
+        for (int z = 1; z <= 2; z++) set(cx - 2, 21, cz + z, "dark_oak_fence");
         // to the hall, but only from this side
         set(-15, 1, -32, "iron_door half=lower facing=east");
         set(-15, 2, -32, "iron_door half=upper facing=east");
-        set(-16, 2, -33, "stone_button face=wall facing=west");
+        set(-16, 2, -31, "stone_button face=wall facing=west");
         // to the hoard, to the engines, to the loft
         fill(-23, 1, -32, -23, 2, -32, AIR);
         fill(-23, 11, -37, -23, 13, -37, AIR);
@@ -1113,10 +1121,14 @@ public final class ConfectioneryWorks extends WorksShell {
         set(-16, 9, -30, "iron_door half=upper facing=south");
         set(-17, 9, -31, "stone_button face=wall facing=north");
         set(-16, 7, -29, GRATE);
-        for (int h = 21; h <= 32; h++) set(cx - 3, h, cz, "ladder facing=east");
+        for (int h = 21; h <= 30; h++) set(cx - 3, h, cz, "ladder facing=east");
         set(cx - 3, 31, cz, "ladder facing=east");
-        for (int h : new int[]{8, 17, 27}) hang(cx, h + 3, h, cz, "lantern hanging=true");
-        fill(cx, 12, cz, cx, 30, cz, CHAIN);
+        fill(cx, 9, cz, cx, 30, cz, CHAIN);
+        set(cx, 8, cz, "lantern hanging=true");
+        for (int h : new int[]{17, 27}) {                                                                    // two pairs on yokes in the chain
+            fill(cx - 1, h + 1, cz, cx + 1, h + 1, cz, "stripped_dark_oak_log axis=x");
+            for (int x : new int[]{-1, 1}) set(cx + x, h, cz, "lantern hanging=true");
+        }
         // the clock room
         set(cx + 1, 32, cz, "frostbound:brass_block");
         gear(cx + 2, 36, cz, 2, "x", false);
@@ -1140,7 +1152,7 @@ public final class ConfectioneryWorks extends WorksShell {
         set(-19, DECK + 1, -15, "red_wool");
         set(-19, DECK + 2, -15, LAMP);
         for (int x = -59; x <= -47; x++) for (int z : new int[]{-20, -10}) set(x, DECK + 1, z, x % 6 == 0 ? POST : "frostbound:garland_railing");
-        for (int x = -59; x <= -47; x += 6) for (int z : new int[]{-20, -10}) set(x + (x % 6 == 0 ? 0 : -Math.floorMod(x, 6)), DECK + 2, z, LAMP);
+        for (int x = -54; x <= -48; x += 6) for (int z : new int[]{-20, -10}) set(x, DECK + 2, z, LAMP);
         for (int x : new int[]{-42, -36, -30, -24}) {
             seat(x, DECK + 1, -20, N);
             seat(x + 1, DECK + 1, -20, N);

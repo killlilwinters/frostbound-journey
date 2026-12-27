@@ -407,6 +407,8 @@ public final class CloudIsland extends Canvas {
                 if (edge == 3 - k) set(x, 4 + k + (k > 1 ? k - 1 : 0), z, k == 0 ? ICING : noise(x, z, 3, salt) > 0.5 ? "snow_block" : "dark_oak_planks");
                 if (edge == 3 - k && k > 1) set(x, 3 + k + (k > 2 ? k - 2 : 0), z, "dark_oak_planks");
             }
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) set(x, 6, z, "dark_oak_planks");        // the roof is steep here, two rows to a step
+            set(0, 8, 0, "dark_oak_planks");
             set(0, 9, 0, LAMP);
             set(0, 5, 0, "iron_chain axis=y");
             set(0, 4, 0, HUNG);
@@ -447,10 +449,14 @@ public final class CloudIsland extends Canvas {
             for (int y = 1; y <= 3; y++) for (int z = 2; z <= 5; z++) set(0, y, z, y == 3 ? "stone_bricks" : AIR);
             set(0, 1, 4, "spruce_door facing=north half=lower");
             set(0, 2, 4, "spruce_door facing=north half=upper");
+            set(1, 4, 5, "dark_oak_log axis=z");
             set(1, 3, 5, HUNG);
             for (int y = 6; y < top - 2; y += 5) for (int d = 0; d < 4; d += 1) if (d != 0) for (int k = 2; k <= 4; k++) for (int h = 0; h < 2; h++)
                 if (!untouched(DX[d] * k, y + h, DZ[d] * k) && !get(DX[d] * k, y + h, DZ[d] * k).equals(AIR)) set(DX[d] * k, y + h, DZ[d] * k, PANE);
-            for (int y = 4; y < top; y += 5) set(2, y, 1, "lantern hanging=true");
+            for (int y = 4; y < top; y += 5) {
+                soft(2, y + 1, 1, "dark_oak_log axis=x");
+                set(2, y, 1, "lantern hanging=true");
+            }
             chest(1, top + 1, 1, "elf_cottage", "south");
             mark(-1, 1, 0, "workshop_elf", "south");
         };

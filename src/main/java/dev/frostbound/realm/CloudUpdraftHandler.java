@@ -88,8 +88,7 @@ public final class CloudUpdraftHandler {
             }
         }
         if (best != null) return best;
-        PortalTravel.prepareArrival(level);
-        return PortalTravel.ARRIVAL;
+        return PortalTravel.arrive(level, entity);
     }
 
     static void rescue(ServerLevel level, Entity e) {
