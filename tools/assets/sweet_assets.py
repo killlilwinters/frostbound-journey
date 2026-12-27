@@ -375,7 +375,7 @@ def recipes(shaped, shapeless, cook, cut, mix, shapes) -> None:
         shaped(f"{c}_stocking", ["SW ", " W ", " WW"], {"S": "minecraft:string", "W": f"minecraft:{c}_wool"}, n(f"{c}_stocking"), 2, group="stocking", cat="misc")
     shaped("marshmallow_block", ["##", "##"], {"#": n("marshmallow")}, n("marshmallow_block"))
     shapeless("marshmallow_from_block", [n("marshmallow_block")], n("marshmallow"), 4, group="marshmallow")
-    shapeless("marshmallow", ["minecraft:sugar", "minecraft:sugar", "minecraft:egg"], n("marshmallow"), 3, group="marshmallow")
+    shapeless("marshmallow", ["minecraft:sugar", "minecraft:sugar", "#minecraft:eggs"], n("marshmallow"), 3, group="marshmallow")
     shapeless("pink_marshmallow_block", [n("marshmallow_block"), "minecraft:pink_dye"], n("pink_marshmallow_block"), cat="building")
     cook("toasted_marshmallow_block", "smoking", n("marshmallow_block"), n("toasted_marshmallow_block"), 0.1, 80, "food")
     shaped("graham_wafer", ["W", "S", "W"], {"W": "minecraft:wheat", "S": "minecraft:sugar"}, n("graham_wafer"), 4, cat="misc")

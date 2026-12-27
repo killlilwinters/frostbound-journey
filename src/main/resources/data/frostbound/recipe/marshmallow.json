@@ -4,7 +4,7 @@
   "ingredients": [
     "minecraft:sugar",
     "minecraft:sugar",
-    "minecraft:egg"
+    "#minecraft:eggs"
   ],
   "result": {
     "id": "frostbound:marshmallow",

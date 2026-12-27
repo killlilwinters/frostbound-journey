@@ -85,7 +85,7 @@ def recipes_and_loot():
         "firework_workbench": (["GFS", "PPP", "P P"], dict(G=powder, F="minecraft:firework_rocket",
                                                           S="minecraft:string", P=planks), 1),
         "croupier_podium": ([" G ", "PPP", " R "], dict(G=gold, P=planks, R="minecraft:red_wool"), 1),
-        "sparkler": (["G", "N", "S"], dict(G=powder, N="minecraft:iron_nugget", S=stick), 2),
+        "sparkler": (["G", "N", "S"], dict(G=powder, N="minecraft:iron_nugget", S=stick), 1),
         "party_popper": (["PD", "GP"], dict(P=paper, G=powder, D="minecraft:yellow_dye"), 4),
         "flare_gun": (["III", " FP", "  P"], dict(I=iron, F="minecraft:flint_and_steel", P=planks), 1),
         "flare": (["R", "G", "P"], dict(R="minecraft:red_dye", G=powder, P=paper), 4),
