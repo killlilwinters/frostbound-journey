@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:snowball"
+    },
+    "title": {
+      "translate": "advancement.frostbound.snowball_to_the_head"
+    },
+    "description": {
+      "translate": "advancement.frostbound.snowball_to_the_head.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -12,6 +12,7 @@ import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.gift.LuckyGifts;
 import dev.frostbound.haunt.Haunts;
 import dev.frostbound.network.FrostboundNetworking;
+import dev.frostbound.prank.Pranks;
 import dev.frostbound.raid.LegionRaids;
 import dev.frostbound.skill.Skills;
 import dev.frostbound.skill.WinterSkill;
@@ -46,6 +47,7 @@ public final class FrostboundCommands {
             .then(works())
             .then(raid())
             .then(skills())
+            .then(Commands.literal("prank").executes(c -> say(c, Pranks.now(c.getSource().getPlayerOrException()))))
             .then(Commands.literal("buried")
                 .then(Commands.literal("bells").executes(c -> say(c, Haunts.call(c.getSource().getPlayerOrException(), false))))
                 .then(Commands.literal("scream").executes(c -> say(c, Haunts.call(c.getSource().getPlayerOrException(), true)))))

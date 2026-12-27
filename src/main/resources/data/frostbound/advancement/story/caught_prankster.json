@@ -1,0 +1,20 @@
+{
+  "parent": "frostbound:story/snowball_to_the_head",
+  "display": {
+    "icon": {
+      "id": "minecraft:lead"
+    },
+    "title": {
+      "translate": "advancement.frostbound.caught_prankster"
+    },
+    "description": {
+      "translate": "advancement.frostbound.caught_prankster.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

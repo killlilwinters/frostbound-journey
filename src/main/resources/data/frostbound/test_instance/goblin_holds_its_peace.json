@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "frostbound:goblin_holds_its_peace",
+  "environment": "frostbound:pranks",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 1200,
+  "setup_ticks": 1,
+  "required": true
+}

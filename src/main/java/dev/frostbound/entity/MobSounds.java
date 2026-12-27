@@ -35,6 +35,12 @@ public final class MobSounds {
 
     /** It looks at its empty paws. */
     public static final DeferredHolder<SoundEvent, SoundEvent> RACCOON_SAD = sound("entity.raccoon.sad");
+    /** A prank of the goblins: a handful of snow, the thump of it on a head, and what they think of that. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOBLIN_SCOOP = sound("entity.snowball_goblin.scoop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOBLIN_LAUGH = sound("entity.snowball_goblin.laugh");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOBLIN_GIGGLE = sound("entity.snowball_goblin.giggle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOBLIN_GASP = sound("entity.snowball_goblin.gasp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SNOW_SPLAT = sound("entity.packed_snowball.splat");
     public static final DeferredHolder<SoundEvent, SoundEvent> SLEIGH_BELLS = sound("entity.reindeer.bells");
     public static final DeferredHolder<SoundEvent, SoundEvent> WRAITH_SHRIEK = sound("entity.frost_wraith.shriek");
     public static final DeferredHolder<SoundEvent, SoundEvent> WAR_HORN = sound("entity.frost_pillager.horn");

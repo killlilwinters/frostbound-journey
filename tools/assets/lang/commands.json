@@ -10,6 +10,8 @@
   "command.frostbound.info": "World: %s. Day: %s. Days of calm: %s. Blizzard: %s. Nights of celebration left: %s",
   "command.frostbound.present.none": "Nobody here thinks well enough of you",
   "command.frostbound.present.start": "Somebody is on the way",
+  "command.frostbound.prank.none": "Nobody finds a place to hide around here",
+  "command.frostbound.prank.start": "You have not seen anything",
   "command.frostbound.raid.hurry": "They come at once",
   "command.frostbound.raid.info": "Village at %s. Days somebody has lived in it: %s. Day of the last raid: %s",
   "command.frostbound.raid.info.none": "No village here",

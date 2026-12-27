@@ -100,6 +100,7 @@ public final class Frostbound {
         dev.frostbound.raid.RaidModule.init(modBus);
         dev.frostbound.camp.CampModule.init(modBus);
         dev.frostbound.haunt.HauntModule.init(modBus);
+        dev.frostbound.prank.Pranks.init(modBus);
         dev.frostbound.isle.IsleModule.init(modBus);
         dev.frostbound.skill.Skills.init(modBus);
         PartyModule.init(modBus);

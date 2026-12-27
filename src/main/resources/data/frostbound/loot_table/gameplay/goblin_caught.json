@@ -1,0 +1,115 @@
+{
+  "type": "minecraft:gift",
+  "random_sequence": "frostbound:gameplay/goblin_caught",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:snowball",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:gingerbread_cookie",
+          "weight": 8,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:peppermint_bark",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:small_red_lollipop",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:clockwork_scrap",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_nugget",
+          "weight": 7,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:feather",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:string",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:spyglass",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:sparkler",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:snowball_grenade",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:festive_fair_token",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:red_pom_pom_beanie",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}
