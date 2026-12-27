@@ -141,11 +141,18 @@ final class Dom {
     }
 
     // ------------------------------------------------------------------------- the towers
+    /** Where the upper ladder of a tower stands, from its middle: just inside the eight walls of the belfry, with one of them behind it. */
+    private static final int STEPS_X = 5, STEPS_Z = -4;
+
     private BlockState tower(int x, int y, int z) {
         int s = x < 0 ? -1 : 1, cx = Math.abs(x) - TOWER_X, cz = z - TOWER_Z, p = Math.abs(cx), q = Math.abs(cz), m = Math.max(p, q);
         if (y <= 50) {
             boolean low = y <= 26;
             int base = low ? 0 : 26, hw = low ? 10 : 9, up = y - base;
+            // The way up. The first ladder ends in a niche of the thicker wall above, on the ringers' floor. The second stands in the open on a post, since the belfry is narrower than this room.
+            if (cx == 8 && cz == -6 && y <= 28) return y == 28 ? AIR : Plan.ladder(way(-s, 0));
+            if (y > 26 && cz == STEPS_Z && cx == STEPS_X) return Plan.ladder(way(-s, 0));
+            if (y > 26 && y < 50 && cz == STEPS_Z && cx == STEPS_X + 1) return Blocks.DARK_OAK_LOG.defaultBlockState();
             // buttresses on both sides of every corner, stepping back as they rise
             int out = hw + 3 - up / 8;
             if (cx > -hw && (q >= hw - 2 && q <= hw && p > hw && p <= out || p >= hw - 2 && p <= hw && q > hw && q <= out)) return up % 8 == 7 && Math.max(p, q) == out ? trim() : (p + q) % 2 == 0 ? shaft() : stone(x, y, z);
@@ -169,8 +176,6 @@ final class Dom {
                 if (low && inner && Math.abs(cz) <= 1 && y < 5 + pointed(cz, 1.6, 2)) return AIR;                                                                // to the porch
                 return m == hw && (c % 6 == 0 || Math.abs(c) == 1) ? shaft() : up == 25 ? trim() : stone(x, y, z);
             }
-            boolean climb = low ? cx == 8 && cz == -6 : cx == 7 && cz == -6;
-            if (climb) return Plan.ladder(way(-s, 0));
             return y == 26 || y == 50 ? stone(x, y, z) : low && y == 13 && m > hw - 4 ? Blocks.DARK_OAK_PLANKS.defaultBlockState() : AIR;
         }
         BlockState turret = pinnacle(p - 8, q - 8, y, 51, 20);
@@ -199,6 +204,7 @@ final class Dom {
 
     /** In the south tower hangs the great bell. In the north tower there is only its yoke. */
     private BlockState belfry(int p, int q, int y, int cx, int cz, int x, int z, int s) {
+        if (cx == STEPS_X && cz == STEPS_Z) return Plan.ladder(way(-s, 0));                                 // on through both floors, up into the spire
         if (y == 51) return Blocks.DARK_OAK_PLANKS.defaultBlockState();
         if (y == 66 && q == 0) return Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, site.side().getAxis());
         if (y == 72) return stone(x, y, z);

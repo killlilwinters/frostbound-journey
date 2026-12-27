@@ -41,11 +41,23 @@ public final class ParishTests {
         tests.register("gulch_houses", () -> GulchTests::houses);
         tests.register("camp_parts", () -> CampTests::parts);
         tests.register("hollow_town", () -> HollowTests::town);
+        tests.register("cathedral_towers", () -> ParishTests::towers);
         tests.register(bus);
     }
 
     private static Settlement.Site site(int x, int z, Direction front, long seed, boolean village) {
         return new Settlement.Site(new BlockPos(x, GROUND, z), front, village ? new int[] {(int) (seed >>> 20 & 127) - 64, 170 + (int) (seed >>> 28 & 63), GROUND} : new int[] {Settlement.NONE, 0, 0}, seed);
+    }
+
+    /** Both towers of the cathedral, from the west door up to the ringers' floor, the bells and the spire. */
+    private static void towers(GameTestHelper t) {
+        for (int n = 0; n < 4; n++) {
+            Dom dom = new Dom(site(0, 0, Direction.from2DDataValue(n), 0x5DEECE66DL * (n + 11), false));
+            var feet = new dev.frostbound.dev.Feet((x, y, z) -> y <= 0 ? Blocks.STONE.defaultBlockState() : dom.at(x, y, z), false, 110, 0, 90).from(0, 1, 3);
+            for (int s = -1; s <= 1; s += 2) for (int[] floor : new int[][] {{8, 27, 14}, {16, 52, 9}, {20, 73, 8}})
+                t.assertTrue(feet.near(s * floor[0], floor[1], floor[2], 1), "Nobody comes to " + s * floor[0] + ", " + floor[1] + ", " + floor[2] + " of the cathedral");
+        }
+        t.succeed();
     }
 
     private static void plan(GameTestHelper t) {
