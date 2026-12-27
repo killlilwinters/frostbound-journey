@@ -1,0 +1,10 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:toboggan_penguin",
+    "frostbound:serac"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:toboggan_penguin",
+    "frostbound:serac"
+  ]
+}

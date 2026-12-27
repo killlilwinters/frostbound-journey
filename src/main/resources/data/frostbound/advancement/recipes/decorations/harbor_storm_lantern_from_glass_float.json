@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipes": "frostbound:harbor_storm_lantern_from_glass_float"
+      }
+    },
+    "has_glass_float": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "frostbound:glass_float"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_glass_float"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "frostbound:harbor_storm_lantern_from_glass_float"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:aurora_glacier",
+  "spawners": [
+    {
+      "type": "frostbound:serac",
+      "weight": 45,
+      "count": 1
+    }
+  ]
+}
