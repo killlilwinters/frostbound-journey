@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:hot_cocoa_mug"
+    },
+    "title": {
+      "translate": "advancement.frostbound.found_by_the_keg"
+    },
+    "description": {
+      "translate": "advancement.frostbound.found_by_the_keg.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

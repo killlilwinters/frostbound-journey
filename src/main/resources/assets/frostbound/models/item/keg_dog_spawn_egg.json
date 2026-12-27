@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "frostbound:item/keg_dog_spawn_egg"
+  }
+}

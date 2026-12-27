@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_train",
+  "function": "frostbound:wild_train_dog_digs",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 700,
+  "setup_ticks": 1,
+  "required": true
+}

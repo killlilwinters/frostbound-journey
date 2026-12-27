@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:toy_train_alpine_pass",
+  "spawners": [
+    {
+      "type": "frostbound:the_switchman",
+      "weight": 50,
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:campfire_smore"
+    },
+    "title": {
+      "translate": "advancement.frostbound.black_otis"
+    },
+    "description": {
+      "translate": "advancement.frostbound.black_otis.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

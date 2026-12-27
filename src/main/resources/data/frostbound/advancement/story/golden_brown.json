@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:toasted_marshmallow_skewer"
+    },
+    "title": {
+      "translate": "advancement.frostbound.golden_brown"
+    },
+    "description": {
+      "translate": "advancement.frostbound.golden_brown.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

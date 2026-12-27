@@ -1,0 +1,17 @@
+{
+  "duration": 17,
+  "blocks": [
+    {"block": "snow_block", "at": [-5, -1, -2], "size": [9, 1, 5]},
+    {"block": "frostbound:dark_chocolate_log", "at": [-2, 0, 1], "size": [1, 3, 1]}
+  ],
+  "actors": [
+    {"mob": "keg_dog", "at": [-4, 0, 1.5], "yaw": -90,
+     "keys": [{"t": 0, "walk_to": [0, 0, 0], "then": {"yaw": -90, "animation": "misc.idle"}, "patience": 8},
+              {"t": 4, "animation": "misc.sniff", "at": [0, 0, 0], "yaw": -90},
+              {"t": 5.6, "animation": "misc.dig"},
+              {"t": 8.6, "animation": "misc.find"},
+              {"t": 10.6, "animation": "misc.sneeze"},
+              {"t": 12, "animation": "misc.put"},
+              {"t": 13.2, "animation": "misc.proud"}]}
+  ]
+}

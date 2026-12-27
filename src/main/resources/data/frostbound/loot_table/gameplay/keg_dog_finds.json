@@ -1,0 +1,66 @@
+{
+  "type": "minecraft:gift",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_helmet",
+          "modifier": [
+            {
+              "type": "minecraft:set_name",
+              "name": {
+                "translate": "item.frostbound.one_of_nine_hats"
+              },
+              "target": "item_name"
+            },
+            {
+              "type": "minecraft:set_lore",
+              "lore": [
+                {
+                  "translate": "item.frostbound.one_of_nine_hats.1",
+                  "color": "gray",
+                  "italic": true
+                }
+              ],
+              "mode": "replace_all"
+            }
+          ],
+          "weight": 9
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:the_right_ski",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "frostbound:half_a_sandwich",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:rail",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:coal",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_nugget",
+          "weight": 3
+        }
+      ]
+    }
+  ],
+  "random_sequence": "frostbound:gameplay/keg_dog_finds"
+}

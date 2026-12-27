@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:the_right_ski"
+    },
+    "title": {
+      "translate": "advancement.frostbound.lost_and_found"
+    },
+    "description": {
+      "translate": "advancement.frostbound.lost_and_found.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
