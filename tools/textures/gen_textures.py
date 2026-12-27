@@ -881,7 +881,7 @@ def wafer() -> dict[str, Image.Image]:
     tp = top.load()
     for y in range(N):
         for x in range(N):
-            c = hx("f3e6cf") if y % 3 == 2 else shade(base, 1.0 if y % 3 == 0 else 0.88)
+            c = hx("dcbd90") if y % 4 == 2 else shade(base, 0.80 if y % 4 == 0 else 0.93)         # cream between the sheets, every four pixels like the grid on the sides
             tp[x, y] = shade(c, 0.97 + rng.random() * 0.05)
     return {"side": side, "top": top}
 
@@ -1527,27 +1527,6 @@ def starlight_fruit_item() -> Image.Image:
     return img
 
 
-def hot_cocoa_bucket() -> Image.Image:
-    return from_mask([
-        "................",
-        "....aaaaaaaa....",
-        "...a........a...",
-        "...a........b...",
-        "...aaaaaaaaab...",
-        "..accffcccccb...",
-        "..accccfcccccb..",
-        "..abbbbbbbbbbb..",
-        "...ammmmmmmmb...",
-        "...ammmmmmmmb...",
-        "....ammmmmmb....",
-        "....ammmmmmb....",
-        "....ammmmmmb....",
-        ".....abbbbb.....",
-        "................",
-        "................",
-    ], {"a": hx("eef2f6"), "b": hx("7d8590"), "m": hx("c6ccd4"), "c": hx("6b3a1f"), "f": hx("e2c29a")})
-
-
 # --------------------------------------------------------------------------- main
 def main() -> None:
     blocks: dict[str, Image.Image] = {}
@@ -1688,7 +1667,6 @@ def main() -> None:
         "peppermint_bark": peppermint_bark(),
         "crystal_berries": crystal_berries(),
         "starlight_fruit": starlight_fruit_item(),
-        "hot_cocoa_bucket": hot_cocoa_bucket(),
         "ice_lantern": lantern_item("86b4d6", "bfe6f2", "f4fcff"),
         "star_lantern": lantern_item("b88f42", "f6d58c", "fff3cf"),
         "spectral_lantern": lantern_item("7d9f9b", "a4ece0", "f0fffa"),

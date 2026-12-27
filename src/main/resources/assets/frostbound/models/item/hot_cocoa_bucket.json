@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "frostbound:item/hot_cocoa_bucket"
+    "layer0": "minecraft:item/water_bucket",
+    "layer1": "frostbound:item/hot_cocoa_bucket_liquid"
   }
 }

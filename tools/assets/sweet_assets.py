@@ -328,8 +328,8 @@ def glass_pipe(b, g, put, bs) -> str:
 def item_model(iid: str, g) -> bool:
     """Items that are more than one flat picture."""
     path = os.path.join(g.ASSETS, "models", "item", iid + ".json")
-    if iid in dict(BUCKETS):
-        g.w(path, {"parent": "minecraft:item/generated", "textures": {"layer0": "minecraft:item/bucket", "layer1": f"{NS}:item/{iid}_liquid"}})
+    if iid.endswith("_bucket"):                    # the metal is the game's, and our liquid covers its water (tools/textures/buckets.py)
+        g.w(path, {"parent": "minecraft:item/generated", "textures": {"layer0": "minecraft:item/water_bucket", "layer1": f"{NS}:item/{iid}_liquid"}})
     elif iid in dict(TOOLS) or iid == "confectioners_brass_wrench":
         g.w(path, {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{NS}:item/{iid}"}})
     else:

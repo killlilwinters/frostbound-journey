@@ -12,6 +12,7 @@ from typing import Callable
 
 from PIL import Image
 
+import buckets
 from surfaces import hx, pal
 
 N = 16
@@ -47,18 +48,6 @@ def new() -> Image.Image:
 
 def disc(cx: float, cy: float, r: float, squash: float = 1.0) -> set:
     return {(x, y) for x in range(N) for y in range(N) if math.hypot(x - cx, (y - cy) / squash) <= r}
-
-
-def bucket(jar: zipfile.ZipFile, colours: list) -> Image.Image:
-    """Only the liquid; the bucket itself is the game's own picture, one layer below. Where it lies is read off the game's water bucket."""
-    empty, full = (Image.open(io.BytesIO(jar.read(f"assets/minecraft/textures/item/{n}.png"))).convert("RGBA") for n in ("bucket", "water_bucket"))
-    spot = {(x, y) for x in range(N) for y in range(N) if empty.getpixel((x, y)) != full.getpixel((x, y))}
-    light = {p: sum(full.getpixel(p)[:3]) for p in spot}
-    order = sorted(set(light.values()))
-    img = new()
-    for p in spot:
-        img.putpixel(p, colours[2 + round(3 * order.index(light[p]) / max(1, len(order) - 1))])
-    return img
 
 
 def bar() -> Image.Image:
@@ -327,7 +316,7 @@ def locomotive() -> Image.Image:
 def items(jar: zipfile.ZipFile) -> dict[str, Image.Image]:
     syrup, mint = pal("7a2148 9c2f60 c8477d de6596 ea84ac fbc3d7"), pal("1f7a68 2f9480 4bb8a2 6bcdb8 8adccb d2f7ee")
     return {
-        "chocolate_bucket_liquid": bucket(jar, CHOCO), "caramel_bucket_liquid": bucket(jar, CARAMEL), "syrup_bucket_liquid": bucket(jar, syrup), "peppermint_spring_bucket_liquid": bucket(jar, mint), "pink_lemonade_bucket_liquid": bucket(jar, pal("b5677a cc8492 e3a6b0 eec0c4 f6d6d6 fdf0ec")),
+        **buckets.draw(),
         "cocoa_ingot": bar(), "crystallized_sugar_shard": shard(SUGAR), "truffle_shard": shard(CHOCO, True), "peppermint_essence": vial(lambda x, y: RED if (x + y) // 2 % 2 else WHITE),
         "marshmallow": marshmallow(), "graham_wafer": wafer(), "marshmallow_skewer": skewer(False), "toasted_marshmallow_skewer": skewer(True), "campfire_smore": smore(), "caramel_apple": apple(),
         "golden_truffle": truffle(), "mill_wheel": mill_wheel(), "rainbow_nectar": vial(rainbow), "sugar_rush_elixir": vial(syrup), "mint_rush_tonic": vial(mint),
@@ -340,7 +329,7 @@ CLUSTERS = {"mint_rock_candy_cluster": pal("3f9c82 5bb79c 78ccb2 93dcc5 b0ebd9 d
 if __name__ == "__main__":
     jar = zipfile.ZipFile(sys.argv[1])
     shown = items(jar) | {n: cluster(r) for n, r in CLUSTERS.items()}
-    base = Image.open(io.BytesIO(jar.read("assets/minecraft/textures/item/bucket.png"))).convert("RGBA")
+    base = Image.open(io.BytesIO(jar.read("assets/minecraft/textures/item/water_bucket.png"))).convert("RGBA")
     others = [Image.open(io.BytesIO(jar.read(f"assets/minecraft/textures/item/{n}.png"))).convert("RGBA") for n in ("diamond_axe", "golden_apple", "cookie", "honey_bottle")]
     cols, z = 10, 7
     pics = [Image.alpha_composite(base, i) if "bucket" in n else i for n, i in shown.items()] + others
