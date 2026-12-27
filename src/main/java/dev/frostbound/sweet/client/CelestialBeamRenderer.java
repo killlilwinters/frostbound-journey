@@ -33,7 +33,8 @@ final class CelestialBeamRenderer implements BlockEntityRenderer<SweetModule.Bea
     private static final float HIGH = 118;
 
     static final class State extends BlockEntityRenderState {
-        float time, strength;
+        double time;                                              // not wrapped: as exact after years as on the first day
+        float strength;
         boolean free;
         Vec3 eye = Vec3.ZERO;
     }

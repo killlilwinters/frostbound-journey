@@ -312,8 +312,9 @@ public final class LittleBuild extends Canvas {
         for (int s = -1; s <= 1; s += 2) {
             for (int y = 0; y < 4; y++) set(4 * s, y, 0, "spruce_fence");
             leg(4 * s, 0, "spruce_planks");
-            set(4 * s, 4, 0, "frostbound:star_lantern hanging=false");
+            set(4 * s, 5, 0, "frostbound:star_lantern hanging=false");
         }
+        for (int x = -4; x <= 4; x++) set(x, 4, 0, "spruce_slab type=" + (Math.abs(x) == 4 ? "double" : "bottom"));        // the lights need something to hang from
         for (int x = -3; x <= 3; x++) set(x, 3, 0, "frostbound:string_lights north=false south=true east=false west=false");
     }
 

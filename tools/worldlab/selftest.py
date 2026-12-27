@@ -161,10 +161,20 @@ def main():
         for x in range(4, 9):                                   # a moat of lava, too wide to jump, right across
             for z in range(SIDE):
                 w.set(x, 9, z, "lava", a), w.set(x, 8, z, "stone", a)
+        for x in (30, 33):
+            for z in (10, 13):
+                w.set(x, 10, z, "oak_planks", a)
+        for x in range(29, 35):                                 # a roof that starts beside the posts, not on them
+            for z in range(9, 15):
+                if x in (29, 34) or z in (9, 14):
+                    w.set(x, 11, z, "oak_planks", a)
+        for x, z in ((29, 11), (30, 9), (34, 12), (33, 14)):
+            w.set(x, 12, z, "oak_planks", a)
         w.save(os.path.join(home, "review", "lab"), skip=[(3, 0)])
         v = whole("review")
         found = rules.check(v, all_=True)
         expect("a lamp that holds on by an edge", found, "floating", "lantern touches the rest only with a corner")
+        expect("a roof over its posts, one block too high", found, "floating", "24 blocks hold on to the rest only by corners")
         expect("a barrel behind a wall", found, "out_of_reach", "nobody can get to barrel")
         route("one walks over the grass", v, (20, 10, 30), (30, 10, 30), True)
         route("nobody walks through lava", v, (2, 10, 30), (20, 10, 30), False)

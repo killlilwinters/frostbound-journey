@@ -401,7 +401,7 @@ public final class CloudIsland extends Canvas {
         return () -> {
             frame(at[0], 1, at[1], 0);
             for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) set(x, 0, z, "spruce_planks");
-            for (int x : new int[]{-2, 2}) for (int z : new int[]{-2, 2}) for (int y = 1; y <= 3; y++) set(x, y, z, y % 2 == 1 ? RED : WHITE);
+            for (int x : new int[]{-2, 2}) for (int z : new int[]{-2, 2}) for (int y = 1; y <= 4; y++) set(x, y, z, y % 2 == 1 ? RED : WHITE);       // up to the second row of the roof
             for (int k = 0; k <= 3; k++) for (int x = -3 + k; x <= 3 - k; x++) for (int z = -3 + k; z <= 3 - k; z++) {
                 int edge = Math.max(Math.abs(x), Math.abs(z));
                 if (edge == 3 - k) set(x, 4 + k + (k > 1 ? k - 1 : 0), z, k == 0 ? ICING : noise(x, z, 3, salt) > 0.5 ? "snow_block" : "dark_oak_planks");

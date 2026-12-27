@@ -554,6 +554,7 @@ public final class SantaCitadel extends Canvas {
         for (int z = 26; z <= 29; z++) {
             set(s * 24, 1, z, z % 2 == 0 ? "loom facing=" + in : "crafting_table");
             set(s * 24, 2, z, pick("red_wool", "frostbound:toy_block_c", "green_wool", "frostbound:reindeer_plushie facing=" + in));
+            set(s * 24, 3, z, "spruce_slab type=top");
             set(s * 24, 4, z, z % 2 == 0 ? "red_wool" : "yellow_wool");
         }
         set(s * 22, 1, 27, "spruce_stairs facing=" + in);

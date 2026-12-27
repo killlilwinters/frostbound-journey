@@ -313,6 +313,11 @@ def floating(v):
         few = np.bincount(clump) <= 3                           # a slanting beam or a branch holds on by its corners, a lamp does not
         for c in corner[few[clump]]:
             by[v.lab.short[v.ids.ravel()[c]], (told(v, v.maker.ravel()[c], v.runs.ravel()[c]) or ("?",))[-1]].append(c)
+        for i in np.nonzero(~few)[0]:                           # a whole roof may do so as well
+            cells = corner[clump == i]
+            names = collections.Counter(v.lab.short[v.ids.ravel()[cells]])
+            who = (told(v, v.maker.ravel()[cells[0]], v.runs.ravel()[cells[0]]) or ("?",))[-1]
+            out.append(Finding("floating", 2 if len(cells) >= 12 else 1, ("part", tuple(sorted(names))[:3], who), f"{len(cells)} blocks hold on to the rest only by corners: {', '.join(n for n, _ in names.most_common(3))} ({who})", v.world(cells[:1])[0], 1))
         out += [Finding("floating", 2 if re.search(PRECIOUS, k[0]) else 1, ("corner", k), f"{k[0]} touches the rest only with a corner ({k[1]})", v.world(c[:1])[0], len(c)) for k, c in by.items()]
     loose = np.nonzero((there & ~held).ravel())[0]
     if not len(loose):
