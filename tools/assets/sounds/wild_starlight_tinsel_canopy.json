@@ -1,0 +1,167 @@
+{
+  "entity.lantern_squirrel.ambient": {
+    "subtitle": "subtitles.frostbound.entity.lantern_squirrel.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.bat.ambient",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.lantern_squirrel.hurt": {
+    "subtitle": "subtitles.frostbound.entity.lantern_squirrel.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.hurt",
+        "type": "event",
+        "pitch": 1.25,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.lantern_squirrel.death": {
+    "subtitle": "subtitles.frostbound.entity.lantern_squirrel.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.rabbit.death",
+        "type": "event",
+        "pitch": 1.25,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.lantern_squirrel.climb": {
+    "subtitle": "subtitles.frostbound.entity.lantern_squirrel.climb",
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.hit",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.lantern_squirrel.eat": {
+    "subtitle": "subtitles.frostbound.entity.lantern_squirrel.eat",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.eat",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.lantern_squirrel.light": {
+    "subtitle": "subtitles.frostbound.entity.lantern_squirrel.light",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.lantern_squirrel.hiccup": {
+    "subtitle": "subtitles.frostbound.entity.lantern_squirrel.hiccup",
+    "sounds": [
+      {
+        "name": "minecraft:entity.puffer_fish.blow_up",
+        "type": "event",
+        "pitch": 1.9,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.garland.ambient": {
+    "subtitle": "subtitles.frostbound.entity.garland.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:block.cherry_leaves.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.garland.hurt": {
+    "subtitle": "subtitles.frostbound.entity.garland.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.hit",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.garland.death": {
+    "subtitle": "subtitles.frostbound.entity.garland.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.garland.gather": {
+    "subtitle": "subtitles.frostbound.entity.garland.gather",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.garland.whip": {
+    "subtitle": "subtitles.frostbound.entity.garland.whip",
+    "sounds": [
+      {
+        "name": "minecraft:entity.fishing_bobber.throw",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.garland.catch": {
+    "subtitle": "subtitles.frostbound.entity.garland.catch",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.place",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.garland.lose": {
+    "subtitle": "subtitles.frostbound.entity.garland.lose",
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.break",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.garland.cut": {
+    "subtitle": "subtitles.frostbound.entity.garland.cut",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.shear",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1
+      }
+    ]
+  }
+}

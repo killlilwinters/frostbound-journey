@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_sleighbell",
+  "function": "frostbound:wild_sleighbell_hounds_snag",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 500,
+  "setup_ticks": 1,
+  "required": true
+}

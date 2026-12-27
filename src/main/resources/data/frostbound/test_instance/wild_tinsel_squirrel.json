@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_tinsel",
+  "function": "frostbound:wild_tinsel_squirrel",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 1200,
+  "setup_ticks": 1,
+  "required": true
+}

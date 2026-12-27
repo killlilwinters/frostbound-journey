@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:sleigh_bell_woods",
+  "spawners": [
+    {
+      "type": "frostbound:trace_hound",
+      "weight": 45,
+      "count": 1
+    }
+  ]
+}
