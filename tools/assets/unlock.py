@@ -122,8 +122,10 @@ def folder(name: str, recipe: dict, result: str, foods: set[str]) -> str:
     category = recipe.get("category", "misc")
     if result in foods:
         return "food"
+    if name in TOOLS:
+        return "tools"
     if category == "equipment" or "smithing" in recipe["type"]:
-        return "tools" if name in TOOLS else "combat"
+        return "combat"
     if recipe["type"] == MC + "stonecutting":
         return "building_blocks"
     block = (DATA / f"loot_table/blocks/{result.removeprefix(FB)}.json").exists()
@@ -150,7 +152,7 @@ def main(show: bool = False) -> None:
                         encoding="utf-8", newline="\n")
         written.add(file)
     for file in set(OUT.rglob("*.json")) - written:
-        file.unlink()               # its recipe is gone or stands elsewhere now
+        file.unlink()               # its recipe is gone or stands elsewhere now; a world does not even load with an unlock of a missing recipe
     for which in WHEN:
         if not any(re.fullmatch(which, name) for name in recipes):
             sys.exit(f"unlock.py: WHEN speaks of {which}, and there is no such recipe")
