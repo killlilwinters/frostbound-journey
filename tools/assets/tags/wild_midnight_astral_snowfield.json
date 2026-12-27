@@ -1,0 +1,16 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:comet_fox",
+    "frostbound:the_starless"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:comet_fox",
+    "frostbound:the_starless"
+  ],
+  "entity_type|frostbound:frost_legion": [
+    "frostbound:the_starless"
+  ],
+  "entity_type|minecraft:undead": [
+    "frostbound:the_starless"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:stargazing_marmot",
+    "frostbound:the_orrery"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:stargazing_marmot",
+    "frostbound:the_orrery"
+  ],
+  "entity_type|frostbound:frost_legion": [
+    "frostbound:the_orrery"
+  ]
+}

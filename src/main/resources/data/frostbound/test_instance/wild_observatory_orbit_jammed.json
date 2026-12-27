@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_observatory",
+  "function": "frostbound:wild_observatory_orbit_jammed",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 400,
+  "setup_ticks": 1,
+  "required": true
+}

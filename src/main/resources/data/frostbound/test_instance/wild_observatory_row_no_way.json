@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_observatory",
+  "function": "frostbound:wild_observatory_row_no_way",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 300,
+  "setup_ticks": 1,
+  "required": true
+}

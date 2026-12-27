@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:star_crumb"
+    },
+    "title": {
+      "translate": "advancement.frostbound.make_a_wish"
+    },
+    "description": {
+      "translate": "advancement.frostbound.make_a_wish.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

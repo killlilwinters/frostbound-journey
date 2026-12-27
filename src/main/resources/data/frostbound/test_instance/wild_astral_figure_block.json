@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_astral",
+  "function": "frostbound:wild_astral_figure_block",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 360,
+  "setup_ticks": 1,
+  "required": true
+}

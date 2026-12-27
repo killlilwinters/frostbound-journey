@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:observatory_lens_glass"
+    },
+    "title": {
+      "translate": "advancement.frostbound.lights_out"
+    },
+    "description": {
+      "translate": "advancement.frostbound.lights_out.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
