@@ -277,19 +277,76 @@ DOWN = ("log", "bark", "pillar", "stem", "cone", "kelp", "cylinder", "pipe", "ro
 
 
 BRIGHT = ("shard", "crystal", "star", "compass", "coral", "aurora", "spawn_egg", "music_disc", "pearl", "bellflower")
+# Loved the way they are, down to the pixel: they keep the grain they were always written with.
+LOVED = ("candy_cane_pickaxe", "candy_cane_battleaxe", "cotton_candy", "rainbow_nectar", "porcelain_angel", "ornament")
+# Drawn without a darker edge: they get one here. Whatever is painted with its own does not belong in this list.
+RIMLESS = ("festive_fair_token", "empty_mug", "hot_cocoa_mug", "roast_goose", "_lollipop", "thermal_knit_yarn", "enchanted_beeswax", "festive_scarf", "gilded_relic")
+GRAY = np.array([0.3, 0.59, 0.11])
 
 
-def calm(img: Image.Image, name: str, grain: float = 3.4, loud: float = 0.52) -> Image.Image:
-    """For things in the hand and on the head: the loudest colours come down a little and flat areas get some life. What is meant to gleam stays as it is."""
-    if any(part in name for part in BRIGHT):
+def calm(img: Image.Image, name: str, loud: float = 0.52) -> Image.Image:
+    """For things in the hand and on the body: the loudest colors come down a little, and tones that can hardly be told apart become one, for the game paints an icon with
+    about ten. No grain: a drawing that has its few tones and its rim already comes out as it went in."""
+    if "spawn_egg" in name:
         return img
     a = np.asarray(img.convert("RGBA")).astype(float)
-    rgb = a[..., :3]
-    chroma = (rgb.max(-1) - rgb.min(-1)) / 255
-    less = np.where(chroma > loud, (loud + (chroma - loud) * 0.35) / np.maximum(chroma, 1e-6), 1)[..., None]
-    grey = (rgb @ np.array([0.3, 0.59, 0.11]))[..., None]
-    out = np.dstack([np.clip(np.round(grey + (rgb - grey) * less), 0, 255), a[..., 3]]).astype(np.uint8)
-    return soften(Image.fromarray(out, "RGBA"), name, grain, 0.10, wrap=False)
+    if not any(part in name for part in BRIGHT):                                    # what is meant to gleam stays as loud as it is
+        rgb = a[..., :3]
+        chroma = (rgb.max(-1) - rgb.min(-1)) / 255
+        less = np.where(chroma > loud, (loud + (chroma - loud) * 0.35) / np.maximum(chroma, 1e-6), 1)[..., None]
+        grey = (rgb @ GRAY)[..., None]
+        a = np.dstack([np.clip(np.round(grey + (rgb - grey) * less), 0, 255), a[..., 3]])
+    img = Image.fromarray(a.astype(np.uint8), "RGBA").copy()
+    if any(part in name for part in LOVED):
+        return soften(img, name, 3.4, 0.10, wrap=False)
+    if any(part in name for part in RIMLESS):
+        img = rim(img)
+    return fewer(img, 12 if img.width <= N else 16)
+
+
+def rim(img: Image.Image, light: float = 0.80, dark: float = 0.56) -> Image.Image:
+    """A darker edge of its own color round a drawing that has none, darkest below and on the right. Pixels that are dark beside what lies behind them stay as they are, and
+    so does everything thinner than four pixels: sticks, fringes, steam."""
+    a = np.asarray(img.convert("RGBA")).astype(float)
+    high, wide = a.shape[:2]
+    solid = np.pad(a[..., 3] > 128, 4)
+    body = np.zeros_like(solid)
+    for y in range(high + 5):
+        for x in range(wide + 5):
+            if solid[y:y + 4, x:x + 4].all():
+                body[y:y + 4, x:x + 4] = True
+    out = a.copy()
+    for y, x in zip(*np.nonzero(body[4:-4, 4:-4])):
+        bare = [(p, q) for p, q in ((1, 0), (0, 1), (-1, 0), (0, -1)) if not solid[y + 4 + q, x + 4 + p]]
+        behind = [a[y - q, x - p, :3] @ GRAY for p, q in bare if body[y + 4 - q, x + 4 - p]]
+        if behind:
+            much, have = dark if {(1, 0), (0, 1)} & set(bare) else light, a[y, x, :3] @ GRAY
+            want = max(have * much, min(have, max(behind) * much))
+            out[y, x, :3] = np.clip(a[y, x, :3] * want / max(have, 1) * np.array([1.0, 0.97, 1.02]) if want < have else a[y, x, :3], 0, 255)
+    return Image.fromarray(np.round(out).astype(np.uint8), "RGBA").copy()
+
+
+def fewer(img: Image.Image, most: int, near: float = 2.6, far: float = 13.0) -> Image.Image:
+    """Joins the tones that lie closest together, the rarest first, until no two are nearer than `near` and at most `most` are left. A color that stands apart by more than
+    `far` is a feature, however small, and stays, even if that makes it one or two too many."""
+    a = np.asarray(img.convert("RGBA")).copy()
+    solid = a[..., 3] > 0
+    tones, which, count = np.unique(a[solid], axis=0, return_inverse=True, return_counts=True)
+    mean, count, which = tones.astype(float), count.astype(float), which.reshape(-1)
+    while len(mean) > 1:
+        eye = mean[:, :3] * np.array([0.55, 0.77, 0.33])
+        apart = np.sqrt(((eye[:, None] - eye[None]) ** 2).sum(-1))
+        cost = apart ** 2 * count[:, None] * count[None] / (count[:, None] + count[None])
+        cost[(apart > (far if len(mean) > most else near)) | (mean[:, None, 3] != mean[None, :, 3]) | np.eye(len(mean), dtype=bool)] = np.inf
+        i, j = sorted(np.unravel_index(np.argmin(cost), cost.shape))
+        if not np.isfinite(cost[i, j]):
+            break
+        mean[i] = (mean[i] * count[i] + mean[j] * count[j]) / (count[i] + count[j])
+        count[i] += count[j]
+        which = np.where(which == j, i, which) - (which > j)
+        mean, count = np.delete(mean, j, 0), np.delete(count, j)
+    a[solid] = np.round(mean[which])
+    return Image.fromarray(a, "RGBA").copy()
 
 
 def finish(img: Image.Image, name: str) -> Image.Image:

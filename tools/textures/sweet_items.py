@@ -19,7 +19,8 @@ RED, WHITE = pal("5f1a1e 7c2325 96302e ad3f39 ba4c44 d0776a"), pal("8d8279 a99e9
 SUGAR = pal("5b6f86 7f95aa a3b8c9 c6d7e2 dce9f0 f7fcff")
 CHOCO, CARAMEL = pal("2c170e 3d2115 52301f 66402b 754b34 9a6d50"), pal("7a3f0e 9f5a16 c67c22 dd9835 ebb04c ffdc8f")
 GOLD = pal("7a5414 a3761f c99a30 e2b745 efca62 fff0ab")
-BISCUIT, SOFT = pal("7c5122 9c6b30 bd8a48 d2a25e deb374 f2d3a0"), pal("a39a97 c4bcb8 dfd9d5 efebe8 f7f4f2 ffffff")
+BISCUIT = pal("7c5122 9c6b30 bd8a48 d2a25e deb374 f2d3a0")
+MALLOW = pal("8a7d78 aca09a cbc2bc e0d9d3 eee9e4 faf7f3")
 STICK = pal("3b2712 54381b 6e4b26 8a6033 9c7040 b48852")
 GLASS = pal("7f97a4 a3bac4 c3d6dc d6e6ea e4f0f3 fbffff")
 BRASS = pal("4f3516 6f4d20 97702f b98f42 caa254 ecd08a")
@@ -47,6 +48,29 @@ def new() -> Image.Image:
 
 def disc(cx: float, cy: float, r: float, squash: float = 1.0) -> set:
     return {(x, y) for x in range(N) for y in range(N) if math.hypot(x - cx, (y - cy) / squash) <= r}
+
+
+def slab(img: Image.Image, corners: list, thick: int, top: list, side: list, seed: int = 0) -> None:
+    """Something flat that lies at a slant: its upper face between the corners, and below that `thick` pixels of its edge."""
+    px, rng = img.load(), random.Random(seed)
+
+    def within(x: float, y: float) -> bool:
+        odd = False
+        for (x1, y1), (x2, y2) in zip(corners, corners[-1:] + corners[:-1]):
+            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                odd = not odd
+        return odd
+    face = {(x, y) for x in range(N) for y in range(N) if within(x + 0.5, y + 0.5)}
+    whole = {(x, y + d) for x, y in face for d in range(thick + 1) if y + d < N}
+    for x, y in sorted(whole):
+        low, high = {(x + 1, y), (x, y + 1)} - whole, {(x - 1, y), (x, y - 1)} - whole
+        if (x, y) not in face:
+            px[x, y] = side[0 if low else 2 if (x, y - 1) in face else 1]
+        elif low or high:
+            px[x, y] = top[0 if low else 1]
+        else:
+            lit = {(x - 2, y), (x, y - 2), (x - 1, y - 1)} - whole
+            px[x, y] = top[5 if lit and rng.random() < 0.7 else 4 if rng.random() < 0.3 else 3]
 
 
 def bucket(jar: zipfile.ZipFile, colours: list) -> Image.Image:
@@ -112,46 +136,46 @@ def lump(ramp: list, seed: int, cx=7.5, cy=8.5, r=4.6) -> Image.Image:
 
 
 def marshmallow() -> Image.Image:
+    """A soft drum: a pale round top, a side that goes down into the shade."""
     img = new()
-    relief(img, shape("..########..", ".##########.", "############", "############", "############", "############", "############", ".##########.", "..########..", at=(2, 4)), SOFT, 2)
-    px = img.load()
-    for x in range(4, 12):
-        px[x, 6] = SOFT[2 if x in (4, 11) else 3]
+    px, tones = img.load(), dict(zip("abcdef", MALLOW))
+    for y, row in enumerate(("....bbbbbb......", "..bbffffffbb....", ".bfffeeeeeeeb...", ".beeeeeeeeedcb..", ".bfdeeeeeddccb..", ".bfedddddcccbb..", ".beeeeddddccca..", ".bedeeddddccca..", ".beeedddddccca..",
+                             "..bedddddccca...", "...bccccccba....", ".....aaaaaa.....")):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[x, y + 2] = tones[ch]
     return img
 
 
 def wafer() -> Image.Image:
     img = new()
-    relief(img, shape(*["############"] * 12, at=(2, 2)), BISCUIT, 6)
+    slab(img, [(5.4, 1), (15, 4.4), (10.6, 12), (1, 8.4)], 2, BISCUIT, BISCUIT, 4)
     px = img.load()
-    for x in (5, 10):
-        for y in (4, 7, 11):
-            px[x, y] = BISCUIT[1]
-            px[x, y + 1] = BISCUIT[5]
-    for i in range(3, 13):
-        px[i, 9] = BISCUIT[2]
+    for x, y in ((6, 4), (9, 5), (12, 6), (4, 7), (10, 9)):                             # pricked
+        px[x, y] = BISCUIT[0]
+    for x, y in ((3, 6), (4, 6), (5, 7), (6, 7), (7, 7), (8, 8), (9, 8), (10, 8), (11, 9), (12, 9)):     # and scored where it is to break
+        px[x, y] = BISCUIT[1]
     return img
 
 
 def skewer(toasted: bool) -> Image.Image:
     img = new()
-    relief(img, {(x, 15 - x + d) for x in range(1, 15) for d in (0,)}, STICK)
+    px = img.load()
+    for i in range(N - 1):
+        px[i, 15 - i] = STICK[3 if i % 4 else 2]
+        if i < N - 2:
+            px[i + 1, 15 - i] = STICK[0]
     brown = pal("7a4a20 9a6230 bf8446 d6a263 e3b87e f4d9ac")
-    for k, (cx, cy) in enumerate(((5, 10), (8, 7), (11, 4))):
-        relief(img, disc(cx, cy, 2.3), (lambda x, y, cy=cy: brown if y > cy or (x * 3 + y) % 4 == 0 else SOFT) if toasted else SOFT, k)
+    for k, (cx, cy) in enumerate(((4.5, 10.5), (8, 7), (11.5, 3.5))):
+        relief(img, disc(cx, cy, 2.6), (lambda x, y, cy=cy: brown if y > cy or (x * 3 + y) % 4 == 0 else MALLOW) if toasted else MALLOW, k)
     return img
 
 
 def smore() -> Image.Image:
+    """From below: a cracker, chocolate, marshmallow that swells out, a cracker."""
     img = new()
-    relief(img, shape("############", "############", "############", at=(2, 10)), BISCUIT, 2)
-    relief(img, shape("############", "############", at=(2, 8)), CHOCO, 3)
-    relief(img, shape("..########..", ".##########.", ".##########.", at=(2, 6)), SOFT, 4)
-    relief(img, shape(".##########.", "############", "############", at=(2, 3)), BISCUIT, 5)
-    px = img.load()
-    for x, y in ((3, 10), (4, 11), (12, 10)):
-        px[x, y] = CHOCO[3]
-    px[5, 9] = px[9, 9] = SOFT[3]
+    for down, inset, thick, top, side, seed in ((5.6, 0, 1, BISCUIT, BISCUIT, 4), (3.8, 0.2, 1, CHOCO, CHOCO, 5), (2, 0.4, 2, MALLOW, MALLOW[:2] + MALLOW[4:5], 6), (0, 0, 1, BISCUIT, BISCUIT, 7)):
+        slab(img, [(x + (inset if x < 8 else -inset), y + down) for x, y in ((5.4, 1), (15, 3.6), (10.6, 8.6), (1, 6))], thick, top, side, seed)
     return img
 
 

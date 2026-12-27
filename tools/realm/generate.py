@@ -3,9 +3,13 @@ from pathlib import Path
 import json
 import math
 import random
+import sys
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/textures"))
+import compasses  # noqa: E402
+
 DATA = ROOT / "src/main/resources/data/frostbound"
 ART = ROOT / "src/main/resources/assets/frostbound"
 NS = "frostbound:"
@@ -118,9 +122,6 @@ def make_item(name, image):
     art("items/"+name, dict(model=item_model(name, image)))
 
 
-ink, gold, pearl, teal = "#4a3a22", "#cfa552", "#f0e3bd", "#86cfc0"
-
-
 def relief(d, mask, ramp, seed=0):
     """Shades a shape as vanilla draws its items: a dark rim of its own colour, darkest below and right, light along the upper left."""
     rng, inside = random.Random(seed), set(mask)
@@ -141,37 +142,71 @@ im, d = canvas()
 relief(d, {(x, y) for x in range(16) for y in range(16) if any(math.hypot(x-a, y-b) < r for a, b, r in ((4.5, 9.5, 3.6), (6, 6, 3.4), (10.5, 5.5, 3.2), (11.5, 9.5, 3.5), (8, 11, 3.6)))},
        ["#8ba0b5", "#a9bccd", "#c4d3df", "#dde7ee", "#e8eff4", "#fbfdfe"], 3)
 make_item("cloud_wool", im)
-im, d = canvas()
 RED, WHITE = ["#5f1a1e", "#7c2325", "#96302e", "#ad3f39", "#ba4c44", "#d0776a"], ["#8d8279", "#a99e94", "#c5bbb0", "#dbd3c9", "#e4ddd4", "#f7f3ec"]
-for x0, y0, h in ((4, 12, 6), (12, 13, 6), (8, 15, 12)):
-    relief(d, {(x, y) for y in range(y0-h, y0+1) for x in range(x0-2, x0+3) if abs(x-x0) <= min(2, y-(y0-h)) and abs(x-x0) <= y0-y+1},
-           lambda x, y: RED if (x+y) // 2 % 2 else WHITE, h)
-make_item("peppermint_crystals", im)
+
+
+def pile(rows, ramp):
+    """A small heap. The figures are its light, 0 to 5; `ramp` says what lies at that place."""
+    image, draw = canvas()
+    for y, row in enumerate(rows):
+        for x, tone in enumerate(row):
+            if tone != ".":
+                draw.point((x, y), ramp(x, y)[int(tone)])
+    return image
+
+
+def candy(x, y):
+    """Three pieces of candy cane, each with stripes that run its own way."""
+    return RED if (y+x//2 if x < 5 else y-x//2+9 if x < 11 else y+x//2+1) % 5 < 2 else WHITE
+
+
+make_item("peppermint_crystals", pile([
+    "", "",
+    ".......11.......",
+    "......1520......",
+    ".....155320.....",
+    "..11.154320.11..",
+    ".15201543201520.",
+    "1543215432154320",
+    "1543215432155320",
+    "1543215432154320",
+    "1432015432154320",
+    ".132015432014320",
+    ".12200143200320.",
+    "..000.0220.0000.",
+    ".......00......."], candy))
 im, d = canvas()
 gear = {(x, y) for x in range(16) for y in range(16)
         if 2 < math.hypot(x-7.5, y-7.5) < (7.9 if math.cos(8*math.atan2(y-7.5, x-7.5)) > .1 else 6)}
 relief(d, gear, BRASS, 5)
 make_item("clockwork_brass", im)
-im, d = canvas()
-AURORA = [["#2d5a5c", "#3b7a78", "#549c93", "#79bfae", "#8ccdb9", "#c4eede"], ["#3d3560", "#544a80", "#6f649e", "#8c82b8", "#9a90c4", "#c9c2e4"]]
-heap = {(x, y) for y in range(7, 15) for x in range(16) if abs(x-7.5) <= (y-6)*.95 + (y*5 % 3)*.5}
-relief(d, heap | {(3, 7), (12, 5), (10, 3)}, lambda x, y: AURORA[(x*5+y*3) % 7 < 3], 7)
-make_item("aurora_dust", im)
+TEAL, LILAC = ["#2d5a5c", "#3b7a78", "#549c93", "#79bfae", "#9ad6c4", "#d2f3e6"], ["#3d3560", "#544a80", "#6f649e", "#8c82b8", "#a79dd0", "#d5cfee"]
+
+
+def northern_light(x, y):
+    """Teal, with violet that gathered in a few places."""
+    return LILAC if any(math.hypot(x-a, y-b) < r for a, b, r in ((10.5, 8, 2.4), (4, 11.5, 2.2), (6.5, 5, 1.1))) or x > 10 and y > 11 else TEAL
+
+
+make_item("aurora_dust", pile([
+    "", "", "",
+    ".......11.......",
+    "......1531......",
+    ".....154320.....",
+    "....15534210....",
+    "...1454353210...",
+    "..154435543210..",
+    ".1534453324210..",
+    ".14354234431320.",
+    ".03443325432210.",
+    "..013233221210..",
+    "...0012121100...",
+    ".....000000....."], northern_light))
 
 entries = []
-for n in range(32):
-    im, d = canvas()
-    for j,c in enumerate([ink, "#a07a3a", "#d9bd7c", "#2f4656", "#24333f"]):
-        d.ellipse((j,j,15-j,15-j), c)
-    for x,y in [(1,7),(7,1),(13,7),(7,13)]:
-        d.rectangle((x,y,x+1,y+1), gold)
-    a = math.tau*n/32
-    for sign,c in [(-1, "#8b7bb5"), (1, teal)]:
-        # CompassAngle returns zero turns when the target is straight ahead.
-        dx,dy = math.sin(a)*sign, -math.cos(a)*sign
-        d.polygon([(round(7.5+dx*k+dy*w),round(7.5+dy*k-dx*w)) for k,w in [(6,0),(0,1.8),(-1,0),(0,-1.8)]], c)
-    d.rectangle((7,7,8,8), pearl)
-    entries.append(dict(threshold=max(0,n-.5), model=item_model("north_star_compass_%02d"%n,im)))
+for n in range(compasses.FRAMES):
+    # CompassAngle returns zero turns when the target is straight ahead.
+    entries.append(dict(threshold=max(0,n-.5), model=item_model("north_star_compass_%02d"%n, compasses.north_star(n))))
 entries.append(dict(threshold=31.5, model=entries[0]["model"]))
 art("items/north_star_compass", dict(model=dict(type="minecraft:range_dispatch", property="minecraft:compass",
     target="lodestone", scale=32, entries=entries)))
