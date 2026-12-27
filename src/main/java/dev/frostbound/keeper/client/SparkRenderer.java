@@ -57,11 +57,15 @@ final class SparkRenderer implements BlockEntityRenderer<SparkShrineBlock.Hold, 
         return box;
     }
 
+    /** The time starts again after so many ticks. Everything here makes whole waves and whole turns in it, or it would jump then. */
+    private static final int ROUND = 14_400;
+    private static final float WAVE = Mth.TWO_PI / ROUND;
+
     @Override
     public void extractRenderState(SparkShrineBlock.Hold hold, State state, float partialTick, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
         BlockEntityRenderer.super.extractRenderState(hold, state, partialTick, camera, breaking);
         var level = hold.getLevel();
-        state.time = level == null ? 0 : Math.floorMod(level.getGameTime(), 14_400) + partialTick;
+        state.time = level == null ? 0 : Math.floorMod(level.getGameTime(), ROUND) + partialTick;
         state.open = hold.open();
         state.first = hold.first();
         items.updateForTopItem(state.spark, new ItemStack(RealmModule.SPARK.get()), ItemDisplayContext.FIXED, level, null, 0);
@@ -71,7 +75,7 @@ final class SparkRenderer implements BlockEntityRenderer<SparkShrineBlock.Hold, 
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector nodes, CameraRenderState camera) {
-        float bob = HEIGHT + 0.09F * Mth.sin(state.time * 0.05F), size = state.first ? 1.0F : 0.55F;
+        float bob = HEIGHT + 0.09F * Mth.sin(state.time * 115 * WAVE), size = state.first ? 1.0F : 0.55F;
         pose.pushPose();
         pose.translate(0.5F, bob, 0.5F);
         pose.pushPose();
@@ -89,7 +93,7 @@ final class SparkRenderer implements BlockEntityRenderer<SparkShrineBlock.Hold, 
         for (int i = 0; i < 9; i++) {
             float own = Mth.frac(Mth.sin(i * 12.9898F) * 43758.547F), length = reach * (0.7F + 0.6F * own);
             pose.pushPose();
-            pose.rotateDegrees(Axis.YP, i * 137.5F + time * (0.25F + 0.3F * own));
+            pose.rotateDegrees(Axis.YP, i * 137.5F + time * Math.round((0.25F + 0.3F * own) * 40) / 40.0F);
             pose.rotateDegrees(Axis.XP, i * 73.0F + time * 0.2F);
             nodes.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(SHAFT), (at, out) -> {
                 int lit = ARGB.color(150, colour);
@@ -117,7 +121,7 @@ final class SparkRenderer implements BlockEntityRenderer<SparkShrineBlock.Hold, 
         pose.rotateDegrees(Axis.YP, 45.0F);
         nodes.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(CHAIN), (at, out) -> {
             for (float y = 0.7F; y < length; y += LINK) {
-                float glow = 0.72F + 0.28F * Mth.sin((y * 0.16F - time * 0.09F));
+                float glow = 0.72F + 0.28F * Mth.sin(y * 0.16F - time * 206 * WAVE);
                 int colour = ARGB.colorFromFloat(1.0F, 0.75F + 0.25F * glow, 0.85F + 0.15F * glow, 1.0F);
                 for (int k = 0; k < 2; k++) link(at, out, colour, k == 0, y, Math.min(y + LINK, length));
             }

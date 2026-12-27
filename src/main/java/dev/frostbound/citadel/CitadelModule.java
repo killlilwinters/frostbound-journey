@@ -73,7 +73,7 @@ public final class CitadelModule {
 
     public static void init(IEventBus modBus) {
         for (var block : java.util.List.of(CONVEYOR, BRAZIER, BELL, CANDLELIT_GLASS, CHANDELIER)) ModItems.CREATIVE_ORDER.add(ITEMS.registerSimpleBlockItem(block));
-        ModItems.CREATIVE_ORDER.add(SCEPTER);
+        ModItems.CREATIVE_ORDER.addAll(java.util.List.of(SCEPTER, STAR));
         for (var mob : java.util.List.of(ELF, SANTA, FROST_KING)) {
             ModItems.CREATIVE_ORDER.add(ITEMS.registerItem(mob.getId().getPath() + "_spawn_egg", SpawnEggItem::new, p -> p.spawns(mob.get())));
         }

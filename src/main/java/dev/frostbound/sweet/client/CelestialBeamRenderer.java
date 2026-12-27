@@ -49,7 +49,7 @@ final class CelestialBeamRenderer implements BlockEntityRenderer<SweetModule.Bea
     public void extractRenderState(SweetModule.BeamEntity beam, State state, float partialTick, Vec3 camera, ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
         BlockEntityRenderer.super.extractRenderState(beam, state, partialTick, camera, breaking);
         Level level = beam.getLevel();
-        state.time = level == null ? 0 : Math.floorMod(level.getGameTime(), 72000) + partialTick;
+        state.time = level == null ? 0 : level.getGameTime() + (double) partialTick;
         state.free = ClientFrostState.state().liberated();
         // by day the sky is brighter than any beam, so only a breath of it is left
         float sun = level == null ? 180 : level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, Vec3.atCenterOf(beam.getBlockPos()));
