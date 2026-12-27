@@ -36,6 +36,10 @@ public final class Skills {
     public static final Supplier<AttachmentType<Long>> CANDLE = ATTACHMENTS.register("last_candle", () -> AttachmentType.builder(() -> 0L)
         .serialize(Codec.LONG.fieldOf("again")).copyOnDeath().sync((holder, to) -> holder == to, ByteBufCodecs.VAR_LONG).build());
 
+    /** Whether a trail breaker with storm eyes walks near. Looked at anew all the time and never saved. */
+    public static final Supplier<AttachmentType<Boolean>> GUIDED = ATTACHMENTS.register("guided", () -> AttachmentType.builder(() -> false)
+        .sync((holder, to) -> holder == to, ByteBufCodecs.BOOL).build());
+
     private Skills() {}
 
     public static void init(IEventBus modBus) {
@@ -56,11 +60,23 @@ public final class Skills {
     /** The share that a percentage skill is worth to this player. */
     public static float share(Player player, WinterSkill skill) { return skill.worth * rank(player, skill) / 100.0F; }
 
-    /** Whether the one before it is known well enough. */
+    /** Whether the one before it is known well enough, and no choice stands against it. */
     public static boolean open(Player player, WinterSkill skill) {
         WinterSkill before = skill.before();
-        return before == null || rank(player, before) >= WinterSkill.OPENS_NEXT;
+        return !closed(player, skill) && (before == null || rank(player, before) >= Math.min(WinterSkill.OPENS_NEXT, before.ranks()));
     }
+
+    /** Whether they have walked on in this lane, past the signpost. */
+    public static boolean chose(Player player, WinterSkill.Path path, int lane) {
+        for (int step = WinterSkill.FORK; step <= WinterSkill.LANE; step++) if (has(player, path.skill(lane * WinterSkill.LANE + step))) return true;
+        return false;
+    }
+
+    /** Whether it lies behind the signpost in the lane they have not chosen. */
+    public static boolean closed(Player player, WinterSkill skill) { return skill.chosen() && !has(player, skill) && chose(player, skill.path, 1 - skill.lane()); }
+
+    /** Who sees through a storm: with eyes for it, or behind somebody who has them. */
+    public static boolean stormEyes(Player player) { return has(player, WinterSkill.STORM_EYES) || enabled() && player.getData(GUIDED); }
 
     public static boolean canPay(Player player, WinterSkill skill) {
         int next = rank(player, skill) + 1;
@@ -83,7 +99,32 @@ public final class Skills {
         return true;
     }
 
-    /** Rank 0 forgets it. */
+    /** What comes back at the signpost of this path: half of the experience its prices are worth, counted from level nothing, so that nobody can gain by it. */
+    public static int refund(Player player, WinterSkill.Path path) {
+        int paid = 0;
+        for (int place = 0; place < WinterSkill.PLACES; place++) {
+            WinterSkill skill = path.skill(place);
+            if (skill.chosen()) for (int rank = rank(player, skill); rank > 0; rank--) paid += experience(skill.price(rank));
+        }
+        return paid / 2;
+    }
+
+    /** All the experience from nothing up to this level. */
+    static int experience(int level) {
+        return level <= 16 ? level * level + 6 * level : level <= 31 ? (5 * level * level - 81 * level) / 2 + 360 : (9 * level * level - 325 * level) / 2 + 2220;
+    }
+
+    /** Back to the signpost: everything behind it is forgotten, and both lanes are open again. */
+    public static boolean turnBack(ServerPlayer player, WinterSkill.Path path) {
+        if (!enabled() || player.isSpectator() || !player.isAlive() || !chose(player, path, 0) && !chose(player, path, 1)) return false;
+        int back = refund(player, path);
+        for (int place = 0; place < WinterSkill.PLACES; place++) if (path.skill(place).chosen()) set(player, path.skill(place), 0);
+        if (!player.hasInfiniteMaterials()) player.giveExperiencePoints(back);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.GRINDSTONE_USE, SoundSource.PLAYERS, 0.7F, 1.1F);
+        return true;
+    }
+
+    /** Rank 0 forgets it. Asks nobody, so operators can know both lanes. */
     public static void set(ServerPlayer player, WinterSkill skill, int rank) {
         Map<WinterSkill, Integer> known = new EnumMap<>(WinterSkill.class);
         known.putAll(player.getData(KNOWN));

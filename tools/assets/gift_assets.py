@@ -182,7 +182,10 @@ def tables() -> dict[str, list[tuple]]:
     out = {"treasure": long_list(TREASURE), "treasure_rare": long_list(RARE),
            "sack": [some(4, 6, "f:gingerbread_cookie 3-6", "f:marshmallow 3-6", "f:small_red_lollipop 1-3", "f:small_green_lollipop 1-3", "f:peppermint_bark 3-6", "sweet_berries 3-6", "f:crystal_berries 2-4", "f:party_popper 1-3",
                          "emerald 1-3", "gold_nugget 3-9", "f:toy_block_c 1-2", "f:sparkler 1-3", "f:aurora_dust 1-3"),
-                    some(1, 1, "f:raw_aurora_star @5", "f:snowman_plushie @7", "f:reindeer_plushie @7", "f:brass_sleigh_bell @7", "diamond @4", "f:golden_truffle @6")]}
+                    some(1, 1, "f:raw_aurora_star @5", "f:snowman_plushie @7", "f:reindeer_plushie @7", "f:brass_sleigh_bell @7", "diamond @4", "f:golden_truffle @6")],
+           # what Santa's helper finds on top: small things, and never a star
+           "santas_helper": [some(1, 1, "f:gingerbread_cookie 2-4", "f:hot_cocoa_mug", "f:candy_cane_arrow 4-8", "f:snowball_grenade 1-3", "emerald 1-2", "experience_bottle 1-2", "f:clockwork_scrap 1-3", "golden_carrot 2-4", "f:marshmallow 3-6",
+                                  "firework_rocket 2-4", "f:thermal_knit_yarn 1-3", "gold_ingot 1-2", "f:sparkler 2-4", "f:party_popper 1-2", "diamond @2", "golden_apple @3")]}
     for prefix, group in (("house", HOUSES), ("feast", FEASTS), ("kit", KITS), ("lost", LOST), ("map", MAPS), ("giant", GIANTS)):
         out |= {f"{prefix}_{k}": v for k, v in group.items()}
     return out

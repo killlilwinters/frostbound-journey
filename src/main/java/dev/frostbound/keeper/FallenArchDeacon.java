@@ -355,7 +355,7 @@ public class FallenArchDeacon extends LegionMob {
         if (moodAge >= AWAKENING_TICKS) mood(Mood.FIGHTING);
     }
 
-    static double might(int heads) { return 420.0 + (heads - 1) * 190.0; }
+    static double might(int heads) { return 420.0 + (heads - 1) * 220.0; }
 
     /** Friends who come late make him stronger, by as much as he has left. */
     private void gather(int heads) {

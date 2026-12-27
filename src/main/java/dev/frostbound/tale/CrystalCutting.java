@@ -1,6 +1,8 @@
 package dev.frostbound.tale;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.skill.Skills;
+import dev.frostbound.skill.WinterSkill;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
@@ -28,6 +30,7 @@ final class CrystalCutting {
     static boolean cuts(Player player) {
         ItemStack tool = player.getMainHandItem();
         if (!tool.is(ItemTags.PICKAXES)) return false;
+        if (Skills.has(player, WinterSkill.STEADY_HAND)) return true;
         var silk = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(Enchantments.SILK_TOUCH);
         return silk.isPresent() && EnchantmentHelper.getItemEnchantmentLevel(silk.get(), tool) > 0;
     }

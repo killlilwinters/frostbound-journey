@@ -61,7 +61,7 @@ def raccoon():
                 side[2:5, x] = [C(f.pick(dark[1:3])) for _ in range(3)]
             side[5, :] = [f.pick(pale[:2]) for _ in range(side.shape[1])]
         f.bottom[:] = [[f.pick(pale[:3]) for _ in range(f.w)] for _ in range(f.d)]
-    head.cube((-3.5, 6.5, -10), (7, 6, 5), skull)
+    head.cube((-3.5, 6.5, -10), (7, 6, 5), skull, inflate=-.03)
 
     def cheek(f):
         f.material(pale, grain=.6, fall=.7)
@@ -166,7 +166,7 @@ def rime_weaver():
         # sockets, and nothing in them. Two are large, four are small
         f.stamp('front', 0, 0, ['.o..o.', '......', 'OO..OO', 'OO..OO', '.o..o.'], {'O': '#05080c', 'o': '#0b141c'})
         f.stamp('front', 0, 2, ['e....e'], {'e': '#16303d'})
-    head.cube((-3, 6.5, -8), (6, 5, 5), face)
+    head.cube((-3, 6.5, -8), (6, 5, 5), face, inflate=-.03)
     for i, (x, y, z, h, rx) in enumerate(((-1.9, 11, -6, 3, -18), (.9, 11, -5.4, 4, -26), (-.5, 11, -4.2, 5, -34))):      # rime that grew out of the skull
         spur = head.bone(f'spur_{i}', (x + .5, y, z + .5), (rx, 0, (-1, 1, 0)[i] * 14))
         spur.cube((x, y, z), (1, h, 1), lambda f: f.material(ice[2:], grain=.6, fall=-1.4), share=f'spur{h}', inflate=-.08)

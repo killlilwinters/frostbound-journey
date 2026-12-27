@@ -237,7 +237,7 @@ final class Warband {
         List<String> all = new ArrayList<>();
         add(all, "rimehorn", BEASTS[k]);
         add(all, "ice_walker", WALKERS[k] + more + hard);
-        add(all, "frost_pillager", PILLAGERS[k]);
+        add(all, "frost_pillager", PILLAGERS[k] + (PILLAGERS[k] > 0 ? more / 2 : 0));
         add(all, "ice_archer", ARCHERS[k] + more / 2 + Math.max(0, hard));
         add(all, "lobber", LOBBERS[k] + more / 3);
         return all;

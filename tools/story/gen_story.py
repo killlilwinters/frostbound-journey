@@ -44,7 +44,7 @@ STORY = {
     "dressed_for_it": ("root", "fur_lined_parka", "task", "Dressed for It", "Wear a fur-lined parka, pants and boots", WARM),
     "first_skill": ("root", "solstice_star", "task", "What the Winter Teaches", "Open your inventory and spend your levels on a winter skill", None),
     "end_of_a_path": ("first_skill", "minecraft:spyglass", "goal", "Born in the Snow", "Learn the last skill of a path", None),
-    "last_candle": ("end_of_a_path", "minecraft:red_candle", "goal", "Not Yet", "Be saved by your last candle", None),
+    "last_candle": ("first_skill", "minecraft:red_candle", "goal", "Not Yet", "Be saved by your last candle", None),
     "village_lights": ("root", "winter_market_stall", "task", "Lights in the Snow", "Find a festive village", finds("festive_village")),
     "reindeer": ("village_lights", "snow_lichen", "task", "Not Just a Horse", "Win a reindeer's trust", about("tame_animal", "reindeer")),
     "sweet_talk": ("village_lights", "small_red_lollipop", "task", "Sweet Talk", "Give a village child a lollipop", None),
