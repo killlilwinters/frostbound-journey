@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:cotton_candy_rips"
+    },
+    "title": {
+      "translate": "advancement.frostbound.spun_on_the_way"
+    },
+    "description": {
+      "translate": "advancement.frostbound.spun_on_the_way.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

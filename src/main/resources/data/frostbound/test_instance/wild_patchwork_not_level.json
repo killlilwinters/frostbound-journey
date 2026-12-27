@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_patchwork",
+  "function": "frostbound:wild_patchwork_not_level",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 200,
+  "setup_ticks": 1,
+  "required": true
+}
