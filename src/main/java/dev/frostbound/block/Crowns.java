@@ -2,6 +2,7 @@ package dev.frostbound.block;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -38,6 +39,9 @@ public final class Crowns {
     static final int REACH = LeavesBlock.DECAY_DISTANCE - 1;
     /** How far from a felled log leaves may have hung on it (the oldest trees have wide boughs), and how much farther to look for the log of a neighbor. */
     private static final int HUNG = 10, BEYOND = 8;
+
+    /** A grown spruce has at least so many needles, and so many of them close around the top of its trunk. */
+    private static final int CROWN = 20, TOP = 6;
 
     /** Sideways before up and down: a branch follows its bough. */
     private static final Direction[] WAYS = {Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP};
@@ -77,25 +81,72 @@ public final class Crowns {
         return steps;
     }
 
-    /** Somebody is about to take the log at {@code felled} away. */
-    static void felled(ServerLevel level, BlockPos felled) {
-        Map<BlockPos, Integer> crown = spread(List.of(felled), HUNG + BEYOND, p -> level.isLoaded(p) && leaf(level.getBlockState(p)), null);
-        if (crown.size() < 2) return;
+    /** All logs of the tree that {@code start} belongs to, or none if that is no tree: a trunk ends under needles, with more of them all around its top. */
+    private static Set<BlockPos> trunk(ServerLevel level, BlockPos start) {
+        Set<BlockPos> logs = spread(List.of(start), 40, q -> Math.abs(q.getX() - start.getX()) <= 3 && Math.abs(q.getZ() - start.getZ()) <= 3 && level.isLoaded(q)
+            && level.getBlockState(q).is(BlockTags.LOGS), null).keySet();
+        for (BlockPos p : logs) {
+            if (!leaf(level.getBlockState(p.above()))) continue;
+            int around = 0;
+            for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -3, -1), p.offset(1, 0, 1))) if (level.isLoaded(q) && leaf(level.getBlockState(q))) around++;
+            if (around >= TOP) return logs;
+        }
+        return Set.of();
+    }
+
+    private static boolean stays(BlockState s) {
+        return s.getBlock() instanceof LeavesBlock && s.getValue(LeavesBlock.PERSISTENT);
+    }
+
+    /** All leaves that hang together with one of {@code roots}. */
+    private static Map<BlockPos, Integer> crown(ServerLevel level, Iterable<BlockPos> roots) {
+        return spread(roots, HUNG + BEYOND, p -> level.isLoaded(p) && leaf(level.getBlockState(p)), null);
+    }
+
+    /** How far each leaf of {@code crown} is from the next log that is none of {@code but}. */
+    private static Map<BlockPos, Integer> others(ServerLevel level, Map<BlockPos, Integer> crown, Set<BlockPos> but) {
         List<BlockPos> logs = new ArrayList<>();
         for (BlockPos p : crown.keySet()) for (Direction way : WAYS) {
             BlockPos q = p.relative(way);
-            if (!q.equals(felled) && level.isLoaded(q) && level.getBlockState(q).is(BlockTags.LOGS)) logs.add(q);
+            if (!but.contains(q) && level.isLoaded(q) && level.getBlockState(q).is(BlockTags.LOGS)) logs.add(q);
         }
-        Map<BlockPos, Integer> held = spread(logs, HUNG + 2, p -> crown.containsKey(p) && !p.equals(felled), null);
+        return spread(logs, HUNG + 2, p -> crown.containsKey(p) && !but.contains(p), null);
+    }
+
+    /** Somebody is about to take the log at {@code felled} away. */
+    static void felled(ServerLevel level, BlockPos felled) {
+        free(level, felled);
+        Map<BlockPos, Integer> crown = crown(level, List.of(felled));
+        if (crown.size() < 2) return;
+        Map<BlockPos, Integer> held = others(level, crown, Set.of(felled));
         crown.forEach((p, d) -> {
-            if (d == 0 || d > HUNG) return;
+            if (d > 0 && d <= HUNG && level.getBlockState(p).getBlock() instanceof DecorLeavesBlock leaves && leaves.withers(level.getBlockState(p))
+                && held.getOrDefault(p, Integer.MAX_VALUE) > Math.max(REACH, d + 2)) level.scheduleTick(p, leaves, 40 + level.getRandom().nextInt(1400));
+        });
+    }
+
+    /**
+     * Gives the needles of a spruce that was told to stay for ever their numbers, all at the first blow. The number of such a needle says nothing: the first snow that falls on
+     * it makes the game count anew. So the shape of the whole has to tell a tree from a hedge.
+     */
+    private static void free(ServerLevel level, BlockPos felled) {
+        Set<BlockPos> trunk = trunk(level, felled);
+        if (trunk.isEmpty()) return;
+        Map<BlockPos, Integer> crown = crown(level, trunk);
+        if (crown.keySet().stream().filter(p -> stays(level.getBlockState(p))).limit(CROWN).count() < CROWN) return;
+        Map<BlockPos, Integer> held = others(level, crown, trunk);
+        crown.forEach((p, d) -> {
             BlockState s = level.getBlockState(p);
             int other = held.getOrDefault(p, Integer.MAX_VALUE);
-            if (s.getBlock() instanceof DecorLeavesBlock leaves) {
-                if (leaves.withers(s) && other > Math.max(REACH, d + 2)) level.scheduleTick(p, s.getBlock(), 40 + level.getRandom().nextInt(1400));
-            } else if (s.getValue(LeavesBlock.PERSISTENT) && s.getValue(LeavesBlock.DISTANCE) == LeavesBlock.DECAY_DISTANCE && Math.min(d, other) <= REACH) {
-                // whoever places leaves gets the right number at once, so these have grown
-                level.setBlock(p, s.setValue(LeavesBlock.PERSISTENT, false).setValue(LeavesBlock.DISTANCE, Math.min(d, other)), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            // what is nearer to another tree is left to that one; the rim of a very wide bough is out of reach of any log and goes first
+            if (d == 0 || d > HUNG || d > other || !stays(s)) return;
+            level.setBlock(p, s.setValue(LeavesBlock.PERSISTENT, false).setValue(LeavesBlock.DISTANCE, Math.min(LeavesBlock.DECAY_DISTANCE, d)), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            // a lone needle that touches the bough only with an edge goes with it
+            for (BlockPos q : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
+                if (q.distManhattan(p) != 2 || crown.containsKey(q) || !level.isLoaded(q) || !stays(level.getBlockState(q))) continue;
+                BlockPos lone = q.immutable();
+                if (Arrays.stream(WAYS).noneMatch(way -> !level.isLoaded(lone.relative(way)) || leaf(level.getBlockState(lone.relative(way)))))
+                    level.setBlock(lone, level.getBlockState(lone).setValue(LeavesBlock.PERSISTENT, false).setValue(LeavesBlock.DISTANCE, LeavesBlock.DECAY_DISTANCE), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         });
     }

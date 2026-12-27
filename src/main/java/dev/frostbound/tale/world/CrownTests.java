@@ -57,11 +57,16 @@ final class CrownTests {
         return all;
     }
 
+    /** Needles of the fir alone, without the hedge beside it. */
+    private static List<BlockPos> needles(ServerLevel level) {
+        return find(level, BlockTags.LEAVES).stream().filter(p -> p.getX() < X + 9).toList();
+    }
+
     /** Firs that have just grown carry the right numbers, and those that grew before they had any get them when they are felled. */
     static void firs(GameTestHelper t) {
         ServerLevel level = t.getLevel();
         ParishTests.held(level, X, Z, true);
-        ServerPlayer player = CitadelTests.fighter(t, new Vec3(X + 14, ParishTests.GROUND + 1, Z));
+        ServerPlayer[] player = new ServerPlayer[1];
         BlockPos foot = new BlockPos(X, ParishTests.GROUND, Z);
         t.startSequence().thenIdle(25).thenWaitUntil(() -> ParishTests.awake(t, X, Z)).thenExecute(() -> {
             List<String> faults = new ArrayList<>();
@@ -77,15 +82,28 @@ final class CrownTests {
             }
             t.assertTrue(faults.isEmpty(), String.join("; ", faults));
             // one from a world of before
+            player[0] = CitadelTests.fighter(t, new Vec3(X + 14, ParishTests.GROUND + 1, Z));
             for (BlockPos p : find(level, BlockTags.LEAVES)) level.setBlock(p, Firs.SPRUCE, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            // with a lone needle that touches the tip only with an edge
+            BlockPos tip = needles(level).stream().max(java.util.Comparator.comparingInt(BlockPos::getY)).orElseThrow();
+            level.setBlock(tip.offset(1, 1, 0), Firs.SPRUCE, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            // snow has fallen on it since
+            for (BlockPos p : needles(level)) if (level.getBlockState(p.above()).isAir()) level.setBlockAndUpdate(p.above(), Blocks.SNOW.defaultBlockState());
+            // and somebody has planted a hedge at a post
+            level.setBlockAndUpdate(new BlockPos(X + 10, ParishTests.GROUND + 1, Z), Blocks.SPRUCE_LOG.defaultBlockState());
+            for (int z = -10; z <= 10; z++) for (int y = 1; y < 3; y++) if (z != 0) level.setBlockAndUpdate(new BlockPos(X + 10, ParishTests.GROUND + y, Z + z), Firs.SPRUCE);
         }).thenExecuteAfter(30, () -> {
             t.assertTrue(find(level, BlockTags.LEAVES).stream().allMatch(p -> level.getBlockState(p).getValue(LeavesBlock.PERSISTENT)), "It begins to wither by itself");
-            for (BlockPos p : find(level, BlockTags.LOGS)) player.gameMode.destroyBlock(p);
+            t.assertTrue(needles(level).stream().anyMatch(p -> level.getBlockState(p).getValue(LeavesBlock.DISTANCE) < 7), "The snow has not made the game count anew, so this shows nothing");
+            for (BlockPos p : find(level, BlockTags.LOGS)) player[0].gameMode.destroyBlock(p);
+            t.assertTrue(find(level, BlockTags.LOGS).isEmpty(), "It cannot be felled");
         }).thenExecuteAfter(60, () -> {
-            List<BlockPos> all = find(level, BlockTags.LEAVES);
+            List<BlockPos> all = needles(level);
             long stay = all.stream().filter(p -> level.getBlockState(p).getValue(LeavesBlock.PERSISTENT) || level.getBlockState(p).getValue(LeavesBlock.DISTANCE) < 7).count();
             t.assertTrue(all.size() > 40 && stay == 0, stay + " of " + all.size() + " needles stay without a trunk");
-            CitadelTests.leave(player);
+            long hedge = find(level, BlockTags.LEAVES).stream().filter(p -> p.getX() == X + 10 && level.getBlockState(p).getValue(LeavesBlock.PERSISTENT)).count();
+            t.assertTrue(hedge == 40, "Of the 40 leaves of the hedge only " + hedge + " stay");
+            CitadelTests.leave(player[0]);
             ParishTests.plate(level, X, Z);
             ParishTests.held(level, X, Z, false);
         }).thenSucceed();
