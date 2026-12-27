@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:function",
+  "function": "frostbound:goblin_comes_from_afar",
+  "environment": "frostbound:prank_visitor",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 1200,
+  "setup_ticks": 1,
+  "required": true,
+  "sky_access": true
+}

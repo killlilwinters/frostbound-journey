@@ -47,6 +47,9 @@ public final class FrostboundConfig {
         // The Buried
         public final ModConfigSpec.BooleanValue buriedEnabled;
         public final ModConfigSpec.DoubleValue buriedMinutes;
+        // Snowballs to the head
+        public final ModConfigSpec.BooleanValue pranksEnabled;
+        public final ModConfigSpec.DoubleValue prankMinutes;
         // Lucky gifts (spec §5.8)
         public final ModConfigSpec.IntValue giftGoodWeight;
         public final ModConfigSpec.IntValue giftGoofyWeight;
@@ -115,6 +118,12 @@ public final class FrostboundConfig {
             buriedEnabled = b.define("enabled", true);
             buriedMinutes = b.comment("Minutes a player spends in such places, on average, between two visits.")
                 .defineInRange("minutesBetweenVisits", 8.0, 0.1, 1000.0);
+            b.pop();
+
+            b.comment("Goblins who sneak up on players for a laugh").push("pranks");
+            pranksEnabled = b.define("enabled", true);
+            prankMinutes = b.comment("Minutes a player spends outdoors in goblin country, on average, between two snowballs to the head.")
+                .defineInRange("minutesBetweenPranks", 20.0, 0.1, 1000.0);
             b.pop();
 
             b.comment("Lucky Gift outcome weights").push("gifts");

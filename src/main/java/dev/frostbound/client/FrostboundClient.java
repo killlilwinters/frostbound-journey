@@ -52,6 +52,7 @@ public final class FrostboundClient {
         BiomeMusicController.install(NeoForge.EVENT_BUS);
         dev.frostbound.tale.client.TaleClient.install(NeoForge.EVENT_BUS);
         WarmthHud.install(modBus, NeoForge.EVENT_BUS);
+        dev.frostbound.prank.client.SplatLayer.init(modBus);
         dev.frostbound.skill.client.InventoryTabs.install(NeoForge.EVENT_BUS);
         AutoShot.installIfRequested(NeoForge.EVENT_BUS);
     }

@@ -65,6 +65,10 @@
 - Villager trades are data: `villager_trade/<name>.json` and `trade_set/<name>.json`; `addOffersFromTradeSet` fills a merchant.
 - A stand-in `ServerPlayer` on an `EmbeddedChannel` (see `CitadelTests.fighter`) is seen by `level.getPlayers`; `makeMockPlayer` is not.
   Such a player has no client channels, so check `connection.hasChannel(TYPE)` before sending one of our packets.
+- Nobody ticks such a player either: `PlayerTickEvent` needs `player.doTick()` from the test, and `onGround` has to be set by hand. Before `handleAcceptPlayerLoad` nothing hurts them.
+- Pranks (`dev.frostbound.prank`): `Pranks` decides when, `PrankGoal` is the play from hiding place to flight, `PrankSpots` knows where one can hide and how a snowball flies. The times in `PrankGoal`
+  belong to the `prank.*` animations in `tools/mobs/legion.py`; GeckoLib blends for 5 ticks before an animation starts.
+- A damage type of its own with `"scaling": "never"` costs the same on every difficulty; `thrown` and `mobAttack` do not.
 - Biome spawns live in the environment attribute `minecraft:gameplay/natural_mob_spawns`; NeoForge's
   `neoforge:add_spawns` biome modifier feeds it. Counts are an int or a `minecraft:uniform` object.
 - Tags that matter: `minecraft:immune_to_freezing`, `minecraft:can_equip_saddle`. Villagers flee mobs listed in the

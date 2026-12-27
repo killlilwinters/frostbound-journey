@@ -94,7 +94,7 @@ public final class Haunts {
     }
 
     /** Nobody fights, falls, rides, sleeps or freezes just now. */
-    static boolean atEase(ServerPlayer player) {
+    public static boolean atEase(ServerPlayer player) {
         if (!player.onGround() || player.isPassenger() || player.isSleeping() || player.isInWater() || player.hurtTime > 0 || player.getHealth() < player.getMaxHealth() * 0.35F) return false;
         if (player.getLastHurtByMob() != null && player.tickCount - player.getLastHurtByMobTimestamp() < 200 || player.getLastHurtMob() != null && player.tickCount - player.getLastHurtMobTimestamp() < 160) return false;
         return player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(20, 8, 20), mob -> mob.getTarget() == player || mob instanceof BuriedOne).isEmpty();

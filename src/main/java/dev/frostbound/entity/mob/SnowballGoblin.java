@@ -1,12 +1,23 @@
 package dev.frostbound.entity.mob;
 
 import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
 import dev.frostbound.entity.projectile.PackedSnowball;
+import dev.frostbound.prank.PrankGoal;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,13 +34,42 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Snowball Goblin: a cackling imp in a stolen red hat. It pelts players with packed snowballs, grabs items off the
- * ground and runs for it. Whatever it stole goes in the sack, and drops when you catch it.
+ * ground and runs for it. Whatever it stole goes in the sack, and drops when you catch it. Now and then it would
+ * rather have a laugh than a fight; how that goes is written in {@link PrankGoal}.
  */
 public class SnowballGoblin extends LegionMob implements RangedAttackMob {
+    /** What it is doing in a prank, for whoever has to draw it. */
+    public enum Act {
+        NONE(null), SNEAK("sneak"), PEEK("peek"), SCOOP("scoop"), THROW("throw"), LAUGH("laugh"), RUN("run"), STARTLED("startled");
+
+        private final @Nullable RawAnimation pose;
+
+        Act(@Nullable String name) {
+            boolean goesOn = name != null && (name.equals("sneak") || name.equals("peek") || name.equals("run"));
+            pose = name == null ? null : goesOn ? looping("prank." + name) : RawAnimation.begin().thenPlayAndHold("prank." + name);
+        }
+
+        /** It takes care that nobody hears it. */
+        boolean quiet() { return this == SNEAK || this == PEEK || this == SCOOP || this == THROW; }
+    }
+
+    private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(SnowballGoblin.class, EntityDataSerializers.INT);
+    /** After a prank it has had its fun: for so long it thinks of no other, and for so long it does not go for whoever it was played on. */
+    private static final int RESTS = 12000, TRUCE = 2400;
+
+    /** Set in {@link #registerGoals}, which runs before anything written here would. */
+    private PrankGoal prank;
+    private boolean visiting;
+    private long nextPrank, truceUntil;
+    private @Nullable UUID truce;
+
     public SnowballGoblin(EntityType<? extends SnowballGoblin> type, Level level) {
         super(type, level);
         xpReward = 3;
@@ -46,6 +86,8 @@ public class SnowballGoblin extends LegionMob implements RangedAttackMob {
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        prank = new PrankGoal(this);
+        goalSelector.addGoal(0, prank);
         goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, me -> hasLoot(), 18.0F, 1.1, 1.35, p -> !p.isSpectator()));
         goalSelector.addGoal(2, new StealGoal());
         goalSelector.addGoal(3, new RangedAttackGoal(this, 1.1, () -> 22, () -> 38, 11.0F));
@@ -54,6 +96,95 @@ public class SnowballGoblin extends LegionMob implements RangedAttackMob {
     @Override
     protected double rallyRadius() {
         return 10.0;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------- pranks
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(ACT, 0);
+    }
+
+    public Act act() { return Act.values()[Math.floorMod(entityData.get(ACT), Act.values().length)]; }
+
+    public void act(Act what) { entityData.set(ACT, what.ordinal()); }
+
+    public boolean pranking() { return act() != Act.NONE; }
+
+    /** Whether it has nothing better to do than a prank. Foremen never have time, and neither has anybody with orders, a home or a sack full of loot. */
+    public boolean idle(boolean asked) {
+        return getClass() == SnowballGoblin.class && isAlive() && !pranking() && getTarget() == null && !hasLoot() && orders() == null && !hasHome() && !isLeashed() && !isPassenger()
+            && !isNoAi() && (asked || !isPersistenceRequired() && level().getGameTime() >= nextPrank);
+    }
+
+    /** Off it goes. {@code visiting}: it came for this alone, and is not there any more when the world is loaded again. */
+    public boolean prank(ServerPlayer mark, boolean visiting, boolean asked) {
+        if (!prank.begin(mark, visiting, asked)) return false;
+        this.visiting = visiting;
+        return true;
+    }
+
+    /** It has had its laugh. */
+    public void rest(@Nullable ServerPlayer mark) {
+        visiting = false;
+        nextPrank = level().getGameTime() + RESTS;
+        truce = mark == null ? null : mark.getUUID();
+        truceUntil = level().getGameTime() + TRUCE;
+    }
+
+    @Override
+    public boolean shouldBeSaved() { return !visiting && super.shouldBeSaved(); }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putLong("NextPrank", nextPrank);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        nextPrank = input.getLongOr("NextPrank", 0L);
+    }
+
+    @Override
+    protected boolean notices(LivingEntity target) {
+        return !pranking() && !(target.getUUID().equals(truce) && level().getGameTime() < truceUntil) && super.notices(target);
+    }
+
+    /** In the middle of a prank it does not let itself be called to arms. */
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        if (target == null || !pranking()) super.setTarget(target);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        boolean hurt = super.hurtServer(level, source, damage);
+        if (hurt) prank.disturb(source.getEntity());
+        return hurt;
+    }
+
+    /** Whoever gets close enough may take it by the collar. */
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!pranking()) return super.mobInteract(player, hand);
+        if (hand == InteractionHand.MAIN_HAND && !level().isClientSide()) prank.disturb(player);
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    protected RawAnimation loop() {
+        RawAnimation pose = act().pose;
+        return pose == null ? super.loop() : pose;
+    }
+
+    @Override
+    public boolean armsBusy() { return pranking() || super.armsBusy(); }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        if (!act().quiet()) super.playStepSound(pos, state);
     }
 
     // -------------------------------------------------------------------------------------------------------- thieving
@@ -99,6 +230,7 @@ public class SnowballGoblin extends LegionMob implements RangedAttackMob {
 
     @Override
     public void playAmbientSound() {
+        if (pranking()) return;                                                                 // the prank has its own noises
         super.playAmbientSound();
         if (!level().isClientSide() && getRandom().nextInt(3) == 0) triggerAnim("action", "cackle");
     }

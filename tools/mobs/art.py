@@ -50,6 +50,38 @@ ICE = dict(d='#1d4a78', m='#4c9bd6', l='#9fdcf7', w='#eefcff', k='#12304f')
 WOOD = dict(D='#2c2430', M='#4a3d4c', L='#6d5b69')
 
 
+def snow_splat(stage):
+    """What a snowball leaves on a head, 64x32: a skin around the head (vanilla's head box at 0,0) that is empty but for the side that was hit, and two lumps at 32,0. It melts in three steps."""
+    rng = np.random.default_rng(1207)
+    img = canvas(64, 32)
+    grain = rng.random((24, 40))
+    soft = (grain + np.roll(grain, 1, 0) + np.roll(grain, 1, 1) + np.roll(grain, 1, (0, 1))) / 4
+
+    def snow(x, y, shade):
+        v = np.clip(shade + (soft[y % 24, x % 40] - 0.5) * 34, 0, 255)
+        img.putpixel((x, y), (int(min(255, v - 7)), int(min(255, v)), int(min(255, v + 5)), 255))
+
+    size, sag = (4.7, 3.6, 2.3)[stage], (0.0, 0.7, 1.6)[stage]
+    for y in range(-4, 8):                                      # the face, and what went over its edges: up onto the crown, round to both ears
+        for x in range(-3, 11):
+            if y < 0 and not 0 <= x < 8:
+                continue
+            ragged = (soft[(y + 5) % 24, (x + 21) % 40] - 0.5) * 4.6
+            far = math.hypot((x - 3.4) * 0.92, (y - 2.6 - sag) * (1.05 if y < 3 else 0.86)) + ragged
+            drip = stage > 0 and x in (2, 5) and 3 < y < 6 + stage
+            if far > size and not drip:
+                continue
+            snow(8 + x, 8 + y, 240 - 13 * (far > size - 1.1) - 1.3 * max(0, y))
+    if stage < 2:
+        for x in range(32, 44):
+            for y in range(5):
+                snow(x, y, 243 if y < 2 else 233)
+        for x in range(32, 40):
+            for y in range(5, 7):
+                snow(x, y, 240)
+    return img
+
+
 # ------------------------------------------------------------------------------------------------------------- weapons
 def icicle_blade():
     return art([

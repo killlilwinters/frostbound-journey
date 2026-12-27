@@ -173,6 +173,11 @@
   "subtitles.frostbound.entity.ice_chunk.shatter": "Ice shatters",
   "subtitles.frostbound.entity.nutcracker_golem.wind": "Clockwork winds",
   "subtitles.frostbound.entity.sled.glide": "Sled glides",
+  "subtitles.frostbound.entity.snowball_goblin.scoop": "Snow is packed",
+  "subtitles.frostbound.entity.snowball_goblin.laugh": "Snowball Goblin laughs at someone",
+  "subtitles.frostbound.entity.snowball_goblin.giggle": "Giggling grows fainter",
+  "subtitles.frostbound.entity.snowball_goblin.gasp": "Snowball Goblin gasps",
+  "subtitles.frostbound.entity.packed_snowball.splat": "Snowball meets head",
   "subtitles.frostbound.event.raid.horn": "A horn, far off",
   "subtitles.frostbound.event.raid.drums": "Drums in the snow"
 }

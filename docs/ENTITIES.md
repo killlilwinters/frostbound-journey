@@ -12,7 +12,7 @@ garrison never needs the entity classes.
 | `ice_walker` | Melee pack hunter | 0.6 × 1.95 | M4 |
 | `ice_archer` | Freezing arrows | 0.6 × 1.99 | M4 |
 | `frost_wraith` | Flying, drains warmth | 0.7 × 2.0 | M4 |
-| `snowball_goblin` | Item thief | 0.5 × 1.0 | M4 |
+| `snowball_goblin` | Item thief, and prankster (`dev.frostbound.prank`) | 0.5 × 1.0 | M4 |
 | `frost_pillager` | Outpost squad crossbowman | 0.6 × 1.95 | M4 |
 | `frost_brute` | Juggernaut, shield-breaking slam | 1.4 × 2.9 | M4 |
 | `undead_iceman` | Crypt zombie (labyrinth melee) | 0.6 × 1.95 | M4 |

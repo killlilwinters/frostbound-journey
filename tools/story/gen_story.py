@@ -48,6 +48,8 @@ STORY = {
     "village_lights": ("root", "winter_market_stall", "task", "Lights in the Snow", "Find a festive village", finds("festive_village")),
     "reindeer": ("village_lights", "snow_lichen", "task", "Not Just a Horse", "Win a reindeer's trust", about("tame_animal", "reindeer")),
     "sweet_talk": ("village_lights", "small_red_lollipop", "task", "Sweet Talk", "Give a village child a lollipop", None),
+    "snowball_to_the_head": ("root", "minecraft:snowball", "task", "Heads Up", "Find out what goblins do when they are not fighting", None),
+    "caught_prankster": ("snowball_to_the_head", "minecraft:lead", "goal", "Not So Fast", "Get hold of a goblin before the joke is over", None),
     "please_do_not_wash": ("root", "pink_cotton_candy", "task", "Please Do Not Wash", "Watch a raccoon carry its cotton candy to the water", None),
     "fair_trade": ("please_do_not_wash", "minecraft:golden_apple", "task", "Fair Trade", "Offer a raccoon cotton candy for whatever it has in its mouth", None),
     "raccoon_friend": ("please_do_not_wash", "cotton_candy_rips", "goal", "Eat It Now", "Hand a raccoon its supper until it believes you", None),
