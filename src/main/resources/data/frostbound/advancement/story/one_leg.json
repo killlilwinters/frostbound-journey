@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:cherry_syrup_ice"
+    },
+    "title": {
+      "translate": "advancement.frostbound.one_leg"
+    },
+    "description": {
+      "translate": "advancement.frostbound.one_leg.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

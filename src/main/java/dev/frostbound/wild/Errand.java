@@ -1,0 +1,104 @@
+package dev.frostbound.wild;
+
+import java.util.EnumSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The way to where a scene is to be played. It is walked as every other way in the game, round trees and walls. The scene begins when the creature is there and never on the way. If there is no way it does not even set
+ * out; if it takes too long, because somebody has put a fence there or stands in the way, it gives up, and there is no scene this time.
+ */
+public final class Errand extends Goal {
+    private final PathfinderMob mob;
+    private @Nullable Vec3 spot;
+    private @Nullable Vec3 facing;
+    private double near, speed;
+    private int patience, stuck;
+    private Vec3 last = Vec3.ZERO;
+    private Runnable there = () -> {}, otherwise = () -> {};
+
+    public Errand(PathfinderMob mob) {
+        this.mob = mob;
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+    }
+
+    /**
+     * @param spot where its feet are to be
+     * @param facing what it looks at when it has arrived, or null
+     * @param near how far from the spot is near enough; 0.7 is as exact as walking gets
+     * @param patience after how many ticks it has had enough
+     * @param there what happens when it has arrived: an act begins
+     * @param otherwise what happens if it does not get there
+     * @return false if there is no way, and then nothing happens at all
+     */
+    public boolean begin(Vec3 spot, @Nullable Vec3 facing, double near, double speed, int patience, Runnable there, Runnable otherwise) {
+        if (mob.position().distanceToSqr(spot) > near * near) {
+            Path way = mob.getNavigation().createPath(BlockPos.containing(spot), 0);
+            if (way == null || !way.canReach()) return false;
+        }
+        this.spot = spot;
+        this.facing = facing;
+        this.near = near;
+        this.speed = speed;
+        this.patience = patience;
+        this.there = there;
+        this.otherwise = otherwise;
+        stuck = 0;
+        last = mob.position();
+        return true;
+    }
+
+    /** Is it on its way? */
+    public boolean busy() { return spot != null; }
+
+    /** It has changed its mind. */
+    public void forget() { spot = null; }
+
+    @Override public boolean canUse() { return spot != null; }
+    @Override public boolean requiresUpdateEveryTick() { return true; }
+
+    @Override
+    public void stop() {
+        mob.getNavigation().stop();
+        if (spot != null) end(otherwise);                                                                       // frightened, or called away
+    }
+
+    @Override
+    public void tick() {
+        if (spot == null) return;
+        double far = mob.position().distanceToSqr(spot);
+        if (far <= near * near && Math.abs(mob.getY() - spot.y) < 1) {
+            mob.getNavigation().stop();
+            if (facing != null) {
+                float yaw = (float) (Mth.atan2(facing.z - mob.getZ(), facing.x - mob.getX()) * Mth.RAD_TO_DEG) - 90;
+                mob.setYRot(yaw);
+                mob.yBodyRot = mob.yHeadRot = yaw;
+            }
+            end(there);
+            return;
+        }
+        if (patience % 20 == 0) {
+            stuck = mob.position().distanceToSqr(last) < 0.04 ? stuck + 1 : 0;
+            last = mob.position();
+        }
+        if (--patience <= 0 || stuck >= 4) {
+            mob.getNavigation().stop();
+            end(otherwise);
+            return;
+        }
+        if (mob.getNavigation().isDone()) {
+            if (far < 2.6) mob.getMoveControl().setWantedPosition(spot.x, spot.y, spot.z, speed);                  // a path ends a little before its last block does
+            else if (patience % 10 == 0) mob.getNavigation().moveTo(spot.x, spot.y, spot.z, 0, speed);
+        }
+    }
+
+    private void end(Runnable how) {
+        spot = null;
+        how.run();
+    }
+}

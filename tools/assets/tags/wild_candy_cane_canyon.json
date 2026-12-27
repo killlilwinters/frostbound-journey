@@ -1,0 +1,8 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:cane_crane"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:cane_crane"
+  ]
+}

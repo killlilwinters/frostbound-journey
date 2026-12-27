@@ -1,0 +1,11 @@
+{
+  "entity.frostbound.cane_crane": "Cane Crane",
+  "item.frostbound.cane_crane_spawn_egg": "Cane Crane Spawn Egg",
+  "subtitles.frostbound.entity.cane_crane.ambient": "Cane Crane clatters",
+  "subtitles.frostbound.entity.cane_crane.hurt": "Cane Crane hurts",
+  "subtitles.frostbound.entity.cane_crane.death": "Cane Crane dies",
+  "subtitles.frostbound.entity.cane_crane.tug": "Something is stuck",
+  "subtitles.frostbound.entity.cane_crane.plop": "Something comes unstuck",
+  "advancement.frostbound.one_leg": "One Leg",
+  "advancement.frostbound.one_leg.description": "Watch a Cane Crane find out that syrup is colder than it looks"
+}

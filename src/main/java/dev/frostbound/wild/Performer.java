@@ -1,0 +1,20 @@
+package dev.frostbound.wild;
+
+import com.geckolib.animatable.GeoEntity;
+import net.minecraft.server.level.ServerLevel;
+
+/** A creature with acts: the scene of a fairy-tale animal, the special attack of a monster. {@link WildAnimal} and {@link WildMonster} are ready to use; whoever has to extend another class of the game (a spider, a
+ * slime) implements this with an {@link Acts} of its own. */
+public interface Performer extends GeoEntity {
+    Acts acts();
+
+    /** Every tick of an act on the server, {@code gone} = 0, 1, 2 ... {@link Act#ticks()} - 1. Particles, sounds, blows and the next act belong here. */
+    default void onAct(ServerLevel level, Act act, int gone) {}
+
+    /** The act has run its whole length. A new act may be started from here: this is how scenes of several parts are made. */
+    default void onActEnd(ServerLevel level, Act act) {}
+
+    /** Begins what this creature is known for, if everything it takes is here (water it can get to, a second one, a target). If it has to walk there first, the scene begins when it has arrived ({@link Errand}).
+     * False, and nothing has happened, if not. {@code /frostbound scene} asks for it too. */
+    boolean perform(ServerLevel level);
+}
