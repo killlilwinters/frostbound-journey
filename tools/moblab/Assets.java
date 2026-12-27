@@ -181,5 +181,6 @@ final class Skin {
         BufferedImage image=ImageIO.read(new ByteArrayInputStream(data));
         pixels=image.getRGB(0,0,w,h,null,0,w);
     }
+    Skin(int w,int h,int[] pixels) { this.w=w; this.h=h; this.pixels=pixels; }
     Skin(int argb) { w=h=1; pixels=new int[]{argb}; }
 }

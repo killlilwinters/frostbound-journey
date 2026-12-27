@@ -25,6 +25,8 @@ public final class Moblab {
     static {
         tool("list","List rigs and clips in seconds (* loops). Give mob for bone names.","mob","");
         tool("texture","Label atlas islands. Gray is unused, pink is clear inside a face.","mob variant","mob");
+        tool("scene","Storyboard a scene from a checkout-relative JSON file. Set frames=1 for a single moment.","scene time"+CAMERA+SHEET,"scene");
+        tool("film","Write APNG and return a contact sheet. Supply mob or a scene file. fps controls motion, frames controls the sheet.","mob scene fps"+POSE+CAMERA+SHEET,"");
         tool("check","Inspect UVs, texture, pose and motion. Optionally select one animation, give walking speed in blocks/s, or request details.","mob"+POSE+" speed samples details","mob");
         tool("picture","Render a pose. Use animation=walk+attack.swing@0.8 for layers, time in seconds, view=front/side/back/top/three_quarter or yaw and pitch in degrees.","mob"+POSE+CAMERA,"mob");
         tool("pick","Repeat picture arguments with x,y from its top left to identify the visible bone, cube, face and atlas texel.","mob"+POSE+CAMERA+" x y","mob x y");
@@ -60,6 +62,12 @@ public final class Moblab {
         switch(name) {
             case "list" -> message=Preview.list(assets,o);
             case "check" -> message=new Check().run(assets,o);
+            case "scene","film" -> {
+                if(name.equals("film") && !o.has("frames")) o.addProperty("frames",6);
+                Preview p=new Preview(assets,o,true);
+                image=p.sheet();
+                if(name.equals("film")) message+="\n"+Png.film(p);
+            }
             case "texture" -> {
                 Atlas atlas=new Atlas(assets.rig(message,str(o,"variant","")),new Check());
                 image=atlas.image(); message=atlas.summary();
@@ -98,7 +106,7 @@ public final class Moblab {
     }
     static byte[] png(BufferedImage img) throws IOException {
         var out=new ByteArrayOutputStream();
-        ImageIO.write(img,"png",out);
+        try(Png png=new Png(out,img.getWidth(),img.getHeight(),1,1)) { png.frame(img); }
         return out.toByteArray();
     }
     static Object error(int code,String msg,JsonElement id) {

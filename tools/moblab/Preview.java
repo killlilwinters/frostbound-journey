@@ -14,6 +14,7 @@ class Preview {
     final JsonObject o;
     final List<Rig> rigs=new ArrayList<>();
     final String view;
+    final Scene scene;
     final double time,duration;
     final int size;
     String hit;
@@ -23,15 +24,17 @@ class Preview {
         view=str(o,"yaw",str(o,"view","three_quarter"));
         time=num(o,"time",0);
         size=count(o,"size",sheet?288:640,64,sheet?640:1280);
-        if(!o.has("scene")) {
+        scene=o.has("scene")?new Scene(assets,o.get("scene")):null;
+        if(scene==null) {
             String[] names=str(o,"mob","").split(",");
             require(names.length<=10,"At most ten creatures");
             for(String n:names) rigs.add(assets.rig(n.trim(),str(o,"variant","")));
         }
-        duration=num(o,"duration",rigs.isEmpty()?2:rigs.getFirst().duration(rigs.getFirst().animation(o)));
+        duration=num(o,"duration",scene!=null?num(scene.data,"duration",2):rigs.getFirst().duration(rigs.getFirst().animation(o)));
         require(duration>0 && duration<=3600,"Invalid duration");
     }
     List<Quad> geometry(double seconds,Camera cam) throws IOException {
+        if(scene!=null) return scene.geometry(seconds);
         List<Quad> result=new ArrayList<>();
         double edge=Double.NEGATIVE_INFINITY;
         for(Rig rig:rigs) {
