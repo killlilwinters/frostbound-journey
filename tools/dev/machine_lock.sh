@@ -26,7 +26,9 @@ unlock_machine() {
 machine_lock() {
   local what="$1" shown="" now="" pid first until=$(( $(date +%s) + ${LOCK_WAIT_MINUTES:-90} * 60 ))
   mkdir -p "$QUEUE"
-  TICKET="$QUEUE/$(date +%s%N)-$$"
+  local stamp; stamp=$(date +%s%N)
+  [ -z "${LOCK_FIRST:-}" ] || stamp=${stamp#?}            # LOCK_FIRST=1: to the head of the queue. For the one who leads the others, and only for short things.
+  TICKET="$QUEUE/$stamp-$$"
   echo "$what" > "$TICKET"
   trap unlock_machine EXIT
   trap 'exit 130' INT TERM

@@ -6,6 +6,14 @@
 - **A game never runs next to a build, a test run or another game.** Everything that starts Minecraft goes through the same lock: `gradlew_locked.sh runAutoshot`, or
   `tools/dev/game_locked.sh <command>` for a game started by hand. First come, first served, across all checkouts (`tools/dev/machine_lock.sh`). It also waits while somebody
   is playing on this computer. Waiting can take many minutes, so start such commands in the background.
+- **Worldlab (`tools/worldlab`, `src/lab`): making pieces of world and inspecting them without a game window and without screenshots.** A server without players makes only the places that were asked
+  for and writes down every block, what the game itself says about it, and which line of our code put it there. The rest is Python and answers in seconds. It is an MCP server (`worldlab` in T3 Code,
+  `worldlab.py serve`) and a command: `python tools/worldlab/worldlab.py help`. The usual way: `generate name=w1 want="structures;sites;cathedral;realm"`, `job name=w1` until it is finished, `places`, `check`,
+  and then `who`, `plan`, `section`, `view` for whatever looks wrong. `compare a=old b=new` shows what a change of the code did to the same seed.
+  - `src/lab` is a second little mod (`frostboundlab`) that only this server loads; it is never part of the jar. It may use mixins, the mod itself may not. One of them watches `WorldGenRegion.setBlock`, one
+    `Canvas.set`, so new builders need no hooks.
+  - The rules are in `tools/worldlab/rules.py`, one function each. What is meant to be so goes into `tools/worldlab/meant.txt` with the reason, and is then left out.
+  - The worlds lie in `run/lab/worlds`. They can be deleted at any time.
 - `tools/dev/scan_world.py <save>/dimensions/minecraft/overworld/region` walks through a saved world without the game (about 45 seconds for 6000 chunks) and lists panes
   and fences that do not join, stairs and ladders under a ceiling, blocked doors, chests that cannot open, walled-in fires and things that hang on nothing.
 - Check order: `compileJava`, then `runGameTestServer` (must end with "All N required tests passed").

@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.frostbound.lab.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["CanvasMixin", "RegionMixin", "PoolElementMixin"],
+  "injectors": {"defaultRequire": 1}
+}

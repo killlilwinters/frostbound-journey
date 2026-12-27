@@ -323,6 +323,12 @@ class Scene:
                     self.creatures.append((one["id"].split(":")[1], one["Pos"], one))
         if unknown:
             print("not drawn:", *sorted(unknown))
+        self.finish(cut)
+        print(f"{size} blocks, {len(self.states)} states, {missing} chunks missing, {len(self.creatures)} creatures")
+
+    def finish(self, cut=None):
+        """Once ids, sky and lamp are filled in: what the rays need to know."""
+        size = self.high - self.low
         if cut is not None:                                    # take the roofs off, to look into the rooms from above
             self.ids[:, cut - self.low[1]:] = 0
             self.sky[:] = 15
@@ -344,7 +350,6 @@ class Scene:
                 b[:-1] |= a[1:]
                 grown = np.swapaxes(b, 0, axis)
             near = grown
-        print(f"{size} blocks, {len(self.states)} states, {missing} chunks missing, {len(self.creatures)} creatures")
 
     def ground(self, x, z):
         column = np.nonzero(self.solid[x - self.low[0], :, z - self.low[2]])[0]
@@ -401,8 +406,11 @@ class Scene:
         colour, left, last = np.zeros((n, 3)), np.ones(n), np.full(n, float(far))
         body = self.meet_creatures(eye, d, far)
         o, size = eye - self.low, np.array(self.ids.shape)
-        live, t, cell = np.arange(n), np.zeros(n), np.repeat(np.floor(o).astype(int)[None], n, 0)
-        axis, was = np.full(n, 1), np.zeros(n, np.uint16)
+        a, b = -o / d, (size - o) / d                          # a camera outside of the box begins where its rays enter it
+        t = np.clip(np.minimum(a, b).max(1), 0, None)
+        t[t > 0] += 1e-6
+        live, cell = np.arange(n), np.floor(o + d * t[:, None]).astype(int)
+        axis, was = np.where(t > 0, np.minimum(a, b).argmax(1), 1), np.zeros(n, np.uint16)
         sign = np.where(d > 0, 1, -1)
 
         def paint(rays, colours, alpha, light, distance):

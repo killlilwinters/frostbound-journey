@@ -1,0 +1,12 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="frostboundlab"
+version="1"
+displayName="Frostbound world lab"
+description='''Dev only, never part of the mod's jar: writes down who places which block while a world is made, and lets tools/worldlab look at it.'''
+
+[[mixins]]
+config="frostboundlab.mixins.json"
