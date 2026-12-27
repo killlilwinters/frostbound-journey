@@ -42,10 +42,14 @@
     "frostbound:the_snuffer",
     "frostbound:cane_crane",
     "frostbound:crookback",
+    "frostbound:truffle_pig",
+    "frostbound:the_unset",
     "frostbound:wind_up_hare",
     "frostbound:frozen_jack",
     "frostbound:sugar_glider",
     "frostbound:carder",
+    "frostbound:chandelier_jelly",
+    "frostbound:the_lure",
     "frostbound:fir_hedgehog",
     "frostbound:hollow_caroler",
     "frostbound:bosun_seal",
@@ -58,6 +62,8 @@
     "frostbound:stale_man",
     "frostbound:pipe_ferret",
     "frostbound:the_fitter",
+    "frostbound:mallow_bear",
+    "frostbound:tall_tale",
     "frostbound:comet_fox",
     "frostbound:the_starless",
     "frostbound:fiddle_cricket",
@@ -77,6 +83,8 @@
     "frostbound:lantern_squirrel",
     "frostbound:garland",
     "frostbound:bookworm",
-    "frostbound:the_overdue"
+    "frostbound:the_overdue",
+    "frostbound:keg_dog",
+    "frostbound:the_switchman"
   ]
 }

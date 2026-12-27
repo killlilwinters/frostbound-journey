@@ -137,6 +137,18 @@
     },
     "frostbound:the_fitter": {
       "acceptable_villager_distance": 8.0
+    },
+    "frostbound:the_unset": {
+      "acceptable_villager_distance": 9.0
+    },
+    "frostbound:the_lure": {
+      "acceptable_villager_distance": 8.0
+    },
+    "frostbound:tall_tale": {
+      "acceptable_villager_distance": 10.0
+    },
+    "frostbound:the_switchman": {
+      "acceptable_villager_distance": 12.0
     }
   }
 }
