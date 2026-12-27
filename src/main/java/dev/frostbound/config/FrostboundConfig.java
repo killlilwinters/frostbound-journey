@@ -62,7 +62,6 @@ public final class FrostboundConfig {
         // Frost King (spec §15)
         public final ModConfigSpec.IntValue frostKingBaseHealth;
         public final ModConfigSpec.IntValue frostKingHealthPerExtraPlayer;
-        public final ModConfigSpec.IntValue frostKingScalingRadius;
         public final ModConfigSpec.DoubleValue frostKingShieldReduction;
         // Santa's Cloud Realm (spec §13)
         public final ModConfigSpec.IntValue voidUpdraftY;
@@ -141,9 +140,7 @@ public final class FrostboundConfig {
 
             b.comment("The Frost King").push("frostKing");
             frostKingBaseHealth = b.defineInRange("baseHealth", 500, 1, 100000);
-            frostKingHealthPerExtraPlayer = b.defineInRange("healthPerExtraPlayer", 225, 0, 100000);
-            frostKingScalingRadius = b.comment("Players within this many blocks count toward health scaling.")
-                .defineInRange("scalingRadius", 64, 8, 512);
+            frostKingHealthPerExtraPlayer = b.comment("Added for every further player in his hall.").defineInRange("healthPerFurtherPlayer", 260, 0, 100000);
             frostKingShieldReduction = b.comment("Phase 2 Permafrost Aegis damage reduction while any pylon stands.")
                 .defineInRange("shieldReduction", 0.90, 0.0, 1.0);
             b.pop();

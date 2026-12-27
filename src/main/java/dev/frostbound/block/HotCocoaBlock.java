@@ -1,5 +1,6 @@
 package dev.frostbound.block;
 
+import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.registry.ModEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,9 +26,10 @@ public class HotCocoaBlock extends LiquidBlock {
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean isPrecise) {
         super.entityInside(state, level, pos, entity, effects, isPrecise);
         if (!level.isClientSide() && entity instanceof LivingEntity living) {
+            int seconds = FrostboundConfig.SERVER.cozyRegenerationSeconds.get();
             MobEffectInstance current = living.getEffect(ModEffects.COZY_REGENERATION);
-            if (current == null || current.getDuration() < 20 * 55) {
-                living.addEffect(new MobEffectInstance(ModEffects.COZY_REGENERATION, 20 * 60, 0, true, true, true));
+            if (seconds > 0 && (current == null || current.getDuration() <= 20 * Math.max(0, seconds - 5))) {
+                living.addEffect(new MobEffectInstance(ModEffects.COZY_REGENERATION, 20 * seconds, 0, true, true, true));
             }
         }
     }

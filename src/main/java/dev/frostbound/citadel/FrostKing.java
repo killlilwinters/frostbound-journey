@@ -3,6 +3,7 @@ package dev.frostbound.citadel;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import dev.frostbound.castle.SantaCitadel;
+import dev.frostbound.config.FrostboundConfig;
 import dev.frostbound.effect.ChilledEffect;
 import dev.frostbound.entity.MobSounds;
 import dev.frostbound.entity.ai.HeavyAttackGoal;
@@ -271,7 +272,7 @@ public class FrostKing extends LegionMob {
         Advances.grant(arena().fighters(level), "great_hall");
     }
 
-    private static double might(int heads) { return 500.0 + (heads - 1) * 260.0; }
+    private static double might(int heads) { return FrostboundConfig.SERVER.frostKingBaseHealth.get() + (heads - 1.0) * FrostboundConfig.SERVER.frostKingHealthPerExtraPlayer.get(); }
 
     /** Friends who come late make him stronger, by as much as he has left. Those who fall do not make him weaker. */
     private void gather(int heads) {
@@ -439,7 +440,8 @@ public class FrostKing extends LegionMob {
         if (mood == Mood.AWAKENING || source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_FREEZING)) return false;
         if (mood == Mood.SHIELDED) {
             boolean hearthfire = source.getEntity() instanceof LivingEntity attacker && attacker.hasEffect(ModEffects.HEARTHFIRE);
-            damage *= hearthfire ? 0.25F : 0.1F;
+            float through = 1.0F - FrostboundConfig.SERVER.frostKingShieldReduction.get().floatValue();
+            damage *= hearthfire ? Math.min(1.0F, 2.5F * through) : through;
             playSound(CitadelSounds.vanilla("block.glass.hit"), 1.0F, 0.6F);
         } else if (mood == Mood.STUNNED) {
             damage *= 1.5F;
