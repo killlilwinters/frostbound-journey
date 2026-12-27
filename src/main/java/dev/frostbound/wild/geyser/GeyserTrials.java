@@ -79,8 +79,8 @@ public final class GeyserTrials {
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It hangs in the air"))
             .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It finds no vent"))
-            .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.WAIT), "It does not get there"))
-            .thenExecute(() -> t.assertTrue(one.position().distanceTo(Vec3.atBottomCenterOf(vent.above())) < 0.3, "It waits beside it"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.WAIT) || one.acts().is(GeyserOtter.RISE), "It does not get there: " + t.relativeVec(one.position()) + " " + one.acts().now() + (one.vent() == null ? ", it has given up" : "")))
+            .thenExecute(() -> t.assertTrue(one.position().subtract(Vec3.atBottomCenterOf(vent.above())).horizontalDistance() < 0.3, "It waits beside it"))      // or it goes up at once: the geyser does not wait
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.RISE), "It does not go up"))
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.FLOAT), "It does not come down: " + one.acts().now()))
             .thenExecute(() -> t.assertTrue(top[0] > 16 && top[0] < 30, "It has been " + top[0] + " blocks high"))

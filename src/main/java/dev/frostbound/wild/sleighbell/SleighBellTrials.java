@@ -1,14 +1,22 @@
 package dev.frostbound.wild.sleighbell;
 
+import dev.frostbound.Frostbound;
 import dev.frostbound.wild.WildTests;
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -20,6 +28,9 @@ public final class SleighBellTrials {
         tests.register("wild_sleighbell_owl", () -> SleighBellTrials::owl);
         tests.register("wild_sleighbell_owl_no_way", () -> SleighBellTrials::owlNoWay);
         tests.register("wild_sleighbell_owl_watched", () -> SleighBellTrials::owlWatched);
+        tests.register("wild_sleighbell_owl_post", () -> SleighBellTrials::owlPost);
+        tests.register("wild_sleighbell_owl_post_late", () -> SleighBellTrials::owlPostLate);
+        tests.register("wild_sleighbell_owl_post_table", () -> SleighBellTrials::owlPostTable);
         tests.register("wild_sleighbell_hounds", () -> SleighBellTrials::hounds);
         tests.register("wild_sleighbell_hounds_no_way", () -> SleighBellTrials::houndsNoWay);
         tests.register("wild_sleighbell_hounds_jump", () -> SleighBellTrials::houndsJump);
@@ -43,9 +54,10 @@ public final class SleighBellTrials {
         for (int z = 1; z <= 13; z++) for (int y = 2; y <= 8; y++) if (z < 8 || y > 5) t.setBlock(new BlockPos(4, y, z), Blocks.STONE);
         ServerPlayer one = reader(t, new Vec3(12.5, 2, 3.5));
         PostalOwl owl = t.spawn(SleighBellLife.POSTAL_OWL.get(), new BlockPos(2, 2, 3));
+        owl.nextPost = Long.MAX_VALUE;                                                                             // nothing for you today
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(owl.onGround(), "It hangs in the air"))
-            .thenExecute(() -> t.assertTrue(owl.perform(t.getLevel()), "It does not find the way through the gap"))
+            .thenWaitUntil(() -> t.assertTrue(owl.errand().busy() || owl.perform(t.getLevel()), "It does not find the way through the gap"))      // the places it thinks of are left to chance
             .thenWaitUntil(() -> {
                 t.assertTrue(owl.acts().busy(), "It is still on its way");
                 t.assertTrue(owl.acts().is(PostalOwl.WATCH) && one.hasLineOfSight(owl), "It began where nobody sees it: " + t.relativeVec(owl.position()));
@@ -59,12 +71,76 @@ public final class SleighBellTrials {
             .thenSucceed();
     }
 
+    /** It has just sealed the letter, and it is for whoever has watched it. */
+    private static PostalOwl postman(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        PostalOwl owl = t.spawn(SleighBellLife.POSTAL_OWL.get(), new BlockPos(3, 2, 3));
+        owl.letter(new ItemStack(Items.FILLED_MAP));
+        return owl;
+    }
+
+    private static boolean delivered(GameTestHelper t, ServerPlayer one) {
+        return one.getInventory().contains(stack -> stack.is(Items.FILLED_MAP)) || t.getLevel().getEntitiesOfClass(ItemEntity.class, one.getBoundingBox().inflate(3)).stream().anyMatch(item -> item.getItem().is(Items.FILLED_MAP));
+    }
+
+    /** It looks at the address, flies to them, sits down before them and lets go of it: once, and then not again today. */
+    private static void owlPost(GameTestHelper t) {
+        PostalOwl owl = postman(t);
+        ServerPlayer one = reader(t, new Vec3(10.5, 2, 9.5));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(owl.onGround(), "It hangs in the air"))
+            .thenExecute(() -> owl.acts().start(PostalOwl.SEAL))
+            .thenWaitUntil(() -> t.assertTrue(owl.acts().is(PostalOwl.ADDRESS), "It does not read the address"))
+            .thenWaitUntil(() -> t.assertTrue(owl.acts().is(PostalOwl.DELIVER), "It does not come: " + t.relativeVec(owl.position())))
+            .thenExecute(() -> t.assertTrue(owl.distanceTo(one) > 1 && owl.distanceTo(one) < 4 && !delivered(t, one), "It delivers from " + owl.distanceTo(one) + " blocks away"))
+            .thenWaitUntil(() -> t.assertTrue(owl.onGround() && owl.acts().is(PostalOwl.DELIVER) && !delivered(t, one), "It does not sit down"))
+            .thenWaitUntil(() -> t.assertTrue(!owl.hasLetter() && delivered(t, one), "It keeps the letter"))
+            .thenExecute(() -> t.assertTrue(owl.nextPost > t.getLevel().getGameTime() + 20000, "It has another one right away"))
+            .thenWaitUntil(() -> t.assertFalse(owl.acts().busy(), "It stands there saluting forever"))
+            .thenExecute(() -> home(t, one))
+            .thenSucceed();
+    }
+
+    /** They walk on while it is in the air. It comes after them. */
+    private static void owlPostLate(GameTestHelper t) {
+        PostalOwl owl = postman(t);
+        ServerPlayer one = reader(t, new Vec3(10.5, 2, 9.5));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(owl.onGround(), "It hangs in the air"))
+            .thenExecute(() -> owl.acts().start(PostalOwl.SEAL))
+            .thenWaitUntil(() -> t.assertTrue(owl.acts().is(PostalOwl.ADDRESS), "It does not read the address"))
+            .thenWaitUntil(() -> t.assertTrue(owl.errand().busy(), "It does not set out"))
+            .thenExecute(() -> one.snapTo(t.absoluteVec(new Vec3(3.5, 2, 11.5))))
+            .thenWaitUntil(() -> t.assertTrue(owl.acts().is(PostalOwl.DELIVER) && owl.distanceTo(one) < 4, "It does not come after them: " + t.relativeVec(owl.position())))
+            .thenWaitUntil(() -> t.assertTrue(!owl.hasLetter() && delivered(t, one), "It keeps the letter"))
+            .thenExecute(() -> home(t, one))
+            .thenSucceed();
+    }
+
+    /** There is a table for what is in the letters; and an owl that has had one today flies away as ever. */
+    private static void owlPostTable(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        PostalOwl owl = t.spawn(SleighBellLife.POSTAL_OWL.get(), new BlockPos(3, 2, 3));
+        owl.nextPost = Long.MAX_VALUE;
+        ServerPlayer one = reader(t, new Vec3(10.5, 2, 9.5));
+        for (String table : List.of("owl_post", "owl_post_gift", "gifts/map_village", "gifts/map_camp", "gifts/map_outpost", "gifts/map_light"))
+            t.assertTrue(t.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id(table))) != LootTable.EMPTY, "There is no table " + table);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(owl.onGround(), "It hangs in the air"))
+            .thenExecute(() -> owl.acts().start(PostalOwl.SEAL))
+            .thenWaitUntil(() -> t.assertFalse(owl.acts().is(PostalOwl.SEAL), "It never stops stamping"))
+            .thenExecute(() -> t.assertFalse(owl.acts().is(PostalOwl.ADDRESS) || owl.hasLetter(), "It has got another one"))
+            .thenExecute(() -> home(t, one))
+            .thenSucceed();
+    }
+
     /** In a cage of glass: it does not even try. */
     private static void owlNoWay(GameTestHelper t) {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
         for (int x = 1; x <= 3; x++) for (int z = 2; z <= 4; z++) for (int y = 2; y <= 4; y++) if (x != 2 || z != 3 || y == 4) t.setBlock(new BlockPos(x, y, z), Blocks.GLASS);
         ServerPlayer one = reader(t, new Vec3(12.5, 2, 7.5));
         PostalOwl owl = t.spawn(SleighBellLife.POSTAL_OWL.get(), new BlockPos(2, 2, 3));
+        owl.nextPost = Long.MAX_VALUE;                                                                             // nothing for you today
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(owl.onGround(), "It hangs in the air"))
             .thenExecute(() -> t.assertFalse(owl.perform(t.getLevel()), "It thinks it can fly through glass"))
@@ -79,9 +155,10 @@ public final class SleighBellTrials {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
         ServerPlayer one = reader(t, new Vec3(12.5, 2, 7.5));
         PostalOwl owl = t.spawn(SleighBellLife.POSTAL_OWL.get(), new BlockPos(2, 2, 7));
+        owl.nextPost = Long.MAX_VALUE;                                                                             // nothing for you today
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(owl.onGround(), "It hangs in the air"))
-            .thenExecute(() -> t.assertTrue(owl.perform(t.getLevel()), "It does not find a place"))
+            .thenWaitUntil(() -> t.assertTrue(owl.errand().busy() || owl.perform(t.getLevel()), "It does not find a place"))
             .thenWaitUntil(() -> t.assertTrue(owl.acts().is(PostalOwl.READ) && owl.acts().gone() > 12, "It does not read"))
             .thenExecute(() -> one.snapTo(owl.position().add(1.2, 0, 0)))
             .thenIdle(3)

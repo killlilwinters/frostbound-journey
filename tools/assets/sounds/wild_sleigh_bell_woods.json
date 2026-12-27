@@ -87,6 +87,28 @@
       }
     ]
   },
+  "entity.postal_owl.yours": {
+    "subtitle": "subtitles.frostbound.entity.postal_owl.yours",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.imitate.ghast",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.postal_owl.handed": {
+    "subtitle": "subtitles.frostbound.entity.postal_owl.handed",
+    "sounds": [
+      {
+        "name": "minecraft:item.bundle.remove_one",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1
+      }
+    ]
+  },
   "entity.trace_hound.ambient": {
     "subtitle": "subtitles.frostbound.entity.trace_hound.ambient",
     "sounds": [

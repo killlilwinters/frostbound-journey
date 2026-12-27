@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/secrecy_of_the_post",
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "translate": "advancement.frostbound.return_to_sender"
+    },
+    "description": {
+      "translate": "advancement.frostbound.return_to_sender.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

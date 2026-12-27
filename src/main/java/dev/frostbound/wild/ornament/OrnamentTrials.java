@@ -46,7 +46,7 @@ public final class OrnamentTrials {
             .thenWaitUntil(() -> t.assertTrue(one.onGround() && other.onGround(), "They hang in the air"))
             .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "They do not find each other"))
             .thenWaitUntil(() -> {
-                t.assertTrue(one.acts().busy() || other.acts().busy(), "They are still on their way");
+                t.assertTrue(one.acts().busy() || other.acts().busy(), "They are still on their way: " + t.relativeVec(one.position()) + ", " + t.relativeVec(other.position()) + (one.swapping() ? "" : ", and have given up"));
                 t.assertTrue(one.acts().is(BaubleHermit.SHOW) && other.acts().is(BaubleHermit.TAP) && one.distanceTo(other) < 1.9, "They began too early, " + one.distanceTo(other) + " apart");
             })
             .thenWaitUntil(() -> t.assertTrue(one.isBare() && other.isBare() && all(t, HermitBauble.class).size() == 2, "They do not get out"))

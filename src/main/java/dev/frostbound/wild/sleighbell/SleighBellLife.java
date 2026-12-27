@@ -16,7 +16,7 @@ public final class SleighBellLife {
     public static final DeferredHolder<EntityType<?>, EntityType<TraceHound>> TRACE_HOUND = Wild.monster(LAND, "trace_hound", TraceHound::new, TraceHound::traits, Wild.anytime(),
         b -> b.sized(0.7F, 1.0F).eyeHeight(0.85F).clientTrackingRange(8).updateInterval(1));
     static final DeferredHolder<SoundEvent, SoundEvent> OPEN = Wild.sound("entity.postal_owl.open"), LINE = Wild.sound("entity.postal_owl.line"), SHOCK = Wild.sound("entity.postal_owl.shock"),
-        STAMP = Wild.sound("entity.postal_owl.stamp"), FLAP = Wild.sound("entity.postal_owl.flap"), JINGLE = Wild.sound("entity.trace_hound.jingle"), HUSH = Wild.sound("entity.trace_hound.hush"),
+        STAMP = Wild.sound("entity.postal_owl.stamp"), YOURS = Wild.sound("entity.postal_owl.yours"), HANDED = Wild.sound("entity.postal_owl.handed"), FLAP = Wild.sound("entity.postal_owl.flap"), JINGLE = Wild.sound("entity.trace_hound.jingle"), HUSH = Wild.sound("entity.trace_hound.hush"),
         RUN = Wild.sound("entity.trace_hound.run"), TRIP = Wild.sound("entity.trace_hound.trip"), SNAG = Wild.sound("entity.trace_hound.snag"), HOWL = Wild.sound("entity.trace_hound.howl");
 
     private SleighBellLife() {}

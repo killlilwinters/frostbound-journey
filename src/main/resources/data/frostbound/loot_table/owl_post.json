@@ -1,0 +1,47 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "modifier": {
+        "type": "minecraft:set_lore",
+        "lore": [
+          {
+            "translate": "item.frostbound.owl_post.1",
+            "color": "gray",
+            "italic": true
+          }
+        ],
+        "mode": "append"
+      },
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "frostbound:gifts/map_village",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "frostbound:gifts/map_camp",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "frostbound:gifts/map_outpost",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "frostbound:gifts/map_light",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:loot_table",
+          "value": "frostbound:owl_post_gift",
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "random_sequence": "frostbound:owl_post"
+}

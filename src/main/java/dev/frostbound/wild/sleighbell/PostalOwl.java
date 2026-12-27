@@ -1,6 +1,7 @@
 package dev.frostbound.wild.sleighbell;
 
 import com.geckolib.animation.RawAnimation;
+import dev.frostbound.Frostbound;
 import dev.frostbound.citadel.Advances;
 import dev.frostbound.wild.Act;
 import dev.frostbound.wild.WildAnimal;
@@ -11,8 +12,12 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -22,23 +27,46 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * It carries the post, and it is honest, except for this: it cannot leave a letter alone. It sits down where it thinks that nobody sees it, looks to the left, to the right and all the way round, opens the letter and
  * reads it, line by line, faster and faster. Then it cannot believe what it has read. It seals the letter again, stamps on it until nobody can tell, and is gone.
+ *
+ * <p>Unless it looks at the address while it puts the letter away, and it is that of the one who has been watching all this time. Then there is nothing for it but to deliver it, and to look at the sky. In the letter is a map.
  */
 public class PostalOwl extends WildAnimal {
-    static final Act WATCH = Act.still("misc.watch", 64), OPEN = Act.still("misc.open", 36), READ = Act.still("misc.read", 68), SHOCK = Act.still("misc.shock", 36), SEAL = Act.still("misc.seal", 56);
+    static final Act WATCH = Act.still("misc.watch", 64), OPEN = Act.still("misc.open", 36), READ = Act.still("misc.read", 68), SHOCK = Act.still("misc.shock", 36), SEAL = Act.still("misc.seal", 56),
+        ADDRESS = Act.still("misc.address", 60), DELIVER = Act.still("misc.deliver", 66);
     private static final RawAnimation FLY = RawAnimation.begin().thenLoop("misc.fly");
     /** Somebody this near can read along. Whoever sneaks gets nearer. */
     private static final double NOSY = 2.4, QUIET = 1.4;
 
+    /** One letter in so many is for whoever is looking; and one owl has no more than one of those a day. */
+    private static final int YOURS = 4, DAY = 24000;
+    /** When it lets go of it, how far from somebody it sits down for that, and how often it flies after them. */
+    private static final int HANDED = 35, AFTER = 4;
+    private static final double BEFORE = 2.2;
+    private static final ResourceKey<LootTable> POST = ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id("owl_post"));
+
     private Vec3 seat = Vec3.ZERO;
+    /** What is in the letter that is to be delivered, to whom, and when there may be the next one. */
+    private ItemStack post = ItemStack.EMPTY;
+    private @Nullable Player to;
+    private int tries;
+    long nextPost;
 
     public PostalOwl(EntityType<? extends PostalOwl> type, Level level) {
         super(type, level);
@@ -50,7 +78,7 @@ public class PostalOwl extends WildAnimal {
         return createAnimalAttributes().add(Attributes.MAX_HEALTH, 8).add(Attributes.FLYING_SPEED, 0.5).add(Attributes.MOVEMENT_SPEED, 0.2).add(Attributes.FOLLOW_RANGE, 48);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {WATCH, OPEN, READ, SHOCK, SEAL}; }
+    @Override protected Act[] repertoire() { return new Act[] {WATCH, OPEN, READ, SHOCK, SEAL, ADDRESS, DELIVER}; }
 
     @Override
     protected void registerGoals() {
@@ -125,7 +153,23 @@ public class PostalOwl extends WildAnimal {
         } else if (act == SEAL && (gone == 16 || gone == 21 || gone == 27)) {
             playSound(SleighBellLife.STAMP.get(), 0.6F, 0.9F + (gone - 16) * 0.02F);
             level.sendParticles(ParticleTypes.SNOWFLAKE, getX() + getForward().x * 0.4, getY() + 0.1, getZ() + getForward().z * 0.4, 4, 0.15, 0.05, 0.15, 0.02);
+        } else if (act == ADDRESS) {
+            turn(12, gone);
+            if (gone == 9 || gone == 53) playSound(SleighBellLife.LINE.get(), 0.6F, 0.8F);
+            if (gone == 42) playSound(SleighBellLife.YOURS.get(), 0.8F, 1);
+        } else if (act == DELIVER) {
+            turn(HANDED, gone);
+            if (gone == 9) playSound(SleighBellLife.LINE.get(), 0.6F, 0.8F);
+            if (gone == HANDED) handOver(level);
         }
+    }
+
+    /** It looks at whoever this is about, for as long as it can bear to. */
+    private void turn(int until, int gone) {
+        if (to == null || gone > until) return;
+        float yaw = Mth.approachDegrees(getYRot(), (float) (Mth.atan2(to.getZ() - getZ(), to.getX() - getX()) * Mth.RAD_TO_DEG) - 90, 14);
+        setYRot(yaw);
+        yBodyRot = yHeadRot = yaw;
     }
 
     @Override
@@ -135,7 +179,63 @@ public class PostalOwl extends WildAnimal {
         } else if (act == OPEN) acts().start(READ);
         else if (act == READ) acts().start(SHOCK);
         else if (act == SHOCK) acts().start(SEAL);
-        else if (act == SEAL) away(level);
+        else if (act == SEAL) {
+            if (isForYou(level)) acts().start(ADDRESS);
+            else away(level);
+        } else if (act == ADDRESS) {
+            tries = AFTER;
+            bring(level);
+        } else if (act == DELIVER) away(level);
+    }
+
+    // ------------------------------------------------------------------------- and now and then it is for you
+    /** Is there something in it that is worth the way? The table knows what there is around here; if there is nothing the letter was for somebody else. */
+    private boolean isForYou(ServerLevel level) {
+        to = level.getNearestPlayer(this, AUDIENCE);
+        if (to == null) return false;
+        if (post.isEmpty() && level.getGameTime() >= nextPost && random.nextInt(YOURS) == 0) {
+            LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, position()).withParameter(LootContextParams.THIS_ENTITY, this).create(LootContextParamSets.CHEST);
+            level.getServer().reloadableRegistries().getLootTable(POST).getRandomItems(params).stream().filter(stack -> !stack.isEmpty()).findFirst().ifPresent(this::letter);
+        }
+        return !post.isEmpty();
+    }
+
+    void letter(ItemStack what) { post = what; }
+
+    boolean hasLetter() { return !post.isEmpty(); }
+
+    /** To a place right before them, if there is one, or else beside or behind them. Whoever walks on is flown after, but not for ever: then they get it another time. */
+    private void bring(ServerLevel level) {
+        if (to == null || !to.isAlive() || to.isRemoved() || to.level() != level || to.isSpectator() || tries-- <= 0) {
+            away(level);
+            return;
+        }
+        Vec3 view = Vec3.directionFromRotation(0, to.getYRot());
+        for (float aside : new float[] {0, 35, -35, 70, -70, 110, -110, 180}) {
+            Vec3 at = to.position().add(view.yRot(aside * Mth.DEG_TO_RAD).scale(BEFORE));
+            BlockPos p = Footing.near(level, BlockPos.containing(at.x, at.y + 0.5, at.z), 2, 3, 2);
+            if (p == null || !Footing.clear(level, to.getEyePosition(), Vec3.atBottomCenterOf(p).add(0, 0.5, 0), to)) continue;
+            if (goThen(Vec3.atBottomCenterOf(p), to.position(), () -> {
+                if (to != null && distanceTo(to) < BEFORE + 1.6) acts().start(DELIVER);
+                else bring(level);
+            })) return;
+        }
+        away(level);
+    }
+
+    private void handOver(ServerLevel level) {
+        if (post.isEmpty()) return;
+        Vec3 beak = position().add(getForward().multiply(1, 0, 1).normalize().scale(0.55)).add(0, 0.4, 0), way = to == null ? getForward() : to.position().subtract(position());
+        ItemEntity letter = new ItemEntity(level, beak.x, beak.y, beak.z, post, way.x * 0.06, 0.16, way.z * 0.06);
+        letter.setDefaultPickUpDelay();
+        level.addFreshEntity(letter);
+        post = ItemStack.EMPTY;
+        nextPost = level.getGameTime() + DAY;
+        playSound(SleighBellLife.HANDED.get(), 0.9F, 1);
+        if (to instanceof ServerPlayer one) {
+            one.sendOverlayMessage(Component.translatable("message.frostbound.owl_post"));
+            Advances.grant(List.of(one), "return_to_sender");
+        }
     }
 
     /** Nothing has happened here. */
@@ -147,6 +247,28 @@ public class PostalOwl extends WildAnimal {
             BlockPos p = Footing.near(level, BlockPos.containing(position().add(way.x, 3, way.z)), 4, 7, 2);
             if (p != null && errand().begin(Vec3.atBottomCenterOf(p), null, 0.8, 1.4, 160, () -> {}, () -> {})) return;
         }
+    }
+
+    /** A letter that has not been delivered is not lost with it. */
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean byPlayer) {
+        super.dropCustomDeathLoot(level, source, byPlayer);
+        if (!post.isEmpty()) spawnAtLocation(level, post);
+        post = ItemStack.EMPTY;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.storeNullable("post", ItemStack.CODEC, post.isEmpty() ? null : post);
+        output.putLong("next_post", nextPost);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        post = input.read("post", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        nextPost = input.getLongOr("next_post", 0);
     }
 
     @Override

@@ -165,7 +165,8 @@ public class BaubleHermit extends WildAnimal {
         private final Vec3[] spots = new Vec3[2], beside = new Vec3[2];
         private final float[] yaws = new float[2];
         private final HermitBauble[] left = new HermitBauble[2];
-        private int part = -1, clock, there;
+        private final boolean[] here = new boolean[2];
+        private int part = -1, clock;
 
         Swap(BaubleHermit one, BaubleHermit other, Vec3 middle, Direction way) {
             both = new BaubleHermit[] {one, other};
@@ -181,7 +182,8 @@ public class BaubleHermit extends WildAnimal {
             for (int k = 0; k < 2; k++) {
                 BaubleHermit one = both[k];
                 one.swap = this;
-                if (one.errand().begin(spots[k], spots[1 - k], 0.35, 1.1, 320, () -> there++, one::letItBe)) continue;
+                int me = k;
+                if (one.errand().begin(spots[k], spots[1 - k], 0.35, 1.1, 320, () -> here[me] = true, one::letItBe)) continue;
                 for (BaubleHermit h : both) {
                     h.swap = null;
                     h.errand().forget();
@@ -202,24 +204,35 @@ public class BaubleHermit extends WildAnimal {
             clock++;
             Act[] now = part < 0 ? null : PARTS[part];
             if (now == null) {
-                if (there == 2) next(level);
+                for (int k = 0; k < 2; k++) if (here[k]) wait(k);
+                if (here[0] && here[1]) next(level);
                 return;
             }
             for (int k = 0; k < 2; k++) {
                 BaubleHermit h = both[k];
                 if (part < PART) h.setYRot(h.yBodyRot = h.yHeadRot = part < DRESS ? yaws[k] : yaws[1 - k]);
                 Vec3 to = part < 4 ? spots[k] : part == 5 ? beside[k] : null;
-                if (to == null) continue;                                                                           // the last hand's breadth, so that they stand just right
-                Vec3 off = to.subtract(h.position()).multiply(1, 0, 1);
-                if (off.lengthSqr() > 0.0004) h.move(MoverType.SELF, off.scale(Math.min(1, 0.07 / off.length())));
+                if (to != null) nudge(h, to);
             }
             if (clock >= now[0].ticks() && !both[0].acts().busy() && !both[1].acts().busy()) next(level);
+        }
+
+        /** Whoever is there first does not stroll off again. */
+        private void wait(int k) {
+            both[k].getNavigation().stop();
+            if (part < 0) nudge(both[k], spots[k]);
+        }
+
+        /** The last hand's breadth, so that they stand just right. */
+        private static void nudge(BaubleHermit h, Vec3 to) {
+            Vec3 off = to.subtract(h.position()).multiply(1, 0, 1);
+            if (off.lengthSqr() > 0.0004) h.move(MoverType.SELF, off.scale(Math.min(1, 0.07 / off.length())));
         }
 
         private void next(ServerLevel level) {
             part++;
             clock = 0;
-            there = 0;
+            here[0] = here[1] = false;
             if (part == PARTS.length) {
                 end();
                 return;
@@ -231,10 +244,11 @@ public class BaubleHermit extends WildAnimal {
             }
             for (int k = 0; k < 2; k++) {
                 BaubleHermit h = both[k];
+                int me = k;
                 if (part == CROSS) {                                                                                // past each other, each to where the other one lived
                     HermitBauble mine = h.wanted = left[1 - k];
                     Vec3 to = beside[k].add(spots[1 - k].subtract(spots[k]));
-                    if (mine == null || mine.isRemoved() || !h.errand().begin(to, null, 0.3, 1.5, 80, () -> there++, h::letItBe)) {
+                    if (mine == null || mine.isRemoved() || !h.errand().begin(to, null, 0.3, 1.5, 80, () -> here[me] = true, h::letItBe)) {
                         end();
                         return;
                     }
@@ -242,7 +256,7 @@ public class BaubleHermit extends WildAnimal {
                     Vec3 off = Vec3.directionFromRotation(0, yaws[k]).scale(2.2).add(h.position());
                     BlockPos at = BlockPos.containing(off);
                     boolean firm = level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP) && level.getBlockState(at).getCollisionShape(level, at).isEmpty();
-                    if (!firm || !h.errand().begin(Vec3.atBottomCenterOf(at), null, 0.7, 1, 80, () -> there++, () -> there++)) there++;
+                    if (!firm || !h.errand().begin(Vec3.atBottomCenterOf(at), null, 0.7, 1, 80, () -> here[me] = true, () -> here[me] = true)) here[me] = true;
                 }
             }
         }

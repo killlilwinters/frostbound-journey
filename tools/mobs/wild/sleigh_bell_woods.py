@@ -201,6 +201,31 @@ def postal_owl():
     a.rot('head', (0, none), (.6, (30, 0, 0)), (1.55, (34, 0, 0)), (1.9, (20, 0, 0)), (2.2, (34, 50, 0)), (2.45, (-26, -34, 0)), (2.8, (-26, -34, 0)))     # and then it looks at the sky. What a fine sky
     a.rot('bag', (0, none), (2.1, none), (2.25, (0, 0, -16)), (2.4, none), (2.8, none))
     a.scale('wide', (0, none), (2.8, none)).scale('lids', (0, none), (2.5, none), (2.56, full), (2.66, full), (2.74, none), (2.8, none))
+
+    IN_BAG, TURNED, FRONT = (-5, 0, 6), (0, 70, 0), (.6, 1.8, -1.6)
+    OUT_OF_BAG = dict(leg=[(0, none), (.2, (-20, 60, 0)), (.45, (-24, 60, 0)), (.7, HELD)], foot=[(0, none), (.45, (-1, 1.6, 0)), (.7, FRONT)], at=[(0, IN_BAG), (.45, IN_BAG), (.7, none)], turned=[(0, TURNED), (.45, TURNED), (.7, none)],
+                      seen=[(0, none), (.34, none), (.46, full)], head=[(0, (-26, -34, 0)), (.2, (30, 50, 0)), (.45, (36, 50, 0))])
+    a = r.anim('misc.address', 3.0, HOLD)                                                 # wait. It has not looked at the address yet. It looks at the letter; at you; at the letter; at you
+    a.rot('leg_r', *OUT_OF_BAG['leg'], (2.4, HELD), (2.62, (-24, 60, 0)), (2.85, none), (3, none)).pos('leg_r', *OUT_OF_BAG['foot'], (2.4, FRONT), (2.62, (-1, 1.6, 0)), (2.85, none), (3, none))
+    a.pos('closed', *OUT_OF_BAG['at'], (2.4, none), (2.62, IN_BAG), (3, IN_BAG)).rot('closed', *OUT_OF_BAG['turned'], (2.4, none), (2.62, TURNED), (3, TURNED)).scale('closed', *OUT_OF_BAG['seen'], (2.6, full), (2.7, none), (3, none))
+    a.rot('head', *OUT_OF_BAG['head'], (.72, (30, 0, 0)), (1.1, (32, 0, 0)), (1.24, (-8, 0, 0)), (1.6, (-8, 0, 16)), (1.74, (34, 0, 0)), (1.98, (34, 0, 0)), (2.08, (-14, 0, 0)), (2.4, (-14, 0, 0)), (2.6, (20, 40, 0)), (2.8, (-6, 0, 0)), (3, none))
+    a.rot('body', (0, none), (.25, (0, 0, -5)), (.7, (0, 0, 4)), (1.98, (0, 0, 4)), (2.08, (-7, 0, 0)), (2.4, (-7, 0, 0)), (2.7, none), (3, none)).scale('body', (0, full), (1.98, full), (2.1, (1.14, 1.06, 1.14)), (2.4, (1.12, 1.05, 1.12)), (2.7, full), (3, full))
+    a.rot('bag', (0, none), (.25, (0, 0, -16)), (.5, (0, 0, -12)), (.7, none), (2.5, none), (2.65, (0, 0, -16)), (2.85, none), (3, none))
+    for side, sx in (('r', -1), ('l', 1)):
+        a.rot(f'tuft_{side}', (0, none), (1.2, none), (1.3, (0, 0, sx * 14)), (1.98, (0, 0, sx * 14)), (2.08, (0, 0, sx * 42)), (2.45, (0, 0, sx * 42)), (2.8, none), (3, none))
+    a.scale('wide', (0, none), (1.98, none), (2.08, full), (2.4, full), (2.52, none), (3, none)).scale('opened', (0, none), (3, none))
+    a.scale('lids', (0, none), (1.3, none), (1.36, full), (1.44, full), (1.5, none), (3, none))
+
+    a = r.anim('misc.deliver', 3.3, HOLD)                                                 # so it is yours. It bows, holds it out, lets go of it, salutes; and the seal? The seal has always been like that
+    OUT, REACH = (0, -.4, -2.2), (.6, 1.4, -3.4)
+    a.rot('leg_r', *OUT_OF_BAG['leg'], (1.8, HELD), (2.05, none), (3.3, none)).pos('leg_r', *OUT_OF_BAG['foot'], (1.0, FRONT), (1.3, REACH), (1.8, REACH), (2.05, none), (3.3, none))
+    a.pos('closed', *OUT_OF_BAG['at'], (1.0, none), (1.3, OUT), (3.3, OUT)).rot('closed', *OUT_OF_BAG['turned'], (1.0, none), (1.3, (-22, 0, 0)), (3.3, (-22, 0, 0))).scale('closed', *OUT_OF_BAG['seen'], (1.73, full), (1.76, none), (3.3, none))
+    a.rot('body', (0, none), (.25, (0, 0, -5)), (.7, none), (1.0, none), (1.3, (17, 0, 0)), (1.85, (17, 0, 0)), (2.1, (-4, 0, 0)), (2.7, (-4, 0, 0)), (2.9, none), (3.3, none))
+    a.rot('head', (0, none), *OUT_OF_BAG['head'][1:], (.75, (-6, 0, 0)), (1.0, (-6, 0, 0)), (1.3, (-24, 0, 0)), (1.85, (-24, 0, 0)), (2.1, (-4, 0, 9)), (2.7, (-4, 0, 9)), (2.92, (-26, -44, 0)), (3.3, (-26, -44, 0)))
+    a.rot('wing_r', (0, none), (1.95, none), (2.14, (-136, 0, 4)), (2.55, (-136, 0, 4)), (2.68, (-100, 0, -20)), (2.85, none), (3.3, none)).rot('bag', (0, none), (.25, (0, 0, -16)), (.5, (0, 0, -12)), (.7, none), (3.3, none))
+    for side, sx in (('r', -1), ('l', 1)):
+        a.rot(f'tuft_{side}', (0, none), (1.0, none), (1.3, (0, 0, sx * 20)), (1.9, (0, 0, sx * 20)), (2.1, (0, 0, -sx * 6)), (2.7, (0, 0, -sx * 6)), (2.9, none), (3.3, none))
+    a.scale('wide', (0, none), (3.3, none)).scale('opened', (0, none), (3.3, none)).scale('lids', (0, none), (2.95, none), (3.0, full), (3.08, full), (3.14, none), (3.3, none))
     return r
 
 
@@ -334,7 +359,8 @@ CREATURES = {
         name='Postal Owl', rig=postal_owl,
         voice={'ambient': ('Postal Owl clears its throat', loan('entity.parrot.ambient', .5, .5)), 'hurt': ('Postal Owl hurts', loan('entity.parrot.hurt', .8, .7)), 'death': ('Postal Owl dies', loan('entity.parrot.death', .8, .7))},
         sounds={'open': ('A seal breaks', loan('item.book.page_turn', 1, 1.3)), 'line': ('Paper rustles', loan('item.book.page_turn', .35, 1.6)), 'shock': ('Postal Owl is shocked', loan('entity.parrot.imitate.ghast', .7, 1.3)),
-                'stamp': ('Something is sealed again', loan('ui.cartography_table.take_result', 1, .8)), 'flap': ('Wings beat', loan('entity.parrot.fly', .5, .7))},
+                'stamp': ('Something is sealed again', loan('ui.cartography_table.take_result', 1, .8)), 'flap': ('Wings beat', loan('entity.parrot.fly', .5, .7)),
+                'yours': ('Postal Owl has read the address', loan('entity.parrot.imitate.ghast', .4, 1.7)), 'handed': ('A letter is delivered', loan('item.bundle.remove_one', 1, .9))},
         loot=[drop('minecraft:feather', 0, 2), drop('minecraft:chicken', 0, 1), drop('minecraft:paper', 1, 1, chance=.25)],
         egg=('#7a6552', [('#97816a', 7), ('#5b4a3c', 5)], ([
             '................', '................', '.....d....d.....', '.....dd..dd.....', '....ddpddpdd....', '....pppppppp....', '....pkkppkkp....', '....pkkbbkkp....', '.....ppbbpp.....', '...l............', '....l.wwwwww....',
@@ -371,11 +397,16 @@ WORDS = {
     'item.frostbound.letter_sealed_twice.4': 'To the Abbey: We regret what the goose did.',
     'item.frostbound.letter_sealed_twice.5': 'To the Beekeeper: I meant every word. I should have signed it.',
     'item.frostbound.letter_sealed_twice.6': 'To the Postmistress: Somebody is reading these.',
+    'item.frostbound.owl_post.1': 'Delivered by owl. The seal is a little crooked.',
+    'item.frostbound.owl_post.gift': 'Map to Something Big with a Bow',
+    'message.frostbound.owl_post': 'It is addressed to you',
+    'advancement.frostbound.return_to_sender': 'Return to Sender',
+    'advancement.frostbound.return_to_sender.description': 'Be handed your own mail by the owl that has just read it',
     'item.frostbound.bell_of_the_north_route': 'Bell of the North Route',
     'item.frostbound.bell_of_the_north_route.1': 'One for every driver who came home. This one was cast too early.',
 }
 SEEN = dict(id='secrecy_of_the_post', title='Secrecy of the Post', text='Watch a Postal Owl read what was not addressed to it', icon='minecraft:paper')
-TESTS = {'wild_sleighbell_owl': 1200, 'wild_sleighbell_owl_no_way': 200, 'wild_sleighbell_owl_watched': 900, 'wild_sleighbell_hounds': 500, 'wild_sleighbell_hounds_no_way': 200, 'wild_sleighbell_hounds_jump': 500,
+TESTS = {'wild_sleighbell_owl': 1200, 'wild_sleighbell_owl_no_way': 200, 'wild_sleighbell_owl_watched': 900, 'wild_sleighbell_owl_post': 900, 'wild_sleighbell_owl_post_late': 900, 'wild_sleighbell_owl_post_table': 200, 'wild_sleighbell_hounds': 500, 'wild_sleighbell_hounds_no_way': 200, 'wild_sleighbell_hounds_jump': 500,
          'wild_sleighbell_hounds_snag': 500, 'wild_sleighbell_hounds_widow': 500, 'wild_sleighbell_fallen': 100}
 
 
@@ -388,3 +419,17 @@ def make():
             twist = (x + y) % 4
             pixels[y, x] = C(mix(LEATHER[(0, 1, 2, 1)[twist]], LEATHER[int(rng.integers(3))], .3))
     png(Image.fromarray(pixels), 'entity', 'trace_rope')
+
+    # what is in the letter: a map to something that is not too far away. If there is nothing of the kind around here the table gives nothing at all. The Cathedral is not on any map: that one everybody has to find by themselves
+    def way(table, weight):
+        return {'type': 'minecraft:loot_table', 'value': FB + table, 'weight': weight}
+    crooked = {'type': 'minecraft:set_lore', 'lore': [{'translate': 'item.frostbound.owl_post.1', 'color': 'gray', 'italic': True}], 'mode': 'append'}
+    write(f'{DATA}/frostbound/loot_table/owl_post.json', {'type': 'minecraft:chest', 'pools': [{'rolls': 1, 'modifier': crooked, 'entries': [
+        way('gifts/map_village', 3), way('gifts/map_camp', 3), way('gifts/map_outpost', 2), way('gifts/map_light', 2), way('owl_post_gift', 2)]}], 'random_sequence': FB + 'owl_post'})
+    write(f'{DATA}/frostbound/loot_table/owl_post_gift.json', {'type': 'minecraft:chest', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'minecraft:filled_map', 'modifier': [
+        {'type': 'minecraft:exploration_map', 'decoration': 'minecraft:red_x', 'destination': FB + 'giant_gift', 'search_radius': 4, 'skip_existing_chunks': False, 'zoom': 1},
+        {'type': 'minecraft:set_name', 'name': {'translate': 'item.frostbound.owl_post.gift'}, 'target': 'item_name'},
+        {'type': 'minecraft:filtered', 'item_filter': {'predicates': {'minecraft:map_id': {}}}, 'on_fail': {'type': 'minecraft:discard'}}]}]}], 'random_sequence': FB + 'owl_post_gift'})
+    write(f'{DATA}/frostbound/advancement/story/return_to_sender.json', {
+        'parent': FB + 'story/secrecy_of_the_post', 'display': {'icon': {'id': 'minecraft:filled_map'}, 'title': {'translate': 'advancement.frostbound.return_to_sender'}, 'description': {'translate': 'advancement.frostbound.return_to_sender.description'}},
+        'criteria': {'done': {'trigger': 'minecraft:impossible'}}})
