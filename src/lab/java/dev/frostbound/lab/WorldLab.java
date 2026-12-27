@@ -150,7 +150,7 @@ final class WorldLab {
             }
             case "site" -> {
                 int count = Integer.parseInt(w[2]), r = w.length > 3 ? Integer.parseInt(w[3]) : 72;
-                for (int cells = 1; cells <= 4 && found.size() < count; cells++) {
+                for (int cells = 1; cells <= 16 && found.size() < count; cells *= 2) {        // cells are 208 to 900 blocks wide, and some lands begin far out
                     found.clear();
                     if (w[1].equals("abbey")) {
                         Sites.Place p = Sites.find(over, "abbey", x, z, 1);
