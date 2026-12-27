@@ -271,7 +271,7 @@ def block_models(b: B) -> None:
         for name in names:
             w(os.path.join(m, name + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": tex(name)}})
         w(bs, {"variants": {"": [{"model": ref(name)} for name in names]}})
-    elif b.model == "trimmed_leaves":               # boughs with lights or baubles on them: two cuts that are hung in other places, and a bare one
+    elif b.model == "trimmed_leaves":               # boughs with lights or baubles on them, in three cuts
         for k in range(3):
             w(os.path.join(m, b.id + (f"_{k}" if k else "") + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": tex(b.id + (f"_{k}" if k else ""))}})
         w(bs, {"variants": {"": [{"model": ref(b.id + (f"_{k}" if k else ""))} for k in range(3)]}})

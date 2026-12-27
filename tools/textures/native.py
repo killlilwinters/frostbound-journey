@@ -223,13 +223,13 @@ def star_blossom(base: Image.Image, glow: bool) -> Image.Image:
 
 
 def lit_spruce(base: Image.Image, lights: list, k: int, baubles: bool) -> Image.Image:
-    """Three small lights or baubles that hang among the needles, each with the shade it throws. The third cut of the leaves has none."""
+    """Small lights or baubles that hang among the needles, each with the shade it throws: four or five on two of the cuts, two on the third."""
     img = base.copy()
     px = img.load()
-    for i, (x, y) in enumerate((((3, 5), (11, 3), (8, 12)), ((13, 9), (5, 11), (6, 2)))[k] if k < 2 else ()):
+    for i, (x, y) in enumerate((((3, 5), (11, 3), (8, 12), (14, 9)), ((13, 12), (5, 10), (6, 2), (12, 5), (1, 14)), ((10, 8), (3, 13)))[k]):
         c = hx(lights[(i + k) % len(lights)])
         px[x, y] = blend(c, hx("fff4dc"), 0.30 if baubles else 0.45)
-        if baubles or i == 0:
+        if baubles or i % 2 == 0:
             px[(x + 1) % N, y] = c
         px[x, (y + 1) % N] = blend(c, hx("14261b"), 0.35 if baubles else 0.62)
         if baubles:

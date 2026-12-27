@@ -270,7 +270,7 @@ ELSEWHERE = ("worn_iron", "cracked_glacial_wall_0", "cracked_glacial_wall_1", "c
 LEAVE = ("aurora_portal", "solstice_crystal", "ornament_glass", "prism_", "_glass", "glowstone", "note_chime", "aurora_star", "flame", "string_lights", "stained_light", "lantern", "_still", "_flow", "mourner_void",
          "star_chart_lines", "ice_cage", "creeping_frost", "seal_ice", "ice_bound", "cursed_permafrost", "spire_anchor", "relic_")
 # Painted in native.py the way they should be: another pass would only blur them.
-NATIVE = ("runic_deepslate", "gift_block", "gilded_", "wafer_block", "white_icing", "toy_block_", "peppermint_stone", "peppermint_log_top", "aurora_moss", "frost_coral_", "bonsai_leaves", "_sage_bush", "_thyme_bush")
+NATIVE = ("fairy_light_spruce_leaves", "ornament_spruce_leaves", "star_blossom_leaves", "runic_deepslate", "gift_block", "gilded_", "wafer_block", "white_icing", "toy_block_", "peppermint_stone", "peppermint_log_top", "aurora_moss", "frost_coral_", "bonsai_leaves", "_sage_bush", "_thyme_bush")
 # Pieces of a larger picture: their edges belong to the neighbour and not to themselves.
 PIECES = ("storybook_page", "star_chart_tile", "giant_toy", "bed_", "tapestry", "banner")
 DOWN = ("log", "bark", "pillar", "stem", "cone", "kelp", "cylinder", "pipe", "robe", "bell", "candy_stick", "sheet", "coral_pillar")

@@ -1115,7 +1115,7 @@ def holly() -> Image.Image:
 
 
 def decorated_spruce(blocks: dict[str, Image.Image], name: str, lights: list[str], baubles: bool) -> None:
-    """Three cuts of the same boughs: two are hung, each in other places, and one is bare. So a whole tree of them shows no pattern."""
+    """Three cuts of the same boughs, hung in other places and one of them sparsely. So a whole tree of them shows no pattern."""
     boughs = foliage(name, [hx("10281a"), hx("1a3b27"), hx("245034"), hx("2f6643")], 58, NEEDLES)
     for k in range(3):
         blocks[name + (f"_{k}" if k else "")] = native.lit_spruce(boughs, lights, k, baubles)
