@@ -9,6 +9,7 @@ import com.geckolib.util.GeckoLibUtil;
 import dev.frostbound.entity.MobItems;
 import dev.frostbound.entity.MobSounds;
 import dev.frostbound.gear.WinterGear;
+import dev.frostbound.skill.TrailSkills;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -44,8 +45,8 @@ public class Sled extends AbstractBoat implements GeoEntity {
     @Override
     public float getGroundFriction() {
         float ground = super.getGroundFriction();
-        if (ground > 0.9F) return ICE_GLIDE;
-        if (onSnow() && (ground > 0.0F || onGround())) return SNOW_GLIDE;
+        if (ground > 0.9F) return TrailSkills.glide(this, ICE_GLIDE);
+        if (onSnow() && (ground > 0.0F || onGround())) return TrailSkills.glide(this, SNOW_GLIDE);
         return ground > 0.0F ? BARE_GROUND : 0.0F;
     }
 

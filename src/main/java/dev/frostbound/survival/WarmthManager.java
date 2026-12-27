@@ -11,8 +11,9 @@ import dev.frostbound.registry.ModEffects;
 import dev.frostbound.registry.ModFluids;
 import dev.frostbound.registry.ModSounds;
 import dev.frostbound.registry.ModTags;
-import dev.frostbound.skill.SkillEffects;
+import dev.frostbound.skill.ColdSkills;
 import dev.frostbound.skill.Skills;
+import dev.frostbound.skill.TrailSkills;
 import dev.frostbound.skill.WinterSkill;
 import dev.frostbound.tale.HallowedGround;
 import dev.frostbound.tale.WaxwoodShelter;
@@ -123,7 +124,8 @@ public final class WarmthManager {
         player.setTicksFrozen(Math.min(required - 1, Math.max(player.getTicksFrozen(), target)));
     }
 
-    static float perSecondDelta(ServerPlayer player) {
+    /** Public for the tests of the skills. */
+    public static float perSecondDelta(ServerPlayer player) {
         ServerLevel level = player.level();
         BlockPos pos = player.blockPosition();
         float exposure = Exposure.of(level, player);
@@ -134,7 +136,7 @@ public final class WarmthManager {
         if (level.dimension() == Level.OVERWORLD && data.blizzardActive() && !sheltered) {
             cold += exposure * (data.isSantaRescued() ? 0.2F : 0.9F) * (level.getBiome(pos).is(FrostboundBiomes.HEAVEN_TOUCHED_SOLSTICE_GLADE) ? 0.3F : 1);      // the glade holds the storm off
         }
-        if (player.isInWater() && !dev.frostbound.isle.IsleModule.wearsTricorn(player)) cold += 1.0F;
+        if (player.isInWater() && !dev.frostbound.isle.IsleModule.wearsTricorn(player) && !Skills.has(player, WinterSkill.ICE_BATHER)) cold += 1.0F;
         cold = Math.max(0.0F, cold) * FrostboundConfig.SERVER.warmthDrainMultiplier.get().floatValue();
 
         float loss = cold * (1.0F - insulation(player));
@@ -142,9 +144,11 @@ public final class WarmthManager {
         if (player.hasEffect(ModEffects.SANTAS_BLESSING)) loss *= 0.5F;
         if (player.hasEffect(ModEffects.WELL_RESTED_WARMTH)) loss *= 0.4F;
         loss *= 1.0F - 0.03F * Math.min(16, frostWard(player));
-        loss *= (1.0F - Skills.share(player, WinterSkill.THICK_SKIN)) * SkillEffects.huddled(player);
+        loss *= (1.0F - Skills.share(player, WinterSkill.THICK_SKIN)) * ColdSkills.huddled(player);
+        if (TrailSkills.saddled(player)) loss *= 1.0F - WinterSkill.WARM_SADDLE.worth / 100.0F;
         float heat = heat(level, player, exposure);
-        if (SkillEffects.ember(player, heat >= 1.0F)) loss = 0.0F;
+        if (ColdSkills.ember(player, heat >= FIRE) || ColdSkills.hidden(player)) loss = 0.0F;
+        heat += ColdSkills.stove(player);
         heat *= 1.0F + Skills.share(player, WinterSkill.WARM_BLOOD);
         if (sheltered) heat += 0.5F;
         if (ambientCold(level, pos, 1.0F) < 0.0F) heat += 0.6F; // warm climates thaw you
@@ -206,6 +210,11 @@ public final class WarmthManager {
         Float value = stack.typeHolder().getData(ModDataMaps.INSULATION);
         return value == null ? 0.0F : value;
     }
+
+    /** So much heat is that of a fire one stands at. */
+    private static final float FIRE = 1.0F;
+
+    public static boolean atFire(ServerPlayer player) { return heat(player.level(), player, Exposure.of(player.level(), player)) >= FIRE; }
 
     /** Heat per second from hearths, mild lights, cocoa springs and enclosed heated rooms. */
     static float heat(ServerLevel level, Player player, float exposure) {

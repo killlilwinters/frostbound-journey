@@ -43,10 +43,11 @@ final class SkillTests {
         tests.register("winter_skills", () -> SkillTests::learning);
         tests.register("skills_in_a_fight", () -> SkillTests::fighting);
         tests.register("skills_at_work", () -> SkillTests::working);
+        SkillPathTests.register(tests);
         tests.register(bus);
     }
 
-    private static ServerPlayer pupil(GameTestHelper t) {
+    static ServerPlayer pupil(GameTestHelper t) {
         t.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
         ServerPlayer player = CitadelTests.fighter(t, Vec3.atBottomCenterOf(t.absolutePos(new BlockPos(1, 2, 1))));
         player.removeAllEffects();
@@ -64,12 +65,43 @@ final class SkillTests {
             t.assertTrue(Advances.has(player, "first_skill"), "Nobody has noted the first skill down");
             player.setExperienceLevels(100);
             t.assertFalse(Skills.learn(player, WinterSkill.WARM_BLOOD), "The second skill opens too early");
-            t.assertTrue(Skills.learn(player, WinterSkill.THICK_SKIN) && Skills.learn(player, WinterSkill.WARM_BLOOD), "The second skill does not open");
-            t.assertTrue(player.experienceLevel == 90, "Five and five make " + (100 - player.experienceLevel));
-            t.assertFalse(Skills.learn(player, WinterSkill.HUDDLE), "The last skill opens before the third");
+            t.assertTrue(Skills.learn(player, WinterSkill.THICK_SKIN) && Skills.learn(player, WinterSkill.WARM_BLOOD) && Skills.learn(player, WinterSkill.LONG_EMBER), "The two lanes do not open");
+            t.assertTrue(player.experienceLevel == 85, "Three times five make " + (100 - player.experienceLevel));
+            t.assertFalse(Skills.learn(player, WinterSkill.WALKING_STOVE), "One rank opens what lies behind the signpost");
+            Skills.set(player, WinterSkill.WARM_BLOOD, 2);
             Skills.set(player, WinterSkill.LONG_EMBER, 2);
-            t.assertTrue(Skills.learn(player, WinterSkill.HUDDLE) && Advances.has(player, "end_of_a_path"), "The last skill of the path cannot be learned");
-            t.assertFalse(Skills.learn(player, WinterSkill.HUDDLE), "It can be learned twice");
+            t.assertTrue(Skills.open(player, WinterSkill.WALKING_STOVE) && Skills.open(player, WinterSkill.ICE_BATHER), "There is no choice at the signpost");
+            t.assertFalse(Skills.learn(player, WinterSkill.HUDDLE) || Skills.turnBack(player, WinterSkill.Path.COLD), "One can jump ahead, or turn back before the signpost");
+            t.assertTrue(Skills.learn(player, WinterSkill.WALKING_STOVE), "Nobody gets past the signpost");
+            t.assertTrue(Skills.closed(player, WinterSkill.ICE_BATHER) && Skills.closed(player, WinterSkill.SNOW_FOX) && !Skills.learn(player, WinterSkill.ICE_BATHER), "Both lanes can be walked");
+            t.assertTrue(Skills.learn(player, WinterSkill.LONG_EMBER), "The first skill of the other lane is closed too");
+            t.assertTrue(Skills.learn(player, WinterSkill.HUDDLE) && !Advances.has(player, "end_of_a_path"), "The third skill does not open, or counts as the end");
+            t.assertTrue(Skills.learn(player, WinterSkill.FIRE_KEEPER) && Advances.has(player, "end_of_a_path"), "The end of the lane cannot be learned");
+            t.assertFalse(Skills.learn(player, WinterSkill.FIRE_KEEPER), "It can be learned twice");
+            t.assertTrue(Skills.learn(player, WinterSkill.THICK_SKIN), "The root is closed");
+
+            // half of what 13, 19 and 26 levels are worth from nothing: 247, 493 and 997
+            for (int level = 0; level < 60; level++) {
+                player.setExperienceLevels(0);
+                player.setExperiencePoints(0);
+                player.giveExperiencePoints(Skills.experience(level));
+                t.assertTrue(Math.abs(player.experienceLevel + player.experienceProgress - level) < 0.01F, Skills.experience(level) + " experience are not level " + level);
+            }
+            player.setExperienceLevels(0);
+            player.setExperiencePoints(0);
+            int before = player.totalExperience;
+            t.assertTrue(Skills.refund(player, WinterSkill.Path.COLD) == 868 && Skills.turnBack(player, WinterSkill.Path.COLD), "Turning back gives " + Skills.refund(player, WinterSkill.Path.COLD));
+            t.assertTrue(player.totalExperience - before == 868, "It gave " + (player.totalExperience - before));
+            t.assertTrue(!Skills.has(player, WinterSkill.WALKING_STOVE) && !Skills.has(player, WinterSkill.FIRE_KEEPER) && Skills.rank(player, WinterSkill.LONG_EMBER) == 3 && Skills.rank(player, WinterSkill.THICK_SKIN) == 3, "It forgets too much or too little");
+            t.assertTrue(Skills.open(player, WinterSkill.ICE_BATHER) && Skills.open(player, WinterSkill.WALKING_STOVE), "The lanes stay closed");
+            t.assertFalse(Skills.turnBack(player, WinterSkill.Path.COLD), "One can turn back twice");
+            // somebody from an old world knows the last skill of then and not the new one before it
+            Skills.set(player, WinterSkill.HUDDLE, 1);
+            t.assertTrue(Skills.closed(player, WinterSkill.ICE_BATHER) && Skills.open(player, WinterSkill.WALKING_STOVE) && Skills.open(player, WinterSkill.FIRE_KEEPER), "An old Huddle does not count as a choice");
+            for (WinterSkill skill : WinterSkill.values()) {
+                WinterSkill first = skill.before();
+                t.assertTrue(first == null ? skill.step() == 0 : first.path == skill.path && first.step() == skill.step() - 1 && (first.step() == 0 || first.lane() == skill.lane()), skill + " comes after " + first);
+            }
 
             for (int k = 0; k < 9; k++) { player.setExperienceLevels(30); Skills.learn(player, WinterSkill.STOUT_HEART); }
             t.assertTrue(Skills.rank(player, WinterSkill.STOUT_HEART) == 5 && player.getMaxHealth() == 30.0F, "Five more hearts make " + player.getMaxHealth());
@@ -135,10 +167,10 @@ final class SkillTests {
             // twenty metres run cost 2.0, of which 1.2 comes back: what is left does not reach the next drumstick
             Skills.set(player, WinterSkill.SECOND_WIND, 3);
             player.getFoodData().setSaturation(5);
-            SkillEffects.secondWind(player);
+            TrailSkills.secondWind(player);
             player.getFoodData().addExhaustion(4.5F);
             player.awardStat(Stats.SPRINT_ONE_CM, 2000);
-            SkillEffects.secondWind(player);
+            TrailSkills.secondWind(player);
             player.getFoodData().tick(player);
             t.assertTrue(player.getFoodData().getSaturationLevel() == 5, "Running costs as much as ever");
 

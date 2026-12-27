@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "function": "frostbound:skills_of_trail",
+  "environment": "frostbound:skills_trail",
+  "structure": "minecraft:empty",
+  "max_ticks": 300,
+  "setup_ticks": 1,
+  "required": true
+}

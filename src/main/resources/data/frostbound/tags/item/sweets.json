@@ -1,0 +1,32 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:cookie",
+    "minecraft:sweet_berries",
+    "minecraft:sugar",
+    "minecraft:honey_bottle",
+    "minecraft:pumpkin_pie",
+    "minecraft:cake",
+    "frostbound:gingerbread_cookie",
+    "frostbound:peppermint_bark",
+    "frostbound:marshmallow",
+    "frostbound:marshmallow_skewer",
+    "frostbound:toasted_marshmallow_skewer",
+    "frostbound:campfire_smore",
+    "frostbound:caramel_apple",
+    "frostbound:golden_truffle",
+    "frostbound:graham_wafer",
+    "frostbound:candy_cane_sprout",
+    "frostbound:cotton_candy_rips",
+    "frostbound:pink_cotton_candy_cone",
+    "frostbound:lemon_cotton_candy_cone",
+    "frostbound:lilac_cotton_candy_cone",
+    "frostbound:small_red_lollipop",
+    "frostbound:small_green_lollipop",
+    "frostbound:small_yellow_lollipop",
+    "frostbound:small_orange_lollipop",
+    "frostbound:small_pink_lollipop",
+    "frostbound:small_blue_lollipop",
+    "frostbound:small_purple_lollipop"
+  ]
+}

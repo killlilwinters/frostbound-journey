@@ -60,6 +60,7 @@ public final class LuckyGifts {
         Unwrapping u = new Unwrapping(level, pos, player, tier);
         u.paper();
         if (GoofyGifts.isNested(level, pos)) for (GiftEvent event : EVENTS) if (event.id().equals("nested") && unwrap(u, event)) return;
+        help(u);
         Kind kind = blessed ? Kind.GOOD : rollKind(player, tier, u.random);
         if (kind == Kind.HOSTILE && level.getDifficulty() == Difficulty.PEACEFUL) kind = Kind.GOOFY;
         if (blessed) u.loot(tier.lootTable("good"), 1);
@@ -106,6 +107,15 @@ public final class LuckyGifts {
         Frostbound.LOGGER.debug("Lucky gift {} -> {} {}", u.tier, event.id(), u.shown());
         return true;
     }
+
+    /** Santa's helper finds something on top: one for themselves, and one for each friend who stands beside the present. */
+    static void help(Unwrapping u) {
+        if (!Skills.has(u.player, WinterSkill.SANTAS_HELPER)) return;
+        long people = u.witnesses().stream().filter(p -> p == u.player || p.isAlive() && p.distanceToSqr(u.middle()) <= HELPED * HELPED).count();
+        u.loot(Unwrapping.table("gifts/santas_helper"), (int) people);
+    }
+
+    private static final double HELPED = 8.0;
 
     /** Whoever has been good this year finds fewer nasty surprises. */
     public static Kind rollKind(Player player, GiftTier tier, RandomSource random) {

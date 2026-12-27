@@ -3,6 +3,7 @@ package dev.frostbound.network;
 import dev.frostbound.core.FrostboundWorldData;
 import dev.frostbound.party.ClockSettingsPayload;
 import dev.frostbound.skill.LearnSkillPayload;
+import dev.frostbound.skill.TurnBackPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
@@ -15,7 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * without a handler and the client attaches one in {@code FrostboundClient} (keeps client classes off servers).
  */
 public final class FrostboundNetworking {
-    public static final String PROTOCOL = "2";
+    public static final String PROTOCOL = "3";
 
     private FrostboundNetworking() {}
 
@@ -30,6 +31,7 @@ public final class FrostboundNetworking {
         r.playToClient(AuroraLightsPayload.TYPE, AuroraLightsPayload.STREAM_CODEC);
         r.playToServer(ClockSettingsPayload.TYPE, ClockSettingsPayload.STREAM_CODEC, ClockSettingsPayload::handle);
         r.playToServer(LearnSkillPayload.TYPE, LearnSkillPayload.STREAM_CODEC, LearnSkillPayload::handle);
+        r.playToServer(TurnBackPayload.TYPE, TurnBackPayload.STREAM_CODEC, TurnBackPayload::handle);
     }
 
     public static WorldStatePayload snapshot(MinecraftServer server) {
