@@ -234,6 +234,22 @@ public class Thunderray extends WildMonster {
 
     private static final double HOVER = 2.2;
 
+    /** Somebody to do it to, and the cloud under them: who is gone needs no hole. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        boolean somebody = getTarget() != null && getTarget().isAlive();
+        if (act == SHADOW || act == LASH && gone < STRIKE) return somebody && bowl != null && Cloud.isCloud(level.getBlockState(bowl));
+        return act != RAIN || somebody || !inside().isEmpty();
+    }
+
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        going.clear();
+        letOff();
+        if (bowl != null) Cloud.release(level, bowl);
+    }
+
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         if (act == SHADOW) shadow(level, gone);

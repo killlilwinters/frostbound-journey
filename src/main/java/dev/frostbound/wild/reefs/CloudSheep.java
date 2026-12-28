@@ -114,6 +114,13 @@ public class CloudSheep extends WildAnimal implements Shearable {
         return false;
     }
 
+    /** Cloud between its teeth, and later ground to come down on. In the air it is on purpose. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (act == RISE || act == RAIN) return straight != null && under(level, BlockPos.containing(straight.x, ground + 0.2, straight.z));
+        return super.goesOn(level, act, gone) && (act == LANDED || Cloud.isCloud(level.getBlockState(blockPosition().below())));
+    }
+
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         if (act == GRAZE) {
@@ -186,15 +193,31 @@ public class CloudSheep extends WildAnimal implements Shearable {
         if (acts().is(RISE) || acts().is(RAIN)) return;
         straight = null;
         if (onGround()) {
-            if (tickCount % 10 == 0 && under(level, blockPosition()) && level.getBlockState(blockPosition().below()).isFaceSturdy(level, blockPosition().below(), Direction.UP)) stood = blockPosition();
+            if (tickCount % 10 == 0 && firm(level, blockPosition())) stood = blockPosition();
             return;
         }
         if (isInWater() || isPassenger()) return;
         Vec3 goes = getDeltaMovement();
         if (goes.y < SLOW) setDeltaMovement(goes.x, SLOW, goes.z);
-        if (stood == null || below(level)) return;
+        if (below(level)) return;
+        if (tickCount % 20 == 0 && (stood == null || !firm(level, stood))) stood = nearest(level);                      // that is gone as well: then where there still is something
+        if (stood == null) return;
         Vec3 home = Vec3.atBottomCenterOf(stood).add(0, 0.6, 0).subtract(position());                               // there is nothing down there. Then not down there
         if (home.length() > 0.3) setDeltaMovement(home.normalize().scale(Math.min(0.22, home.length())));
+    }
+
+    private static boolean firm(Level level, BlockPos feet) { return level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP); }
+
+    private @Nullable BlockPos nearest(ServerLevel level) {
+        BlockPos best = null;
+        double least = 99;
+        for (BlockPos p : BlockPos.betweenClosed(blockPosition().offset(-8, -6, -8), blockPosition().offset(8, 2, 8))) {
+            double far = p.distToCenterSqr(position());
+            if (far >= least || !firm(level, p) || !level.noCollision(new AABB(p).deflate(0.02))) continue;
+            best = p.immutable();
+            least = far;
+        }
+        return best;
     }
 
     private boolean below(ServerLevel level) {

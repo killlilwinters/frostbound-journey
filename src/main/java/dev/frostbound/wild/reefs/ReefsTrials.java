@@ -38,6 +38,12 @@ public final class ReefsTrials {
         tests.register("wild_reefs_sheep_edge", () -> ReefsTrials::sheepEdge);
         tests.register("wild_reefs_sheep_lost", () -> ReefsTrials::sheepLost);
         tests.register("wild_reefs_sheep_shorn", () -> ReefsTrials::sheepShorn);
+        tests.register("wild_reefs_sheep_dug_away", () -> ReefsTrials::sheepDugAway);
+        tests.register("wild_reefs_sheep_hit", () -> ReefsTrials::sheepHit);
+        tests.register("wild_reefs_ray_floor", () -> ReefsTrials::rayFloor);
+        tests.register("wild_reefs_ray_lash_floor", () -> ReefsTrials::lashFloor);
+        tests.register("wild_reefs_ray_nobody", () -> ReefsTrials::rayNobody);
+        tests.register("wild_reefs_ray_rider_gone", () -> ReefsTrials::riderGone);
         tests.register("wild_reefs_come", () -> t -> { RealmTrials.comes(t, ReefsLife.LAND, ReefsLife.THUNDERRAY.get()); t.succeed(); });
         tests.register("wild_reefs_ray", () -> ReefsTrials::ray);
         tests.register("wild_reefs_ray_leaves_alone", () -> ReefsTrials::leavesAlone);
@@ -135,8 +141,57 @@ public final class ReefsTrials {
             .thenWaitUntil(() -> t.assertTrue(sheep.onGround() && t.relativeVec(sheep.position()).x < 6 && t.relativeVec(sheep.position()).y > high + 0.9, "It is lost: " + t.relativeVec(sheep.position())))
             .thenExecute(() -> {
                 t.assertTrue(sheep.getHealth() == sheep.getMaxHealth(), "It has hurt itself");
+                for (int x = 6; x <= 9; x++) for (int z = 5; z <= 9; z++) t.setBlock(new BlockPos(x, high - 2, z), ModBlocks.CLOUD_BLOCK.get());
                 for (int x = 1; x <= 4; x++) for (int z = 5; z <= 9; z++) t.setBlock(new BlockPos(x, high, z), Blocks.AIR);
             })
+            .thenIdle(3)
+            .thenWaitUntil(() -> t.assertTrue(sheep.onGround() && t.relativeVec(sheep.position()).x > 5 && t.relativeVec(sheep.position()).y > high - 1.1, "It waits for a place that is gone: " + t.relativeVec(sheep.position())))
+            .thenExecute(() -> { for (int x = 6; x <= 9; x++) for (int z = 5; z <= 9; z++) t.setBlock(new BlockPos(x, high - 2, z), Blocks.AIR); })
+            .thenSucceed();
+    }
+
+    private static GameTestSequence grazes(GameTestHelper t, CloudSheep sheep) {
+        return t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(sheep.onGround(), "It hangs in the air"))
+            .thenWaitUntil(() -> t.assertTrue(sheep.errand().busy() || sheep.acts().busy() || sheep.perform(t.getLevel()), "The cloud is not good enough for it"))
+            .thenWaitUntil(() -> t.assertTrue(sheep.acts().is(CloudSheep.GRAZE), "It does not graze"));
+    }
+
+    /** Once what it eats of, once the whole island while it is up in the air. It breaks off, and has not rained. */
+    private static void sheepDugAway(GameTestHelper t) {
+        cloud(t, 1);
+        CloudSheep sheep = t.spawn(ReefsLife.CLOUD_SHEEP.get(), new BlockPos(7, 2, 7));
+        BlockPos[] at = {null};
+        grazes(t, sheep)
+            .thenExecute(() -> {
+                at[0] = t.relativePos(sheep.blockPosition().below());
+                t.setBlock(at[0], Blocks.STONE);
+            })
+            .thenIdle(6)
+            .thenExecute(() -> {
+                t.assertFalse(sheep.acts().busy(), "It eats stone: " + sheep.acts().now());
+                t.setBlock(at[0], ModBlocks.CLOUD_BLOCK.get());
+            })
+            .thenWaitUntil(() -> t.assertTrue(sheep.errand().busy() || sheep.acts().busy() || sheep.perform(t.getLevel()), "It does not begin again"))
+            .thenWaitUntil(() -> t.assertTrue(sheep.acts().is(CloudSheep.RAIN), "It does not rain"))
+            .thenExecute(() -> { for (int x = 1; x < 14; x++) for (int z = 1; z < 14; z++) for (int y = -3; y < 2; y++) t.setBlock(new BlockPos(x, y, z), Blocks.AIR); })
+            .thenIdle(6)
+            .thenExecute(() -> t.assertTrue(!sheep.acts().busy() && !sheep.thin(), "It rains on nothing: " + sheep.acts().now()))
+            .thenSucceed();
+    }
+
+    /** Whoever strikes it up there: it comes down slowly, unharmed by the fall, and as round as it was. */
+    private static void sheepHit(GameTestHelper t) {
+        cloud(t, 1);
+        CloudSheep sheep = t.spawn(ReefsLife.CLOUD_SHEEP.get(), new BlockPos(7, 2, 7));
+        grazes(t, sheep)
+            .thenWaitUntil(() -> t.assertTrue(sheep.acts().is(CloudSheep.RISE) && sheep.acts().gone() > 40, "It does not rise"))
+            .thenExecute(() -> {
+                sheep.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 1);
+                t.assertFalse(sheep.acts().busy(), "It goes on: " + sheep.acts().now());
+            })
+            .thenWaitUntil(() -> t.assertTrue(sheep.onGround(), "It stays up there"))
+            .thenExecute(() -> t.assertTrue(!sheep.thin() && !sheep.acts().busy() && sheep.getHealth() == sheep.getMaxHealth() - 1, "It rains all the same, or has hurt itself"))
             .thenSucceed();
     }
 
@@ -277,6 +332,74 @@ public final class ReefsTrials {
             .thenExecute(() -> t.assertTrue(it.acts().gone() >= Thunderray.STRIKE && pig.position().distanceTo(at[0]) < 0.3, "It comes too early, or throws them off"))
             .thenIdle(10)
             .thenExecute(() -> same(t, was))
+            .thenSucceed();
+    }
+
+    /** Somebody lays a floor where its shadow has stopped: then there is nothing there for it any more. */
+    private static void rayFloor(GameTestHelper t) {
+        cloud(t, 5);
+        Pig pig = pig(t);
+        Thunderray it = below(t);
+        Map<BlockPos, BlockState> was = look(t);
+        t.startSequence()
+            .thenIdle(5)
+            .thenExecute(() -> {
+                it.setTarget(pig);
+                t.assertTrue(it.acts().busy() || it.perform(t.getLevel()), "There is no cloud under them");
+            })
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Thunderray.SHADOW) && it.acts().gone() > Thunderray.LOCKS, "Its shadow does not stop"))
+            .thenExecute(() -> {
+                BlockPos p = t.relativePos(it.bowl());
+                t.setBlock(p, Blocks.OAK_PLANKS);
+                was.put(p, Blocks.OAK_PLANKS.defaultBlockState());
+            })
+            .thenIdle(6)
+            .thenExecute(() -> t.assertFalse(it.acts().busy(), "It does not mind the floor: " + it.acts().now()))
+            .thenIdle(40)
+            .thenExecute(() -> {
+                same(t, was);
+                t.assertTrue(pig.getHealth() == pig.getMaxHealth(), "It has hit them all the same");
+            })
+            .thenSucceed();
+    }
+
+    private static void lashFloor(GameTestHelper t) {
+        cloud(t, 1);
+        for (int x = 1; x < 14; x++) for (int z = 1; z < 14; z++) t.setBlock(new BlockPos(x, 0, z), Blocks.AIR);
+        Pig pig = pig(t);
+        Thunderray it = below(t);
+        t.startSequence()
+            .thenIdle(5)
+            .thenExecute(() -> {
+                it.setTarget(pig);
+                t.assertTrue(it.acts().busy() || it.perform(t.getLevel()), "There is no cloud under them");
+            })
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Thunderray.LASH), "It does not lash: " + it.acts().now()))
+            .thenExecute(() -> t.setBlock(t.relativePos(it.bowl()), Blocks.OAK_PLANKS))
+            .thenIdle(6)
+            .thenExecute(() -> t.assertFalse(it.acts().busy(), "It does not mind the floor: " + it.acts().now()))
+            .thenIdle(30)
+            .thenExecute(() -> t.assertTrue(pig.getHealth() == pig.getMaxHealth(), "It has hit them all the same"))
+            .thenSucceed();
+    }
+
+    /** Whom it rained for is gone: it stops, and the cloud is whole again. */
+    private static void rayNobody(GameTestHelper t) {
+        cloud(t, 5);
+        Pig pig = pig(t);
+        Thunderray it = below(t);
+        Map<BlockPos, BlockState> was = look(t);
+        int[] n = {0};
+        rains(t, it, pig)
+            .thenExecute(pig::discard)
+            .thenIdle(6)
+            .thenExecute(() -> {
+                t.assertFalse(it.acts().busy(), "It goes on for nobody: " + it.acts().now());
+                n[0] = holes(t);
+            })
+            .thenIdle(10)
+            .thenExecute(() -> t.assertTrue(holes(t) <= n[0] && it.rider() == null, "It goes on raining"))
+            .thenWaitUntil(() -> same(t, was))
             .thenSucceed();
     }
 
@@ -425,6 +548,27 @@ public final class ReefsTrials {
                 CitadelTests.leave(p);
             })
             .thenWaitUntil(() -> t.assertTrue(t.relativeVec(it.position()).y < -1, "It stays where it lies: " + t.relativeVec(it.position())))
+            .thenSucceed();
+    }
+
+    /** Whoever sits on it is suddenly somewhere else, by a pearl or a command: it carries nobody round, and goes away. */
+    private static void riderGone(GameTestHelper t) {
+        cloud(t, 5);
+        ServerPlayer p = player(t, new Vec3(7.5, 2, 7.5));
+        Thunderray it = below(t);
+        Map<BlockPos, BlockState> was = look(t);
+        aboard(t, it, p)
+            .thenWaitUntil(() -> t.assertTrue(t.relativeVec(it.position()).y > 3.5, "It never rises"))
+            .thenExecute(() -> {
+                p.stopRiding();
+                p.snapTo(t.absoluteVec(new Vec3(12.5, 2, 12.5)));
+            })
+            .thenIdle(6)
+            .thenExecute(() -> {
+                t.assertTrue(p.getVehicle() == null && it.rider() == null && !it.acts().is(Thunderray.CARRY) && !it.acts().is(Thunderray.SET_DOWN), "It carries nobody round: " + it.acts().now());
+                CitadelTests.leave(p);
+            })
+            .thenWaitUntil(() -> same(t, was))
             .thenSucceed();
     }
 

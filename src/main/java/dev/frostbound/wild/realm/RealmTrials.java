@@ -49,6 +49,11 @@ public final class RealmTrials {
         tests.register("wild_realm_stoat_taken_down", () -> RealmTrials::takenDown);
         tests.register("wild_realm_stoat_hurt", () -> RealmTrials::stoatHurt);
         tests.register("wild_realm_stoat_gives", () -> RealmTrials::gives);
+        tests.register("wild_realm_stoat_sniffs_nothing", () -> RealmTrials::sniffsNothing);
+        tests.register("wild_realm_stoat_friend_leaves", () -> RealmTrials::friendLeaves);
+        tests.register("wild_realm_stoat_wall_gone", () -> RealmTrials::wallGone);
+        tests.register("wild_realm_nobody", () -> RealmTrials::nobody);
+        tests.register("wild_realm_nut_back", () -> RealmTrials::nutBack);
         tests.register("wild_realm_where", () -> RealmTrials::where);
         tests.register("wild_realm_bitten", () -> RealmTrials::bitten);
         tests.register("wild_realm_shut", () -> RealmTrials::shut);
@@ -145,6 +150,63 @@ public final class RealmTrials {
             .thenExecute(() -> t.setBlock(HOOK, Blocks.AIR))
             .thenIdle(3)
             .thenExecute(() -> t.assertTrue(stoat.stage() == StockingStoat.PLAIN && !stoat.acts().busy() && !stoat.errand().busy(), "It hops about in a stocking that is not there"))
+            .thenSucceed();
+    }
+
+    /** Taken down under its nose. */
+    private static void sniffsNothing(GameTestHelper t) {
+        StockingStoat stoat = room(t);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(stoat.onGround(), "It hangs in the air"))
+            .thenWaitUntil(() -> t.assertTrue(stoat.errand().busy() || stoat.acts().busy() || stoat.perform(t.getLevel()), "It does not smell the stocking"))
+            .thenWaitUntil(() -> t.assertTrue(stoat.acts().is(StockingStoat.SNIFF) && stoat.acts().gone() > 3, "It does not sniff"))
+            .thenExecute(() -> t.setBlock(HOOK, Blocks.AIR))
+            .thenIdle(6)
+            .thenExecute(() -> t.assertTrue(stoat.stage() == StockingStoat.PLAIN && stoat.hook() == null && !stoat.acts().busy(), "It sniffs at a stocking that is not there: " + stoat.acts().now()))
+            .thenIdle(20)
+            .thenExecute(() -> t.assertTrue(stoat.stage() == StockingStoat.PLAIN && !stoat.acts().busy(), "It leaps into nothing"))
+            .thenSucceed();
+    }
+
+    /** What it was going to hop against is taken away while it is on its way: it goes on until there is something else. */
+    private static void wallGone(GameTestHelper t) {
+        StockingStoat stoat = room(t);
+        inside(t, stoat)
+            .thenWaitUntil(() -> t.assertTrue(stoat.errand().busy(), "It goes nowhere"))
+            .thenExecute(() -> {
+                for (int x = 1; x < 14; x++) t.setBlock(new BlockPos(x, 2, 1), Blocks.AIR);
+                t.setBlock(new BlockPos(4, 2, 9), Blocks.AIR);
+                t.setBlock(new BlockPos(10, 2, 7), Blocks.AIR);
+                t.setBlock(new BlockPos(5, 2, 6), Blocks.SPRUCE_PLANKS);
+                t.setBlock(new BlockPos(10, 2, 5), Blocks.SPRUCE_PLANKS);
+            })
+            .thenWaitUntil(() -> t.assertTrue(stoat.acts().is(StockingStoat.BUMP) && stoat.acts().gone() > 5, "It never bumps into anything"))
+            .thenExecute(() -> {
+                BlockPos ahead = BlockPos.containing(stoat.position().add(Vec3.directionFromRotation(0, stoat.getYRot())));
+                t.assertFalse(t.getLevel().getBlockState(ahead).isAir(), "It bumps into what is gone, at " + t.relativePos(ahead));
+            })
+            .thenSucceed();
+    }
+
+    /** Whoever it brings something walks away before it has laid it down, and the next time leaves the game while it is on its way. It keeps it. */
+    private static void friendLeaves(GameTestHelper t) {
+        StockingStoat stoat = room(t);
+        ServerPlayer one = player(t, new Vec3(3.5, 2, 5.5));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(stoat.onGround(), "It hangs in the air"))
+            .thenWaitUntil(() -> t.assertTrue(stoat.bring(one), "It finds no way to them"))
+            .thenWaitUntil(() -> t.assertTrue(stoat.acts().is(StockingStoat.GIVE), "It never gets there"))
+            .thenExecute(() -> one.snapTo(t.absoluteVec(new Vec3(12.5, 2, 12.5))))
+            .thenIdle(10)
+            .thenExecute(() -> t.assertTrue(items(t).isEmpty() && stoat.stage() == StockingStoat.PLAIN && !stoat.acts().is(StockingStoat.GIVE), "It gives it to nobody"))
+            .thenWaitUntil(() -> t.assertTrue(stoat.bring(one), "It finds no way to them any more"))
+            .thenIdle(3)
+            .thenExecute(() -> {
+                t.assertTrue(stoat.stage() == StockingStoat.CARRYING, "It has nothing for them");
+                CitadelTests.leave(one);
+            })
+            .thenIdle(4)
+            .thenExecute(() -> t.assertTrue(items(t).isEmpty() && stoat.stage() == StockingStoat.PLAIN && !stoat.acts().is(StockingStoat.GIVE), "It goes on although there is nobody"))
             .thenSucceed();
     }
 
@@ -306,6 +368,58 @@ public final class RealmTrials {
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(Rimecracker.SNAP), "He never bites"))
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(Rimecracker.SHUT), "He never shuts it"))
             .thenExecute(() -> t.assertTrue(pig.getHealth() < pig.getMaxHealth() && pig.position().distanceTo(at[0]) < 0.6, "The pig is not bitten, or somewhere else: " + pig.getHealth() + ", " + pig.position().distanceTo(at[0])))
+            .thenSucceed();
+    }
+
+    /** Whom he opened his mouth for is gone: once while the lever goes up, once when it is open. */
+    private static void nobody(GameTestHelper t) {
+        Rimecracker it = cracker(t, new Vec3(7.5, 2, 2.5));
+        Pig first = t.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(6, 2, 11)), second = t.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(9, 2, 11));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.onGround(), "He hangs in the air"))
+            .thenExecute(() -> {
+                it.setTarget(first);
+                t.assertTrue(it.acts().is(Rimecracker.RAISE) || it.perform(t.getLevel()), "He does not begin");
+            })
+            .thenIdle(3)
+            .thenExecute(first::discard)
+            .thenIdle(6)
+            .thenExecute(() -> t.assertFalse(it.acts().busy(), "He goes on for nobody: " + it.acts().now()))
+            .thenExecute(() -> {
+                it.setTarget(second);
+                t.assertTrue(it.acts().is(Rimecracker.RAISE) || it.perform(t.getLevel()), "He does not begin again");
+            })
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Rimecracker.GAPE), "His mouth stays shut"))
+            .thenExecute(second::discard)
+            .thenIdle(6)
+            .thenExecute(() -> t.assertFalse(it.acts().busy(), "He comes with his mouth open, and there is nobody: " + it.acts().now()))
+            .thenSucceed();
+    }
+
+    /** A walnut that he has not cracked yet is not lost: not when he falls off something, and not when he dies. */
+    private static void nutBack(GameTestHelper t) {
+        Rimecracker it = cracker(t);
+        ServerPlayer p = player(t, new Vec3(7.5, 2, 9));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.onGround(), "He hangs in the air"))
+            .thenExecute(() -> {
+                p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RealmLife.WALNUT.get(), 2));
+                it.mobInteract(p, InteractionHand.MAIN_HAND);
+                t.assertTrue(it.acts().is(Rimecracker.JAM) && count(t, RealmLife.WALNUT.get(), p) == 1, "He does not take it");
+                it.setPos(it.position().add(0, 11, 0));                                                            // onto the roof of the arena, five blocks below
+            })
+            .thenWaitUntil(() -> t.assertFalse(it.acts().is(Rimecracker.JAM), "He cracks it in the air"))
+            .thenExecute(() -> t.assertTrue(count(t, RealmLife.WALNUT.get(), p) == 2 && count(t, RealmLife.WALNUT_HALVES.get(), p) == 0, "It is lost: " + count(t, RealmLife.WALNUT.get(), p)))
+            .thenWaitUntil(() -> t.assertTrue(it.onGround(), "He never comes down"))
+            .thenExecute(() -> {
+                int had = count(t, RealmLife.WALNUT.get(), p);
+                it.mobInteract(p, InteractionHand.MAIN_HAND);
+                t.assertTrue(it.acts().is(Rimecracker.JAM) && count(t, RealmLife.WALNUT.get(), p) == had - 1, "He does not take another");
+                it.damageCooldownTime = 0;
+                it.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 500);
+                t.assertTrue(!it.isAlive() && count(t, RealmLife.WALNUT.get(), p) >= had, "It is gone with him");
+                CitadelTests.leave(p);
+            })
             .thenSucceed();
     }
 

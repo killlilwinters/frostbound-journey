@@ -423,7 +423,8 @@ SEEN = [dict(id='that_one_was_a_sheep', title='That One Was a Sheep', text='Watc
 TESTS = {'wild_reefs_sheep': 900, 'wild_reefs_sheep_edge': 400, 'wild_reefs_sheep_lost': 400, 'wild_reefs_sheep_shorn': 400, 'wild_reefs_come': 400,
          'wild_reefs_ray': 1200, 'wild_reefs_ray_leaves_alone': 700, 'wild_reefs_ray_built': 700, 'wild_reefs_ray_thin': 700, 'wild_reefs_ray_dies_raining': 700,
          'wild_reefs_ray_dies_carrying': 700, 'wild_reefs_ray_unloaded': 700, 'wild_reefs_ray_friend': 700, 'wild_reefs_ray_two': 700, 'wild_reefs_ray_fare': 700,
-         'wild_reefs_ray_logout': 700, 'wild_reefs_ray_filled': 700, 'wild_reefs_ray_down_there': 700}
+         'wild_reefs_ray_logout': 700, 'wild_reefs_ray_filled': 700, 'wild_reefs_ray_down_there': 700,
+         'wild_reefs_sheep_dug_away': 900, 'wild_reefs_sheep_hit': 600, 'wild_reefs_ray_floor': 400, 'wild_reefs_ray_lash_floor': 400, 'wild_reefs_ray_nobody': 700, 'wild_reefs_ray_rider_gone': 700}
 
 
 def make():

@@ -755,7 +755,8 @@ SEEN = [dict(id='wrong_end', title='The Wrong End', text='Hang up a stocking and
 TESTS = {'wild_realm_stoat': 1500, 'wild_realm_stoat_no_stocking': 400, 'wild_realm_stoat_taken_down': 600, 'wild_realm_stoat_hurt': 600, 'wild_realm_stoat_gives': 600,
          'wild_realm_where': 400, 'wild_realm_bitten': 400, 'wild_realm_shut': 400, 'wild_realm_attack': 400, 'wild_realm_chops': 600,
          'wild_realm_hard': 400, 'wild_realm_thrown': 400, 'wild_realm_thaws': 600, 'wild_realm_owner_dies': 400, 'wild_realm_owner_leaves': 400,
-         'wild_realm_let_fall': 400, 'wild_realm_unloaded': 400, 'wild_realm_two': 400, 'wild_realm_full_pockets': 400}
+         'wild_realm_let_fall': 400, 'wild_realm_unloaded': 400, 'wild_realm_two': 400, 'wild_realm_full_pockets': 400,
+         'wild_realm_stoat_sniffs_nothing': 600, 'wild_realm_stoat_friend_leaves': 600, 'wild_realm_stoat_wall_gone': 900, 'wild_realm_nobody': 400, 'wild_realm_nut_back': 400}
 
 
 def make():

@@ -75,6 +75,8 @@ public class StockingStoat extends WildAnimal {
     private @Nullable Vec3 before;
     private int high;
     private @Nullable UUID laughed;
+    /** To whom it is bringing something. */
+    private @Nullable UUID friend;
     private long gaveAt = Long.MIN_VALUE / 2;
 
     public StockingStoat(EntityType<? extends StockingStoat> type, Level level) { super(type, level); }
@@ -161,6 +163,22 @@ public class StockingStoat extends WildAnimal {
 
     private static boolean hangs(ServerLevel level, BlockPos p) { return level.isLoaded(p) && level.getBlockState(p).getBlock() instanceof StockingBlock; }
 
+    /** Everything it does with a stocking it does with one that hangs there; and nothing is laid before somebody who has gone. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        if (act == GIVE) return gone > UP || waits(level, 5);
+        return act == ADMIRE || hook != null && hangs(level, hook);
+    }
+
+    @Override public void brokenOff(ServerLevel level, Act act) { plain(); }
+
+    /** Is the one it is bringing something still there, no farther away than this? */
+    private boolean waits(ServerLevel level, double far) {
+        Player one = friend == null ? null : level.getPlayerByUUID(friend);
+        return one != null && one.isAlive() && !one.isSpectator() && one.distanceToSqr(this) < far * far;
+    }
+
     // ------------------------------------------------------------------------- and goes to look for it
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
@@ -239,6 +257,11 @@ public class StockingStoat extends WildAnimal {
         for (int k = 0; k < Math.min(6, ways.size()); k++) {
             Way way = ways.get(k);
             if (errand().begin(way.at, way.into, 0.7, IN_IT, 260, () -> {
+                BlockPos wall = BlockPos.containing(way.into);
+                if (!level.getBlockState(wall).isCollisionShapeFullBlock(level, wall)) {                              // somebody has taken it away. Then on to the next one
+                    about(level);
+                    return;
+                }
                 before = way.at;
                 face((float) (Mth.atan2(way.into.z - way.at.z, way.into.x - way.at.x) * Mth.RAD_TO_DEG) - 90);
                 acts().start(BUMP);
@@ -296,7 +319,11 @@ public class StockingStoat extends WildAnimal {
     boolean bring(Player one) {
         Vec3 away = position().subtract(one.position()).multiply(1, 0, 1), spot = one.position().add(away.lengthSqr() < 0.01 ? Vec3.ZERO : away.normalize());
         if (!firm(level(), BlockPos.containing(spot))) spot = one.position();
-        if (!goThen(spot, one.position(), () -> acts().start(GIVE))) return false;
+        if (!goThen(spot, one.position(), () -> {
+            if (level() instanceof ServerLevel level && waits(level, 5)) acts().start(GIVE);
+            else plain();                                                                                             // then it keeps it
+        })) return false;
+        friend = one.getUUID();
         entityData.set(STAGE, CARRYING);
         return true;
     }
@@ -326,6 +353,7 @@ public class StockingStoat extends WildAnimal {
         super.customServerAiStep(level);
         if (stage() == PLAIN) return;
         if (stage() == CARRYING) {
+            if (errand().busy() && !waits(level, 2 * AUDIENCE)) errand().forget();
             if (!errand().busy() && !acts().busy()) entityData.set(STAGE, PLAIN);
             return;
         }
