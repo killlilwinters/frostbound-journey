@@ -1,6 +1,8 @@
 """frozen_toybox_valley: the creatures of this land. What each entry means stands in tools/mobs/wildkit.py."""
 import math
 
+from keys import at, pos, rot, sampled, scale
+from riglib import _around
 from wildkit import *
 
 LAND = 'frozen_toybox_valley'
@@ -124,79 +126,121 @@ def pull_along_duck():
         a.wave(f'duckling_head_{k}', (3, 10, 0), phase=.3 * k, cycles=1 + k % 2)
 
     ducks = range(3)
-    a = r.anim('misc.count', 2.0, 'hold_on_last_frame')                                    # looks over its shoulder: one, two, three. Each of them answers with a jump
-    a.rot('body', (0, Z), (.3, (0, 16, 0)), (1.6, (0, 16, 0)), (2.0, (6, 0, 0)))
-    a.rot('head', (0, Z), (.3, (0, 104, 0)), (.5, (12, 104, 0)), (.62, (0, 104, 0)), (.85, (12, 100, 0)), (.97, (0, 100, 0)), (1.2, (12, 96, 0)), (1.32, (0, 96, 0)), (1.6, (-4, 96, 0)), (1.85, (8, 0, 0)),
-            (2.0, (12, 0, 0)))
-    a.rot('jaw', (0, Z), *[p for t in (.45, .8, 1.15) for p in ((t, Z), (t + .08, (24, 0, 0)), (t + .18, Z))], (2.0, Z))
-    a.rot('tail', (0, Z), (1.6, Z), (1.7, (0, 22, 0)), (1.8, (0, -22, 0)), (1.9, (0, 18, 0)), (2.0, Z))
+    HOOK, TIED = 3, 2.4
+
+    def row(a, *how):
+        """Where the three are, for each (keys of its place, keys of how it is turned). Their wheels roll as far as they go, and the strings are always tied to whom they are tied: both are reckoned from that."""
+        def place(k, t): return at(how[k][0], t), at(how[k][1], t)
+
+        def hook(k, t, end):
+            (x, y, z), (rx, ry, _) = place(k, t)
+            p = _around((0, 2, 0), (rx, ry, 0))[:3, :3] @ np.array([0, TIED - 2, end * HOOK])
+            return np.array([x, y + 2, z + FIRST + k * NEXT]) + p
+        for k in ducks:
+            when = [q[0] for keys in how[k] for q in keys]
+            sampled(a, f'duckling_{k}', 'position', lambda t: place(k, t)[0], when)
+            sampled(a, f'duckling_{k}', 'rotation', lambda t: place(k, t)[1], when)
+            ways, roll = [0.], 0.
+            for i in range(1, int(a.length * 100 + 1.5)):                                 # a wheel two units across: one radian to a unit
+                (_, y0, z0), (_, y1, z1) = place(k, (i - 1) / 100)[0], place(k, i / 100)[0]
+                roll += (z0 - z1) * 57.3 * (1 if max(y0, y1) < .3 else .4)
+                ways.append(roll)
+            for n in range(4):
+                sampled(a, f'duckling_wheel_{k}{n}', 'rotation', lambda t: (ways[min(len(ways) - 1, round(t * 100))], 0, 0), when)
+
+            def way(t):
+                tied = np.array([0, TIED, 6.]) if k == 0 else hook(k - 1, t, 1)
+                return tied, hook(k, t, -1) - tied
+            turned = np.degrees(np.unwrap([math.atan2(*way(i / 100)[1][[0, 2]]) for i in range(int(a.length * 100 + 1.5))]))    # never the long way round
+
+            def string(t):
+                tied, to = way(t)
+                far = max(.05, float(np.linalg.norm(to)))
+                return tied - (0, TIED, 6 if k == 0 else FIRST + (k - 1) * NEXT + HOOK), (math.degrees(math.asin(to[1] / far)), float(turned[min(len(turned) - 1, round(t * 100))]), 0), (1, 1, far / (FIRST - HOOK - 6 if k == 0 else NEXT - 2 * HOOK))
+            for n, what in enumerate(('position', 'rotation', 'scale')):
+                sampled(a, f'string_{k}', what, lambda t: string(t)[n], when + ([q[0] for keys in how[k - 1] for q in keys] if k else []))
+    STILL = ((0, Z),)
+
+    a = r.anim('misc.count', 2.0, 'hold_on_last_frame')                                   # looks over its shoulder: one, two, three. Each of them answers with a jump
+    rot(a, 'body', (0, Z), (.08, (0, -3, 0)), (.32, (0, 18, 0)), (.42, (0, 16, 0)), (1.6, (0, 16, 0)), (2.0, (6, 0, 0)))
+    rot(a, 'head', (0, Z), (.06, (4, -8, 0)), (.3, (-4, 108, 0)), (.42, (0, 104, 0)), (.5, (12, 104, 0)), (.62, (0, 104, 0)), (.85, (12, 100, 0)), (.97, (0, 100, 0)), (1.2, (12, 96, 0)), (1.32, (0, 96, 0)), (1.56, (-6, 96, 0)), (1.86, (10, -6, 0)),
+        (2.0, (12, 0, 0)))
+    rot(a, 'jaw', (0, Z), *[p for t in (.45, .8, 1.15) for p in ((t, Z), (t + .08, (24, 0, 0)), (t + .18, Z))], (2.0, Z))
+    rot(a, 'tail', (0, Z), (1.6, Z), (1.7, (0, 22, 0)), (1.8, (0, -22, 0)), (1.9, (0, 18, 0)), (2.0, Z))
+    hops = []
     for k in ducks:
         t = .55 + .35 * k
-        a.pos(f'duckling_{k}', (0, Z), (t, Z), (t + .12, (0, 3 + k, 0)), (t + .24, Z), (2.0, Z))
-        a.rot(f'duckling_head_{k}', (0, Z), (t, Z), (t + .1, (-26, 0, 0)), (t + .3, Z), (2.0, Z))
+        hops.append((((0, Z), (t, Z), (t + .11, (0, 3 + k, 0), 'stop'), (t + .22, Z, 'fall'), (t + .29, (0, .8, 0), 'stop'), (t + .36, Z, 'fall')), ((0, Z), (t, Z), (t + .08, (-10, 0, 0)), (t + .22, (4, 0, 0)), (t + .3, Z))))
+        rot(a, f'duckling_head_{k}', (0, Z), (t - .08, (10, 0, 0)), (t + .1, (-26, 0, 0)), (t + .22, (12, 0, 0)), (t + .34, Z), (2.0, Z))
+    row(a, *hops)
 
-    a = r.anim('misc.dash', 1.2, 'hold_on_last_frame')                                     # head down and off
-    a.rot('body', (0, (6, 0, 0)), (.15, (-9, 0, 0)), (.4, (4, 0, 0)), (1.2, (6, 0, 0))).rot('head', (0, (12, 0, 0)), (.2, (22, 0, 0)), (1.2, (16, 0, 0)))
-    a.rot('tail', (0, Z), (.2, (-20, 0, 0)), (1.2, (-14, 0, 0)))
-    flap = [(i * .1, (0, 0, 0 if i % 2 else -52)) for i in range(13)]
-    a.rot('wing_l', *flap).rot('wing_r', *[(t, (0, 0, -v[2])) for t, v in flap])
+    a = r.anim('misc.dash', 1.2, 'hold_on_last_frame')                                    # head down and off. The wings go by the wheels (see ToyboxLooks), here they are only held higher
+    rot(a, 'body', (0, (6, 0, 0)), (.14, (-11, 0, 0), 'stop'), (.4, (5, 0, 0)), (.7, (7, 0, 0)), (1.2, (6, 0, 0)))
+    rot(a, 'head', (0, (12, 0, 0)), (.14, (4, 0, 0)), (.3, (24, 0, 0)), (.7, (14, 0, 0)), (1.2, (16, 0, 0)))
+    rot(a, 'tail', (0, Z), (.2, (-20, 0, 0)), (.6, (-12, 0, 0)), (1.2, (-14, 0, 0)))
+    for side, sx in (('l', -1), ('r', 1)):
+        rot(a, f'wing_{side}', (0, Z), (.12, (0, 0, sx * 4)), (.3, (0, 0, sx * 16)), (1.2, (0, 0, sx * 14)))
     for k in ducks:
-        a.rot(f'duckling_body_{k}', (0, Z), *[(.2 + i * .14, (0, 0, (7 if (i + k) % 2 else -7))) for i in range(7)], (1.2, Z))
-        a.rot(f'duckling_head_{k}', (0, Z), (.2 + .06 * k, (-22, 0, 0)), (1.2, (-14, 0, 0)))
+        rot(a, f'duckling_body_{k}', (0, Z), (.16 + .05 * k, Z), (.22 + .05 * k, (-12, 0, 0), 'stop'), *[(.34 + .05 * k + i * .12, (0, 0, (7 if (i + k) % 2 else -7))) for i in range(6)], (1.2, Z))
+        rot(a, f'duckling_head_{k}', (0, Z), (.16 + .05 * k, Z), (.24 + .05 * k, (-28, 0, 0), 'stop'), (.5 + .05 * k, (-10, 0, 0)), (1.2, (-14, 0, 0)))
 
-    a = r.anim('misc.brake', .8, 'hold_on_last_frame')                                     # there is the end. The wheels stand still, the duck does not
-    a.rot('body', (0, (6, 0, 0)), (.12, (20, 0, 0)), (.6, (16, 0, 0)), (.8, (12, 0, 0))).rot('head', (0, (16, 0, 0)), (.14, (-34, 0, 0)), (.8, (-26, 0, 0)))
-    a.rot('jaw', (0, Z), (.12, (30, 0, 0)), (.8, (26, 0, 0)))
-    a.rot('wing_l', (0, Z), (.12, (0, 0, -84)), (.8, (0, -14, -74))).rot('wing_r', (0, Z), (.12, (0, 0, 84)), (.8, (0, 14, 74)))
-    a.rot('root', (0, Z), (.3, (0, 7, 0)), (.55, (0, -6, 0)), (.8, Z))
+    a = r.anim('misc.brake', .8, 'hold_on_last_frame')                                    # there is the end. She leans against it with all she has, and slews. Behind her nobody has a brake
+    NEARER = [-2.2, -3.4, -4.4]
+    rot(a, 'body', (0, (6, 0, 0)), (.18, (21, 0, 0), 'stop'), (.32, (17, 0, 0)), (.6, (16, 0, 0)), (.8, (12, 0, 0)))
+    rot(a, 'head', (0, (16, 0, 0)), (.06, (20, 0, 0)), (.24, (-36, 0, 0)), (.36, (-30, 0, 0)), (.8, (-26, 0, 0)))
+    rot(a, 'jaw', (0, Z), (.08, Z), (.2, (32, 0, 0)), (.8, (26, 0, 0)))
+    rot(a, 'tail', (0, (-14, 0, 0)), (.2, (-34, 0, 0)), (.5, (-20, 0, 0)), (.8, Z))
+    for side, sx in (('l', -1), ('r', 1)):
+        rot(a, f'wing_{side}', (0, (0, 0, sx * 14)), (.05, (0, 0, sx * 10)), (.24, (0, 0, sx * 56), 'stop'), (.5, (0, sx * 8, sx * 48)), (.8, (0, sx * 14, sx * 64)))
+    rot(a, 'root', (0, Z), (.1, Z), (.3, (0, 8, 0)), (.55, (0, -7, 0)), (.72, (0, 2, 0)), (.8, Z))
     for k in ducks:
-        a.rot(f'duckling_head_{k}', (0, (-14, 0, 0)), (.3, (-30, 0, 0)), (.8, (-30, 0, 0)))
-        a.pos(f'duckling_{k}', (0, Z), (.8, (0, 0, -1.4 * (k + 1))))
+        rot(a, f'duckling_head_{k}', (0, (-14, 0, 0)), (.12, (-14, 0, 0)), (.34, (-32, 0, 0)), (.8, (-30, 0, 0)))
+    row(a, *[(((0, Z), (.12, Z), (.8, (0, 0, NEARER[k]), 'fall')), STILL) for k in ducks])
 
     # one runs into the other, and the last one flies over all of them and sits on its mother's back
     def hits(k):
-        return .16 + .22 * k
-    ONTOP = (0, 9.2, -(FIRST + 2 * NEXT) + 1.5)
+        return .12 + .22 * k
+    ONTOP = (0, 9.2, -(FIRST + 2 * NEXT) + 3)
     CLOSE = [(0, 0, -6.4), (0, 0, -11.6)]
+    BUMPS = [(0, 0, -6.9), (0, 0, -12.3)]
     a = r.anim('misc.pileup', 1.8, 'hold_on_last_frame')
+    places_ = []
     for k in (0, 1):
         t = hits(k)
-        a.pos(f'duckling_{k}', (0, (0, 0, -1.4 * (k + 1))), (t, CLOSE[k]), (t + .12, tuple(v * .92 for v in CLOSE[k])), (t + .24, CLOSE[k]), (1.8, CLOSE[k]))
-        a.rot(f'duckling_body_{k}', (0, Z), (t, (0, 0, 0)), (t + .08, (24, 0, 0)), (t + .22, (-6, 0, 0)), (t + .32, Z), (1.8, Z))
-        a.rot(f'duckling_head_{k}', (0, (-30, 0, 0)), (t, (-20, 0, 0)), (t + .08, (30, 0, 0)), (t + .3, (0, 34 - 68 * k, 0)), (1.8, (-22, 20 - 40 * k, 0)))
-        a.scale(f'string_{k}', (0, (1, 1, 1)), (hits(k), (1, 1, .15)), (1.8, (1, 1, .15)))
-        if k:
-            a.pos(f'string_{k}', (0, (0, 0, -1.4)), (t, CLOSE[0]), (1.8, CLOSE[0]))
-    t = hits(2)
-    a.pos('duckling_2', (0, (0, 0, -4.2)), (t, (0, 0, -15)), (t + .22, (0, 15, -26)), (t + .42, (0, 15, -35)), (t + .58, ONTOP), (t + .68, (0, 10.4, ONTOP[2])), (t + .78, ONTOP), (1.8, ONTOP))
-    a.rot('duckling_2', (0, Z), (t, Z), (t + .12, (-34, 0, 0)), (t + .36, (12, 90, 0)), (t + .58, (0, 180, 0)), (1.8, (0, 180, 0)))                      # the wrong way round
-    a.rot('duckling_head_2', (0, (-30, 0, 0)), (t + .58, (-20, 0, 0)), (t + .66, (24, 0, 0)), (t + .84, Z), (1.8, Z))
-    a.pos('string_2', (0, (0, 0, -2.8)), (t, CLOSE[1]), (1.8, CLOSE[1]))
-    a.scale('string_2', (0, (1, 1, 1)), (t, (1, 1, .3)), (t + .05, (0, 0, 0)), (1.8, (0, 0, 0)))
-    land = t + .58
+        again = ((hits(1), (0, 0, -6.2)), (hits(1) + .06, (0, 0, -6.9))) if k == 0 else ()    # pushed once more from behind
+        places_.append((((0, (0, 0, NEARER[k])), (t, BUMPS[k], 'even'), (t + .12, tuple(v * .92 for v in CLOSE[k]), 'stop'), *again, ((hits(1) if k == 0 else t) + .24, CLOSE[k])), STILL))
+        rot(a, f'duckling_body_{k}', (0, Z), (t, Z), (t + .07, (26, 0, 0), 'stop'), (t + .2, (-7, 0, 0)), (t + .32, Z), (1.8, Z))
+        rot(a, f'duckling_head_{k}', (0, (-30, 0, 0)), (t, (-20, 0, 0)), (t + .08, (32, 0, 0), 'stop'), (t + .3, (0, 34 - 68 * k, 0)), (.95, (-10, 24 - 48 * k, 0)), (1.3, (-24, 22 - 44 * k, 0)), (1.8, (-22, 20 - 40 * k, 0)))
+    t, land = .6, 1.18
+    places_.append((((0, (0, 0, NEARER[2])), (t, (0, 0, -16.6), 'even'), (t + .3, (0, 16.5, -29), 'stop'), (land, ONTOP, 'fall'), (land + .1, (0, 11, ONTOP[2]), 'stop'), (land + .2, ONTOP, 'fall')),
+                    ((0, Z), (t, Z), (t + .12, (-34, 0, 0)), (t + .36, (12, 90, 0)), (land, (0, 180, 0)))))                                          # the wrong way round
+    row(a, *places_)
+    rot(a, 'duckling_head_2', (0, (-30, 0, 0)), (t, (-24, 0, 0)), (t + .3, (-34, 0, 0)), (land, (-20, 0, 0)), (land + .08, (26, 0, 0), 'stop'), (land + .28, (-6, 0, 0)), (land + .4, Z), (1.8, Z))
     jolts = [(hits(k), v) for k, v in ((0, 9), (1, 6))]
-    a.rot('body', (0, (12, 0, 0)), *[p for at, v in jolts for p in ((at, (4, 0, 0)), (at + .07, (-v, 0, 0)), (at + .18, (3, 0, 0)))], (land, Z), (land + .08, (-10, 0, 0)), (land + .24, (2, 0, 0)), (1.8, Z))
-    a.pos('body', (0, Z), (land, Z), (land + .07, (0, -.7, 0)), (land + .2, Z), (1.8, Z))
-    a.rot('head', (0, (-26, 0, 0)), *[p for at, v in jolts for p in ((at, (-18, 0, 0)), (at + .08, (-v * 3, 0, 0)))], (land, (-4, 0, 0)), (land + .1, (18, 0, 0)), (land + .3, Z), (1.8, Z))
-    a.rot('jaw', (0, (26, 0, 0)), (.3, (10, 0, 0)), (land + .08, (28, 0, 0)), (land + .3, Z), (1.8, Z))
-    a.rot('wing_l', (0, (0, -14, -74)), (.5, (0, 0, -30)), (land + .1, (0, 0, -60)), (1.6, Z), (1.8, Z)).rot('wing_r', (0, (0, 14, 74)), (.5, (0, 0, 30)), (land + .1, (0, 0, 60)), (1.6, Z), (1.8, Z))
+    rot(a, 'body', (0, (12, 0, 0)), *[p for at_, v in jolts for p in ((at_, (5, 0, 0)), (at_ + .07, (-v, 0, 0), 'stop'), (at_ + .18, (3, 0, 0)))], (land, Z), (land + .08, (-11, 0, 0), 'stop'), (land + .26, (3, 0, 0)), (land + .4, Z), (1.8, Z))
+    pos(a, 'body', (0, Z), (land, Z), (land + .07, (0, -.7, 0), 'stop'), (land + .2, (0, .2, 0)), (land + .3, Z), (1.8, Z))
+    rot(a, 'head', (0, (-26, 0, 0)), *[p for at_, v in jolts for p in ((at_, (-18, 0, 0)), (at_ + .08, (-v * 3, 0, 0), 'stop'))], (.7, (-20, 0, 0)), (1.0, (-30, 0, 0)), (land, (-14, 0, 0)), (land + .1, (20, 0, 0), 'stop'), (land + .34, (-3, 0, 0)), (land + .46, Z), (1.8, Z))
+    rot(a, 'jaw', (0, (26, 0, 0)), (.3, (10, 0, 0)), (land, (6, 0, 0)), (land + .08, (28, 0, 0)), (land + .3, Z), (1.8, Z))
+    for side, sx in (('l', -1), ('r', 1)):
+        rot(a, f'wing_{side}', (0, (0, sx * 14, sx * 64)), (.5, (0, 0, sx * 30)), (land, (0, 0, sx * 22)), (land + .1, (0, 0, sx * 62), 'stop'), (land + .34, (0, 0, sx * 18)), (1.7, Z), (1.8, Z))
 
     # a long look at each other. Then everybody goes back to his place as if it had been meant that way
     a = r.anim('misc.sort', 3.4, 'hold_on_last_frame')
-    a.rot('head', (0, Z), (.35, Z), (.8, (-20, 138, 0)), (1.6, (-20, 138, 0)), (1.72, (-6, 138, 0)), (1.9, (-20, 138, 0)), (2.3, (-24, 0, 0)), (3.4, (-10, 0, 0)))
-    a.rot('jaw', (0, Z), (1.66, Z), (1.74, (26, 0, 0)), (1.86, Z), (3.4, Z))
-    a.rot('duckling_head_2', (0, Z), (.9, Z), (1.1, (-26, 0, 0)), (1.8, (-26, 0, 0)), (1.95, (22, 0, 0)), (2.3, Z), (3.4, Z))
-    a.pos('duckling_2', (0, ONTOP), (1.9, ONTOP), (2.12, (0, 14, -26)), (2.42, (0, 2, -14)), (2.52, (0, 0, -12)), (2.62, (0, 1.2, -9)), (2.76, (0, 0, -6)), (3.1, Z), (3.4, Z))
-    a.rot('duckling_2', (0, (0, 180, 0)), (1.9, (0, 180, 0)), (2.42, (0, 360, 0)), (3.4, (0, 360, 0)))
-    for k in (0, 1):
-        at = 2.0 + .1 * (1 - k)
-        a.pos(f'duckling_{k}', (0, CLOSE[k]), (at, CLOSE[k]), (at + .5, Z), (3.4, Z))
-        a.rot(f'duckling_head_{k}', (0, (-22, 20 - 40 * k, 0)), (1.9, (-22, 20 - 40 * k, 0)), (2.2, Z), (3.4, Z))
-        a.scale(f'string_{k}', (0, (1, 1, .15)), (at, (1, 1, .15)), (at + .5, (1, 1, 1)), (3.4, (1, 1, 1)))
-    a.pos('string_1', (0, CLOSE[0]), (2.1, CLOSE[0]), (2.6, Z), (3.4, Z))
-    a.scale('string_2', (0, (0, 0, 0)), (2.7, (0, 0, 0)), (2.76, (1, 1, .5)), (3.1, (1, 1, 1)), (3.4, (1, 1, 1)))
-    a.rot('body', (0, Z), (2.3, Z), (2.4, (0, 0, 6)), (2.5, (0, 0, -6)), (2.6, (0, 0, 5)), (2.7, (0, 0, -3)), (2.85, Z), (3.4, Z))                      # settles its feathers
-    a.rot('tail', (0, Z), (2.4, Z), (2.5, (0, 26, 0)), (2.6, (0, -26, 0)), (2.7, (0, 20, 0)), (2.85, Z), (3.4, Z))
+    rot(a, 'head', (0, Z), (.3, Z), (.38, (3, -8, 0)), (.76, (-12, 114, 0)), (.86, (-10, 110, 0)), (1.6, (-10, 110, 0)), (1.72, (4, 108, 0)), (1.9, (-10, 110, 0)), (2.0, (-10, 110, 0)), (2.4, (-26, -4, 0)), (2.55, (-24, 0, 0)), (3.05, (-22, 0, 0)), (3.4, Z))
+    rot(a, 'jaw', (0, Z), (1.66, Z), (1.74, (26, 0, 0)), (1.86, Z), (3.4, Z))
+    rot(a, 'duckling_head_2', (0, Z), (.9, Z), (1.1, (-26, 0, 0)), (1.8, (-26, 0, 0)), (1.95, (22, 0, 0)), (2.2, (-14, 0, 0)), (2.44, (24, 0, 0)), (2.7, Z), (3.4, Z))
+    back = []
+    for k in (0, 1):                                                                      # the last one jumps down first, or there would be no room for it
+        t = 2.42 - .16 * k
+        back.append((((0, CLOSE[k]), (t, CLOSE[k]), (t + .55, (0, 0, .5)), (t + .7, Z)), STILL))
+        rot(a, f'duckling_head_{k}', (0, (-22, 20 - 40 * k, 0)), (1.8, (-22, 20 - 40 * k, 0)), (2.0, (8, 0, 0)), (t + .2, (-10, 0, 0)), (t + .6, (6, 0, 0)), (t + .8, Z), (3.4, Z))
+    back.append((((0, ONTOP), (1.9, ONTOP), (1.98, (0, 8.6, ONTOP[2])), (2.16, (0, 15, -25), 'stop'), (2.4, (0, 0, -5), 'fall'), (2.48, (0, 1.6, -3.4), 'stop'), (2.56, (0, 0, -2), 'fall'), (2.8, Z, 'stop')),
+                 ((0, (0, 180, 0)), (1.98, (8, 180, 0)), (2.12, (-24, 230, 0)), (2.4, (6, 360, 0)), (2.56, (0, 360, 0)))))
+    row(a, *back)
+    rot(a, 'body', (0, Z), (1.9, Z), (1.98, (-5, 0, 0)), (2.12, (3, 0, 0)), (2.3, Z), (2.6, Z), (2.7, (0, 0, 7)), (2.8, (0, 0, -7)), (2.9, (0, 0, 5)), (3.0, (0, 0, -3)), (3.12, Z), (3.4, Z))                      # settles its feathers
+    rot(a, 'tail', (0, Z), (2.66, Z), (2.76, (0, 26, 0)), (2.86, (0, -26, 0)), (2.96, (0, 20, 0)), (3.12, Z), (3.4, Z))
+    for side, sx in (('l', -1), ('r', 1)):
+        rot(a, f'wing_{side}', (0, Z), (2.6, Z), (2.7, (0, 0, sx * 20)), (2.8, (0, 0, sx * 6)), (2.9, (0, 0, sx * 14)), (3.1, Z), (3.4, Z))
     return r
 
 
@@ -209,6 +253,7 @@ RIME = ramp('#b3c8cf', '#d3e2e6', '#ecf4f5', n=4)
 SNOW = ramp('#d6e2ea', '#e8f0f4', '#f8fbfc', n=4)
 DARK = ramp('#15181b', '#1f2427', '#2b3134', n=4)
 COILS, COIL = 15, 1.15
+NOTES, NOTED = 22, 12                                                                     # how long the tune is (SONG in DriftJack), and how much of it the film hears
 REACH = 6.5                                                                               # blocks from the middle of the box to where the head arrives
 
 
@@ -322,9 +367,9 @@ def jack_in_the_drift():
                 for y in range(1 if 2 <= x < f.w - 2 else 2, (2, 3, 2, 4, 2)[x % 5]):
                     f.front[y, x] = f.pick(ICE[3:])
     head.cube((-3.5, h0, -3.5), (7, 7, 7), hood, inflate=.05)
-    for name, at, turn, tone in (('m', (0, h0 + 6.6, -.5), (34, 0, 0), PLUM), ('r', (-2.8, h0 + 6, .5), (0, 0, 52), STRAW), ('l', (2.8, h0 + 6, .5), (0, 0, -52), PLUM)):
-        horn = head.bone(f'horn_{name}', at, turn)
-        x, y, z = at
+    for name, place, turned, tone in (('m', (0, h0 + 6.6, -.5), (34, 0, 0), PLUM), ('r', (-2.8, h0 + 6, .5), (0, 0, 52), STRAW), ('l', (2.8, h0 + 6, .5), (0, 0, -52), PLUM)):
+        horn = head.bone(f'horn_{name}', place, turned)
+        x, y, z = place
         horn.cube((x - 1.5, y - .6, z - 1.5), (3, 4, 3), lambda f, tone=tone: f.material(tone, grain=.8, fall=.8, streak=.4), share=f'horn_{name}')
         end = horn.bone(f'horn_end_{name}', (x, y + 3.2, z), (46, 0, 0) if name == 'm' else (0, 0, 58 if name == 'r' else -58))
         end.cube((x - 1, y + 2.8, z - 1), (2, 4, 2), lambda f, tone=tone: f.material(tone, grain=.8, fall=-.6, streak=.4), share=f'horn_end_{name}')
@@ -344,8 +389,21 @@ def jack_in_the_drift():
             a.rot(f'coil_{k}', *[(t, slant(k, more)) for t, more, *_ in keys])
         a.pos('bust', *[(t, (0, more, 0)) for t, more, *_ in keys])
 
+    def pulled(a, *keys, sway=lambda t, u: (0, 0)):
+        """The same with weight (see keys.py), and the turns between the box and the bust may swing or hang: sway(time, how far along) -> to the side, to the back."""
+        when = [k[0] for k in keys]
+
+        def turn(k, t):
+            (more,), (x, z) = at(keys, t), sway(t, k / COILS)
+            return x, more * k / COILS, z
+        for k in range(COILS):
+            sampled(a, f'coil_{k}', 'position', lambda t: turn(k, t), when)
+            sampled(a, f'coil_{k}', 'rotation', lambda t: slant(k, at(keys, t)[0]), when)
+        sampled(a, 'bust', 'position', lambda t: (0, at(keys, t)[0], 0), when)
+
     LOW, NONE, FULL = (0, -6, 0), (0, 0, 0), (1, 1, 1)
     OPEN = (-118, 0, 0)
+    BOTH = (('r', -1), ('l', 1))
     a = r.anim('misc.idle', 2.4, True)                                                    # out, and never quite still
     a.rot('lid', (0, OPEN), (2.4, OPEN))
     a.wave('neck', (4, 0, 6)).wave('bust', (-5, 6, -8), phase=.12).wave('head', (6, 0, 9), phase=.3).wave('arm_r', (12, 0, 4), phase=.4).wave('arm_l', (-12, 0, 4), phase=.4)
@@ -355,59 +413,105 @@ def jack_in_the_drift():
     a = r.anim('misc.shut', 2.0, True)
     a.pos('root', (0, LOW), (2, LOW)).scale('neck', (0, NONE), (2, NONE)).rot('lid', (0, Z), (2, Z))
 
-    a = r.anim('attack.hush', 1.2, 'hold_on_last_frame')                                  # not a sound. The box draws itself together
-    a.pos('root', (0, LOW), (.3, (0, -4.4, 0)), (.9, (0, -3, 0)), (1.2, (0, -5, 0))).scale('neck', (0, NONE), (1.2, NONE))
-    a.scale('box', (0, FULL), (.3, (1.02, .98, 1.02)), (.9, (1.05, .9, 1.05)), (1.2, (1.09, .8, 1.09)))
-    a.rot('lid', (0, Z), (.12, (-7, 0, 0)), (.3, Z), (1.2, Z))
-    a.rot('box', (0, Z), *[(.3 + i * .06, (0, 0, (1.6 if i % 2 else -1.6) * (i / 15))) for i in range(15)], (1.2, Z))
+    # For films only: in the game the crank goes by the tune, and the tune by somebody's steps. The last notes, a quarter of a second each, and what it does when the spring is let go
+    a = r.anim('misc.tune', NOTED * .25, 'hold_on_last_frame')
+    rot(a, 'crank', (0, ((NOTES - NOTED) * 45, 0, 0)), *[p for k in range(NOTED) for p in ((k * .25 + .001, ((NOTES - NOTED + k) * 45, 0, 0)), (k * .25 + .16, ((NOTES - NOTED + k + 1) * 45, 0, 0), 'stop'))], (a.length, (NOTES * 45, 0, 0)))
+    rot(a, 'lid', (0, Z), *[p for k in range(NOTED) for p in ((k * .25 + .001, Z), (k * .25 + .04, (-11, 0, 0), 'stop'), (k * .25 + .16, Z, 'fall'))], (a.length, Z))
+    a = r.anim('misc.unwinding', .6, 'hold_on_last_frame')
+    rot(a, 'crank', (0, (NOTES * 45, 0, 0)), (.6, Z, 'stop'))
+    a = r.anim('misc.turned_back', 1.35, 'hold_on_last_frame')                            # three times half round, by somebody's hand
+    rot(a, 'crank', (0, Z), *[p for k in range(3) for p in ((k * .45 + .001, (-180 * k, 0, 0)), (k * .45 + .3, (-180 * (k + 1), 0, 0)))], (1.35, (-540, 0, 0)))
 
+    a = r.anim('attack.hush', 1.2, 'hold_on_last_frame')                                  # not a sound. The box draws itself together, and everything on it that is loose begins to tremble
+    pos(a, 'root', (0, LOW), (.12, (0, -5.4, 0)), (.24, LOW), (.4, LOW), (.85, (0, -3.4, 0)), (1.12, (0, -5.6, 0)), (1.2, (0, -5.8, 0)))
+    scale(a, 'neck', (0, NONE), (1.2, NONE))
+    scale(a, 'box', (0, FULL), (.4, FULL), (.85, (.96, 1.07, .96)), (1.12, (1.09, .8, 1.09), 'fall'), (1.2, (1.1, .78, 1.1)))
+    tremble = [(.35 + i * .05, max(0, min(1, i / 13))) for i in range(17)]
+    rot(a, 'box', (0, Z), (.35, Z), *[(t, (0, 0, (3 if i % 2 else -3) * v)) for i, (t, v) in enumerate(tremble)], (1.2, Z))
+    rot(a, 'lid', (0, Z), (.05, (-9, 0, 0), 'stop'), (.13, Z, 'fall'), (.35, Z), *[(t, ((-12 if i % 2 else -1) * v, 0, 0)) for i, (t, v) in enumerate(tremble)], (1.2, Z))
+    rot(a, 'crank', (0, Z), (.35, Z), *[(t, ((14 if i % 2 else -14) * v, 0, 0)) for i, (t, v) in enumerate(tremble)], (1.2, Z))
+
+    # the lid flies up, the bust is out, and then it is there: on the fifth tick, as the game has it
     a = r.anim('attack.pop', 1.6, 'hold_on_last_frame')
-    up = 13
-    a.pos('root', (0, (0, -5, 0)), (.08, (0, 1.5, 0)), (.2, Z), (1.6, Z)).scale('box', (0, (1.09, .8, 1.09)), (.08, (.95, 1.1, .95)), (.22, FULL), (1.6, FULL))
-    a.rot('lid', (0, Z), (.06, (-136, 0, 0)), (.16, (-106, 0, 0)), (.28, OPEN), (1.6, OPEN))
-    a.scale('neck', (0, (.5, .1, .5)), (.05, FULL), (1.6, FULL))
-    a.pos('neck', (0, (0, 4, 0)), (.07, (0, up, 0)), (.55, (0, up, 0)), (.9, Z), (1.6, Z))
-    a.rot('neck', (0, (86, 0, 0)), (.55, (88, 0, 0)), (.75, (40, 0, 0)), (.95, (-26, 0, 0)), (1.15, (14, 0, 0)), (1.35, (-7, 0, 0)), (1.6, Z))
-    spring(a, (0, -10), (.05, 0), (.15, long_), (.24, long_ * .93), (.32, long_), (.5, long_ * .9), (.72, long_ * .2), (.88, -4), (1.05, 5), (1.25, -2), (1.6, 0))
-    a.rot('head', (0, (-60, 0, 0)), (.15, (-84, 0, 0)), (.5, (-70, 0, 0)), (.9, (20, 0, 0)), (1.15, (-14, 0, 0)), (1.6, Z))
-    for name, sx in (('r', -1), ('l', 1)):
-        a.rot(f'arm_{name}', (0, Z), (.12, (0, 0, sx * -10)), (.2, (-150, 0, sx * -24)), (.5, (-130, 0, sx * -30)), (.95, (40, 0, sx * -40)), (1.2, (-24, 0, 0)), (1.6, Z))
+    up, there = 13, .25
+    pos(a, 'root', (0, (0, -5.8, 0)), (.1, (0, 1.8, 0), 'stop'), (.24, Z, 'fall'), (1.6, Z))
+    scale(a, 'box', (0, (1.1, .78, 1.1)), (.09, (.93, 1.13, .93)), (.24, (1.05, .92, 1.05)), (.36, FULL), (1.6, FULL))
+    kick = ((0, Z), (.12, Z), (.27, (-9, 0, 0), 'stop'), (.42, Z, 'fall'), (.5, (-3, 0, 0), 'stop'), (.58, Z, 'fall'), (.85, Z), (.98, (5, 0, 0), 'stop'), (1.12, Z, 'fall'), (1.6, Z))
+    rot(a, 'box', *kick)                                                                  # it kicks, but that does not spoil its aim
+    rot(a, 'lid', (0, Z), (.04, (-30, 0, 0), 'even'), (.12, (-140, 0, 0), 'stop'), (.26, (-104, 0, 0)), (.38, (-124, 0, 0)), (.5, OPEN), (.86, OPEN), (.98, (-144, 0, 0), 'stop'), (1.16, OPEN), (1.6, OPEN))
+    scale(a, 'neck', (0, (.5, .1, .5)), (.07, FULL, 'stop'), (1.6, FULL))
+    pos(a, 'neck', (0, (0, 4, 0)), (.1, (0, up, 0), 'stop'), (.66, (0, up, 0)), (.95, Z), (1.6, Z))
+    lean = ((0, (16, 0, 0)), (.08, (34, 0, 0)), (.16, (84, 0, 0)), (there, (87, 0, 0)), (.6, (90, 0, 0)), (.8, (44, 0, 0)), (.98, (-24, 0, 0), 'stop'), (1.18, (14, 0, 0)), (1.38, (-7, 0, 0)), (1.6, Z))
+    sampled(a, 'neck', 'rotation', lambda t: (at(lean, t)[0] - at(kick, t)[0], 0, 0), [k[0] for k in lean + kick])
+    pulled(a, (0, (-10,)), (.08, (-3,), 'stop'), (.13, (long_ * .16,), 'fall'), (there, (long_,), 'even'), (.33, (long_ * .93,)), (.41, (long_ * .99,)), (.5, (long_ * .95,)), (.64, (long_ * .86,)), (.86, (long_ * .12,)), (.97, (-4,), 'stop'), (1.12, (5,)), (1.3, (-2,)), (1.6, (0,)),
+           sway=lambda t, u: (3.2 * math.sin(2 * math.pi * (1.5 * u - 5 * (t - there))) * math.sin(math.pi * u) * max(0, 1 - (t - there) / .5) * (t > there - .05),
+                              -5 * 4 * u * (1 - u) * max(0, math.sin(math.pi * min(1, max(0, (t - .28) / .52))))))                                                                      # it swings, and then it begins to hang
+    rot(a, 'head', (0, (-10, 0, 0)), (.1, (-40, 0, 0)), (.2, (-86, 0, 0)), (there + .02, (-60, 0, 0), 'stop'), (.36, (-92, 0, 0)), (.6, (-70, 0, 0)), (.95, (22, 0, 0)), (1.18, (-14, 0, 0)), (1.6, Z))
+    for name, sx in BOTH:
+        rot(a, f'arm_{name}', (0, Z), (.08, (0, 0, sx * -6)), (.2, (-60, 0, sx * -16)), (there + .03, (-164, 0, sx * -22), 'stop'), (.4, (-128, 0, sx * -30)), (.6, (-120, 0, sx * -30)), (.95, (40, 0, sx * -40)), (1.2, (-24, 0, 0)), (1.6, Z))
     for name in 'mrl':
-        a.rot(f'horn_{name}', (0, (30, 0, 0)), (.14, (52, 0, 0)), (.26, (-50, 0, 0)), (.6, (20, 0, 0)), (1.0, (-24, 0, 0)), (1.6, Z))
+        rot(a, f'horn_{name}', (0, (30, 0, 0)), (.14, (52, 0, 0)), (.3, (-50, 0, 0)), (.44, (30, 0, 0)), (.64, (-10, 0, 0)), (1.0, (-24, 0, 0)), (1.25, (12, 0, 0)), (1.6, Z))
 
-    def out(a, end):
-        a.rot('lid', (0, OPEN), (end, OPEN))
+    def out(a, end, *pushed):
+        rot(a, 'lid', (0, OPEN), *pushed, (end, OPEN))                                    # whoever leans back pushes it open farther
         return a
-    a = out(r.anim('attack.lash', 1.0, 'hold_on_last_frame'), 1.0)                        # leans back as far as it goes, and lets go of itself
-    a.rot('neck', (0, Z), (.3, (-34, 0, 0)), (.36, (-36, 0, 0)), (.45, (62, 0, 0)), (.6, (50, 0, 0)), (.8, (-10, 0, 0)), (1.0, Z))
-    a.pos('neck', (0, Z), (.36, Z), (.45, (0, 9, 0)), (.62, (0, 9, 0)), (.82, Z), (1.0, Z))                                   # over the rim, not through it
-    spring(a, (0, 0), (.3, -5), (.36, -5), (.45, 16), (.6, 10), (.8, -2), (1.0, 0))
-    a.rot('head', (0, Z), (.3, (30, 0, 0)), (.45, (-56, 0, 0)), (.6, (-30, 0, 0)), (.8, (12, 0, 0)), (1.0, Z))
-    for name, sx in (('r', -1), ('l', 1)):
-        a.rot(f'arm_{name}', (0, Z), (.3, (30, 0, sx * -20)), (.47, (-120, 0, sx * -10)), (.7, (30, 0, 0)), (1.0, Z))
-    a = out(r.anim('misc.hop', .8, 'hold_on_last_frame'), .8)                             # it has no feet. The whole box jumps, and the spring comes after
-    a.scale('box', (0, FULL), (.16, (1.08, .82, 1.08)), (.26, (.95, 1.08, .95)), (.5, FULL), (.58, (1.07, .86, 1.07)), (.7, FULL), (.8, FULL))
-    a.rot('neck', (0, Z), (.16, (12, 0, 0)), (.34, (-22, 0, 0)), (.58, (26, 0, 0)), (.8, Z))
-    spring(a, (0, 0), (.16, -6), (.32, 7), (.58, -7), (.72, 3), (.8, 0))
-    a.rot('head', (0, Z), (.2, (-14, 0, 0)), (.4, (20, 0, 0)), (.6, (-24, 0, 0)), (.8, Z))
+    a = out(r.anim('attack.lash', 1.0, 'hold_on_last_frame'), 1.0, (.06, OPEN), (.26, (-150, 0, 0)), (.38, (-154, 0, 0)), (.56, (-110, 0, 0)), (.7, OPEN), (.82, (-130, 0, 0)))    # leans back as far as it goes, and lets go of itself
+    rot(a, 'neck', (0, Z), (.26, (-34, 0, 0)), (.34, (-38, 0, 0)), (.45, (64, 0, 0), 'fall'), (.52, (70, 0, 0), 'stop'), (.62, (54, 0, 0)), (.82, (-10, 0, 0)), (.92, (4, 0, 0)), (1.0, Z))
+    pos(a, 'neck', (0, Z), (.34, Z), (.41, (0, 9, 0), 'stop'), (.62, (0, 9, 0)), (.82, Z), (1.0, Z))                           # over the rim, not through it
+    pulled(a, (0, (0,)), (.26, (-5,)), (.34, (-6,)), (.45, (11,), 'fall'), (.52, (12.5,), 'stop'), (.62, (7,)), (.82, (-3,)), (.92, (1.5,)), (1.0, (0,)))
+    rot(a, 'box', (0, Z), (.3, (-3, 0, 0)), (.4, Z), (.5, (7, 0, 0), 'stop'), (.66, Z, 'fall'), (1.0, Z))
+    rot(a, 'head', (0, Z), (.26, (30, 0, 0)), (.38, (20, 0, 0)), (.47, (-60, 0, 0)), (.62, (-30, 0, 0)), (.82, (14, 0, 0)), (1.0, Z))
+    for name, sx in BOTH:
+        rot(a, f'arm_{name}', (0, Z), (.3, (48, 0, sx * -26)), (.38, (30, 0, sx * -26)), (.47, (-138, 0, sx * -8)), (.56, (-96, 0, sx * -10)), (.76, (30, 0, 0)), (1.0, Z))
+    for name in 'mrl':
+        rot(a, f'horn_{name}', (0, Z), (.3, (-24, 0, 0)), (.44, (30, 0, 0)), (.56, (-46, 0, 0)), (.8, (18, 0, 0)), (1.0, Z))
+
+    # it has no feet. The whole box jumps, and the spring comes after. Off the ground on the fourth tick, down again on the sixteenth
+    a = out(r.anim('misc.hop', 1.0, 'hold_on_last_frame'), 1.0, (.2, OPEN), (.34, (-148, 0, 0)), (.5, (-144, 0, 0)), (.74, (-112, 0, 0)), (.88, (-132, 0, 0)))
+    scale(a, 'box', (0, FULL), (.17, (1.1, .78, 1.1)), (.26, (.93, 1.12, .93), 'stop'), (.42, FULL), (.78, (.97, 1.05, .97)), (.84, (1.1, .8, 1.1), 'stop'), (.93, (.99, 1.03, .99)), (1.0, FULL))
+    rot(a, 'box', (0, Z), (.18, Z), (.34, (-13, 0, 0), 'stop'), (.6, (4, 0, 0)), (.78, (9, 0, 0)), (.85, Z), (1.0, Z))
+    rot(a, 'neck', (0, Z), (.17, (13, 0, 0)), (.36, (-24, 0, 0)), (.62, (-6, 0, 0)), (.86, (30, 0, 0), 'stop'), (1.0, Z))
+    pulled(a, (0, (0,)), (.17, (-6,)), (.34, (8,), 'stop'), (.6, (4,)), (.76, (6,)), (.87, (-8,), 'stop'), (.95, (3,)), (1.0, (0,)))
+    rot(a, 'head', (0, Z), (.2, (-14, 0, 0)), (.42, (22, 0, 0)), (.76, (6, 0, 0)), (.88, (-26, 0, 0), 'stop'), (1.0, Z))
+    for name, sx in BOTH:
+        rot(a, f'arm_{name}', (0, Z), (.17, (10, 0, 0)), (.4, (0, 0, sx * -12)), (.7, (0, 0, sx * 58)), (.9, (0, 0, sx * -8), 'stop'), (1.0, Z))
+    for name in 'mrl':
+        rot(a, f'horn_{name}', (0, Z), (.3, (24, 0, 0)), (.7, (-34, 0, 0)), (.9, (26, 0, 0)), (1.0, Z))
 
     a = r.anim('misc.shutting', 1.4, 'hold_on_last_frame')                                # back in, the lid on top, and the snow closes round it
-    a.rot('neck', (0, Z), (.3, (-10, 0, 0)), (.7, Z), (1.4, Z)).scale('neck', (0, FULL), (.3, (1, 1.05, 1)), (.72, (.8, .3, .8)), (.76, NONE), (1.4, NONE))
-    spring(a, (0, 0), (.3, 5), (.72, -14), (1.4, -14))
-    a.rot('lid', (0, OPEN), (.5, OPEN), (.78, (4, 0, 0)), (.84, (-9, 0, 0)), (.92, Z), (1.4, Z))
-    a.pos('root', (0, Z), (.8, Z), (.95, (0, -1, 0)), (1.4, LOW))
-    a.rot('box', (0, Z), (.9, Z), (1.0, (0, 0, 3)), (1.1, (0, 0, -3)), (1.2, (0, 0, 2)), (1.4, Z))
+    rot(a, 'neck', (0, Z), (.3, (-10, 0, 0)), (.6, Z), (1.4, Z))
+    scale(a, 'neck', (0, FULL), (.3, (1, 1.05, 1)), (.66, (.8, .3, .8), 'fall'), (.72, NONE), (1.4, NONE))
+    pulled(a, (0, (0,)), (.3, (5,)), (.66, (-14,), 'fall'), (1.4, (-14,)))
+    for name, sx in BOTH:
+        rot(a, f'arm_{name}', (0, Z), (.3, (0, 0, sx * -10)), (.6, (-170, 0, 0)), (1.4, (-170, 0, 0)))
+    rot(a, 'lid', (0, OPEN), (.46, (-126, 0, 0)), (.75, Z, 'fall'), (.83, (-12, 0, 0), 'stop'), (.91, Z, 'fall'), (1.4, Z))
+    pos(a, 'root', (0, Z), (.75, Z), (.79, (0, -.6, 0), 'stop'), (.92, (0, -.6, 0)), (1.4, LOW))
+    rot(a, 'box', (0, Z), (.9, Z), *[(.96 + i * .08, (0, 0, (3 if i % 2 else -3) * (1 - i / 6))) for i in range(6)], (1.4, Z))
 
     a = r.anim('misc.limp', 6.0, 'hold_on_last_frame')                                    # somebody has turned the crank all the way back. There is no spring left in it
-    a.pos('root', (0, LOW), (.3, Z), (6, Z)).rot('lid', (0, Z), (.4, (-30, 0, 0)), (.7, (-96, 0, 0)), (.9, OPEN), (6, OPEN))
-    a.scale('neck', (0, NONE), (.35, NONE), (.5, (.8, .5, .8)), (.8, FULL), (6, FULL))
-    a.pos('neck', (0, Z), (.8, (0, 10, 0)), (6, (0, 10, 0)))
-    a.rot('neck', (0, Z), (.8, (8, 0, 0)), (1.3, (106, 0, 0)), (1.6, (94, 0, 0)), (1.9, (100, 0, 0)), (6, (100, 0, 0)))
-    spring(a, (0, -8), (.8, -6), (1.3, -3), (1.6, -7), (6, -6))
-    a.rot('bust', (0, Z), (1.3, (34, 0, 0)), (1.6, (22, 0, 0)), (1.9, (26, 0, 0)), (3.2, (26, 0, 5)), (4.6, (26, 0, -5)), (6, (26, 0, 0)))
-    a.rot('head', (0, Z), (1.3, (40, 0, 0)), (1.6, (14, 0, 0)), (1.9, (24, 0, 0)), (6, (24, 0, 0)))
-    for name, sx in (('r', -1), ('l', 1)):
-        a.rot(f'arm_{name}', (0, Z), (1.3, (-100, 0, 0)), (1.7, (-184, 0, 0)), (2.0, (-172, 0, 0)), (6, (-174, 0, 0)))  # the hands lie on the snow, not under it
+    pos(a, 'root', (0, LOW), (.3, (0, .4, 0)), (.4, Z), (6, Z))
+    rot(a, 'lid', (0, Z), (.22, (-14, 0, 0)), (.38, (-60, 0, 0)), (.56, (-128, 0, 0), 'fall'), (.68, (-112, 0, 0), 'stop'), (.8, OPEN), (6, OPEN))
+    scale(a, 'neck', (0, NONE), (.44, NONE), (.58, (.8, .4, .8)), (.86, FULL), (6, FULL))
+    pos(a, 'neck', (0, Z), (.8, (0, 10, 0)), (6, (0, 10, 0)))
+    rot(a, 'neck', (0, Z), (.8, (6, 0, 0)), (.95, (12, 0, 0)), (1.35, (97, 0, 0), 'fall'), (1.5, (86, 0, 0), 'stop'), (1.65, (96, 0, 0), 'fall'), (1.8, (94, 0, 0)), (6, (94, 0, 0)))
+    pulled(a, (0, (-8,)), (.8, (-4,)), (1.35, (-2,)), (1.5, (-7,)), (1.7, (-5,)), (1.9, (-6,)), (6, (-6,)))
+    rot(a, 'bust', (0, Z), (.9, (-6, 0, 0)), (1.38, (36, 0, 0)), (1.56, (18, 0, 0)), (1.76, (28, 0, 0)), (1.95, (26, 0, 0)), (3.2, (26, 0, 5)), (4.6, (26, 0, -5)), (6, (26, 0, 0)))
+    rot(a, 'head', (0, Z), (.9, (18, 0, 0)), (1.4, (12, 0, 0)), (1.6, (-8, 0, 0)), (1.85, (6, 0, 0)), (4.0, (6, 0, 0)), (4.2, (-22, 0, 0)), (4.5, (-18, 0, 0)), (4.8, (6, 0, 0)), (6, (6, 0, 0)))              # once it tries
+    for name, sx in BOTH:
+        rot(a, f'arm_{name}', (0, Z), (.95, (-20, 0, 0)), (1.4, (-100, 0, 0)), (1.7, (-184, 0, 0)), (2.0, (-172, 0, 0)), (6, (-174, 0, 0)))                                                        # the hands lie on the snow, not under it
+
+    # and then it gathers itself up, a pull at a time, and closes the lid behind it
+    a = r.anim('misc.slinking', 1.8, 'hold_on_last_frame')
+    rot(a, 'neck', (0, (94, 0, 0)), (.25, (72, 0, 0)), (.35, (76, 0, 0)), (.6, (40, 0, 0)), (.7, (45, 0, 0)), (.95, Z), (1.8, Z))
+    pos(a, 'neck', (0, (0, 10, 0)), (.6, (0, 10, 0)), (1.0, Z), (1.8, Z))
+    pulled(a, (0, (-6,)), (.25, (-2,)), (.35, (-6,)), (.6, (-3,)), (.7, (-7,)), (1.2, (-14,)), (1.8, (-14,)))
+    scale(a, 'neck', (0, FULL), (.9, FULL), (1.16, (.8, .3, .8), 'fall'), (1.2, NONE), (1.8, NONE))
+    rot(a, 'bust', (0, (26, 0, 0)), (.25, (14, 0, -6)), (.6, (10, 0, 6)), (.95, Z), (1.8, Z))
+    rot(a, 'head', (0, (6, 0, 0)), (.25, (26, 0, 0)), (.6, (30, 0, 0)), (.95, (24, 0, 0)), (1.8, (24, 0, 0)))
+    for name, sx in BOTH:
+        rot(a, f'arm_{name}', (0, (-174, 0, 0)), (.95, (-172, 0, sx * -6)), (1.8, (-172, 0, 0)))
+    rot(a, 'lid', (0, OPEN), (1.0, (-124, 0, 0)), (1.3, Z, 'fall'), (1.37, (-8, 0, 0), 'stop'), (1.44, Z, 'fall'), (1.8, Z))
+    pos(a, 'root', (0, Z), (1.3, Z), (1.8, LOW))
     return r
 
 
@@ -457,7 +561,7 @@ ITEMS = {'unfinished_tune': dict(name='Unfinished Tune', picture=unfinished_tune
 WORDS = {}
 SEEN = dict(id='no_brakes', title='No Brakes', text='Watch a Pull-Along Duck stop, and her ducklings not', icon='yellow_toy_planks')
 TESTS = {'wild_toybox_duck': 900, 'wild_toybox_duck_no_way': 200, 'wild_toybox_tune': 500, 'wild_toybox_still': 400, 'wild_toybox_spring': 300, 'wild_toybox_aside': 300, 'wild_toybox_wall': 300,
-        'wild_toybox_unwound': 500}
+        'wild_toybox_unwound': 500, 'wild_toybox_back_under': 600}
 
 
 def make():

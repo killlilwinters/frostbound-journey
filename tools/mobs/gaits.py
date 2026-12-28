@@ -250,14 +250,14 @@ def _(g):
 
 @gait('frozen_jack')
 def _(g):
-    """He walks to the beat of his own clock: twelve ticks a step, the first five of them moving."""
-    beat = AGE * (PI / 12)
-    side = X('math.clamp(%s*2.2,(0-1),1)' % cos(beat).s)
-    leg = side * .5 * least(1, SPEED * 4)
-    twos(g, leg, ('leg_r', 1), ('leg_l', -1))
+    """He walks to the beat of his own clock: twelve ticks a step, the first five of them moving. Between two beats he is walking too (scenes say "walk": 1), he only does not move."""
+    side = X('math.clamp(%s*1.65,(0-1),1)' % sin((AGE - 2.5) * (PI / 12)).s)
+    leg = side * .7 * least(1, SPEED * 4)
+    g.lift('root', leg * leg * -5.3)
+    for bone, way in (('leg_r', 1), ('leg_l', -1), ('foot_r', -1), ('foot_l', 1)): g.turn(bone, leg if way > 0 else -leg)
     g.turn('chest', 0, leg * .16, leg * .1)
     g.turn('arms', 0, leg * -.1)
-    g.turn('pendulum', 0, 0, cos(beat) * math.radians(16))
+    g.turn('pendulum', 0, 0, cos(AGE * (PI / 12)) * math.radians(16))
 
 
 # ------------------------------------------------------------------------------------------------ coral, crystal, fjord
@@ -680,8 +680,8 @@ def _(g): quadruped(g)
 
 # Which clips leave the gait running: all of them but the acts it stands still for; those who drop it for every act they have say so here.
 EVERY_ACT = {'bookworm', 'muff_bee', 'truffle_pig', 'mallow_bear', 'fiddle_cricket', 'frozen_prima', 'postal_owl', 'lantern_squirrel', 'coverlet', 'wish_hart'}
-ALWAYS = {'bog_distiller', 'tonic_toad', 'crookback', 'cane_crane', 'the_starless', 'geode_tortoise', 'prism', 'bosun_seal', 'the_figurehead', 'serac', 'tall_tale', 'the_orrery', 'sugar_glider', 'carder', 'bauble_hermit',
-          'patchwork_lamb', 'hollow_caroler', 'trace_hound', 'parcel_goose', 'jackalope', 'the_stranger', 'the_unset', 'waffle_golem', 'stale_man', 'the_unanswered', 'rimecracker'}
+ALWAYS = {'pull_along_duck', 'bog_distiller', 'tonic_toad', 'crookback', 'cane_crane', 'the_starless', 'geode_tortoise', 'prism', 'bosun_seal', 'the_figurehead', 'serac', 'tall_tale', 'the_orrery', 'sugar_glider', 'carder',
+          'bauble_hermit', 'patchwork_lamb', 'hollow_caroler', 'trace_hound', 'parcel_goose', 'jackalope', 'the_stranger', 'the_unset', 'waffle_golem', 'stale_man', 'the_unanswered', 'rimecracker'}
 # And those whose feet move in some of the acts they stand for: they are shifted about in them. Named are the clips that have the legs to themselves.
 OFF_ITS_FEET = {'toboggan_penguin': {'misc.' + w for w in ('flop', 'slide', 'rise', 'slip', 'slide_back', 'rise_back', 'bowled')}}
 # But not for these: acts one stands still for and yet begins with a step, or the last hand's breadth to a place that is hopped.
