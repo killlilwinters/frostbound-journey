@@ -135,7 +135,15 @@ public final class OrnamentTrials {
 
     private static List<TheShattered> images(GameTestHelper t) { return all(t, TheShattered.class).stream().filter(TheShattered::isImage).toList(); }
 
+    /** It waits until it is told: left alone it might begin by itself, and there would be a ring already. */
+    private static TheShattered shattered(GameTestHelper t) {
+        TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
+        it.setNoAi(true);
+        return it;
+    }
+
     private static void begin(GameTestHelper t, TheShattered it, ServerPlayer p) {
+        it.setNoAi(false);
         p.setHealth(20);
         it.setTarget(p);
         t.assertTrue(it.acts().is(TheShattered.SPLIT) || it.perform(t.getLevel()), "It finds no room for the ring");
@@ -145,7 +153,7 @@ public final class OrnamentTrials {
     private static void ringHits(GameTestHelper t) {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
         ServerPlayer p = player(t);
-        TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
+        TheShattered it = shattered(t);
         t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheShattered.RISE) && images(t).size() == 4, "It does not put itself together again"))
             .thenExecute(() -> t.assertTrue(it.isInvisible() && images(t).stream().allMatch(TheShattered::isInvisible), "One sees which of them has been there before: it is " + (it.isInvisible() ? "hidden" : "seen") + " after " + it.acts().gone() + ", of the pictures " + images(t).stream().filter(i -> !i.isInvisible()).count() + " are seen"))
@@ -165,7 +173,7 @@ public final class OrnamentTrials {
     private static void ringWayOut(GameTestHelper t) {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
         ServerPlayer p = player(t);
-        TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
+        TheShattered it = shattered(t);
         Vec3 middle = t.absoluteVec(new Vec3(7.5, 2, 7.5));
         t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
             .thenWaitUntil(() -> t.assertTrue(it.circles() && it.acts().gone() > 8, "No ring"))
@@ -196,7 +204,7 @@ public final class OrnamentTrials {
     private static void ringNobody(GameTestHelper t) {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
         ServerPlayer p = player(t);
-        TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
+        TheShattered it = shattered(t);
         t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
             .thenWaitUntil(() -> t.assertTrue(it.circles() && it.acts().gone() > 8, "No ring"))
             .thenExecute(() -> p.setPos(t.absoluteVec(new Vec3(7.5, 2, 7.5)).add(0, 12, 0)))
@@ -212,7 +220,7 @@ public final class OrnamentTrials {
     private static void ringFloorGone(GameTestHelper t) {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
         ServerPlayer p = player(t);
-        TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
+        TheShattered it = shattered(t);
         t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
             .thenWaitUntil(() -> t.assertTrue(it.circles() && it.acts().gone() > 8, "No ring"))
             .thenExecute(() -> {
@@ -231,7 +239,7 @@ public final class OrnamentTrials {
     private static void ringFoundOut(GameTestHelper t) {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
         ServerPlayer p = player(t);
-        TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
+        TheShattered it = shattered(t);
         t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
             .thenWaitUntil(() -> t.assertTrue(it.circles() && it.acts().gone() > 10, "No ring"))
             .thenExecute(() -> {

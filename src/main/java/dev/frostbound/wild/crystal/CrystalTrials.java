@@ -163,7 +163,7 @@ public final class CrystalTrials {
             .thenExecute(() -> t.assertTrue(victim.getHealth() < 17 && victim.getHealth() >= 12, "It has taken " + (20 - victim.getHealth())))
             .thenExecute(() -> t.assertTrue(all(t, PrismRay.class).isEmpty() && all(t, PrismFacet.class).stream().allMatch(f -> f.distanceTo(it) < 9), "The light stays on"))
             .thenWaitUntil(() -> t.assertTrue(all(t, PrismFacet.class).size() == 3 && all(t, PrismFacet.class).stream().allMatch(f -> f.position().add(0, PrismFacet.MIDDLE, 0).distanceTo(it.heart()) < 1.4), "The lenses do not come home"))
-            .thenIdle(3)
+            .thenIdle(8)
             .thenExecute(() -> dark(t))
             .thenSucceed();
     }
