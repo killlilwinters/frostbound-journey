@@ -103,6 +103,8 @@ def wick_mouse():
     # -------------------------------------------------------------------------------------------------- how it moves
     UP = -52                                                                              # sitting up: the back goes up and the head comes level again
     SIT = {'body': (UP, 0, 0), 'head': (38, 0, 0), 'arm_r': (4, 0, 0), 'arm_l': (4, 0, 0), 'tail': (38, 0, 0)}
+    TAIL_OVER, TAIL_NEAR = ((62, 0, 0), (26, 0, 0), (18, 0, 0)), ((56, 0, 0), (30, 0, 0), (24, 0, 0))    # over its back to its ear, on all fours and sitting up
+    TAIL_WICK = ((-7, 0, 0), (-37, 0, 0), (-38, 0, 0))                                    # and behind it, where a candle stands
     PAWS = {'arm_r': (-38, -8, 0), 'arm_l': (-38, 8, 0)}
 
     def flicker(a, cycles):
@@ -117,31 +119,34 @@ def wick_mouse():
         """Like rot, but a key may be the name of a pose."""
         return a.rot(bone, *[(t, SIT[bone] if v == 'sit' else v) for t, v in keys])
 
+    r.anim('tail.out', 1.0, True).scale('fire', (0, OFF), (1, OFF))                       # that it does not burn the game knows by itself. This is for the film, laid over the others
     a = flicker(r.anim('misc.idle', 4.0, True), 5)
     a.wave('chest', (1.5, 0, 0)).wave('tail', (4, 9, 0)).wave('tail_1', (5, 7, 0), phase=-.15).wave('tail_2', (5, 6, 0), phase=-.3)
     a.rot('head', (0, Z), (1.2, Z), (1.3, (-9, 0, 0)), (1.42, (0, 0, 0)), (1.54, (-9, 0, 0)), (1.66, Z), (2.6, Z), (2.75, (0, 24, 4)), (3.3, (0, 24, 4)), (3.5, Z), (4, Z))
     a.rot('ear_r', (0, Z), (2.7, Z), (2.8, (0, 0, 16)), (2.95, Z), (4, Z)).rot('ear_l', (0, Z), (3.4, Z), (3.5, (0, 0, -16)), (3.65, Z), (4, Z))
 
     # It has found one that is out. It gets up, sniffs at it, and feels it with one paw: cold
-    a = flicker(r.anim('misc.sniff', 1.8, HOLD), 2)
-    between(a, 'body', (0, Z), (.35, 'sit'), (1.45, 'sit'), (1.8, Z))
-    between(a, 'tail', (0, Z), (.35, 'sit'), (1.45, 'sit'), (1.8, Z))
-    a.rot('head', (0, Z), (.35, (30, 0, 0)), (.5, (38, 0, 0)), (.62, (30, 0, 0)), (.74, (38, 0, 0)), (.86, (30, 0, 0)), (1.0, (34, 0, 14)), (1.4, (34, 0, 14)), (1.8, Z))
-    a.rot('arm_r', (0, Z), (.35, (4, 0, 0)), (.85, (4, 0, 0)), (1.0, (-52, 0, 0)), (1.1, (-34, 0, 0)), (1.2, (-52, 0, 0)), (1.45, (4, 0, 0)), (1.8, Z)).rot('arm_l', (0, Z), (.35, (4, 0, 0)), (1.45, (4, 0, 0)), (1.8, Z))
+    a = flicker(r.anim('misc.sniff', 2.2, HOLD), 3)                                       # the first half second it still comes nearer, nose to the ground
+    between(a, 'body', (0, Z), (.6, Z), (.95, 'sit'), (1.8, 'sit'), (2.2, Z))
+    between(a, 'tail', (0, Z), (.6, Z), (.95, 'sit'), (1.8, 'sit'), (2.2, Z))
+    a.rot('head', (0, Z), (.15, (13, 0, 0)), (.27, (5, 0, 0)), (.39, (13, 0, 0)), (.6, (4, 0, 0)), (.95, (30, 0, 0)), (1.05, (38, 0, 0)), (1.17, (30, 0, 0)), (1.29, (38, 0, 0)), (1.4, (32, 0, 14)), (1.75, (34, 0, 14)), (2.2, Z))
+    a.rot('arm_r', (0, Z), (.6, Z), (.95, (4, 0, 0)), (1.22, (4, 0, 0)), (1.38, (-52, 0, 0)), (1.48, (-34, 0, 0)), (1.6, (-52, 0, 0)), (1.8, (4, 0, 0)), (2.2, Z)).rot('arm_l', (0, Z), (.6, Z), (.95, (4, 0, 0)), (1.8, (4, 0, 0)), (2.2, Z))
+    a.rot('ear_r', (0, Z), (1.5, Z), (1.6, (10, 0, 12)), (1.8, Z), (2.2, Z))
 
-    # It turns its back to the candle, looks over its shoulder and feels for the wick with its tail. The first time it is beside it
-    a = flicker(r.anim('misc.light', 3.4, HOLD), 5)
+    # It turns its back to the candle, looks over its shoulder and feels for the wick with its tail. The first time it is beside it, and the tail comes back with a swing: that was its ear. The second time it burns
+    a = flicker(r.anim('misc.light', 3.8, HOLD), 5)
     BACK = 180
-    a.rot('root', (0, Z), (.12, (0, 40, 0)), (.2, (0, 40, 0)), (.34, (0, 110, 0)), (.42, (0, 110, 0)), (.58, (0, BACK, 0)), (2.75, (0, BACK, 0)), (2.9, (0, 110, 0)), (2.98, (0, 110, 0)), (3.14, (0, 40, 0)), (3.2, (0, 40, 0)), (3.34, Z), (3.4, Z))
-    a.pos('root', (0, Z), (.1, (0, .9, 0)), (.2, Z), (.31, (0, .9, 0)), (.42, Z), (.5, (0, .9, 0)), (.6, Z), (2.75, Z), (2.84, (0, .9, 0)), (2.96, Z), (3.06, (0, .9, 0)), (3.18, Z), (3.28, (0, .7, 0)), (3.4, Z))
-    a.rot('chest', (0, Z), (.7, Z), (.95, (0, -20, 0)), (2.6, (0, -20, 0)), (2.8, Z), (3.4, Z)).rot('head', (0, Z), (.7, Z), (.95, (-6, -56, 0)), (1.5, (-6, -56, 0)), (1.58, (-6, -40, 14)), (1.85, (-6, -40, 14)), (1.95, (-10, -58, 0)), (2.6, (-10, -58, 0)), (2.8, Z), (3.4, Z))
-    a.rot('body', (0, Z), (.7, Z), (1.0, (9, 0, 0)), (2.6, (9, 0, 0)), (2.8, Z), (3.4, Z))
+    a.rot('root', (0, Z), (.12, (0, 40, 0)), (.2, (0, 40, 0)), (.34, (0, 110, 0)), (.42, (0, 110, 0)), (.58, (0, BACK, 0)), (3.1, (0, BACK, 0)), (3.25, (0, 110, 0)), (3.33, (0, 110, 0)), (3.49, (0, 40, 0)), (3.55, (0, 40, 0)), (3.7, Z), (3.8, Z))
+    a.pos('root', (0, Z), (.1, (0, .9, 0)), (.2, Z), (.31, (0, .9, 0)), (.42, Z), (.5, (0, .9, 0)), (.6, Z), (1.76, Z), (1.84, (0, 1.3, 0)), (1.94, Z), (3.1, Z), (3.19, (0, .9, 0)), (3.31, Z), (3.41, (0, .9, 0)), (3.53, Z), (3.63, (0, .7, 0)), (3.74, Z), (3.8, Z))
+    a.rot('chest', (0, Z), (.7, Z), (.95, (0, 20, 0)), (2.95, (0, 20, 0)), (3.15, Z), (3.8, Z))
+    a.rot('head', (0, Z), (.7, Z), (.95, (-6, 60, 0)), (1.45, (-6, 60, 0)), (1.76, (-4, 54, 0)), (1.86, (22, 14, -16)), (2.0, (16, -8, 10)), (2.12, (16, 8, -8)), (2.35, (-10, 62, 0)), (2.95, (-10, 62, 0)), (3.15, Z), (3.8, Z))
+    a.rot('body', (0, Z), (.7, Z), (1.0, (9, 0, 0)), (2.95, (9, 0, 0)), (3.15, Z), (3.8, Z))
     for side, _ in SIDES:
-        a.rot(f'arm_{side}', (0, Z), (.7, Z), (1.0, (50, 0, 0)), (2.6, (50, 0, 0)), (2.8, Z), (3.4, Z))
-    a.rot('tail', (0, Z), (.75, (30, 0, 0)), (1.05, (24, 0, 0)), (1.3, (-4, 22, 0)), (1.45, (-12, 22, 0)), (1.62, (18, 0, 0)), (1.9, (22, -6, 0)), (2.15, (-4, 0, 0)), (2.45, (-4, 0, 0)), (2.65, (26, 0, 0)), (3.4, Z))
-    a.rot('tail_1', (0, Z), (.75, (-14, 0, 0)), (1.3, (-30, 0, 0)), (1.45, (-36, 0, 0)), (1.62, (-8, 0, 0)), (2.15, (-32, 0, 0)), (2.45, (-32, 0, 0)), (2.65, Z), (3.4, Z))
-    a.rot('tail_2', (0, Z), (1.3, (-30, 0, 0)), (1.45, (-40, 0, 0)), (1.62, (0, 0, 0)), (2.15, (-34, 0, 0)), (2.25, (-46, 0, 0)), (2.35, (-34, 0, 0)), (2.65, Z), (3.4, Z))
-    a.rot('ear_r', (0, Z), (1.45, Z), (1.58, (20, 0, 10)), (1.9, Z), (3.4, Z)).rot('ear_l', (0, Z), (1.45, Z), (1.58, (20, 0, -10)), (1.9, Z), (3.4, Z))
+        a.rot(f'arm_{side}', (0, Z), (.7, Z), (1.0, (50, 0, 0)), (2.95, (50, 0, 0)), (3.15, Z), (3.8, Z))
+    a.rot('tail', (0, Z), (.75, (30, 0, 0)), (1.02, (24, 0, 0)), (1.28, (-4, 22, 0)), (1.42, (-12, 22, 0)), (1.76, TAIL_OVER[0]), (1.9, (40, 0, 0)), (2.15, (24, -5, 0)), (2.5, TAIL_WICK[0]), (2.84, TAIL_WICK[0]), (3.05, (26, 0, 0)), (3.8, Z))
+    a.rot('tail_1', (0, Z), (.75, (-14, 0, 0)), (1.28, (-30, 0, 0)), (1.42, (-36, 0, 0)), (1.76, TAIL_OVER[1]), (1.9, (6, 0, 0)), (2.15, (-10, 0, 0)), (2.5, TAIL_WICK[1]), (2.84, TAIL_WICK[1]), (3.05, Z), (3.8, Z))
+    a.rot('tail_2', (0, Z), (1.28, (-30, 0, 0)), (1.42, (-40, 0, 0)), (1.76, TAIL_OVER[2]), (1.9, (4, 0, 0)), (2.15, (-8, 0, 0)), (2.5, TAIL_WICK[2]), (2.64, (TAIL_WICK[2][0] - 9, 0, 0)), (2.76, TAIL_WICK[2]), (2.84, TAIL_WICK[2]), (3.05, Z), (3.8, Z))
+    a.rot('ear_r', (0, Z), (1.76, Z), (1.84, (24, 0, 14)), (1.96, (-8, 0, 0)), (2.08, (18, 0, 8)), (2.3, Z), (3.8, Z)).rot('ear_l', (0, Z), (1.76, Z), (1.88, (20, 0, -10)), (2.1, Z), (3.8, Z))
 
     # And now the best of it
     a = flicker(r.anim('misc.warm', 3.6, HOLD), 5)
@@ -154,30 +159,33 @@ def wick_mouse():
         a.rot(f'ear_{side}', (0, Z), (1.0, (-16, 0, sx * -8)), (3.6, (-20, 0, sx * -10)))
     a.pos('body', (0, Z), (.4, Z), (1.1, (0, -.25, 0)), (3.6, (0, -.3, 0)))
 
-    # Something smells of singed cotton. It takes a while until it knows what
-    a = flicker(r.anim('misc.notice', 1.8, HOLD), 3)
-    between(a, 'body', (0, 'sit'), (1.35, 'sit'), (1.5, (UP + 14, 0, 0)), (1.8, (0, 0, 0)))
-    a.rot('tail', (0, SIT['tail']), (.4, (52, 0, 0)), (1.35, (56, 0, 0)), (1.8, (24, 0, 0))).rot('tail_1', (0, Z), (.4, (26, 0, 0)), (1.35, (30, 0, 0)), (1.8, Z)).rot('tail_2', (0, Z), (.4, (20, 0, 0)), (1.35, (24, 0, 0)), (1.8, Z))
-    a.rot('head', (0, (32, 0, 0)), (.25, (32, 0, 0)), (.35, (24, 0, 0)), (.45, (31, 0, 0)), (.55, (24, 0, 0)), (.65, (30, 0, 0)), (.95, (30, 0, 0)), (1.2, (26, 66, 0)), (1.42, (26, 66, 0)), (1.5, (6, 66, 0)), (1.8, Z))
+    # Something smells of singed cotton. It takes a while until it knows what: the tail has come up behind it all by itself
+    a = flicker(r.anim('misc.notice', 2.4, HOLD), 3)
+    between(a, 'body', (0, 'sit'), (1.9, 'sit'), (2.05, (UP + 14, 0, 0)), (2.4, (0, 0, 0)))
+    for bone, over in zip(('tail', 'tail_1', 'tail_2'), TAIL_NEAR):
+        a.rot(bone, (0, SIT.get(bone, Z)), (.55, over), (1.2, tuple(v + 4 for v in over[:1]) + over[1:]), (1.9, over), (2.4, (24, 0, 0) if bone == 'tail' else Z))
+    a.rot('head', (0, (32, 0, 0)), (.55, (32, 0, 0)), (.66, (22, 0, 0)), (.76, (31, 0, 0)), (.88, (22, 0, 0)), (.98, (30, 0, 0)), (1.15, (30, 0, -10)), (1.32, (24, 62, 0)), (1.66, (22, 66, 0)), (1.84, (2, 76, 0)), (1.94, (-6, 74, 0)), (2.4, Z))
     for side, sx in SIDES:
-        a.rot(f'arm_{side}', (0, PAWS[f'arm_{side}']), (1.4, PAWS[f'arm_{side}']), (1.5, (-70, sx * 30, 0)), (1.8, Z)).rot(f'ear_{side}', (0, (-20, 0, sx * -10)), (.35, (6, 0, sx * 6)), (1.8, Z))
-    a.pos('root', (0, Z), (1.42, Z), (1.54, (0, 2.4, 0)), (1.68, Z), (1.8, Z))
+        a.rot(f'arm_{side}', (0, PAWS[f'arm_{side}']), (1.86, PAWS[f'arm_{side}']), (1.98, (-74, sx * 30, 0)), (2.4, Z)).rot(f'ear_{side}', (0, (-20, 0, sx * -10)), (.6, (6, 0, sx * 6)), (1.84, (0, 0, sx * 4)), (1.92, (18, 0, sx * 12)), (2.4, Z))
+    a.pos('root', (0, Z), (1.88, Z), (2.02, (0, 2.8, 0)), (2.18, Z), (2.4, Z))
 
-    # After it, once round, twice round, and it has it
-    a = r.anim('misc.blow', 3.6, HOLD)
-    a.rot('root', (0, Z), (.3, (0, 200, 0)), (.62, (0, 420, 0)), (.95, (0, 640, 0)), (1.12, (0, 720, 0)), (3.6, (0, 720, 0)))
-    a.pos('root', (0, Z), *[(k * .14 + (.07 if h else 0), (0, .9 * h, 0)) for k in range(8) for h in (0, 1)], (1.12, Z), (3.6, Z))
-    a.rot('body', (0, Z), (.2, (0, -26, 0)), (.95, (0, -26, 0)), (1.25, (UP, 0, 0)), (3.2, (UP, 0, 0)), (3.6, SIT['body']))
-    a.rot('head', (0, Z), (.2, (0, -46, 0)), (.95, (0, -46, 0)), (1.25, (40, 50, 0)), (1.5, (24, 34, 0)), (1.62, (46, 58, 0)), (1.8, (44, 56, 0)), (2.1, (14, 26, 0)), (2.24, (48, 60, 0)), (2.55, (46, 58, 0)), (2.9, (40, 50, 0)), (3.1, (40, 50, 12)), (3.6, (38, 0, 0)))
+    # After it, once round, twice round, slower and slower, and it has it. Two puffs that only bend the flame, a very deep breath, and out
+    a = r.anim('misc.blow', 4.5, HOLD)
+    turns = [(0, 0), (.2, 36), (.35, 100), (.5, 180), (.65, 270), (.8, 360), (.95, 450), (1.1, 535), (1.25, 610), (1.4, 668), (1.55, 706), (1.7, 720), (4.5, 720)]
+    a.rot('root', *[(t, (0, v, 0)) for t, v in turns])
+    steps = 10
+    a.pos('root', (0, Z), *[(k * .17 + (.085 if h else 0), (0, 1.0 * h, 0)) for k in range(steps) for h in (0, 1)], (1.7, Z), (4.5, Z))
+    a.rot('body', (0, Z), (.2, (0, -26, 0)), (1.5, (0, -26, 0)), (1.95, (UP, 0, 0)), (4.1, (UP, 0, 0)), (4.5, SIT['body']))
+    a.rot('head', (0, Z), (.2, (0, -46, 0)), (1.5, (0, -46, 0)), (1.95, (40, 50, 0)), (2.1, (22, 32, 0)), (2.2, (46, 58, 0)), (2.36, (43, 55, 0)), (2.58, (22, 32, 0)), (2.7, (47, 59, 0)), (2.84, (43, 55, 0)), (3.1, (6, 20, 0)), (3.2, (48, 60, 0)), (3.5, (46, 58, 0)), (3.8, (40, 50, 0)), (4.0, (40, 50, 12)), (4.5, (38, 0, 0)))
     CURL = ((83, -72, -115), (37, 99, -5), (35, -72, -25))                                # round its right side, and up in front of its nose
     for bone, v, after in (('tail', CURL[0], SIT['tail']), ('tail_1', CURL[1], Z), ('tail_2', CURL[2], Z)):
-        a.rot(bone, (0, (24, 0, 0) if bone == 'tail' else Z), (.2, (20, 30, 0)), (.95, (20, 30, 0)), (1.25, v), (3.1, v), (3.6, after))
+        a.rot(bone, (0, (24, 0, 0) if bone == 'tail' else Z), (.2, (20, 30, 0)), (1.5, (20, 30, 0)), (1.95, v), (4.0, v), (4.5, after))
     for side, sx in SIDES:
-        a.rot(f'arm_{side}', (0, Z), (1.0, Z), (1.25, (-44, 34 if sx < 0 else 12, 0)), (3.1, (-44, 34 if sx < 0 else 12, 0)), (3.6, SIT[f'arm_{side}'])).rot(f'ear_{side}', (0, Z), (1.5, (-10, 0, 0)), (1.62, (24, 0, 0)), (2.1, (-14, 0, 0)), (2.24, (30, 0, 0)), (2.8, Z), (3.6, Z))
-    for side, sx in SIDES:
-        a.rot(f'leg_{side}', *[(k * .14, (24 * (-1) ** (k + (sx > 0)), 0, 0)) for k in range(8)], (1.12, Z), (3.6, Z))
-    a.rot('fire', (0, Z), (1.5, Z), (1.62, (0, 0, -60)), (1.8, (0, 0, -50)), (1.95, Z), (2.1, Z), (2.24, (0, 0, -70)), (3.6, Z))
-    lit(a, (0, 1), (1.5, 1), (1.62, .5), (1.8, .45), (2.0, 1.1), (2.2, 1), (2.28, .3), (2.36, 0), (3.6, 0))
+        hold = (-44, 34 if sx < 0 else 12, 0)
+        a.rot(f'arm_{side}', (0, Z), (1.55, Z), (1.95, hold), (4.0, hold), (4.5, SIT[f'arm_{side}'])).rot(f'ear_{side}', (0, Z), (2.1, (-10, 0, 0)), (2.22, (24, 0, 0)), (2.58, (-12, 0, 0)), (2.72, (26, 0, 0)), (3.1, (-16, 0, 0)), (3.22, (32, 0, 0)), (3.8, Z), (4.5, Z))
+        a.rot(f'leg_{side}', *[(k * .17, (28 * (-1) ** (k + (sx > 0)) if k else 0, 0, 0)) for k in range(steps)], (1.72, Z), (4.5, Z))
+    a.rot('fire', (0, Z), (2.12, Z), (2.22, (0, 0, -60)), (2.36, (0, 0, -46)), (2.5, Z), (2.62, Z), (2.72, (0, 0, -68)), (2.84, (0, 0, -40)), (2.96, Z), (3.12, Z), (3.2, (0, 0, -76)), (4.5, Z))
+    lit(a, (0, 1), (2.12, 1), (2.22, .6), (2.36, .55), (2.5, 1.1), (2.62, 1), (2.72, .45), (2.84, .5), (2.98, 1.1), (3.12, 1), (3.22, .35), (3.3, 0), (4.5, 0))
 
     # Out. It looks at the thread of smoke, and then it moves up to the candle. That one is allowed to burn
     a = r.anim('misc.content', 3.0, HOLD)
@@ -334,10 +342,15 @@ def the_snuffer():
     return r
 
 
+PRESSES = dict(torso=(20, 0, 0), head=(-14, 0, 4), arm_r=(-44, 4, 0), fore_r=(12, 0, 0), pole=(64, 0, 0), arm_l=(-62, 0, 6), fore_l=(14, 0, 0), lamp=(46, 0, 0))
 HANGS = (-118, 3, -18)          # so that it hangs straight down when the pole is let down over a light
 
 
 def moves_of_the_snuffer(r):
+    for n in range(6):                                                                    # how many burn in his lamp the game knows by itself. These are for the film, laid over the others
+        a = r.anim(f'lamp.{n}', 1.0, True)
+        for k in range(5):
+            a.scale(f'flame_{k}', (0, ON if k < n else OFF), (1, ON if k < n else OFF))
     a = r.anim('misc.idle', 5.0, True)
     a.wave('torso', (1.4, 0, 0)).wave('head', (2, 0, 1), phase=.1).wave('arm_l', (2, 0, 1), phase=.2).wave('lamp', (3, 0, 4), phase=.3).wave('bell', (4, 0, 3), phase=.1).wave('skirt', (1, 0, 0), phase=.3)
     for k in range(5):
@@ -354,35 +367,42 @@ def moves_of_the_snuffer(r):
     a.rot('torso', (0, Z), (.26, (0, 34, 0)), (.4, (6, -30, 0)), (.52, (5, -34, 0)), (.8, Z)).rot('arm_r', (0, Z), (.26, (10, 0, 34)), (.4, (-30, 0, 10)), (.8, Z)).rot('pole', (0, Z), (.26, (-18, 0, 20)), (.4, (34, 0, -10)), (.8, Z))
     a.rot('head', (0, Z), (.26, (0, -26, 0)), (.4, (0, 22, 0)), (.8, Z)).rot('bell', (0, Z), (.4, (-30, 0, 0)), (.6, (20, 0, 0)), (.8, Z))
 
-    # over the light with it, quite gently, as one has always done it
-    a = act('attack.snuff', 1.7)
-    a.rot('torso', (0, Z), (.35, (-6, 0, 0)), (.66, (22, 0, 0)), (1.05, (22, 0, 0)), (1.4, (2, 0, 0)), (1.7, Z)).rot('head', (0, Z), (.4, (6, 0, 0)), (.66, (4, 0, 0)), (1.05, (4, 0, 0)), (1.3, (-10, 0, 0)), (1.7, Z))
-    a.rot('arm_r', (0, Z), (.35, (-34, 0, 10)), (.66, (-92, -27, -10)), (1.05, (-92, -27, -10)), (1.4, (-6, 0, 0)), (1.7, Z)).rot('fore_r', (0, Z), (.35, (6, -10, 0)), (.66, (10, 8, 41)), (1.05, (10, 8, 41)), (1.7, Z))
-    a.rot('pole', (0, Z), (.35, (24, 0, 0)), (.6, (165, 1, -35)), (.68, (174, 1, -35)), (1.05, (174, 1, -35)), (1.4, (4, 0, 0)), (1.7, Z)).rot('bell', (0, Z), (.35, (-20, 0, 0)), (.66, HANGS), (1.05, HANGS), (1.4, (24, 0, 0)), (1.55, (-10, 0, 0)), (1.7, Z))
-    a.rot('arm_l', (0, Z), (1.1, Z), (1.35, (-34, 0, 0)), (1.5, (-30, 0, 0)), (1.7, Z)).rot('lamp', (0, Z), (1.1, Z), (1.35, (34, 0, 0)), (1.7, Z))
+    # over the light with it, and down onto it quite gently, as one has always done it
+    a = act('attack.snuff', 1.9)
+    a.rot('torso', (0, Z), (.4, (-6, 0, 0)), (.86, (22, 0, 0)), (1.25, (22, 0, 0)), (1.6, (2, 0, 0)), (1.9, Z)).rot('head', (0, Z), (.45, (6, 0, 0)), (.86, (4, 0, 0)), (1.25, (4, 0, 0)), (1.5, (-10, 0, 0)), (1.9, Z))
+    a.rot('arm_r', (0, Z), (.4, (-34, 0, 10)), (.86, (-92, -27, -10)), (1.25, (-92, -27, -10)), (1.6, (-6, 0, 0)), (1.9, Z)).rot('fore_r', (0, Z), (.4, (6, -10, 0)), (.86, (10, 8, 41)), (1.25, (10, 8, 41)), (1.9, Z))
+    a.rot('pole', (0, Z), (.4, (24, 0, 0)), (.76, (160, 1, -35)), (.9, (174, 1, -35)), (1.25, (174, 1, -35)), (1.6, (4, 0, 0)), (1.9, Z)).rot('bell', (0, Z), (.4, (-20, 0, 0)), (.86, HANGS), (1.25, HANGS), (1.6, (24, 0, 0)), (1.75, (-10, 0, 0)), (1.9, Z))
+    a.rot('arm_l', (0, Z), (1.3, Z), (1.55, (-34, 0, 0)), (1.7, (-30, 0, 0)), (1.9, Z)).rot('lamp', (0, Z), (1.3, Z), (1.55, (34, 0, 0)), (1.9, Z))
 
     # up with it, right over his head, and it grows. Then he flings it off the hook
     a = act('attack.fling', 1.0)
     a.rot('torso', (0, Z), (.3, (-14, 0, 0)), (.66, (-20, 0, 0)), (.76, (18, 0, 0)), (1.0, (12, 0, 0))).rot('head', (0, Z), (.3, (8, 0, 0)), (.66, (12, 0, 0)), (.76, (-20, 0, 0)), (1.0, (-16, 0, 0)))
     a.rot('arm_r', (0, Z), (.3, (-84, 0, 6)), (.66, (-106, 0, 8)), (.76, (-52, 0, 0)), (1.0, (-46, 0, 0))).rot('fore_r', (0, Z), (.3, (20, 0, 0)), (.66, (26, 0, 0)), (.76, (14, 0, 0)), (1.0, (14, 0, 0)))
     a.rot('pole', (0, Z), (.3, (44, 0, 0)), (.66, (36, 0, 0)), (.76, (64, 0, 0)), (1.0, (56, 0, 0))).rot('bell', (0, Z), (.3, (30, 0, 0)), (.66, (44, 0, 0)), (.76, (-60, 0, 0)), (1.0, Z))
-    a.scale('bell', (0, ON), (.2, ON), (.66, (1.9, 1.9, 1.9)), (.74, (2.1, 2.1, 2.1)), (.76, OFF), (1.0, OFF)).rot('arm_l', (0, Z), (.4, (0, 0, -30)), (.66, (10, 0, -40)), (.8, (-20, 0, -10)), (1.0, Z))
+    a.scale('bell', (0, ON), (.2, ON), (.66, (1.9, 1.9, 1.9)), (.74, (2.1, 2.1, 2.1)), (.76, OFF), (1.0, OFF)).rot('arm_l', (0, Z), (.4, (0, 0, -30)), (.66, (10, 0, -40)), (.8, (-20, 0, -10)), (1.0, PRESSES['arm_l'])).rot('lamp', (0, Z), (.66, Z), (1.0, PRESSES['lamp']))
     a.pos('body', (0, Z), (.3, (0, .4, 0)), (.76, (0, -.8, -1)), (1.0, (0, -.6, -1)))
 
-    # He holds it down. From where he stands, with the flat of his hand
+    # He holds it down. From where he stands, with the pole held out toward it, with the flat of the other hand, and with all he weighs
     a = act('attack.press', 2.0, True, bell=False)
-    a.wave('torso', (2, 0, 0), base=(14, 0, 0)).wave('head', (0, 9, 0), base=(-6, 0, 8), phase=.1).wave('arm_r', (1, 0, 0), base=(-10, 0, 0)).wave('pole', (0, 0, 0), base=(4, 0, 0))
-    a.wave('arm_l', (4, 0, 0), base=(-52, 0, 4), cycles=2, steps=8).wave('fore_l', (3, 0, 0), base=(10, 0, 0), cycles=2, steps=8).wave('lamp', (4, 0, 7), base=(40, 0, 0), cycles=2, steps=8)
+    for bone in ('torso', 'head', 'arm_r', 'fore_r', 'pole', 'arm_l', 'fore_l', 'lamp'):
+        amp, cycles, phase = dict(torso=((3, 0, 0), 2, 0), head=((-2, 0, 1), 2, .05), arm_r=((2.5, 0, 0), 2, .05), fore_r=((0, 0, 0), 1, 0), pole=((2, 1.2, 0), 4, .1), arm_l=((5, 0, 0), 2, .1), fore_l=((3, 0, 0), 2, .15), lamp=((4, 0, 7), 2, .2))[bone]
+        a.wave(bone, amp, base=PRESSES[bone], cycles=cycles, phase=phase, steps=8)
+    a.pos('body', (0, (0, -.6, -1)), (2, (0, -.6, -1))).wave('skirt', (1.5, 0, 0), base=(-4, 0, 0), cycles=2, steps=8)
 
-    a = act('attack.fetch', .7, bell=False)                                               # it comes back to the hook
+    a = act('attack.fetch', 1.0, bell=False)                                              # it comes back to the hook: he holds it up, and the pole gives when it is there
     a.tracks['bell'] = {}
-    a.scale('bell', (0, OFF), (.4, OFF), (.46, (1.6, 1.6, 1.6)), (.7, ON)).rot('arm_r', (0, (-10, 0, 0)), (.3, (-66, 0, 0)), (.46, (-40, 0, 0)), (.7, Z)).rot('torso', (0, (14, 0, 0)), (.3, (-6, 0, 0)), (.7, Z)).rot('bell', (0, Z), (.46, (-40, 0, 0)), (.6, (18, 0, 0)), (.7, Z))
-    a.rot('pole', (0, (4, 0, 0)), (.3, (40, 0, 0)), (.46, (44, 0, 0)), (.7, Z)).rot('arm_l', (0, (-52, 0, 4)), (.7, Z)).rot('fore_l', (0, (10, 0, 0)), (.7, Z)).rot('lamp', (0, (40, 0, 0)), (.7, Z)).rot('head', (0, (-6, 0, 8)), (.7, Z))
+    a.scale('bell', (0, OFF), (.59, OFF), (.6, (1.55, 1.55, 1.55)), (.9, ON), (1.0, ON)).rot('bell', (0, Z), (.6, (-34, 0, 0)), (.74, (22, 0, 0)), (.88, (-9, 0, 0)), (1.0, Z))
+    a.rot('torso', (0, PRESSES['torso']), (.35, (-8, 0, 0)), (.6, (-6, 0, 0)), (.7, (5, 0, 0)), (1.0, Z)).rot('head', (0, PRESSES['head']), (.35, (-14, 0, 0)), (.65, (-12, 0, 0)), (1.0, Z))
+    a.rot('arm_r', (0, PRESSES['arm_r']), (.35, (-64, 0, 0)), (.6, (-60, 0, 0)), (.7, (-46, 0, 0)), (1.0, Z)).rot('fore_r', (0, PRESSES['fore_r']), (.4, Z), (1.0, Z)).rot('pole', (0, PRESSES['pole']), (.35, (42, 0, 0)), (.6, (42, 0, 0)), (.7, (54, 0, 0)), (1.0, Z))
+    a.rot('arm_l', (0, PRESSES['arm_l']), (.45, (-20, 0, 0)), (1.0, Z)).rot('fore_l', (0, PRESSES['fore_l']), (.45, Z), (1.0, Z)).rot('lamp', (0, PRESSES['lamp']), (.45, (14, 0, 0)), (.7, (-8, 0, 0)), (1.0, Z)).pos('body', (0, (0, -.6, -1)), (.35, Z), (1.0, Z)).rot('skirt', (0, (-4, 0, 0)), (.5, Z), (1.0, Z))
 
     # There is nobody under it. He bends down and looks
     a = act('misc.missed', 2.2, bell=False)
-    a.rot('torso', (0, (14, 0, 0)), (.4, (30, 0, 0)), (.9, (34, 10, 0)), (1.5, (34, -10, 0)), (1.9, (4, 0, 0)), (2.2, Z)).rot('head', (0, Z), (.4, (10, 0, 12)), (.9, (6, 14, 18)), (1.5, (6, -14, -18)), (1.9, Z), (2.2, Z))
-    a.rot('arm_r', (0, (-10, 0, 0)), (.4, (-34, 10, -20)), (.9, (-37, 11, -39)), (1.5, (-37, 33, -30)), (2.2, Z)).rot('pole', (0, (4, 0, 0)), (.4, (-8, -9, 0)), (.9, (-10, -9, 10)), (1.5, (-6, -10, -23)), (2.2, Z)).pos('pole', (0, Z), (.4, (0, 1, -1.3)), (1.5, (0, 1, -1.3)), (2.2, Z)).rot('arm_l', (0, (-20, 0, 0)), (.4, (-64, 0, -6)), (1.5, (-64, 0, -6)), (2.2, Z)).rot('lamp', (0, Z), (.4, (34, 0, 0)), (1.5, (34, 0, 0)), (2.2, Z))
+    a.rot('torso', (0, PRESSES['torso']), (.4, (30, 0, 0)), (.9, (34, 10, 0)), (1.5, (34, -10, 0)), (1.9, PRESSES['torso']), (2.2, PRESSES['torso'])).rot('head', (0, PRESSES['head']), (.4, (10, 0, 12)), (.9, (6, 14, 18)), (1.5, (6, -14, -18)), (1.9, PRESSES['head']), (2.2, PRESSES['head']))
+    a.rot('arm_r', (0, PRESSES['arm_r']), (.4, (-34, 10, -20)), (.9, (-37, 11, -39)), (1.5, (-37, 33, -30)), (2.1, PRESSES['arm_r']), (2.2, PRESSES['arm_r'])).rot('fore_r', (0, PRESSES['fore_r']), (.4, Z), (1.5, Z), (2.1, PRESSES['fore_r']), (2.2, PRESSES['fore_r']))
+    a.rot('pole', (0, PRESSES['pole']), (.4, (-8, -9, 0)), (.9, (-10, -9, 10)), (1.5, (-6, -10, -23)), (2.1, PRESSES['pole']), (2.2, PRESSES['pole'])).pos('pole', (0, Z), (.4, (0, 1, -1.3)), (1.5, (0, 1, -1.3)), (2.1, Z), (2.2, Z))
+    a.rot('arm_l', (0, PRESSES['arm_l']), (.4, (-64, 0, -6)), (1.5, (-64, 0, -6)), (2.1, PRESSES['arm_l']), (2.2, PRESSES['arm_l'])).rot('fore_l', (0, PRESSES['fore_l']), (2.2, PRESSES['fore_l'])).rot('lamp', (0, PRESSES['lamp']), (.4, (34, 0, 0)), (1.5, (34, 0, 0)), (2.1, PRESSES['lamp']), (2.2, PRESSES['lamp']))
+    a.pos('body', (0, (0, -.6, -1)), (2.2, (0, -.6, -1))).rot('skirt', (0, (-4, 0, 0)), (2.2, (-4, 0, 0)))
 
     # A light. It gets in under the hat, and one of those in the lamp goes home
     a = act('misc.recoil', 1.4)
@@ -428,8 +448,12 @@ def snuffer_bell():
     a.wave('cone', (0, 0, 5)).pos('root', (0, Z), (1, Z))
     a = r.anim('misc.shut', .6, HOLD)
     a.scale('cone', (0, ON), (.05, (1.1, .86, 1.1)), (.16, (.97, 1.06, .97)), (.3, (1.02, .98, 1.02)), (.45, ON), (.6, ON))
-    a = r.anim('misc.lifted', .6, True)                                                   # somebody is getting out from under it
-    a.rot('cone', (0, (9, 0, 2)), (.15, (11, 0, -1)), (.3, (9, 0, 2)), (.45, (12, 0, 0)), (.6, (9, 0, 2)))
+    a = r.anim('misc.knock', .4, HOLD)                                                    # somebody inside does not agree
+    a.rot('cone', (0, Z), (.05, (0, 0, 7)), (.13, (2, 0, -4)), (.22, (-1, 0, 2.5)), (.31, (0, 0, -1)), (.4, Z)).pos('cone', (0, Z), (.06, (0, 2.0, 0)), (.14, (0, .9, 0)), (.22, (0, .6, 0)), (.32, (0, .2, 0)), (.4, Z))
+    a = r.anim('misc.lifted', 1.0, HOLD)                                                  # and gets their back under it: up, down again, higher. After a second it is off (HEAVES in SnufferBell.java)
+    lift = [(0, 0), (.16, 5), (.26, 3), (.44, 9), (.56, 5.5), (.78, 14), (.86, 12.5), (1.0, 17)]
+    rim = lambda v: 12 * np.sin(np.radians(v)) + .35 * v
+    a.rot('cone', *[(t, (v, 0, (1.5 if k % 2 else -1.5) * min(1, v / 5))) for k, (t, v) in enumerate(lift)]).pos('cone', *[(t, (0, float(rim(v)), 0)) for t, v in lift])
     return r
 
 

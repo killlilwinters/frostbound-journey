@@ -2597,7 +2597,15 @@
   },
   "speed": 2.29,
   "clips": [
-   "misc.idle"
+   "lamp.0",
+   "lamp.1",
+   "lamp.2",
+   "lamp.3",
+   "lamp.4",
+   "lamp.5",
+   "misc.idle",
+   "attack.snuff",
+   "attack.fling"
   ]
  },
  "the_starless": {
@@ -2879,7 +2887,18 @@
   },
   "speed": 1.73,
   "clips": [
-   "misc.idle"
+   "misc.idle",
+   "misc.wait",
+   "misc.tap",
+   "misc.peer",
+   "misc.after_you",
+   "misc.bow",
+   "misc.shove",
+   "misc.dust",
+   "misc.jolt",
+   "misc.teeter",
+   "misc.compose",
+   "move.spin"
   ]
  },
  "tonic_toad": {
@@ -3153,7 +3172,9 @@
   },
   "speed": 3.15,
   "clips": [
-   "misc.idle"
+   "tail.out",
+   "misc.idle",
+   "misc.sniff"
   ]
  },
  "wind_up_hare": {
