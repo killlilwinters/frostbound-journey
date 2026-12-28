@@ -20,6 +20,9 @@ public final class GeyserLooks {
 
     private GeyserLooks() {}
 
+    /** A whole creature goes up or down a little, in pixels: whoever takes a long step is lower than somebody who stands. */
+    private static void lift(BoneSnapshots bones, float pixels) { bones.ifPresent("root", b -> b.setTranslateY(b.getTranslateY() + pixels)); }
+
     public static void register(DependentDeferredRegister.EntityRenderers renderers) {
         renderers.registerRenderer(GeyserLife.GEYSER_OTTER, OtterRenderer::new);
         renderers.registerRenderer(GeyserLife.ENCRUSTER, EncrusterRenderer::new);
@@ -40,11 +43,12 @@ public final class GeyserLooks {
             R state = pass.renderState();
             if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
             super.adjustModelBonesForRender(pass, bones);
-            float pos = state.walkAnimationPos * 1.1F, speed = Math.min(1, state.walkAnimationSpeed * 1.3F), arch = Mth.sin(pos) * speed;
+            float pos = state.walkAnimationPos * 1.5F, speed = Math.min(1, state.walkAnimationSpeed * 1.3F), arch = Mth.sin(pos) * speed;
             GeoRenderers.turn(bones, "leg_fr", Mth.cos(pos) * 0.9F * speed, 0, 0);
             GeoRenderers.turn(bones, "leg_fl", Mth.cos(pos - 0.5F) * 0.9F * speed, 0, 0);
             GeoRenderers.turn(bones, "leg_hr", -Mth.cos(pos - 0.2F) * 0.9F * speed, 0, 0);
             GeoRenderers.turn(bones, "leg_hl", -Mth.cos(pos - 0.7F) * 0.9F * speed, 0, 0);
+            lift(bones, Math.max(0, arch) * 1.1F);
             GeoRenderers.turn(bones, "body", -0.12F * arch, 0, 0);
             GeoRenderers.turn(bones, "chest", 0.24F * arch, 0, 0);
             GeoRenderers.turn(bones, "head", -0.12F * arch, 0, 0);
@@ -70,9 +74,10 @@ public final class GeyserLooks {
             R state = pass.renderState();
             if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
             super.adjustModelBonesForRender(pass, bones);
-            float pos = state.walkAnimationPos * 0.7F, speed = Math.min(1, state.walkAnimationSpeed * 1.4F), step = Mth.cos(pos);
-            GeoRenderers.turn(bones, "leg_r", step * 0.8F * speed, 0, 0);
-            GeoRenderers.turn(bones, "leg_l", -step * 0.45F * speed, 0, -0.06F * speed);
+            float pos = state.walkAnimationPos * 1.05F, speed = Math.min(1, state.walkAnimationSpeed * 1.4F), step = Mth.cos(pos);
+            lift(bones, -Math.abs(step) * 0.8F * speed);
+            GeoRenderers.turn(bones, "leg_r", step * 0.9F * speed, 0, 0);
+            GeoRenderers.turn(bones, "leg_l", -step * 0.55F * speed, 0, -0.06F * speed);
             GeoRenderers.turn(bones, "torso", 0.05F * speed, 0, -Mth.sin(pos) * 0.1F * speed);
             GeoRenderers.turn(bones, "arm_l", step * 0.25F * speed, 0, 0);
             GeoRenderers.turn(bones, "string", Mth.sin(pos - 0.8F) * 0.35F * speed, 0, Mth.cos(pos) * 0.15F * speed);
