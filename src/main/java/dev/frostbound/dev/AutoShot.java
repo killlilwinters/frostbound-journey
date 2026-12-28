@@ -66,6 +66,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  *   read taster 2      # open this lore book at this page
  *   advancements       # open the advancements at the mod's own tab
  *   isle 0 9 0 5 8 0   # stand on the lighthouse island here and look at a point of it, both in the coordinates of its drawing
+ *   film sheep 400 [2] # from now on save every tick as run/screenshots/film_sheep/00001.png, so many of them, made smaller so many
+ *                      # times; the steps after it go on meanwhile. "cmd tick rate 5" before it gives a slow computer the time for that
  *   quit               # close the game
  * </pre>
  */
@@ -73,6 +75,8 @@ public final class AutoShot {
     private final Deque<String> steps = new ArrayDeque<>();
     private int waitTicks = 0;
     private volatile int warmup = 60;
+    private String film = "";
+    private int frames, filmed, smaller = 2;
 
     private AutoShot(Path script) throws IOException {
         for (String raw : Files.readAllLines(script)) {
@@ -113,6 +117,7 @@ public final class AutoShot {
         IntegratedServer server = mc.getSingleplayerServer();
         if (mc.level == null || mc.player == null) return;
         if (warmup > 0) { warmup--; return; }
+        if (filmed < frames) Screenshot.grab(mc.gameDirectory, String.format(Locale.ROOT, "film_%s/%05d.png", film, ++filmed), mc.gameRenderer.mainRenderTarget(), smaller, msg -> {});
         if (waitTicks > 0) { waitTicks--; return; }
 
         while (!steps.isEmpty() && waitTicks == 0) {
@@ -139,6 +144,18 @@ public final class AutoShot {
                     Screenshot.grab(mc.gameDirectory, arg + ".png", mc.gameRenderer.mainRenderTarget(), 1,
                             msg -> Frostbound.LOGGER.info("[AutoShot] {}", msg.getString()));
                     waitTicks = 5;
+                }
+                case "film" -> {
+                    String[] a = arg.split(" ");
+                    film = a[0];
+                    filmed = 0;
+                    frames = Integer.parseInt(a[1]);
+                    smaller = a.length > 2 ? Integer.parseInt(a[2]) : 2;
+                    try {
+                        Files.createDirectories(mc.gameDirectory.toPath().resolve("screenshots/film_" + film));
+                    } catch (IOException e) {
+                        Frostbound.LOGGER.error("[AutoShot] no film", e);
+                    }
                 }
                 case "goto" -> {
                     String[] a = arg.split(" ");

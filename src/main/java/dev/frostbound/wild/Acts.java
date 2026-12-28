@@ -17,7 +17,7 @@ public final class Acts {
     private final Performer performer;
     private final EntityDataAccessor<Integer> data;
     private final List<Act> all;
-    private int seen, gone;
+    private int seen, gone, begun, shown;
     private Supplier<RawAnimation> loop = RawAnimation::begin;
 
     /** @param data an INT of the creature's own class, defined as 0 */
@@ -31,8 +31,8 @@ public final class Acts {
     public List<Act> all() { return all; }
 
     public @Nullable Act now() {
-        int k = mob.getEntityData().get(data);
-        return k <= 0 || k > all.size() ? null : all.get(k - 1);
+        int k = mob.getEntityData().get(data) & 0xFF;
+        return k == 0 || k > all.size() ? null : all.get(k - 1);
     }
 
     public boolean busy() { return now() != null; }
@@ -52,8 +52,9 @@ public final class Acts {
     public void start(Act act) {
         int k = all.indexOf(act) + 1;
         if (k == 0) throw new IllegalArgumentException(act.animation() + " is not in the repertoire of " + mob.getType());
-        mob.getEntityData().set(data, k);
-        seen = k;
+        begun = begun + 1 & 0x3FFFFF;
+        seen = k | begun << 8;                                                                                     // the same act twice in a row has to look like something new, or no client hears of it
+        mob.getEntityData().set(data, seen);
         gone = -1;
     }
 
@@ -81,6 +82,12 @@ public final class Acts {
         performer.onActEnd(level, act);
     }
 
+    /** Another number for every act that is begun; for one that loops the same again, because that one simply goes on. */
+    public int run() {
+        Act act = now();
+        return act == null || act.loops() ? 0 : mob.getEntityData().get(data) >> 8;
+    }
+
     /** What one sees of it now: its act, or else its loop. */
     public RawAnimation played() {
         Act act = now();
@@ -93,6 +100,13 @@ public final class Acts {
      */
     public <T extends Mob & GeoEntity> void controller(AnimatableManager.ControllerRegistrar controllers, Supplier<RawAnimation> loop) {
         this.loop = loop;
-        controllers.add(new AnimationController<T>("acts", 0, test -> test.setAndContinue(played())));
+        controllers.add(new AnimationController<T>("acts", 0, test -> {
+            RawAnimation plays = played();
+            if (run() != shown) {
+                shown = run();
+                if (test.isCurrentAnimation(plays)) test.controller().setTimelineTime(0);
+            }
+            return test.setAndContinue(plays);
+        }));
     }
 }

@@ -87,6 +87,14 @@ public final class WildTests {
     private static void alive(GameTestHelper t) {
         List<Mob> all = new ArrayList<>();
         for (Wild.Creature<?> c : Wild.all()) all.add(t.spawn(c.type().get(), new BlockPos(3 + all.size() * 5 % 9, 2, 3 + all.size() * 7 % 9)));
+        // the same act twice in a row is two acts, also for those who watch
+        for (Mob one : all) if (one instanceof Performer p) for (Act act : p.acts().all()) {
+            p.acts().start(act);
+            int first = p.acts().run();
+            p.acts().start(act);
+            t.assertTrue(p.acts().is(act) && (act.loops() || p.acts().run() != first), one.getType().toShortString() + " does " + act.animation() + " again and nobody can see it");
+            p.acts().stop();
+        }
         t.startSequence().thenIdle(60).thenExecute(() -> {
             List<String> gone = all.stream().filter(m -> m.isRemoved() && m.getRemovalReason() != net.minecraft.world.entity.Entity.RemovalReason.KILLED).map(m -> m.getType().toShortString()).toList();
             t.assertTrue(gone.isEmpty(), "Gone without a reason: " + gone);
