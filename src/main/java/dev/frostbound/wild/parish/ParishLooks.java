@@ -46,11 +46,11 @@ public final class ParishLooks {
             R state = pass.renderState();
             if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
             super.adjustModelBonesForRender(pass, bones);
-            float pos = state.walkAnimationPos * 1.2F, speed = Math.min(1, state.walkAnimationSpeed * 1.4F);
-            GeoRenderers.turn(bones, "leg_r", Mth.cos(pos) * 0.8F * speed, 0, 0);
-            GeoRenderers.turn(bones, "leg_l", -Mth.cos(pos) * 0.8F * speed, 0, 0);
-            GeoRenderers.turn(bones, "body", 0, 0, Mth.sin(pos) * 0.1F * speed);
-            GeoRenderers.turn(bones, "neck", Mth.cos(pos * 2) * 0.16F * speed, 0, 0);
+            float pos = state.walkAnimationPos * 2.4F, speed = Math.min(1, state.walkAnimationSpeed * 2.2F);
+            GeoRenderers.turn(bones, "leg_r", Mth.cos(pos) * 0.75F * speed, 0, 0);
+            GeoRenderers.turn(bones, "leg_l", -Mth.cos(pos) * 0.75F * speed, 0, 0);
+            GeoRenderers.turn(bones, "body", 0, 0, Mth.sin(pos) * 0.08F * speed);
+            GeoRenderers.turn(bones, "neck", Mth.cos(pos * 2) * 0.11F * speed, 0, 0);
         }
     }
 
@@ -77,13 +77,13 @@ public final class ParishLooks {
             R state = pass.renderState();
             int fallen = state.getGeckolibData(FALLEN) instanceof Integer n ? n : 0, drags = state.getGeckolibData(DRAGS) instanceof Integer n ? n : -1;
             float[] lift = state.getGeckolibData(LIFT);
-            float pos = state.walkAnimationPos * 0.6662F, speed = Boolean.TRUE.equals(state.getGeckolibData(BUSY)) ? 0 : Math.min(1, state.walkAnimationSpeed * 1.5F);
+            float pos = state.walkAnimationPos * 1.4F, speed = Boolean.TRUE.equals(state.getGeckolibData(BUSY)) ? 0 : Math.min(1, state.walkAnimationSpeed * 2.4F);
             for (int k = 0; k < 4; k++) {
                 GeoRenderers.show(bones, "bearer_" + k, (fallen & 1 << k) == 0);
                 float up = lift == null ? 0 : lift[k] * 16;
                 bones.ifPresent("bearer_" + k, b -> b.setTranslateY(b.getTranslateY() + up));
-                GeoRenderers.turn(bones, "foot_" + k + "r", Mth.cos(pos) * 0.7F * speed, 0, 0);
-                GeoRenderers.turn(bones, "foot_" + k + "l", -Mth.cos(pos) * 0.7F * speed, 0, 0);
+                GeoRenderers.turn(bones, "foot_" + k + "r", Mth.cos(pos) * 0.72F * speed, 0, 0);
+                GeoRenderers.turn(bones, "foot_" + k + "l", -Mth.cos(pos) * 0.72F * speed, 0, 0);
                 GeoRenderers.turn(bones, "gown_" + k, 0.06F * speed, 0, Mth.sin(pos) * 0.05F * speed);
                 GeoRenderers.turn(bones, "chest_" + k, 0, 0, Mth.sin(pos) * 0.04F * speed);
             }
