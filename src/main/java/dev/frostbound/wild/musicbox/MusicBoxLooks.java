@@ -32,7 +32,7 @@ public final class MusicBoxLooks {
         @Override
         public void addRenderData(FiddleCricket cricket, @Nullable Void related, R state, float partialTick) {
             super.addRenderData(cricket, related, state, partialTick);
-            state.addGeckolibData(CRICKET_BUSY, cricket.acts().busy());
+            state.addGeckolibData(CRICKET_BUSY, cricket.acts().busy() && !cricket.waits());
         }
 
         @Override

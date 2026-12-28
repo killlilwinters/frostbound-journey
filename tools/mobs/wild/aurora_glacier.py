@@ -147,13 +147,31 @@ def moves_of_the_penguin(r):
     a.rot('arm_r', (0, NONE), (.4, (24, 0, 26)), (.6, (-14, 0, 50)), (1.2, NONE)).rot('arm_l', (0, NONE), (.4, (24, 0, -26)), (.6, (-14, 0, -50)), (1.2, NONE))
     a.rot('leg_r', (0, NONE), (.4, NONE), (.6, (20, 0, 0)), (1.0, NONE), (1.2, NONE))
 
-    a = r.anim('misc.jolt', .7, HOLD)                                                     # somebody has bumped into it, so it bumps into somebody
-    a.rot('body', (0, NONE), (.1, (-14, 0, 0)), (.24, (18, 0, 0)), (.42, (-5, 0, 0)), (.7, NONE)).rot('head', (0, NONE), (.1, (-24, 0, 0)), (.26, (20, 0, 0)), (.45, (-8, 0, 0)), (.7, NONE))
-    a.pos('body', (0, NONE), (.12, (0, 0, -1.6)), (.3, (0, .3, -1.8)), (.7, NONE)).rot('arm_r', (0, NONE), (.15, (0, 0, 80)), (.4, (0, 0, 30)), (.7, NONE)).rot('arm_l', (0, NONE), (.15, (0, 0, -80)), (.4, (0, 0, -30)), (.7, NONE))
+    a = r.anim('misc.dust', 2.2, HOLD)                                                    # that was that. It wipes its flippers, nods, and only then has a look who else is still here
+    a.rot('body', (0, NONE), (.25, (-7, 0, 0)), (1.0, (-7, 0, 0)), (1.12, (4, 0, 0)), (1.3, (-4, 0, 0)), (1.9, (-2, 0, 0)), (2.05, (7, 0, 0)), (2.2, NONE))
+    a.rot('head', (0, NONE), (.25, (12, 0, 0)), (1.0, (14, 0, 0)), (1.12, (24, 0, 0)), (1.24, NONE), (1.38, (-4, 44, 0)), (1.6, (-4, 44, 0)), (1.76, (-4, -44, 0)), (1.94, (-4, -44, 0)), (2.06, (12, 0, 0)), (2.2, NONE))
+    for arm, sx in (('arm_r', 1), ('arm_l', -1)):
+        wipes = [(.3 + .12 * k, (-62 + 13 * sx * (-1) ** k, 0, -10 * sx)) for k in range(6)]
+        a.rot(arm, (0, NONE), *wipes, (1.15, (0, 0, 16 * sx)), (1.9, (0, 0, 9 * sx)), (2.2, NONE))
 
-    a = lie(r.anim('misc.flop', .6, HOLD), ON_BELLY, .12, .42)
-    a.rot('arm_r', (0, NONE), (.12, (-30, 0, 70)), (.42, (40, 0, 46)), (.6, (24, 0, 34))).rot('arm_l', (0, NONE), (.12, (-30, 0, -70)), (.42, (40, 0, -46)), (.6, (24, 0, -34)))
-    a.pos('root', (0, NONE), (.12, (0, 1.4, 0)), (.24, (0, 1.6, 0)), (.42, NONE), (.6, NONE))
+    a = r.anim('misc.jolt', .6, HOLD)                                                     # somebody has bumped into it, so it bumps into somebody
+    a.rot('body', (0, NONE), (.09, (-13, 0, 0)), (.24, (22, 0, 0)), (.42, (4, 0, 0)), (.6, (13, 0, 0))).rot('head', (0, NONE), (.09, (-24, 0, 0)), (.27, (20, 0, 0)), (.45, (-14, 0, 0)), (.6, (-8, 0, 0)))
+    a.pos('body', (0, NONE), (.1, (0, 0, -1.4)), (.26, (0, .3, -1.8)), (.6, (0, .2, -.6)))
+    a.rot('arm_r', (0, NONE), (.14, (0, 0, 84)), (.36, (-40, 0, 60)), (.6, (0, 0, 82))).rot('arm_l', (0, NONE), (.14, (0, 0, -84)), (.36, (40, 0, -60)), (.6, (0, 0, -82)))
+
+    a = r.anim('misc.teeter', .6, True)                                                   # on its toes, and rowing with both flippers. It will not help
+    a.wave('body', (8, 0, 0), base=(13, 0, 0)).wave('body', (0, .1, .3), base=(0, .2, -.6), channel='position').wave('head', (-9, 0, 0), base=(-8, 0, 0), phase=.08)
+    a.wave('arm_r', (62, 0, 9), base=(0, 0, 80)).wave('arm_l', (-62, 0, -9), base=(0, 0, -80))
+    a.wave('leg_r', (5, 0, 0), base=(7, 0, 0), phase=.5).wave('leg_l', (5, 0, 0), base=(7, 0, 0))
+
+    a = r.anim('misc.flop', .8, HOLD)                                                     # hit in the back: the belly goes first, then the rest of it
+    for bone in ('body', 'leg_r', 'leg_l'):
+        turn, move = ON_BELLY[bone.split('_')[0]]
+        early, slack = ((-10, 0, 0), (74, 0, 0)) if bone == 'body' else (NONE, tuple(v * 1.12 for v in turn))
+        a.rot(bone, (0, NONE), (.1, early), (.28, (16, 0, 0) if bone == 'body' else (6, 0, 0)), (.55, turn), (.64, slack), (.76, turn), (.8, turn)).pos(bone, (0, NONE), (.26, NONE), (.55, move), (.8, move))
+    a.rot('head', (0, NONE), (.1, (-22, 0, 0)), (.28, (6, 0, 0)), (.55, (-44, 0, 0)), (.66, (-80, 0, 0)), (.8, ON_BELLY['head'][0])).pos('head', (0, NONE), (.28, NONE), (.55, ON_BELLY['head'][1]), (.8, ON_BELLY['head'][1]))
+    a.rot('arm_r', (0, NONE), (.14, (-30, 0, 84)), (.3, (-60, 0, 74)), (.55, (40, 0, 56)), (.8, (24, 0, 34))).rot('arm_l', (0, NONE), (.14, (-30, 0, -84)), (.3, (-60, 0, -74)), (.55, (40, 0, -56)), (.8, (24, 0, -34)))
+    a.pos('root', (0, NONE), (.2, NONE), (.36, (0, 1.5, 0)), (.55, NONE), (.64, (0, .5, 0)), (.74, NONE), (.8, NONE))
 
     a = r.anim('misc.slide', 1.0, True)                                                   # head up. One can at least look as if this had been the plan
     for bone, (turn, move) in dict(body=ON_BELLY['body'], leg_r=ON_BELLY['leg'], leg_l=ON_BELLY['leg']).items():
@@ -162,12 +180,16 @@ def moves_of_the_penguin(r):
     a.wave('leg_r', (5, 0, 0), base=ON_BELLY['leg'][0], cycles=2).wave('leg_l', (-5, 0, 0), base=ON_BELLY['leg'][0], cycles=2)
     a.wave('arm_r', (0, 0, 9), base=(24, 0, 34), cycles=2).wave('arm_l', (0, 0, -9), base=(24, 0, -34), cycles=2, phase=.1)
 
-    a = r.anim('misc.rise', 1.3, HOLD)                                                    # up again: first the front, then the dignity
-    for bone in ('body', 'head', 'leg_r', 'leg_l'):
+    a = r.anim('misc.rise', 1.7, HOLD)                                                    # up again: first a look round, then the front, then the dignity
+    for bone in ('body', 'leg_r', 'leg_l'):
         turn, move = ON_BELLY[bone.split('_')[0]]
-        a.rot(bone, (0, turn), (.25, turn), (.7, (-8, 0, 0) if bone == 'body' else NONE), (.9, NONE), (1.3, NONE)).pos(bone, (0, move), (.25, move), (.7, NONE), (1.3, NONE))
-    a.rot('arm_r', (0, (24, 0, 34)), (.25, (60, 0, 20)), (.55, (-10, 0, 60)), (.9, NONE), (1.3, NONE)).rot('arm_l', (0, (24, 0, -34)), (.25, (60, 0, -20)), (.55, (-10, 0, -60)), (.9, NONE), (1.3, NONE))
-    a.rot('root', (0, NONE), (.9, NONE), (1.0, (0, 0, 5)), (1.1, (0, 0, -5)), (1.2, (0, 0, 3)), (1.3, NONE))
+        part = lambda k, v: tuple(k * c for c in v)
+        a.rot(bone, (0, turn), (.35, turn), (.66, part(.68, turn)), (.78, part(.76, turn)), (1.12, (4, 0, 0) if bone == 'body' else NONE), (1.24, (-8, 0, 0) if bone == 'body' else NONE), (1.4, NONE), (1.7, NONE))
+        a.pos(bone, (0, move), (.35, move), (.66, part(.8, move)), (.78, part(.84, move)), (1.12, NONE), (1.7, NONE))
+    head, up = ON_BELLY['head']
+    a.rot('head', (0, head), (.12, (-72, 20, 0)), (.24, (-72, -20, 0)), (.36, head), (.66, (-52, 0, 0)), (.78, (-46, 0, 0)), (1.12, (10, 0, 0)), (1.3, (-6, 0, 0)), (1.45, NONE), (1.7, NONE)).pos('head', (0, up), (.7, up), (1.12, NONE), (1.7, NONE))
+    a.rot('arm_r', (0, (24, 0, 34)), (.35, (64, 0, 22)), (.66, (30, 0, 26)), (.78, (44, 0, 26)), (1.1, (-14, 0, 58)), (1.4, (0, 0, 10)), (1.7, NONE)).rot('arm_l', (0, (24, 0, -34)), (.35, (64, 0, -22)), (.66, (30, 0, -26)), (.78, (44, 0, -26)), (1.1, (-14, 0, -58)), (1.4, (0, 0, -10)), (1.7, NONE))
+    a.rot('root', (0, NONE), (1.26, NONE), (1.36, (0, 0, 5)), (1.46, (0, 0, -5)), (1.56, (0, 0, 3)), (1.7, NONE)).rot('tail', (0, NONE), (1.26, NONE), (1.34, (0, 20, 0)), (1.42, (0, -20, 0)), (1.5, (0, 16, 0)), (1.6, NONE), (1.7, NONE))
 
     a = r.anim('misc.slip', 1.3, HOLD)                                                    # one dignified step. The other foot has other ideas
     for bone in ('body', 'head', 'leg_r', 'leg_l', 'tail'):
@@ -177,32 +199,47 @@ def moves_of_the_penguin(r):
     a.pos('root', (0, NONE), (.6, NONE), (.75, (0, 4, 0)), (.95, NONE), (1.05, (0, .8, 0)), (1.15, NONE), (1.3, NONE))
     a.rot('arm_r', (0, NONE), (.35, (0, 0, 14)), (.65, (-50, 0, 90)), (.95, (0, 0, 80)), (1.3, (0, 0, 66))).rot('arm_l', (0, NONE), (.35, (0, 0, -14)), (.65, (-50, 0, -90)), (.95, (0, 0, -80)), (1.3, (0, 0, -66)))
 
-    a = r.anim('misc.slide_back', 1.6, True)                                              # on its back, and round and round. There is nothing left to save
+    a = r.anim('misc.slide_back', 1.6, True)                                              # on its back, and round and round, as far as it slides: that is turned by the one who draws it. There is nothing left to save
     for bone in ('body', 'head', 'leg_r', 'leg_l', 'tail'):
         turn, move = ON_BACK[bone.split('_')[0]]
         a.pos(bone, (0, move), (1.6, move))
         if bone in ('body', 'tail'):
             a.rot(bone, (0, turn), (1.6, turn))
     a.wave('head', (8, 0, 0), base=ON_BACK['head'][0], cycles=2).wave('leg_r', (26, 0, 0), base=ON_BACK['leg'][0], cycles=4, steps=6).wave('leg_l', (-26, 0, 0), base=ON_BACK['leg'][0], cycles=4, steps=6)
-    a.rot('root', (0, NONE), (1.6, (0, 360, 0)))
     a.wave('arm_r', (0, 0, 22), base=(0, 0, 66), cycles=4, steps=6).wave('arm_l', (0, 0, -22), base=(0, 0, -66), cycles=4, steps=6, phase=.15)
 
-    a = r.anim('misc.rise_back', 2.6, HOLD)                                               # it lies there for a moment and has a look at the sky
-    for bone in ('body', 'head', 'leg_r', 'leg_l', 'tail'):
+    a = r.anim('misc.rise_back', 3.2, HOLD)                                               # it lies there for a moment and has a look at the sky, and at what it has done. Then it needs some swing
+    for bone in ('body', 'leg_r', 'leg_l', 'tail'):
         turn, move = ON_BACK[bone.split('_')[0]]
-        a.rot(bone, (0, turn), (1.3, turn), (1.5, tuple(v * 1.12 for v in turn)), (2.0, (10, 0, 0) if bone == 'body' else NONE), (2.25, NONE), (2.6, NONE)).pos(bone, (0, move), (1.5, move), (2.0, NONE), (2.6, NONE))
-    a.rot('arm_r', (0, (0, 0, 66)), (.4, (0, 0, 20)), (1.3, (0, 0, 16)), (1.5, (24, 0, 40)), (2.0, (-20, 0, 50)), (2.3, NONE), (2.6, NONE)).rot('arm_l', (0, (0, 0, -66)), (.4, (0, 0, -20)), (1.3, (0, 0, -16)), (1.5, (24, 0, -40)), (2.0, (-20, 0, -50)), (2.3, NONE), (2.6, NONE))
+        body, far = bone == 'body', 6 if bone == 'leg_l' else 0
+        part = lambda k, v: tuple(k * c for c in v)
+        a.rot(bone, (0, turn), (1.5, turn), (1.72, (-94, 0, 0) if body else part(1.35, turn)), (1.95, (-66, 0, 0) if body else part(.8, turn)), (2.2, (-94, 0, 0) if body else part(1.45, turn)), (2.62, (8, 0, 0) if body else (far, 0, 0)),
+              (2.78, (-6, 0, 0) if body else NONE), (2.94, NONE), (3.2, NONE))
+        a.pos(bone, (0, move), (1.72, move), (1.95, part(.86, move)), (2.2, move), (2.62, NONE), (3.2, NONE))
+    a.rot('head', (0, ON_BACK['head'][0]), (.2, (8, 0, 0)), (.75, (4, 0, 0)), (.95, (62, 0, 0)), (1.3, (62, 0, 0)), (1.45, (10, 0, 0)), (1.95, (40, 0, 0)), (2.2, (14, 0, 0)), (2.5, (34, 0, 0)), (2.78, (-6, 0, 0)), (3.2, NONE))
+    a.rot('arm_r', (0, (0, 0, 66)), (.35, (0, 0, 30)), (.75, (0, 0, 22)), (1.5, (0, 0, 26)), (1.72, (0, 0, 60)), (1.95, (-50, 0, 34)), (2.2, (0, 0, 70)), (2.55, (-60, 0, 40)), (2.85, (0, 0, 22)), (3.2, NONE))
+    a.rot('arm_l', (0, (0, 0, -66)), (.35, (0, 0, -30)), (.75, (0, 0, -22)), (1.5, (0, 0, -26)), (1.72, (0, 0, -60)), (1.95, (-50, 0, -34)), (2.2, (0, 0, -70)), (2.55, (-60, 0, -40)), (2.85, (0, 0, -22)), (3.2, NONE))
+    a.rot('root', (0, NONE), (2.76, NONE), (2.86, (0, 0, 5)), (2.96, (0, 0, -4)), (3.06, (0, 0, 2)), (3.2, NONE))
 
-    a = r.anim('misc.bowled', 2.4, HOLD)                                                  # hit from behind by an acquaintance: over it goes, stiff as a skittle, and lies there
-    a.rot('root', (0, NONE), (.12, (0, 0, -12)), (.42, (0, 0, 84)), (.52, (0, 0, 76)), (.62, (0, 0, 84)), (1.5, (0, 0, 84)), (2.0, (0, 0, -7)), (2.15, (0, 0, 3)), (2.4, NONE))
-    a.pos('root', (0, NONE), (.42, (0, 4.1, 0)), (1.5, (0, 4.1, 0)), (2.0, NONE), (2.4, NONE))
-    a.rot('head', (0, NONE), (.42, NONE), (.8, (0, 0, -20)), (1.3, (0, 0, -20)), (2.0, NONE), (2.4, NONE)).rot('leg_l', (0, NONE), (.5, NONE), (.8, (-30, 0, 0)), (1.0, (20, 0, 0)), (1.2, (-30, 0, 0)), (1.4, NONE), (2.4, NONE))
-    a.rot('leg_r', (0, NONE), (.5, NONE), (.8, (20, 0, 0)), (1.0, (-30, 0, 0)), (1.2, (20, 0, 0)), (1.4, NONE), (2.4, NONE))
+    a = r.anim('misc.bowled', 3.7, HOLD)                                                  # an acquaintance comes sliding into its feet: over it goes, stiff as a skittle, and rows. The second try gets it up
+    a.rot('root', (0, NONE), (.1, (5, 0, 8)), (.42, (0, 0, 86)), (.52, (0, 0, 72)), (.63, (0, 0, 84)), (2.1, (0, 0, 84)), (2.36, (0, 0, 52)), (2.56, (0, 0, 84)), (2.64, (0, 0, 80)), (2.74, (0, 0, 84)), (3.2, (0, 0, -8)), (3.34, (0, 0, 4)), (3.46, NONE), (3.7, NONE))
+    a.pos('root', (0, NONE), (.12, (0, 1.6, 0)), (.42, (0, 4.1, 0)), (.52, (0, 4.7, 0)), (.63, (0, 4.1, 0)), (2.1, (0, 4.1, 0)), (2.36, (0, 3.4, 0)), (2.56, (0, 4.1, 0)), (2.74, (0, 4.1, 0)), (3.2, NONE), (3.7, NONE))
+    kicks = [.8 + .17 * k for k in range(8)]
+    for leg, sx in (('leg_r', 1), ('leg_l', -1)):
+        a.rot(leg, (0, NONE), (.12, (-24, 0, 0)), (.45, NONE), (.7, NONE), *[(t, (30 * sx * (-1) ** k, 0, 0)) for k, t in enumerate(kicks)], (2.16, NONE), (3.7, NONE))
+    a.rot('head', (0, NONE), (.12, (16, 0, 0)), (.42, (0, 0, 10)), (.55, (0, 0, -24)), (1.0, (-6, 30, -22)), (1.35, (-6, 30, -22)), (1.6, (0, -12, -22)), (2.1, (0, 0, -8)), (2.36, (0, 0, -30)), (2.56, (0, 0, 6)), (2.9, (0, 0, -20)), (3.2, NONE),
+          (3.3, (0, 16, 0)), (3.4, (0, -16, 0)), (3.5, (0, 10, 0)), (3.6, NONE), (3.7, NONE))
+    for arm, sx in (('arm_r', 1), ('arm_l', -1)):
+        a.rot(arm, (0, NONE), (.12, (-50, 0, 70 * sx)), (.42, (0, 0, 50 * sx)), (.63, (0, 0, 16 * sx)), (1.0, (-30, 0, 34 * sx)), (1.35, (24, 0, 24 * sx)), (1.7, (-30, 0, 34 * sx)), (2.1, (0, 0, 10 * sx)), (2.36, (-20, 0, 64 * sx)), (2.56, (0, 0, 14 * sx)),
+              (2.95, (-20, 0, 66 * sx)), (3.3, (0, 0, 20 * sx)), (3.7, NONE))
 
-    a = r.anim('misc.compose', 2.4, HOLD)                                                 # it puts its front in order and looks somewhere else. Nothing has happened
-    a.rot('head', (0, NONE), (.3, (34, 0, 0)), (.55, (28, 8, 0)), (.8, (34, -8, 0)), (1.1, (30, 0, 0)), (1.4, (-22, 24, 0)), (2.1, (-22, 24, 0)), (2.4, NONE))
-    a.rot('arm_r', (0, NONE), (.3, (-50, 0, -4)), (.55, (-34, 0, -4)), (.8, (-52, 0, -4)), (1.1, (-30, 0, 0)), (1.4, NONE), (2.4, NONE)).rot('arm_l', (0, NONE), (.4, (-34, 0, 4)), (.65, (-52, 0, 4)), (.9, (-34, 0, 4)), (1.2, NONE), (2.4, NONE))
-    a.rot('body', (0, NONE), (.3, (5, 0, 0)), (1.1, (5, 0, 0)), (1.4, (-8, 0, 0)), (2.1, (-8, 0, 0)), (2.4, NONE))
+    a = r.anim('misc.compose', 2.8, HOLD)                                                 # it puts its front in order and looks somewhere else. Nothing has happened
+    a.rot('head', (0, NONE), (.55, (32, 0, 0)), (.8, (27, 8, 0)), (1.05, (33, -8, 0)), (1.35, (29, 0, 0)), (1.75, (-20, 26, 0)), (2.4, (-20, 26, 0)), (2.8, NONE))
+    a.rot('arm_r', (0, NONE), (.5, (-50, 0, -4)), (.75, (-34, 0, -4)), (1.0, (-52, 0, -4)), (1.3, (-30, 0, 0)), (1.65, NONE), (2.8, NONE)).rot('arm_l', (0, NONE), (.6, (-34, 0, 4)), (.85, (-52, 0, 4)), (1.1, (-34, 0, 4)), (1.5, NONE), (2.8, NONE))
+    a.rot('body', (0, NONE), (.5, (5, 0, 0)), (1.35, (5, 0, 0)), (1.75, (-8, 0, 0)), (2.4, (-8, 0, 0)), (2.8, NONE))
+
+    a = r.anim('move.spin', 1.0, True)                                                    # once round. The game turns it by the way it has made; this is for the film
+    a.rot('root', (0, NONE), (1, (0, 360, 0)))
 
 
 # ----------------------------------------------------------------------------------------------------------- serac
@@ -358,17 +395,27 @@ def serac():
         a.rot(b, (0, NONE), (.3, (0, 5 + 3 * n, 0)), (.6, (-2, -5 - 3 * n, 0)), (.95, (-2, 4 + 2 * n, 0)), (1.3, (-3, 0, 0)), (1.8, (-4 - n, 0, 0)), (2.0, NONE))
     a.rot('flag', (0, NONE), (1.6, (0, 10, 0)), (1.9, (-60, 0, 0)), (2.0, (-60, 0, 0)))
 
-    # the lowest one is left. It tips up onto its foot again
-    a = r.anim('attack.heave', .8, HOLD)
-    a.rot('tower', (0, (90, 0, 0)), (.15, (96, 0, 0)), (.5, (-10, 0, 0)), (.65, (3, 0, 0)), (.8, NONE))
+    # the lowest one is left. It gets halfway up, drops back, and then it stands on its foot again
+    a = r.anim('attack.heave', 1.3, HOLD)
+    a.rot('tower', (0, (90, 0, 0)), (.14, (90, 0, 0)), (.42, (58, 0, 0)), (.6, (90, 0, 0)), (.68, (86, 0, 0)), (.76, (90, 0, 0)), (1.06, (-9, 0, 0)), (1.18, (4, 0, 0)), (1.3, NONE))
     for b in pieces:                                                                      # they are lying about somewhere
-        a.scale(b, (0, NONE), (.8, NONE))
+        a.scale(b, (0, NONE), (1.3, NONE))
     a = r.anim('misc.alone', 1.2, True)
     a.wave('tower', (0, 3, 1.4), cycles=3, steps=6)
-    a = r.anim('misc.stack', .5, HOLD)                                                    # somebody has come home
-    a.pos('tower', (0, NONE), (.12, (0, -.5, 0)), (.3, NONE), (.5, NONE)).rot('tower', (0, NONE), (.12, (0, 0, 3)), (.3, (0, 0, -2)), (.5, NONE))
+    a = r.anim('misc.stack', .7, HOLD)                                                    # somebody has come home, and it is not a light one
+    a.pos('tower', (0, NONE), (.1, (0, -.7, 0)), (.24, (0, .2, 0)), (.38, NONE), (.7, NONE)).rot('tower', (0, NONE), (.12, (-2, 0, 4)), (.3, (1, 0, -3)), (.48, (0, 0, 1.4)), (.7, NONE))
     for n, b in enumerate(pieces):
-        a.rot(b, (0, NONE), (.16, (0, 6, -2)), (.34, (0, -3, 1)), (.5, NONE))
+        a.rot(b, (0, NONE), (.16 + .03 * n, (0, 8, -3)), (.36 + .03 * n, (0, -4, 2)), (.54, (0, 2, 0)), (.7, NONE))
+    a = r.anim('misc.struck', .9, HOLD)                                                   # one of its own, thrown back at it
+    a.rot('tower', (0, NONE), (.08, (-17, 0, 6)), (.26, (9, 0, -5)), (.44, (-5, 0, 4)), (.62, (3, 0, -2)), (.9, NONE)).pos('tower', (0, NONE), (.1, (0, .8, 1.6)), (.3, (0, 0, .9)), (.9, NONE))
+    for n, b in enumerate(pieces):
+        a.rot(b, (0, NONE), (.12, (8, 0, -3)), (.32, (-6, 0, 3)), (.5, (3, 0, 0)), (.9, NONE))
+    # Which pieces are up there, and whether the lamp burns, the game knows by itself. These are for the film, laid over the others
+    for name, up in (('stand.foot', 0), ('stand.one', 1), ('stand.two', 2)):
+        a = r.anim(name, 1.0, True)
+        for n, b in enumerate(pieces):
+            a.scale(b, (0, WHOLE if n < up else NONE), (1, WHOLE if n < up else NONE))
+    r.anim('stand.asleep', 1.0, True).scale('flame', (0, NONE), (1, NONE))
     return r
 
 
@@ -382,7 +429,11 @@ def growler():
         a = r.anim(name, 1.0, True)
         for other in (1, 2, 3):
             a.scale(f'piece_{other}', (0, WHOLE if other == k else NONE), (1, WHOLE if other == k else NONE))
-        a.wave(f'piece_{k}', (0, 2, 1.5), cycles=2, steps=6)
+        a.wave(f'piece_{k}', (0, .8, .6), cycles=2, steps=6)
+    a = r.anim('move.corners', 1.0, True)                                                 # home, from one corner onto the other. The game does it by the way it has made (GlacierLooks); this is for the film
+    a.wave('root', (0, 13.75, 0), phase=.25)
+    turn = a.tracks['root']['rotation']
+    a.rot('root', *[(t, (0, v[1], 8 * np.sin(2 * np.pi * t))) for t, v in turn]).pos('root', *[(t, (0, .9 * abs(np.sin(2 * np.pi * t)), 0)) for t, _ in turn])
     return r
 
 

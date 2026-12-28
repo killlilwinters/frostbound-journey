@@ -55,7 +55,7 @@ public class StargazingMarmot extends WildAnimal {
     @Override public boolean isFood(ItemStack stack) { return stack.is(Items.CARROT) || stack.is(Items.DANDELION) || stack.is(Items.WHEAT); }
 
     /** They are many, and each of them would like to. */
-    @Override protected int urge() { return 160; }
+    @Override protected int urge() { return 300; }
 
     @Override protected boolean inTheMood() { return super.inTheMood() && level().isDarkOutside() && !level().isRaining() && row == null; }
 

@@ -29,8 +29,8 @@ PAPER = ramp('#bcaf96', '#d2c7af', '#e4dbc7', '#f0eadb', n=8)
 INK = ramp('#1f1c1b', '#2d2927', '#3b3633', n=4)
 WAX = ramp('#8a6638', '#a67f49', '#bd975c', n=4)
 STRING = ramp('#8d8068', '#a69880', '#bdb097', n=5)
-# so far does a leg swing to the front and to the back while it stands, and so long is it on the ground of a whole stride
-SWING, STAND = 30, .65
+# how much of a stride a hoof stands, how far it goes with one (blocks), how steep. WishHart.java has the same numbers
+STAND, LONG, STEEP = .5, 1.8, 22
 BEAT = {'leg_hl': 0, 'leg_fl': .25, 'leg_hr': .5, 'leg_fr': .75}
 
 
@@ -169,30 +169,100 @@ def hoof(f):
     f.material(GOLD[1:6], grain=.5, fall=.8)
 
 
-def stride(a, up, letter):
-    """One stride, and a loop: hoof after hoof, and each of them stands where it was put while the body goes on over it. {@code up}: how steep it is, in degrees."""
+class Climb:
+    """The way as the game goes it: {@code WishHart.Way}, in strides and blocks. The first stride sets off and the last one comes to rest, and so does the slope."""
+    def __init__(self, strides=7):
+        self.end, self.up = strides + 1, strides * LONG
+
+    def after(self, t):
+        if t <= 1: return LONG * max(0, t) ** 2 / 2
+        if t <= self.end - 1: return LONG * (t - .5)
+        return self.up - LONG * max(0, self.end - t) ** 2 / 2
+
+    def steep(self, s):
+        v = min(1, max(0, min(s, self.up - s) / (LONG / 2)))
+        return v * v * (3 - 2 * v)
+
+    def high(self, s):
+        d = LONG / 2
+        def ramp(x): v = min(1, max(0, x / d)); return d * (v ** 3 - v ** 4 / 2)
+        s = min(self.up, max(0, s))
+        return math.tan(math.radians(STEEP)) * (ramp(s) + max(0, min(s, self.up - d) - d) + (d / 2 - ramp(self.up - s) if s > self.up - d else 0))
+
+    def steps(self, first):
+        """(when a hoof comes down, when it leaves, over which point of the way it stands)"""
+        out = [(-9, STAND if first == 0 else max(0, first - 1 + STAND), 0)]
+        for k in range(1 if first == 0 else 0, self.end + 1):
+            t = min(self.end, k + first)
+            out.append((t, t + STAND, self.up if t > self.end - STAND else self.after(t + STAND / 2)))
+            if t == self.end: break
+        return out
+
+
+# from the hip to the knee, from there to the sole: to the front and up, in pixels. And where the hip is
+LEGS = {'f': ((-5, 15), (.2, -7.4), (.2, -7.6)), 'h': ((9, 16.5), (-1.2, -7.5), (.1, -9))}
+CROUCH, ACROSS = 1.6, .5
+
+
+def bow_of(v): return math.atan2(-v[0], -v[1])
+
+
+def stride(a, climb, begin, down, letter):
+    """One stride. A hoof stays where it was put while the body goes on over it: thigh and shin are bent so that it does."""
     n = 20
-    a.rot('body', (0, (-up, 0, 0)), (a.length, (-up, 0, 0)))
-    for leg, first in BEAT.items():
-        thigh, shin = [], []
-        for k in range(n + 1):
-            p = (k / n - first) % 1
-            if p <= STAND:
-                turn, fold = -SWING + 2 * SWING * p / STAND, 0
+    a.dense = True
+    sign = -1 if down else 1
+    high = (lambda s: climb.high(climb.up - s)) if down else climb.high
+    tracks, body, neck, head, mane = {}, [], [], [], []
+    for k in range(n + 1):
+        t, at = begin + k / n, k * a.length / n
+        s = climb.after(t)
+        much = climb.steep(s)
+        lean = math.atan(math.tan(math.radians(STEEP)) * much) * sign
+        go = min(1, t, climb.end - t)
+        sink = -CROUCH * go + .3 * go * math.sin(math.tau * 2 * t)
+        body.append((at, (-math.degrees(lean), 0, 0), (0, sink, 0)))
+        nod = math.sin(math.tau * 2 * t)
+        neck.append((at, (math.degrees(lean) * .55 + 3 * go * nod, 0, 0)))
+        mane.append((at, (min(26, max(-12, -math.degrees(lean) * .55 - 3 * go * nod)), 0, 0)))
+        head.append((at, (math.degrees(lean) * .4 - 2 * go * math.sin(math.tau * (2 * t + .1)), 0, 0)))
+        for leg, first in BEAT.items():
+            (hz, hy), thigh, shin = LEGS[leg[4]]
+            f, y = 1 - hz, hy - 18
+            hip = (f * math.cos(lean) - y * math.sin(lean) - 1, 18 + sink + f * math.sin(lean) + y * math.cos(lean))   # over the ground, from where the hart is
+            def stands(p):                                                                # a leg on a slope stands halfway between upright and across it
+                lean = math.atan(math.tan(math.radians(STEEP)) * climb.steep(p)) * sign
+                return p + (f * math.cos(lean) - y * math.sin(lean) - 1 + thigh[0] + shin[0] - ACROSS * (thigh[1] + shin[1] + CROUCH) * math.sin(lean)) / 16
+            steps = climb.steps(first)
+            i = max(j for j, one in enumerate(steps) if one[0] <= t + 1e-9)
+            if t <= steps[i][1] or i + 1 == len(steps):
+                x, lift = stands(steps[i][2]), 0
             else:
-                q = (p - STAND) / (1 - STAND)
-                turn, fold = SWING - 2 * SWING * (.5 - .5 * math.cos(math.pi * q)), 52 * math.sin(math.pi * q)
-            thigh.append((k * a.length / n, (up + turn - fold * .35, 0, 0)))
-            shin.append((k * a.length / n, (fold, 0, 0)))
-        a.rot(leg, *thigh).rot(leg.replace('leg', 'shin'), *shin)
-    # the head stays level, whatever the body does, and nods with every fore hoof
-    a.wave('neck', (3, 0, 0), base=(up * .55, 0, 0), cycles=2).wave('head', (-2, 0, 0), base=(up * .4, 0, 0), cycles=2, phase=.1)
-    a.wave('body', (0, .35, 0), base=(0, 1.7, 0), channel='position', cycles=2)
+                q = (t - steps[i][1]) / (steps[i + 1][0] - steps[i][1])
+                x, z = stands(steps[i][2]), stands(steps[i + 1][2])
+                x, lift = x + (z - x) * (.5 - .5 * math.cos(math.pi * q)), 2.6 * math.sin(math.pi * q)
+            foot = ((x - s) * 16, (high(x) - high(s)) * 16 + lift)
+            d = (foot[0] - hip[0], foot[1] - hip[1])
+            u, l = math.hypot(*thigh), math.hypot(*shin)
+            far = min(math.hypot(*d), (u + l) * .9995)
+            if not lift: worst[leg[4], down] = max(worst.get((leg[4], down), (0,)), (math.hypot(*d) - u - l, round(t, 2)))
+            if s == LONG * 3 and leg in ('leg_hl', 'leg_fl'): hoof_at[leg[4], down] = stands(3 * LONG) - 3 * LONG
+            line = bow_of(d)
+            fold = 1 if leg[4] == 'f' else -1                                               # a wrist bends to the front, a hock to the back
+            up_ = line - fold * math.acos((u * u + far * far - l * l) / (2 * u * far))
+            low = line + fold * math.acos((l * l + far * far - u * u) / (2 * l * far))
+            turn = up_ - bow_of(thigh)
+            tracks.setdefault(leg, []).append((at, (math.degrees(lean + turn), 0, 0)))
+            tracks.setdefault(leg.replace('leg', 'shin'), []).append((at, (math.degrees(low - bow_of(shin) - turn), 0, 0)))
+    for bone, keys in tracks.items():
+        a.rot(bone, *keys)
+    a.rot('body', *((t, r) for t, r, _ in body)).pos('body', *((t, p) for t, _, p in body))
+    a.rot('neck', *neck).rot('mane', *mane).rot('head', *head)                            # the head stays level, whatever the body does, and nods with every fore hoof
     a.wave('tail', (4, 6, 0))
     a.scale('letter', (0, ON if letter else OFF), (a.length, ON if letter else OFF))
 
 
-STEEP = 22
+worst, hoof_at = {}, {}
 
 
 def bend(a, *keys):
@@ -227,7 +297,7 @@ def moves_of_the_hart(r):
     for side, sx in SIDES:
         held(a, f'leg_h{side}', (0, Z), (1.0, (-7, 0, 0)), (1.6, (-7, 0, 0)), (2.3, Z))
         held(a, f'ear_{side}', (0, Z), (1.0, (0, sx * 20, 0)), (2.3, Z))
-    has(a, (0, False), (1.3, False), (1.42, True))
+    has(a, (0, False), (1.28, False), (1.32, True))
 
     # Somebody holds one out to it. It takes a breath to think about that, and bends its head
     a = r.anim('misc.take', 2.2, HOLD)
@@ -242,8 +312,10 @@ def moves_of_the_hart(r):
     bend(a, (0, Z), (.3, (-6, 0, 0)), (1.0, (-6, 0, 0)), (1.4, Z))
     has(a, (0, False))
 
-    for name, up, letter in (('misc.climb', STEEP, True), ('misc.climb_empty', STEEP, False), ('misc.down', -STEEP, False), ('misc.down_carrying', -STEEP, True)):
-        stride(r.anim(name, 1.0, True), up, letter)
+    # the first stride, one of those in the middle, and the last
+    for name, down, letter in (('misc.climb', False, True), ('misc.climb_empty', False, False), ('misc.down', True, False), ('misc.down_carrying', True, True)):
+        for more, begin in (('_on', 0), ('', 3), ('_off', Climb().end - 1)):
+            stride(r.anim(name + more, 1.0, HOLD if more else True), Climb(), begin, down, letter)
 
     # At the top. It lifts its head as far as it goes, and lets go, and looks after it for a while
     a = r.anim('misc.offer', 3.2, HOLD)
@@ -315,6 +387,8 @@ def risen_letter():
     r = Rig('risen_letter', 32, seed=78, visible=(3, 4))
     root = r.bone('root')
     root.bone('letter', (0, 3, 0)).cube((-3.5, .5, -.5), (7, 5, 1), lambda f: (envelope(f), f.glow_all()), inflate=-.16)
+    a = r.anim('misc.lie', 3.0, True)                                                     # it has not got up there, and lies in the snow
+    a.rot('letter', (0, (-68, 0, 9)), (3, (-68, 0, 9))).pos('letter', (0, (0, -1.6, 0)), (3, (0, -1.6, 0)))
     a = r.anim('misc.idle', 3.0, True)
     a.wave('letter', (8, 0, 12)).wave('letter', (.8, .4, 0), channel='position', phase=.25)
     return r
@@ -436,13 +510,20 @@ def moves_of_the_unanswered(r):
 
     # It draws together until it is as narrow as somebody who has made up their mind
     a = r.anim('attack.gather', 1.4, HOLD)
-    spread(a, (0, (1, 1, 1)), (.5, (.8, .75, .72)), (1.0, (.7, .55, .5)), (1.4, (.7, .5, .45)))
-    held(a, 'stem', (0, Z), (.5, (-8, 0, 0)), (1.1, (-17, 0, 0)), (1.3, (-19, 0, 0)), (1.4, (-14, 0, 0)))
-    held(a, 'face', (0, Z), (.4, Z), (1.4, (8, 0, 0)))
-    held(a, 'eye_r', (0, Z), (.4, (0, 0, 7)), (1.4, (0, 0, -8)))
-    held(a, 'eye_l', (0, Z), (.4, (0, 0, -7)), (1.4, (0, 0, 8)))
+    spread(a, (0, (1, 1, 1)), (.5, (.8, .75, .72)), (1.0, (.7, .55, .5)), (1.22, (.68, .48, .43)), (1.4, (.8, .7, .66)))
+    held(a, 'stem', (0, Z), (.5, (-8, 0, 0)), (1.0, (-17, 0, 0)), (1.2, (-20, 0, 0)), (1.4, (24, 0, 4)))               # leans back, and throws itself forward: that is the first step of the gust
+    held(a, 'face', (0, Z), (.4, Z), (1.2, (8, 0, 0)), (1.4, (-14, 0, 0)))
+    held(a, 'eye_r', (0, Z), (.4, (0, 0, 7)), (1.15, (0, 0, -8)), (1.4, Z))
+    held(a, 'eye_l', (0, Z), (.4, (0, 0, -7)), (1.15, (0, 0, 8)), (1.4, Z))
     held(a, 'root', (0, Z), *[(.5 + .1 * k, (.35 if k % 2 else -.35, 0, 0)) for k in range(9)], (1.4, Z), channel='pos')
-    flutter(a, 9, 5)
+    for i, k in LEAVES:                                                                    # faster and faster, and at last they trail behind
+        keys = []
+        for n in range(29):
+            t = n / 20
+            late = min(1, max(0, (t - 1.2) / .2))
+            s = math.sin(math.tau * (3.2 * t + i * .31 + k * .23)) * (1 - late) + math.sin(math.tau * k * .23) * late
+            keys.append((t, ((9 + late) * s + 34 * late, 0, (5.4 + .6 * late) * s)))
+        a.rot(f'paper_{i}{k}', *keys)
 
     a = r.anim('attack.rush', .5, True)
     a.rot('stem', (0, (24, 0, 4)), (.25, (27, 0, -4)), (.5, (24, 0, 4)))
@@ -489,13 +570,15 @@ def moves_of_the_unanswered(r):
     order = sorted(LEAVES, key=lambda p: (-p[0], p[1] * 7 % 5))
     for n, (i, k) in enumerate(order):
         t = .3 + n * .16
-        held(a, f'paper_{i}{k}', (0, Z), (t, Z), (t + .5, (0, 9, 0)), (t + 1.1, (0, 30, 0)), channel='pos')
-        held(a, f'paper_{i}{k}', (0, ON), (t + .6, ON), (t + 1.1, OFF), channel='scale')
-        held(a, f'paper_{i}{k}', (0, Z), (t, Z), (t + .5, (-30, 0, 14)), (t + 1.1, (-70, 0, -10)))
+        way = -1 if n % 2 else 1
+        held(a, f'paper_{i}{k}', (0, Z), (t, Z), (t + .14, (0, -.8, 0)), (t + .6, (way * 1.5, 9, 0)), (t + 1.2, (way * -2.5, 26, -1)), (t + 1.9, (way * 2, 50, 0)), channel='pos')
+        held(a, f'paper_{i}{k}', (0, ON), (t + 1.0, ON), (t + 1.5, (.7, .7, .7)), (t + 1.9, OFF), channel='scale')
+        held(a, f'paper_{i}{k}', (0, Z), (t * .5, (4, 0, 3)), (t, Z), (t + .6, (-24, 0, way * 16)), (t + 1.2, (-8, 0, way * -18)), (t + 1.9, (-40, 0, way * 14)))
     for n, side in enumerate(('r', 'l')):
-        t = 3.2 + .3 * n
-        held(a, f'eye_{side}', (0, Z), (t, Z), (t + .6, (0, 10, 0)), (t + 1.2, (0, 34, 0)), channel='pos')
-        held(a, f'eye_{side}', (0, ON), (t + .7, ON), (t + 1.2, OFF), channel='scale')
+        t = 2.8 + .3 * n
+        held(a, f'eye_{side}', (0, Z), (t, Z), (t + .14, (0, -.8, 0)), (t + .7, (0, 9, 0)), (t + 1.3, (n * 2 - 1, 26, 0)), (t + 1.9, (0, 46, 0)), channel='pos')
+        held(a, f'eye_{side}', (0, ON), (t + 1.1, ON), (t + 1.9, OFF), channel='scale')
+        held(a, f'eye_{side}', (0, Z), (.8, (0, 0, 5 - n * 10)), (t, Z), (t + .7, (-10, 0, 8)), (t + 1.3, (4, 0, -8)), (t + 1.9, (-10, 0, 6)))
     for i, y in enumerate((-5.8, -13.6, -22.4)):
         held(a, f'ring_{i}', (0, Z), (2.9 + .3 * i, Z), (4.2 + .2 * i, (0, y, 0)), channel='pos')
         held(a, f'ring_{i}', (0, ON), (2.9 + .3 * i, ON), (4.2 + .2 * i, (.6, 1, .6)), (4.6, (.6, 1, .6)), (5.0, OFF), channel='scale')
@@ -569,7 +652,7 @@ SEEN = [dict(id='carried_up', title='Second Delivery', text='See the Wish Hart c
         dict(id='read_aloud', title='Dear Whoever Is Up There', text='Read a letter aloud to the Unanswered', icon='unanswered_letter')]
 TESTS = {'wild_solstice_climb': 1800, 'wild_solstice_no_light': 300, 'wild_solstice_blocked': 300, 'wild_solstice_safe': 900, 'wild_solstice_saved': 900, 'wild_solstice_gift': 1900, 'wild_solstice_gift_kept': 900, 'wild_solstice_dim': 700,
          'wild_solstice_free': 1900, 'wild_solstice_taken': 700, 'wild_solstice_dodged': 600, 'wild_solstice_beaten': 700, 'wild_solstice_reach': 900, 'wild_solstice_friend': 900, 'wild_solstice_aloud': 900, 'wild_solstice_light': 1200,
-         'wild_solstice_unloaded': 700, 'wild_solstice_left': 700, 'wild_solstice_died': 900, 'wild_solstice_elsewhere': 700, 'wild_solstice_full': 700, 'wild_solstice_two': 1200, 'wild_solstice_spared': 500, 'wild_solstice_tired': 1900}
+         'wild_solstice_unloaded': 700, 'wild_solstice_left': 700, 'wild_solstice_died': 900, 'wild_solstice_elsewhere': 700, 'wild_solstice_full': 700, 'wild_solstice_two': 1200, 'wild_solstice_spared': 500, 'wild_solstice_tired': 1900, 'wild_solstice_near': 1300}
 
 
 def make():

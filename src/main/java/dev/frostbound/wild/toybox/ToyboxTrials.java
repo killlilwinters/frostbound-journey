@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.Blocks;
@@ -28,6 +29,7 @@ public final class ToyboxTrials {
         tests.register("wild_toybox_aside", () -> ToyboxTrials::aside);
         tests.register("wild_toybox_wall", () -> ToyboxTrials::behindWall);
         tests.register("wild_toybox_unwound", () -> ToyboxTrials::unwound);
+        tests.register("wild_toybox_back_under", () -> ToyboxTrials::backUnder);
     }
 
     private static ServerPlayer fighter(GameTestHelper t, double x, double z) { return CitadelTests.fighter(t, t.absoluteVec(new Vec3(x, 2, z))); }
@@ -136,6 +138,7 @@ public final class ToyboxTrials {
     private static void spring(GameTestHelper t) {
         DriftJack jack = jack(t, 3, 7);
         ServerPlayer stands = fighter(t, 8.5, 7.5), beside = fighter(t, 8.5, 10.5);
+        float[] yaw = {0};
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(jack.acts().is(DriftJack.SHUT), "It does not lie down"))
             .thenIdle(FRESH)
@@ -143,7 +146,13 @@ public final class ToyboxTrials {
                 jack.setTarget(stands);
                 t.assertTrue(jack.perform(t.getLevel()), "It does not want to");
             })
-            .thenExecuteFor(22, () -> t.assertFalse(thrown(stands), "It gives nobody time"))
+            .thenExecute(() -> yaw[0] = jack.getYRot())
+            .thenExecuteFor(22, () -> {
+                float turned = Math.abs(Mth.wrapDegrees(jack.getYRot() - yaw[0]));
+                yaw[0] = jack.getYRot();
+                t.assertTrue(turned <= DriftJack.TURNS + 1, "It jumps round by " + turned + " degrees");
+                t.assertFalse(thrown(stands), "It gives nobody time");
+            })
             .thenWaitUntil(() -> t.assertTrue(jack.acts().is(DriftJack.POP) && jack.acts().gone() > 6, "It does not spring"))
             .thenExecute(() -> {
                 t.assertTrue(thrown(stands), "It misses whoever stands there");
@@ -204,10 +213,38 @@ public final class ToyboxTrials {
             .thenWaitUntil(() -> t.assertTrue(jack.acts().is(DriftJack.SHUT), "It does not lie down"))
             .thenExecute(() -> { for (int k = 0; k < 3; k++) t.assertTrue(jack.mobInteract(hand, InteractionHand.MAIN_HAND).consumesAction(), "The crank does not turn"); })
             .thenExecute(() -> t.assertTrue(jack.acts().is(DriftJack.LIMP), "There is still a spring in it"))
+            .thenExecute(() -> t.assertTrue(jack.back() == 3, "The crank has moved " + jack.back() + " times"))
             .thenIdle(20)
             .thenExecute(() -> t.assertFalse(thrown(hand), "It springs all the same"))
             .thenWaitUntil(() -> t.assertTrue(jack.acts().is(DriftJack.SHUT), "It does not lie down again"))
             .thenExecute(() -> CitadelTests.leave(hand))
+            .thenSucceed();
+    }
+
+    /** Ten seconds it hops after people, no longer, also when somebody stays within its reach all the time. */
+    private static void backUnder(GameTestHelper t) {
+        DriftJack jack = jack(t, 7, 7);
+        ServerPlayer stays = fighter(t, 10.5, 7.5);
+        int[] out = {0, 0};
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(jack.acts().is(DriftJack.SHUT), "It does not lie down"))
+            .thenIdle(FRESH)
+            .thenExecute(() -> {
+                jack.setTarget(stays);
+                t.assertTrue(jack.perform(t.getLevel()), "It does not want to");
+            })
+            .thenWaitUntil(() -> t.assertTrue(jack.acts().is(DriftJack.POP), "It does not spring"))
+            .thenWaitUntil(() -> {
+                put(t, stays, jack.getX() - t.absolutePos(BlockPos.ZERO).getX() + 2, jack.getZ() - t.absolutePos(BlockPos.ZERO).getZ());
+                out[0]++;
+                if (jack.acts().is(DriftJack.HOP) || jack.acts().is(DriftJack.LASH)) out[1]++;
+                t.assertTrue(jack.acts().is(DriftJack.SHUTTING), "It is still out after " + out[0] + " ticks");
+            })
+            .thenExecute(() -> {
+                t.assertTrue(out[0] < 280, "It has been out for " + out[0] + " ticks");
+                t.assertTrue(out[1] > 20, "It does nothing out there");
+                CitadelTests.leave(stays);
+            })
             .thenSucceed();
     }
 }

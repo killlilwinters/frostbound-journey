@@ -166,16 +166,16 @@ public class MuffBee extends WildAnimal {
         } else if (act == ROLL) {
             if (gone == 0) from = position();
             Vec3 lie = root.add(way.getStepX() * OFF, 0, way.getStepZ() * OFF);
-            double t = Math.min(1, (gone + 1) / 9.0);
-            if (!put(level, from.lerp(lie, t).add(0, 0.18 * Math.sin(Math.PI * t), 0))) return;
-            if (gone == 3 && stalk != null) {
+            double t = Math.min(1, (gone + 1) / 11.0), over = t * t * (3 - 2 * t);                                       // it tips over the edge first, and only then it goes
+            if (!put(level, new Vec3(Mth.lerp(over, from.x, lie.x), Mth.lerp(t * t, from.y, lie.y) + 0.2 * Math.sin(Math.PI * t), Mth.lerp(over, from.z, lie.z)))) return;
+            if (gone == 5 && stalk != null) {
                 stalk.letGo();
                 stalk = null;
             }
-            if (gone == 8) plop(level, 18);
+            if (gone == 10) plop(level, 18);
         } else if (act == LIE) {
             if (gone == 14 || gone == 24 || gone == 33) level.getBlockState(getOnPos()).getSounds(level).stepSound().ifPresent(sound -> playSound(sound.value(), 0.4F, 1.2F));
-            if (gone == 41) plop(level, 5);
+            if (gone == 43) plop(level, 7);
         } else if (act == STARE) {
             if (gone < 12 && gone % 3 == 1) level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.6, getZ(), 5, 0.3, 0.2, 0.3, 0.06);
         } else if (act == SIP) {
@@ -187,6 +187,7 @@ public class MuffBee extends WildAnimal {
                 playSound(BellflowerLife.SIP.get(), 0.4F, 1.3F + gone * 0.008F);
                 level.sendParticles(ModParticles.POLLEN.get(), root.x, root.y + 0.4, root.z, 1, 0.15, 0.1, 0.15, 0.01);
             }
+            if (gone == 51 || gone == 54) level.sendParticles(ModParticles.POLLEN.get(), getX(), getY() + 0.5, getZ(), 5, 0.25, 0.1, 0.25, 0.02);         // it shakes off what is left of it
             if (gone != 42 || !stands()) return;
             full = true;
             playSound(BellflowerLife.CONTENT.get(), 0.6F, 1.1F);
