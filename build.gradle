@@ -272,6 +272,9 @@ publishing {
     }
 }
 
+// The stage props of the creature films (tools/mobs/wild/scenes) are for Moblab only
+tasks.named('jar') { exclude '**/scene_*' }
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }

@@ -70,6 +70,7 @@ def download(file):
 def main():
     props = properties()
     version = props["mod_version"]
+    home = f"Frostbound-{version.split('-')[0]}" if "-" in version else "Frostbound"   # a version for trying out lives beside the other one
     jar = ROOT / "build" / "libs" / f"{props['mod_id']}-{version}.jar"
     if not jar.exists():
         raise SystemExit(f"{jar} is missing, see tools/pack/README.md")
@@ -96,7 +97,7 @@ def main():
         "formatVersion": 1,
         "game": "minecraft",
         "versionId": version,
-        "name": props["mod_name"],
+        "name": props["mod_name"] + (f" {version}" if "-" in version else ""),
         "summary": "A winter journey for you and your friends",
         "files": listed,
         "dependencies": {"minecraft": props["minecraft_version"], "neoforge": props["neo_version"]},
@@ -110,16 +111,16 @@ def main():
     folder = OUT / f"Frostbound-{version}.zip"
     with zipfile.ZipFile(folder, "w", zipfile.ZIP_DEFLATED) as target:
         for name, path in own + settings:
-            target.write(path, f"Frostbound/{name}", zipfile.ZIP_STORED if name.endswith(".jar") else None)
+            target.write(path, f"{home}/{name}", zipfile.ZIP_STORED if name.endswith(".jar") else None)
         for name, data in carried:
-            target.writestr(f"Frostbound/{name}", data, zipfile.ZIP_STORED)
+            target.writestr(f"{home}/{name}", data, zipfile.ZIP_STORED)
         note = (HERE / "how_to_play.txt").read_text(encoding="utf-8")
-        note = note.replace("{minecraft}", props["minecraft_version"]).replace("{neoforge}", props["neo_version"])
-        target.writestr("Frostbound/HOW TO PLAY.txt", note.replace("\n", "\r\n"))
-        target.writestr("Frostbound/licenses/mods.txt", "The mods in this folder and their licenses\n\n" + "\n".join(credits))
+        note = note.replace("{minecraft}", props["minecraft_version"]).replace("{neoforge}", props["neo_version"]).replace("{folder}", home).replace("{version}", version.replace("-", " "))
+        target.writestr(f"{home}/HOW TO PLAY.txt", note.replace("\n", "\r\n"))
+        target.writestr(f"{home}/licenses/mods.txt", "The mods in this folder and their licenses\n\n" + "\n".join(credits))
         with zipfile.ZipFile(next((OUT / "cache").glob("DistantHorizons-*.jar"))) as horizons:
-            target.writestr("Frostbound/licenses/LGPL-3.0.txt", horizons.read("LICENSE.LESSER.txt"))
-            target.writestr("Frostbound/licenses/GPL-3.0.txt", horizons.read("LICENSE.txt"))
+            target.writestr(f"{home}/licenses/LGPL-3.0.txt", horizons.read("LICENSE.LESSER.txt"))
+            target.writestr(f"{home}/licenses/GPL-3.0.txt", horizons.read("LICENSE.txt"))
 
     for made in (pack, folder):
         print(f"{made.stat().st_size / 1e6:6.1f} MB  {made}")
