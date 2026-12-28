@@ -198,7 +198,7 @@ public class PipeFerret extends WildAnimal {
         if (!super.goesOn(level, act, t)) return false;
         if ((act == TUGGED || act == WAIT || act == LICKED) && other == null) return false;
         if (act == OUT && way != null && !way.out().opens(level)) return false;
-        return act == RUN || held == null || t < 8 || PipeWays.firm(level, BlockPos.containing(held));
+        return act == RUN || held == null || shuffles() || PipeWays.firm(level, BlockPos.containing(held));
     }
 
     @Override
