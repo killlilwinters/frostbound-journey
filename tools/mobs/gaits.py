@@ -467,8 +467,13 @@ def _(g):
 @gait('hollow_caroler')
 def _(g):
     pos, speed = walks(.5, 1.4)
-    g.turn('root', speed * .1, 0, sin(pos) * .05 * speed)
-    g.turn('head', speed * -.08, 0, sin(pos - .8) * -.05 * speed)
+    g.turn('root', speed * .12)
+    g.lift('root', (1 - cos(pos * 2)) * .6 * speed)
+    g.turn('body', 0, sin(pos) * .12 * speed, sin(pos) * .09 * speed)
+    g.turn('chest', speed * .05, sin(pos) * -.1 * speed, sin(pos - .6) * -.08 * speed)
+    g.turn('head', speed * -.14, 0, sin(pos - 1.0) * -.07 * speed)
+    g.turn('tail_0', (sin(pos * 2) * .15 - .5) * speed, 0, sin(pos - 1.2) * .2 * speed)
+    g.turn('tail_1', (sin(pos * 2 - .7) * .15 - .6) * speed, 0, sin(pos - 1.6) * .2 * speed)
 
 
 @gait('jackalope')

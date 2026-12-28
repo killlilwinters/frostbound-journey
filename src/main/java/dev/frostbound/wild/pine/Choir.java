@@ -21,7 +21,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * One song of the {@link HollowCaroler}s, from finding their places to the chord. It belongs to all of them, and whoever of them is still there keeps it going.
+ * One song of the {@link HollowCaroler}s, from finding their places to the chord. It belongs to all of them, and as long as two of them are still there they keep it going.
  *
  * <p>One voice after another comes in. Each sends a thread of its own color to everybody who hears it, and lights a third of a ring round their feet. When the ring is closed the chord comes, and it is as
  * strong as the number of voices that reach somebody. So one steps behind something, or strikes one of them dumb, or rings a bell.
@@ -29,8 +29,8 @@ import net.minecraft.world.phys.Vec3;
 final class Choir {
     /** Sage, mauve and straw. The high voice is not blue: beside the snow and a red scarf that would be a flag. */
     static final DustParticleOptions[] COLORS = {new DustParticleOptions(0x7F9A7C, 1.1F), new DustParticleOptions(0x9A7F98, 1.1F), new DustParticleOptions(0xC4AE79, 1.1F)};
-    /** Ticks: looking at the sheet, one voice after another, and when the chord comes after the last one has begun. */
-    static final int PAGE = 24, NEXT = 24, LAST = 28, STRUCK = 10;
+    /** Ticks: looking at the sheet, one voice after another, and when the chord comes after the last one has begun. They draw breath, throw it out, and then it strikes. */
+    static final int PAGE = 24, NEXT = 24, LAST = 28, LEAVES = 6, STRUCK = 10;
     static final double HEARD = 16;
     /** So hard is the chord with one voice, two, three; as parts of an ordinary blow. */
     private static final double[] STRENGTH = {0, 0, 1.0, 2.4};
@@ -73,7 +73,7 @@ final class Choir {
         if (over || now == level.getGameTime()) return;
         now = level.getGameTime();
         boolean all = singers.removeIf(one -> !one.isAlive() || one.isRemoved());
-        if (singers.isEmpty() || !target.isAlive() || target.isRemoved() || target.level() != level || target.distanceToSqr(singers.getFirst()) > 26 * 26 || gone < 0 && all) {
+        if (singers.size() < 2 || !target.isAlive() || target.isRemoved() || target.level() != level || target.distanceToSqr(singers.getFirst()) > 26 * 26 || gone < 0 && all) {
             end();
             return;
         }
@@ -103,6 +103,7 @@ final class Choir {
         }
         if (gone < chord + STRUCK) {
             if (gone % 4 == 0) threads(level, gone >= chord);
+            if (gone >= chord + LEAVES) wave(level, (gone - chord - LEAVES + 1) / (double) (STRUCK - LEAVES));
             return;
         }
         strike(level);
@@ -129,6 +130,16 @@ final class Choir {
                     level.sendParticles(color, one.getX() + Math.cos(a) * 0.9, one.getY() + 0.12, one.getZ() + Math.sin(a) * 0.9, 1, 0.02, 0.02, 0.02, 0);
                 }
             }
+        }
+    }
+
+    /** The chord on its way: a gust of snow out of every mouth, along the thread. When it arrives it strikes. */
+    private void wave(ServerLevel level, double far) {
+        for (LivingEntity one : audience()) for (HollowCaroler singer : singers) {
+            if (!sounds(singer) || !singer.hasLineOfSight(one)) continue;
+            Vec3 at = singer.getEyePosition().lerp(one.position().add(0, one.getBbHeight() * 0.6, 0), far);
+            level.sendParticles(ParticleTypes.CLOUD, at.x, at.y, at.z, 3, 0.12, 0.12, 0.12, 0.01);
+            level.sendParticles(COLORS[singer.voice()], at.x, at.y, at.z, 4, 0.15, 0.15, 0.15, 0);
         }
     }
 

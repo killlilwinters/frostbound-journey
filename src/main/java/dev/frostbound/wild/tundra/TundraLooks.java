@@ -25,6 +25,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
@@ -54,8 +55,22 @@ public final class TundraLooks {
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, event -> { if (event.getRenderState().getRenderData(INSIDE) != null) event.setCanceled(true); });
     }
 
-    /** Whoever is in the sack is not to be seen. */
-    private static void inside(LivingEntity one, LivingEntityRenderState state) { if (one.getVehicle() instanceof Sackbearer) state.setRenderData(INSIDE, true); }
+    /** Whoever is in the sack is not to be seen. But they do not vanish: they are drawn into it, and they come out of it, smaller the deeper they are in. */
+    private static void inside(LivingEntity one, LivingEntityRenderState state) {
+        float seen = Sackbearer.seen(one, state.partialTick);
+        if (seen >= 1) return;
+        if (seen <= 0) {
+            state.setRenderData(INSIDE, true);
+            return;
+        }
+        Vec3 at = one.getVehicle() instanceof Sackbearer bearer ? bearer.onTheWayIn(one, seen, state.partialTick) : null;
+        if (at != null) {
+            state.x = at.x;
+            state.y = at.y;
+            state.z = at.z;
+        }
+        state.scale *= 0.2F + 0.8F * seen;
+    }
 
     /** Coarse cloth before one's eyes, swaying with every step. Each tear lets in a little more of the night. */
     private static void cloth(GuiGraphicsExtractor g) {

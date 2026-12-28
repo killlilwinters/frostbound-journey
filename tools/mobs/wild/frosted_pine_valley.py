@@ -100,8 +100,39 @@ def fir_hedgehog():
     peep = root.bone('peep', (0, 5, -5.5))
     peep.cube((-1.5, 4, -7), (3, 2, 2), lambda f: f.material(FUR[3:], grain=.4))
     peep.cube((-1, 5, -8), (2, 2, 1), lambda f: f.flat('#2a1d1a').stamp('front', 0, 0, ['l'], dict(l='#4b3a35')), share='nose_out')
+    for k, size in enumerate((4, 3, 4, 3, 3, 4)):                                                # what is left of the ball when it bursts
+        lump = root.bone(f'lump_{k}', (0, size / 2, 0))
+        lump.cube((-size / 2, 0, -size / 2), (size, size - 1, size), snow, share=f'lump_{size}')
     moves_of_the_hedgehog(r)
     return r
+
+
+def flow(keys, t):
+    """Through all the keys without stopping at any of them, and never beyond them."""
+    if t <= keys[0][0]:
+        return keys[0][1]
+    if t >= keys[-1][0]:
+        return keys[-1][1]
+    slope = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(keys, keys[1:])]
+    bend = [0] + [0 if u * v <= 0 else 2 * u * v / (u + v) for u, v in zip(slope, slope[1:])] + [0]
+    k = next(k for k in range(len(slope)) if t <= keys[k + 1][0])
+    long = keys[k + 1][0] - keys[k][0]
+    u = (t - keys[k][0]) / long
+    return (keys[k][1] * (1 + 2 * u) * (1 - u) ** 2 + bend[k] * long * u * (1 - u) ** 2 + keys[k + 1][1] * u * u * (3 - 2 * u) - bend[k + 1] * long * u * u * (1 - u))
+
+
+def ride(a, legs, lean, at, size, kick):
+    """The legs are no part of the body, so that it can wobble on them. Where it takes them along they go round with it: lean(t) in degrees, at(t) as (y, z), size(t); kick(leg, t) is what they do besides."""
+    times = [round(k * .05, 2) for k in range(round(a.length / .05) + 1)]
+    a.dense = True
+    a.rot('body', *[(t, (lean(t), 0, 0)) for t in times]).pos('body', *[(t, (0, *at(t))) for t in times]).scale('body', *[(t, (size(t),) * 3) for t in times])
+    for leg in legs:
+        y, z = a.rig.by_name[leg].pivot[1] - 2, a.rig.by_name[leg].pivot[2]
+        moved = []
+        for t in times:
+            u, k = np.radians(lean(t)), size(t)
+            moved.append((t, (0, at(t)[0] + k * (y * np.cos(u) + z * np.sin(u)) - y, at(t)[1] + k * (z * np.cos(u) - y * np.sin(u)) - z)))
+        a.pos(leg, *moved).rot(leg, *[(t, (lean(t) + kick(leg, t), 0, 0)) for t in times]).scale(leg, *[(t, (size(t),) * 3) for t in times])
 
 
 def moves_of_the_hedgehog(r):
@@ -109,7 +140,7 @@ def moves_of_the_hedgehog(r):
 
     def act(name, long, loop=HOLD, ball=False, peep=False):
         a = r.anim(name, long, loop)
-        for bone, there in (('ball', ball), ('peep', peep), ('body', not ball), *((leg, not ball) for leg in legs)):
+        for bone, there in (('ball', ball), ('peep', peep), ('body', not ball), *((leg, not ball) for leg in legs), *((f'lump_{k}', False) for k in range(6))):
             a.scale(bone, (0, WHOLE if there else GONE), (long, WHOLE if there else GONE))
         return a
 
@@ -118,33 +149,46 @@ def moves_of_the_hedgehog(r):
 
     # that is a long way down. One paw over the edge. It had not planned on this
     a = act('misc.edge', 2.4)
-    a.rot('head', (0, NO), (.3, (26, 0, 0)), (.6, (26, 24, 0)), (.85, (26, -24, 0)), (1.05, (-14, 0, 0)), (1.3, (-10, 58, 0)), (1.6, (-10, 58, 0)), (1.85, (22, 0, 0)), (2.4, (28, 0, 0)))
+    a.rot('head', (0, NO), (.3, (26, 0, 0)), (.6, (26, 24, 0)), (.85, (26, -24, 0)), (1.05, (-14, 0, 0)), (1.3, (-10, 58, 0)), (1.6, (-10, 58, 0)), (1.85, (22, 0, 0)), (2.4, (28, 0, 0))).pos('head', (0, NO), (1.0, NO), (1.3, (0, -.6, -.9)), (2.4, (0, -.6, -.9)))
     a.rot('body', (0, NO), (.3, (8, 0, 0)), (.85, (10, 0, 0)), (1.05, (-6, 0, 0)), (1.6, (-4, 0, 0)), (1.9, (12, 0, 0)), (2.4, (17, 0, 0))).pos('body', (0, NO), (.3, (0, 0, -1)), (1.05, (0, 0, 1)),
           (1.9, (0, 0, -1.4)), (2.4, (0, .4, -2)))
     a.rot('leg_fr', (0, NO), (1.75, NO), (1.95, (-52, 0, 0)), (2.1, (-34, 0, 0)), (2.25, (-56, 0, 0)), (2.4, (-40, 0, 0)))
     a.rot('coat', (0, NO), (.35, (3, 0, 0)), (1.1, (-5, 0, 0)), (2.4, (6, 0, 0))).rot('tip', (0, NO), (.4, (10, 0, 0)), (1.12, (-14, 0, 0)), (1.4, NO), (2.4, (12, 0, 0)))
 
-    # everything it has goes round once, and then it is too late
-    a = act('misc.topple', .9)
-    a.rot('body', (0, (17, 0, 0)), (.12, (21, 0, 0)), (.24, (15, 0, 0)), (.36, (22, 0, 0)), (.5, (18, 0, 0)), (.72, (96, 0, 0)), (.9, (170, 0, 0)))
-    a.pos('body', (0, (0, .4, -2)), (.5, (0, 1, -2.4)), (.72, (0, 6, -2)), (.84, (0, 9, 0)), (.9, (0, 9, 0))).rot('head', (0, (28, 0, 0)), (.3, (-16, 0, 0)), (.5, (-20, 0, 0)), (.72, (50, 0, 0)), (.9, (60, 0, 0)))
-    for k, leg in enumerate(legs):
-        a.rot(leg, (0, (-40, 0, 0) if k == 0 else NO), (.1, (-34, 0, 0)), (.2, (30, 0, 0)), (.3, (-34, 0, 0)), (.4, (32, 0, 0)), (.5, (-26, 0, 0)), (.9, NO))
-        a.scale(leg, (0, WHOLE), (.56, WHOLE), (.66, GONE), (.9, GONE))
-    a.scale('body', (0, WHOLE), (.74, WHOLE), (.84, (.7, .7, .7)), (.85, GONE), (.9, GONE)).scale('ball', (0, GONE), (.74, GONE), (.8, (.5, .5, .5)), (.9, (.62, .62, .62))).pos('ball', (0, (0, -2.3, 0)),
-          (.9, (0, -2.3, 0)))
+    # it rows with everything it has, and then it is too late: over its front paws, and round, and into the snow it takes along
+    a = act('misc.topple', 1.1)
+    lean = lambda t: flow([(0, 17), (.13, 23), (.25, 13), (.39, 25), (.5, 21), (.64, 48), (.78, 108), (.92, 168), (1.1, 205)], t)
+    size = lambda t: flow([(0, 1), (.62, 1), (.8, .76), (.95, .5), (1.1, .34)], t)
+    middle = [(.5, (8.1, -4.2)), (.66, (8.3, -5.6)), (.8, (6.4, -4.4)), (.95, (4.4, -2)), (1.1, (3.72, 0))]                       # of the whole tree, as (y, z)
 
-    # down. Slowly, less slowly, and there is more of it every time round
-    a = act('misc.roll', 2.0, ball=True)
-    turns = [(0, 0), (.3, 60), (.6, 190), (.9, 380), (1.2, 610), (1.5, 850), (1.75, 1010), (2.0, 1080)]
-    a.rot('ball', *[(t, (v, 0, 0)) for t, v in turns])
-    grown = lambda t: .62 + .38 * min(1, t / 1.7)
-    a.scale('ball', *[(t / 5, (grown(t / 5),) * 3) for t in range(11)]).pos('ball', *[(t / 5, (0, 6 * grown(t / 5) - 6, 0)) for t in range(11)])
+    def at(t):
+        u, k = np.radians(lean(t)), size(t)
+        where = [flow([(when, v[i]) for when, v in middle], max(t, .5)) for i in (0, 1)]
+        gone = where[0] - 2 - k * 5.5 * np.cos(u), where[1] + k * 5.5 * np.sin(u)
+        stands = riglib._sample([(0, (.4, -2, 0)), (.5, (.8, -2.4, 0))], t)
+        f = np.clip((t - .42) / .16, 0, 1)
+        return tuple(stands[i] + (gone[i] - stands[i]) * f * f * (3 - 2 * f) for i in (0, 1))
+
+    def rows(leg, t):
+        late = {'leg_fr': 0, 'leg_fl': .5, 'leg_hr': .62, 'leg_hl': .12}[leg]
+        return (-57 if leg == 'leg_fr' else 0) * max(0, 1 - t / .12) + 36 * min(1, t / .1) * max(0, min(1, (1.0 - t) / .3)) * np.sin(2 * np.pi * (t / .22 + late))
+    ride(a, legs, lean, at, size, rows)
+    times = [round(k * .05, 2) for k in range(23)]
+    a.rot('head', *[(t, (flow([(0, 28), (.3, -16), (.5, -22), (.75, 40), (1.1, 60)], t), 0, 0)) for t in times]).pos('head', *[(t, (0, -.6, -.9)) for t in times]).rot('tip', *[(t, (flow([(0, 12), (.15, -10), (.3, 14), (.5, 20), (.75, -26), (1.1, -10)], t), 0, 0)) for t in times])
+    grown = lambda t: 0 if t < .6 else flow([(.6, .12), (.76, .4), (.92, .62), (1.1, .62)], t)
+    a.scale('ball', *[(t, (grown(t),) * 3) for t in times]).rot('ball', *[(t, (lean(t) - 205, 0, 0)) for t in times])
+    a.pos('ball', *[(t, (0, flow([(when, v[0]) for when, v in middle], t) - 6, flow([(when, v[1]) for when, v in middle], t))) for t in times])
+
+    # down. There is more of it every time round. How far it turns is not in here: that is as far as it gets
+    a = act('misc.roll', 3.5, ball=True)
+    grown = lambda t: .62 + .38 * min(1, t / 1.6)
+    a.scale('ball', *[(t / 5, (grown(t / 5),) * 3) for t in range(18)], (3.5, WHOLE)).pos('ball', *[(t / 5, (0, 6 * grown(t / 5) - 6, 0)) for t in range(18)], (3.5, NO))
     a.dense = True
+    r.anim('move.roll', 1.0, True).rot('ball', (0, NO), (1, (360, 0, 0)))                    # once round, for those who film it: the game counts for itself
 
     # it stops. For a while it is only a snowball that happens to lie there
     a = act('misc.rest', 1.8, ball=True)
-    a.rot('ball', (0, NO), (.2, (14, 0, 0)), (.5, (-10, 0, 0)), (.8, (6, 0, 0)), (1.05, NO), (1.8, NO)).pos('ball', (0, NO), (.2, (0, 0, -1)), (.5, (0, 0, .7)), (.8, (0, 0, -.4)), (1.05, NO), (1.8, NO))
+    a.rot('ball', (0, NO), (.2, (14, 0, 0)), (.5, (-10, 0, 0)), (.8, (6, 0, 0)), (1.05, (-3, 0, 0)), (1.25, NO), (1.8, NO)).pos('ball', (0, NO), (.2, (0, 0, -1.4)), (.5, (0, 0, 1)), (.8, (0, 0, -.6)), (1.05, (0, 0, .3)), (1.25, NO), (1.8, NO))
     a.scale('ball', (0, WHOLE), (.1, (1.05, .94, 1.05)), (.3, WHOLE), (1.8, WHOLE))
 
     # a nose
@@ -156,10 +200,20 @@ def moves_of_the_hedgehog(r):
 
     # and the rest of it, dizzy
     a = act('misc.burst', 2.4)
-    a.scale('ball', (0, (1.1, 1, 1.1)), (.04, (1.2, 1.15, 1.2)), (.05, GONE), (2.4, GONE)).scale('body', (0, GONE), (.04, GONE), (.05, (1.1, 1.2, 1.1)), (.18, (.94, .9, .94)), (.3, WHOLE), (2.4, WHOLE))
-    for leg in legs:
-        a.scale(leg, (0, GONE), (.04, GONE), (.05, WHOLE), (2.4, WHOLE))
-    a.pos('body', (0, NO), (.05, (0, 1.6, 0)), (.18, (0, 2.6, 0)), (.32, NO), (2.4, NO))
+    a.scale('ball', (0, (1.1, 1, 1.1)), (.08, (1.24, 1.12, 1.24)), (.2, (1.0, .7, 1.0)), (.34, (.5, .22, .5)), (.42, GONE), (2.4, GONE)).pos('ball', (0, NO), (.08, (0, .6, 0)), (.34, (0, -4.6, 0)), (2.4, (0, -4.6, 0)))
+    a.scale('body', (0, (.5, .5, .5)), (.06, (.6, .6, .6)), (.2, (1.12, 1.2, 1.12)), (.32, (.94, .9, .94)), (.44, WHOLE), (2.4, WHOLE)).pos('body', (0, (0, 1.4, 0)), (.06, (0, 2, 0)), (.2, (0, 5, 0)), (.34, (0, -.4, 0)),
+          (.46, NO), (2.4, NO))
+    for k, leg in enumerate(legs):                                                         # the legs last, and they reach the ground before it does
+        a.scale(leg, (0, (.4, .1, .4)), (.08, (.5, .2, .5)), (.24, WHOLE), (2.4, WHOLE)).pos(leg, (0, (0, 1.4, 0)), (.06, (0, 2, 0)), (.2, (0, 4.4, 0)), (.32 + .02 * (k % 2), NO), (2.4, NO))
+    for k in range(6):                                                                     # and the snow lies about for a while before the other snow has it
+        round_, far, up = 2 * np.pi * (k + .3) / 6, 24 + k % 3 * 7, 34 + k % 2 * 16
+        land = (up + (up * up + 2 * 190 * 4) ** .5) / 190
+        flies = [(.06 + land * j / 6, (np.sin(round_) * far * land * j / 6, 4 + up * land * j / 6 - 95 * (land * j / 6) ** 2, np.cos(round_) * far * land * j / 6)) for j in range(7)]
+        x, _, z = flies[-1][1]
+        flies[-1] = (flies[-1][0], (x, 0, z))
+        a.pos(f'lump_{k}', (0, (0, 4, 0)), *flies, (flies[-1][0] + .12, (x * 1.12, 0, z * 1.12)), (1.5 + k * .08, (x * 1.12, 0, z * 1.12)), (2.1 + k * .05, (x * 1.12, -1.5, z * 1.12)), (2.4, (x * 1.12, -1.5, z * 1.12)))
+        a.rot(f'lump_{k}', (0, NO), (.06 + land, (150 if k % 2 else -120, 60 * k, 0)), (.18 + land, (180 if k % 2 else -180, 60 * k, 0)), (2.4, (180 if k % 2 else -180, 60 * k, 0)))
+        a.scale(f'lump_{k}', (0, GONE), (.05, (.6, .6, .6)), (.14, WHOLE), (1.5 + k * .08, WHOLE), (2.1 + k * .05, (.5, .05, .5)), (2.36, GONE), (2.4, GONE))
     a.rot('coat', (0, NO), (.1, (0, 0, 12)), (.2, (0, 0, -13)), (.3, (0, 0, 11)), (.4, (0, 0, -8)), (.52, (0, 0, 4)), (.7, NO), (2.4, NO)).rot('tip', (0, NO), (.12, (0, 0, -30)), (.24, (0, 0, 30)),
           (.36, (0, 0, -24)), (.5, (0, 0, 14)), (.8, NO), (1.3, (0, 0, 14)), (1.8, (0, 0, -10)), (2.4, NO))
     a.rot('body', (0, NO), (.6, NO), (.9, (2, 0, 9)), (1.25, (0, 8, -11)), (1.55, (2, -6, 8)), (1.8, (0, 0, -5)), (2.05, NO), (2.4, NO))
@@ -167,14 +221,16 @@ def moves_of_the_hedgehog(r):
     for leg, first in zip(legs, (.8, 1.1, 1.15, .85)):
         a.rot(leg, (0, NO), (first, NO), (first + .12, (-30, 0, 0)), (first + .24, NO), (first + .7, NO), (first + .82, (24, 0, 0)), (first + .94, NO), (2.4, NO))
 
-    # it looks up to where it was. It looks at whoever is there. Again
-    a = act('misc.again', 1.6)
-    a.rot('head', (0, NO), (.2, (-34, 0, 0)), (.75, (-34, 0, 0)), (.9, (-4, 50, 0)), (1.2, (-4, 50, 0)), (1.35, (-30, 0, 0)), (1.6, NO)).rot('body', (0, NO), (.2, (-12, 0, 0)), (.75, (-12, 0, 0)),
-          (.95, (-3, 0, 0)), (1.6, NO))
-    a.pos('body', (0, NO), (1.22, NO), (1.32, (0, 2.4, 0)), (1.42, NO), (1.5, (0, 1.2, 0)), (1.6, NO))
-    for leg in legs:
-        a.pos(leg, (0, NO), (1.22, NO), (1.32, (0, 1.8, 0)), (1.42, NO), (1.5, (0, .9, 0)), (1.6, NO))
-    a.rot('tip', (0, NO), (1.34, (0, 0, 16)), (1.5, (0, 0, -12)), (1.6, NO))
+    # it looks at whoever is there. It turns round, on short legs, and looks up to where it was. Again
+    a = act('misc.again', 2.7)
+    a.rot('head', (0, NO), (.22, (-4, 46, 0)), (.55, (-4, 46, 0)), (.75, (6, 0, 0)), (1.5, (4, 0, 0)), (1.75, (-34, 0, 0)), (2.15, (-34, 0, 0)), (2.4, (-24, 0, 0)), (2.7, NO))
+    a.rot('body', (0, NO), (.22, (-3, 0, 0)), (.6, NO), (.72, (0, 0, 4)), (.88, (0, 0, -4)), (1.04, (0, 0, 4)), (1.2, (0, 0, -4)), (1.36, (0, 0, 3)), (1.52, NO), (1.75, (-12, 0, 0)), (2.15, (-12, 0, 0)), (2.3, (-2, 0, 0)), (2.7, NO))
+    a.pos('body', (0, NO), (2.2, NO), (2.32, (0, 2.4, 0)), (2.43, NO), (2.52, (0, 1.2, 0)), (2.62, NO), (2.7, NO))
+    for k, leg in enumerate(legs):
+        late = (0, .16, .16, 0)[k]
+        steps = [(t, v) for j in range(3) for t, v in ((.62 + late + j * .32, (0, 0, 0)), (.70 + late + j * .32, (0, 1.2, 0)), (.78 + late + j * .32, (0, 0, 0)))]
+        a.pos(leg, (0, NO), *steps, (2.2, NO), (2.32, (0, 2.3, 0)), (2.43, NO), (2.52, (0, 1.1, 0)), (2.62, NO), (2.7, NO)).rot(leg, (0, NO), *[(t, (-v[1] * 18, 0, 0)) for t, v in steps], (2.7, NO))
+    a.rot('tip', (0, NO), (.75, (0, 0, -9)), (1.1, (0, 0, 9)), (1.5, NO), (1.85, (9, 0, 0)), (2.36, (0, 0, 16)), (2.52, (0, 0, -12)), (2.7, NO))
 
 
 # --------------------------------------------------------------------------------------------------- hollow carolers
@@ -379,14 +435,15 @@ def moves_of_the_choir(r):
     a.rot('hat', (0, NO), (.4, (-5, 0, 0)), (4, (-6, 0, 0)))
 
     # the chord
-    a = r.anim('attack.chord', 1.2, HOLD)
-    a.pos('jaw', (0, (0, -2.6, 0)), (.08, (0, -3.4, 0)), (.5, (0, -3.2, 0)), (.7, NO), (1.2, NO))
-    a.scale('body', (0, (1.12, 1.02, 1.12)), (.08, (1.3, 1.06, 1.3)), (.3, (.86, .98, .86)), (.6, (.92, .9, .92)), (1.2, WHOLE))
-    a.rot('chest', (0, (-10, 0, 0)), (.08, (-26, 0, 0)), (.34, (18, 0, 0)), (.7, (24, 0, 0)), (1.2, NO)).rot('head', (0, (-22, 0, -3)), (.08, (-38, 0, 0)), (.34, (12, 0, 0)), (.7, (20, 0, 0)),
-          (1.2, NO)).pos('chest', (0, (0, 1, 0)), (.3, NO), (1.2, NO))
-    a.rot('tail_0', (0, (-30, 0, 0)), (.1, (-100, 0, 0)), (.4, (-20, 0, 0)), (.7, (14, 0, 0)), (1.2, NO)).rot('tail_1', (0, (-34, 0, 0)), (.1, (-110, 0, 0)), (.45, (-20, 0, 0)), (.75, (16, 0, 0)),
-          (1.2, NO)).rot('hat', (0, (-6, 0, 0)), (.08, (-24, 0, 0)), (.34, (8, 0, 0)), (.6, NO), (1.2, NO))
-    a.rot('book', (0, (-16, 0, 0)), (.1, (-34, 0, 0)), (.4, (20, 0, 0)), (1.2, NO))
+    a = r.anim('attack.chord', 1.4, HOLD)
+    a.pos('jaw', (0, (0, -2.6, 0)), (.26, (0, -1.2, 0)), (.42, (0, -3.6, 0)), (.8, (0, -3.2, 0)), (1.05, NO), (1.4, NO))
+    a.scale('body', (0, (1.12, 1.02, 1.12)), (.28, (1.26, 1.05, 1.26)), (.5, (.86, .98, .86)), (.72, (.9, .94, .9)), (1.4, WHOLE))
+    a.rot('chest', (0, (-10, 0, 0)), (.28, (-24, 0, 0)), (.5, (24, 0, 0)), (.7, (20, 0, 0)), (.86, (22, 0, 0)), (1.4, NO)).rot('head', (0, (-22, 0, -3)), (.28, (-32, 0, 0)), (.48, (-8, 0, 0)), (.72, (16, 0, 0)), (.92, (18, 0, 0)),
+          (1.4, NO)).pos('chest', (0, (0, 1, 0)), (.28, (0, 1.2, 1)), (.5, (0, 0, -1.6)), (.9, (0, 0, -1)), (1.4, NO))
+    a.rot('tail_0', (0, (-30, 0, 0)), (.3, (-14, 0, 6)), (.56, (-62, 0, 0)), (.86, (-16, 0, -5)), (1.12, (4, 0, 3)), (1.4, NO)).rot('tail_1', (0, (-34, 0, 0)), (.32, (-18, 0, -6)), (.62, (-70, 0, 0)), (.94, (-18, 0, 5)),
+          (1.2, (5, 0, 0)), (1.4, NO)).rot('hat', (0, (-6, 0, 0)), (.3, (-14, 0, 0)), (.54, (12, 0, 0)), (.8, (-3, 0, 0)), (1.0, NO), (1.4, NO))
+    a.rot('book', (0, (-16, 0, 0)), (.28, (-32, 0, 0)), (.52, (16, 0, 0)), (.9, (8, 0, 0)), (1.4, NO)).rot('arm_r', (0, NO), (.28, (-10, 0, 0)), (.5, (12, 0, 8)), (.9, (6, 0, 4)), (1.4, NO)).rot('arm_l', (0, NO), (.28, (-10, 0, 0)), (.5,
+          (12, 0, -8)), (.9, (6, 0, -4)), (1.4, NO))
 
     # out of tune: a coat that nobody wears
     a = r.anim('misc.silenced', 3.0, HOLD)
@@ -448,7 +505,7 @@ CREATURES = {
 ITEMS = {}
 WORDS = {'item.frostbound.last_carol': 'The Last Carol', 'item.frostbound.last_carol.lore': 'For three voices'}
 SEEN = dict(id='nobody_saw_that', title='Nobody Saw That', text='Be there when a snowball at the foot of a slope puts out its nose', icon='string_lights')
-TESTS = {'wild_pine_roll': 1500, 'wild_pine_roll_flat': 200, 'wild_pine_roll_no_way': 200, 'wild_pine_roll_blocked': 1500, 'wild_pine_carol_places': 700, 'wild_pine_carol_near': 500,
+TESTS = {'wild_pine_roll': 1500, 'wild_pine_roll_flat': 200, 'wild_pine_roll_no_way': 200, 'wild_pine_roll_blocked': 1500, 'wild_pine_roll_dug': 700, 'wild_pine_carol_left': 500, 'wild_pine_carol_places': 700, 'wild_pine_carol_near': 500,
       'wild_pine_carol_chord': 500, 'wild_pine_carol_cover': 500,
          'wild_pine_carol_dumb': 500, 'wild_pine_carol_bell': 500, 'wild_pine_carol_two': 500, 'wild_pine_carol_alone': 500, 'wild_pine_carol_three_come': 100}
 

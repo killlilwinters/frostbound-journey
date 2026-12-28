@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -34,8 +35,8 @@ import org.jspecify.annotations.Nullable;
  * worse. It wants nothing more to do with the matter and walks off.
  */
 public class ParcelGoose extends WildAnimal {
-    static final Act INSPECT = Act.still("misc.inspect", 40), TREAD = Act.still("misc.tread", 34), LAY = Act.still("misc.lay", 44), TURN = Act.still("misc.turn", 24), PRIDE = Act.still("misc.pride", 36),
-        NOTICE = Act.still("misc.notice", 32), TUG = Act.still("misc.tug", 48), SNUB = Act.still("misc.snub", 36);
+    static final Act INSPECT = Act.still("misc.inspect", 48), TREAD = Act.still("misc.tread", 50), LAY = Act.still("misc.lay", 48), TURN = Act.still("misc.turn", 24), PRIDE = Act.still("misc.pride", 36),
+        NOTICE = Act.still("misc.notice", 32), TUG = Act.still("misc.tug", 48), SNUB = Act.still("misc.snub", 46);
     private static final int REACH = 9, SETTLE = 8, OUT = 30, TURN_FROM = 3, TURN_TO = 20;
     /** How far behind it the parcel comes to lie, and how much it moves on while it turns round, so that its bill is at the bow. */
     private static final double BEHIND = 0.7, ON = 0.25;
@@ -128,17 +129,17 @@ public class ParcelGoose extends WildAnimal {
     // ------------------------------------------------------------------------- the scene
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
-        if (act != INSPECT && act != TREAD && act != LAY && act != SNUB && (parcel == null || !parcel.isWhole())) {     // somebody has been quicker
-            parcel = null;
+        if (act != INSPECT && act != TREAD && act != LAY && act != SNUB && !there()) {     // somebody has been quicker
+            letGo();
             acts().start(SNUB);
             return;
         }
         if (act == INSPECT) {
-            if (gone == 12 || gone == 27) playSound(TundraLife.MUTTER.get(), 0.7F, gone == 12 ? 1.0F : 0.85F);
+            if (gone == 14 || gone == 34) playSound(TundraLife.MUTTER.get(), 0.7F, gone == 14 ? 1.0F : 0.85F);
         } else if (act == TREAD) {
             Vec3 off = nest == null ? Vec3.ZERO : nest.subtract(position()).multiply(1, 0, 1);
             if (gone < SETTLE && off.lengthSqr() > 1.0E-4) move(MoverType.SELF, off.scale(1.0 / (SETTLE - gone)));        // walking is not exact enough for this
-            if (gone % 7 == 4 && gone < 26) {
+            if (gone % 5 == 0 && gone > 0 && gone <= 20) {                                                                 // whenever a foot comes down
                 playSound(TundraLife.TREAD.get(), 0.6F, 1.1F + random.nextFloat() * 0.2F);
                 snow(level, 5);
             }
@@ -159,11 +160,11 @@ public class ParcelGoose extends WildAnimal {
             if (gone == 16) playSound(TundraLife.MUTTER.get(), 0.6F, 0.75F);
         } else if (act == TUG) {
             if (gone == 0) parcel.state(GooseParcel.TUGGED);
-            if (gone == 10 || gone == 22 || gone == 34) playSound(TundraLife.TUG.get(), 0.8F, 0.9F + gone * 0.01F);
+            if (gone == 10 || gone == 22 || gone == 27) playSound(TundraLife.TUG.get(), 0.8F, 0.9F + gone * 0.01F);
             if (gone < 46) return;
             parcel.state(GooseParcel.SPOILED);
             if (gone == 46) for (ServerPlayer one : level.players()) if (one.distanceToSqr(this) < 16 * 16 && !one.isSpectator()) Advances.grant(List.of(one), "wrapped_with_care");
-        } else if (act == SNUB && gone == 24) playSound(TundraLife.HUFF.get(), 0.9F, 1.0F);
+        } else if (act == SNUB && gone == 30) playSound(TundraLife.HUFF.get(), 0.9F, 1.0F);
     }
 
     private void lay(ServerLevel level) {
@@ -208,7 +209,38 @@ public class ParcelGoose extends WildAnimal {
         }
     }
 
-    @Override protected void letItBe() { better = List.of(); }
+    // ------------------------------------------------------------------------- what it takes
+    /** The parcel lies where it has laid it, and nobody has opened it. */
+    private boolean there() { return parcel != null && parcel.isWhole() && parcel.distanceToSqr(this) < 4 && Math.abs(parcel.getY() - getY()) < 0.6; }
+
+    /** As long as nothing lies there yet: the place it has chosen, and the one behind it. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone) || isInWater()) return false;
+        if (nest == null || act != TREAD && (act != LAY || gone >= OUT)) return true;
+        Vec3 at = nest.subtract(Vec3.directionFromRotation(0, getYRot())), behind = Ground.at(level, at.x, nest.y, at.z, 1);
+        return Ground.under(level, nest) && behind != null && Math.abs(behind.y - nest.y) < 0.01;
+    }
+
+    /** A bow it has not got open yet is as good as new. */
+    private void letGo() {
+        if (parcel != null && parcel.state() == GooseParcel.TUGGED) parcel.state(GooseParcel.LIES);
+        parcel = null;
+    }
+
+    @Override
+    protected void letItBe() {
+        better = List.of();
+        nest = null;
+        letGo();
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt) letItBe();
+        return hurt;
+    }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
