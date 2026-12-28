@@ -130,7 +130,7 @@ public class CloudSheep extends WildAnimal implements Shearable {
             hover(gone < SINKS ? HIGH : HIGH * (1 - ease((gone - SINKS) / (double) (RAIN.ticks() - 4 - SINKS))));
             if (gone < 4 || gone > 78) return;
             if (gone % 10 == 4) playSound(ReefsLife.RAIN.get(), 0.5F, 1.3F);
-            if (gone % 2 == 0) level.sendParticles(ParticleTypes.SPLASH, getX(), ground + 0.05, getZ(), 2, 0.45, 0, 0.45, 0);
+            level.sendParticles(ParticleTypes.FALLING_WATER, getX(), getY() + 0.25, getZ(), gone < 64 ? 8 : 4, 0.32, 0.05, 0.32, 0);           // out of its belly, and hardest at first
             if (gone % 5 == 0) for (LivingEntity one : level.getEntitiesOfClass(LivingEntity.class, new AABB(getX() - 0.9, ground - 0.5, getZ() - 0.9, getX() + 0.9, getY(), getZ() + 0.9), e -> e != this)) one.clearFire();
             if (gone == 60) sweeten(level);
         }
