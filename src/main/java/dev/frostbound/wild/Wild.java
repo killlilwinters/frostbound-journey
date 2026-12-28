@@ -136,6 +136,7 @@ public final class Wild {
         modBus.addListener((EntityAttributeCreationEvent event) -> { for (Creature<?> c : ALL) event.put(c.type().get(), c.traits().get().build()); });
         modBus.addListener((RegisterSpawnPlacementsEvent event) -> { for (Creature<?> c : ALL) place(event, c); });
         WildSpawns.install(NeoForge.EVENT_BUS);
+        Grips.install(NeoForge.EVENT_BUS);
         WildTests.init(modBus);
         Lands.tests(modBus);
     }
