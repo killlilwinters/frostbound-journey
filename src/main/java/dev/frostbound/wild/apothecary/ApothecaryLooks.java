@@ -70,10 +70,9 @@ public final class ApothecaryLooks {
                 float high = 0.5F + (herb != null && herb == k && grown != null ? grown * 0.52F : 0), wide = 0.6F + (high - 0.5F) * 0.8F;
                 bones.ifPresent(HERBS[k], b -> b.setScale(wide, high, wide));
             }
-            if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
-            GeoRenderers.turn(bones, "head", state.xRot * Mth.DEG_TO_RAD * 0.5F, Math.clamp(state.yRot, -35, 35) * Mth.DEG_TO_RAD, 0);
+            if (!Boolean.TRUE.equals(state.getGeckolibData(BUSY))) GeoRenderers.turn(bones, "head", state.xRot * Mth.DEG_TO_RAD * 0.5F, Math.clamp(state.yRot, -35, 35) * Mth.DEG_TO_RAD, 0);
             if (state.isBaby) bones.ifPresent("head", b -> b.setScale(1.25F, 1.25F, 1.25F));
-            float pos = state.walkAnimationPos * 1.1F, speed = Math.min(1, state.walkAnimationSpeed * 1.5F);
+            float pos = state.walkAnimationPos * 1.1F, speed = Math.min(1, state.walkAnimationSpeed * 1.5F);                   // in every act as well: the last step to the herb is taken when it has seen it
             GeoRenderers.turn(bones, "arm_r", Mth.cos(pos) * 0.7F * speed, 0, 0);
             GeoRenderers.turn(bones, "arm_l", -Mth.cos(pos) * 0.7F * speed, 0, 0);
             GeoRenderers.turn(bones, "leg_r", -Mth.cos(pos) * 0.6F * speed, 0, 0);

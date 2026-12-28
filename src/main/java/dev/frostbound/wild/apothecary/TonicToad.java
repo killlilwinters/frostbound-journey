@@ -28,6 +28,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -54,6 +55,8 @@ public class TonicToad extends WildAnimal {
     /** How far the cloud reaches, and how long what it does lasts, in ticks. */
     static final double CLOUD = 2.2;
     static final int GOOD_FOR = 200;
+    /** From the middle of the plant to the middle of the toad when it licks. */
+    static final double TONGUE = 1.15;
     /** One more than there are colors to climb. */
     static final int FULL = 3;
 
@@ -170,6 +173,7 @@ public class TonicToad extends WildAnimal {
                 plant = null;
                 return;
             }
+            if (act == EYE && plant != null && gone < 26) closer();
             if (act == LICK && gone == 4) {
                 eaten = there;
                 playSound(ApothecaryLife.LICK.get(), 1, 1);
@@ -193,6 +197,13 @@ public class TonicToad extends WildAnimal {
             Vec3 mouth = mouth(0.9);
             level.sendParticles(new DustParticleOptions(herb().color, 1), mouth.x, mouth.y, mouth.z, 5, 0.08, 0.08, 0.08, 0);
         }
+    }
+
+    /** One gets to a place within half a step, and its tongue is only so long. It shuffles the rest of the way with its eyes on the leaves. */
+    private void closer() {
+        Vec3 way = position().subtract(Vec3.atBottomCenterOf(plant)).multiply(1, 0, 1);
+        double off = way.length() - TONGUE;
+        if (Math.abs(off) > 0.02 && way.lengthSqr() > 0.01) move(MoverType.SELF, way.normalize().scale(-Math.clamp(off * 0.2, -0.05, 0.05)));
     }
 
     @Override
@@ -240,6 +251,7 @@ public class TonicToad extends WildAnimal {
         for (ServerPlayer one : level.players()) {
             if (!one.isAlive() || one.isSpectator() || Math.abs(one.getY() - cloud.y) > 1.8 || one.position().subtract(cloud).horizontalDistanceSqr() > CLOUD * CLOUD || !helped.add(one.getUUID())) continue;
             what.help(one);
+            level.sendParticles(new DustParticleOptions(what.color, 1), one.getX(), one.getY() + 0.9, one.getZ(), 14, 0.3, 0.5, 0.3, 0);          // one sees on whom it has worked
         }
     }
 

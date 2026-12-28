@@ -300,7 +300,95 @@ def pipe_ferret():
     s.write(one, two, three, four)
 
 
-ALL = dict(the_fitter=the_fitter, pipe_ferret=pipe_ferret)
+# ------------------------------------------------------------------------------------------------ the bog
+def tonic_toad():
+    herb = 'frostbound:hearth_sage'
+    s = Stage('tonic_toad', 19, dict(yaw=-34, pitch=20, zoom=1.2), [('snow_block', (-5, -1, -4), (11, 1, 8)), (herb, (1, 0, 0), (1, 1, 1), dict(solid=False)), (herb, (2, 0, 2), (1, 1, 1), dict(solid=False)), ('frostbound:ember_thyme', (0, 0, 2), (1, 1, 1), dict(solid=False)),
+        ('frostbound:glacier_mint', (-2, 0, 3), (1, 1, 1), dict(solid=False)), ('frostbound:bog_willow_log', (4, 0, 2), (1, 3, 1)), ('spruce_leaves', (4, 3, 1), (2, 1, 3)), ('spruce_leaves', (4, 4, 2), (1, 1, 1)), ('frostbound:mossy_bog_planks', (-4, 0, 3), (2, 1, 1))])
+    toad, plant = Actor((-3.9, 0, -1.7), -60, mob='tonic_toad'), (1.5, .4, .5)
+    one, two = Actor((3.3, 0, .2), 90, player=True, skin=GOLD), Actor((-1.9, 0, 1.9), 10, player=True, skin=TEAL)
+    hear = lambda t, what, v=.8, p=1: s.hear(t, 'tonic_toad.' + what, v, p)
+    # across the bed to the sage
+    t = toad.go(0, 2.0, (-2.6, 0, -1.35), (-1.2, 0, -.1), (-.1, 0, .5), face=plant, soft=.4, clip=IDLE) + .1
+    one.look(0, toad)
+    two.look(.3, toad)
+    toad.do(t, 'tonic.eye', yaw=-90)
+    toad.go(t + .05, .8, (.35, 0, .5), face=-90, soft=.2)
+    lick = t + 2
+    one.go(t + .3, 1.6, (2.75, 0, .5), face=plant)                                                    # what has it got there?
+    one.do(t + 1.4, crouch=True)
+    toad.do(lick, 'tonic.lick')
+    hear(lick + .2, 'lick', 1)
+    for k in range(4):
+        s.puff(lick + .22, (1.4, .4, .5), (-.8 + .3 * k, 1, .5 - .3 * k), .4, .06, '8f9a5a', 6)
+    chew = lick + 1.1
+    toad.do(chew, 'tonic.chew')
+    for g in (.15, .45, .7, 1):
+        hear(chew + g, 'chew', .7, .9 + g * .2)
+    hear(chew + 1.45, 'swallow')
+    ponder = chew + 2.2
+    # it comes up in the glass, slowly: a little at first, and all the way when the color climbs
+    clip, begun, grown = 'tonic.chew', chew, 0.0
+    acts = [(ponder, 'tonic.consider', None), (ponder + 2.5, 'tonic.swell', None), (ponder + 5, 'tonic.burp', None), (ponder + 6.8, 'tonic.hiccup', None), (ponder + 9.8, IDLE, None)]
+    swell, burp, hic, rest = (a[0] for a in acts[1:])
+    now = chew + 1.7
+    steps = [(swell + .6, 'sage_1'), (swell + 1.3, 'sage_2'), (swell + 2, 'sage_3')]
+    marks = sorted({round(now + .2 * k, 3) for k in range(int((swell + 2.4 - now) / .2))} | {round(a[0], 3) for a in acts} | {round(a[0], 3) for a in steps})
+    before, coats = now, [toad]
+    for m in marks:
+        aim = .4 if m < swell else 1
+        grown = aim + (grown - aim) * .94 ** ((m - before) * 20)
+        before = m
+        fresh = False
+        for at, name, _ in acts:
+            if abs(at - m) < 1e-3:
+                clip, begun, fresh = name, at, True
+        pose = dict(animation='%s+glass.sage@%.2f' % (clip, grown), offset=round(m - begun, 3))
+        for at, coat in steps:
+            if abs(at - m) < 2e-3:                                                                    # every color is an actor of its own for Moblab
+                coats[-1].head['end'] = m
+                coats.append(Actor(toad.at, toad.yaw, mob='tonic_toad', variant=coat, start=m, **pose))
+                break
+        else:
+            coats[-1].put(m, **pose, **({} if fresh else {'blend': 0}))
+    hear(ponder + .45, 'consider', .7), hear(ponder + 1.45, 'consider', .7, .85)
+    hear(swell + .1, 'swell', .9)
+    two.go(swell - .6, 1.8, (-1.1, 0, 2.1), face=(.6, 0, .5))
+    one.look(ponder, toad)
+    # out with it, and there is somebody in the way
+    hear(burp + .15, 'burp', 1.4), hear(burp + .75, 'roof', .7), hear(burp + .95, 'roof', .7, .85)
+    for k in range(12):
+        s.puff(burp + .15 + .03 * k, (1.0, .55, .5), (3.4 - .12 * k, .35 + .12 * (k % 3), (-1) ** k * .12 * k), .6, .1 + .005 * k, 'cfb857', -.2)
+    for k in range(4):
+        s.puff(burp + .15, (.35, 1.2, .5), (-.4 + .3 * k, 1.1, .4 * (-1) ** k), .8, .14)
+    for k in range(34):
+        c, far = k * 2.4, .35 + 1.5 * math.sqrt(k / 34)
+        s.puff(burp + .45 + (k * .37 % 2.6), (1.75 + far * math.cos(c), .45 + k % 5 * .22, .5 + far * math.sin(c)), (.06, .12, .05), 1.5, .1 + k % 3 * .02, 'cfb857', 0)
+    one.do(burp + .25, crouch=None)
+    one.look(burp + .28, None, -35)
+    one.go(burp + .28, 3, (3.5, 0, .75), back=True, soft=.1)
+    one.look(burp + 1.1, None, 20)
+    for k in range(3):
+        one.put(burp + 1.0 + k * .3, swing=True)                                                      # he waves it away
+    # and then he notices that he is warm
+    for k in range(6):
+        c = k * 1.05
+        s.puff(burp + 2.1 + k * .05, (3.5 + .35 * math.cos(c), .5 + k * .2, .75 + .35 * math.sin(c)), (0, .7, 0), .7, .07, 'cfb857', 0)
+    one.look(burp + 2.1, None, 48)
+    one.look(burp + 2.9, two)
+    two.look(burp + 1.6, one)
+    for k in range(3):
+        one.put(burp + 3.2 + k * .5, crouch=True), one.put(burp + 3.45 + k * .5, crouch=None)
+    hear(hic + 1.75, 'hiccup', .7)
+    for k in range(3):
+        s.puff(hic + 1.78, (1.0, .55, .5), (.8, .5 + .2 * k, .2 * (k - 1)), .5, .07, 'cfb857', 0)
+    one.look(hic + 1.9, toad)
+    two.look(hic + 1.85, toad)
+    s.data['duration'] = round(rest + 1.1, 2)
+    s.write(*coats, one, two)
+
+
+ALL = dict(the_fitter=the_fitter, pipe_ferret=pipe_ferret, tonic_toad=tonic_toad)
 if __name__ == '__main__':
     for name in sys.argv[1:] or ALL:
         ALL[name]()

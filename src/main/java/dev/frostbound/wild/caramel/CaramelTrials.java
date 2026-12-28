@@ -44,6 +44,7 @@ public final class CaramelTrials {
         tests.register("wild_caramel_ferret_saved", () -> CaramelTrials::saved);
         tests.register("wild_caramel_ferret_hurt", () -> CaramelTrials::hurt);
         tests.register("wild_caramel_fitter_burst", () -> CaramelTrials::burst);
+        tests.register("wild_caramel_fitter_reach", () -> CaramelTrials::reach);
         tests.register("wild_caramel_fitter_away", () -> CaramelTrials::away);
         tests.register("wild_caramel_fitter_cover", () -> CaramelTrials::cover);
         tests.register("wild_caramel_fitter_valve", () -> CaramelTrials::valve);
@@ -128,7 +129,7 @@ public final class CaramelTrials {
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(PipeFerret.SHAKE) && two.acts().is(PipeFerret.SHAKE), "They do not come loose"))
             .thenExecute(() -> {
                 double far = one.position().distanceTo(two.position());
-                t.assertTrue(far > 0.9 && far < 1.1 && one.position().distanceTo(way[0].in().spot()) > 0.9, "They have not been thrown back: " + far);
+                t.assertTrue(far > 1.9 && far < 2.1 && one.position().distanceTo(way[0].in().spot()) > 0.9, "They have not been thrown back, or one lies on top of the other: " + far);
             })
             .thenWaitUntil(() -> t.assertTrue(one.inPipe(), "It does not try again"))
             .thenWaitUntil(() -> {
@@ -340,6 +341,26 @@ public final class CaramelTrials {
             .thenSucceed();
     }
 
+    /** The wrench is as long as it looks: it hits the one before it, and whoever has stepped back sees it go past. */
+    private static void reach(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        TheFitter it = fitter(t, 7, 2, 7);
+        LivingEntity near = guest(t, 12, 2, 12), far = guest(t, 12, 2, 2);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.onGround() && near.onGround() && far.onGround(), "They hang in the air"))
+            .thenExecute(() -> it.acts().start(TheFitter.SWING))
+            .thenIdle(9)
+            .thenExecute(() -> {
+                Vec3 ahead = Vec3.directionFromRotation(0, it.yBodyRot);
+                near.setPos(it.position().add(ahead.scale(1.9)));
+                far.setPos(it.position().add(ahead.scale(3.4)));
+                for (LivingEntity one : List.of(near, far)) ((Mob) one).setTarget(it);                                 // the wrench is only for those who are after it
+            })
+            .thenWaitUntil(() -> t.assertFalse(it.acts().is(TheFitter.SWING), "It never ends"))
+            .thenExecute(() -> t.assertTrue(near.getHealth() < near.getMaxHealth() && far.getHealth() == far.getMaxHealth(), "It has hit the wrong one: " + near.getHealth() + ", " + far.getHealth()))
+            .thenSucceed();
+    }
+
     /** Whoever walks away has come to no harm. */
     private static void away(GameTestHelper t) {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
@@ -386,6 +407,8 @@ public final class CaramelTrials {
                 it.hurtServer(t.getLevel(), t.getLevel().damageSources().mobAttack(friend), 1);
                 t.assertTrue(it.acts().is(TheFitter.JET) && it.getHealth() < it.getMaxHealth() - 6, "The valve does not open: " + it.acts().now() + ", " + it.getHealth());
             })
+            .thenIdle(6)
+            .thenExecute(() -> t.assertTrue(it.acts().is(TheFitter.JET) && it.pressure() > 20 && it.pressure() < 80, "The needle does not go down with the steam: " + it.pressure()))
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheFitter.TIPPED), "It does not fall"))
             .thenExecute(() -> {
                 double far = it.position().subtract(was[0]).horizontalDistance();

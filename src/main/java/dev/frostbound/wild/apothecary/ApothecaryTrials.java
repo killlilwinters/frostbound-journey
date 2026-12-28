@@ -72,6 +72,11 @@ public final class ApothecaryTrials {
                 double far = toad.position().subtract(t.absoluteVec(Vec3.atBottomCenterOf(HERB))).horizontalDistance();
                 t.assertTrue(far > 0.5 && far < 1.9, "It stands " + far + " from the herb");
             })
+            .thenWaitUntil(() -> t.assertTrue(toad.acts().is(TonicToad.LICK), "It never licks"))
+            .thenExecute(() -> {
+                double far = toad.position().subtract(t.absoluteVec(Vec3.atBottomCenterOf(HERB))).horizontalDistance();
+                t.assertTrue(Math.abs(far - TonicToad.TONGUE) < 0.15, "Its tongue does not get there: " + far);
+            })
             .thenWaitUntil(() -> t.assertTrue(toad.acts().is(TonicToad.CONSIDER), "It never swallows"))
             .thenExecute(() -> t.assertTrue(toad.herb() == TonicToad.Herb.THYME && toad.step() == 0, "It has eaten something else: " + toad.herb() + ", " + toad.step()))
             .thenWaitUntil(() -> t.assertTrue(toad.acts().is(TonicToad.BURP), "It never makes up its mind"))

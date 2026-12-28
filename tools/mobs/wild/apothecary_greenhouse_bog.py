@@ -302,6 +302,10 @@ def toad_moves(r):
     a.wave('roof_r', (0, 0, 1), cycles=2).wave('roof_l', (0, 0, -1), cycles=2, phase=.2)
     rising(a, 4, 2)
 
+    # what the renderer does when a herb comes up in the glass. No act: only the scenes for Moblab put it on top of the others
+    for kind in herbs:
+        r.anim('glass.' + kind, 1, True).scale(kind, (0, (1.69, 2.04, 1.69)), (1, (1.69, 2.04, 1.69)))
+
     # it has seen something green. One eye first
     play('tonic.eye', 40, {
         'head': [(0, (5, 0, 0)), (.3, (8, -16, 6)), (.8, (8, -16, 6)), (1.05, (8, 16, -6)), (1.5, (8, 16, -6)), (1.75, (12, 0, 0)), (2, (12, 0, 0))],
@@ -322,7 +326,7 @@ def toad_moves(r):
     # hm
     play('tonic.consider', 50, {
         'head': [(0, (5, 0, 0)), (.4, (-4, 0, 13)), (1.1, (-4, 0, 13)), (1.4, (-4, 0, -9)), (1.9, (-4, 0, -9)), (2.1, (0, 0, 0)), (2.5, (0, 0, 0))],
-        'eye_r.pos': [(0, none), (.5, (0, -.9, 0)), (1.2, (0, -.9, 0)), (1.4, none)], 'eye_l.pos': [(0, none), (1.4, none), (1.55, (0, -.9, 0)), (1.95, (0, -.9, 0)), (2.1, (0, .5, 0))],
+        'eye_r.pos': [(0, none), (.5, (0, -.9, 0)), (1.2, (0, -.9, 0)), (1.4, none)], 'eye_l.pos': [(0, none), (1.4, none), (1.55, (0, -.9, 0)), (1.95, (0, -.9, 0)), (2.1, (0, .5, 0)), (2.5, none)],
         'body.pos': [(0, none), (2.0, none), (2.12, (0, .8, 0)), (2.25, none)]})
     # here it comes. The color goes up it, and the air stays in it
     swell = [(0, flat), (.5, (1, .7, 1)), (.7, (.95, .6, .95)), (1.2, (1.15, 1.05, 1.2)), (1.4, (1.08, .95, 1.1)), (2.0, (1.3, 1.55, 1.5)), (2.2, (1.26, 1.48, 1.44)), (2.5, (1.32, 1.72, 1.62))]
