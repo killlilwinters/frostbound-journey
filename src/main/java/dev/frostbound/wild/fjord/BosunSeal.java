@@ -13,6 +13,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -29,9 +31,9 @@ import org.jspecify.annotations.Nullable;
  * <p>Give one of them a glass float and it begins at once. What you have given it comes back to you, if it is still whole.
  */
 public class BosunSeal extends WildAnimal {
-    static final Act WATCH = Act.looping("misc.watch", 1200, true), PIPE = Act.still("misc.pipe", 40), FETCH = Act.still("misc.fetch", 52), BALANCE = Act.still("misc.balance", 60), TOSS = Act.still("misc.toss", 44),
-        FUMBLE = Act.still("misc.fumble", 52), SILENCE = Act.looping("misc.silence", 70, true), SHAME = Act.still("misc.shame", 68), CLAP = Act.still("misc.clap", 40), CLAP_ONCE = Act.still("misc.clap_once", 20),
-        BOW = Act.still("misc.bow", 40);
+    static final Act WATCH = Act.looping("misc.watch", 1200, true), PIPE = Act.still("misc.pipe", 34), FETCH = Act.still("misc.fetch", 60), BALANCE = Act.still("misc.balance", 44), TOSS = Act.still("misc.toss", 44),
+        FUMBLE = Act.still("misc.fumble", 52), SILENCE = Act.looping("misc.silence", 50, true), SHAME = Act.still("misc.shame", 56), CLAP = Act.still("misc.clap", 40), CLAP_ONCE = Act.still("misc.clap_once", 20),
+        BOW = Act.still("misc.bow", 48), GIVE = Act.still("misc.give", 48);
     static final double MEET = 16;
 
     @Nullable Show show;
@@ -44,7 +46,7 @@ public class BosunSeal extends WildAnimal {
         return createAnimalAttributes().add(Attributes.MAX_HEALTH, 12).add(Attributes.MOVEMENT_SPEED, 0.17).add(Attributes.STEP_HEIGHT, 1).add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {WATCH, PIPE, FETCH, BALANCE, TOSS, FUMBLE, SILENCE, SHAME, CLAP, CLAP_ONCE, BOW}; }
+    @Override protected Act[] repertoire() { return new Act[] {WATCH, PIPE, FETCH, BALANCE, TOSS, FUMBLE, SILENCE, SHAME, CLAP, CLAP_ONCE, BOW, GIVE}; }
 
     @Override public boolean isFood(ItemStack stack) { return stack.is(Items.COD) || stack.is(Items.SALMON); }
 
@@ -95,6 +97,12 @@ public class BosunSeal extends WildAnimal {
     void giveBack(ServerLevel level) {
         owes = false;
         spawnAtLocation(level, new ItemStack(FjordLife.GLASS_FLOAT.get()));
+    }
+
+    /** It has rolled there, and there it lies. */
+    void giveBack(ServerLevel level, Vec3 at) {
+        owes = false;
+        level.addFreshEntity(new ItemEntity(level, at.x, at.y, at.z, new ItemStack(FjordLife.GLASS_FLOAT.get()), 0, 0, 0));
     }
 
     @Override
