@@ -91,7 +91,9 @@ public final class GingerbreadTrials {
                 t.assertItemEntityCountIs(GingerbreadLife.WAFFLE.get(), new BlockPos(7, 2, 7), 4, 2);
                 golem.growsIn = 20;
             })
-            .thenWaitUntil(() -> t.assertTrue(golem.missing() == 0, "Nothing grows back"))
+            .thenWaitUntil(() -> t.assertTrue(golem.acts().is(WaffleGolem.MEND), "Nothing grows back"))
+            .thenExecute(() -> t.assertTrue(golem.missing() == (WaffleGolem.RIGHT | WaffleGolem.LEFT), "They are back before they have grown"))
+            .thenWaitUntil(() -> t.assertTrue(golem.missing() == 0 && !golem.acts().busy(), "It is never whole again"))
             .thenSucceed();
     }
 
