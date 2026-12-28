@@ -598,10 +598,56 @@ def _(g):
     g.turn('bell', step * -.2 + sin(AGE * .05) * .03)
 
 
+# ------------------------------------------------------------------------------------------------ cathedral, parish
+@gait('downspout')
+def _(g): quadruped(g)
+
+
+@gait('sexton_crow')
+def _(g):
+    pos, speed = walks(1.2, 1.4)
+    twos(g, cos(pos) * .8 * speed, ('leg_r', 1), ('leg_l', -1))
+    g.turn('body', 0, 0, sin(pos) * .1 * speed)
+    g.turn('neck', cos(pos * 2) * .16 * speed)
+
+
+@gait('pallbearers')
+def _(g):
+    pos, speed = walks(.6662, 1.5)
+    for k in range(4):
+        twos(g, cos(pos) * .7 * speed, (f'foot_{k}r', 1), (f'foot_{k}l', -1))
+        g.turn(f'gown_{k}', speed * .06, 0, sin(pos) * .05 * speed)
+        g.turn(f'chest_{k}', 0, 0, sin(pos) * .04 * speed)
+    g.turn('coffin', 0, 0, sin(pos - .5) * -.025 * speed)
+
+
+# ------------------------------------------------------------------------------------------------ Santa's realm, reefs
+@gait('stocking_stoat')
+def _(g):
+    pos, speed = walks(.9, 1.4)
+    g.turn('leg_fr', cos(pos) * .9 * speed)
+    g.turn('leg_fl', cos(pos - .25) * .9 * speed)
+    g.turn('leg_hr', cos(pos - .5) * -.9 * speed)
+    g.turn('leg_hl', cos(pos - .75) * -.9 * speed)
+    g.turn('body', sin(pos) * .12 * speed)
+    g.turn('tail', sin(pos - .6) * -.25 * speed)
+
+
+@gait('rimecracker')
+def _(g):
+    pos, speed = walks(.62, 1.2)
+    twos(g, cos(pos) * speed, ('leg_r', .6), ('leg_l', -.6), ('arm_r', -.2), ('arm_l', .2))
+    g.turn('torso', 0, 0, sin(pos) * .07 * speed)
+
+
+@gait('cloud_sheep')
+def _(g): quadruped(g)
+
+
 # Which clips leave the gait running: all of them but the acts it stands still for; those who drop it for every act they have say so here.
 EVERY_ACT = {'bookworm', 'muff_bee', 'truffle_pig', 'mallow_bear', 'fiddle_cricket', 'frozen_prima', 'postal_owl', 'lantern_squirrel', 'keg_dog', 'wick_mouse', 'coverlet', 'wish_hart'}
 ALWAYS = {'crookback', 'cane_crane', 'the_starless', 'geode_tortoise', 'prism', 'bosun_seal', 'the_figurehead', 'serac', 'tall_tale', 'the_orrery', 'sugar_glider', 'carder', 'bauble_hermit', 'patchwork_lamb', 'hollow_caroler',
-          'trace_hound', 'parcel_goose', 'jackalope', 'the_stranger', 'the_unset', 'waffle_golem', 'stale_man', 'the_unanswered'}
+          'trace_hound', 'parcel_goose', 'jackalope', 'the_stranger', 'the_unset', 'waffle_golem', 'stale_man', 'the_unanswered', 'rimecracker'}
 ACT = re.compile(r'Act\.(still|moving|looping)\("([^"]+)",[^;]*?(true|false)?\)')
 
 

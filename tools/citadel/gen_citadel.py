@@ -133,7 +133,7 @@ def data():
     write(ROOT / "tools/assets/lang/citadel.json", lang)
     write(ROOT / "tools/assets/tags/citadel.json", {
         "minecraft:mineable/pickaxe": [FB + n for n in ("toy_conveyor", "hearth_brazier", "waystone_bell", "solstice_chandelier")],
-        "item|frostbound:festive_hats": [FB + n for n in ("santa_hat", "elf_cap", "red_pom_pom_beanie", "woolen_ear_flap_hat", "fur_trapper_hat")],
+        "item|frostbound:festive_hats": [FB + n for n in ("santa_hat", "elf_cap", "red_pom_pom_beanie", "woolen_ear_flap_hat", "fur_trapper_hat", "thankful_nutcrackers_cap")],
         "item|minecraft:swords": [FB + "solstice_scepter"],
         "frostbound:warmth_sources": [FB + "hearth_brazier"],
         "minecraft:wither_immune": [FB + "santa_ice_cage"], "minecraft:dragon_immune": [FB + "santa_ice_cage"]})

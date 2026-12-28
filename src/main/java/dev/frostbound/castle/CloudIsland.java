@@ -345,6 +345,7 @@ public final class CloudIsland extends Canvas {
             for (int x = -1; x <= 1; x++) set(x, 0, z, "spruce_planks");
         }
         chimney(chimney * half, chimney, -deep / 2, ridge + 2);
+        for (int s : new int[]{-1, 1}) set(chimney * (half - 1), 2, -deep / 2 + s, "frostbound:" + (s > 0 ? "red" : "green") + "_stocking facing=" + (chimney > 0 ? "west" : "east"));      // by the fire, where else
         furnish(half - 1, deep, -chimney);
         if (deep > 8 && half > 3) lean(-chimney * (half + 1), -chimney, deep);
     }

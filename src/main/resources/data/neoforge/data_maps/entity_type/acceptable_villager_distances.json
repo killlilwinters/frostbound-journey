@@ -155,6 +155,18 @@
     },
     "frostbound:the_stranger": {
       "acceptable_villager_distance": 8.0
+    },
+    "frostbound:pallbearers": {
+      "acceptable_villager_distance": 12.0
+    },
+    "frostbound:rimecracker": {
+      "acceptable_villager_distance": 12.0
+    },
+    "frostbound:thunderray": {
+      "acceptable_villager_distance": 16.0
+    },
+    "frostbound:downspout": {
+      "acceptable_villager_distance": 8.0
     }
   }
 }
