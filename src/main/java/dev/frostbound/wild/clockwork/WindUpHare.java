@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -190,7 +191,15 @@ public class WindUpHare extends WildAnimal {
         } else if (act == LOOK) owes = false;
     }
 
-    @Override protected void letItBe() { owes = false; }
+    @Override protected void letItBe() { byHand = owes = false; }
+
+    /** A blow leaves nothing owing. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt) letItBe();
+        return hurt;
+    }
 
     /** Anybody with a hand can turn a key. */
     @Override
