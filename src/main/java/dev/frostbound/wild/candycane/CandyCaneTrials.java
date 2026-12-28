@@ -46,6 +46,10 @@ public final class CandyCaneTrials {
                 t.assertTrue(crane.acts().is(CaneCrane.STAND) && t.getLevel().getBlockState(crane.getOnPos()).is(ModBlocks.CHERRY_SYRUP_ICE), "It began at " + t.relativePos(crane.blockPosition()).toShortString());
             })
             .thenWaitUntil(() -> t.assertTrue(crane.acts().is(CaneCrane.TUG), "It never gets stuck"))
+            .thenExecute(() -> {
+                Vec3 off = t.relativeVec(crane.position()).subtract(new Vec3(11.5, 2, 7.5));
+                t.assertTrue(off.horizontalDistance() < 0.1 && off.y < 0.1, "Its foot is not in the middle of the syrup but " + off);
+            })
             .thenWaitUntil(() -> t.assertTrue(crane.acts().is(CaneCrane.LOOK), "It never comes off"))
             .thenWaitUntil(() -> t.assertTrue(!crane.acts().busy(), "It never gets up again"))
             .thenSucceed();
