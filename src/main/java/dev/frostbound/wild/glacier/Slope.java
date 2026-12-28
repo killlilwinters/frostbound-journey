@@ -12,12 +12,15 @@ import org.jspecify.annotations.Nullable;
  * A way down for penguins: a straight row of blocks, level at the top where they stand in line, then never more than one block down at a time and never up, and level again at the end for as long as it takes to stop.
  * Because no step is higher than one block they can walk up again the same way.
  *
- * <p>One slides on the edges of the steps and not into the corners between them: {@link #high}.
+ * <p>One slides on the edges of the steps and not into the corners between them: {@link #high}. That is the way of its whole box, which has to be past an edge before it can go down behind it; the penguin one sees is drawn
+ * so much farther back that its belly runs over the edge itself.
  */
 final class Slope {
     static final double ROOM = 0.8, APART = 0.95;
     private static final int REACH = 12, LONGEST = 22, TRIES = 48;
-    private static final double LEAST = 3, STEP = 1.05, LEVEL = 0.3, HALF = 0.8;
+    private static final double LEAST = 3, STEP = 1.05, LEVEL = 0.3;
+    /** From the middle of a block to its edge, and from there half the width of a penguin. */
+    static final double WIDTH = 0.3, HALF = 0.5 + WIDTH;
 
     final Vec3 top, way;
     final Direction to;

@@ -19,9 +19,11 @@ import org.jspecify.annotations.Nullable;
 
 /** How they are drawn. Only ever loaded on a client. */
 public final class GlacierLooks {
-    private static final DataTicket<Float> TILT = DataTicket.create("frostbound_penguin_tilt", Float.class), SLANT = DataTicket.create("frostbound_serac_slant", Float.class);
+    private static final DataTicket<Float> TILT = DataTicket.create("frostbound_penguin_tilt", Float.class), LAG = DataTicket.create("frostbound_penguin_lag", Float.class),
+        SPIN = DataTicket.create("frostbound_penguin_spin", Float.class), SLANT = DataTicket.create("frostbound_serac_slant", Float.class);
     private static final DataTicket<Integer> STANDING = DataTicket.create("frostbound_serac_standing", Integer.class);
-    private static final DataTicket<Boolean> AWAKE = DataTicket.create("frostbound_serac_awake", Boolean.class), SCENE = DataTicket.create("frostbound_penguin_scene", Boolean.class);
+    private static final DataTicket<Boolean> AWAKE = DataTicket.create("frostbound_serac_awake", Boolean.class), LIES = DataTicket.create("frostbound_penguin_lies", Boolean.class);
+    private static final DataTicket<Float> WENT = DataTicket.create("frostbound_growler_went", Float.class), ROCKS = DataTicket.create("frostbound_growler_rocks", Float.class);
     private static final DataTicket<GlacierCrack> CRACK = DataTicket.create("frostbound_glacier_crack", GlacierCrack.class);
 
     private GlacierLooks() {}
@@ -41,7 +43,9 @@ public final class GlacierLooks {
         public void addRenderData(TobogganPenguin penguin, @Nullable Void related, R state, float partialTick) {
             super.addRenderData(penguin, related, state, partialTick);
             state.addGeckolibData(TILT, penguin.tilt(partialTick));
-            state.addGeckolibData(SCENE, penguin.acts().still());
+            state.addGeckolibData(LAG, penguin.lag(partialTick));
+            state.addGeckolibData(SPIN, penguin.spin(partialTick));
+            state.addGeckolibData(LIES, penguin.lies());
         }
 
         @Override
@@ -55,8 +59,11 @@ public final class GlacierLooks {
             super.adjustModelBonesForRender(pass, bones);
             R state = pass.renderState();
             Float tilt = state.getGeckolibData(TILT);
+            Float lag = state.getGeckolibData(LAG), spin = state.getGeckolibData(SPIN);
             if (tilt != null) GeoRenderers.turn(bones, "tilt", tilt, 0, 0);
-            if (Boolean.TRUE.equals(state.getGeckolibData(SCENE)) && (tilt == null || Math.abs(tilt) > 0.01F || state.walkAnimationSpeed > 0.5F)) return;
+            if (lag != null && lag > 0) bones.ifPresent("tilt", b -> b.setTranslateZ(b.getTranslateZ() + lag * 16));
+            if (spin != null && spin > 0) GeoRenderers.turn(bones, "root", 0, spin * Mth.DEG_TO_RAD, 0);
+            if (Boolean.TRUE.equals(state.getGeckolibData(LIES))) return;
             float pos = state.walkAnimationPos * 1.3F, speed = Math.min(1, state.walkAnimationSpeed * 2);
             GeoRenderers.turn(bones, "leg_r", Mth.cos(pos) * 0.6F * speed, 0, 0);
             GeoRenderers.turn(bones, "leg_l", -Mth.cos(pos) * 0.6F * speed, 0, 0);
@@ -113,6 +120,25 @@ public final class GlacierLooks {
 
         /** What does not live has no body that turns; without this it would always look to the south. */
         @Override protected float calculateYRot(Growler growler, float yHeadRot, float partialTick) { return growler.getYRot(partialTick); }
+
+        @Override
+        public void addRenderData(Growler growler, @Nullable Void related, R state, float partialTick) {
+            super.addRenderData(growler, related, state, partialTick);
+            state.addGeckolibData(WENT, growler.went(partialTick));
+            state.addGeckolibData(ROCKS, growler.rocks(partialTick));
+        }
+
+        /** From one corner onto the other. The same as move.corners in tools/mobs/wild/aurora_glacier.py. */
+        @Override
+        public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
+            super.adjustModelBonesForRender(pass, bones);
+            R state = pass.renderState();
+            Float went = state.getGeckolibData(WENT), rocks = state.getGeckolibData(ROCKS);
+            if (went == null || rocks == null || rocks <= 0) return;
+            float side = Mth.sin(went * Mth.TWO_PI), turn = Mth.cos(went * Mth.TWO_PI);
+            GeoRenderers.turn(bones, "root", 0, 0.24F * turn * rocks, 0.14F * side * rocks);
+            bones.ifPresent("root", b -> b.setTranslateY(b.getTranslateY() + 0.9F * Math.abs(side) * rocks));
+        }
 
         @Override public @Nullable RenderType getRenderType(R state, Identifier texture) { return RenderTypes.entityTranslucent(texture); }
     }
