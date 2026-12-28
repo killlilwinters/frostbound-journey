@@ -21,7 +21,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * One song of the {@link HollowCaroler}s, from finding their places to the chord. It belongs to all of them, and whoever of them is still there keeps it going.
+ * One song of the {@link HollowCaroler}s, from finding their places to the chord. It belongs to all of them, and as long as two of them are still there they keep it going.
  *
  * <p>One voice after another comes in. Each sends a thread of its own color to everybody who hears it, and lights a third of a ring round their feet. When the ring is closed the chord comes, and it is as
  * strong as the number of voices that reach somebody. So one steps behind something, or strikes one of them dumb, or rings a bell.
@@ -73,7 +73,7 @@ final class Choir {
         if (over || now == level.getGameTime()) return;
         now = level.getGameTime();
         boolean all = singers.removeIf(one -> !one.isAlive() || one.isRemoved());
-        if (singers.isEmpty() || !target.isAlive() || target.isRemoved() || target.level() != level || target.distanceToSqr(singers.getFirst()) > 26 * 26 || gone < 0 && all) {
+        if (singers.size() < 2 || !target.isAlive() || target.isRemoved() || target.level() != level || target.distanceToSqr(singers.getFirst()) > 26 * 26 || gone < 0 && all) {
             end();
             return;
         }

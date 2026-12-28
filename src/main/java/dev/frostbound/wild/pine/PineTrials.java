@@ -29,6 +29,8 @@ public final class PineTrials {
         tests.register("wild_pine_roll_flat", () -> PineTrials::rollFlat);
         tests.register("wild_pine_roll_no_way", () -> PineTrials::rollNoWay);
         tests.register("wild_pine_roll_blocked", () -> PineTrials::rollBlocked);
+        tests.register("wild_pine_roll_dug", () -> PineTrials::rollDug);
+        tests.register("wild_pine_carol_left", () -> PineTrials::left);
         tests.register("wild_pine_carol_places", () -> PineTrials::places);
         tests.register("wild_pine_carol_near", () -> PineTrials::near);
         tests.register("wild_pine_carol_chord", () -> PineTrials::chord);
@@ -121,6 +123,21 @@ public final class PineTrials {
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(FirHedgehog.NOSE), "It never stops"))
             .thenExecute(() -> t.assertTrue(Math.abs(one.getX() - stone) > 0.3 && one.getHealth() == one.getMaxHealth(), "It is in the stone"))
             .thenWaitUntil(() -> t.assertTrue(!one.acts().busy(), "It never gets out"))
+            .thenSucceed();
+    }
+
+    /** It still looks down when somebody takes the block from under its feet. */
+    private static void rollDug(GameTestHelper t) {
+        slope(t);
+        FirHedgehog one = t.spawn(PineLife.FIR_HEDGEHOG.get(), new BlockPos(9, 2, 7));
+        t.onEachTick(() -> t.assertFalse(one.acts().is(FirHedgehog.TOPPLE), "It rolls down where there is nothing"));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It hangs in the air"))
+            .thenWaitUntil(() -> t.assertTrue(one.errand().busy() || one.perform(t.getLevel()), "It finds no slope"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(FirHedgehog.EDGE) && one.acts().gone() > 9, "It does not look down"))
+            .thenExecute(() -> t.getLevel().removeBlock(BlockPos.containing(one.run().top()).below(), false))
+            .thenIdle(8)
+            .thenExecute(() -> t.assertTrue(!one.acts().busy() && one.run() == null, "It looks down from nothing"))
             .thenSucceed();
     }
 
@@ -258,6 +275,31 @@ public final class PineTrials {
             .thenWaitUntil(() -> over(t, all))
             .thenExecute(() -> {
                 t.assertTrue(p.getHealth() < 20 && p.getHealth() >= 16 && !p.hasEffect(MobEffects.SLOWNESS), "Two voices have taken " + (20 - p.getHealth()));
+                CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
+
+    /** Two of three are gone in the middle of the song. The last one stops, and does not raise its voice for a chord of one. */
+    private static void left(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        ServerPlayer p = player(t);
+        List<HollowCaroler> all = choir(t, 0, 1, 2);
+        HollowCaroler last = all.get(1);
+        t.onEachTick(() -> t.assertFalse(last.acts().is(HollowCaroler.CHORD), "It sings the chord alone"));
+        sings(t, all, p)
+            .thenIdle(30)
+            .thenExecute(() -> {
+                p.setHealth(20);
+                t.assertTrue(last.acts().is(HollowCaroler.SING), "It does not sing yet");
+                all.getFirst().discard();
+                all.getLast().discard();
+            })
+            .thenIdle(8)
+            .thenExecute(() -> t.assertTrue(last.choir() == null && !last.acts().is(HollowCaroler.SING), "It sings on alone"))
+            .thenIdle(60)
+            .thenExecute(() -> {
+                t.assertTrue(p.getHealth() == 20, "It has cost " + (20 - p.getHealth()));
                 CitadelTests.leave(p);
             })
             .thenSucceed();

@@ -11,6 +11,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -145,6 +146,38 @@ public class FirHedgehog extends WildAnimal {
     }
 
     // ------------------------------------------------------------------------- the scene
+    /** Dry feet, the block it stands on, and as long as it only looks the slope as well. Once it is on its way it takes what comes. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone) || isInWater() || isInLava()) return false;
+        if (run == null || act != EDGE && act != TOPPLE) return true;
+        BlockPos top = BlockPos.containing(run.top);
+        return ground(level, top, 0, 0) != null && (act == TOPPLE || slope(level, top, run.down) != null);
+    }
+
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        if (act == ROLL || act == REST || act == NOSE) fallsApart(level);
+        super.brokenOff(level, act);
+    }
+
+    @Override protected void letItBe() { run = null; }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean ball = acts().is(ROLL) || acts().is(REST) || acts().is(NOSE), hurt = super.hurtServer(level, source, amount);
+        if (!hurt) return false;
+        if (ball) fallsApart(level);
+        run = null;
+        return true;
+    }
+
+    /** The snowball is gone from one moment to the next, and one ought to see where to. */
+    private void fallsApart(ServerLevel level) {
+        playSound(PineLife.OUT.get(), 0.8F, 1.1F);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), getX(), getY() + 0.5, getZ(), 30, 0.3, 0.3, 0.3, 0.08);
+    }
+
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         if (act == EDGE) {

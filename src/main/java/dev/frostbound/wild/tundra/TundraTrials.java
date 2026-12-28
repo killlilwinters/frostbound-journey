@@ -3,6 +3,7 @@ package dev.frostbound.wild.tundra;
 import dev.frostbound.citadel.CitadelTests;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.registry.ModEffects;
+import dev.frostbound.wild.Act;
 import dev.frostbound.wild.WildTests;
 import java.util.List;
 import java.util.function.Consumer;
@@ -31,6 +32,10 @@ public final class TundraTrials {
         tests.register("wild_tundra_goose_no_way", () -> TundraTrials::gooseNoWay);
         tests.register("wild_tundra_goose_enough", () -> TundraTrials::gooseEnough);
         tests.register("wild_tundra_goose_robbed", () -> TundraTrials::gooseRobbed);
+        tests.register("wild_tundra_goose_kicked", () -> TundraTrials::gooseKicked);
+        tests.register("wild_tundra_goose_dug", () -> TundraTrials::gooseDug);
+        tests.register("wild_tundra_sack_falls", () -> TundraTrials::falls);
+        tests.register("wild_tundra_sack_nobody", () -> TundraTrials::nobody);
         tests.register("wild_tundra_parcel", () -> TundraTrials::parcel);
         tests.register("wild_tundra_sack_carries", () -> TundraTrials::carries);
         tests.register("wild_tundra_sack_tosses", () -> TundraTrials::tosses);
@@ -131,6 +136,43 @@ public final class TundraTrials {
             .thenIdle(3)
             .thenExecute(() -> t.assertTrue(goose.acts().is(ParcelGoose.SNUB), "It has not noticed"))
             .thenWaitUntil(() -> t.assertTrue(!goose.acts().busy() && all(t, GooseParcel.class).isEmpty(), "It never gets over it"))
+            .thenSucceed();
+    }
+
+    private static GameTestSequence until(GameTestHelper t, ParcelGoose goose, Act act, int gone) {
+        return t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(goose.onGround(), "It hangs in the air"))
+            .thenWaitUntil(() -> t.assertTrue(goose.errand().busy() || goose.perform(t.getLevel()), "It finds no two places"))
+            .thenWaitUntil(() -> t.assertTrue(goose.acts().is(act) && goose.acts().gone() >= gone, "It does not get as far as " + act.animation()));
+    }
+
+    /** With the bow in its bill. It lets go of it, and the parcel is as good as new. */
+    private static void gooseKicked(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        ParcelGoose goose = hatch(t);
+        until(t, goose, ParcelGoose.TUG, 14)
+            .thenExecute(() -> {
+                GooseParcel parcel = goose.parcel();
+                t.assertTrue(parcel.state() == GooseParcel.TUGGED, "It does not tug");
+                goose.hurtServer(t.getLevel(), t.getLevel().damageSources().playerAttack(t.makeMockPlayer(GameType.SURVIVAL)), 1);
+                t.assertTrue(!goose.acts().busy() && goose.parcel() == null, "It does not care");
+                t.assertTrue(parcel.state() == GooseParcel.LIES && parcel.isWhole(), "The bow is still being pulled, by nobody");
+            })
+            .thenIdle(10)
+            .thenExecute(() -> t.assertFalse(goose.acts().busy(), "It goes back to it"))
+            .thenSucceed();
+    }
+
+    /** Where the parcel is to lie there is suddenly a hole. */
+    private static void gooseDug(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        ParcelGoose goose = hatch(t);
+        until(t, goose, ParcelGoose.TREAD, 12)
+            .thenExecute(() -> t.getLevel().removeBlock(BlockPos.containing(goose.position().subtract(Vec3.directionFromRotation(0, goose.getYRot())).add(0, -0.5, 0)), false))
+            .thenIdle(8)
+            .thenExecute(() -> t.assertFalse(goose.acts().busy(), "It treads down the snow beside a hole"))
+            .thenIdle(40)
+            .thenExecute(() -> t.assertTrue(all(t, GooseParcel.class).isEmpty(), "It has laid one all the same"))
             .thenSucceed();
     }
 
@@ -375,6 +417,45 @@ public final class TundraTrials {
             .thenIdle(3)
             .thenExecute(() -> {
                 t.assertTrue(p.getVehicle() == null && p.isAlive() && !p.isInWall() && t.getLevel().noCollision(p), "Somebody is stuck in nothing");
+                CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
+
+    /** The ground goes from under it while it swings the sack onto its back. Whoever is inside does not fall with it. */
+    private static void falls(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        for (int x = 1; x <= 9; x++) for (int z = 4; z <= 10; z++) for (int y = 2; y <= 4; y++) t.setBlock(new BlockPos(x, y, z), Blocks.SNOW_BLOCK);
+        ServerPlayer p = player(t, new Vec3(6.5, 5, 7.5));
+        Sackbearer it = bearer(t, new Vec3(3.5, 5, 7.5));
+        catches(t, it, p)
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Sackbearer.SLING), "It does not shoulder it"))
+            .thenExecute(() -> {
+                BlockPos at = it.blockPosition();
+                for (BlockPos b : BlockPos.betweenClosed(at.offset(-1, -3, -1), at.offset(1, -1, 1))) t.getLevel().removeBlock(b, false);
+            })
+            .thenIdle(12)
+            .thenExecute(() -> {
+                free(t, it, p);
+                CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
+
+    /** Whom it aims at is somewhere else altogether. It does not lunge at nothing. */
+    private static void nobody(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        ServerPlayer p = player(t, new Vec3(6.5, 2, 7.5));
+        Sackbearer it = bearer(t, new Vec3(3.5, 2, 7.5));
+        opens(t, it, p)
+            .thenIdle(6)
+            .thenExecute(() -> {
+                t.assertTrue(it.acts().is(Sackbearer.OPEN), "It does not open its sack");
+                p.setPos(p.position().add(0, 14, 0));
+            })
+            .thenIdle(8)
+            .thenExecute(() -> {
+                t.assertFalse(it.acts().is(Sackbearer.OPEN) || it.acts().is(Sackbearer.LUNGE), "It holds the sack open for nobody");
                 CitadelTests.leave(p);
             })
             .thenSucceed();

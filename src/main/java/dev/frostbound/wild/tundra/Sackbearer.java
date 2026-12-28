@@ -59,8 +59,8 @@ public class Sackbearer extends WildMonster {
     private static final EntityDataAccessor<Boolean> LADEN = SynchedEntityData.defineId(Sackbearer.class, EntityDataSerializers.BOOLEAN);
     /** Until when it still turns after its victim; the ticks of the lunge in which the sack is where it has to be; and when somebody falls out of it. */
     static final int AIM = 20, FROM = 3, TO = 10, OUT = 14;
-    /** How far the sack reaches altogether, how wide in degrees, and how far it goes forward for that. */
-    private static final double REACH = 4.6, WIDE = 64, NEAR = 1.9, STEP = 0.36;
+    /** How far the sack reaches altogether, how wide in degrees, and how far it goes forward for that; and how far away nobody is worth opening it for. */
+    private static final double REACH = 4.6, WIDE = 64, NEAR = 1.9, STEP = 0.36, LOSES = 12;
     /** So much and the sack is open: a blow from inside counts one, a blow from behind two. Or it has been hurt so much that it lets go. */
     static final int HOLDS = 5;
     private static final float ENOUGH = 10;
@@ -168,6 +168,13 @@ public class Sackbearer extends WildMonster {
             level.sendParticles(ParticleTypes.SNOWFLAKE, one.getX(), one.getY() + 0.3, one.getZ(), 16, 0.4, 0.2, 0.4, 0.03);
         } else if (act == MISS && gone == 14) playSound(TundraLife.MISS.get(), 0.9F, 0.7F);
         else if (act == BURST && gone % 9 == 2) cloth(level, 4);
+    }
+
+    /** As long as it still aims there has to be somebody to aim at, and not at the other end of the land. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        LivingEntity target = getTarget();
+        return super.goesOn(level, act, gone) && (act != OPEN || gone >= AIM || target != null && target.isAlive() && distanceToSqr(target) < LOSES * LOSES);
     }
 
     /** The two edges of what it can reach are drawn on the ground. Once it has made up its mind they are thick. */
@@ -340,7 +347,7 @@ public class Sackbearer extends WildMonster {
         }
         swung = now;
         if (captive == null) return;
-        if (held >= LONGEST || isInWater() || isInLava() || fallDistance > 1.5 || position().distanceToSqr(caught) > FARTHEST * FARTHEST && !acts().is(TIP)) burst(level);
+        if (held >= LONGEST || isInWater() || isInLava() || fallDistance >= 1.5 || position().distanceToSqr(caught) > FARTHEST * FARTHEST && !acts().is(TIP)) burst(level);
     }
 
     private void tear(ServerLevel level, int much) {

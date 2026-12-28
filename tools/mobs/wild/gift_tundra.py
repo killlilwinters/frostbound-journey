@@ -629,7 +629,8 @@ ITEMS = {}
 WORDS = {'entity.frostbound.goose_parcel': 'Goose Parcel', 'message.frostbound.in_the_sack': 'Strike the cloth',
          'item.frostbound.spare_bow': 'Spare Bow', 'item.frostbound.spare_bow.lore': 'It had practiced', 'item.frostbound.long_list': 'A Long List', 'item.frostbound.long_list.lore': 'Checked once'}
 SEEN = dict(id='wrapped_with_care', title='Wrapped with Care', text='Watch a Parcel Goose find fault with its own parcel', icon='green_gift_block')
-TESTS = {'wild_tundra_goose': 1500, 'wild_tundra_goose_no_way': 200, 'wild_tundra_goose_enough': 200, 'wild_tundra_goose_robbed': 1500, 'wild_tundra_parcel': 200, 'wild_tundra_sack_carries': 400, 'wild_tundra_sack_tosses': 400,
+TESTS = {'wild_tundra_goose': 1500, 'wild_tundra_goose_no_way': 200, 'wild_tundra_goose_enough': 200, 'wild_tundra_goose_robbed': 1500, 'wild_tundra_goose_kicked': 1500, 'wild_tundra_goose_dug': 1200,
+         'wild_tundra_sack_falls': 400, 'wild_tundra_sack_nobody': 400, 'wild_tundra_parcel': 200, 'wild_tundra_sack_carries': 400, 'wild_tundra_sack_tosses': 400,
       'wild_tundra_sack_misses': 400,
          'wild_tundra_sack_torn': 400, 'wild_tundra_sack_cut': 400, 'wild_tundra_sack_dies': 400, 'wild_tundra_sack_leaves': 400, 'wild_tundra_sack_unloaded': 400, 'wild_tundra_sack_ledge': 600,
                'wild_tundra_sack_present': 600,

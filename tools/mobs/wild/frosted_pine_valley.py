@@ -505,7 +505,7 @@ CREATURES = {
 ITEMS = {}
 WORDS = {'item.frostbound.last_carol': 'The Last Carol', 'item.frostbound.last_carol.lore': 'For three voices'}
 SEEN = dict(id='nobody_saw_that', title='Nobody Saw That', text='Be there when a snowball at the foot of a slope puts out its nose', icon='string_lights')
-TESTS = {'wild_pine_roll': 1500, 'wild_pine_roll_flat': 200, 'wild_pine_roll_no_way': 200, 'wild_pine_roll_blocked': 1500, 'wild_pine_carol_places': 700, 'wild_pine_carol_near': 500,
+TESTS = {'wild_pine_roll': 1500, 'wild_pine_roll_flat': 200, 'wild_pine_roll_no_way': 200, 'wild_pine_roll_blocked': 1500, 'wild_pine_roll_dug': 700, 'wild_pine_carol_left': 500, 'wild_pine_carol_places': 700, 'wild_pine_carol_near': 500,
       'wild_pine_carol_chord': 500, 'wild_pine_carol_cover': 500,
          'wild_pine_carol_dumb': 500, 'wild_pine_carol_bell': 500, 'wild_pine_carol_two': 500, 'wild_pine_carol_alone': 500, 'wild_pine_carol_three_come': 100}
 

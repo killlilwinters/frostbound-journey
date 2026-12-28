@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -128,8 +129,8 @@ public class ParcelGoose extends WildAnimal {
     // ------------------------------------------------------------------------- the scene
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
-        if (act != INSPECT && act != TREAD && act != LAY && act != SNUB && (parcel == null || !parcel.isWhole())) {     // somebody has been quicker
-            parcel = null;
+        if (act != INSPECT && act != TREAD && act != LAY && act != SNUB && !there()) {     // somebody has been quicker
+            letGo();
             acts().start(SNUB);
             return;
         }
@@ -208,7 +209,38 @@ public class ParcelGoose extends WildAnimal {
         }
     }
 
-    @Override protected void letItBe() { better = List.of(); }
+    // ------------------------------------------------------------------------- what it takes
+    /** The parcel lies where it has laid it, and nobody has opened it. */
+    private boolean there() { return parcel != null && parcel.isWhole() && parcel.distanceToSqr(this) < 4 && Math.abs(parcel.getY() - getY()) < 0.6; }
+
+    /** As long as nothing lies there yet: the place it has chosen, and the one behind it. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone) || isInWater()) return false;
+        if (nest == null || act != TREAD && (act != LAY || gone >= OUT)) return true;
+        Vec3 at = nest.subtract(Vec3.directionFromRotation(0, getYRot())), behind = Ground.at(level, at.x, nest.y, at.z, 1);
+        return Ground.under(level, nest) && behind != null && Math.abs(behind.y - nest.y) < 0.01;
+    }
+
+    /** A bow it has not got open yet is as good as new. */
+    private void letGo() {
+        if (parcel != null && parcel.state() == GooseParcel.TUGGED) parcel.state(GooseParcel.LIES);
+        parcel = null;
+    }
+
+    @Override
+    protected void letItBe() {
+        better = List.of();
+        nest = null;
+        letGo();
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt) letItBe();
+        return hurt;
+    }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
