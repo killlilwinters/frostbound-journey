@@ -98,9 +98,17 @@ public final class FjordTrials {
     private static void never(GameTestHelper t, BosunSeal bosun) {
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(bosun.onGround(), "It hangs in the air"))
-            .thenExecuteFor(40, () -> t.assertFalse(bosun.perform(t.getLevel()), "It begins all the same"))
+            .thenExecuteFor(40, () -> t.assertFalse(bosun.perform(t.getLevel()), "It begins all the same" + where(t, bosun)))
             .thenExecute(() -> t.assertFalse(bosun.acts().busy() || bosun.errand().busy() || bosun.show != null, "It plays its scene all the same"))
             .thenSucceed();
+    }
+
+    /** Who is to sit where, for whoever has to find out why. */
+    private static String where(GameTestHelper t, BosunSeal bosun) {
+        if (bosun.show == null) return "";
+        StringBuilder all = new StringBuilder(": it is at " + t.relativeVec(bosun.position()) + ", the stage at " + t.relativeVec(bosun.show.stage));
+        for (int k = 0; k < bosun.show.crowd.size(); k++) all.append(", from ").append(t.relativeVec(bosun.show.crowd.get(k).position())).append(" to ").append(t.relativeVec(bosun.show.seat(k)));
+        return all.toString();
     }
 
     /** Without an audience it is only a seal with a glass float. */
