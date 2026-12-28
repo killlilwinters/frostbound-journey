@@ -19,6 +19,9 @@ final class Fade {
     /** If nobody has seen it for so many ticks, nobody knows how it stood. */
     private static final int FORGETS = 5;
 
+    /** What a creature does: which animation, and for the how manyth time. */
+    record Plays(Object animation, int run) {}
+
     private @Nullable BakedGeoModel model;
     private GeoBone[] all = {};
     private float[] old = {}, last = {};
@@ -29,7 +32,7 @@ final class Fade {
      *  @param now     in ticks, and parts of a tick */
     void pose(RenderPassInfo<?> pass, BoneSnapshots bones, Object playing, float now) {
         if (pass.model() != model) begin(pass.model());
-        if (playing != plays) {
+        if (!playing.equals(plays)) {
             since = now >= seen && now - seen < FORGETS ? now : Float.NEGATIVE_INFINITY;
             plays = playing;
             System.arraycopy(last, 0, old, 0, last.length);

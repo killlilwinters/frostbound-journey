@@ -101,7 +101,7 @@ public final class GeoRenderers {
             state.addGeckolibData(ICED, IceSkins.hold(mob, state));                                                // the game's own render data is wiped after this
             if (!(mob instanceof Performer one)) return;
             state.addGeckolibData(FADE, fades.computeIfAbsent(mob, any -> new Fade()));
-            state.addGeckolibData(PLAYS, one.acts().played());
+            state.addGeckolibData(PLAYS, new Fade.Plays(one.acts().played(), one.acts().run()));
         }
 
         /** After its animation and after its steps. */
