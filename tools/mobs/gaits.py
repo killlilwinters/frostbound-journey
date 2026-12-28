@@ -287,8 +287,9 @@ def _(g):
 # ------------------------------------------------------------------------------------------------ geyser, gingerbread, glacier
 @gait('geyser_otter')
 def _(g):
-    pos, speed = walks(1.1, 1.3)
+    pos, speed = walks(1.5, 1.3)
     arch = sin(pos) * speed
+    g.lift('root', most(0, arch) * 1.1)
     for leg, late, much in (('fr', 0, .9), ('fl', .5, .9), ('hr', .2, -.9), ('hl', .7, -.9)): g.turn('leg_' + leg, cos(pos - late) * much * speed)
     twos(g, arch, ('body', -.12), ('chest', .24), ('head', -.12))
     g.turn('tail', sin(pos - .9) * .2 * speed)
@@ -297,10 +298,11 @@ def _(g):
 
 @gait('encruster')
 def _(g):
-    pos, speed = walks(.7, 1.4)
+    pos, speed = walks(1.05, 1.4)
     step = cos(pos) * speed
-    g.turn('leg_r', step * .8)
-    g.turn('leg_l', step * -.45, 0, speed * -.06)
+    g.lift('root', size(step) * -.8)
+    g.turn('leg_r', step * .9)
+    g.turn('leg_l', step * -.55, 0, speed * -.06)
     g.turn('torso', speed * .05, 0, sin(pos) * -.1 * speed)
     g.turn('arm_l', step * .25)
     g.turn('string', sin(pos - .8) * .35 * speed, 0, step * .15)
@@ -483,14 +485,16 @@ def _(g):
 
 @gait('snow_macaque')
 def _(g):
-    pos, speed = walks(.9)
-    twos(g, cos(pos) * speed, ('leg_r', 1.1), ('leg_l', -1.1), ('arm_r', -.8), ('arm_l', .8))
+    pos, speed = walks(1.4)
+    g.lift('root', size(cos(pos)) * -.7 * speed)
+    twos(g, cos(pos) * speed, ('leg_r', 1.3), ('leg_l', -1.3), ('arm_r', -.8), ('arm_l', .8))
     g.turn('body', speed * .14, 0, sin(pos) * .08 * speed)
 
 
 @gait('globebearer')
 def _(g):
-    pos, speed = walks(.75, 1.4)
+    pos, speed = walks(1, 1.4)
+    g.lift('root', size(cos(pos)) * -1.4 * speed)
     twos(g, cos(pos) * speed, ('leg_r', .75), ('leg_l', -.75))
     g.turn('torso', 0, 0, sin(pos) * .07 * speed)
     g.turn('globe', 0, 0, sin(pos - .6) * -.05 * speed)
