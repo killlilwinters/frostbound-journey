@@ -5,6 +5,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.frostbound.haunt.BuriedOne;
 import dev.frostbound.keeper.client.IceSkins;
+import dev.frostbound.wild.Performer;
 import com.geckolib.model.DefaultedEntityGeoModel;
 import com.geckolib.model.GeoModel;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,6 +34,8 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import java.util.Map;
+import java.util.WeakHashMap;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -43,6 +46,8 @@ import org.jspecify.annotations.Nullable;
 public final class GeoRenderers {
     private static final float DEG = Mth.DEG_TO_RAD;
     private static final DataTicket<Boolean> ICED = DataTicket.create("frostbound_iced", Boolean.class);
+    private static final DataTicket<Fade> FADE = DataTicket.create("frostbound_fade", Fade.class);
+    private static final DataTicket<Object> PLAYS = DataTicket.create("frostbound_plays", Object.class);
     private static final DataTicket<Boolean> ARMS_BUSY = DataTicket.create("frostbound_arms_busy", Boolean.class);
     private static final DataTicket<Boolean> TAMED = DataTicket.create("frostbound_tamed", Boolean.class);
     private static final DataTicket<Boolean> SADDLED = DataTicket.create("frostbound_saddled", Boolean.class);
@@ -70,6 +75,7 @@ public final class GeoRenderers {
         public enum Gait { BIPED, HEAVY, QUADRUPED, NONE }
 
         private final Gait gait;
+        private final Map<T, Fade> fades = new WeakHashMap<>();
 
         public Walker(EntityRendererProvider.Context context, EntityType<? extends T> type, Gait gait, float shadow, boolean glows, boolean holdsItems) {
             this(context, new DefaultedEntityGeoModel<>(BuiltInRegistries.ENTITY_TYPE.getKey(type)), gait, shadow, glows, holdsItems);
@@ -93,6 +99,19 @@ public final class GeoRenderers {
         public void extractRenderState(T mob, R state, float partialTick) {
             super.extractRenderState(mob, state, partialTick);
             state.addGeckolibData(ICED, IceSkins.hold(mob, state));                                                // the game's own render data is wiped after this
+            if (!(mob instanceof Performer one)) return;
+            state.addGeckolibData(FADE, fades.computeIfAbsent(mob, any -> new Fade()));
+            state.addGeckolibData(PLAYS, one.acts().played());
+        }
+
+        /** After its animation and after its steps. */
+        @Override
+        public void preRenderPass(RenderPassInfo<R> pass, SubmitNodeCollector nodes) {
+            super.preRenderPass(pass, nodes);
+            R state = pass.renderState();
+            Fade fade = state.getGeckolibData(FADE);
+            Object plays = state.getGeckolibData(PLAYS);
+            if (fade != null && plays != null) pass.addBoneUpdater((posed, bones) -> fade.pose(posed, bones, plays, state.ageInTicks));
         }
 
         @Override

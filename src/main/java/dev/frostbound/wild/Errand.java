@@ -85,12 +85,7 @@ public final class Errand extends Goal {
         double far = mob.position().distanceToSqr(spot);
         if (far <= near * near && Math.abs(mob.getY() - spot.y) < 1) {
             mob.getNavigation().stop();
-            if (facing != null) {
-                float yaw = (float) (Mth.atan2(facing.z - mob.getZ(), facing.x - mob.getX()) * Mth.RAD_TO_DEG) - 90;
-                mob.setYRot(yaw);
-                mob.yBodyRot = mob.yHeadRot = yaw;
-            }
-            end(there);
+            if (facing == null || turn(mob, facing)) end(there);                                               // first it looks where it has to look, then it begins
             return;
         }
         if (patience % 20 == 0) {
@@ -106,6 +101,20 @@ public final class Errand extends Goal {
             if (far < 2.6) mob.getMoveControl().setWantedPosition(spot.x, spot.y, spot.z, speed);                  // a path ends a little before its last block does
             else if (patience % 10 == 0) mob.getNavigation().moveTo(way(spot), speed);                           // none: it stands there until it has had enough
         }
+    }
+
+    /**
+     * A little farther round towards something, once a tick: quick at first and then slower, never at one go. Half a turn takes about a second.
+     *
+     * @return does it look there now?
+     */
+    public static boolean turn(PathfinderMob mob, Vec3 to) {
+        float yaw = (float) (Mth.atan2(to.z - mob.getZ(), to.x - mob.getX()) * Mth.RAD_TO_DEG) - 90, off = Mth.wrapDegrees(yaw - mob.yBodyRot);
+        boolean there = Math.abs(off) < 3;
+        float now = there ? yaw : mob.yBodyRot + Math.clamp(off * 0.3F, -16, 16);
+        mob.setYRot(now);
+        mob.yBodyRot = mob.yHeadRot = now;
+        return there;
     }
 
     private void end(Runnable how) {

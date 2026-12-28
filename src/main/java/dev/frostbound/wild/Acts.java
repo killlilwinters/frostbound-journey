@@ -18,6 +18,7 @@ public final class Acts {
     private final EntityDataAccessor<Integer> data;
     private final List<Act> all;
     private int seen, gone;
+    private Supplier<RawAnimation> loop = RawAnimation::begin;
 
     /** @param data an INT of the creature's own class, defined as 0 */
     public <T extends Mob & Performer> Acts(T mob, EntityDataAccessor<Integer> data, Act... all) {
@@ -80,11 +81,18 @@ public final class Acts {
         performer.onActEnd(level, act);
     }
 
-    /** The one controller such a creature needs: its act, or else whatever {@code loop} says. Walking is added by the renderer. */
+    /** What one sees of it now: its act, or else its loop. */
+    public RawAnimation played() {
+        Act act = now();
+        return act == null ? loop.get() : act.played();
+    }
+
+    /**
+     * The one controller such a creature needs: its act, or else whatever {@code loop} says. Walking is added by the renderer, and so is the way from one animation into the next: for GeckoLib
+     * there is none, so that what one sees is always as far as {@link #gone} says.
+     */
     public <T extends Mob & GeoEntity> void controller(AnimatableManager.ControllerRegistrar controllers, Supplier<RawAnimation> loop) {
-        controllers.add(new AnimationController<T>("acts", 4, test -> {
-            Act act = now();
-            return test.setAndContinue(act == null ? loop.get() : act.played());
-        }));
+        this.loop = loop;
+        controllers.add(new AnimationController<T>("acts", 0, test -> test.setAndContinue(played())));
     }
 }
