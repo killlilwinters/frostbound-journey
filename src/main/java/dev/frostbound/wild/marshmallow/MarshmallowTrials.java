@@ -43,6 +43,9 @@ public final class MarshmallowTrials {
         tests.register("wild_marshmallow_tale_friend", () -> MarshmallowTrials::friend);
         tests.register("wild_marshmallow_tale_let_go", () -> MarshmallowTrials::letGo);
         tests.register("wild_marshmallow_tale_step", () -> MarshmallowTrials::step);
+        tests.register("wild_marshmallow_bear_offer_goes_out", () -> MarshmallowTrials::offerGoesOut);
+        tests.register("wild_marshmallow_tale_dug", () -> MarshmallowTrials::taleDug);
+        tests.register("wild_marshmallow_tale_too_late", () -> MarshmallowTrials::tooLate);
     }
 
     // ------------------------------------------------------------------------- the bear
@@ -148,6 +151,21 @@ public final class MarshmallowTrials {
             .thenWaitUntil(() -> t.assertTrue(items(t, SweetItems.MARSHMALLOW.get()) == 1 && !bear.hasGuest(), "The marshmallow is gone"))
             .thenIdle(5)
             .thenExecute(() -> t.assertTrue(items(t, SweetItems.TOASTED_MARSHMALLOW_SKEWER.get()) == 0, "It has given two things for one"))
+            .thenSucceed();
+    }
+
+    /** The fire goes out when it is about to give it away: then they have their marshmallow again, once, and as it was. */
+    private static void offerGoesOut(GameTestHelper t) {
+        MallowBear bear = brought(t);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(give(t, bear), "It does not know what a marshmallow is for"))
+            .thenWaitUntil(() -> t.assertTrue(bear.acts().is(MallowBear.OFFER), "It never gets that far"))
+            .thenExecute(() -> t.setBlock(FIRE, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false)))
+            .thenIdle(10)
+            .thenExecute(() -> t.assertFalse(bear.acts().is(MallowBear.OFFER), "It does not notice"))
+            .thenWaitUntil(() -> t.assertFalse(bear.acts().busy() || bear.hasGuest(), "It keeps it"))
+            .thenIdle(10)
+            .thenExecute(() -> t.assertTrue(items(t, SweetItems.MARSHMALLOW.get()) == 1 && items(t, SweetItems.TOASTED_MARSHMALLOW_SKEWER.get()) == 0, "There are " + items(t, SweetItems.MARSHMALLOW.get()) + " white ones"))
             .thenSucceed();
     }
 
@@ -319,6 +337,43 @@ public final class MarshmallowTrials {
             .thenWaitUntil(() -> t.assertTrue(t.getEntities(MarshmallowLife.LONG_ARMS.get()).isEmpty(), "The arms still lie there"))
             .thenIdle(10)
             .thenExecute(() -> t.assertTrue(one.isAlive() && one.onGround() && one.getDeltaMovement().horizontalDistance() < 0.02, "They are still pulled"))
+            .thenSucceed();
+    }
+
+    /** Somebody is held, and the ground between them and it is dug away. Nobody is pulled into the hole. */
+    private static void taleDug(GameTestHelper t) {
+        room(t);
+        TallTale tale = tale(t, new Vec3(3.5, 2, 7.5), 1);
+        Villager one = person(t, new Vec3(11.5, 2, 7.5));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(begins(t, tale, one), "It does not begin"))
+            .thenWaitUntil(() -> t.assertTrue(tale.held() == one, "It does not get them: " + tale.acts().now()))
+            .thenExecute(() -> {
+                Vec3 at = tale.arms().points().get(tale.arms().points().size() / 2);
+                t.getLevel().setBlockAndUpdate(BlockPos.containing(at.x, at.y - 0.02, at.z), Blocks.AIR.defaultBlockState());
+            })
+            .thenIdle(10)
+            .thenExecute(() -> {
+                t.assertTrue(tale.held() == null && !tale.acts().is(TallTale.HOLD), "It holds on: " + tale.acts().now());
+                tale.setTarget(null);
+            })
+            .thenWaitUntil(() -> t.assertTrue(t.getEntities(MarshmallowLife.LONG_ARMS.get()).isEmpty(), "The arms still lie there"))
+            .thenExecute(() -> t.assertTrue(one.isAlive() && one.onGround() && one.getY() > t.absoluteVec(new Vec3(0, 1.9, 0)).y, "They have fallen into it"))
+            .thenSucceed();
+    }
+
+    /** Whoever it was after is dead: it reaches for nobody else. */
+    private static void tooLate(GameTestHelper t) {
+        room(t);
+        TallTale tale = tale(t, new Vec3(3.5, 2, 7.5), 1);
+        Villager one = person(t, new Vec3(11.5, 2, 7.5));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(begins(t, tale, one), "It does not begin"))
+            .thenWaitUntil(() -> t.assertTrue(tale.arms() != null && tale.arms().length() > 1.5, "The arms do not come: " + tale.acts().now()))
+            .thenExecute(() -> one.kill(t.getLevel()))
+            .thenIdle(10)
+            .thenExecute(() -> t.assertFalse(tale.acts().busy(), "It goes on: " + tale.acts().now()))
+            .thenWaitUntil(() -> t.assertTrue(t.getEntities(MarshmallowLife.LONG_ARMS.get()).isEmpty(), "The arms still lie there"))
             .thenSucceed();
     }
 

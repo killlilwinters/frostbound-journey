@@ -166,6 +166,17 @@ public class LongArms extends Entity {
         return false;
     }
 
+    /** Is the ground they were laid on still there, and nothing built on them? */
+    boolean lie() {
+        for (int k = 0; k < points.size(); k += 3) {
+            Vec3 at = points.get(k);
+            BlockPos under = BlockPos.containing(at.x, at.y - 0.02, at.z), over = BlockPos.containing(at.x, at.y + 0.02, at.z);
+            var shape = level().getBlockState(under).getCollisionShape(level(), under);
+            if (shape.isEmpty() || Math.abs(under.getY() + shape.max(Direction.Axis.Y) - at.y) > 0.01 || !over.equals(under) && !level().getBlockState(over).getCollisionShape(level(), over).isEmpty()) return false;
+        }
+        return true;
+    }
+
     /** Whom the hands can close on: whoever has their feet on the ground there. */
     @Nullable LivingEntity catches() {
         Vec3 tip = tip();

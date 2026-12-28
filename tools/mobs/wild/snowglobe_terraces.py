@@ -637,7 +637,8 @@ ITEMS = {
 WORDS = {'entity.frostbound.snow_globe': 'Snow Globe', 'subtitles.frostbound.entity.snow_globe.land': 'A snow globe closes', 'subtitles.frostbound.entity.snow_globe.crack': 'Glass cracks', 'subtitles.frostbound.entity.snow_globe.shatter': 'A snow globe breaks'}
 SEEN = dict(id='the_good_towel', title='The Good Towel', text='Watch a Snow Macaque take a bath, and somebody take the towel', icon='bath_towel')
 TESTS = {'wild_snowglobe_bath_alone': 1500, 'wild_snowglobe_bath_pair': 2400, 'wild_snowglobe_bath_no_water': 200, 'wild_snowglobe_bath_no_way': 200, 'wild_snowglobe_bath_hurt': 1500, 'wild_snowglobe_catch': 500, 'wild_snowglobe_miss': 400, 'wild_snowglobe_roof': 400,
-         'wild_snowglobe_outside': 500, 'wild_snowglobe_inside': 500, 'wild_snowglobe_time': 600, 'wild_snowglobe_dies': 500, 'wild_snowglobe_edge': 600}
+         'wild_snowglobe_outside': 500, 'wild_snowglobe_inside': 500, 'wild_snowglobe_time': 600, 'wild_snowglobe_dies': 500, 'wild_snowglobe_edge': 600,
+         'wild_snowglobe_bath_walk_hurt': 300, 'wild_snowglobe_bath_towel': 1500, 'wild_snowglobe_bath_towel_dies': 1500, 'wild_snowglobe_bath_retake': 1500, 'wild_snowglobe_bath_drained': 1500, 'wild_snowglobe_bath_drained_rim': 500, 'wild_snowglobe_ground': 400, 'wild_snowglobe_laden': 200, 'wild_snowglobe_porters_globe': 500}
 
 
 def make():

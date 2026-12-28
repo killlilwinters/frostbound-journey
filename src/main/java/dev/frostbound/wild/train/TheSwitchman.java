@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * over the ground after whoever is there. Then he whistles.
  *
  * <p>Out: off the rails when it whistles, two steps are enough, or a jump over them. Or throw the lever, by hand, with a blow or an arrow: then the train takes the other way, and that one goes through himself. Best is a
- * friend who does it while one is running. Or hit him so hard that he forgets about it.
+ * friend who does it while one is running. Or hit him so hard that he forgets about it, or break the ground under the rails.
  */
 public class TheSwitchman extends WildMonster {
     static final Act SWING = Act.moving("attack.swing", 20), PLANT = Act.still("attack.plant", 32), SIGNAL = Act.looping("attack.signal", 56, true), WHISTLE = Act.still("attack.whistle", 20), WAIT = Act.looping("attack.wait", 120, true),
@@ -273,6 +273,14 @@ public class TheSwitchman extends WildMonster {
             }
         }
     }
+
+    /** Whoever digs away the ground under a rail, or builds something on it, has stopped the train. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        return super.goesOn(level, act, gone) && (act == STRUCK || (track == null || track.whole(level)) && (lever == null || lever.stands(level)));
+    }
+
+    @Override protected void letItBe() { clear(); }
 
     /** Along every block of it, so that everybody sees where it will go. */
     private void mark(ServerLevel level) {

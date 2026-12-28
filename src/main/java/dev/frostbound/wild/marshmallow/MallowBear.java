@@ -168,10 +168,6 @@ public class MallowBear extends WildAnimal {
         }
         if (act == UP) return;
         keep();
-        if (gone % 5 == 0 && act != EAT && act != OFFER && act != SIT && !burns(level, fire)) {
-            acts().start(UP);
-            return;
-        }
         if (gone % 20 == 10) for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(2, 1, 2))) WarmthManager.add(p, 1.5F);
         if (act == SIT && gone == 17) {
             say(MarshmallowLife.SIT_DOWN, 0.8F, 1);
@@ -206,6 +202,17 @@ public class MallowBear extends WildAnimal {
             say(MarshmallowLife.OFFER_SOUND, 0.7F, 1);
             offer(level);
         }
+    }
+
+    /** The fire burns, and it still sits as high as it has sat down. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) { return super.goesOn(level, act, gone) && (act == UP || fire == null || burns(level, fire) && Math.abs(getY() - seat.y) < 0.6); }
+
+    /** It gets up; if it was only just sitting down it need not. */
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        super.brokenOff(level, act);
+        if (act != SIT && act != UP && onGround()) acts().start(UP);
     }
 
     private void breath(ServerLevel level) {

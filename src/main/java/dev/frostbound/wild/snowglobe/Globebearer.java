@@ -21,6 +21,8 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -202,6 +204,19 @@ public class Globebearer extends WildMonster {
         SnowGlobe was = globe;
         globe = null;
         if (was != null && level() instanceof ServerLevel level) was.shatter(level, false);
+    }
+
+    /** Whoever has thrown it does not have it again because somebody has come back. */
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Laden", isLaden());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        entityData.set(LADEN, input.getBooleanOr("Laden", true));
     }
 
     @Override protected void playStepSound(BlockPos pos, BlockState state) { playSound(SnowglobeLife.STEP.get(), 0.5F, 0.9F); }

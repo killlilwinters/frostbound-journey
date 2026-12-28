@@ -851,7 +851,8 @@ SEEN = [dict(id='ten_hops', title='Ten Hops', text='Watch two Jackalopes settle 
         dict(id='high_noon', title='High Noon', text='Strike after the bell and before the Stranger', icon='stopped_watch')]
 TESTS = {'wild_praline_duel': 1600, 'wild_praline_alone': 300, 'wild_praline_no_line': 300, 'wild_praline_partner_dies': 700, 'wild_praline_both_faint': 1600, 'wild_praline_watcher': 1700,
          'wild_praline_won': 700, 'wild_praline_early': 700, 'wild_praline_late': 800, 'wild_praline_lag': 800, 'wild_praline_declined': 600, 'wild_praline_rude': 700, 'wild_praline_bell': 800, 'wild_praline_dodge': 800,
-         'wild_praline_ends': 600, 'wild_praline_settled': 1500, 'wild_praline_range': 300}
+         'wild_praline_ends': 600, 'wild_praline_settled': 1500, 'wild_praline_range': 300,
+         'wild_praline_ground': 900}
 
 
 def make():

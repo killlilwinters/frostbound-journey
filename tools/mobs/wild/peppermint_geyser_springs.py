@@ -521,7 +521,8 @@ ITEMS = {
 WORDS = {}
 SEEN = dict(id='right_on_time', title='Right on Time', text='Watch a Geyser Otter ride an eruption up, and come down again', icon='polished_pebble')
 TESTS = {'wild_geyser_ride': 1200, 'wild_geyser_ride_snow': 1200, 'wild_geyser_no_vent': 200, 'wild_geyser_no_way': 200, 'wild_geyser_hurt_lets_go': 900, 'wild_geyser_clock': 400, 'wild_geyser_cast_hits': 300, 'wild_geyser_cast_flies': 300, 'wild_geyser_cast_misses': 300,
-         'wild_geyser_cast_behind': 300, 'wild_geyser_burst': 500, 'wild_geyser_burst_near': 500, 'wild_geyser_wash': 300, 'wild_geyser_warm': 300, 'wild_geyser_friend': 200, 'wild_geyser_falls_off': 500, 'wild_geyser_several': 300, 'wild_geyser_ends': 200}
+         'wild_geyser_cast_behind': 300, 'wild_geyser_burst': 500, 'wild_geyser_burst_near': 500, 'wild_geyser_wash': 300, 'wild_geyser_warm': 300, 'wild_geyser_friend': 200, 'wild_geyser_falls_off': 500, 'wild_geyser_several': 300, 'wild_geyser_ends': 200,
+         'wild_geyser_vent_gone': 900}
 
 
 def make():

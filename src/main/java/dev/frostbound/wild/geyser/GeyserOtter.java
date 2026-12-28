@@ -88,11 +88,6 @@ public class GeyserOtter extends WildAnimal {
         Vec3 hole = Vec3.atBottomCenterOf(vent.above());
         int phase = Vents.phase(level, vent);
         if (act == PEER || act == WAIT || act == BRACE) {
-            if (!Vents.isVent(level, vent)) {
-                acts().stop();
-                over();
-                return;
-            }
             Vec3 aside = hole.subtract(position()).multiply(0.25, 0, 0.25);
             setDeltaMovement(aside.x, getDeltaMovement().y, aside.z);                                          // exactly over it
             if (act == PEER && gone == 12) playSound(GeyserLife.SNIFF.get(), 0.8F, 1);
@@ -138,6 +133,13 @@ public class GeyserOtter extends WildAnimal {
             if (gone == 5) playSound(GeyserLife.SHAKEN.get(), 0.7F, 1);
             if (gone % 2 == 0) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, (pool ? Blocks.ICE : Blocks.SNOW_BLOCK).defaultBlockState()), getX(), getY() + 0.4, getZ(), 6, 0.3, 0.15, 0.3, 0.1);
         }
+    }
+
+    /** Until it is on its way down everything it does takes the vent. If that is gone, so is the jet, and it falls; which does not hurt it. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        boolean jet = act == PEER || act == WAIT || act == BRACE || act == RISE || act == TURN || act == SURF;
+        return super.goesOn(level, act, gone) && (!jet || vent == null || Vents.isVent(level, vent));
     }
 
     private void water(ServerLevel level, int how, double wide) { level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + DRAUGHT + 0.1, getZ(), how, wide, 0.1, wide, 0.08); }

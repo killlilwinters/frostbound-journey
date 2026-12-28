@@ -82,6 +82,10 @@ public class SnowMacaque extends WildAnimal {
     /** It is in the water, or on its way in or out. */
     private @Nullable Vec3 held;
     private int soaked;
+    /** The towel is on nobody's head: this one has taken it off one, and has not put it on the other yet. */
+    private boolean inPaws;
+    /** Something has frightened it in the water, and it wants to get out: to there. */
+    private @Nullable Vec3 ashore;
 
     public SnowMacaque(EntityType<? extends SnowMacaque> type, Level level) { super(type, level); }
 
@@ -206,21 +210,23 @@ public class SnowMacaque extends WildAnimal {
             if (gone == 21) {
                 if (other == null || !other.hasTowel()) {
                     acts().stop();
-                    end();
+                    end(false);
                     return;
                 }
                 other.setTowel(false);
+                inPaws = true;
                 playSound(SnowglobeLife.STEAL.get(), 0.6F, 1);
             }
-            if (gone == 41) setTowel(true);
+            if (gone == 41) putOn();
         } else if (act == FEEL && gone == 22) playSound(SnowglobeLife.HUH.get(), 0.8F, 1);
         else if (act == LOOK && gone == 34) playSound(SnowglobeLife.HUH.get(), 0.9F, 0.8F);
         else if (act == RETAKE) {
             if (gone == 13 && other != null && other.hasTowel()) {
                 other.setTowel(false);
+                inPaws = true;
                 playSound(SnowglobeLife.STEAL.get(), 0.8F, 0.9F);
             }
-            if (gone == 26 && other != null) setTowel(true);
+            if (gone == 26 && inPaws) putOn();
         } else if (act == THROW && gone == 27 && other != null) {
             playSound(SnowglobeLife.THROW_BALL.get(), 0.8F, 1);
             other.acts().start(SNOWED);
@@ -273,7 +279,7 @@ public class SnowMacaque extends WildAnimal {
             held = null;
             acts().start(SHAKE);
             if (other != null && other.thief && other.soaked >= 9 && other.acts().is(SOAK)) other.acts().start(OUT);        // and the thief after it: one at a time
-        } else if (act == SHAKE) end();
+        } else if (act == SHAKE) end(false);
     }
 
     private void soak(ServerLevel level) {
@@ -304,20 +310,46 @@ public class SnowMacaque extends WildAnimal {
     }
 
     // ------------------------------------------------------------------------- and when something comes in between
-    /** The end of it, whichever. */
-    private void end() {
+    /** The rim, the warm water, and room above both. Once it is out and shakes itself it needs nothing any more. */
+    @Override public boolean goesOn(ServerLevel level, Act act, int gone) { return super.goesOn(level, act, gone) && (bath == null || act == SHAKE || bath.fits(level)); }
+
+    @Override public void brokenOff(ServerLevel level, Act act) { end(true); }
+
+    private void putOn() {
+        inPaws = false;
+        setTowel(true);
+    }
+
+    /** There is one towel, before and after. What a thief has only just taken goes back to where it was, if there is still somebody there; everything else is its own. */
+    private void settle() {
+        if (!inPaws) return;
+        if (thief && other != null && other.isAlive() && !other.isRemoved()) {
+            inPaws = false;
+            other.setTowel(true);
+        } else putOn();
+    }
+
+    /**
+     * The end of it, whichever.
+     *
+     * @param scared somebody was hurt, or something it takes is gone: then it is over for the other one as well, and whoever sits in the water gets out
+     */
+    private void end(boolean scared) {
+        settle();
         SnowMacaque was = other;
+        if (scared && held != null && bath != null) ashore = bath.rim();
         bath = null;
         other = null;
         held = null;
         thief = false;
-        if (was != null && was.other == this) was.leftAlone();
+        if (was != null && was.other == this) was.leftAlone(scared);
     }
 
     /** The other one is gone. If it sits in the water it sits there for a little longer; if it was still on its way it has forgotten what it wanted. */
-    private void leftAlone() {
+    private void leftAlone(boolean scared) {
+        settle();
         other = null;
-        if (held != null && !acts().is(STEAL)) {
+        if (!scared && held != null && !acts().is(STEAL)) {
             if (soaked < 9 && !acts().is(OUT) && !acts().is(ENTER)) {
                 soaked = 9;
                 acts().start(SOAK);
@@ -325,38 +357,42 @@ public class SnowMacaque extends WildAnimal {
             return;
         }
         errand().forget();
-        if (acts().busy() && !acts().is(SHAKE)) acts().stop();
-        end();
+        if (acts().busy() && (scared || !acts().is(SHAKE))) acts().stop();
+        end(scared);
     }
 
-    @Override protected void letItBe() { end(); }
+    @Override protected void letItBe() { end(false); }
 
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         if (tickCount % 200 == 7 && !hasHome()) water(level, blockPosition(), FAR, 1).stream().findFirst().ifPresent(w -> setHomeTo(w, 16));                // it stays with its spring
-        if (bath == null) return;
-        if (other != null && (!other.isAlive() || other.isRemoved() || other.other != this)) leftAlone();
-        else if (held != null && !acts().busy()) end();
-        else if (held != null && tickCount % 10 == 0 && !isBath(level, bath.water())) {                       // somebody has let the water out
-            acts().stop();
-            end();
+        if (ashore != null) {                                                                                  // on its own feet, the way it came
+            if (!isInLiquid()) {
+                ashore = null;
+                if (bath == null) errand().forget();
+            } else if (!errand().busy() && !goThen(ashore, null, () -> {})) ashore = null;
         }
+        if (bath == null) return;
+        if (other != null && (!other.isAlive() || other.isRemoved() || other.other != this)) leftAlone(true);
+        else if (held != null && !acts().busy()) end(false);
     }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        Bath was = held == null ? null : bath;
         boolean hurt = super.hurtServer(level, source, amount);
         if (!hurt) return false;
-        end();
-        if (was != null && isAlive()) goThen(was.rim(), null, () -> {});                                       // out of the water, the way it came
+        errand().forget();                                                                                     // on its way there, or to somebody's towel: at once, and not when it arrives
+        end(true);
         return true;
     }
 
     @Override
     public void remove(Entity.RemovalReason reason) {
-        if (!level().isClientSide()) end();
+        if (!level().isClientSide()) {
+            if (inPaws && reason.shouldSave()) putOn();                                                        // it has been saved with it
+            end(true);
+        }
         super.remove(reason);
     }
 
@@ -379,13 +415,14 @@ public class SnowMacaque extends WildAnimal {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
-        if (hasTowel()) spawnAtLocation(level, SnowglobeLife.BATH_TOWEL.get());
+        if (hasTowel() || inPaws) spawnAtLocation(level, SnowglobeLife.BATH_TOWEL.get());
+        inPaws = false;
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
-        output.putBoolean("towel", hasTowel());
+        output.putBoolean("towel", hasTowel() || inPaws);
     }
 
     @Override

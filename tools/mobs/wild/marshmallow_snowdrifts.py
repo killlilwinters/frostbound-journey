@@ -541,7 +541,8 @@ SEEN = [dict(id='black_otis', title='Black: Otis', text='Watch a Mallow Bear toa
         dict(id='golden_brown', title='Golden Brown: 20 Seconds', text='Bring a Mallow Bear by a fire a marshmallow, and get it back', icon='toasted_marshmallow_skewer')]
 TESTS = {'wild_marshmallow_bear': 900, 'wild_marshmallow_bear_no_fire': 200, 'wild_marshmallow_bear_goes_out': 500, 'wild_marshmallow_bear_guest': 700, 'wild_marshmallow_bear_guest_hurt': 500,
          'wild_marshmallow_tale_grows': 400, 'wild_marshmallow_tale_light': 500, 'wild_marshmallow_tale_catches': 500, 'wild_marshmallow_tale_torch': 500, 'wild_marshmallow_tale_seen': 500, 'wild_marshmallow_tale_friend': 500,
-         'wild_marshmallow_tale_let_go': 500, 'wild_marshmallow_tale_step': 500}
+         'wild_marshmallow_tale_let_go': 500, 'wild_marshmallow_tale_step': 500,
+         'wild_marshmallow_bear_offer_goes_out': 700, 'wild_marshmallow_tale_dug': 500, 'wild_marshmallow_tale_too_late': 500}
 
 
 def arms_picture():

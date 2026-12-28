@@ -3,6 +3,7 @@ package dev.frostbound.wild.snowglobe;
 import dev.frostbound.wild.Wild;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
@@ -29,6 +30,6 @@ public final class SnowglobeLife {
     private static DeferredHolder<SoundEvent, SoundEvent> macaque(String what) { return Wild.sound("entity.snow_macaque." + what); }
     private static DeferredHolder<SoundEvent, SoundEvent> bearer(String what) { return Wild.sound("entity.globebearer." + what); }
 
-    /** Everything is registered when this class is loaded, in its static fields; so there is nothing to do here. */
-    public static void load() {}
+    /** Everything is registered when this class is loaded, in its static fields. */
+    public static void load() { NeoForge.EVENT_BUS.addListener(PortersGlobe::hides); }
 }

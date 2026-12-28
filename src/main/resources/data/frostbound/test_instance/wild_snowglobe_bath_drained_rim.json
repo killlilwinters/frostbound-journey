@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_snowglobe",
+  "function": "frostbound:wild_snowglobe_bath_drained_rim",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 500,
+  "setup_ticks": 1,
+  "required": true,
+  "padding": 8
+}

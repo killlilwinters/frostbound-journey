@@ -25,6 +25,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -70,6 +71,8 @@ public class KegDog extends WildAnimal {
     private @Nullable Player charge;
     private boolean given;
     private int lying;
+    /** The snow it has its nose in. */
+    private @Nullable BlockPos dug;
     /** Made while the object is: it must not get a value here. */
     private Scent scent;
 
@@ -239,6 +242,11 @@ public class KegDog extends WildAnimal {
     }
 
     // ------------------------------------------------------------------------- what else has been lost
+    private void sniff(BlockPos where) {
+        dug = where;
+        acts().start(SNIFF);
+    }
+
     @Override
     public boolean perform(ServerLevel level) {
         if (acts().busy() || errand().busy() || scent.on() || isBaby() || !onGround()) return false;
@@ -248,9 +256,10 @@ public class KegDog extends WildAnimal {
             BlockPos p = blockPosition().offset(random.nextInt(15) - 7, 2, random.nextInt(15) - 7);
             for (int down = 0; down < 5; down++, p = p.below()) {
                 if (!snow(level, p)) continue;
+                BlockPos here = p;
                 Vec3 place = Vec3.atBottomCenterOf(p), ahead = place.subtract(position()).multiply(1, 0, 1);
-                if (scent.follow(level, place, () -> acts().start(SNIFF))) return true;
-                if (k > 15 && goThen(place, place.add(ahead.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : ahead.normalize()), () -> acts().start(SNIFF))) {               // no room to wind: then straight there
+                if (scent.follow(level, place, () -> sniff(here))) return true;
+                if (k > 15 && goThen(place, place.add(ahead.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : ahead.normalize()), () -> sniff(here))) {               // no room to wind: then straight there
                     acts().start(TRACK);
                     return true;
                 }
@@ -348,7 +357,6 @@ public class KegDog extends WildAnimal {
                 pour(level, charge);
                 if (charge instanceof ServerPlayer p) Advances.grant(List.of(p), "found_by_the_keg");
             }
-            if (act == WARM && gone % 10 == 9 && charge != null && (!charge.isAlive() || charge.level() != level || distanceToSqr(charge) > 9)) acts().start(UP);              // they have got up and gone on. So does it
         }
     }
 
@@ -375,7 +383,32 @@ public class KegDog extends WildAnimal {
         }
     }
 
-    /** Hurt, or called away: what it carried lies there, and whom it lay beside it comes back to. */
+    /** It digs where there is snow, and lies beside somebody who is there. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        if (act == SNIFF || act == DIG || act == FIND) return dug == null || snow(level, dug);
+        return act != LIE && act != WARM && act != GIVE || charge != null && charge.isAlive() && charge.level() == level && (act != WARM || distanceToSqr(charge) <= 9);
+    }
+
+    /** They have got up and gone on. So does it. */
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        super.brokenOff(level, act);
+        if ((act == WARM || act == GIVE) && onGround()) acts().start(UP);
+    }
+
+    /** Whoever strikes it does not want it there, and it leaves them alone for a minute. If it was somebody else it comes back to them, but not at once. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (!hurt) return false;
+        scent.lose();
+        if (charge != null) enough(charge, source.getEntity() == charge ? 1200 : 200);
+        return true;
+    }
+
+    /** Hurt, or called away: what it carried lies there. */
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);

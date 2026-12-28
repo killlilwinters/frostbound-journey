@@ -245,6 +245,16 @@ public class TallTale extends WildMonster {
         } else if (act == BURNT && gone % 4 == 0 && gone < 44) level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + getBbHeight() * 0.6, getZ(), 2, 0.3, getBbHeight() * 0.3, 0.3, 0.01);
     }
 
+    /** Somebody to reach for, and under the arms the ground they were laid on. Whom it holds it looks after every tick: {@link #hold}. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        if (act == CREEP && (getTarget() == null || !getTarget().isAlive())) return false;
+        return act != CREEP && act != HOLD || arms == null || arms.lie();
+    }
+
+    @Override protected void letItBe() { letGo(); }
+
     private Vec3 tipOver() { return position().add(Vec3.directionFromRotation(0, yBodyRot).scale(1.5)).add(0, 0.5, 0); }
 
     private void turnTo(Vec3 what) {

@@ -41,6 +41,12 @@ public final class TrainTrials {
         tests.register("wild_train_switch_wall", () -> TrainTrials::wall);
         tests.register("wild_train_switch_dies", () -> TrainTrials::dies);
         tests.register("wild_train_switch_pain", () -> TrainTrials::pain);
+        tests.register("wild_train_dog_kicked", () -> TrainTrials::kicked);
+        tests.register("wild_train_dog_no_snow", () -> TrainTrials::noSnow);
+        tests.register("wild_train_dog_scent_hurt", () -> TrainTrials::scentHurt);
+        tests.register("wild_train_dog_too_late", () -> TrainTrials::tooLate);
+        tests.register("wild_train_switch_dug", () -> TrainTrials::dug);
+        tests.register("wild_train_switch_blocked", () -> TrainTrials::blocked);
     }
 
     // ------------------------------------------------------------------------- the dog
@@ -137,6 +143,60 @@ public final class TrainTrials {
             .thenWaitUntil(() -> t.assertFalse(dog.getMainHandItem().isEmpty(), "It finds nothing"))
             .thenExecute(() -> dog.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 1))
             .thenWaitUntil(() -> t.assertTrue(lies(t).size() == 1 && dog.getMainHandItem().isEmpty(), "It is gone"))
+            .thenSucceed();
+    }
+
+    private static boolean lies(KegDog dog) { return dog.acts().is(KegDog.LIE) || dog.acts().is(KegDog.GIVE) || dog.acts().is(KegDog.WARM); }
+
+    /** Whoever does not want it there strikes it, and it does not come back for more. */
+    private static void kicked(GameTestHelper t) {
+        KegDog dog = dog(t, new BlockPos(4, 2, 7));
+        ServerPlayer player = lost(t, new Vec3(9.5, 2, 7.5), 5);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(dog.acts().is(KegDog.GIVE) || dog.acts().is(KegDog.WARM), "It does not come"))
+            .thenExecute(() -> {
+                dog.hurtServer(t.getLevel(), t.getLevel().damageSources().playerAttack(player), 1);
+                t.assertTrue(dog.charge() == null && !dog.acts().busy(), "It does not mind");
+            })
+            .thenExecuteFor(160, () -> t.assertTrue(dog.charge() == null && !lies(dog), "It comes back"))
+            .thenExecute(() -> CitadelTests.leave(player))
+            .thenSucceed();
+    }
+
+    /** They do not live to be warm. It does not lie beside nobody. */
+    private static void tooLate(GameTestHelper t) {
+        KegDog dog = dog(t, new BlockPos(4, 2, 7));
+        ServerPlayer player = lost(t, new Vec3(9.5, 2, 7.5), 5);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(dog.acts().is(KegDog.WARM), "It does not come"))
+            .thenExecute(() -> player.hurtServer(t.getLevel(), t.getLevel().damageSources().genericKill(), 1000))
+            .thenIdle(10)
+            .thenExecute(() -> t.assertTrue(dog.charge() == null && !lies(dog), "It lies there for nobody: " + dog.acts().now()))
+            .thenExecute(() -> CitadelTests.leave(player))
+            .thenSucceed();
+    }
+
+    /** It digs, and there is no snow any more. */
+    private static void noSnow(GameTestHelper t) {
+        KegDog dog = dog(t, new BlockPos(7, 2, 7));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(dog.onGround() && dog.perform(t.getLevel()), "It finds no snow"))
+            .thenWaitUntil(() -> t.assertTrue(dog.acts().is(KegDog.DIG), "It never digs: " + dog.acts().now()))
+            .thenExecute(() -> WildTests.floor(t, Blocks.STONE))
+            .thenIdle(10)
+            .thenExecute(() -> t.assertTrue(!dog.acts().busy() && dog.getMainHandItem().isEmpty(), "It digs in stone: " + dog.acts().now()))
+            .thenSucceed();
+    }
+
+    /** Hurt while it stands there and asks the wind: it has lost the scent for good. */
+    private static void scentHurt(GameTestHelper t) {
+        KegDog dog = dog(t, new BlockPos(3, 2, 3));
+        Vec3 to = t.absoluteVec(new Vec3(10.5, 2, 9.5));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(dog.onGround() && dog.scent().follow(t.getLevel(), to, () -> dog.acts().start(KegDog.SNIFF)), "There is no way to wind"))
+            .thenWaitUntil(() -> t.assertTrue(dog.acts().is(KegDog.WIND), "It never asks the wind"))
+            .thenExecute(() -> dog.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 1))
+            .thenExecuteFor(60, () -> t.assertTrue(!dog.scent().on() && !dog.acts().busy(), "It goes on: " + dog.acts().now()))
             .thenSucceed();
     }
 
@@ -310,6 +370,36 @@ public final class TrainTrials {
             .thenWaitUntil(() -> t.assertTrue(man.acts().is(TheSwitchman.WAIT) && slow(one), "He sends no train: " + man.acts().now()))
             .thenIdle(6)
             .thenExecute(() -> man.kill(t.getLevel()))
+            .thenIdle(20)
+            .thenExecute(() -> {
+                nothingLeft(t, one);
+                t.assertTrue(one.getHealth() == one.getMaxHealth(), "The train has come all the same");
+            })
+            .thenSucceed();
+    }
+
+    /** The ground under the last of the rails is dug away. */
+    private static void dug(GameTestHelper t) { broken(t, false); }
+
+    /** Somebody puts a stone on them. */
+    private static void blocked(GameTestHelper t) { broken(t, true); }
+
+    private static void broken(GameTestHelper t, boolean stone) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        TheSwitchman man = man(t);
+        Villager one = person(t, VICTIM);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(begins(t, man, one), "There is no room for rails"))
+            .thenWaitUntil(() -> t.assertTrue(man.acts().is(TheSwitchman.WAIT) && slow(one), "He sends no train: " + man.acts().now()))
+            .thenExecute(() -> {
+                BlockPos last = man.track().blocks(IceTrack.OUT).getLast();
+                t.getLevel().setBlockAndUpdate(stone ? last : last.below(), (stone ? Blocks.STONE : Blocks.AIR).defaultBlockState());
+            })
+            .thenIdle(10)
+            .thenExecute(() -> {
+                t.assertFalse(man.acts().busy(), "He waits for a train that cannot come: " + man.acts().now());
+                man.setTarget(null);
+            })
             .thenIdle(20)
             .thenExecute(() -> {
                 nothingLeft(t, one);
