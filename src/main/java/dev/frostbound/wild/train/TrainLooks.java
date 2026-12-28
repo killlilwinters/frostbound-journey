@@ -114,10 +114,14 @@ public final class TrainLooks {
 
     /** One sees through it, and its lamps shine by themselves. */
     private static final class PaleRenderer<R extends EntityRenderState & GeoRenderState> extends GeoEntityRenderer<PaleTrain, R> {
-        private static final DataTicket<Float> THERE = DataTicket.create("frostbound_pale_train_there", Float.class), SLOPE = DataTicket.create("frostbound_pale_train_slope", Float.class);
+        private static final DataTicket<Float> THERE = DataTicket.create("frostbound_pale_train_there", Float.class), SLOPE = DataTicket.create("frostbound_pale_train_slope", Float.class),
+            ROLLED = DataTicket.create("frostbound_pale_train_rolled", Float.class);
+        private static final String[] WHEELS = {"wheel_r0", "wheel_l0", "wheel_r1", "wheel_l1", "wheel_r2", "wheel_l2"};
+        private final float radius;
 
         PaleRenderer(EntityRendererProvider.Context context, EntityType<? extends PaleTrain> type, boolean lamps) {
             super(context, type);
+            radius = lamps ? 0.25F : 0.1875F;
             if (lamps) withRenderLayer(new AutoGlowingGeoLayer<>(this));
         }
 
@@ -131,6 +135,7 @@ public final class TrainLooks {
         public void addRenderData(PaleTrain train, @Nullable Void related, R state, float partialTick) {
             super.addRenderData(train, related, state, partialTick);
             state.addGeckolibData(SLOPE, train.getXRot(partialTick));
+            state.addGeckolibData(ROLLED, train.rolled(partialTick));
         }
 
         @Override
@@ -138,6 +143,11 @@ public final class TrainLooks {
             super.adjustModelBonesForRender(pass, bones);
             Float slope = pass.renderState().getGeckolibData(SLOPE);
             if (slope != null) GeoRenderers.turn(bones, "root", -slope * Mth.DEG_TO_RAD, 0, 0);
+            Float rolled = pass.renderState().getGeckolibData(ROLLED);
+            if (rolled == null) return;
+            float turn = rolled / radius % Mth.TWO_PI;                                                              // as far as it has come, and not a hair farther
+            for (String wheel : WHEELS) GeoRenderers.turn(bones, wheel, turn, 0, 0);
+            for (String rod : new String[] {"rod_r", "rod_l"}) bones.ifPresent(rod, b -> b.setTranslateY(b.getTranslateY() + 1.5F * Mth.cos(turn) - 1.5F).setTranslateZ(b.getTranslateZ() - 1.5F * Mth.sin(turn)));
         }
     }
 

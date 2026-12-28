@@ -358,20 +358,21 @@ def moves_of_the_switchman(r):
 
     # up with it, and down into the ground. It stands there by itself: from then on it is not in his hand any more
     SHOWS = {'arm_l': (-84, 0, -8), 'lantern': (84, 0, 0)}
-    a = r.anim('attack.plant', 1.6, HOLD)
-    poses(a, [(0, {}), (.45, {'arm_r': (-128, 0, 0), 'torso': (-7, 0, 0), 'stand': (128, 0, 0)}), (.62, {'arm_r': (-132, 0, 0), 'torso': (-8, 0, 0), 'stand': (132, 0, 0)}), (.78, {'arm_r': (-34, 0, 0), 'torso': (16, 0, 0), 'stand': (18, 0, 0)}), (1.0, {'arm_r': (-34, 0, 0), 'torso': (16, 0, 0), 'stand': (18, 0, 0)}), (1.35, {**SHOWS, 'arm_r': (-4, 0, 0)}), (1.6, SHOWS)])
-    a.scale('stand', (0, WHOLE), (.8, WHOLE), (.84, NONE), (1.6, NONE))
+    a = r.anim('attack.plant', 1.6, HOLD)                                                   # like a spear: back with it, and it stands in the ground two paces off
+    poses(a, [(0, {}), (.36, {'arm_r': (-138, 0, 10), 'torso': (-9, -24, 0), 'stand': (112, 0, 0), 'head': (0, 20, 0), 'leg_l': (-16, 0, 0), 'leg_r': (12, 0, 0)}), (.5, {'arm_r': (-144, 0, 10), 'torso': (-11, -27, 0), 'stand': (116, 0, 0), 'head': (0, 23, 0), 'leg_l': (-20, 0, 0), 'leg_r': (14, 0, 0)}),
+              (.66, {'arm_r': (-62, -10, 0), 'torso': (14, 18, 0), 'stand': (40, 0, 0), 'head': (-6, -14, 0), 'leg_l': (-20, 0, 0), 'leg_r': (18, 0, 0)}), (.82, {'arm_r': (-40, -10, 0), 'torso': (18, 22, 0), 'head': (-8, -17, 0), 'leg_l': (-20, 0, 0), 'leg_r': (20, 0, 0)}), (1.02, {'arm_r': (-36, -8, 0), 'torso': (15, 18, 0), 'head': (-6, -14, 0), 'leg_l': (-14, 0, 0), 'leg_r': (12, 0, 0)}), (1.38, {**SHOWS, 'arm_r': (-4, 0, 0)}), (1.6, SHOWS)])
+    a.scale('stand', (0, WHOLE), (.65, WHOLE), (.651, NONE), (1.6, NONE))
     # clear, clear, clear
-    a = act('attack.signal', 1.6, True, False)
-    a.wave('arm_l', (0, 34, 0), base=(-84, 0, -8), steps=8).wave('lantern', (0, 0, 20), base=(84, 0, 0), phase=.2).wave('torso', (0, 7, 0), base=(-2, 0, 0)).wave('head', (0, -5, 0), base=(-4, 0, 0))
+    a = act('attack.signal', 1.4, True, False)
+    a.wave('arm_l', (0, 34, 0), base=(-84, 0, -8), steps=8).wave('lantern', (0, 0, 20), base=(84, 0, 0)).wave('torso', (0, 7, 0)).wave('head', (0, -5, 0))
     a = act('attack.whistle', 1.0, HOLD, False)                                           # he has no lips. It whistles all the same
     poses(a, [(0, SHOWS), (.25, {**SHOWS, 'arm_r': (-118, 26, 0), 'head': (-10, 0, 0), 'torso': (-5, 0, 0)}), (.75, {**SHOWS, 'arm_r': (-118, 26, 0), 'head': (-14, 0, 0), 'torso': (-7, 0, 0)}), (1.0, SHOWS)])
     a = act('attack.wait', 2.0, True, False)
     poses(a, [(0, SHOWS), (2.0, SHOWS)], but=('lantern', 'torso'))
     a.wave('lantern', (3, 0, 4), base=(84, 0, 0)).wave('torso', (.8, 0, 0))
     a = act('misc.pull', 1.0, HOLD, False)
-    poses(a, [(0, SHOWS), (.35, {'arm_r': (-40, 0, 0), 'torso': (15, 0, 0)}), (.6, {'arm_r': (-44, 0, 0), 'torso': (17, 0, 0)}), (.8, {'arm_r': (-60, 0, 0), 'torso': (-5, 0, 0)}), (1.0, {})])
-    a.scale('stand', (0, NONE), (.42, NONE), (.46, WHOLE), (1.0, WHOLE))
+    poses(a, [(0, SHOWS), (.25, {'arm_r': (-78, -10, 0), 'torso': (6, 12, 0), 'stand': (60, 0, 0)}), (.4, {'arm_r': (-74, -10, 0), 'torso': (6, 12, 0), 'stand': (60, 0, 0)}), (.5, {'arm_r': (-52, 0, 0), 'torso': (-7, -8, 0), 'stand': (44, 0, 0)}), (.75, {'arm_r': (-14, 0, 0), 'torso': (2, 0, 0), 'stand': (12, 0, 0)}), (1.0, {})])
+    a.scale('stand', (0, NONE), (.4, NONE), (.401, WHOLE), (1.0, WHOLE))
 
     # it was for him, then
     a = act('misc.struck', 3.4, HOLD, False)

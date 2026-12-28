@@ -33,11 +33,13 @@ import org.jspecify.annotations.Nullable;
  * friend who does it while one is running. Or hit him so hard that he forgets about it.
  */
 public class TheSwitchman extends WildMonster {
-    static final Act SWING = Act.moving("attack.swing", 20), PLANT = Act.still("attack.plant", 32), SIGNAL = Act.looping("attack.signal", 56, true), WHISTLE = Act.still("attack.whistle", 20), WAIT = Act.looping("attack.wait", 90, true),
+    static final Act SWING = Act.moving("attack.swing", 20), PLANT = Act.still("attack.plant", 32), SIGNAL = Act.looping("attack.signal", 56, true), WHISTLE = Act.still("attack.whistle", 20), WAIT = Act.looping("attack.wait", 120, true),
         PULL = Act.still("misc.pull", 20), STRUCK = Act.still("misc.struck", 68);
     /** How far beside him the points lie, how long the trunk before them is, and how much farther than its victim the train goes. */
     static final int BESIDE = 3, TRUNK = 6, BEYOND = 4;
     private static final int MOST = 18;
+    /** When the lever leaves his hand. It stands in the ground {@link SwitchLever#FLIGHT} ticks later. */
+    private static final int THROWS = 13;
     private static final float ENOUGH = 10;
 
     private @Nullable Plan plan;
@@ -236,8 +238,11 @@ public class TheSwitchman extends WildMonster {
                 acts().stop();
                 return;
             }
-            if (gone == 16) plant(level, plan);
-            else if (gone > 16 && track != null) {
+            if (gone == THROWS) plant(level, plan);
+            else if (gone == THROWS + SwitchLever.FLIGHT) {
+                track = IceTrack.lay(level, this, plan.trunk.getFirst());
+                heading = plan.way;
+            } else if (track != null) {
                 int trunk = track.trunk(), back = track.blocks(IceTrack.BACK).size();
                 if (trunk < plan.trunk.size() - 1) track.add(IceTrack.TRUNK, plan.way, plan.trunk.get(trunk + 1).getY() - plan.trunk.get(trunk).getY());
                 else if (back < plan.home.size()) track.add(IceTrack.BACK, plan.side.getOpposite(), plan.home.get(back).getY() - (back == 0 ? plan.trunk.getLast() : plan.home.get(back - 1)).getY());
@@ -256,11 +261,12 @@ public class TheSwitchman extends WildMonster {
             }
             if (gone > 5 && gone % 3 == 0) mark(level);
         } else if (act == WAIT) {
-            if (gone == 0) for (double behind : new double[] {0, 2.5, 4.6}) train.add(PaleTrain.send(level, this, track, behind));
+            if (gone == 0) for (double behind : new double[] {0, 2.5, 4.6}) train.add(PaleTrain.send(level, this, track, behind, train.isEmpty() ? null : train.getFirst()));
             if (gone == 1) level.playSound(null, track.first(), TrainLife.HORN.get(), getSoundSource(), 2, 1);
             if (gone < 20 && gone % 3 == 0) mark(level);
             if (gone > 5 && train.stream().allMatch(PaleTrain::isRemoved)) {
-                boolean stands = lever != null;
+                boolean stands = lever != null && !lever.isRemoved();
+                if (stands) lever.comeBack();
                 clear();
                 if (stands) acts().start(PULL);
                 else acts().stop();
@@ -275,12 +281,12 @@ public class TheSwitchman extends WildMonster {
     }
 
     private void plant(ServerLevel level, Plan where) {
-        lever = SwitchLever.plant(level, this, Vec3.atBottomCenterOf(where.lever));
-        track = IceTrack.lay(level, this, where.trunk.getFirst());
-        heading = where.way;
-        playSound(TrainLife.PLANT.get(), 1.2F, 1);
-        level.sendParticles(ParticleTypes.SNOWFLAKE, lever.getX(), lever.getY() + 0.2, lever.getZ(), 20, 0.4, 0.1, 0.4, 0.05);
+        lever = SwitchLever.plant(level, this, hand(), Vec3.atBottomCenterOf(where.lever));
+        playSound(TrainLife.SWING.get(), 0.8F, 0.8F);
     }
+
+    /** Where the foot of the staff is when he holds it out. */
+    Vec3 hand() { return position().add(new Vec3(-0.4, 0.3, 0.5).yRot(-yBodyRot * Mth.DEG_TO_RAD)); }
 
     private void stopIt() {
         clear();
@@ -323,12 +329,12 @@ public class TheSwitchman extends WildMonster {
     }
 
     /** Is the lever in his hand? */
-    boolean armed() { return !(acts().is(PLANT) && acts().gone() > 16 || acts().is(SIGNAL) || acts().is(WHISTLE) || acts().is(WAIT) || acts().is(STRUCK)); }
+    boolean armed() { return !(acts().is(PLANT) && acts().gone() >= THROWS || acts().is(SIGNAL) || acts().is(WHISTLE) || acts().is(WAIT) || acts().is(STRUCK)); }
 
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        if (track != null && !acts().busy()) clear();
+        if ((track != null || lever != null) && !acts().busy()) clear();
     }
 
     @Override protected void playStepSound(BlockPos pos, BlockState state) { playSound(TrainLife.STEP.get(), 0.3F, 0.9F + random.nextFloat() * 0.2F); }

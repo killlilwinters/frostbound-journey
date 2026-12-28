@@ -17,6 +17,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -30,11 +31,15 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** The 11:53, or as much of it as has come: an engine and two wagons one can see through. It runs where the {@link IceTrack} goes and is gone where that ends. Whoever is in the way it takes along to there, and never farther. */
+/** The 11:53, or as much of it as has come: an engine and two wagons one can see through. It runs where the {@link IceTrack} goes. Where that ends it brakes, stands there for a moment,
+ * and then it is not there any more. Whoever is in the way it takes along to there, and never farther. The engine leads; the wagons do what it does. */
 public class PaleTrain extends Entity implements GeoEntity {
     static final double SPEED = 0.55;
+    /** How much slower it gets in a tick when it brakes, how far before the last of the rails it comes to a stop, and for how long it stands there and then fades. */
+    private static final double BRAKES = 0.042, STOP = 0.3;
+    private static final int STANDS = 14, FADES = 16, BREAKS_OFF = 12;
     private static final EntityDataAccessor<Float> THERE = SynchedEntityData.defineId(PaleTrain.class, EntityDataSerializers.FLOAT);
-    private static final RawAnimation ROLLS = RawAnimation.begin().thenLoop("move.roll");
+    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
     /** Somebody is swept along for no longer than this. */
     private static final int LONGEST = 24;
 
@@ -43,7 +48,12 @@ public class PaleTrain extends Entity implements GeoEntity {
     private @Nullable IceTrack track;
     private List<IceTrack.Cell> way = List.of();
     private double gone;
-    private boolean decided, engine;
+    private boolean decided, engine, leaves;
+    private @Nullable PaleTrain lead;
+    private double behind, speed = SPEED;
+    private int stood, faded;
+    /** How far it has rolled, on the client: its wheels turn by that and by nothing else. */
+    private float rolled, rolledBefore;
     private final Map<LivingEntity, Integer> swept = new HashMap<>();
     private final Set<LivingEntity> hit = new HashSet<>();
 
@@ -53,11 +63,13 @@ public class PaleTrain extends Entity implements GeoEntity {
     }
 
     /** @param behind how far behind the engine it runs: nought for the engine itself */
-    static PaleTrain send(ServerLevel level, TheSwitchman man, IceTrack track, double behind) {
+    static PaleTrain send(ServerLevel level, TheSwitchman man, IceTrack track, double behind, @Nullable PaleTrain lead) {
         PaleTrain one = new PaleTrain(behind == 0 ? TrainLife.PALE_ENGINE.get() : TrainLife.PALE_WAGON.get(), level);
         one.man = man;
         one.track = track;
         one.engine = behind == 0;
+        one.lead = lead;
+        one.behind = behind;
         one.gone = -behind;
         one.way = track.way(IceTrack.OUT);
         one.place(0);
@@ -69,6 +81,11 @@ public class PaleTrain extends Entity implements GeoEntity {
 
     /** How much of it is there: it comes out of nothing and goes into nothing. */
     float there() { return entityData.get(THERE); }
+
+    float rolled(float partialTick) { return Mth.lerp(partialTick, rolledBefore, rolled); }
+
+    /** Does it stand at the end of the rails? */
+    boolean stands() { return speed == 0; }
 
     private void place(double at) {
         int k = Math.clamp((int) at, 0, way.size() - 1);
@@ -82,25 +99,41 @@ public class PaleTrain extends Entity implements GeoEntity {
 
     @Override
     public void tick() {
+        Vec3 before = position();
         super.tick();
-        if (!(level() instanceof ServerLevel level)) return;
-        if (man == null || !man.isAlive() || track == null || track.isRemoved() || track.melts()) {
-            vanish(level);
+        if (!(level() instanceof ServerLevel level)) {
+            rolledBefore = rolled;
+            double far = position().distanceTo(before);
+            if (far < 2) rolled += (float) far;                                                                    // more than that is no rolling: it has only just been put there
             return;
         }
-        if (!decided && gone >= track.trunk() - 0.5) {
-            decided = true;
-            way = track.way(track.set() ? IceTrack.BACK : IceTrack.OUT);
+        if (lead != null && lead.isRemoved()) {
+            discard();
+            return;
         }
-        gone += SPEED;
+        if (man == null || !man.isAlive() || track == null || track.isRemoved() || track.melts() || lead != null && lead.leaves) leaves = true;                 // whoever has called it is gone, and so it goes too
+        if (lead != null) follow(lead);
+        else drive();
         double far = way.size() - gone;
-        if (far <= 0) {
+        if (faded >= (leaves ? BREAKS_OFF : FADES)) {
             vanish(level);
             return;
         }
-        entityData.set(THERE, (float) Math.clamp(Math.min(gone / 2.5, far / 2), 0, 1));
+        entityData.set(THERE, (float) (Math.clamp(gone / 2.5, 0, 1) * (1 - faded / (double) (leaves ? BREAKS_OFF : FADES))));
         place(Math.max(0, gone));
-        if (gone <= 0) return;
+        if (gone <= 0 || leaves) {
+            if (leaves) letGo(1);
+            return;
+        }
+        if (speed == 0) {
+            letGo(0.45);
+            if (engine && stood == 1) playSound(SoundEvents.FIRE_EXTINGUISH, 0.5F, 0.6F);
+            if (engine && stood < 10 && stood % 2 == 1) for (int side = -1; side <= 1; side += 2) {
+                Vec3 out = Vec3.directionFromRotation(0, getYRot() + side * 90);
+                level.sendParticles(ParticleTypes.CLOUD, getX() + out.x * 0.6, getY() + 0.3, getZ() + out.z * 0.6, 0, out.x, 0.1, out.z, 0.12);
+            }
+            return;
+        }
         if (engine) {
             if (tickCount % 8 == 1) playSound(TrainLife.TRAIN.get(), 1.4F, 1);
             if (tickCount % 2 == 0) level.sendParticles(ParticleTypes.WHITE_SMOKE, getX(), getY() + 1.7, getZ(), 2, 0.1, 0.1, 0.1, 0.02);
@@ -108,6 +141,36 @@ public class PaleTrain extends Entity implements GeoEntity {
         if (tickCount % 2 == 0) level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.1, getZ(), 2, 0.4, 0.05, 0.4, 0.02);
         strike(level);
         sweep(level, far);
+    }
+
+    /** At the points it is decided where it goes. Before the last of the rails it gets slower, as heavy things do. */
+    private void drive() {
+        if (!decided && track != null && gone >= track.trunk() - 0.5) {
+            decided = true;
+            way = track.way(track.set() ? IceTrack.BACK : IceTrack.OUT);
+        }
+        double far = way.size() - STOP - gone;
+        speed = far < 0.02 ? 0 : Math.min(far, Math.clamp(Math.sqrt(2 * BRAKES * far), 0.03, SPEED));
+        gone += speed;
+        if (speed == 0) stood++;
+        if (leaves || stood > STANDS) faded++;
+    }
+
+    private void follow(PaleTrain first) {
+        decided = first.decided;
+        way = first.way;
+        speed = first.speed;
+        gone = first.gone - behind;
+        stood = first.stood;
+        faded = first.faded;
+    }
+
+    private void letGo(double keeps) {
+        for (LivingEntity one : swept.keySet()) {
+            one.setDeltaMovement(one.getDeltaMovement().multiply(keeps, 1, keeps));
+            one.needsSync = true;
+        }
+        swept.clear();
     }
 
     private void strike(ServerLevel level) {
@@ -127,15 +190,15 @@ public class PaleTrain extends Entity implements GeoEntity {
     private void sweep(ServerLevel level, double far) {
         swept.entrySet().removeIf(e -> {
             LivingEntity one = e.getKey();
-            if (!one.isAlive() || one.isRemoved() || one.level() != level || one.isPassenger() || e.getValue() > LONGEST || far < 1.6 || one.distanceToSqr(this) > 9) {
-                one.setDeltaMovement(one.getDeltaMovement().multiply(0.2, 1, 0.2));
+            if (!one.isAlive() || one.isRemoved() || one.level() != level || one.isPassenger() || e.getValue() > LONGEST || far < 1 || one.distanceToSqr(this) > 9) {
+                one.setDeltaMovement(one.getDeltaMovement().multiply(0.45, 1, 0.45));
                 one.needsSync = true;
                 return true;
             }
             e.setValue(e.getValue() + 1);
             int k = Math.clamp((int) (gone + 1), 0, way.size() - 1);
             Vec3 to = way.get(k).on(Math.clamp(gone + 1 - k, 0, 1)).subtract(one.position());
-            double flat = Math.max(0.01, to.horizontalDistance()), fast = Math.min(flat, SPEED * 1.15) / flat;
+            double flat = Math.max(0.01, to.horizontalDistance()), fast = Math.min(flat, speed * 1.15) / flat;
             one.setDeltaMovement(to.x * fast, to.y > 0.3 && one.onGround() ? 0.42 : Math.min(one.getDeltaMovement().y, 0.15), to.z * fast);
             one.fallDistance = 0;
             one.needsSync = true;
@@ -144,12 +207,8 @@ public class PaleTrain extends Entity implements GeoEntity {
     }
 
     private void vanish(ServerLevel level) {
-        for (LivingEntity one : swept.keySet()) {
-            one.setDeltaMovement(one.getDeltaMovement().multiply(0.2, 1, 0.2));
-            one.needsSync = true;
-        }
-        level.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.7, getZ(), 14, 0.4, 0.4, 0.4, 0.03);
-        level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.7, getZ(), 20, 0.4, 0.4, 0.4, 0.05);
+        letGo(0.2);
+        level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.7, getZ(), 12, 0.4, 0.4, 0.4, 0.05);
         discard();
     }
 
@@ -158,7 +217,7 @@ public class PaleTrain extends Entity implements GeoEntity {
     @Override protected void readAdditionalSaveData(ValueInput input) {}
     @Override protected void addAdditionalSaveData(ValueOutput output) {}
 
-    @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) { controllers.add(new AnimationController<PaleTrain>("wheels", 0, test -> test.setAndContinue(ROLLS))); }
+    @Override public void registerControllers(AnimatableManager.ControllerRegistrar controllers) { controllers.add(new AnimationController<PaleTrain>("idle", 0, test -> test.setAndContinue(IDLE))); }
 
     @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return geoCache; }
 }

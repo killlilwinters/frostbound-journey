@@ -121,6 +121,6 @@ final class Curious extends Goal {
     /** Would this one come? Something of a size that fits, that belongs to nobody and has nothing else to do. */
     static boolean innocent(LivingEntity one) {
         return one instanceof Animal a && a.isAlive() && !a.isBaby() && a.onGround() && a.getBbWidth() <= 1 && !a.isLeashed() && !a.isPassenger() && !a.isVehicle() && !a.isInLove() && a.hurtTime == 0
-            && !(a instanceof TamableAnimal pet && pet.isTame()) && !(a instanceof Performer) && a.getNavigation() instanceof GroundPathNavigation;
+            && !(a instanceof TamableAnimal pet && pet.isTame()) && !(a instanceof ChandelierJelly) && !(a instanceof Performer busy && busy.acts().busy()) && a.getNavigation() instanceof GroundPathNavigation;
     }
 }
