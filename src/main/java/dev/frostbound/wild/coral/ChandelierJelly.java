@@ -42,6 +42,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class ChandelierJelly extends WildAnimal {
     private static final int LONG = 2000;
+    /** It is there and waits for the others, its arms still down. */
+    static final Act WAIT = Act.looping("misc.idle", LONG, true);
     static final Act SPREAD = Act.still("misc.spread", 24), HANG = Act.looping("misc.hang", LONG, true), FLARE = Act.still("misc.flare", 16), DUD = Act.still("misc.dud", 48), NUDGE = Act.still("misc.nudge", 28),
         START = Act.still("misc.start", 24), FOLD = Act.still("misc.fold", 24);
     /** What it holds on to: nothing, the one in the middle above it, or the long string. */
@@ -49,7 +51,9 @@ public class ChandelierJelly extends WildAnimal {
     private static final EntityDataAccessor<Boolean> LIT = SynchedEntityData.defineId(ChandelierJelly.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> PLACE = SynchedEntityData.defineId(ChandelierJelly.class, EntityDataSerializers.INT), BOUNCES = SynchedEntityData.defineId(ChandelierJelly.class, EntityDataSerializers.INT);
     private static final RawAnimation DIM = RawAnimation.begin().thenLoop("light.dim"), BRIGHT = RawAnimation.begin().thenLoop("light.lit");
-    private static final RawAnimation[] JOINS = {RawAnimation.begin().thenLoop("join.none"), RawAnimation.begin().thenLoop("join.ring"), RawAnimation.begin().thenLoop("join.low")};
+    /** The string grows until it has reached whatever it holds on to, and is drawn in again. */
+    private static final RawAnimation[] JOINS = {RawAnimation.begin().thenLoop("join.none"), RawAnimation.begin().thenPlay("join.ring_on").thenLoop("join.ring"), RawAnimation.begin().thenPlay("join.low_on").thenLoop("join.low")},
+        PARTS = {JOINS[0], RawAnimation.begin().thenPlay("join.ring_off").thenLoop("join.none"), RawAnimation.begin().thenPlay("join.low_off").thenLoop("join.none")};
     /** How far away the others may be, how many it takes and how many there is room for. */
     private static final double MEET = 10;
     static final int LEAST = 4, MOST = 6;
@@ -62,6 +66,8 @@ public class ChandelierJelly extends WildAnimal {
     private long rested;
     /** For whoever draws it: how long ago somebody has jumped on it. */
     int sinceBounce = 100;
+    /** And what it held on to last. */
+    private int heldOn = ALONE;
 
     public ChandelierJelly(EntityType<? extends ChandelierJelly> type, Level level) {
         super(type, level);
@@ -71,7 +77,7 @@ public class ChandelierJelly extends WildAnimal {
 
     static AttributeSupplier.Builder traits() { return createAnimalAttributes().add(Attributes.MAX_HEALTH, 6).add(Attributes.MOVEMENT_SPEED, 0.2).add(Attributes.FLYING_SPEED, 0.12); }
 
-    @Override protected Act[] repertoire() { return new Act[] {SPREAD, HANG, FLARE, DUD, NUDGE, START, FOLD}; }
+    @Override protected Act[] repertoire() { return new Act[] {WAIT, SPREAD, HANG, FLARE, DUD, NUDGE, START, FOLD}; }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
@@ -98,7 +104,11 @@ public class ChandelierJelly extends WildAnimal {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         super.registerControllers(controllers);
         controllers.add(new AnimationController<ChandelierJelly>("light", 6, test -> test.setAndContinue(isLit() ? BRIGHT : DIM)));
-        controllers.add(new AnimationController<ChandelierJelly>("join", 6, test -> test.setAndContinue(JOINS[Math.clamp(place(), 0, 2)])));
+        controllers.add(new AnimationController<ChandelierJelly>("join", 0, test -> {
+            int now = Math.clamp(place(), 0, 2);
+            if (now != ALONE) heldOn = now;
+            return test.setAndContinue(now == ALONE ? PARTS[heldOn] : JOINS[now]);
+        }));
     }
 
     // ------------------------------------------------------------------------- it floats
@@ -235,9 +245,9 @@ public class ChandelierJelly extends WildAnimal {
         if (acts().busy()) acts().stop();
     }
 
-    /** Whatever it has just done, it goes on hanging there. */
+    /** Whatever it has just done, it goes on hanging there; and when it has folded up it waits until all have. */
     @Override
-    public void onActEnd(ServerLevel level, Act act) { if (chandelier != null && act != FOLD) acts().start(HANG); }
+    public void onActEnd(ServerLevel level, Act act) { if (chandelier != null) acts().start(act == FOLD || act == WAIT ? WAIT : HANG); }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {

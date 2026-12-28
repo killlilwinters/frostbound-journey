@@ -39,7 +39,9 @@ public final class MarshmallowLooks {
     private static final class BearRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderers.Walker<MallowBear, R> {
         private static final DataTicket<Boolean> BUSY = DataTicket.create("frostbound_mallow_bear_busy", Boolean.class);
 
-        BearRenderer(EntityRendererProvider.Context context) { super(context, MarshmallowLife.MALLOW_BEAR.get(), Gait.QUADRUPED, 0.8F, true, false); }
+        private static final String[] FEET = {"leg_hr", "leg_fr", "leg_hl", "leg_fl"};
+
+        BearRenderer(EntityRendererProvider.Context context) { super(context, MarshmallowLife.MALLOW_BEAR.get(), Gait.NONE, 0.8F, true, false); }
 
         @Override
         public void addRenderData(MallowBear bear, @Nullable Void related, R state, float partialTick) {
@@ -60,7 +62,9 @@ public final class MarshmallowLooks {
             boolean busy = Boolean.TRUE.equals(pass.renderState().getGeckolibData(BUSY));
             GeoRenderers.show(bones, "stick", busy);
             if (busy) return;
-            float pos = pass.renderState().walkAnimationPos * 0.6662F, speed = Math.min(1, pass.renderState().walkAnimationSpeed);
+            // as bears walk: hind foot, forefoot, the other hind foot, the other forefoot, and all that weight goes over from side to side
+            float pos = pass.renderState().walkAnimationPos * 0.95F, speed = Math.min(1, pass.renderState().walkAnimationSpeed);
+            for (int k = 0; k < FEET.length; k++) GeoRenderers.turn(bones, FEET[k], Mth.cos(pos - k * Mth.HALF_PI) * 2.4F * speed, 0, 0);
             GeoRenderers.turn(bones, "body", 0, 0, Mth.sin(pos) * 0.07F * speed);
             GeoRenderers.turn(bones, "head", 0, 0, -Mth.sin(pos) * 0.05F * speed);
         }

@@ -117,9 +117,9 @@ def chandelier_jelly():
     keep(a, 'body', (0, NONE), (.4, (0, 0, -9)), (.7, (0, 0, -9)), (.85, (0, 0, 20)), (.95, (0, 0, 16)), (1.4, NONE))
     keep(a, 'arm_3', (0, (-74, 0, 0)), (.4, (-50, 0, 0)), (.7, (-50, 0, 0)), (.83, (-92, 0, 0)), (.95, (-86, 0, 0)), (1.4, (-74, 0, 0)))
     keep(a, 'arm_3', (0, NONE), (.7, NONE), (.83, (0, 0, -5)), (.95, (0, 0, -4)), (1.4, NONE), channel='pos')
-    a = arms(r.anim('misc.start', 1.2, 'hold_on_last_frame'), (0, 34), (.1, 130), (.3, 108), (.55, 64), (.8, 80), (1.2, 74))
-    keep(a, 'body', (0, NONE), (.12, (0, 5, 0)), (.4, (0, -1.4, 0)), (.65, (0, .6, 0)), (1.2, NONE), channel='pos')
-    keep(a, 'dome', (0, (1.07, .87, 1.07)), (.1, (.8, 1.34, .8)), (.35, (1.16, .82, 1.16)), (.6, (.95, 1.07, .95)), (1.2, WHOLE), channel='scale')
+    a = arms(r.anim('misc.start', 1.2, 'hold_on_last_frame'), (0, 34), (.1, 22), (.36, 122), (.48, 112), (.7, 62), (.92, 80), (1.2, 74))        # it gathers itself, and then it is all the way up
+    keep(a, 'body', (0, NONE), (.1, (0, -1, 0)), (.38, (0, 5, 0)), (.68, (0, -1.4, 0)), (.92, (0, .6, 0)), (1.2, NONE), channel='pos')
+    keep(a, 'dome', (0, (1.07, .87, 1.07)), (.1, (1.12, .8, 1.12)), (.34, (.82, 1.3, .82)), (.6, (1.14, .84, 1.14)), (.85, (.96, 1.06, .96)), (1.2, WHOLE), channel='scale')
     a = arms(r.anim('misc.fold', 1.2, 'hold_on_last_frame'), (0, 74), (.3, 80), (.9, -6), (1.2, 0))
     keep(a, 'dome', (0, WHOLE), (.3, (.94, 1.08, .94)), (.8, (1.07, .92, 1.07)), (1.2, WHOLE), channel='scale')
     # beside all that: how bright it is, and what it holds on to
@@ -132,6 +132,12 @@ def chandelier_jelly():
     for name, link_, cord_ in (('join.none', GONE, GONE), ('join.ring', WHOLE, GONE), ('join.low', GONE, WHOLE)):
         a = r.anim(name, .5, True)
         a.scale('link', (0, link_), (.5, link_)).scale('cord', (0, cord_), (.5, cord_))
+    # and how it takes hold and lets go: the string grows up out of it, a little too far, and is drawn in again
+    for name, bone, other, thin in (('join.ring', 'link', 'cord', .5), ('join.low', 'cord', 'link', 1)):
+        up = r.anim(name + '_on', .6, 'hold_on_last_frame')
+        up.scale(bone, (0, NONE), (.02, (thin, .04, .04 if thin < 1 else 1)), (.42, (1, 1.03, 1.03 if thin < 1 else 1)), (.6, WHOLE)).scale(other, (0, GONE), (.6, GONE))
+        off = r.anim(name + '_off', .5, 'hold_on_last_frame')
+        off.scale(bone, (0, WHOLE), (.1, WHOLE), (.48, (thin, .04, .04 if thin < 1 else 1)), (.5, NONE)).scale(other, (0, GONE), (.5, GONE))
     return r
 
 
@@ -379,6 +385,6 @@ ITEMS = {'reef_jelly': dict(name='Reef Jelly', picture=jelly_cup, desc='Lights u
 WORDS = {'item.frostbound.dinner_bell': 'Dinner Bell', 'item.frostbound.dinner_bell.lore': 'The cook rang it over the side, and then he emptied the bucket'}
 SEEN = [dict(id='house_lights', title='House Lights', text='Stand under Chandelier Jellies when the last one finally lights', icon='frost_coral_chandelier'),
         dict(id='leftovers', title='Leftovers', text='Throw a Lure something to eat', icon='minecraft:cod')]
-TESTS = {'wild_coral_chandelier': 1300, 'wild_coral_chandelier_alone': 100, 'wild_coral_chandelier_low': 100, 'wild_coral_chandelier_hurt': 800, 'wild_coral_jelly_bounces': 400,
+TESTS = {'wild_coral_chandelier': 1300, 'wild_coral_chandelier_four': 1300, 'wild_coral_chandelier_alone': 100, 'wild_coral_chandelier_low': 100, 'wild_coral_chandelier_hurt': 800, 'wild_coral_jelly_bounces': 400,
          'wild_coral_lure_catches': 600, 'wild_coral_lure_cover': 400, 'wild_coral_lure_behind': 400, 'wild_coral_lure_fed': 400, 'wild_coral_lure_chokes': 400, 'wild_coral_lure_ledge': 400,
          'wild_coral_lure_dies': 400, 'wild_coral_lure_place': 400}

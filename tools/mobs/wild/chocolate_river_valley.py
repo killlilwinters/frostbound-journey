@@ -364,34 +364,62 @@ def moves_of_the_unset(r):
     a.scale('figure', (0, SAGS), (.25, (1.0, .97, 1.0)), (.7, (1.2, .5, 1.2)), (1.05, (1.28, .1, 1.28)), (1.12, FLAT), (1.14, GONE), (1.3, GONE)).scale('wet', (0, WHOLE), (.8, WHOLE), (.9, GONE), (1.3, GONE))
     a.scale('pool', (0, GONE), (.3, GONE), (.34, (.55, 1, .55)), (1.05, (1.12, 1, 1.12)), (1.3, WHOLE))
     keep(a, 'torso', (0, (9, 0, 0)), (.25, (-6, 0, 0)), (.8, (24, 0, 8))), keep(a, 'head', (0, (12, 0, 5)), (.25, (-14, 0, 0)), (.8, (20, 0, 10)))
-    a.pos('lantern', (0, (0, .8, 0)), (.4, (0, 1.6, 0)), (.9, (9.2, 2.6, 2)), (1.3, (9.2, 2.1, 2))).rot('lantern', (0, NONE), (.5, (0, 0, -12)), (.9, (0, 0, 14)), (1.3, (0, 0, 9)))
+    # the lantern stays outside until there is nothing left to be outside of, and then it swims in
+    a.pos('lantern', (0, (0, .8, 0)), (.25, (0, 2, 0)), (.7, (-3.4, .5, -1)), (.95, (-3, .9, -1)), (1.3, (9.2, 2.1, 2))).rot('lantern', (0, NONE), (.3, (0, 0, -9)), (.75, (0, 0, 12)), (1.0, (0, 0, -7)), (1.3, (0, 0, 15)))
     AFLOAT = (9.2, 2.1, 2)
     a = act('misc.flow', 1.0, True, GONE, GONE, GONE, None, GONE, AFLOAT)                       # a lantern goes over the snow all by itself
     a.wave('pool', (.05, 0, -.07), base=(.95, 1, 1.06), channel='scale', cycles=1).rot('lantern', *[(k / 12, (7 * np.sin(k / 12 * 6.2832), 0, 9 + 6 * np.cos(k / 12 * 6.2832))) for k in range(13)])
     # wide, and wider. It loses its shine from the edge inward
     a = act('attack.spread', 1.4, HOLD, GONE, GONE, GONE, None, None, None)
-    a.scale('pool', (0, WHOLE), (.2, (.9, 1.5, .9)), (.6, (1.9, 1, 1.9)), (1.0, (2.4, 1, 2.4)), (1.2, (2.35, 1.1, 2.35)), (1.4, (2.35, 1.06, 2.35))).scale('crust', (0, GONE), (.98, GONE), (1.0, (2.41, 1.08, 2.41)), (1.2, (2.36, 1.2, 2.36)), (1.4, (2.36, 1.14, 2.36)))
-    a.pos('lantern', (0, AFLOAT), (.2, (9.2, 3.4, 2)), (.6, AFLOAT), (1.4, AFLOAT)).rot('lantern', (0, (0, 0, 9)), (.2, (0, 0, -8)), (.7, (0, 0, 15)), (1.0, (0, 0, 11)), (1.4, (0, 0, 11)))
-    # out of the hard plate he comes up, cold, in jerks: it is no longer running, it is being pushed
-    a = act('attack.rise', 1.5, HOLD, None, GONE, WHOLE, None, None, None)
-    a.scale('figure', (0, GONE), (.1, GONE), (.12, (1.1, .05, 1.1)), (.35, (1.05, .4, 1.05)), (.5, (1.05, .38, 1.05)), (.8, (1.02, .78, 1.02)), (.95, (1.02, .76, 1.02)), (1.2, (1, 1.03, 1)), (1.3, TALL), (1.5, TALL))
-    a.scale('pool', (0, (1.4, 1, 1.4)), (.8, (.9, 1, .9)), (1.2, (.7, .6, .7)), (1.24, GONE), (1.5, GONE)).scale('crust', (0, (1.41, 1.05, 1.41)), (.8, (.91, 1.06, .91)), (1.2, (.71, .63, .71)), (1.24, GONE), (1.5, GONE))
-    a.pos('lantern', (0, AFLOAT), (.35, (4, 1.4, 1)), (.8, (0, 1, 0)), (1.2, HAND), (1.5, HAND)).rot('lantern', (0, (0, 0, 11)), (.8, NONE), (1.25, (0, 0, -8)), (1.5, NONE))
+    a.scale('pool', (0, WHOLE), (.2, (.9, 1.5, .9)), (.6, (1.9, 1, 1.9)), (1.0, (2.4, 1, 2.4)), (1.2, (2.35, 1.1, 2.35)), (1.4, (2.35, 1.06, 2.35))).scale('crust', (0, GONE), (.82, GONE), (.84, (.2, 1, .2)), (1.22, (2.36, 1.2, 2.36)), (1.4, (2.36, 1.14, 2.36)))
+    a.pos('lantern', (0, AFLOAT), (.2, (9.2, 3.4, 2)), (.6, AFLOAT), (1.4, AFLOAT)).rot('lantern', (0, (0, 0, 15)), (.2, (0, 0, -8)), (.7, (0, 0, 15)), (1.0, (0, 0, 11)), (1.4, (0, 0, 11)))
+    # out of the hard plate he comes up, cold, in jerks: it is no longer running, it is being pushed. First the plate has to be drawn in, from however wide it is
+    def rise(name, wide):
+        a = act(name, 1.5, HOLD, None, GONE, WHOLE, None, None, None)
+        a.scale('figure', (0, GONE), (.4, GONE), (.44, (1.12, .05, 1.12)), (.66, (1.05, .42, 1.05)), (.76, (1.05, .4, 1.05)), (.95, (1.02, .8, 1.02)), (1.05, (1.02, .78, 1.02)), (1.24, (1, 1.04, 1)), (1.34, TALL), (1.5, TALL))
+        flat = [(0, wide), (.1, wide), (.55, 1.2), (.75, 1.17), (.95, .9), (1.05, .88), (1.26, .4)]
+        a.scale('pool', *[(t, (w, 1.06 - .4 * (t > .9), w)) for t, w in flat], (1.3, GONE), (1.5, GONE)).scale('crust', *[(t, (w * 1.005, 1.14 - .4 * (t > .9), w * 1.005)) for t, w in flat], (1.3, GONE), (1.5, GONE))
+        a.pos('lantern', (0, AFLOAT), (.15, AFLOAT), (.5, (-2.6, 1.6, -1)), (.95, (-1, 1.4, 0)), (1.24, (0, 3, 0)), (1.36, HAND), (1.5, HAND)).rot('lantern', (0, (0, 0, 11)), (.5, (0, 0, -6)), (.95, NONE), (1.25, (0, 0, -9)), (1.38, (0, 0, 4)), (1.5, NONE))
+    rise('attack.rise', 2.35)
+    rise('misc.unstick', 1.25)
     # back into shape without anybody in it
     a = act('misc.gather', 1.4, HOLD, None, None, GONE, None, GONE, None)
-    a.scale('figure', (0, GONE), (.1, GONE), (.12, FLAT), (.6, (1.2, .5, 1.2)), (1.0, (1.02, .95, 1.02)), (1.4, SAGS)).scale('wet', (0, GONE), (.6, GONE), (.7, WHOLE), (1.4, WHOLE))
+    a.scale('figure', (0, GONE), (.1, GONE), (.12, FLAT), (.6, (1.2, .5, 1.2)), (1.0, (1.02, .95, 1.02)), (1.2, (1.1, .8, 1.1)), (1.4, SAGS)).scale('wet', (0, GONE), (.6, GONE), (.7, WHOLE), (1.4, WHOLE))
     a.scale('pool', (0, WHOLE), (.6, (1.1, 1, 1.1)), (1.0, (.8, .8, .8)), (1.04, GONE), (1.4, GONE))
-    a.pos('lantern', (0, AFLOAT), (.6, (4, 2, 1)), (1.0, (0, 1.4, 0)), (1.4, (0, .8, 0)))
+    a.pos('lantern', (0, AFLOAT), (.35, (-3, 1.4, -1)), (1.0, (-.6, 1.4, 0)), (1.4, (0, .8, 0))).rot('lantern', (0, (0, 0, 15)), (.4, (0, 0, -8)), (1.0, (0, 0, 5)), (1.4, NONE))
     # it has set in the wrong moment: a plate, with a lantern standing on it. It strains
-    a = act('misc.stuck', 3.0, HOLD, GONE, GONE, GONE, (1.25, 1.1, 1.25), (1.26, 1.14, 1.26), AFLOAT)
-    keep(a, 'root', (0, NONE), *[(t + .06 * k, (0, (1.8, -1.8)[k % 2] * how, 0)) for t, how in ((.5, 1), (1.3, 1.4), (2.2, 2)) for k in range(6)], (3.0, NONE))
-    keep(a, 'lantern', (0, (0, 0, 11)), *[(t + .06 * k, (0, 0, 11 + (4, -4)[k % 2] * how)) for t, how in ((.5, 1), (1.3, 1.4), (2.2, 2)) for k in range(6)], (3.0, (0, 0, 11)))
+    def stuck(name, *wide):
+        a = act(name, 3.0, HOLD, GONE, GONE, GONE, None, None, AFLOAT)
+        a.scale('pool', *[(t, (w, 1.1, w)) for t, w in wide]).scale('crust', *[(t, (w * 1.005, 1.14, w * 1.005)) for t, w in wide])
+        pulls = [(t + .06 * k, k, how) for t, how in ((.5, 1), (1.3, 1.4), (2.2, 2)) for k in range(6)]
+        keep(a, 'root', (0, NONE), *[(t, (0, (1.8, -1.8)[k % 2] * how, 0)) for t, k, how in pulls], (3.0, NONE))
+        keep(a, 'lantern', (0, (0, 0, 11)), *[(t, (0, 0, 11 + (4, -4)[k % 2] * how)) for t, k, how in pulls], (3.0, (0, 0, 11)))
+    stuck('misc.stuck', (0, 1.02), (.12, 1.25), (3.0, 1.25))
+    stuck('misc.stuck_wide', (0, 2.35), (.5, 2.35), (.86, 1.95), (1.3, 1.95), (1.66, 1.6), (2.2, 1.6), (2.6, 1.25), (3.0, 1.25))      # with every pull it comes in a little
+    # the cold lets go of him, from the hat down, and everything that was upright remembers that it is soft
+    a = act('misc.thaw', 1.3, HOLD, None, None, None, GONE, GONE, None)
+    a.scale('figure', (0, TALL), (.18, (.99, 1.03, .99)), (.75, (1.12, .78, 1.12)), (1.0, (1.03, .92, 1.03)), (1.3, SAGS)).scale('wet', (0, GONE), (.55, GONE), (.95, WHOLE), (1.3, WHOLE))
+    for k, bone in enumerate(('cold_head', 'cold_arm_r', 'cold_torso', 'cold_arm_l', 'cold_skirt')):
+        a.scale(bone, (0, WHOLE), (.14 + .14 * k, WHOLE), (.32 + .14 * k, (.9, .8, .9)), (.36 + .14 * k, GONE), (1.3, GONE))
+    keep(a, 'torso', (0, NONE), (.2, (-3, 0, 0)), (.78, (17, 0, 4)), (1.05, (6, 0, -1)), (1.3, (9, 0, 0))), keep(a, 'head', (0, NONE), (.25, (-4, 0, 0)), (.85, (25, 0, 9)), (1.1, (8, 0, 3)), (1.3, (12, 0, 5)))
+    keep(a, 'arm_r', (0, NONE), (.4, (4, 0, 0)), (.9, (-16, 0, 6)), (1.3, (-9, 0, 3))), keep(a, 'arm_l', (0, NONE), (.3, (4, 0, 0)), (.8, (-15, 0, -6)), (1.3, (-9, 0, -3)))
+    a.pos('lantern', (0, HAND), (.75, (-1, .3, 0)), (1.3, (0, .8, 0))).rot('lantern', (0, NONE), (.6, (0, 0, 9)), (.95, (0, 0, -6)), (1.3, NONE))
     # too warm. It has no bones, and now it has not even manners
-    a = act('misc.melt', 3.0, HOLD, None, WHOLE, GONE, None, GONE, None)
-    a.scale('figure', (0, SAGS), (.5, (1.16, .62, 1.16)), (.9, (1.22, .44, 1.22)), (1.5, (1.18, .5, 1.18)), (2.1, (1.24, .4, 1.24)), (2.7, (1.1, .74, 1.1)), (3.0, SAGS))
-    a.scale('pool', (0, GONE), (.2, (.7, .8, .7)), (.9, (1.2, .8, 1.2)), (2.1, (1.24, .8, 1.24)), (2.7, (.9, .8, .9)), (2.9, (.7, .8, .7)), (2.92, GONE), (3.0, GONE))
-    keep(a, 'torso', (0, (9, 0, 0)), (.9, (26, 0, 9)), (1.5, (20, 0, -8)), (2.1, (28, 0, 8)), (3.0, (9, 0, 0))), keep(a, 'head', (0, (12, 0, 5)), (.9, (24, 0, 14)), (1.5, (20, 0, -12)), (2.1, (26, 0, 12)), (3.0, (12, 0, 5)))
-    a.pos('lantern', (0, (0, .8, 0)), (.6, (0, .6, 0)), (3.0, (0, .8, 0)))
+    def melt(name, low):
+        a = act(name, 3.3, HOLD, None, None, GONE, None, GONE, None)
+        if low:                                                                               # it was a puddle: it boils up, and gets no farther than that at first
+            a.scale('figure', (0, GONE), (.2, GONE), (.22, FLAT), (.7, (1.3, .3, 1.3)), (.9, (1.34, .22, 1.34)), (1.25, (1.22, .44, 1.22)), (1.8, (1.18, .5, 1.18)), (2.4, (1.24, .4, 1.24)), (3.0, (1.1, .74, 1.1)), (3.3, SAGS))
+            a.scale('wet', (0, GONE), (.7, GONE), (1.1, WHOLE), (3.3, WHOLE)).scale('pool', (0, (1, 1, 1)), (.3, (1.12, 1.3, 1.12)), (.6, (1.1, .8, 1.1)), (2.4, (1.24, .8, 1.24)), (3.0, (.9, .8, .9)), (3.2, (.7, .8, .7)), (3.22, GONE), (3.3, GONE))
+            a.pos('lantern', (0, AFLOAT), (.5, (-3.4, 1, -1)), (1.2, (-3, .6, 0)), (2.4, (-3, .4, 0)), (3.3, (0, .8, 0))).rot('lantern', (0, (0, 0, 11)), (.5, (0, 0, -8)), (1.2, NONE), (3.3, NONE))
+        else:                                                                                 # he feels it coming, draws himself up once more, and shivers
+            a.scale('figure', (0, SAGS), (.24, (1.02, .97, 1.02)), (.42, (1.03, .95, 1.03)), (.85, (1.17, .6, 1.17)), (1.25, (1.22, .44, 1.22)), (1.8, (1.18, .5, 1.18)), (2.4, (1.24, .4, 1.24)), (3.0, (1.1, .74, 1.1)), (3.3, SAGS))
+            a.scale('wet', (0, WHOLE), (3.3, WHOLE)).scale('pool', (0, GONE), (.45, GONE), (.5, (.7, .8, .7)), (1.25, (1.2, .8, 1.2)), (2.4, (1.24, .8, 1.24)), (3.0, (.9, .8, .9)), (3.2, (.7, .8, .7)), (3.22, GONE), (3.3, GONE))
+            a.rot('figure', (0, NONE), *[(.16 + .05 * k, (0, 0, (1.6, -1.6)[k % 2])) for k in range(7)], (.55, NONE), (3.3, NONE))
+            a.pos('lantern', (0, (0, .8, 0)), (.3, (0, 1.8, 0)), (.9, (-3, .5, 0)), (2.4, (-3, .4, 0)), (3.3, (0, .8, 0)))
+        up = (9, 0, 0), (12, 0, 5)
+        keep(a, 'torso', (0, up[0]), (.3, (0, 0, 0)), (1.2, (26, 0, 9)), (1.8, (20, 0, -8)), (2.4, (28, 0, 8)), (3.3, up[0])), keep(a, 'head', (0, up[1]), (.3, (-6, 0, 0)), (1.2, (24, 0, 14)), (1.8, (20, 0, -12)), (2.4, (26, 0, 12)), (3.3, up[1]))
+    melt('misc.melt', False)
+    melt('misc.melt_flat', True)
     # one stiff arm goes up until there is no more up. It ticks. Then all of him comes down
     a = act('attack.smash', 1.6, HOLD, TALL, GONE, WHOLE)
     keep(a, 'arm_l', (0, NONE), (.2, (-50, 0, 0)), (.32, (-48, 0, 0)), (.55, (-112, 0, 0)), (.66, (-110, 0, 0)), (.88, (-162, 0, 0)), (1.0, (-164, 0, 0)), (1.12, (-42, 0, 0)), (1.2, (-46, 0, 0)), (1.6, NONE))
@@ -499,7 +527,7 @@ WORDS = {'item.frostbound.unlit_lantern': 'Unlit Lantern', 'item.frostbound.unli
 SEEN = [dict(id='well_set', title='Well Set', text='Watch a Truffle Pig wait for its bath to wear off', icon='chocolate_bucket'),
         dict(id='finders_keepers', title='Finders, Keepers', text='Take a truffle from under the nose of a pig that cannot do anything about it', icon='snow_truffle')]
 TESTS = {'wild_chocolate_pig': 900, 'wild_chocolate_pig_no_river': 400, 'wild_chocolate_pig_robbed': 800, 'wild_chocolate_unset_casts': 600, 'wild_chocolate_unset_misses': 400,
-         'wild_chocolate_unset_snowball': 400, 'wild_chocolate_unset_fire': 400, 'wild_chocolate_unset_powder_snow': 400, 'wild_chocolate_unset_pickaxe': 400, 'wild_chocolate_cast_opens': 400,
+         'wild_chocolate_unset_snowball': 400, 'wild_chocolate_unset_fire': 400, 'wild_chocolate_unset_seeps': 400, 'wild_chocolate_unset_powder_snow': 400, 'wild_chocolate_unset_pickaxe': 400, 'wild_chocolate_cast_opens': 400,
          'wild_chocolate_unset_dies': 400}
 
 

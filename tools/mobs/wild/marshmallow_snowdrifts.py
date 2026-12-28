@@ -29,6 +29,7 @@ TOAST = ramp('#94602f', '#b8803f', '#d29f62', '#e6c493', n=7)
 CHAR = ramp('#17110e', '#2a201b', '#42332a', n=4)
 SEAT = {'body': (-58, 0, 0, 0, -3, 0), 'neck': (52, 0, 0), 'head': (4, 0, 0), 'leg_hr': (-83, 17, 0, 0, -4.4, 1), 'leg_hl': (-83, -17, 0, 0, -4.4, 1), 'leg_fr': (-4, 0, 0), 'leg_fl': (30, 0, 14)}
 STICK = 23                                                                                # from the paw to the middle of what is on it
+PALM = (4.8, -1.2, -7.5)                                                                  # under the left paw
 FIRE = (0, 14, -31)                                                                       # over the fire, if it sits two blocks away from it
 
 
@@ -121,7 +122,7 @@ def mallow_bear():
                 f.speckle(spots, .16)
         return paint
     for name, paint, size in (('white', puff(MALLOW[3:]), 0), ('gold', puff(TOAST[4:], [MALLOW[4], TOAST[3]]), .05), ('brown', puff(TOAST[1:5], [TOAST[0], TOAST[5]]), .1), ('black', puff(CHAR, ['#5a463a', '#120d0b']), -.25)):
-        spin.bone(name, tip).cube((tip[0] - 2, tip[1] - 2, tip[2] - 2), (4, 4, 4), paint, inflate=size)
+        spin.bone(name, tip).cube((tip[0] - 2, tip[1] - 2, tip[2] - 2), (4, 4, 4), paint, inflate=size, share='white' if name == 'white' else None)
     flame = slide.bone('flame', tip)
 
     def fire(f):
@@ -133,12 +134,15 @@ def mallow_bear():
         f.glow_all()
     for k in range(2):
         flame.bone(f'tongue_{k}', tip, (0, 45 + 90 * k, 0)).cube((tip[0] - 2.5, tip[1] - 1.5, tip[2] + .01), (5, 8, 0), fire, share='tongue')
+    r.by_name['leg_fl'].bone('held', PALM).cube(tuple(v - 2 for v in PALM), (4, 4, 4), share='white')               # the next one, in the other paw, for as long as it takes to put it on the stick
     moves_of_the_bear(r)
     return r
 
 
 def moves_of_the_bear(r):
     THINGS = ('white', 'gold', 'brown', 'black')
+    # leaning over to the right, with the paw on the snow and the stick straight down in it
+    DOWN, DEEP = {'body': (-30, 0, -24, 0, -3, 0), 'leg_fr': (20, 0, 25), 'head': (4, 24, 10)}, (-9.4, -19.6, -8)
 
     def aim(pose, target, slide=0):
         """How the stick has to be turned in the paw so that what is on it is at this place; and how far it has to be pushed through the paw for that."""
@@ -155,6 +159,7 @@ def moves_of_the_bear(r):
             if shown is None or t != shown:
                 always(a, t, NONE)
         always(a, 'flame', NONE)
+        always(a, 'held', NONE)
         if shown is None:
             always(a, 'stick', NONE)
         return a
@@ -195,12 +200,15 @@ def moves_of_the_bear(r):
 
     SIDE, NEAR = (-15, 13, -10), (-1, 19, -17)
     REACH = {'leg_fr': (-6, 0, 0)}
-    # the stick out of the snow beside it, a marshmallow from behind its back, and one on the other
-    a = act('misc.ready', 1.6, 'white')
-    play(a, [(0, {}, (-14, 3, -12)), (.3, {'leg_fr': (52, 0, 26), 'body': (-52, 0, 9, 0, -3, 0), 'head': (0, 34, 0)}, (-17, 2, -13)), (.45, {'leg_fr': (50, 0, 26), 'body': (-52, 0, 9, 0, -3, 0), 'head': (0, 34, 0)}, (-17, 2, -13)),
-             (.8, {'leg_fr': (-4, 0, 16), 'leg_fl': (64, 0, -20), 'head': (4, -20, 0)}, (-2, 19, -25)), (1.0, {'leg_fr': (-4, 0, 6), 'leg_fl': (-24, 16, -8), 'head': (0, 0, 0)}, (1, 20, -23)),
-             (1.12, {'leg_fr': (2, 0, 6), 'leg_fl': (-26, 24, -8), 'head': (4, 0, 0)}, (1, 20, -21)), (1.3, {'leg_fr': (-6, 0, 0), 'leg_fl': (6, 0, 6)}, (0, 17, -27)), (1.6, REACH, FIRE)])
-    a.scale('stick', (0, NONE), (.38, NONE), (.42, WHOLE), (1.6, WHOLE)).scale('white', (0, NONE), (1.05, NONE), (1.1, (1.25, 1.25, .7)), (1.22, WHOLE), (1.6, WHOLE))
+    # it leans over for the stick, which stood in the snow, brings a marshmallow from behind its back, and puts the one on the other
+    a = act('misc.ready', 1.8, 'white')
+    ON = (5.0, 16.4, -10)                                                                       # where the left paw holds it out
+    play(a, [(0, {}, (-9, -8, -12)), (.34, DOWN, DEEP), (.44, DOWN, DEEP), (.64, {'body': (-46, 0, -12, 0, -3, 0), 'leg_fr': (8, 0, 20), 'head': (4, 18, 5)}, (-16, 8, -17)),
+             (.86, {'leg_fr': (-6, 0, 10), 'leg_fl': (60, 0, -20), 'head': (4, -26, 0), 'body': (-58, 4, 3, 0, -3, 0)}, (-4, 22, -26)), (.98, {'leg_fr': (-6, 0, 10), 'leg_fl': (64, 0, -20), 'head': (4, -28, 0), 'body': (-58, 4, 3, 0, -3, 0)}, (-3, 22, -26)),
+             (1.2, {'leg_fr': (-6, 0, 4), 'leg_fl': (-24, 16, -8), 'head': (6, -12, 0)}, (4.6, 16.6, -14)), (1.3, {'leg_fr': (-6, 0, 4), 'leg_fl': (-24, 16, -8), 'head': (10, -12, 0)}, ON), (1.38, {'leg_fr': (-4, 0, 4), 'leg_fl': (-20, 19, -8), 'head': (12, -12, 0)}, (5, 16.2, -10.6)),
+             (1.56, {'leg_fr': (-6, 0, 2), 'leg_fl': (8, 0, 6)}, (1, 18, -24)), (1.8, REACH, FIRE)])
+    a.scale('stick', (0, NONE), (.32, NONE), (.36, WHOLE), (1.8, WHOLE)).scale('held', (0, NONE), (.84, NONE), (.98, WHOLE), (1.28, WHOLE), (1.3, NONE), (1.8, NONE))
+    a.scale('white', (0, NONE), (1.28, NONE), (1.3, WHOLE), (1.38, (1.14, 1.14, .82)), (1.5, WHOLE), (1.8, WHOLE))
 
     def turning(a, stops, full):
         """The stick goes round. The bear counts."""
@@ -214,8 +222,9 @@ def moves_of_the_bear(r):
     a = act('misc.toast', 4.0)
     play(a, [(0, REACH, FIRE), (.8, {**REACH, 'head': (8, 0, 0)}, (0, 14.3, -31)), (1.6, {**REACH, 'head': (12, 0, 5)}, FIRE), (2.4, {**REACH, 'head': (14, 0, -4)}, (0, 13.7, -31)), (2.7, {**REACH, 'head': (12, 0, 0)}, FIRE),
              (2.95, {**REACH, 'head': (-6, -48, 0)}, FIRE), (4, {**REACH, 'head': (-6, -52, 6)}, (0, 13, -31))])
-    turning(a, [0, 1, 2, 2.8, 4], 500)
-    a.scale('white', (0, WHOLE), (1.25, WHOLE), (1.3, NONE), (4, NONE)).scale('gold', (0, NONE), (1.24, NONE), (1.28, WHOLE), (2.5, WHOLE), (2.55, NONE), (4, NONE)).scale('brown', (0, NONE), (2.49, NONE), (2.53, WHOLE), (4, WHOLE))
+    turning(a, [0, 1, 2, 2.8, 4], 360)
+    a.scale('white', (0, WHOLE), (1.45, WHOLE), (1.48, NONE), (4, NONE)).scale('gold', (0, NONE), (.88, NONE), (.9, (1, 1, .04)), (1.45, WHOLE), (2.85, WHOLE), (2.88, NONE), (4, NONE))
+    a.scale('brown', (0, NONE), (2.28, NONE), (2.3, (1, 1, .04)), (2.85, WHOLE), (4, WHOLE))
     a.scale('flame', (0, NONE), (3.2, NONE), (3.3, (.5, .4, .5)), (3.5, (.7, .8, .7)), (3.6, (.6, .65, .6)), (3.8, (1, 1.05, 1)), (4, (.95, .95, .95)))
     always(a, 'stick', WHOLE)
 
@@ -231,7 +240,7 @@ def moves_of_the_bear(r):
     a = act('misc.alight', 2.0)
     play(a, [(0, {**REACH, 'head': (-6, -52, 6)}, (0, 13, -31)), (.35, {**REACH, 'head': (4, 0, 0)}, FIRE), (.5, {**REACH, 'head': (-4, 0, 0), 'leg_fl': (12, 0, 20)}, (0, 15, -31)), (1.55, {**REACH, 'head': (-4, 0, 0), 'leg_fl': (12, 0, 20)}, (0, 15, -31)),
              (1.75, {**REACH, 'head': (-4, 0, 13)}, (0, 15, -30)), (2, {'leg_fr': (-14, 0, 4), 'head': (-2, 0, 4)}, (-1, 18, -24))])
-    a.scale('brown', (0, WHOLE), (1.0, WHOLE), (1.05, NONE), (2, NONE)).scale('black', (0, NONE), (.99, NONE), (1.03, WHOLE), (2, WHOLE))
+    a.scale('brown', (0, WHOLE), (.6, WHOLE), (1.2, (1, 1, .04)), (1.22, NONE), (2, NONE)).scale('black', (0, NONE), (.56, NONE), (.6, WHOLE), (2, WHOLE))      # it burns away from both ends
     a.scale('flame', *flicker(a), (2, (1.1, 1.1, 1.1)))
     always(a, 'stick', WHOLE)
     a.rot('ear_r', (0, NONE), (.4, NONE), (.55, (-24, 0, 0)), (1.7, (-20, 0, 0)), (2, NONE)).rot('ear_l', (0, NONE), (.4, NONE), (.55, (-24, 0, 0)), (1.7, (-20, 0, 0)), (2, NONE))
@@ -254,15 +263,17 @@ def moves_of_the_bear(r):
     a.rot('spin', (0, NONE), (.65, NONE), (.9, (0, 0, 180)), (1.5, (0, 0, 180)))
     always(a, 'stick', WHOLE)
 
-    # all the same
-    a = act('misc.eat', 2.2, 'black')
-    play(a, [(0, {**HELD, 'head': (4, 0, 0)}, (-1, 19, -18)), (.25, {'leg_fr': (-20, 0, 26), 'head': (-4, 0, 0)}, (0, 19.4, -11.5)), (.4, {'leg_fr': (-20, 0, 30), 'head': (4, 0, 0)}, (0, 19, -10)), (.6, {'leg_fr': (-10, 0, 44), 'head': (2, 14, 0)}, (-9, 18, -12)),
-             (.9, {'leg_fr': (10, 0, 30), 'head': (2, 0, 0)}, (-16, 8, -14)), (1.7, {'leg_fr': (10, 0, 30), 'head': (2, 0, 0)}, (-16, 6, -14)), (1.95, {'leg_fr': (10, 0, 26), 'head': (12, 0, 0)}, (-16, 4, -14)), (2.2, {'leg_fr': (6, 0, 20)}, (-16, 3, -14))])
-    a.scale('black', (0, WHOLE), (.42, WHOLE), (.46, NONE), (2.2, NONE)).scale('stick', (0, WHOLE), (1.9, WHOLE), (2.05, NONE), (2.2, NONE))
-    chew = [(.5, NONE)]
+    # all the same: in with it, off the stick, and the stick goes back to where it stood
+    a = act('misc.eat', 2.4, 'black')
+    play(a, [(0, {**HELD, 'head': (4, 0, 0)}, (-1, 19, -18)), (.26, {'leg_fr': (-20, 0, 22), 'head': (-7, 0, 0)}, (0, 20, -14.5)), (.44, {'leg_fr': (-24, 0, 26), 'head': (9, 0, 0), 'body': (-56, 0, 0, 0, -3, 0)}, (0, 20.2, -3.5)),
+             (.56, {'leg_fr': (-24, 0, 26), 'head': (9, 0, 0), 'body': (-56, 0, 0, 0, -3, 0)}, (0, 20.2, -3.5)), (.74, {'leg_fr': (-14, 0, 32), 'head': (-10, -8, 0)}, (-4, 21, -19)), (.98, {'body': (-46, 0, -12, 0, -3, 0), 'leg_fr': (8, 0, 20), 'head': (0, 14, 5)}, (-16, 8, -17)),
+             (1.24, {**DOWN, 'head': (0, 18, 10)}, DEEP), (1.36, {**DOWN, 'head': (2, 18, 10)}, DEEP), (1.66, {'leg_fr': (0, 0, 2), 'head': (-4, 0, -4)}, (-9, -8, -12)), (1.9, {'head': (-12, 0, 0)}, None), (2.08, {'head': (9, 0, 0)}, None), (2.4, {}, None)])
+    a.scale('black', (0, WHOLE), (.54, WHOLE), (.57, NONE), (2.4, NONE)).scale('stick', (0, WHOLE), (1.34, WHOLE), (1.38, NONE), (2.4, NONE))
+    chew = [(.7, NONE)]
     for k in range(6):
-        chew += [(.62 + .2 * k, (17, 0, 0)), (.72 + .2 * k, NONE)]
-    a.rot('jaw', (0, NONE), (.22, (30, 0, 0)), (.38, (26, 0, 0)), *chew, (2.2, NONE))
+        chew += [(.8 + .2 * k, ((17, 13, 15, 12, 9, 6)[k], 0, 0)), (.9 + .2 * k, NONE)]
+    a.rot('jaw', (0, NONE), (.24, (34, 0, 0)), (.44, (34, 0, 0)), (.55, (3, 0, 0)), *chew, (2.4, NONE))
+    a.rot('spin', (0, (0, 0, 180)), (2.4, (0, 0, 180)))
 
     # and up again, the way a hill would get up
     a = act('misc.up', 1.2)
@@ -274,14 +285,14 @@ def moves_of_the_bear(r):
     a = act('misc.tend', 4.0)
     play(a, [(0, REACH, FIRE), (.8, {**REACH, 'head': (10, 0, 0)}, (0, 15, -31)), (1.6, {**REACH, 'head': (16, 0, 6)}, (0, 15.6, -31)), (2.4, {**REACH, 'head': (16, 0, -6)}, (0, 15, -31)), (3.2, {**REACH, 'head': (16, 0, 3)}, (0, 15.6, -31)), (4, {**REACH, 'head': (10, 0, 0)}, (0, 16, -30))])
     turning(a, [0, 1, 2, 3, 4], 720)
-    a.scale('white', (0, WHOLE), (1.6, WHOLE), (1.65, NONE), (4, NONE)).scale('gold', (0, NONE), (1.59, NONE), (1.63, WHOLE), (4, WHOLE))
+    a.scale('white', (0, WHOLE), (2.2, WHOLE), (2.23, NONE), (4, NONE)).scale('gold', (0, NONE), (1.48, NONE), (1.5, (1, 1, .04)), (2.2, WHOLE), (4, WHOLE))
     always(a, 'stick', WHOLE)
     # there
     a = act('misc.offer', 2.4)
     OUT = {'leg_fr': (-12, 0, 40), 'head': (0, 40, 0), 'body': (-56, 0, 5, 0, -3, 0)}
     play(a, [(0, {**REACH, 'head': (10, 0, 0)}, (0, 16, -30)), (.4, {'leg_fr': (-14, 0, 6), 'head': (4, 0, 0)}, (-1, 20, -21)), (.6, {'leg_fr': (-14, 0, 6), 'head': (6, 0, 10)}, (-1, 20, -20)), (1.0, OUT, (-26, 15, -16)), (1.5, OUT, (-26, 15.4, -16)),
-             (1.75, {**OUT, 'head': (12, 40, 0)}, (-25, 13, -16)), (2.0, {'leg_fr': (10, 0, 26), 'head': (-4, 40, 0)}, (-18, 5, -14)), (2.4, {'leg_fr': (6, 0, 20)}, (-16, 3, -14))])
-    a.scale('gold', (0, WHOLE), (1.3, WHOLE), (1.36, NONE), (2.4, NONE)).scale('stick', (0, WHOLE), (2.1, WHOLE), (2.25, NONE), (2.4, NONE))
+             (1.75, {**OUT, 'head': (12, 40, 0)}, (-25, 13, -16)), (2.05, {'leg_fr': (4, 0, 14), 'head': (-4, 30, 0)}, (-18, 5, -14)), (2.4, {}, (-16, 3, -14))])
+    a.scale('gold', (0, WHOLE), (1.3, WHOLE), (1.36, NONE), (2.4, NONE)).scale('stick', (0, WHOLE), (1.3, WHOLE), (1.36, NONE), (2.4, NONE))          # it is given away with the stick
 
 
 
@@ -396,6 +407,12 @@ def moves_of_the_tale(r):
     grow(a, 1, 1.0)
     a = act('size.half', 1.0)
     grow(a, .5, 1.0)
+    a = act('size.quarter', 1.0)
+    grow(a, .25, 1.0)
+    for name, rows in (('size.grows', ((0, .25), (1.56, .5), (4.7, 1))), ('size.burnt', ((0, 1), (.58, .65))), ('size.shrinks', ((0, .65), (.65, .65), (1.28, .5), (2.55, .2)))):      # as fast as in TallTale.java
+        a = act(name, rows[-1][0])
+        a.dense = True
+        grows(a, rows)
 
     a = act('misc.idle', 6.0, True)                                                       # it stands as smoke stands when there is no wind
     for k in range(1, TELLINGS):
@@ -414,42 +431,62 @@ def moves_of_the_tale(r):
         a.rot(f'told_{k}', (0, NONE), (.45, (-3, 4, 1)), (.64, (5, -6, -1)), (.9, NONE))
     a.rot('head', (0, NONE), (.45, (0, 0, -14)), (.64, (12, 0, 8)), (.9, NONE))
 
-    # both hands on the ground, and the arms go on from there
-    LAID = {'arm_r': (-10, 0, 0), 'arm_l': (-10, 0, 0), 'hand_r': (-74, 0, 0), 'hand_l': (-74, 0, 0), 'head': (16, 0, 10)}
+    # it bends over, and both hands lie on the ground before it. How far before it says TallTale.hands(): there the shadow begins
+    LAID = {'arm_r': (-36, 0, -4), 'arm_l': (-36, 0, 4), 'hand_r': (-74, 0, 0), 'hand_l': (-74, 0, 0), 'head': (-14, 0, 10)}
+    LEANS = 6
     a = act('attack.lay', 1.2)
     for b, p in LAID.items():
-        if b.startswith('arm'):
-            sx = -1 if b.endswith('r') else 1
-            a.rot(b, (0, NONE), (.4, (-60, 0, -sx * 34)), (.62, (-66, 0, -sx * 38)), (.9, p), (1.2, p))
+        sx, late = (-1, 0) if b.endswith('r') else (1, .05)
+        if b.startswith('arm'):                                                            # up, slowly, so that everybody sees how long they are; and then they fall
+            a.rot(b, (0, NONE), (.14, (5, 0, 0)), (.5 + late, (-78, 0, -sx * 12)), (.64 + late, (-82, 0, -sx * 13)), (.88 + late, (-32, 0, p[2])), (1.0 + late, (-39, 0, p[2])), (1.2, p))
+        elif b.startswith('hand'):
+            a.rot(b, (0, NONE), (.5 + late, (34, 0, 0)), (.66 + late, (38, 0, 0)), (.92 + late, (-80, 0, 0)), (1.2, p))
         else:
-            a.rot(b, (0, NONE), (.4, (30, 0, 0)) if b.startswith('hand') else (.4, (-14, 0, -6)), (.62, (30, 0, 0)) if b.startswith('hand') else (.62, (-14, 0, -6)), (.95, p), (1.2, p))
+            a.rot(b, (0, NONE), (.5, (-10, 0, -6)), (.64, (-11, 0, -7)), (.96, (-8, 0, 12)), (1.2, p))
     for k in range(1, TELLINGS):
-        a.rot(f'told_{k}', (0, NONE), (.45, (-3, 0, 0)), (.62, (-3, 0, 0)), (.92, (4, 0, 0)), (1.2, (3.4, 0, 0)))
+        a.rot(f'told_{k}', (0, NONE), (.42 + .015 * k, (-3.4, 0, 0)), (.62 + .01 * k, (-3.8, 0, 0)), (.86 + .015 * k, (7.4, 0, 0)), (1.03 + .01 * k, (5.3, 0, 0)), (1.2, (LEANS, 0, 0)))
     a = act('attack.creep', 2.0, True)
     for b, p in LAID.items():
-        a.wave(b, (3, 0, 2) if not b.startswith('hand') else (4, 0, 0), base=p, phase=.5 if b.endswith('l') else 0)
+        a.wave(b, (1.5, 0, 1) if not b.startswith('hand') else (5, 4, 0), base=p, phase=.5 if b.endswith('l') else 0, cycles=2 if b.startswith('hand') else 1, steps=8)
+    for side in 'rl':                                                                      # what creeps over there begins in these fingers
+        for k in range(4):
+            a.wave(f'finger_{side}{k}', (12, 0, 3), phase=.2 * k + (.5 if side == 'l' else 0), cycles=3, steps=6)
     for k in range(1, TELLINGS):
-        a.wave(f'told_{k}', (.8, 0, 1), base=(3.4, 0, 0), phase=.08 * k)
+        a.wave(f'told_{k}', (.7, 0, 1), base=(LEANS, 0, 0), phase=.08 * k)
     a = act('attack.hold', 1.0, True)                                                     # hand over hand
     for b, p in LAID.items():
-        a.wave(b, (13, 0, 0) if b.startswith('arm') else (8, 0, 0), base=p, phase=.5 if b.endswith('l') else 0)
+        a.wave(b, (6, 0, 0) if b.startswith('arm') else (8, 0, 0) if b.startswith('hand') else (3, 0, 4), base=p, phase=.5 if b.endswith('l') else 0)
     for k in range(1, TELLINGS):
-        a.wave(f'told_{k}', (1.4, 0, 1.4), base=(1.4, 0, 0), phase=.06 * k)
+        a.wave(f'told_{k}', (.6, 1.4, 1.4), base=(LEANS, 0, 0), phase=.06 * k)
 
     a = act('attack.over', 1.2)                                                           # and then it was dark
     for k in range(1, TELLINGS):
-        a.rot(f'told_{k}', (0, (2, 0, 0)), (.3, (-3, 0, 0)), (.62, (13, 0, 0)), (.85, (13, 0, 0)), (1.2, NONE))
+        a.rot(f'told_{k}', (0, (LEANS, 0, 0)), (.3, (-3, 0, 0)), (.62, (13, 0, 0)), (.85, (13, 0, 0)), (1.2, NONE))
     for b, sx in (('arm_r', -1), ('arm_l', 1)):
-        a.rot(b, (0, (-10, 0, 0)), (.3, (-70, 0, -sx * 50)), (.62, (-128, 0, sx * 6)), (.85, (-124, 0, sx * 8)), (1.2, NONE))
-    a.rot('head', (0, (16, 0, 10)), (.3, (-10, 0, 0)), (.62, (24, 0, 0)), (.85, (24, 0, 0)), (1.2, NONE))
+        a.rot(b, (0, LAID[b]), (.3, (-70, 0, -sx * 50)), (.62, (-128, 0, sx * 6)), (.85, (-124, 0, sx * 8)), (1.2, NONE))
+        a.rot(b.replace('arm', 'hand'), (0, (-74, 0, 0)), (.3, (20, 0, 0)), (.62, (-30, 0, 0)), (1.2, NONE))
+    a.rot('head', (0, LAID['head']), (.3, (-10, 0, 0)), (.62, (24, 0, 0)), (.85, (24, 0, 0)), (1.2, NONE))
 
-    a = act('misc.burnt', 2.6)                                                            # there was light
-    shake = [(1.0 + .1 * k, (0, 0, 2.4 if k % 2 else -2.4)) for k in range(10)]
+    # there was light. It tears its arms away from it, turns its face aside, and then all of it hangs there and trembles
+    a = act('misc.burnt', 2.6)
     for k in range(1, TELLINGS):
-        a.rot(f'told_{k}', (0, (3, 0, 0)), (.16, (-8, 0, 0)), (.5, (-5, 0, 0)), (.9, (3, 0, 0)), *[(t, (3, 0, z * (.4 + .1 * k))) for t, (_, _, z) in shake], (2.2, (3, 0, 0)), (2.6, NONE))
-    for b, sx in (('arm_r', -1), ('arm_l', 1)):
-        a.rot(b, (0, (-10, 0, 0)), (.16, (-60, 0, -sx * 60)), (.5, (-140, 0, -sx * 20)), (.8, (-132, 0, sx * 14)), (2.1, (-130, 0, sx * 14)), (2.6, NONE))
-    a.rot('head', (0, NONE), (.16, (-30, 0, 0)), (.5, (-10, 0, 0)), (.9, (28, 0, 0)), (2.1, (30, 0, 0)), (2.6, NONE))
+        shake = [(1.1 + .09 * j, (4.2, 0, (1 if j % 2 else -1) * (.7 + .12 * k) * (1 - j / 11))) for j in range(10)]
+        a.rot(f'told_{k}', (0, (LEANS, 0, 0)), (.16, (-3.5, -1, 0)), (.32, (-5.2, -2, 0)), (.5, (-4.6, -2, 0)), (.98, (5, 0, 0)), *shake, (2.1, (3.6, 0, 0)), (2.6, NONE))
+    for side, sx, late in (('r', -1, 0), ('l', 1, .06)):
+        a.rot(f'arm_{side}', (0, LAID[f'arm_{side}']), (.2 + late, (-66, 0, -sx * 30)), (.42 + late, (-52, 0, -sx * 46)), (.95 + late, (-25, 0, -sx * 5)), (1.2 + late, (-37, 0, -sx * 8)), (1.5 + late, (-22, 0, -sx * 2)), (1.8 + late, (-29, 0, -sx * 3)), (2.1, (-22, 0, 0)), (2.6, NONE))      # they hang straight down, whichever way it leans
+        for k in range(1, TELLINGS):                                                       # whips, no longer arms
+            a.rot(f'arm_{side}{k}', (0, NONE), (.16 + .02 * k + late, (3, 0, 0)), (.44 + .02 * k + late, (-7, 0, 0)), (.95 + .02 * k + late, (4, 0, 0)), (1.3 + .02 * k + late, NONE), (2.6, NONE))
+        a.rot(f'hand_{side}', (0, (-74, 0, 0)), (.22 + late, (30, 0, 0)), (.6, (-24, 0, 0)), *[(1.0 + .1 * j + late, ((16, -16)[j % 2] * (1 - j / 9), 0, 0)) for j in range(8)], (2.6, NONE))
+    a.rot('head', (0, LAID['head']), (.16, (-22, 26, 0)), (.5, (-16, 34, 4)), (1.0, (22, 20, 8)), (1.9, (20, 6, 4)), (2.6, NONE))
+
+
+def grows(a, rows):
+    for k in range(1, TELLINGS):
+        a.pos(f'told_{k}', *[(t, (0, STEP * much, 0)) for t, much in rows])
+    for side in 'rl':
+        a.rot(f'arm_{side}', *[(t, (-DRAG * min(1, much * 2), 0, 0)) for t, much in rows])
+        for k in range(1, TELLINGS):
+            a.pos(f'arm_{side}{k}', *[(t, (0, -STEP * much, 0)) for t, much in rows])
 
 
 def grow(a, much, at):

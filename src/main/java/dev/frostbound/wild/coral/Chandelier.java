@@ -33,6 +33,10 @@ final class Chandelier {
     /** Ticks between two lights, how long it shines, and how fast it turns, in degrees. */
     private static final int STEP = 13, SHINES = 240;
     private static final double TURNS = 0.35;
+    /** One after the other, and not all at once: so many ticks between two of them. */
+    private static final int LATER = 5;
+    /** How near its neighbor comes to the one that will not light, and how many degrees of the ring that is. */
+    private static final double ARM = 0.95, SHORT = 2 * Math.toDegrees(Math.asin(ARM / 2 / RING_OUT));
 
     final List<ChandelierJelly> all;
     private final List<ChandelierJelly> there = new ArrayList<>();
@@ -65,9 +69,13 @@ final class Chandelier {
     private void arrange() {
         int ring = all.size() - 2;
         for (int k = 0; k < all.size(); k++) {
-            double a = Math.toRadians(angle + 360.0 * (k - 2) / Math.max(1, ring));
-            places.put(all.get(k), k == 0 ? foot.add(0, CROWN, 0) : k == 1 ? foot.add(0, CROWN - LOW_DOWN, 0) : foot.add(Math.cos(a) * RING_OUT, CROWN - RING_DOWN, Math.sin(a) * RING_OUT));
+            places.put(all.get(k), k == 0 ? foot.add(0, CROWN, 0) : k == 1 ? foot.add(0, CROWN - LOW_DOWN, 0) : onRing(angle + 360.0 * (k - 2) / Math.max(1, ring)));
         }
+    }
+
+    private Vec3 onRing(double degrees) {
+        double a = Math.toRadians(degrees);
+        return foot.add(Math.cos(a) * RING_OUT, CROWN - RING_DOWN, Math.sin(a) * RING_OUT);
     }
 
     Part part() { return part; }
@@ -94,7 +102,7 @@ final class Chandelier {
 
     private void arrived(ChandelierJelly one) {
         there.add(one);
-        one.acts().start(ChandelierJelly.HANG);
+        one.acts().start(ChandelierJelly.WAIT);
     }
 
     void without(ChandelierJelly one) { end(false); }
@@ -114,19 +122,18 @@ final class Chandelier {
         }
         if (all.isEmpty() || asks != all.getFirst()) return;
         if (part == Part.GATHER) {
-            for (ChandelierJelly one : there) settle(one, places.get(one), 0.05);
+            for (ChandelierJelly one : there) settle(one, places.get(one));
             if (there.size() == all.size() && home()) next(Part.JOIN);
             else if (++waited > 320) end(false);
             return;
         }
         if (part == Part.SHINE) {
-            angle += TURNS;
+            double by = TURNS * Mth.smoothstep(Math.clamp(Math.min(clock, SHINES - clock) / 40F, 0, 1));             // it begins to turn, and comes to rest again
+            angle += by;
             arrange();
+            for (int k = 0; k < 2; k++) face(all.get(k), all.get(k).getYRot() + (float) by);
         }
-        for (ChandelierJelly one : all) {
-            boolean away = one == neighbor() && (part == Part.OVER || part == Part.POKE);
-            settle(one, away ? beside() : places.get(one), away || part == Part.BACK ? 0.14 : 0.05);
-        }
+        for (ChandelierJelly one : all) settle(one, one == neighbor() ? round(away()) : places.get(one));
         play(level);
         clock++;
     }
@@ -136,35 +143,51 @@ final class Chandelier {
         return true;
     }
 
-    /** An arm's length from the one that will not light, on the side its neighbor comes from. */
-    private Vec3 beside() {
-        Vec3 at = places.get(dud()), way = places.get(neighbor()).subtract(at);
-        return at.add(way.normalize().scale(0.95));
+    /** How many degrees of the ring the neighbor has to go, and how many ticks it takes for that. */
+    private double gap() { return 360.0 / Math.max(1, all.size() - 2) - SHORT; }
+    private int way() { return (int) Math.round(gap() * 0.3); }
+
+    /** 0 in its own place, 1 an arm's length from the one that will not light. */
+    private double away() {
+        float t = Math.clamp((float) clock / way(), 0, 1);
+        return switch (part) {
+            case OVER -> Mth.smoothstep(t);
+            case POKE, START -> 1;
+            case BACK -> 1 - Mth.smoothstep(t);
+            default -> 0;
+        };
     }
 
-    /** The last bit of the way, and where it turns to: the ring looks at the crown it holds on to; whoever pokes turns their left side. */
-    private void settle(ChandelierJelly one, Vec3 at, double fast) {
+    /** It goes round the ring and never through the middle: there hangs the string of the lowest one. */
+    private Vec3 round(double how) { return how == 0 ? places.get(neighbor()) : onRing(angle + 360.0 * (all.size() - 4) / Math.max(1, all.size() - 2) + gap() * how); }
+
+    private static void face(ChandelierJelly one, float yaw) {
+        one.setYRot(yaw);
+        one.yBodyRot = one.yHeadRot = yaw;
+        one.setXRot(0);
+    }
+
+    /** The last bit of the way, slower and slower, and where it turns to: the ring looks at the crown it holds on to; whoever pokes turns their left side. */
+    private void settle(ChandelierJelly one, Vec3 at) {
         Vec3 off = at.subtract(one.position());
-        if (off.lengthSqr() > 0.0001) one.move(MoverType.SELF, off.scale(Math.min(1, fast / off.length())));
+        double far = off.length(), fast = one == neighbor() && (part == Part.OVER || part == Part.BACK) ? 0.4 : Math.min(0.07, far * 0.2 + 0.01);
+        if (far > 0.001) one.move(MoverType.SELF, off.scale(Math.min(1, fast / far)));
         one.setDeltaMovement(Vec3.ZERO);
         int k = all.indexOf(one);
         if (k < 2) return;
         Vec3 to = foot.subtract(one.position());
         float want = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
-        if (one == neighbor() && (part == Part.OVER || part == Part.POKE)) {
+        if (one == neighbor() && (part == Part.OVER && clock > way() / 3 || part == Part.POKE || part == Part.START)) {
             to = places.get(dud()).subtract(one.position());
             want = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG);
         }
-        one.setYRot(Mth.approachDegrees(one.getYRot(), want, 12));
-        one.yBodyRot = one.yHeadRot = one.getYRot();
-        one.setXRot(0);
+        face(one, one.getYRot() + Math.clamp(Mth.wrapDegrees(want - one.getYRot()) * 0.3F, -9, 9));
     }
 
     private void next(Part to) {
         part = to;
         clock = 0;
         switch (to) {
-            case JOIN -> all.forEach(one -> one.acts().start(ChandelierJelly.SPREAD));
             case DUD -> dud().acts().start(ChandelierJelly.DUD);
             case OVER -> neighbor().place(ChandelierJelly.ALONE);
             case POKE -> neighbor().acts().start(ChandelierJelly.NUDGE);
@@ -172,7 +195,6 @@ final class Chandelier {
                 dud().acts().start(ChandelierJelly.START);
                 dud().lit(true);
             }
-            case FOLD -> all.forEach(one -> one.acts().start(ChandelierJelly.FOLD));
             default -> {}
         }
     }
@@ -180,9 +202,14 @@ final class Chandelier {
     private void play(ServerLevel level) {
         switch (part) {
             case JOIN -> {
-                if (clock == 14) for (int k = 0; k < all.size(); k++) all.get(k).place(k == 0 ? ChandelierJelly.ALONE : k == 1 ? ChandelierJelly.LOW : ChandelierJelly.RING);
-                if (clock % 5 == 1 && clock / 5 < all.size()) all.get(clock / 5).playSound(CoralLife.SPREAD.get(), 0.7F, 0.9F + clock * 0.02F);
-                if (clock >= ChandelierJelly.SPREAD.ticks() + 6) next(Part.LIGHT);
+                for (int k = 0; k < all.size(); k++) {
+                    if (clock == LATER * k + 1) {
+                        all.get(k).acts().start(ChandelierJelly.SPREAD);
+                        all.get(k).playSound(CoralLife.SPREAD.get(), 0.7F, 0.9F + clock * 0.02F);
+                    }
+                    if (clock == LATER * k + 14) all.get(k).place(k == 0 ? ChandelierJelly.ALONE : k == 1 ? ChandelierJelly.LOW : ChandelierJelly.RING);
+                }
+                if (clock >= LATER * (all.size() - 1) + ChandelierJelly.SPREAD.ticks() + 6) next(Part.LIGHT);
             }
             // from the lowest one up: the last note is missing at the end of it
             case LIGHT -> {
@@ -197,7 +224,7 @@ final class Chandelier {
                 }
                 if (clock >= ChandelierJelly.DUD.ticks()) next(Part.OVER);
             }
-            case OVER -> { if (clock > 60 || neighbor().position().distanceToSqr(beside()) < 0.01 && clock > 12) next(Part.POKE); }
+            case OVER -> { if (clock >= way() + 5) next(Part.POKE); }
             case POKE -> {
                 if (clock == 17) neighbor().playSound(CoralLife.NUDGE.get(), 0.9F, 1);
                 if (clock == 18) next(Part.START);
@@ -210,7 +237,7 @@ final class Chandelier {
                 if (clock >= 14) next(Part.BACK);
             }
             case BACK -> {
-                if (neighbor().position().distanceToSqr(places.get(neighbor())) > 0.01 && clock < 60) return;
+                if (clock < way() + 3) return;
                 neighbor().place(ChandelierJelly.RING);
                 next(Part.SHINE);
                 for (ChandelierJelly one : all) {
@@ -233,8 +260,11 @@ final class Chandelier {
                 if (k == all.size() + 1) next(Part.FOLD);
             }
             case FOLD -> {
-                if (clock == 8) all.forEach(one -> one.place(ChandelierJelly.ALONE));
-                if (clock >= ChandelierJelly.FOLD.ticks()) end(true);
+                for (int k = 0; k < all.size(); k++) {
+                    if (clock == LATER * k + 1) all.get(k).acts().start(ChandelierJelly.FOLD);
+                    if (clock == LATER * k + 7) all.get(k).place(ChandelierJelly.ALONE);
+                }
+                if (clock >= LATER * (all.size() - 1) + ChandelierJelly.FOLD.ticks() + 2) end(true);
             }
             default -> {}
         }

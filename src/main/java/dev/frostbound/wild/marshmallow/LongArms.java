@@ -55,8 +55,12 @@ public class LongArms extends Entity {
     /** They begin where its hands lie. Null if there is no ground there. */
     static @Nullable LongArms lay(ServerLevel level, TallTale teller, Vec3 toward) {
         LongArms one = new LongArms(MarshmallowLife.LONG_ARMS.get(), level);
-        Vec3 way = toward.subtract(teller.position()).multiply(1, 0, 1).normalize(), from = teller.position().add(way.scale(0.4));
+        Vec3 way = toward.subtract(teller.position()).multiply(1, 0, 1).normalize(), from = teller.position().add(way.scale(teller.hands()));
         double ground = ground(level, from.x, teller.getY(), from.z);
+        if (Double.isNaN(ground)) {                                                                                // it stands close to a wall
+            from = teller.position().add(way.scale(0.4));
+            ground = ground(level, from.x, teller.getY(), from.z);
+        }
         if (Double.isNaN(ground)) return null;
         one.teller = teller;
         one.setPos(from.x, ground, from.z);

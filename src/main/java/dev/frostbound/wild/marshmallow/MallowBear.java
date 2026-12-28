@@ -46,8 +46,8 @@ import org.jspecify.annotations.Nullable;
  * <p>For somebody who brings it a marshmallow it does not look away. Theirs comes out golden. And whoever sits down beside it is a little warmer.
  */
 public class MallowBear extends WildAnimal {
-    static final Act SIT = Act.still("misc.sit", 30), READY = Act.still("misc.ready", 32), TOAST = Act.still("misc.toast", 80), ALIGHT = Act.still("misc.alight", 40), BLOW = Act.still("misc.blow", 40),
-        REGARD = Act.still("misc.regard", 30), EAT = Act.still("misc.eat", 44), UP = Act.still("misc.up", 24), TEND = Act.still("misc.tend", 80), OFFER = Act.still("misc.offer", 48);
+    static final Act SIT = Act.still("misc.sit", 30), READY = Act.still("misc.ready", 36), TOAST = Act.still("misc.toast", 80), ALIGHT = Act.still("misc.alight", 40), BLOW = Act.still("misc.blow", 40),
+        REGARD = Act.still("misc.regard", 30), EAT = Act.still("misc.eat", 48), UP = Act.still("misc.up", 24), TEND = Act.still("misc.tend", 80), OFFER = Act.still("misc.offer", 48);
     /** How far from the middle of the fire it sits; its stick is as long as that. */
     static final int AWAY = 2;
     private static final int REACH = 14, HIGH = 4;
@@ -76,7 +76,7 @@ public class MallowBear extends WildAnimal {
         if (owes || acts().busy() || errand().busy() || !onGround()) return false;
         for (BlockPos one : fires(level)) for (Direction d : sides(one)) {
             Vec3 place = seat(level, one, d);
-            if (place == null || !goThen(place, Vec3.atBottomCenterOf(one), () -> sit(one, place))) continue;
+            if (place == null || !errand().begin(place, Vec3.atBottomCenterOf(one), 0.3, 1.1, 200, () -> sit(one, place), this::letItBe)) continue;       // nearer than others go: once it sits it cannot take another step
             return true;
         }
         return false;
@@ -176,7 +176,7 @@ public class MallowBear extends WildAnimal {
         if (act == SIT && gone == 17) {
             say(MarshmallowLife.SIT_DOWN, 0.8F, 1);
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), getX(), getY() + 0.1, getZ(), 18, 0.6, 0.05, 0.6, 0.05);
-        } else if (act == READY && (gone == 8 || gone == 22)) say(gone == 8 ? MarshmallowLife.STICK : MarshmallowLife.SQUISH, 0.7F, 1);
+        } else if (act == READY && (gone == 9 || gone == 26)) say(gone == 9 ? MarshmallowLife.STICK : MarshmallowLife.SQUISH, 0.7F, 1);
         else if (act == TOAST || act == TEND) {
             if (gone % 24 == 6) say(MarshmallowLife.SIZZLE, 0.35F, 1.2F);
             if (gone > 20 && gone % 12 == 0) puff(level, ParticleTypes.WHITE_SMOKE, tip(AWAY, 1.1), 1, 0.05, 0.005);
@@ -199,9 +199,9 @@ public class MallowBear extends WildAnimal {
             } else if (gone > 29 && gone % 3 == 0) puff(level, ParticleTypes.SMOKE, tip(1.2, 1.3), 1, 0.04, 0.02);
         } else if (act == REGARD) {
             if (gone % 6 == 0) puff(level, ParticleTypes.SMOKE, tip(1.15, 1.35), 1, 0.04, 0.02);
-        } else if (act == EAT && gone >= 8 && gone < 36 && gone % 4 == 0) {
+        } else if (act == EAT && gone >= 10 && gone < 40 && (gone - 10) % 4 == 0) {
             say(MarshmallowLife.CHEW, 0.6F, 0.9F);
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COAL_BLOCK.defaultBlockState()), tip(0.75, 1.15).x, tip(0.75, 1.15).y, tip(0.75, 1.15).z, 3, 0.08, 0.04, 0.08, 0.02);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COAL_BLOCK.defaultBlockState()), tip(0.6, 1.22).x, tip(0.6, 1.22).y, tip(0.6, 1.22).z, 3, 0.08, 0.04, 0.08, 0.02);
         } else if (act == OFFER && gone == 26) {
             say(MarshmallowLife.OFFER_SOUND, 0.7F, 1);
             offer(level);
@@ -216,7 +216,7 @@ public class MallowBear extends WildAnimal {
     /** On the spot, and with the nose to the fire: the stick is exactly as long as it has to be. */
     private void keep() {
         Vec3 to = Vec3.atBottomCenterOf(fire).subtract(seat), step = seat.subtract(position()).multiply(1, 0, 1);
-        if (step.lengthSqr() > 1.0E-4) setPos(position().add(step.scale(0.25)));
+        if (step.lengthSqr() > 1.0E-4) setPos(position().add(step.scale(0.12)));
         float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
         setYRot(yaw);
         yBodyRot = yHeadRot = yaw;
