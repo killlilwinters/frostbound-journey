@@ -225,7 +225,7 @@ public class TheFitter extends WildMonster {
         acts().start(JET);
         if (was >= RED) for (ServerPlayer one : level.players()) if (one.distanceToSqr(this) < 16 * 16 && !one.isSpectator()) Advances.grant(List.of(one), "off_steam");
 
-        setHealth(Math.max(1, getHealth() - was * 0.08F));                                                                      // it falls hard, but it does not die of that
+        if (getHealth() > 1) setHealth(Math.max(1, getHealth() - was * 0.08F));                                                                      // it falls hard, but it does not die of that
     }
 
     @Override protected void playStepSound(BlockPos pos, BlockState state) { playSound(CaramelLife.STEP.get(), 0.5F, 1); }

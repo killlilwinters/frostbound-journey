@@ -43,6 +43,8 @@ public final class CaramelTrials {
         tests.register("wild_caramel_ferret_broken", () -> CaramelTrials::broken);
         tests.register("wild_caramel_ferret_saved", () -> CaramelTrials::saved);
         tests.register("wild_caramel_ferret_hurt", () -> CaramelTrials::hurt);
+        tests.register("wild_caramel_ferret_helper_hurt", () -> CaramelTrials::helperHurt);
+        tests.register("wild_caramel_ferret_no_ground", () -> CaramelTrials::noGround);
         tests.register("wild_caramel_fitter_burst", () -> CaramelTrials::burst);
         tests.register("wild_caramel_fitter_reach", () -> CaramelTrials::reach);
         tests.register("wild_caramel_fitter_away", () -> CaramelTrials::away);
@@ -297,6 +299,43 @@ public final class CaramelTrials {
                 t.assertTrue(!one.acts().busy() && !two.acts().busy(), "They go on: " + one.acts().now() + ", " + two.acts().now());
                 well(t, two);
                 t.assertTrue(one.way() == null && one.other() == null, "It still thinks of the pipe");
+            })
+            .thenSucceed();
+    }
+
+    /** The other way round: the one that pulls is hurt. The one in the hatch does not fly out by itself. */
+    private static void helperHurt(GameTestHelper t) {
+        works(t);
+        PipeFerret one = ferret(t, 2, 10), two = ferret(t, 2, 12);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround() && two.onGround(), "They hang in the air"))
+            .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It finds no hatch"))
+            .thenWaitUntil(() -> t.assertTrue(two.acts().is(PipeFerret.PULL) && two.acts().gone() > 10, "Nobody comes to help"))
+            .thenExecute(() -> two.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 1))
+            .thenIdle(3)
+            .thenExecute(() -> {
+                t.assertTrue(!one.acts().busy() && !two.acts().busy(), "They go on: " + one.acts().now() + ", " + two.acts().now());
+                well(t, one);
+                t.assertTrue(two.way() == null && two.other() == null && two.isPushable(), "It still thinks of the other one");
+            })
+            .thenSucceed();
+    }
+
+    /** It has come out and waits to be licked, and somebody digs away what it stands on. It falls like everybody else, and the other one lets it be. */
+    private static void noGround(GameTestHelper t) {
+        works(t);
+        PipeFerret one = ferret(t, 2, 10), two = ferret(t, 2, 12);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround() && two.onGround(), "They hang in the air"))
+            .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It finds no hatch"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(PipeFerret.WAIT) || one.acts().is(PipeFerret.LICKED), "It never waits for anybody"))
+            .thenExecute(() -> t.getLevel().removeBlock(one.way().out().before().below(), false))
+            .thenIdle(10)
+            .thenExecute(() -> {
+                t.assertTrue(!one.acts().busy() && !two.acts().busy() && !two.errand().busy(), "They go on: " + one.acts().now() + ", " + two.acts().now());
+                t.assertTrue(t.relativeVec(one.position()).y < 1.9, "It hangs in the air: " + t.relativeVec(one.position()));
+                well(t, one);
+                well(t, two);
             })
             .thenSucceed();
     }

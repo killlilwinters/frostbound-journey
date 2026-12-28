@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * Room three: books not returned. The harbor has a cookbook of his, and he was not going home before it was back. Then the cold came up through the floor, and now he goes round with his desk frozen to him and asks everybody.
  *
  * <p>He writes over his head what he wants done: KNEEL, STILL or RUN, each in a color, with a sound and with a sign of the hand of its own. Everybody who could read it is judged for themselves, and has two seconds and a half. Whoever
- * has not done it by then is fined: a little health, a little warmth, and a debt that makes one's legs heavy until it is paid, by doing as one is told, or by a minute going by. Nobody's pockets are touched.
+ * has not done it by then, and has not got away from him or behind something either, is fined: a little health, a little warmth, and a debt that makes one's legs heavy until it is paid, by doing as one is told, or by a minute going by. Nobody's pockets are touched.
  *
  * <p>Friends strike a letter out of the word, and it is void for everybody. Whoever hits him hard while he writes makes him blot. And whoever gives him a book has paid for all; after the third one he closes the ledger, and that is
  * the end of his day, at last. It is easy to find out: when he sees a book in somebody's hand he forgets everything else, stands still and holds out both his own. For five seconds. Then he has been made a fool of once more.
@@ -160,6 +160,7 @@ public class TheOverdue extends WildMonster {
         suffered = 0;
         asked.clear();
         Vec3 before = high > 2.4 ? Vec3.ZERO : Vec3.directionFromRotation(0, yBodyRot).scale(1.2);
+        if (word != null) word.go(WrittenWord.FADES);
         word = new WrittenWord(level, this, what.key, what.color, 1, 0, position().add(before).add(0, Math.max(1.2, high), 0));
         level.addFreshEntity(word);
         acts().start(WRITE);
@@ -169,8 +170,11 @@ public class TheOverdue extends WildMonster {
     /** Everybody who can read it now. Whoever sits in a boat or lies in a bed is let be. */
     private void ask(ServerLevel level) {
         for (LivingEntity one : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(READ, 6, READ), e -> Blows.victim(this, e)))
-            if (!one.isPassenger() && !one.isSleeping() && distanceToSqr(one) < READ * READ && hasLineOfSight(one)) asked.add(new Asked(one));
+            if (!one.isPassenger() && !one.isSleeping() && reads(one)) asked.add(new Asked(one));
     }
+
+    /** Near enough, and nothing in between. Whoever has got away before he stamps it owes him nothing. */
+    private boolean reads(LivingEntity one) { return distanceToSqr(one) < READ * READ && hasLineOfSight(one); }
 
     private void judge(ServerLevel level, int gone) {
         for (Asked a : asked) {
@@ -207,7 +211,7 @@ public class TheOverdue extends WildMonster {
         Vec3 stamp = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(0.55)).add(0, 1.15, 0);
         for (Asked a : asked) {
             LivingEntity one = a.who;
-            if (a.done || !here(level, one) || one.isPassenger() || !Blows.victim(this, one)) continue;
+            if (a.done || !here(level, one) || one.isPassenger() || !reads(one) || !Blows.victim(this, one)) continue;
             Debt debt = debts.computeIfAbsent(one, k -> new Debt());
             Blows.strike(level, this, one, 0.7 + 0.28 * debt.unpaid, position(), 0);
             level.playSound(null, one.blockPosition(), ArchivesLife.FINED.get(), SoundSource.HOSTILE, 1, 1);
@@ -382,7 +386,7 @@ public class TheOverdue extends WildMonster {
     public void onActEnd(ServerLevel level, Act act) {
         if (act == WRITE) acts().start(demand.act);
         else if (act == demand.act) {
-            boolean all = asked.stream().allMatch(a -> a.done || !here(level, a.who));
+            boolean all = asked.stream().allMatch(a -> a.done || !here(level, a.who) || !reads(a.who));
             acts().start(all ? NOTHING : STAMP);
             if (!all) return;
             if (word != null) word.go(WrittenWord.FADES);

@@ -37,6 +37,8 @@ public final class FjordTrials {
         tests.register("wild_fjord_show_alone", () -> FjordTrials::alone);
         tests.register("wild_fjord_show_no_way", () -> FjordTrials::noWay);
         tests.register("wild_fjord_show_broken_off", () -> FjordTrials::brokenOff);
+        tests.register("wild_fjord_show_no_stage", () -> t -> noGround(t, true));
+        tests.register("wild_fjord_show_no_seat", () -> t -> noGround(t, false));
         tests.register("wild_fjord_ticket", () -> FjordTrials::ticket);
         tests.register("wild_fjord_seats", () -> FjordTrials::seats);
         tests.register("wild_fjord_snow", () -> FjordTrials::snow);
@@ -45,6 +47,7 @@ public final class FjordTrials {
         tests.register("wild_fjord_song_wall", () -> FjordTrials::wall);
         tests.register("wild_fjord_song_edge", () -> FjordTrials::edge);
         tests.register("wild_fjord_song_broken_off", () -> FjordTrials::songBrokenOff);
+        tests.register("wild_fjord_song_no_ice", () -> FjordTrials::noIce);
         tests.register("wild_fjord_song_dies", () -> FjordTrials::dies);
     }
 
@@ -176,6 +179,22 @@ public final class FjordTrials {
             .thenSucceed();
     }
 
+    /** Somebody breaks the ice under the bosun, or under one of those who watch. It is over for all, and what was lent is given back. */
+    private static void noGround(GameTestHelper t, boolean stage) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        List<BosunSeal> all = seals(t, 5, 7, 9, 5, 9, 9);
+        BosunSeal bosun = all.getFirst();
+        Player guest = withFloat(t);
+        t.startSequence()
+            .thenWaitUntil(() -> lend(t, bosun, guest))
+            .thenWaitUntil(() -> t.assertTrue(bosun.show != null && bosun.show.part() == Show.Part.BALANCE, "It never begins"))
+            .thenExecute(() -> t.getLevel().removeBlock(BlockPos.containing(stage ? bosun.show.stage : bosun.show.seat(0)).below(), false))
+            .thenIdle(7)
+            .thenExecute(() -> { for (BosunSeal one : all) t.assertTrue(one.show == null && !one.acts().busy(), "One of them goes on"); })
+            .thenExecute(() -> t.assertTrue(!bosun.owes() && floats(t) == 1, "The float is gone: " + floats(t)))
+            .thenSucceed();
+    }
+
     /** A float from somebody's hand: it begins at once, and if nothing is broken they get it back. */
     private static void ticket(GameTestHelper t) {
         WildTests.floor(t, Blocks.PACKED_ICE);
@@ -296,6 +315,23 @@ public final class FjordTrials {
                 t.assertTrue(Math.abs(before - she.getHealth() - 6) < 0.1, "It cost her " + (before - she.getHealth()));
             })
             .thenWaitUntil(() -> t.assertTrue(!she.acts().busy(), "She never gets off again"))
+            .thenSucceed();
+    }
+
+    /** The ice breaks under her while the deck heels. She is in the water, and nobody slides any farther. */
+    private static void noIce(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        Pig pig = somebody(t, new Vec3(7, 2, 7.5));
+        Figurehead she = she(t, new Vec3(3.5, 2, 7.5), pig);
+        sings(t, she)
+            .thenWaitUntil(() -> t.assertTrue(she.acts().is(Figurehead.ROLL) && she.acts().gone() >= 9, "She does not finish her song"))
+            .thenExecute(() -> { for (int x = 2; x <= 4; x++) for (int z = 6; z <= 8; z++) t.setBlock(new BlockPos(x, 1, z), Blocks.WATER); })
+            .thenIdle(9)
+            .thenExecute(() -> {
+                t.assertFalse(she.acts().still(), "She goes on: " + she.acts().now());
+                t.assertTrue(pig.getDeltaMovement().horizontalDistance() < 0.08, "The guest slides on: " + pig.getDeltaMovement());
+                t.assertTrue(all(t, Breaker.class).isEmpty(), "There is a sea");
+            })
             .thenSucceed();
     }
 

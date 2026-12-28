@@ -31,11 +31,13 @@ public final class ArchivesTrials {
         tests.register("wild_archives_worm", () -> ArchivesTrials::worm);
         tests.register("wild_archives_worm_no_way", () -> ArchivesTrials::wormNoWay);
         tests.register("wild_archives_worm_hurt", () -> ArchivesTrials::wormHurt);
+        tests.register("wild_archives_worm_no_floor", () -> ArchivesTrials::wormNoFloor);
         tests.register("wild_archives_words", () -> ArchivesTrials::words);
         tests.register("wild_archives_fine", () -> ArchivesTrials::fine);
         tests.register("wild_archives_struck", () -> ArchivesTrials::struck);
         tests.register("wild_archives_blot", () -> ArchivesTrials::blot);
         tests.register("wild_archives_wall", () -> ArchivesTrials::wall);
+        tests.register("wild_archives_got_away", () -> ArchivesTrials::gotAway);
         tests.register("wild_archives_book", () -> ArchivesTrials::book);
         tests.register("wild_archives_hopes", () -> ArchivesTrials::hopes);
         tests.register("wild_archives_dies", () -> t -> letsGo(t, one -> one.kill(t.getLevel())));
@@ -100,6 +102,20 @@ public final class ArchivesTrials {
             .thenWaitUntil(() -> t.assertTrue(worm.acts().is(Bookworm.HICCUP) && worm.word() != null, "It does not have the hiccups"))
             .thenExecute(() -> worm.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 1))
             .thenIdle(3)
+            .thenExecute(() -> t.assertTrue(!worm.acts().busy() && worm.word() == null, "It does not mind"))
+            .thenWaitUntil(() -> t.assertTrue(writing(t).isEmpty(), "The letters stay"))
+            .thenSucceed();
+    }
+
+    /** Somebody takes the flagstone away from under it in the middle of a word. */
+    private static void wormNoFloor(GameTestHelper t) {
+        Bookworm worm = library(t);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(worm.onGround(), "It hangs in the air"))
+            .thenExecute(() -> t.assertTrue(worm.perform(t.getLevel()), "It does not find the way"))
+            .thenWaitUntil(() -> t.assertTrue(worm.acts().is(Bookworm.HICCUP) && worm.word() != null, "It does not have the hiccups"))
+            .thenExecute(() -> t.getLevel().removeBlock(worm.blockPosition().below(), false))
+            .thenIdle(6)
             .thenExecute(() -> t.assertTrue(!worm.acts().busy() && worm.word() == null, "It does not mind"))
             .thenWaitUntil(() -> t.assertTrue(writing(t).isEmpty(), "The letters stay"))
             .thenSucceed();
@@ -239,6 +255,22 @@ public final class ArchivesTrials {
             .thenWaitUntil(() -> t.assertTrue(clerk.acts().is(TheOverdue.NOTHING) || clerk.acts().is(TheOverdue.STAMP), "He never ends"))
             .thenIdle(12)
             .thenExecute(() -> t.assertTrue(clerk.unpaid(other) == 0 && other.getHealth() == other.getMaxHealth() && one.getHealth() == one.getMaxHealth(), "It counts through a wall"))
+            .thenSucceed();
+    }
+
+    /** They could read it, and they have got behind a wall before he stamps it. Then there is nobody to pay. */
+    private static void gotAway(GameTestHelper t) {
+        TheOverdue clerk = office(t);
+        Villager one = person(t, new Vec3(7.5, 2, 9.5));
+        t.startSequence()
+            .thenIdle(5)
+            .thenExecute(() -> demand(t, clerk, one, TheOverdue.Demand.KNEEL))
+            .thenWaitUntil(() -> t.assertTrue(clerk.acts().is(TheOverdue.KNEEL) && clerk.acts().gone() > 10, "He does not write it"))
+            .thenExecute(() -> { for (int x = 1; x <= 13; x++) for (int y = 2; y <= 6; y++) t.setBlock(new BlockPos(x, y, 7), Blocks.STONE); })
+            .thenWaitUntil(() -> t.assertFalse(clerk.acts().is(TheOverdue.KNEEL), "He never ends"))
+            .thenExecute(() -> t.assertTrue(clerk.acts().is(TheOverdue.NOTHING), "He stamps it all the same: " + clerk.acts().now()))
+            .thenIdle(12)
+            .thenExecute(() -> t.assertTrue(clerk.unpaid(one) == 0 && !weighed(one) && one.getHealth() == one.getMaxHealth(), "They have to pay all the same"))
             .thenSucceed();
     }
 

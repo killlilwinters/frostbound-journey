@@ -89,6 +89,11 @@ public class Figurehead extends WildMonster {
         return true;
     }
 
+    /** The deck is ice. Once she is in the water there is no storm. */
+    @Override public boolean goesOn(ServerLevel level, Act act, int gone) { return super.goesOn(level, act, gone) && (!act.still() || act == AGROUND || !isInWater()); }
+
+    @Override protected void letItBe() { halt(); }
+
     private void turnTo(@Nullable LivingEntity target, float most) {
         if (target == null || !target.isAlive()) return;
         float to = Mth.approachDegrees(yBodyRot, (float) (Mth.atan2(target.getZ() - getZ(), target.getX() - getX()) * Mth.RAD_TO_DEG) - 90, most);
@@ -246,6 +251,12 @@ public class Figurehead extends WildMonster {
         super.die(source);
         halt();
         if (sea != null) sea.runOut();
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        if (!level().isClientSide()) halt();
+        super.remove(reason);
     }
 
     /** How far the deck heels in this moment, in degrees; more than 0 is to her left. As in the animation. */
