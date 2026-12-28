@@ -56,41 +56,73 @@ import org.jspecify.annotations.Nullable;
  * <p>It does not run from whoever strikes it, and does not strike back. It looks at them, and its light goes out for a minute.
  */
 public class WishHart extends WildAnimal {
-    static final Act PICK = Act.still("misc.pick", 56), TAKE = Act.still("misc.take", 44), REFUSE = Act.still("misc.refuse", 28), CLIMB = Act.looping("misc.climb", 400, true), CLIMB_EMPTY = Act.looping("misc.climb_empty", 400, true),
-        DOWN = Act.looping("misc.down", 400, true), DOWN_CARRYING = Act.looping("misc.down_carrying", 400, true), OFFER = Act.still("misc.offer", 64), RECEIVE = Act.still("misc.receive", 64), LAY = Act.still("misc.lay", 52), LOOK = Act.still("misc.look", 48);
+    static final Act PICK = Act.still("misc.pick", 56), TAKE = Act.still("misc.take", 44), REFUSE = Act.still("misc.refuse", 28), CLIMB_ON = Act.still("misc.climb_on", 20), CLIMB = Act.looping("misc.climb", 400, true), CLIMB_OFF = Act.still("misc.climb_off", 20),
+        CLIMB_EMPTY_ON = Act.still("misc.climb_empty_on", 20), CLIMB_EMPTY = Act.looping("misc.climb_empty", 400, true), CLIMB_EMPTY_OFF = Act.still("misc.climb_empty_off", 20),
+        DOWN_ON = Act.still("misc.down_on", 20), DOWN = Act.looping("misc.down", 400, true), DOWN_OFF = Act.still("misc.down_off", 20),
+        DOWN_CARRYING_ON = Act.still("misc.down_carrying_on", 20), DOWN_CARRYING = Act.looping("misc.down_carrying", 400, true), DOWN_CARRYING_OFF = Act.still("misc.down_carrying_off", 20), OFFER = Act.still("misc.offer", 64), RECEIVE = Act.still("misc.receive", 64), LAY = Act.still("misc.lay", 52), LOOK = Act.still("misc.look", 48);
     /** What it has between its antlers. */
     static final int NOTHING = 0, FOUND = 1, GIVEN = 2, ANSWER = 3;
-    /** The way up: how far from the light, how steep (the body leans as much in its animation), and how fast. */
-    static final double RADIUS = 2, SLOPE = Math.tan(Math.toRadians(22)), PACE = 0.09;
+    /** Each way it goes sets off with one stride, goes on, and comes to rest with one: the same for the slope, the pace, and how far the body leans. */
+    private static final List<Act[]> WALKS = List.of(new Act[] {CLIMB_ON, CLIMB, CLIMB_OFF}, new Act[] {CLIMB_EMPTY_ON, CLIMB_EMPTY, CLIMB_EMPTY_OFF}, new Act[] {DOWN_ON, DOWN, DOWN_OFF}, new Act[] {DOWN_CARRYING_ON, DOWN_CARRYING, DOWN_CARRYING_OFF});
+    /** The way up: how steep, how far it goes with one stride (blocks), and how long that takes. {@code STEEP} and {@code LONG} in the generator, which bends the legs so that each hoof stays on its light. */
+    static final double SLOPE = Math.tan(Math.toRadians(22)), LONG = 1.8;
     static final int STRIDE = 20;
     /** So many ticks lie between two answers for the same player: three days. */
     static final long PATIENCE = 72_000;
     private static final int DARK = 1200;
+    /** So far before it are its antlers when it bows to the ground. */
+    private static final double BOWS = 1.6;
     private static final double SEES = 24;
     private static final ResourceKey<LootTable> ANSWERS = ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id("gameplay/wish_answer"));
     private static final RawAnimation CARRY = RawAnimation.begin().thenLoop("misc.carry");
     private static final EntityDataAccessor<Integer> LETTER = SynchedEntityData.defineId(WishHart.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DIMMED = SynchedEntityData.defineId(WishHart.class, EntityDataSerializers.BOOLEAN);
-    /** In which part of a stride each hoof comes down, where that is (along the way and beside it, in blocks), in the order of {@code BEAT} in the generator. */
-    private static final double[][] HOOVES = {{0, -0.05, 0.14}, {0.25, 0.78, 0.13}, {0.5, -0.05, -0.14}, {0.75, 0.78, -0.13}};
+    /** In which part of a stride each hoof comes down, where it stands when the hart is over it (along the way and beside it, in blocks), in the order of {@code BEAT} in the generator. On a slope it stands farther up by {@code ACROSS}, for its legs do not stand upright there. */
+    private static final double[][] HOOVES = {{0, -0.6, 0.14}, {0.25, 0.31, 0.13}, {0.5, -0.6, -0.14}, {0.75, 0.31, -0.13}};
+    private static final double ACROSS = 0.22;
 
     /** Around which light, where on the ground it begins, and how many half turns it goes up. Down it is as many, and so it always steps off where it has stepped on. */
     record Way(Vec3 foot, double from, int halves) {
+        /** So many strides go into it, whole ones: for that it keeps a little farther away from the light than two blocks. */
+        int strides() { return Mth.ceil(halves * Math.PI * 2 / LONG); }
+
+        double radius() { return up() / (halves * Math.PI); }
+
         /** How far it is to the top, along the ground. */
-        double up() { return halves * Math.PI * RADIUS; }
+        double up() { return strides() * LONG; }
 
-        double top() { return SLOPE * up(); }
+        double top() { return SLOPE * (up() - LONG / 2); }
 
-        double high(double s) { return SLOPE * Math.max(0, s < up() ? s : 2 * up() - s); }
+        /** How long it takes to get there, or down again. */
+        int ticks() { return (strides() + 1) * STRIDE; }
+
+        /** How far it has come after so many of them. */
+        double after(double ticks) {
+            double k = ticks / STRIDE, left = strides() + 1 - k;
+            return k < 1 ? LONG * Math.max(0, k) * Math.max(0, k) / 2 : left > 1 ? LONG * (k - 0.5) : up() - LONG * Math.max(0, left) * Math.max(0, left) / 2;
+        }
+
+        /** How steep it is there, from 0 to 1. */
+        double steep(double s) {
+            double x = s < up() ? s : 2 * up() - s, v = Math.clamp(Math.min(x, up() - x) / (LONG / 2), 0.0, 1.0);
+            return v * v * (3 - 2 * v);
+        }
+
+        double high(double s) {
+            double x = Math.clamp(s < up() ? s : 2 * up() - s, 0.0, up()), half = LONG / 2;
+            return x < half ? SLOPE * eased(x / half) : x < up() - half ? SLOPE * (x - half / 2) : top() - SLOPE * eased((up() - x) / half);
+        }
+
+        private static double eased(double v) { return LONG / 2 * v * v * v * (1 - v / 2); }
 
         /** After {@code s} blocks, seen from above: first up, then down. */
         Vec3 at(double s) {
-            double a = from + s / RADIUS;
-            return foot.add(Math.cos(a) * RADIUS, high(s), Math.sin(a) * RADIUS);
+            double a = from + s / radius();
+            return foot.add(Math.cos(a) * radius(), high(s), Math.sin(a) * radius());
         }
 
         Vec3 ahead(double s) {
-            double a = from + s / RADIUS;
+            double a = from + s / radius();
             return new Vec3(-Math.sin(a), 0, Math.cos(a));
         }
     }
@@ -99,6 +131,8 @@ public class WishHart extends WildAnimal {
     private @Nullable UUID wisher;
     private @Nullable Way way;
     private double gone;
+    private Vec3 aside = Vec3.ZERO;
+    private @Nullable RisenLetter lies;
     private int dark;
     /** Whether Santa is free. The world knows that; only a test says it itself. */
     @Nullable Boolean free;
@@ -107,7 +141,7 @@ public class WishHart extends WildAnimal {
 
     static AttributeSupplier.Builder traits() { return createAnimalAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.22).add(Attributes.STEP_HEIGHT, 1); }
 
-    @Override protected Act[] repertoire() { return new Act[] {PICK, TAKE, REFUSE, CLIMB, CLIMB_EMPTY, DOWN, DOWN_CARRYING, OFFER, RECEIVE, LAY, LOOK}; }
+    @Override protected Act[] repertoire() { return new Act[] {PICK, TAKE, REFUSE, CLIMB_ON, CLIMB, CLIMB_OFF, CLIMB_EMPTY_ON, CLIMB_EMPTY, CLIMB_EMPTY_OFF, DOWN_ON, DOWN, DOWN_OFF, DOWN_CARRYING_ON, DOWN_CARRYING, DOWN_CARRYING_OFF, OFFER, RECEIVE, LAY, LOOK}; }
 
     @Override
     protected void registerGoals() {
@@ -139,7 +173,13 @@ public class WishHart extends WildAnimal {
     /** Is it up there? */
     boolean climbs() {
         Act now = acts().now();
-        return way != null && (now == CLIMB || now == CLIMB_EMPTY || now == DOWN || now == DOWN_CARRYING || now == OFFER || now == RECEIVE);
+        return way != null && now != null && (walk(now) >= 0 || now == OFFER || now == RECEIVE);
+    }
+
+    /** Which of its {@link #WALKS} this belongs to: the first two lead up. -1: none. */
+    private static int walk(Act act) {
+        for (int k = 0; k < WALKS.size(); k++) for (Act one : WALKS.get(k)) if (one == act) return k;
+        return -1;
     }
 
     /** A light it can walk around, with nothing in the way as far as its antlers reach, and a place to step on and off. */
@@ -149,9 +189,8 @@ public class WishHart extends WildAnimal {
         BlockPos ground = Footing.near(level, light, 2, 3, 3);
         if (ground == null) return null;
         Vec3 foot = Vec3.atBottomCenterOf(ground);
-        double wide = RADIUS + 0.8;
         int halves = 3;
-        while (halves > 0 && !level.noCollision(this, new AABB(foot.x - wide, foot.y + 0.6, foot.z - wide, foot.x + wide, foot.y + SLOPE * halves * Math.PI * RADIUS + 3, foot.z + wide))) halves--;
+        while (halves > 0 && !fits(level, new Way(foot, 0, halves))) halves--;
         if (halves == 0) return null;
         Way best = null;
         for (int k = 0; k < 8; k++) {
@@ -160,6 +199,11 @@ public class WishHart extends WildAnimal {
             if (Footing.stands(level, at, 3) && (best == null || distanceToSqr(one.at(0)) < distanceToSqr(best.at(0)))) best = one;
         }
         return best;
+    }
+
+    private boolean fits(ServerLevel level, Way one) {
+        double wide = one.radius() + 0.8;
+        return level.noCollision(this, new AABB(one.foot.x - wide, one.foot.y + 0.6, one.foot.z - wide, one.foot.x + wide, one.foot.y + one.top() + 3, one.foot.z + wide));
     }
 
     /** It would not even begin if it had no way there. */
@@ -185,12 +229,25 @@ public class WishHart extends WildAnimal {
     /** One of those that have not got up there lies in the snow, a few steps from the light. */
     private boolean search(ServerLevel level, Way there) {
         for (int k = 0; k < 8; k++) {
-            double a = random.nextDouble() * Math.PI * 2, far = RADIUS + 2 + random.nextDouble() * 3;
+            double a = random.nextDouble() * Math.PI * 2, far = there.radius() + 2 + random.nextDouble() * 3;
             BlockPos p = Footing.near(level, BlockPos.containing(there.foot.x + Math.cos(a) * far, there.foot.y + 0.5, there.foot.z + Math.sin(a) * far), 1, 1, 3);
-            if (p != null && goThen(Vec3.atBottomCenterOf(p), null, () -> acts().start(PICK))) return true;
+            if (p == null) continue;
+            Vec3 at = Vec3.atBottomCenterOf(p), here = position().subtract(at).multiply(1, 0, 1);
+            Vec3 before = at.add(here.lengthSqr() < 0.01 ? new Vec3(BOWS, 0, 0) : here.normalize().scale(BOWS));       // it comes up to it and stops where its antlers reach it
+            if (!Footing.stands(level, BlockPos.containing(before.add(0, 0.2, 0)), 3) || !goThen(before, at, () -> acts().start(PICK))) continue;
+            lies = RisenLetter.lies(level, at, random.nextFloat() * 360);
+            level.addFreshEntity(lies);
+            return true;
         }
         acts().start(PICK);                                                                                       // then there is one right here
         return true;
+    }
+
+    /** It has not got there. Somebody else will find that letter, or the wind. */
+    @Override
+    protected void letItBe() {
+        if (lies != null) lies.discard();
+        lies = null;
     }
 
     private boolean setOut(Way there) {
@@ -198,7 +255,8 @@ public class WishHart extends WildAnimal {
         return goThen(start, start.add(there.ahead(0)), () -> {
             way = there;
             gone = 0;
-            acts().start(letter() == NOTHING ? CLIMB_EMPTY : CLIMB);
+            aside = position().subtract(start).multiply(1, 0, 1);
+            acts().start(letter() == NOTHING ? CLIMB_EMPTY_ON : CLIMB_ON);
         });
     }
 
@@ -236,21 +294,24 @@ public class WishHart extends WildAnimal {
     // ------------------------------------------------------------------------- what it does
     @Override
     public void onAct(ServerLevel level, Act act, int t) {
-        if (act == CLIMB || act == CLIMB_EMPTY || act == DOWN || act == DOWN_CARRYING) {
-            walk(level, act, t);
+        int walk = walk(act);
+        if (walk >= 0) {
+            walk(level, act, walk, t);
             return;
         }
-        if (act == OFFER || act == RECEIVE) stay(level, t == 0);
+        if (act == OFFER || act == RECEIVE) stay(level, t == (act == RECEIVE && letter() == GIVEN ? 14 : 0));           // those from before go out just then
+        Vec3 at = position().add(getForward().multiply(1, 0, 1).normalize().scale(BOWS));
+        if (act == PICK && t == 20 && lies != null) lies.comes(at.add(0, 0.25, 0), 6);                               // the last bit it does by itself
         if (act == PICK && t == 26) {
+            letItBe();
             letter(FOUND);
             playSound(SolsticeLife.PICK.get(), 1, 1);
-            Vec3 at = position().add(getForward().multiply(1, 0, 1).normalize().scale(1.5));
             level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y + 0.2, at.z, 10, 0.3, 0.1, 0.3, 0.02);
         } else if (act == TAKE && t == 22) playSound(SolsticeLife.TAKE.get(), 1, 1);
         else if (act == REFUSE && t == 4) playSound(SolsticeLife.REFUSE.get(), 0.9F, 1);
         else if (act == OFFER && t == 24) {
-            playSound(SolsticeLife.OFFER.get(), 1.6F, 1);
-            level.addFreshEntity(RisenLetter.up(level, crown(), getYRot()));
+            playSound(SolsticeLife.OFFER.get(), 1.6F, 1);                                                          // its head is laid back, and so the letter is right above it
+            level.addFreshEntity(RisenLetter.up(level, position().add(0, 2.3, 0), getYRot()));
             if (letter() == FOUND) letter(NOTHING);
             seen(level);
         } else if (act == RECEIVE && t == 1) level.addFreshEntity(RisenLetter.down(level, crown(), getYRot(), 28));
@@ -277,14 +338,18 @@ public class WishHart extends WildAnimal {
     }
 
     /** The next step. Each hoof gets its light in the moment it comes down. */
-    private void walk(ServerLevel level, Act act, int t) {
+    private void walk(ServerLevel level, Act act, int walk, int t) {
         if (way == null) {
             acts().stop();
             return;
         }
-        boolean up = act == CLIMB || act == CLIMB_EMPTY;
-        gone = Math.min(gone + PACE, up ? way.up() : 2 * way.up());
-        Vec3 next = way.at(gone).subtract(position());
+        Act[] parts = WALKS.get(walk);
+        boolean up = walk < 2;
+        int before = act == parts[0] ? 0 : act == parts[1] ? STRIDE : way.ticks() - STRIDE, now = before + t;
+        double from = up ? 0 : way.up();
+        gone = from + way.after(now + 1);
+        double off = up && now < STRIDE ? 1 - Mth.smoothstep((now + 1.0F) / STRIDE) : 0;                               // it never stands quite where the way begins
+        Vec3 next = way.at(gone).add(aside.scale(off)).subtract(position());
         if (next.lengthSqr() > 1) {                                                                               // somebody has pushed it off, or built something here
             acts().stop();
             return;
@@ -292,13 +357,11 @@ public class WishHart extends WildAnimal {
         setDeltaMovement(next);
         face(way.ahead(gone));
         resetFallDistance();
-        for (double[] hoof : HOOVES) if (t % STRIDE == (int) (hoof[0] * STRIDE)) tread(level, gone + hoof[1], hoof[2], 18);
-        if (up && gone >= way.up()) acts().start(letter() == NOTHING ? RECEIVE : OFFER);
-        else if (!up && gone >= 2 * way.up()) {
-            way = null;
-            acts().stop();
-            setDeltaMovement(Vec3.ZERO);
+        for (double[] hoof : HOOVES) if (t % STRIDE == (int) (hoof[0] * STRIDE) && now > 0) {
+            double over = from + (now > way.ticks() - STRIDE / 2 ? way.up() : way.after(now + STRIDE / 4.0));
+            tread(level, over + hoof[1] + (up ? ACROSS : -ACROSS) * way.steep(over), hoof[2], 18);
         }
+        if (act == parts[1] && now + 1 == way.ticks() - STRIDE) acts().start(parts[2]);
     }
 
     private void tread(ServerLevel level, double s, double beside, int life) {
@@ -308,12 +371,16 @@ public class WishHart extends WildAnimal {
         if (life < 30) level.playSound(null, at.x, at.y, at.z, SolsticeLife.TREAD.get(), getSoundSource(), 0.7F, 0.9F + (float) (way.high(s) * 0.05));
     }
 
-    /** At the top it stands on four of them. */
-    private void stay(ServerLevel level, boolean first) {
+    /** At the top it stands on four of them, until it has lifted the last hoof from them. */
+    private void stay(ServerLevel level, boolean lights) {
         if (way == null) return;
         setDeltaMovement(way.at(gone).subtract(position()));
         resetFallDistance();
-        if (first) for (double[] hoof : HOOVES) tread(level, way.up() + (hoof[1] > 0 ? 0.32 : -0.55), hoof[2], 66);
+        if (!lights) return;
+        for (double[] hoof : HOOVES) {
+            Vec3 ahead = way.ahead(way.up()), at = way.at(way.up()).add(ahead.scale(hoof[1])).add(ahead.z * hoof[2], 0, -ahead.x * hoof[2]);
+            level.addFreshEntity(new LightTread(level, at, (float) (Mth.atan2(ahead.z, ahead.x) * Mth.RAD_TO_DEG) - 90, 82));
+        }
     }
 
     @Override
@@ -321,8 +388,17 @@ public class WishHart extends WildAnimal {
         if (act == PICK || act == TAKE) {
             Way there = plan(level);
             if (there != null) setOut(there);
-        } else if (act == OFFER) acts().start(letter() == GIVEN ? RECEIVE : DOWN);
-        else if (act == RECEIVE) acts().start(DOWN_CARRYING);
+        } else if (act == OFFER) acts().start(letter() == GIVEN ? RECEIVE : DOWN_ON);
+        else if (act == RECEIVE) acts().start(DOWN_CARRYING_ON);
+        int walk = walk(act);
+        if (walk < 0) return;
+        Act[] parts = WALKS.get(walk);
+        if (act == parts[0]) acts().start(parts[1]);
+        else if (act == parts[2] && walk < 2) acts().start(letter() == NOTHING ? RECEIVE : OFFER);
+        else if (act == parts[2]) {
+            way = null;
+            setDeltaMovement(Vec3.ZERO);
+        }
     }
 
     // ------------------------------------------------------------------------- for somebody
@@ -412,6 +488,7 @@ public class WishHart extends WildAnimal {
         dark = DARK;
         entityData.set(DIMMED, true);
         errand().forget();
+        letItBe();
         getNavigation().stop();
         if (onGround() && letter() == NOTHING) acts().start(LOOK);
         return true;

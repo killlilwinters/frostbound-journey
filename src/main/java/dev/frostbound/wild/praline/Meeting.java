@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Two {@link Jackalope}s settle it. There is one clock for both of them, so that neither can be ahead of the other. It takes a level, free line of eleven blocks; if somebody builds something on it, or one of the two is gone or hurt,
+ * Two {@link Jackalope}s settle it. There is one clock for both of them, so that neither can be ahead of the other. It takes a level, free line of eight blocks; if somebody builds something on it, or one of the two is gone or hurt,
  * it is over for both, and nobody is left lying about.
  */
 final class Meeting {
@@ -25,14 +25,16 @@ final class Meeting {
 
     static final int HOPS = 10;
     /** From the middle to each of them when they bow and when they stand back to back, and the length of a hop. */
-    static final double APART = 1.0, BACKS = 0.62, STEP = 0.45, HALF = BACKS + HOPS * STEP + 0.35;
+    static final double APART = 1.12, BACKS = 0.62, STEP = 0.3, HALF = BACKS + HOPS * STEP + 0.35;
     /** A hop: how fast it leaves the ground, and in how many ticks it gets on. */
     private static final double UP = 0.26;
     private static final int GLIDE = 7;
     /** When the foot comes down; when the other one has fallen over; how long somebody has to duck. */
-    private static final int BANG = 10, FALLEN = 50, DUCK = 60, PATIENCE = 220;
+    private static final int BANG = 10, FALLEN = 52, DUCK = 60, PATIENCE = 220;
     /** Whoever is this near may be meant. */
     private static final double NEAR = 11;
+    /** From the one that lies there to the one that fans it: near enough for the air, too far for the antlers when it gets up. */
+    private static final double BESIDE = 1.6;
 
     final Jackalope a, b;
     private final Vec3 middle, way;
@@ -43,6 +45,7 @@ final class Meeting {
     /** The one that stamps, and the one that faints. */
     private Jackalope bold, faint;
     private @Nullable ServerPlayer you;
+    private Vec3 help = Vec3.ZERO;
     /** Whether it lies down as well, instead of helping. Left to chance unless somebody has said so. */
     @Nullable Boolean follows;
 
@@ -103,7 +106,7 @@ final class Meeting {
         if (over) return;
         if (one == a) thereA = true;
         else thereB = true;
-        one.acts().start(Jackalope.READY);
+        if (stage == Stage.GATHER) one.acts().start(Jackalope.UP);
     }
 
     // ------------------------------------------------------------------------- one clock for both
@@ -121,7 +124,7 @@ final class Meeting {
         t++;
         switch (stage) {
             case GATHER -> {
-                if (thereA && thereB) go(Stage.BOW, Jackalope.BOW, Jackalope.BOW);
+                if (thereA && thereB && a.acts().is(Jackalope.READY) && b.acts().is(Jackalope.READY)) go(Stage.BOW, Jackalope.BOW, Jackalope.BOW);
                 else if (t > PATIENCE + 40) end();
             }
             case BOW -> { if (t >= Jackalope.BOW.ticks()) go(Stage.BACK, Jackalope.BACK, Jackalope.BACK); }
@@ -171,6 +174,7 @@ final class Meeting {
         float out = yaw(one == a ? way : way.scale(-1));
         if (act == Jackalope.BOW) {
             if (stage == Stage.BOW && gone < 10) glide(level, one, spot(one, APART));
+            if (stage == Stage.THANKS && gone < 11) apart(level, one);
             one.face(other(one).position());
             if (gone == 16) one.playSound(PralineLife.BOW.get(), 0.6F, one == a ? 1 : 1.12F);
         } else if (act == Jackalope.BACK) {
@@ -205,6 +209,7 @@ final class Meeting {
             }
             if (gone == 60) one.playSound(PralineLife.SIGH.get(), 0.8F, 1);
         } else if (act == Jackalope.FOLLOW) {
+            if (gone < 10) step(level, one);
             if (gone == 20) one.playSound(PralineLife.GASP.get(), 1, 0.9F);
             if (gone == 33) {
                 one.playSound(PralineLife.THUD.get(), 1.2F, 0.95F);
@@ -213,6 +218,7 @@ final class Meeting {
         } else if (act == Jackalope.AGHAST) {
             if (gone == 2 || gone == 18) one.playSound(PralineLife.AGHAST.get(), 0.8F, gone == 2 ? 1 : 1.2F);
         } else if (act == Jackalope.FAN) {
+            if (you == null && gone < 10) step(level, one);
             if (gone > 5 && gone < 58 && gone % 7 == 0) one.playSound(PralineLife.FAN.get(), 0.6F, 0.9F + one.getRandom().nextFloat() * 0.2F);
             if (gone > 5 && gone < 58 && gone % 7 == 3) {
                 Vec3 air = one.position().add(Vec3.directionFromRotation(0, one.getYRot()).scale(0.7));
@@ -228,6 +234,19 @@ final class Meeting {
         Vec3 on = to.subtract(one.position()).multiply(0.35, 0, 0.35);
         if (on.lengthSqr() > 0.04) on = on.normalize().scale(0.2);
         if (level.noCollision(one, one.getBoundingBox().move(on).deflate(0.02))) one.setDeltaMovement(on.x, one.getDeltaMovement().y, on.z);
+    }
+
+    /** The last step to the one that lies there. */
+    private void step(ServerLevel level, Jackalope one) {
+        glide(level, one, help);
+        one.face(faint.position());
+    }
+
+    /** So close as one stands beside a sick bed, two pairs of antlers have no room for a bow: each of them takes half a step back. */
+    private void apart(ServerLevel level, Jackalope one) {
+        Vec3 from = one.position().subtract(other(one).position()).multiply(1, 0, 1);
+        double missing = APART * 2 - from.length();
+        if (missing > 0.02) glide(level, one, one.position().add(from.normalize().scale(missing / 2)));
     }
 
     private static void dust(ServerLevel level, Jackalope one, int count) {
@@ -254,7 +273,7 @@ final class Meeting {
         stage = you == null ? Stage.STAMP : Stage.AT_YOU;
         t = 0;
         bold.acts().start(Jackalope.STAMP);
-        faint.acts().start(you == null ? Jackalope.STARE : Jackalope.READY);
+        faint.acts().start(you == null ? Jackalope.STARE : Jackalope.UP);
     }
 
     private void stamp() {
@@ -320,7 +339,8 @@ final class Meeting {
         t = 0;
         if (bold.acts().busy()) bold.acts().stop();
         Vec3 at = faint.position(), from = bold.position().subtract(at).multiply(1, 0, 1).normalize();
-        if (!bold.errand().begin(at.add(from.scale(1.45)), at, 0.7, 1.6, PATIENCE, this::help, this::alone)) alone();
+        help = at.add(from.scale(BESIDE));
+        if (!bold.errand().begin(help, at, 0.7, 1.4, PATIENCE, this::help, this::alone)) alone();
     }
 
     private void help() {
@@ -338,7 +358,7 @@ final class Meeting {
             if (t == 24) faint.acts().start(Jackalope.PEEK);
             if (t == 24 + Jackalope.PEEK.ticks()) {
                 rise(faint);
-                bold.acts().start(Jackalope.READY);
+                bold.acts().start(Jackalope.UP);
             }
         } else if (t >= Jackalope.FAN.ticks()) done(level);
     }
@@ -368,7 +388,7 @@ final class Meeting {
         if (over) return;
         if (bold.errand().busy()) bold.errand().forget();
         rise(faint);
-        bold.acts().start(Jackalope.READY);
+        bold.acts().start(Jackalope.UP);
     }
 
     private void thanks() { go(Stage.THANKS, Jackalope.BOW, Jackalope.BOW); }
