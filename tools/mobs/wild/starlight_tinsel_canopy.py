@@ -452,7 +452,7 @@ _shears['modifier'] = [{'type': 'minecraft:set_name', 'name': {'translate': 'ite
 ITEMS = {}
 WORDS = {'item.frostbound.trimmers_shears': "Trimmer's Shears", 'item.frostbound.trimmers_shears.lore': 'Garlands down by Epiphany. The last one is still up.'}
 SEEN = dict(id='light_meal', title='A Light Meal', text='Watch a Lantern Squirrel look for a place to hide', icon='starlight_fruit')
-TESTS = {'wild_tinsel_squirrel': 1200, 'wild_tinsel_squirrel_late': 900, 'wild_tinsel_squirrel_no_way': 200, 'wild_tinsel_squirrel_hurt': 1200, 'wild_tinsel_garland': 500, 'wild_tinsel_garland_miss': 300, 'wild_tinsel_garland_no_way': 200,
+TESTS = {'wild_tinsel_squirrel': 1200, 'wild_tinsel_squirrel_late': 900, 'wild_tinsel_squirrel_felled': 900, 'wild_tinsel_squirrel_blow': 300, 'wild_tinsel_garland_nobody': 300, 'wild_tinsel_squirrel_no_way': 200, 'wild_tinsel_squirrel_hurt': 1200, 'wild_tinsel_garland': 500, 'wild_tinsel_garland_miss': 300, 'wild_tinsel_garland_no_way': 200,
          'wild_tinsel_garland_dies': 500, 'wild_tinsel_garland_cut': 500, 'wild_tinsel_garland_friend': 500, 'wild_tinsel_garland_player': 300}
 
 

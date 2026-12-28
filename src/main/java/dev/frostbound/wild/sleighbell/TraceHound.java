@@ -262,14 +262,23 @@ public class TraceHound extends WildMonster {
         if (other.acts().is(WAIT)) other.acts().stop();
     }
 
+    /** It takes two for this, and somebody it is meant for. Once they run they run. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        TraceHound other = partner();
+        if (act == WAIT) return other != null && (other.errand().busy() || other.acts().is(WAIT));
+        if (act != BRACE) return true;
+        LivingEntity target = leads() || other == null ? getTarget() : other.getTarget();
+        return other != null && (other.acts().is(BRACE) || other.acts().is(RUN)) && target != null && target.isAlive();
+    }
+
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         if (act == BRACE) brace(level, gone);
         else if (act == RUN) run(level, gone);
         else if (act == HALT) halt(level, gone);
-        else if (act == WAIT) {
-            if (gone > 2 && (partner() == null || !partner().errand().busy() && !partner().acts().is(WAIT))) acts().stop();
-        } else if (act == STUNNED) {
+        else if (act == STUNNED) {
             if (gone % 10 == 5) level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.9, getZ(), 3, 0.3, 0.1, 0.3, 0.01);
         } else if (act == HOWL && gone == 8) playSound(SleighBellLife.HOWL.get(), 1.4F, 1);
     }

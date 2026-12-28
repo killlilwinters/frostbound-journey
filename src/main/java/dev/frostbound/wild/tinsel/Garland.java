@@ -183,6 +183,9 @@ public class Garland extends WildMonster {
         return true;
     }
 
+    /** It draws itself up for somebody. Whether they are still where it strikes is another matter. The branch it looks after itself, whatever it is doing. */
+    @Override public boolean goesOn(ServerLevel level, Act act, int gone) { return super.goesOn(level, act, gone) && (act != GATHER || getTarget() != null && getTarget().isAlive()); }
+
     public @Nullable LivingEntity victim() { return getFirstPassenger() instanceof LivingEntity one ? one : null; }
 
     @Override

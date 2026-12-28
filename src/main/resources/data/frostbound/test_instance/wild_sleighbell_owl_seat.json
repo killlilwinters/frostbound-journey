@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_sleighbell",
+  "function": "frostbound:wild_sleighbell_owl_seat",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 300,
+  "setup_ticks": 1,
+  "required": true,
+  "padding": 8
+}

@@ -27,6 +27,9 @@ public final class TinselTrials {
     public static void register(DeferredRegister<Consumer<GameTestHelper>> tests) {
         tests.register("wild_tinsel_squirrel", () -> TinselTrials::squirrel);
         tests.register("wild_tinsel_squirrel_late", () -> TinselTrials::squirrelLate);
+        tests.register("wild_tinsel_squirrel_felled", () -> TinselTrials::squirrelFelled);
+        tests.register("wild_tinsel_squirrel_blow", () -> TinselTrials::squirrelBlow);
+        tests.register("wild_tinsel_garland_nobody", () -> TinselTrials::garlandNobody);
         tests.register("wild_tinsel_squirrel_no_way", () -> TinselTrials::squirrelNoWay);
         tests.register("wild_tinsel_squirrel_hurt", () -> TinselTrials::squirrelHurt);
         tests.register("wild_tinsel_garland", () -> TinselTrials::garland);
@@ -89,12 +92,41 @@ public final class TinselTrials {
             .thenExecute(() -> t.assertTrue(squirrel.perform(t.getLevel()), "It does not find the way round the wall"))
             .thenWaitUntil(() -> t.assertTrue(squirrel.acts().is(LanternSquirrel.DANGLE), "It does not reach the fruit: " + squirrel.acts().now()))
             .thenExecute(() -> t.setBlock(FRUIT, Blocks.AIR))
+            .thenIdle(6)
+            .thenExecute(() -> t.assertFalse(squirrel.acts().is(LanternSquirrel.DANGLE) || squirrel.isNoGravity(), "It hangs from nothing"))
             .thenWaitUntil(() -> t.assertTrue(squirrel.acts().is(LanternSquirrel.DAZED) && squirrel.onGround(), "It does not fall down: " + squirrel.acts().now()))
             .thenWaitUntil(() -> {
                 shone[0] |= squirrel.isLit() || squirrel.acts().is(LanternSquirrel.EAT) || squirrel.acts().is(LanternSquirrel.LIGHT);
                 t.assertFalse(squirrel.acts().busy(), "It never gets up");
             })
             .thenExecute(() -> t.assertFalse(shone[0] || squirrel.isNoGravity() || fruit(t), "It has eaten a fruit that was not there"))
+            .thenSucceed();
+    }
+
+    /** Somebody fells the tree while it climbs. */
+    private static void squirrelFelled(GameTestHelper t) {
+        LanternSquirrel squirrel = tree(t);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(squirrel.onGround(), "It hangs in the air"))
+            .thenExecute(() -> t.assertTrue(squirrel.perform(t.getLevel()), "It does not find the way round the wall"))
+            .thenWaitUntil(() -> t.assertTrue(squirrel.acts().is(LanternSquirrel.CLIMB) && squirrel.acts().gone() > 5, "It does not climb: " + squirrel.acts().now()))
+            .thenExecute(() -> { for (int y = 2; y <= 7; y++) t.setBlock(new BlockPos(10, y, 7), Blocks.AIR); })
+            .thenIdle(6)
+            .thenExecute(() -> t.assertFalse(squirrel.acts().is(LanternSquirrel.CLIMB) || squirrel.acts().is(LanternSquirrel.PERCH) || squirrel.isNoGravity(), "It climbs on where there is no tree: " + squirrel.acts().now()))
+            .thenWaitUntil(() -> t.assertTrue(squirrel.onGround() && !squirrel.acts().busy() && !squirrel.isLit(), "It does not get over it: " + squirrel.acts().now()))
+            .thenSucceed();
+    }
+
+    /** A blow while it shines: the scene is over, it is dark, and it does not go on somewhere else. */
+    private static void squirrelBlow(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        LanternSquirrel squirrel = t.spawn(TinselLife.LANTERN_SQUIRREL.get(), new BlockPos(7, 2, 7));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(squirrel.onGround(), "It hangs in the air"))
+            .thenExecute(() -> squirrel.acts().start(LanternSquirrel.LIGHT))
+            .thenWaitUntil(() -> t.assertTrue(squirrel.isLit() && squirrel.acts().is(LanternSquirrel.COVER), "It does not hide"))
+            .thenExecute(() -> squirrel.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 1))
+            .thenExecuteFor(30, () -> t.assertFalse(squirrel.acts().busy() || squirrel.errand().busy() || squirrel.isLit() || squirrel.hasEffect(MobEffects.GLOWING), "It goes on all the same: " + squirrel.acts().now()))
             .thenSucceed();
     }
 
@@ -200,6 +232,19 @@ public final class TinselTrials {
             .thenExecute(() -> one.snapTo(t.absoluteVec(new Vec3(6.5, 2, 9.5))))
             .thenWaitUntil(() -> t.assertTrue(garland.acts().is(Garland.LIMP), "It does not miss: " + garland.acts().now()))
             .thenExecute(() -> t.assertTrue(one.getHealth() == one.getMaxHealth() && !one.isPassenger(), "It has hit all the same"))
+            .thenSucceed();
+    }
+
+    /** Whoever it draws itself up for is gone: it lets it be. */
+    private static void garlandNobody(GameTestHelper t) {
+        Garland garland = branch(t);
+        Villager one = person(t, new Vec3(9.5, 2, 8.5));
+        garland.setTarget(one);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(garland.acts().is(Garland.GATHER) && garland.acts().gone() > 4, "It does not draw itself up"))
+            .thenExecute(one::discard)
+            .thenIdle(6)
+            .thenExecuteFor(30, () -> t.assertFalse(garland.acts().busy(), "It strikes at nobody: " + garland.acts().now()))
             .thenSucceed();
     }
 

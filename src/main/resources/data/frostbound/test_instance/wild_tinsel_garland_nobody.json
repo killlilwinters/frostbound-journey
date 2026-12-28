@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_tinsel",
+  "function": "frostbound:wild_tinsel_garland_nobody",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 300,
+  "setup_ticks": 1,
+  "required": true,
+  "padding": 8
+}

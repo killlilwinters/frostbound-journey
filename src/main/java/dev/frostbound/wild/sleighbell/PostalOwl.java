@@ -59,6 +59,8 @@ public class PostalOwl extends WildAnimal {
     /** When it lets go of it, how far from somebody it sits down for that, and how often it flies after them. */
     private static final int HANDED = 43, AFTER = 4;
     private static final double BEFORE = 2.2;
+    /** Whoever is farther away than this while it salutes has walked on. */
+    private static final double FAR = 7;
     private static final ResourceKey<LootTable> POST = ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id("owl_post"));
 
     private Vec3 seat = Vec3.ZERO;
@@ -141,6 +143,26 @@ public class PostalOwl extends WildAnimal {
         return null;
     }
 
+    /** Whatever it does with a letter it does sitting: it needs its seat, and whoever the letter is for. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (act == RISE) return true;
+        if (act == ALIGHT) {
+            BlockPos under = BlockPos.containing(seat.x, seat.y - 0.1, seat.z);
+            return !level.getBlockState(under).getCollisionShape(level, under).isEmpty() && (gone < 12 || onGround());
+        }
+        return onGround() && (act != ADDRESS && act != DELIVER || post.isEmpty() || here(to) && (act == ADDRESS || distanceTo(to) < FAR));
+    }
+
+    /** The letter stays in the bag. If it is still wanted, it is brought to where they are now. */
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        if (act == DELIVER && !post.isEmpty() && here(to)) bring(level);
+        else if (act != ALIGHT) away(level);
+    }
+
+    private boolean here(@Nullable Player one) { return one != null && one.isAlive() && !one.isRemoved() && one.level() == level() && !one.isSpectator(); }
+
     // ------------------------------------------------------------------------- the play
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
@@ -216,7 +238,7 @@ public class PostalOwl extends WildAnimal {
 
     /** To a place right before them, if there is one, or else beside or behind them. Whoever walks on is flown after, but not for ever: then they get it another time. */
     private void bring(ServerLevel level) {
-        if (to == null || !to.isAlive() || to.isRemoved() || to.level() != level || to.isSpectator() || tries-- <= 0) {
+        if (!here(to) || tries-- <= 0) {
             away(level);
             return;
         }

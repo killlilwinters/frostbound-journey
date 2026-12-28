@@ -64,6 +64,8 @@ public class LanternSquirrel extends WildAnimal {
     private boolean taken;
     private int litLeft;
     private double top;
+    /** The trunk it climbs. */
+    private BlockPos trunk = BlockPos.ZERO;
     private Vec3 leapFrom = Vec3.ZERO, leapTo = Vec3.ZERO;
     /** Which way it looks when a leap begins, and how far round it turns in the air. */
     private float turnFrom, turnBy;
@@ -161,12 +163,42 @@ public class LanternSquirrel extends WildAnimal {
         leapTo = close.add(0, 0.35, 0);
         aim(position().add(bark.getStepX(), 0, bark.getStepZ()));
         fruit = it;
+        trunk = foot.relative(bark);
         taken = false;
         top = foot.getY() + up;
         acts().start(MOUNT);
     }
 
     private boolean hangs() { return fruit != null && level().getBlockState(fruit).is(ModBlocks.STARLIGHT_LANTERN_FRUIT); }
+
+    /** Off the ground it needs the fruit, and a trunk for as long as it holds on to one. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (act == FALL) return true;                                                                              // it falls on purpose
+        if (!aloft(act)) return super.goesOn(level, act, gone);
+        boolean bark = act == LEAP || act == DANGLE || level.getBlockState(new BlockPos(trunk.getX(), Mth.floor(getY() + 0.3), trunk.getZ())).is(BlockTags.LOGS);
+        return bark && hangs();
+    }
+
+    /** Somebody was quicker, or has felled the tree. */
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        if (aloft(act) && act != MOUNT) drop();
+        else super.brokenOff(level, act);
+    }
+
+    private static boolean aloft(@Nullable Act act) { return act == MOUNT || act == CLIMB || act == PERCH || act == LEAP || act == DANGLE; }
+
+    /** Such a fright drives the light out of it at once. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && isLit()) {
+            if (isAlive()) playSound(TinselLife.HICCUP.get(), 0.9F, 1.2F);
+            out();
+        }
+        return hurt;
+    }
 
     // ------------------------------------------------------------------------- the play
     @Override
@@ -182,13 +214,11 @@ public class LanternSquirrel extends WildAnimal {
         } else if (act == CLIMB) {
             setDeltaMovement(0, Math.min(0.17, 0.06 + 0.03 * gone), 0);
             if (gone % 5 == 0) playSound(TinselLife.CLIMB.get(), 0.6F, 0.9F + random.nextFloat() * 0.3F);
-            if (!hangs()) drop();                                                                                 // somebody was quicker
-            else if (getY() >= top) acts().start(PERCH);
+            if (getY() >= top) acts().start(PERCH);
             else if (gone > 4 && verticalCollision) drop();
         } else if (act == PERCH) {                                                                                 // it holds on and looks back over its shoulder: there it is
             setDeltaMovement(Vec3.ZERO);
             if (gone == 12) playSound(TinselLife.CLIMB.get(), 0.5F, 1.2F);
-            if (!hangs()) drop();
         } else if (act == LEAP) {
             if (gone == 0) {
                 leapFrom = position();
@@ -201,7 +231,6 @@ public class LanternSquirrel extends WildAnimal {
         } else if (act == DANGLE) {
             setDeltaMovement(leapTo.subtract(position()).scale(0.5));
             if (gone == 1) playSound(TinselLife.CLIMB.get(), 1, 0.6F);
-            if (!hangs()) drop();
         } else if (act == FALL) {
             if (gone % 3 == 0) level.sendParticles(ParticleTypes.WAX_ON, getX(), getY() + 0.7, getZ(), 1, 0.1, 0.1, 0.1, 0);
             if (gone < 2 || !onGround()) return;
@@ -318,7 +347,7 @@ public class LanternSquirrel extends WildAnimal {
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         Act now = acts().now();
-        boolean aloft = now == MOUNT || now == CLIMB || now == PERCH || now == LEAP || now == DANGLE;
+        boolean aloft = aloft(now);
         if (isNoGravity() != aloft) setNoGravity(aloft);
         if (isLit() && --litLeft <= 0 && now == null) out();
         if (now == null && !errand().busy() && !isLit() && fruit != null) giveBack();

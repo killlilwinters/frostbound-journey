@@ -491,7 +491,7 @@ WORDS = {
 }
 SEEN = dict(id='secrecy_of_the_post', title='Secrecy of the Post', text='Watch a Postal Owl read what was not addressed to it', icon='minecraft:paper')
 TESTS = {'wild_sleighbell_owl': 1200, 'wild_sleighbell_owl_no_way': 200, 'wild_sleighbell_owl_watched': 900, 'wild_sleighbell_owl_post': 900, 'wild_sleighbell_owl_post_late': 900, 'wild_sleighbell_owl_post_table': 200, 'wild_sleighbell_hounds': 500, 'wild_sleighbell_hounds_no_way': 200, 'wild_sleighbell_hounds_jump': 500,
-         'wild_sleighbell_hounds_halt': 200, 'wild_sleighbell_hounds_snag': 500, 'wild_sleighbell_hounds_widow': 500, 'wild_sleighbell_fallen': 100}
+         'wild_sleighbell_hounds_halt': 200, 'wild_sleighbell_owl_seat': 300, 'wild_sleighbell_owl_post_gone': 900, 'wild_sleighbell_hounds_nobody': 500, 'wild_sleighbell_hounds_parted': 500, 'wild_sleighbell_hounds_snag': 500, 'wild_sleighbell_hounds_widow': 500, 'wild_sleighbell_fallen': 100}
 
 
 def make():
