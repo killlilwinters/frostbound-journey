@@ -236,14 +236,14 @@ public final class CathedralTrials {
             .thenExecute(() -> {
                 Vec3 to = guest.position().subtract(it.position()).multiply(1, 0, 1).normalize();
                 t.assertTrue(to.dot(Vec3.directionFromRotation(0, it.getYRot())) > 0.99, "It looks past them");
-                int leaps = 0;
+                int leaps = 0;                                                                                     // once it goes back from the one side to the other, and that takes two ticks
                 Vec3 last = null;
                 for (int k = 1; k < 28; k++) {
                     Vec3 at = Downspout.draws(it.aim(), it.position(), k);
                     if (at != null && last != null && at.subtract(last).horizontalDistance() > 1.2) leaps++;
                     if (at != null) last = at;
                 }
-                t.assertTrue(last != null && leaps <= 1, "The jet jumps " + leaps + " times");
+                t.assertTrue(last != null && leaps <= 2, "The jet jumps " + leaps + " times");
             })
             .thenSucceed();
     }
@@ -279,6 +279,7 @@ public final class CathedralTrials {
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(Downspout.SWELL) || !it.sits() && !it.acts().busy() && it.perform(t.getLevel()), "It does not fill"))
             .thenIdle(20)
             .thenExecute(() -> {
+                t.onEachTick(() -> { if (it.acts().is(Downspout.CHOKE)) t.assertTrue(it.getY() < floor + 3.8, "It leaps into the air because it chokes: " + (it.getY() - floor)); });
                 Vec3 mouth = it.position().add(it.getForward().scale(3)).add(0, 0.6, 0);
                 Snowball ball = new Snowball(t.getLevel(), mouth.x, mouth.y, mouth.z, new ItemStack(Items.SNOWBALL));
                 ball.setOwner(t.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL));

@@ -49,6 +49,8 @@ import org.jspecify.annotations.Nullable;
 public class Downspout extends WildMonster {
     static final Act WAKE = Act.still("misc.wake", 24), SWELL = Act.still("attack.swell", 32), GUTTER = Act.still("attack.gutter", 28), GULP = Act.still("attack.gulp", 20), FLUSH = Act.still("attack.flush", 24),
         CHOKE = Act.still("misc.choke", 64), LEAP = Act.still("misc.leap", 20), BITE = Act.moving("attack.bite", 12);
+    /** So far it is lifted over its edge when it chokes; the least that is enough. */
+    private static final double[] TOPPLES = {0.12, 0.25, 0.45, 0.7};
     /** Dark enough to be seen on snow. */
     private static final net.minecraft.core.particles.DustParticleOptions WET = new net.minecraft.core.particles.DustParticleOptions(0x55737D, 1);
     private static final RawAnimation SIT = RawAnimation.begin().thenLoop("misc.sit");
@@ -74,6 +76,7 @@ public class Downspout extends WildMonster {
     private final List<BlockPos> built = new ArrayList<>();
     private List<BlockPos> cells = List.of();
     private Vec3 from = Vec3.ZERO, to = Vec3.ZERO;
+    private double hop;
     private float felt;
     private int alone;
 
@@ -394,6 +397,8 @@ public class Downspout extends WildMonster {
         if (spot == null) return;                                                                                // it has nowhere to fall to
         from = position();
         to = spot;
+        hop = -1;                                                                                                // it tips over the edge, and does not leap, if there is room for that
+        for (double h : TOPPLES) if (hop < 0 && Ledge.clear(level, this, t -> Ledge.tumble(from, to, t, h))) hop = h;
     }
 
     private double ground(ServerLevel level) {
@@ -405,7 +410,8 @@ public class Downspout extends WildMonster {
     private void chokes(ServerLevel level, int gone) {
         if (gone >= 6 && gone <= 22 && !from.equals(to)) {                                                        // and down it comes
             setDeltaMovement(Vec3.ZERO);
-            Vec3 at = Ledge.arc(from, to, (gone - 6) / 16.0);
+            double t = (gone - 6) / 16.0;
+            Vec3 at = hop < 0 ? Ledge.arc(from, to, t) : Ledge.tumble(from, to, t, hop);
             if (level.noBlockCollision(this, getDimensions(getPose()).makeBoundingBox(at.add(0, 0.01, 0)).deflate(0.02, 0, 0.02))) setPos(at);
             else from = to = position();
             if (gone == 22) lands(level);
