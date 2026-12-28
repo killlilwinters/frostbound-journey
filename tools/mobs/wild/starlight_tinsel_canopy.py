@@ -143,38 +143,103 @@ def lantern_squirrel():
         else:
             dark_(a, 2)
 
-    a = r.anim('misc.climb', .4, True)                                                    # up the bark. Its feet are where the trunk is
-    a.rot('root', (0, (-90, 0, 0)), (.4, (-90, 0, 0))).pos('root', (0, (0, 6, -4)), (.4, (0, 6, -4)))
-    for bone, phase in (('leg_fr', 0), ('leg_hl', .1), ('leg_fl', .5), ('leg_hr', .6)):
-        a.wave(bone, (34, 0, 0), base=(-6, 0, 0), phase=phase)
-    a.wave('body', (0, 7, 0)).wave('tail', (0, 9, 0), base=(-48, 0, 0), phase=.3).wave('tail_up', (6, 0, 0), base=(-24, 0, 0), phase=.5).rot('head', (0, (4, 0, 0)), (.4, (4, 0, 0)))
-    dark_(a, .4)
+    BARK, CLINGS = (-90, 0, 0), (0, 6, -4)                                                # nose up, and its feet are where the trunk is
+    TO_THE_FRUIT = np.array([0, 10, -.4])                                                  # the middle between its paws, when they have hold of the fruit
 
-    a = r.anim('misc.leap', .5, HOLD)                                                     # at full length through the air, tail last
-    a.rot('root', (0, (-90, 0, 0)), (.12, (-30, 0, 0)), (.5, (-34, 0, 0))).pos('root', (0, (0, 6, -4)), (.15, (0, 2, 0)), (.5, (0, 1, 0)))
-    for bone, turn in (('leg_fr', (-78, 0, 12)), ('leg_fl', (-78, 0, -12)), ('leg_hr', (72, 0, 8)), ('leg_hl', (72, 0, -8))):
-        a.rot(bone, (0, none), (.18, turn), (.5, turn))
-    a.rot('tail', (0, (-48, 0, 0)), (.2, (-86, 0, 0)), (.5, (-60, 0, 0))).rot('tail_up', (0, (-24, 0, 0)), (.25, (18, 0, 0)), (.5, (6, 0, 0))).rot('head', (0, (4, 0, 0)), (.5, (2, 0, 0)))
+    def hangs(turn, arms=-84):
+        """Where the root has to be for the paws to stay on the fruit, whichever way the rest is swinging."""
+        m = riglib._around((0, 0, 0), (turn, 0, 0)) @ riglib._around((0, 3.6, -3), (arms, 0, 0))
+        return tuple(TO_THE_FRUIT - (m @ np.array([0, .3, -3.9, 1]))[:3])
+
+    def eased(keys, step=.05):
+        """The same movement in small steps, so that others can be worked out from it."""
+        end = keys[-1][0]
+        return [(round(min(end, k * step), 4), tuple(riglib._sample(keys, min(end, k * step)))) for k in range(int(end / step + .999) + 1)]
+
+    a = r.anim('misc.mount', .5, HOLD)                                                    # it gathers itself, and is on the trunk
+    a.rot('root', (0, none), (.14, (6, 0, 0)), (.26, (-34, 0, 0)), (.42, BARK), (.5, BARK)).pos('root', (0, none), (.14, (0, -.4, .6)), (.42, CLINGS), (.5, CLINGS))
+    a.rot('body', (0, none), (.13, (9, 0, 0)), (.28, (-10, 0, 0)), (.46, none), (.5, none)).rot('head', (0, none), (.13, (-24, 0, 0)), (.4, (10, 0, 0)), (.5, (4, 0, 0)))
+    for side in 'rl':
+        a.rot(f'leg_f{side}', (0, none), (.13, (-12, 0, 0)), (.3, (-66, 0, 0)), (.5, (-30, 0, 0))).rot(f'leg_h{side}', (0, none), (.13, (-16, 0, 0)), (.28, (58, 0, 0)), (.5, (20, 0, 0)))
+    a.rot('tail', (0, none), (.13, (-14, 0, 0)), (.32, (-60, 0, 0)), (.5, (-48, 0, 0))).rot('tail_up', (0, none), (.2, (20, 0, 0)), (.5, (-20, 0, 0)))
     dark_(a, .5)
 
-    a = r.anim('misc.dangle', 1.5, HOLD)                                                  # it has got it. Now it hangs there, and looks down
-    swing = [(0, (-128, 0, 0)), (.25, (-66, 0, 0)), (.55, (-106, 0, 0)), (.85, (-80, 0, 0)), (1.1, (-92, 0, 0)), (1.5, (-88, 0, 0))]
-    a.rot('root', *swing).pos('root', (0, (0, -1, 0)), (1.5, (0, -1, 0)))
-    for bone, sx in (('leg_fr', 1), ('leg_fl', -1)):
-        a.rot(bone, (0, (-84, 0, 10 * sx)), (1.5, (-84, 0, 10 * sx)))
-    a.rot('leg_hr', (0, (60, 0, 0)), (.3, (-20, 0, 0)), (.6, (50, 0, 0)), (.9, (-10, 0, 0)), (1.2, (30, 0, 0)), (1.5, (20, 0, 0)))
-    a.rot('leg_hl', (0, (60, 0, 0)), (.2, (30, 0, 0)), (.45, (-24, 0, 0)), (.75, (40, 0, 0)), (1.05, (-14, 0, 0)), (1.5, (24, 0, 0)))
-    a.rot('head', (0, (-6, 0, 0)), (.75, (-6, 0, 0)), (.95, (66, 0, 0)), (1.25, (66, 0, 0)), (1.36, (-12, 0, 0)), (1.5, (-12, 0, 0)))   # down, and up again at once
-    a.rot('tail', (0, (-20, 0, 0)), (.4, (-84, 0, 0)), (.7, (-50, 0, 0)), (1.0, (-74, 0, 0)), (1.5, (-66, 0, 0))).rot('tail_up', (0, none), (.5, (-18, 0, 0)), (.9, (16, 0, 0)), (1.5, none))
-    dark_(a, 1.5)
+    a = r.anim('misc.climb', .3, True)                                                    # up the bark in bounds, as it does everything: forepaws, hind paws, and the tail after them
+    a.rot('root', (0, BARK), (.3, BARK)).wave('root', (0, 1, .5), base=CLINGS, phase=.1, channel='position')
+    for bone, phase in (('leg_fr', 0), ('leg_fl', .08), ('leg_hr', .5), ('leg_hl', .57)):
+        a.wave(bone, (46, 0, 0), base=(-8, 0, 0), phase=phase)
+    a.wave('body', (7, 0, 0), phase=.25).wave('tail', (8, 5, 0), base=(-48, 0, 0), phase=.6).wave('tail_up', (12, 0, 0), base=(-22, 0, 0), phase=.75).wave('head', (-6, 0, 0), base=(4, 0, 0), phase=.25)
+    dark_(a, .3)
 
-    a = r.anim('misc.fall', .3, True)                                                     # and it comes off, with the squirrel
-    a.wave('root', (4, 0, 6), base=(-24, 0, 0))
-    for bone, phase in (('leg_hr', 0), ('leg_hl', .5)):
-        a.wave(bone, (44, 0, 0), phase=phase)
-    a.rot('leg_fr', (0, (-60, -10, 0)), (.3, (-60, -10, 0))).rot('leg_fl', (0, (-60, 10, 0)), (.3, (-60, 10, 0))).pos('fruit', (0, (0, 2.4, -.8)), (.3, (0, 2.4, -.8))).scale('fruit', (0, full), (.3, full))
-    a.wave('tail_up', (14, 0, 0), base=(26, 0, 0)).wave('tail_tip', (20, 0, 0), base=(26, 0, 0), phase=.2).rot('tail', (0, (30, 0, 0)), (.3, (30, 0, 0)))
-    dark_(a, .3, True)
+    a = r.anim('misc.perch', 1.0, HOLD)                                                   # it holds on and looks over its back. There it hangs. A twitch of the tail, and it gathers itself
+    a.rot('root', (0, BARK), (1.0, BARK)).pos('root', (0, CLINGS), (.7, CLINGS), (.92, (0, 4.4, -4)), (1.0, (0, 4.6, -4)))
+    a.rot('head', (0, (4, 0, 0)), (.12, (10, 0, 0)), (.3, (-66, 0, 8)), (.44, (-72, 0, -6)), (.68, (-70, 0, -6)), (.84, (-40, 0, 0)), (1.0, (-46, 0, 0)))
+    for side, sx in (('r', -1), ('l', 1)):
+        a.rot(f'leg_f{side}', (0, (-30, 0, 0)), (.15, (-44, 0, sx * 8)), (.7, (-44, 0, sx * 8)), (.92, (-62, 0, sx * 8)), (1.0, (-60, 0, sx * 8))).rot(f'leg_h{side}', (0, (20, 0, 0)), (.2, (8, 0, 0)), (.7, (8, 0, 0)), (.92, (-34, 0, 0)), (1.0, (-34, 0, 0)))
+        a.rot(f'ear_{side}', (0, none), (.34, none), (.42, (0, 0, sx * -20)), (.52, none), (1.0, none))
+    a.rot('tail', (0, (-48, 0, 0)), (.4, (-40, 0, 0)), (.5, (-62, 0, 0)), (.6, (-38, 0, 0)), (.7, (-58, 0, 0)), (.85, (-44, 0, 0)), (1.0, (-46, 0, 0))).rot('tail_up', (0, (-22, 0, 0)), (.46, (-8, 0, 0)), (.56, (-40, 0, 0)), (.66, (-6, 0, 0)), (.76, (-34, 0, 0)), (1.0, (-22, 0, 0)))
+    dark_(a, 1.0)
+
+    a = r.anim('misc.leap', .6, HOLD)                                                     # off it kicks, turns round in the air, and flies at full length, tail last
+    a.rot('root', (0, BARK), (.08, BARK), (.34, (-30, 0, 0)), (.6, (-34, 0, 0))).pos('root', (0, (0, 4.6, -4)), (.1, (0, 6, -3)), (.34, (0, 2, 0)), (.48, (0, 2.4, 0)), (.6, hangs(-34)))
+    for bone, start, turn in (('leg_fr', (-60, 0, -8), (-78, 0, 10)), ('leg_fl', (-60, 0, 8), (-78, 0, -10)), ('leg_hr', (-34, 0, 0), (74, 0, 8)), ('leg_hl', (-34, 0, 0), (66, 0, -8))):
+        a.rot(bone, (0, start), (.16, tuple((p + q) / 2 for p, q in zip(start, turn))), (.26, turn), (.6, (-84, 0, turn[2]) if 'f' in bone[4] else (48, 0, 0)))
+    a.rot('tail', (0, (-46, 0, 0)), (.18, (-70, 0, 0)), (.36, (-84, 0, 0)), (.6, (-58, 0, 0))).rot('tail_up', (0, (-22, 0, 0)), (.3, (20, 0, 0)), (.6, (6, 0, 0))).rot('head', (0, (-46, 0, 0)), (.25, (6, 0, 0)), (.6, (2, 0, 0)))
+    dark_(a, .6)
+
+    a = r.anim('misc.dangle', 1.8, HOLD)                                                  # it has got it. Its hind legs fly on ahead, and back, and less far each time. Then it looks down
+    swing = eased([(0, (-34, 0, 0)), (.32, (-128, 0, 0)), (.68, (-62, 0, 0)), (1.0, (-107, 0, 0)), (1.28, (-80, 0, 0)), (1.55, (-93, 0, 0)), (1.8, (-88, 0, 0))])
+    a.rot('root', *swing).pos('root', *[(t, hangs(v[0])) for t, v in swing])
+    for bone, sx in (('leg_fr', 1), ('leg_fl', -1)):
+        a.rot(bone, (0, (-84, 0, 10 * sx)), (1.8, (-84, 0, 10 * sx)))
+    a.rot('leg_hr', *eased([(0, (48, 0, 0)), (.36, (-34, 0, 0)), (.74, (46, 0, 0)), (1.06, (-16, 0, 0)), (1.36, (28, 0, 0)), (1.8, (16, 0, 0))]))
+    a.rot('leg_hl', *eased([(0, (48, 0, 0)), (.28, (-20, 0, 0)), (.62, (36, 0, 0)), (.94, (-24, 0, 0)), (1.28, (36, 0, 0)), (1.8, (22, 0, 0))]))
+    a.rot('head', *eased([(0, (2, 0, 0)), (.3, (-14, 0, 0)), (.9, (-8, 0, 0)), (1.12, (62, 0, 0)), (1.42, (64, 0, 0)), (1.56, (-14, 0, 0)), (1.8, (-12, 0, 0))]))   # down, and up again at once
+    a.rot('tail', *eased([(0, (-58, 0, 0)), (.44, (-88, 0, 0)), (.8, (-46, 0, 0)), (1.12, (-76, 0, 0)), (1.42, (-58, 0, 0)), (1.8, (-66, 0, 0))])).rot('tail_up', *eased([(0, (6, 0, 0)), (.24, (24, 0, 0)), (.56, (-26, 0, 0)), (.9, (18, 0, 0)), (1.24, (-12, 0, 0)), (1.8, none)]))
+    a.dense = True
+    dark_(a, 1.8)
+
+    a = r.anim('misc.fall', 4.0, HOLD)                                                    # and it comes off, with the squirrel. It tips over and paddles for as long as it takes
+    ticks = [round(.05 * k, 4) for k in range(81)]
+
+    def tumble(t):
+        tips = min(1, t / .4)
+        return -88 + 62 * tips * tips * (3 - 2 * tips) + 5 * math.sin(t * 13) * tips
+    a.rot('root', *[(t, (tumble(t), 0, 6 * math.sin(t * 11) * min(1, t / .3))) for t in ticks]).pos('root', *[(t, tuple(v * max(0, 1 - t / .35) for v in hangs(-88))) for t in ticks])
+    for side, late in (('r', 0), ('l', 2.6)):
+        a.rot(f'leg_h{side}', *[(t, (18 * max(0, 1 - t / .2) + 46 * math.sin(t * 21 + late) * min(1, t / .2), 0, 0)) for t in ticks])
+        a.rot(f'leg_f{side}', *[(t, (-84 + 24 * min(1, t / .3), 0, 0)) for t in ticks])
+        a.rot(f'ear_{side}', *[(t, (-24 * min(1, t / .3) + 7 * math.sin(t * 26 + late), 0, 0)) for t in ticks])
+    a.rot('head', *[(t, (-12 + 40 * min(1, t / .35) + 5 * math.sin(t * 12), 0, 0)) for t in ticks])
+    a.rot('tail', *[(t, (-66 + 92 * (min(1, t / .5) ** 2), 0, 5 * math.sin(t * 15))) for t in ticks]).rot('tail_up', *[(t, (24 * min(1, t / .5) + 12 * math.sin(t * 20) * min(1, t / .2), 0, 0)) for t in ticks]).rot('tail_tip', *[(t, (22 * min(1, t / .5) + 16 * math.sin(t * 20 - 1) * min(1, t / .2), 0, 0)) for t in ticks])
+    a.pos('fruit', (0, (0, 2.4, -.8)), (4.0, (0, 2.4, -.8))).scale('fruit', (0, full), (4.0, full))
+    a.dense = True
+    dark_(a, 4.0, True)
+
+    a = r.anim('misc.land', .6, HOLD)                                                     # on its behind. The tail comes down last
+    a.rot('root', (0, (-24, 0, 0)), (.1, (5, 0, 0)), (.26, (-3, 0, 0)), (.4, none), (.6, none)).pos('root', (0, none), (.09, (0, -.5, 0)), (.22, (0, 1, 0)), (.34, none), (.6, none))
+    a.rot('body', (0, (-24, 0, 0)), (.12, (-40, 0, 0)), (.3, (-72, 0, 0)), (.46, SIT['body']), (.6, SIT['body'])).pos('body', (0, none), (.12, (0, -.6, .6)), (.3, (0, 1, .6)), (.46, (0, .4, .6)), (.6, (0, .4, .6)))
+    a.rot('head', (0, (28, 0, 0)), (.12, (62, 0, 0)), (.3, (44, 0, 0)), (.46, SIT['head']), (.6, SIT['head']))
+    for side, sx in (('r', -1), ('l', 1)):
+        a.rot(f'leg_f{side}', (0, (-60, 0, 0)), (.3, (-26, sx * 14, 0)), (.6, (-14, sx * 14, 0))).rot(f'leg_h{side}', (0, (24, 0, 0)), (.1, (-26, 0, 0)), (.3, none), (.6, none)).rot(f'ear_{side}', (0, (-24, 0, 0)), (.14, (30, 0, 0)), (.32, (-8, 0, 0)), (.45, none), (.6, none))
+    a.rot('tail', (0, (26, 0, 0)), (.16, (-34, 0, 0)), (.36, (10, 0, 0)), (.6, none)).rot('tail_up', (0, (24, 0, 0)), (.2, (-40, 0, 0)), (.42, (12, 0, 0)), (.6, none)).rot('tail_tip', (0, (22, 0, 0)), (.24, (-30, 0, 0)), (.46, (14, 0, 0)), (.6, none))
+    a.pos('fruit', (0, (0, 2.4, -.8)), (.3, none), (.6, none)).scale('fruit', (0, full), (.6, full))
+    dark_(a, .6, True)
+
+    a = r.anim('misc.dazed', 1.6, HOLD)                                                   # somebody was quicker. It looks at its paws, and then for a long time at where the fruit was
+    a.rot('root', (0, (-24, 0, 0)), (.1, (5, 0, 0)), (.3, none), (1.6, none)).rot('body', (0, (-24, 0, 0)), (.12, (-40, 0, 0)), (.3, SIT['body']), (1.25, SIT['body']), (1.6, none)).pos('body', (0, none), (.3, (0, .4, .6)), (1.25, (0, .4, .6)), (1.6, none))
+    a.rot('head', (0, (28, 0, 0)), (.12, (66, 0, 0)), (.3, (78, 0, 0)), (.55, (80, 0, 0)), (.75, (8, 0, 0)), (1.2, (6, 0, 0)), (1.42, (30, 0, 0)), (1.6, none))
+    for side, sx in (('r', -1), ('l', 1)):
+        a.rot(f'leg_f{side}', (0, (-60, 0, 0)), (.3, (-20, sx * 24, 0)), (1.2, (-14, sx * 14, 0)), (1.6, none)).rot(f'leg_h{side}', (0, (24, 0, 0)), (.1, (-26, 0, 0)), (.3, none), (1.6, none)).rot(f'ear_{side}', (0, (-24, 0, 0)), (.2, none), (.75, none), (1.0, (0, 0, sx * 30)), (1.35, (0, 0, sx * 30)), (1.6, none))
+    a.rot('tail', (0, (26, 0, 0)), (.18, (-30, 0, 0)), (.4, none), (.9, none), (1.15, (-20, 0, 0)), (1.6, none)).rot('tail_up', (0, (24, 0, 0)), (.22, (-36, 0, 0)), (.45, none), (1.6, none))
+    dark_(a, 1.6)
+
+    a = r.anim('misc.take', .6, HOLD)                                                     # held out to it. It sits up and has it in its paws
+    a.rot('body', (0, none), (.1, (6, 0, 0)), (.38, (-70, 0, 0)), (.6, SIT['body'])).pos('body', (0, none), (.38, (0, .8, .6)), (.6, (0, .4, .6))).rot('head', (0, none), (.1, (-20, 0, 0)), (.38, (50, 0, 0)), (.6, SIT['head']))
+    for side, sx in (('r', -1), ('l', 1)):
+        a.rot(f'leg_f{side}', (0, none), (.26, (-58, 0, 0)), (.6, (-14, sx * 14, 0)))
+    a.rot('tail_up', (0, none), (.24, (-20, 0, 0)), (.6, none)).pos('fruit', (0, (0, 1.6, -1)), (.26, (0, 1.6, -1)), (.6, none)).scale('fruit', (0, none), (.14, none), (.28, full), (.6, full))
+    dark_(a, .6, True)
 
     a = r.anim('misc.dig', 1.8, HOLD)                                                     # where was it. Where was it. There
     a.rot('body', (0, none), (.2, (22, 0, 0)), (1.3, (22, 0, 0)), (1.5, (-30, 0, 0)), (1.8, SIT['body'])).pos('body', (0, none), (1.3, none), (1.8, (0, .4, .6)))
@@ -199,30 +264,29 @@ def lantern_squirrel():
     a.wave('tail_tip', (6, 0, 0), cycles=4)
     dark_(a, 2.6, True)
 
-    a = r.anim('misc.light', 2.4, HOLD)                                                   # hic. It looks down at itself. Paws on it. It shines past the paws
-    sits(a, 2.4, 'head', 'leg_fr', 'leg_fl', 'body')
+    a = r.anim('misc.light', 2.8, HOLD)                                                   # hic. It looks down at itself. Paws on it. It shines past the paws
     hics = (.1, .5, .95)
-    a.rot('body', (0, SIT['body']), *[k for t in hics for k in ((t, SIT['body']), (t + .08, (-72, 0, 0)), (t + .24, SIT['body']))], (2.4, SIT['body']))
-    a.pos('body', (0, (0, .4, .6)), *[k for t in hics for k in ((t, (0, .4, .6)), (t + .08, (0, 1.6, .6)), (t + .24, (0, .4, .6)))], (2.4, (0, .4, .6)))
-    a.scale('lit', (0, none), (.1, none), (.18, (.8, .7, .7)), (.34, (.35, .3, .3)), (.5, (.35, .3, .3)), (.58, (.95, .9, .9)), (.8, (.6, .5, .6)), (.95, (.6, .5, .6)), (1.03, (1.12, 1.5, 1.1)), (2.4, (1.05, 1.3, 1.05)))
-    a.scale('belly', (0, (1.12, 1.5, 1.05)), (.95, (1.12, 1.5, 1.05)), (1.03, (.9, .6, .9)), (2.4, (.9, .6, .9)))
-    a.rot('head', (0, (x, 0, 0)), (.18, (x - 22, 0, 0)), (.4, (x, 0, 0)), (.58, (x - 22, 0, 0)), (.8, (x + 6, 0, 0)), (1.03, (x - 26, 0, 0)), (1.2, (x + 42, 0, 0)), (1.55, (x + 42, 0, 0)), (1.75, (x - 6, 0, 0)), (2.4, (x - 6, 0, 0)))
+    a.rot('body', (0, SIT['body']), *[k for t in hics for k in ((t, SIT['body']), (t + .08, (-72, 0, 0)), (t + .24, SIT['body']))], (2.42, SIT['body']), (2.72, none), (2.8, none))
+    a.pos('body', (0, (0, .4, .6)), *[k for t in hics for k in ((t, (0, .4, .6)), (t + .08, (0, 1.6, .6)), (t + .24, (0, .4, .6)))], (2.42, (0, .4, .6)), (2.72, none), (2.8, none))
+    a.scale('lit', (0, none), (.1, none), (.18, (.8, .7, .7)), (.34, (.35, .3, .3)), (.5, (.35, .3, .3)), (.58, (.95, .9, .9)), (.8, (.6, .5, .6)), (.95, (.6, .5, .6)), (1.03, (1.12, 1.5, 1.1)), (2.8, (1.05, 1.3, 1.05)))
+    a.scale('belly', (0, (1.12, 1.5, 1.05)), (.95, (1.12, 1.5, 1.05)), (1.03, (.9, .6, .9)), (2.8, (.9, .6, .9)))
+    a.rot('head', (0, (x, 0, 0)), (.18, (x - 22, 0, 0)), (.4, (x, 0, 0)), (.58, (x - 22, 0, 0)), (.8, (x + 6, 0, 0)), (1.03, (x - 26, 0, 0)), (1.2, (x + 42, 0, 0)), (1.55, (x + 42, 0, 0)), (1.75, (x - 6, 0, 0)), (2.2, (x - 6, 0, 0)), (2.42, (x - 24, 0, 0)), (2.68, (-12, 0, 0)), (2.8, (-10, 0, 0)))
     for side, sx in (('r', -1), ('l', 1)):
-        a.rot(f'leg_f{side}', (0, (-14, sx * 14, 0)), (1.1, (-30, sx * 24, 0)), (1.35, (-30, sx * 24, 0)), (1.5, (36, sx * 30, 0)), (2.4, (36, sx * 30, 0)))
-        a.rot(f'ear_{side}', (0, none), (1.55, none), (1.75, (0, 0, sx * -24)), (2.4, (0, 0, sx * -24)))
-    a.rot('tail_up', (0, none), *[k for t in hics for k in ((t, none), (t + .12, (-20, 0, 0)), (t + .3, none))], (2.4, (-8, 0, 0)))
-    a.scale('fruit', (0, none), (2.4, none)).scale('shine', (0, none), (2.4, none))
+        a.rot(f'leg_f{side}', (0, (-14, sx * 14, 0)), (1.1, (-30, sx * 24, 0)), (1.35, (-30, sx * 24, 0)), (1.5, (36, sx * 30, 0)), (2.4, (36, sx * 30, 0)), (2.68, none), (2.8, none))
+        a.rot(f'ear_{side}', (0, none), (1.55, none), (1.75, (0, 0, sx * -24)), (2.36, (0, 0, sx * -24)), (2.48, none), (2.8, none))
+    a.rot('tail_up', (0, none), *[k for t in hics for k in ((t, none), (t + .12, (-20, 0, 0)), (t + .3, none))], (2.4, (-8, 0, 0)), (2.52, (-30, 0, 0)), (2.72, none), (2.8, none))
+    a.scale('fruit', (0, none), (2.8, none)).scale('shine', (0, none), (2.8, none))
 
-    a = r.anim('misc.hide', 2.6, HOLD)                                                    # back to the bark, stomach in. Nobody can possibly see it here
-    sits(a, 2.6, 'head', 'leg_fr', 'leg_fl', 'body')
-    a.rot('body', (0, SIT['body']), (.2, (-76, 0, 0)), (.9, (-76, 0, 0)), (1.2, (-74, 0, 13)), (1.8, (-74, 0, 13)), (2.0, (-78, 0, 0)), (2.6, (-78, 0, 0)))    # it leans out
-    a.rot('head', (0, (x, 0, 0)), (.2, (70, 0, 0)), (.9, (70, 0, 0)), (1.2, look(74, -4, 40)), (1.8, look(74, -4, 40)), (1.95, (72, 0, 0)), (2.3, (72, 0, 0)), (2.5, (104, 0, 0)), (2.6, (104, 0, 0)))
+    a = r.anim('misc.hide', 2.9, HOLD)                                                    # back to the bark, stomach in. Nobody can possibly see it here
+    a.pos('body', (0, none), (.34, (0, .4, .6)), (2.9, (0, .4, .6)))
+    a.rot('body', (0, none), (.5, (-76, 0, 0)), (1.2, (-76, 0, 0)), (1.5, (-74, 0, 13)), (2.1, (-74, 0, 13)), (2.3, (-78, 0, 0)), (2.9, (-78, 0, 0)))    # it leans out
+    a.rot('head', (0, none), (.5, (70, 0, 0)), (1.2, (70, 0, 0)), (1.5, look(74, -4, 40)), (2.1, look(74, -4, 40)), (2.25, (72, 0, 0)), (2.6, (72, 0, 0)), (2.8, (104, 0, 0)), (2.9, (104, 0, 0)))
     for side, sx in (('r', -1), ('l', 1)):
-        a.rot(f'leg_f{side}', (0, (36, sx * 30, 0)), (.2, (-6, 0, -sx * 72)), (2.05, (-6, 0, -sx * 72)), (2.3, (36, sx * 30, 0)), (2.6, (36, sx * 30, 0)))
-        a.rot(f'ear_{side}', (0, (0, 0, sx * -24)), (.9, (0, 0, sx * -30)), (1.2, none), (1.8, none), (2.0, (0, 0, sx * -30)), (2.6, (0, 0, sx * -30)))
-    a.rot('tail_up', (0, none), (.25, (-26, 0, 0)), (2.0, (-26, 0, 0)), (2.6, none))
-    a.wave('lit', (.04, .1, .04), base=(1.05, 1.3, 1.05), cycles=3, channel='scale', steps=6).scale('belly', (0, (.9, .6, .9)), (2.6, (.9, .6, .9)))
-    a.scale('fruit', (0, none), (2.6, none)).scale('shine', (0, none), (2.6, none))
+        a.rot(f'leg_f{side}', (0, none), (.5, (-6, 0, -sx * 72)), (2.35, (-6, 0, -sx * 72)), (2.6, (36, sx * 30, 0)), (2.9, (36, sx * 30, 0)))
+        a.rot(f'ear_{side}', (0, none), (1.2, (0, 0, sx * -30)), (1.5, none), (2.1, none), (2.3, (0, 0, sx * -30)), (2.9, (0, 0, sx * -30)))
+    a.rot('tail_up', (0, none), (.55, (-26, 0, 0)), (2.3, (-26, 0, 0)), (2.9, none))
+    a.wave('lit', (.04, .1, .04), base=(1.05, 1.3, 1.05), cycles=3, channel='scale', steps=6).scale('belly', (0, (.9, .6, .9)), (2.9, (.9, .6, .9)))
+    a.scale('fruit', (0, none), (2.9, none)).scale('shine', (0, none), (2.9, none))
 
     a = r.anim('misc.cover', 2.4, HOLD)                                                   # there is always the tail
     sits(a, 2.4, 'head', 'leg_fr', 'leg_fl')
@@ -338,20 +402,25 @@ def garland():
     a.pos('upper', (0, (0, 8.5, 0)), (.1, (0, 0, 0)), (.5, (0, 0, 0))).rot('upper', (0, (20, 0, 0)), (.1, (0, 0, 0)), (.5, (0, 0, 0))).rot('lower', (0, (-42, 0, 0)), (.1, (0, 0, 0)), (.5, (0, 0, 0)))
     a.scale('upper', (0, (1.3, .9, 1.3)), (.1, (.8, 1.08, .8)), (.3, (1, 1, 1)), (.5, (1, 1, 1)))
     hand(a, (0, -66, 34), (.15, -58, 30), (.25, -22, 44), (.32, -30, 46), (.5, -28, 46))
-    a = r.anim('attack.hold', 1.6, True)                                                  # closed round two ankles, swinging a little with the weight
-    a.wave('upper', (1.5, 0, 0)).wave('lower', (2, 0, 1), phase=.1).wave('knot', (0, 5, 0), cycles=2)
+    a = r.anim('attack.hold', 4.2, HOLD)                                                  # closed round two ankles. It swings with the weight, and twice it shakes whoever it has
+    ticks = [round(.05 * k, 4) for k in range(85)]
+
+    def jolt(t, fast=11, fades=2.4): return sum(math.exp((at - t) * fades) * math.sin((t - at) * fast) for at in (.35, 1.6, 3.1) if t > at)
+    a.rot('upper', *[(t, (1.5 * math.sin(t * 3.9), 0, 4 * jolt(t))) for t in ticks]).rot('lower', *[(t, (2 * math.sin(t * 3.9 - .6), 0, math.sin(t * 3.9) - 8 * jolt(t))) for t in ticks])
+    a.rot('knot', *[(t, (0, 5 * math.sin(t * 7.8) + 22 * jolt(t, 17), 5 * jolt(t))) for t in ticks]).pos('upper', *[(t, (0, max(0, 1.6 * jolt(t, 14)), 0)) for t in ticks])
     for k in five:
-        a.wave(f'finger_{k}', (2.5, 0, 0), base=(-28, 0, 0), cycles=2, phase=.2 * k).rot(f'claw_{k}', (0, (46, 0, 0)), (1.6, (46, 0, 0)))
+        a.rot(f'finger_{k}', *[(t, (-28 - 14 * max(0, 1 - t / .2) + 2.5 * math.sin(t * 7.8 + 1.26 * k) + 5 * jolt(t, 15), 0, 0)) for t in ticks]).rot(f'claw_{k}', (0, (40, 0, 0)), (.2, (47, 0, 0)), (4.2, (46, 0, 0)))
+    a.dense = True
     a = r.anim('attack.limp', 2.4, HOLD)                                                  # it has closed on nothing and lies in the snow, and has to think about that
     a.rot('upper', (0, (0, 0, 0)), (.25, (0, 0, 30)), (1.9, (0, 0, 32)), (2.4, (0, 0, 0))).rot('lower', (0, (0, 0, 0)), (.3, (0, 0, 42)), (1.9, (0, 0, 44)), (2.4, (0, 0, 0)))
     a.rot('knot', (0, (0, 0, 0)), (.35, (0, 0, 30)), (1.0, (0, 0, 30)), (1.2, (0, 0, 22)), (1.4, (0, 0, 30)), (1.9, (0, 0, 30)), (2.4, (0, 0, 0))).pos('upper', (0, (0, 0, 0)), (.3, (0, -21, 0)), (1.9, (0, -21, 0)), (2.4, (0, 0, 0)))
     hand(a, (0, -28, 46), (.3, -40, 10), (1.0, -40, 10), (1.2, -20, 34), (1.4, -40, 10), (1.9, -36, 12), (2.4, 0, 0))
     a = r.anim('attack.lose', .8, HOLD)                                                   # struck: it opens, and goes up like a string that has been cut
-    a.pos('upper', (0, (0, 0, 0)), (.1, (0, 7, 0)), (.3, (0, 2, 0)), (.5, (0, 5, 0)), (.8, (0, 0, 0))).rot('lower', (0, (0, 0, 0)), (.12, (-40, 0, 20)), (.32, (26, 0, -16)), (.55, (-12, 0, 8)), (.8, (0, 0, 0)))
-    a.rot('knot', (0, (0, 0, 0)), (.14, (36, 0, 0)), (.36, (-30, 0, 0)), (.6, (12, 0, 0)), (.8, (0, 0, 0)))
-    hand(a, (0, -28, 46), (.1, -74, 0), (.45, -30, 10), (.7, 0, 0), (.8, 0, 0))
+    a.pos('upper', (0, (0, 0, 0)), (.18, (0, 7, 0)), (.38, (0, 2.5, 0)), (.58, (0, 4.5, 0)), (.8, (0, 0, 0))).rot('lower', (0, (0, 0, 0)), (.18, (-30, 0, 16)), (.4, (22, 0, -14)), (.6, (-10, 0, 7)), (.8, (0, 0, 0)))
+    a.rot('knot', (0, (0, 0, 0)), (.2, (30, 0, 0)), (.42, (-26, 0, 0)), (.64, (10, 0, 0)), (.8, (0, 0, 0)))
+    hand(a, (0, -28, 46), (.16, -46, 34), (.34, -66, 8), (.5, -40, 12), (.68, -8, 4), (.8, 0, 0))
     for name, *keys in (('attack.gather', (0, 0), (.3, -1.5), (.8, 7), (1.2, 8.5)), ('attack.whip', (0, 8.5), (.1, 0), (.5, 0)), ('attack.limp', (0, 0), (.3, -21), (1.9, -21), (2.4, 0)),
-                        ('attack.lose', (0, 0), (.1, 7), (.3, 2), (.5, 5), (.8, 0))):
+                        ('attack.lose', (0, 0), (.18, 7), (.38, 2.5), (.58, 4.5), (.8, 0))):
         r.anims[name].pos('cord', *[(t, (0, y, 0)) for t, y in keys])                     # so that it holds together for those who look at it without the game
     return r
 
@@ -383,7 +452,7 @@ _shears['modifier'] = [{'type': 'minecraft:set_name', 'name': {'translate': 'ite
 ITEMS = {}
 WORDS = {'item.frostbound.trimmers_shears': "Trimmer's Shears", 'item.frostbound.trimmers_shears.lore': 'Garlands down by Epiphany. The last one is still up.'}
 SEEN = dict(id='light_meal', title='A Light Meal', text='Watch a Lantern Squirrel look for a place to hide', icon='starlight_fruit')
-TESTS = {'wild_tinsel_squirrel': 1200, 'wild_tinsel_squirrel_no_way': 200, 'wild_tinsel_squirrel_hurt': 1200, 'wild_tinsel_garland': 500, 'wild_tinsel_garland_miss': 300, 'wild_tinsel_garland_no_way': 200,
+TESTS = {'wild_tinsel_squirrel': 1200, 'wild_tinsel_squirrel_late': 900, 'wild_tinsel_squirrel_felled': 900, 'wild_tinsel_squirrel_blow': 300, 'wild_tinsel_garland_nobody': 300, 'wild_tinsel_squirrel_no_way': 200, 'wild_tinsel_squirrel_hurt': 1200, 'wild_tinsel_garland': 500, 'wild_tinsel_garland_miss': 300, 'wild_tinsel_garland_no_way': 200,
          'wild_tinsel_garland_dies': 500, 'wild_tinsel_garland_cut': 500, 'wild_tinsel_garland_friend': 500, 'wild_tinsel_garland_player': 300}
 
 

@@ -499,8 +499,10 @@ def _(g):
 
 @gait('trace_hound')
 def _(g):
-    quadruped(g)
-    pos, speed = walks(.6662)
+    pos, speed = walks(.8)
+    twos(g, cos(pos) * 1.05 * speed, ('leg_hr', 1), ('leg_fl', 1), ('leg_hl', -1), ('leg_fr', -1))
+    g.looks()
+    g.lift('root', size(sin(pos)) * .7 * speed)
     for k, leg in enumerate(('hr', 'hl', 'fl', 'fr')): g.turn('shin_' + leg, most(0, sin(pos + k % 2 * PI)) * .9 * speed)
 
 
@@ -540,7 +542,8 @@ def _(g):
 # ------------------------------------------------------------------------------------------------ tinsel, toybox, train
 @gait('lantern_squirrel')
 def _(g):
-    pos, speed = walks(1.1, 1.4)
+    pos, speed = walks(1.3, 1.4)
+    g.lift('root', most(0, sin(pos + .9)) * 1.8 * speed)
     for side in 'rl':
         g.turn('leg_h' + side, sin(pos) * .9 * speed)
         g.turn('leg_f' + side, sin(pos + .5) * -.9 * speed)
@@ -686,6 +689,7 @@ ALWAYS = {'pull_along_duck', 'bog_distiller', 'tonic_toad', 'crookback', 'cane_c
 OFF_ITS_FEET = {'toboggan_penguin': {'misc.' + w for w in ('flop', 'slide', 'rise', 'slip', 'slide_back', 'rise_back', 'bowled')}}
 # But not for these: acts one stands still for and yet begins with a step, or the last hand's breadth to a place that is hopped.
 WALKS_ON = {'wick_mouse': {'misc.sniff'}, 'the_snuffer': {'attack.snuff', 'attack.fling'}, 'fiddle_cricket': {'misc.wait', 'misc.wait_late'}}
+WITHOUT = {'trace_hound': ('attack.run', 'attack.halt'), 'postal_owl': ('misc.fly',)}      # and here a clip moves the legs by itself
 ACT = re.compile(r'Act\.(still|moving|looping)\("([^"]+)",[^;]*?(true|false)?\)')
 
 
@@ -711,6 +715,7 @@ def main():
             acts = {}
             for m in ACT.finditer(text): acts[m.group(2)] = m.group(1) == 'still' or m.group(3) == 'true'
             row['clips'] = [c for c in clips if c not in acts or mob not in EVERY_ACT and not acts[c] or c in WALKS_ON.get(mob, ())]
+        if mob in WITHOUT: row['clips'] = [c for c in row.get('clips', clips) if c not in WITHOUT[mob]]
         out[mob] = row
     longest = max(len(s) for r in out.values() for b in r['bones'].values() for v in b.values() for s in v if isinstance(s, str))
     path = ROOT / 'tools/mobs/wild/gaits.json'

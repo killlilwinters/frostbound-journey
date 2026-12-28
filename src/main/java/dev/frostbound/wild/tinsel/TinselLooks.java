@@ -49,7 +49,8 @@ public final class TinselLooks {
             R state = pass.renderState();
             if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;                                          // its head is busy enough as it is
             super.adjustModelBonesForRender(pass, bones);
-            float pos = state.walkAnimationPos * 1.1F, speed = Math.min(1, state.walkAnimationSpeed * 1.4F), hop = Mth.sin(pos);
+            float pos = state.walkAnimationPos * 1.3F, speed = Math.min(1, state.walkAnimationSpeed * 1.4F), hop = Mth.sin(pos), high = Math.max(0, Mth.sin(pos + 0.9F)) * 1.8F * speed;
+            bones.ifPresent("root", b -> b.setTranslateY(b.getTranslateY() + high));
             for (String side : new String[] {"r", "l"}) {
                 GeoRenderers.turn(bones, "leg_h" + side, hop * 0.9F * speed, 0, 0);
                 GeoRenderers.turn(bones, "leg_f" + side, -Mth.sin(pos + 0.5F) * 0.9F * speed, 0, 0);

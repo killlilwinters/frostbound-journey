@@ -20,6 +20,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -48,8 +49,9 @@ import org.jspecify.annotations.Nullable;
  * digs one up that it has buried for days like this.
  */
 public class LanternSquirrel extends WildAnimal {
-    static final Act CLIMB = Act.looping("misc.climb", 110, true), LEAP = Act.still("misc.leap", 10), DANGLE = Act.still("misc.dangle", 30), FALL = Act.looping("misc.fall", 80, true), DIG = Act.still("misc.dig", 36),
-        EAT = Act.still("misc.eat", 52), LIGHT = Act.still("misc.light", 48), HIDE = Act.still("misc.hide", 52), COVER = Act.still("misc.cover", 48), HICCUP = Act.still("misc.hiccup", 36);
+    static final Act MOUNT = Act.still("misc.mount", 10), CLIMB = Act.looping("misc.climb", 110, true), PERCH = Act.still("misc.perch", 20), LEAP = Act.still("misc.leap", 12), DANGLE = Act.still("misc.dangle", 36),
+        FALL = Act.still("misc.fall", 80), LAND = Act.still("misc.land", 12), DAZED = Act.still("misc.dazed", 32), TAKE = Act.still("misc.take", 12), DIG = Act.still("misc.dig", 36), EAT = Act.still("misc.eat", 52),
+        LIGHT = Act.still("misc.light", 56), HIDE = Act.still("misc.hide", 58), COVER = Act.still("misc.cover", 48), HICCUP = Act.still("misc.hiccup", 36);
     private static final RawAnimation GLOW = RawAnimation.begin().thenLoop("misc.glow");
     private static final EntityDataAccessor<Boolean> LIT = SynchedEntityData.defineId(LanternSquirrel.class, EntityDataSerializers.BOOLEAN);
     /** How far it looks for a trunk, how high it climbs, how far it leaps. */
@@ -62,7 +64,11 @@ public class LanternSquirrel extends WildAnimal {
     private boolean taken;
     private int litLeft;
     private double top;
+    /** The trunk it climbs. */
+    private BlockPos trunk = BlockPos.ZERO;
     private Vec3 leapFrom = Vec3.ZERO, leapTo = Vec3.ZERO;
+    /** Which way it looks when a leap begins, and how far round it turns in the air. */
+    private float turnFrom, turnBy;
 
     public LanternSquirrel(EntityType<? extends LanternSquirrel> type, Level level) { super(type, level); }
 
@@ -70,7 +76,7 @@ public class LanternSquirrel extends WildAnimal {
         return createAnimalAttributes().add(Attributes.MAX_HEALTH, 6).add(Attributes.MOVEMENT_SPEED, 0.29).add(Attributes.STEP_HEIGHT, 1);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {CLIMB, LEAP, DANGLE, FALL, DIG, EAT, LIGHT, HIDE, COVER, HICCUP}; }
+    @Override protected Act[] repertoire() { return new Act[] {MOUNT, CLIMB, PERCH, LEAP, DANGLE, FALL, LAND, DAZED, TAKE, DIG, EAT, LIGHT, HIDE, COVER, HICCUP}; }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
@@ -91,7 +97,7 @@ public class LanternSquirrel extends WildAnimal {
         InteractionResult result = super.mobInteract(player, hand);
         if (bright && result.consumesAction() && !level().isClientSide() && onGround()) {
             errand().forget();
-            acts().start(EAT);
+            acts().start(TAKE);
         }
         return result;
     }
@@ -153,41 +159,84 @@ public class LanternSquirrel extends WildAnimal {
         Vec3 close = Vec3.atBottomCenterOf(foot).add(bark.getStepX() * (0.49 - getBbWidth() / 2), 0, bark.getStepZ() * (0.49 - getBbWidth() / 2));
         close = new Vec3(close.x, Math.max(getY(), close.y), close.z);
         if (!level().noCollision(this, getBoundingBox().move(close.subtract(position())))) return;
-        setPos(close);
+        leapFrom = position();                                                                                     // the last bit is a leap: up on the trunk from where it stands
+        leapTo = close.add(0, 0.35, 0);
+        aim(position().add(bark.getStepX(), 0, bark.getStepZ()));
         fruit = it;
+        trunk = foot.relative(bark);
         taken = false;
         top = foot.getY() + up;
-        acts().start(CLIMB);
+        acts().start(MOUNT);
     }
 
     private boolean hangs() { return fruit != null && level().getBlockState(fruit).is(ModBlocks.STARLIGHT_LANTERN_FRUIT); }
 
+    /** Off the ground it needs the fruit, and a trunk for as long as it holds on to one. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (act == FALL) return true;                                                                              // it falls on purpose
+        if (!aloft(act)) return super.goesOn(level, act, gone);
+        boolean bark = act == LEAP || act == DANGLE || level.getBlockState(new BlockPos(trunk.getX(), Mth.floor(getY() + 0.3), trunk.getZ())).is(BlockTags.LOGS);
+        return bark && hangs();
+    }
+
+    /** Somebody was quicker, or has felled the tree. */
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        if (aloft(act) && act != MOUNT) drop();
+        else super.brokenOff(level, act);
+    }
+
+    private static boolean aloft(@Nullable Act act) { return act == MOUNT || act == CLIMB || act == PERCH || act == LEAP || act == DANGLE; }
+
+    /** Such a fright drives the light out of it at once. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && isLit()) {
+            if (isAlive()) playSound(TinselLife.HICCUP.get(), 0.9F, 1.2F);
+            out();
+        }
+        return hurt;
+    }
+
     // ------------------------------------------------------------------------- the play
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
-        if (act == CLIMB) {
-            setDeltaMovement(0, 0.17, 0);
+        if (act == MOUNT) {
+            turn(Math.min(1, gone / 6F));
+            if (gone < 3) setDeltaMovement(Vec3.ZERO);
+            else {
+                double t = (gone - 2) / (double) (act.ticks() - 3);
+                setDeltaMovement(leapFrom.lerp(leapTo, Math.min(1, t)).add(0, t < 1 ? 0.8 * t * (1 - t) : 0, 0).subtract(position()));
+            }
+            if (gone == 8) playSound(TinselLife.CLIMB.get(), 0.8F, 0.8F);
+        } else if (act == CLIMB) {
+            setDeltaMovement(0, Math.min(0.17, 0.06 + 0.03 * gone), 0);
             if (gone % 5 == 0) playSound(TinselLife.CLIMB.get(), 0.6F, 0.9F + random.nextFloat() * 0.3F);
-            if (!hangs()) drop();                                                                                 // somebody was quicker
-            else if (getY() >= top) {
+            if (getY() >= top) acts().start(PERCH);
+            else if (gone > 4 && verticalCollision) drop();
+        } else if (act == PERCH) {                                                                                 // it holds on and looks back over its shoulder: there it is
+            setDeltaMovement(Vec3.ZERO);
+            if (gone == 12) playSound(TinselLife.CLIMB.get(), 0.5F, 1.2F);
+        } else if (act == LEAP) {
+            if (gone == 0) {
                 leapFrom = position();
                 leapTo = Vec3.atBottomCenterOf(fruit).add(0, 0.1 - PAWS, 0);
-                face(leapTo);
-                acts().start(LEAP);
-            } else if (gone > 4 && verticalCollision) drop();
-        } else if (act == LEAP) {
+                aim(leapTo);
+            }
+            turn(Math.min(1, (gone + 1) / 7F));                                                                    // off the trunk and round in the air
             double t = (gone + 1) / (double) act.ticks();
-            setDeltaMovement(leapFrom.lerp(leapTo, t).add(0, 1.6 * t * (1 - t), 0).subtract(position()));
+            setDeltaMovement(leapFrom.lerp(leapTo, t).add(0, 0.8 * t * (1 - t), 0).subtract(position()));
         } else if (act == DANGLE) {
             setDeltaMovement(leapTo.subtract(position()).scale(0.5));
             if (gone == 1) playSound(TinselLife.CLIMB.get(), 1, 0.6F);
-            if (!hangs()) drop();
         } else if (act == FALL) {
             if (gone % 3 == 0) level.sendParticles(ParticleTypes.WAX_ON, getX(), getY() + 0.7, getZ(), 1, 0.1, 0.1, 0.1, 0);
             if (gone < 2 || !onGround()) return;
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(getOnPos())), getX(), getY() + 0.1, getZ(), 12, 0.25, 0.05, 0.25, 0.05);
             level.getBlockState(getOnPos()).getSounds(level).fallSound().ifPresent(sound -> playSound(sound.value(), 0.8F, 1.3F));
-            acts().start(taken ? EAT : HICCUP);
+            acts().start(taken ? LAND : DAZED);
         } else if (act == DIG) {
             if (gone > 3 && gone < 27 && gone % 3 == 0) {
                 level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(getOnPos())), getX() + getLookAngle().x * 0.3, getY() + 0.1, getZ() + getLookAngle().z * 0.3, 4, 0.1, 0.05, 0.1, 0.05);
@@ -220,7 +269,10 @@ public class LanternSquirrel extends WildAnimal {
         if (act == LEAP) {
             if (hangs() && position().distanceToSqr(leapTo) < 0.5) acts().start(DANGLE);
             else drop();
-        } else if (act == DANGLE) {
+        } else if (act == MOUNT) acts().start(CLIMB);
+        else if (act == PERCH) acts().start(LEAP);
+        else if (act == LAND || act == TAKE) acts().start(EAT);
+        else if (act == DANGLE) {
             if (hangs() && EventHooks.canEntityGrief(level, this)) level.setBlock(fruit, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             taken = true;
             setDeltaMovement(Vec3.ZERO);
@@ -239,8 +291,14 @@ public class LanternSquirrel extends WildAnimal {
         acts().start(FALL);
     }
 
-    private void face(Vec3 to) {
-        float yaw = (float) Math.toDegrees(Math.atan2(to.z - getZ(), to.x - getX())) - 90;
+    /** That is where it wants to look. {@link #turn} takes it there. */
+    private void aim(Vec3 to) {
+        turnFrom = yBodyRot;
+        turnBy = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(to.z - getZ(), to.x - getX())) - 90 - turnFrom);
+    }
+
+    private void turn(float t) {
+        float yaw = turnFrom + turnBy * t * t * (3 - 2 * t);
         setYRot(yaw);
         yBodyRot = yHeadRot = yaw;
     }
@@ -263,10 +321,10 @@ public class LanternSquirrel extends WildAnimal {
         acts().start(HIDE);
     }
 
-    /** Somebody stands where it wanted to hide. Then the tail has to do. */
+    /** Somebody stands where it wanted to hide. Then it hides where it is, and the tail has to do. */
     @Override
     protected void letItBe() {
-        if (isLit() && !acts().busy() && getLastHurtByMob() == null && onGround()) acts().start(COVER);
+        if (isLit() && !acts().busy() && getLastHurtByMob() == null && onGround()) acts().start(HIDE);
     }
 
     // ------------------------------------------------------------------------- everything is as it was before
@@ -289,7 +347,7 @@ public class LanternSquirrel extends WildAnimal {
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         Act now = acts().now();
-        boolean aloft = now == CLIMB || now == LEAP || now == DANGLE;
+        boolean aloft = aloft(now);
         if (isNoGravity() != aloft) setNoGravity(aloft);
         if (isLit() && --litLeft <= 0 && now == null) out();
         if (now == null && !errand().busy() && !isLit() && fruit != null) giveBack();

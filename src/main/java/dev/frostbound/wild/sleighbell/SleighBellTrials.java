@@ -1,8 +1,11 @@
 package dev.frostbound.wild.sleighbell;
 
 import dev.frostbound.Frostbound;
+import dev.frostbound.wild.Act;
 import dev.frostbound.wild.WildTests;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -28,10 +31,15 @@ public final class SleighBellTrials {
         tests.register("wild_sleighbell_owl", () -> SleighBellTrials::owl);
         tests.register("wild_sleighbell_owl_no_way", () -> SleighBellTrials::owlNoWay);
         tests.register("wild_sleighbell_owl_watched", () -> SleighBellTrials::owlWatched);
+        tests.register("wild_sleighbell_owl_seat", () -> SleighBellTrials::owlSeat);
+        tests.register("wild_sleighbell_owl_post_gone", () -> SleighBellTrials::owlPostGone);
+        tests.register("wild_sleighbell_hounds_nobody", () -> SleighBellTrials::houndsNobody);
+        tests.register("wild_sleighbell_hounds_parted", () -> SleighBellTrials::houndsParted);
         tests.register("wild_sleighbell_owl_post", () -> SleighBellTrials::owlPost);
         tests.register("wild_sleighbell_owl_post_late", () -> SleighBellTrials::owlPostLate);
         tests.register("wild_sleighbell_owl_post_table", () -> SleighBellTrials::owlPostTable);
         tests.register("wild_sleighbell_hounds", () -> SleighBellTrials::hounds);
+        tests.register("wild_sleighbell_hounds_halt", () -> SleighBellTrials::houndsHalt);
         tests.register("wild_sleighbell_hounds_no_way", () -> SleighBellTrials::houndsNoWay);
         tests.register("wild_sleighbell_hounds_jump", () -> SleighBellTrials::houndsJump);
         tests.register("wild_sleighbell_hounds_snag", () -> SleighBellTrials::houndsSnag);
@@ -55,12 +63,23 @@ public final class SleighBellTrials {
         ServerPlayer one = reader(t, new Vec3(12.5, 2, 3.5));
         PostalOwl owl = t.spawn(SleighBellLife.POSTAL_OWL.get(), new BlockPos(2, 2, 3));
         owl.nextPost = Long.MAX_VALUE;                                                                             // nothing for you today
+        int[] way = {0, 0};
+        Set<Act> seen = new HashSet<>();
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(owl.onGround(), "It hangs in the air"))
             .thenWaitUntil(() -> t.assertTrue(owl.errand().busy() || owl.perform(t.getLevel()), "It does not find the way through the gap"))      // the places it thinks of are left to chance
             .thenWaitUntil(() -> {
-                t.assertTrue(owl.acts().busy(), "It is still on its way");
-                t.assertTrue(owl.acts().is(PostalOwl.WATCH) && one.hasLineOfSight(owl), "It began where nobody sees it: " + t.relativeVec(owl.position()));
+                if (owl.acts().busy()) seen.add(owl.acts().now());
+                if (owl.errand().busy()) {
+                    way[0]++;
+                    if (!owl.onGround()) way[1]++;
+                }
+                t.assertTrue(owl.acts().is(PostalOwl.WATCH), "It is still on its way: " + owl.acts().now() + " at " + t.relativeVec(owl.position()));
+            })
+            .thenExecute(() -> {
+                t.assertTrue(owl.onGround() && one.hasLineOfSight(owl), "It began where nobody sees it: " + t.relativeVec(owl.position()));
+                t.assertTrue(seen.contains(PostalOwl.RISE) && seen.contains(PostalOwl.ALIGHT), "It does not take off and land, only " + seen);
+                t.assertTrue(way[1] > way[0] * 0.6, "It walks: in the air for " + way[1] + " of " + way[0] + " ticks");
             })
             .thenWaitUntil(() -> t.assertTrue(owl.acts().is(PostalOwl.OPEN) && owl.onGround(), "It does not open the letter"))
             .thenWaitUntil(() -> t.assertTrue(owl.acts().is(PostalOwl.READ), "It does not read it"))
@@ -98,6 +117,37 @@ public final class SleighBellTrials {
             .thenExecute(() -> t.assertTrue(owl.nextPost > t.getLevel().getGameTime() + 20000, "It has another one right away"))
             .thenWaitUntil(() -> t.assertFalse(owl.acts().busy(), "It stands there saluting forever"))
             .thenExecute(() -> home(t, one))
+            .thenSucceed();
+    }
+
+    /** Somebody takes the stump away that it sits on. */
+    private static void owlSeat(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        BlockPos stump = new BlockPos(7, 2, 7);
+        t.setBlock(stump, Blocks.SPRUCE_LOG);
+        PostalOwl owl = t.spawn(SleighBellLife.POSTAL_OWL.get(), stump.above());
+        owl.nextPost = Long.MAX_VALUE;
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(owl.onGround(), "It hangs in the air"))
+            .thenExecute(() -> owl.acts().start(PostalOwl.OPEN))
+            .thenWaitUntil(() -> t.assertTrue(owl.acts().is(PostalOwl.READ) && owl.acts().gone() > 4, "It does not read"))
+            .thenExecute(() -> t.setBlock(stump, Blocks.AIR))
+            .thenIdle(8)
+            .thenExecuteFor(20, () -> t.assertFalse(owl.acts().busy() && !owl.acts().is(PostalOwl.RISE), "It reads on in the air: " + owl.acts().now()))
+            .thenSucceed();
+    }
+
+    /** They are gone before it has let go of the letter. It keeps it for another time. */
+    private static void owlPostGone(GameTestHelper t) {
+        PostalOwl owl = postman(t);
+        ServerPlayer one = reader(t, new Vec3(10.5, 2, 9.5));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(owl.onGround(), "It hangs in the air"))
+            .thenExecute(() -> owl.acts().start(PostalOwl.SEAL))
+            .thenWaitUntil(() -> t.assertTrue(owl.acts().is(PostalOwl.DELIVER) && owl.acts().gone() > 4, "It does not come: " + t.relativeVec(owl.position())))
+            .thenExecute(() -> home(t, one))
+            .thenIdle(8)
+            .thenExecute(() -> t.assertTrue(!owl.acts().is(PostalOwl.DELIVER) && owl.hasLetter(), "It salutes nobody, or has thrown the letter away"))
             .thenSucceed();
     }
 
@@ -146,7 +196,7 @@ public final class SleighBellTrials {
             .thenExecute(() -> t.assertFalse(owl.perform(t.getLevel()), "It thinks it can fly through glass"))
             .thenExecute(() -> home(t, one))
             .thenIdle(40)
-            .thenExecute(() -> t.assertFalse(owl.acts().busy() || owl.errand().busy(), "It plays its scene all the same"))
+            .thenExecute(() -> t.assertFalse(owl.acts().busy() && !owl.acts().is(PostalOwl.RISE) || owl.errand().busy(), "It plays its scene all the same"))
             .thenSucceed();
     }
 
@@ -163,6 +213,11 @@ public final class SleighBellTrials {
             .thenExecute(() -> one.snapTo(owl.position().add(1.2, 0, 0)))
             .thenIdle(3)
             .thenExecute(() -> t.assertTrue(owl.acts().is(PostalOwl.SHOCK), "It has not noticed: " + owl.acts().now()))
+            .thenIdle(14)
+            .thenExecute(() -> {
+                Vec3 to = one.position().subtract(owl.position()).multiply(1, 0, 1).normalize();
+                t.assertTrue(owl.acts().is(PostalOwl.SHOCK) && owl.getForward().multiply(1, 0, 1).normalize().dot(to) > 0.9, "It does not look at whoever has read along");
+            })
             .thenExecute(() -> home(t, one))
             .thenSucceed();
     }
@@ -170,7 +225,7 @@ public final class SleighBellTrials {
     // ------------------------------------------------------------------------- the hounds
     private record Pack(TraceHound a, TraceHound b, Villager one) {
         TraceHound first() { return a.leads() ? a : b; }
-        boolean both(dev.frostbound.wild.Act act) { return a.acts().is(act) && b.acts().is(act); }
+        boolean both(Act act) { return a.acts().is(act) && b.acts().is(act); }
         String now() { return a.acts().now() + " and " + b.acts().now(); }
     }
 
@@ -205,15 +260,79 @@ public final class SleighBellTrials {
         Pack p = pack(t);
         for (int y = 2; y <= 4; y++) for (int z = 1; z <= 2; z++) t.setBlock(new BlockPos(4, y, z), Blocks.STONE);
         Vec3 before = p.one.position();
+        Vec3[] last = {null, null};
+        double[] fast = {0, 0};
         begin(t, p)
-            .thenWaitUntil(() -> t.assertTrue(p.both(TraceHound.RUN), "They do not run: " + p.now()))
+            .thenWaitUntil(() -> {
+                last[0] = p.a.position();
+                t.assertTrue(p.both(TraceHound.RUN), "They do not run: " + p.now());
+            })
+            .thenIdle(1)
+            .thenExecute(() -> fast[0] = p.a.position().distanceTo(last[0]))
+            .thenWaitUntil(() -> t.assertTrue(p.a.acts().gone() > 6, "They never get going"))
+            .thenExecute(() -> last[0] = p.a.position())
+            .thenIdle(1)
+            .thenExecute(() -> {
+                fast[1] = p.a.position().distanceTo(last[0]);
+                t.assertTrue(fast[0] < 0.45 && fast[1] > 0.5, "They do not get faster: first " + fast[0] + ", then " + fast[1]);
+                t.assertTrue(p.a.taut(1) > 0.95F, "They run with a rope that hangs down: " + p.a.taut(1));
+            })
             .thenWaitUntil(() -> t.assertTrue(p.one.getHealth() < p.one.getMaxHealth(), "The rope goes through them: " + p.now()))
             .thenWaitUntil(() -> t.assertFalse(p.a.acts().is(TraceHound.RUN) || p.b.acts().is(TraceHound.RUN), "They never stop"))
             .thenExecute(() -> {
+                t.assertTrue(p.both(TraceHound.HALT), "They stop without braking: " + p.now());
+                last[0] = p.a.position();
+                last[1] = p.b.position();
+            })
+            .thenWaitUntil(() -> t.assertFalse(p.a.acts().is(TraceHound.HALT) || p.b.acts().is(TraceHound.HALT), "They slide forever"))
+            .thenExecute(() -> {
+                double slid = Math.max(p.a.position().distanceTo(last[0]), p.b.position().distanceTo(last[1]));
+                t.assertTrue(slid < 2 && p.a.onGround() && p.b.onGround(), "They slide over the edge: " + slid + " blocks, " + t.relativeVec(p.a.position()) + " and " + t.relativeVec(p.b.position()));      // the floor ends before their run does
                 t.assertTrue(p.one.getHealth() >= p.one.getMaxHealth() - 3.6, "It has hit them more than once: " + p.one.getHealth());
                 t.assertTrue(p.one.position().distanceTo(before) > 0.8, "They have not been dragged");
                 t.assertFalse(p.a.acts().is(TraceHound.STUNNED), "They have got caught on nothing");
             })
+            .thenSucceed();
+    }
+
+    /** Where there is room they slide on for a bit, slower and slower. */
+    private static void houndsHalt(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        TraceHound one = t.spawn(SleighBellLife.TRACE_HOUND.get(), new BlockPos(7, 2, 7));
+        Vec3[] from = {null, null};
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It hangs in the air"))
+            .thenExecute(() -> {
+                from[0] = one.position();
+                one.acts().start(TraceHound.HALT);
+            })
+            .thenWaitUntil(() -> t.assertTrue(one.acts().gone() >= 4, "It does not brake"))
+            .thenExecute(() -> from[1] = one.position())
+            .thenWaitUntil(() -> t.assertFalse(one.acts().is(TraceHound.HALT), "It slides forever"))
+            .thenExecute(() -> {
+                double first = from[1].distanceTo(from[0]), then = one.position().distanceTo(from[1]);
+                t.assertTrue(first + then > 0.9 && first + then < 2 && first > then, "It slides for " + first + " blocks and then for " + then);
+            })
+            .thenSucceed();
+    }
+
+    /** Whoever they brace themselves for is gone. */
+    private static void houndsNobody(GameTestHelper t) {
+        Pack p = pack(t);
+        begin(t, p)
+            .thenExecute(p.one::discard)
+            .thenIdle(9)
+            .thenExecuteFor(30, () -> t.assertFalse(p.a.acts().busy() || p.b.acts().busy(), "They run at nobody: " + p.now()))
+            .thenSucceed();
+    }
+
+    /** One of them is taken out of it. The other one does not wait for ever, and does not run alone. */
+    private static void houndsParted(GameTestHelper t) {
+        Pack p = pack(t);
+        begin(t, p)
+            .thenExecute(() -> p.b.acts().stop())
+            .thenIdle(9)
+            .thenExecute(() -> t.assertFalse(p.a.acts().is(TraceHound.BRACE) && p.a.acts().gone() >= 9 || p.a.acts().is(TraceHound.RUN) || p.b.acts().is(TraceHound.RUN), "It goes on alone: " + p.now()))      // they may begin anew
             .thenSucceed();
     }
 

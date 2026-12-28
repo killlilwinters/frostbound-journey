@@ -12,6 +12,27 @@ LEATHER, BRASS = ramp('#4a3020', '#66452d', '#83603f', n=4), ramp('#7d5f2a', '#a
 PAPER = ramp('#cfc3a8', '#e2d8c0', '#efe8d6', n=4)
 
 
+def where(r, pose, bone, point):
+    """Where a point of a bone is when the rig stands like this: {bone: (turn x, y, z, shift x, y, z)}."""
+    chain, m = [r.by_name[bone]], np.eye(4)
+    while chain[-1].parent:
+        chain.append(r.by_name[chain[-1].parent])
+    for b in reversed(chain):
+        q = list(pose.get(b.name, ())) + [0] * 6
+        m = m @ riglib._trans(q[3:6]) @ riglib._around(b.pivot, [b.rot[k] + q[k] for k in range(3)])
+    return (m @ np.array([*point, 1]))[:3]
+
+
+def bake(a, step=.05):
+    """Eased as ever, but written down in small steps: only then does a thing that is carried stay with whatever carries it."""
+    for channels in a.tracks.values():
+        for name, keys in channels.items():
+            moves = [(p, q) for (p, v), (q, w) in zip(keys, keys[1:]) if v != w]
+            times = {t for t, _ in keys} | {round(p + k * step, 4) for p, q in moves for k in range(1, int((q - p) / step + .999)) if p + k * step < q - .01}
+            channels[name] = [(t, tuple(riglib._sample(keys, t))) for t in sorted(times)]
+    a.dense = True
+
+
 # ------------------------------------------------------------------------------------------------------ postal owl
 def postal_owl():
     r = Rig('postal_owl', 64, seed=601, visible=(2, 2))
@@ -150,15 +171,66 @@ def postal_owl():
     a.scale('lids', (0, none), (1.55, none), (1.62, full), (1.7, full), (1.78, none), (2.9, none), (2.97, full), (3.05, full), (3.12, none), (3.2, none))
     shown(a, 3.2)
 
-    HELD = (-70, -14, 0)                                                                  # its right foot, up in front of it
-    RIM = (0, -1.5, -1.5)                                                                 # it looks over the edge, and its chin stays on this side of the paper
-    a = r.anim('misc.open', 1.8, HOLD)                                                    # out of the bag, and with the beak under the seal
-    a.rot('leg_r', (0, none), (.25, (-20, 60, 0)), (.55, (-24, 60, 0)), (.85, HELD), (1.8, HELD)).pos('leg_r', (0, none), (.55, (-1, 1.6, 0)), (.85, (.6, 1.8, -1.6)), (1.8, (.6, 1.8, -1.6)))
-    a.rot('head', (0, none), (.25, (30, 50, 0)), (.55, (36, 50, 0)), (.85, (26, 0, 0)), (1.0, (34, 0, 0)), (1.12, (6, 0, 16)), (1.25, (30, 0, 0)), (1.37, (2, 0, -14)), (1.6, (8, 0, 0)), (1.8, (10, 0, 0)))
-    a.rot('body', (0, none), (.3, (0, 0, -5)), (.9, (0, 0, 5)), (1.8, (0, 0, 4))).rot('bag', (0, none), (.3, (0, 0, -16)), (.6, (0, 0, -12)), (.8, none), (1.8, none))
-    a.pos('closed', (0, (-5, 0, 6)), (.55, (-5, 0, 6)), (.85, none), (1.8, none)).rot('closed', (0, (0, 70, 0)), (.55, (0, 70, 0)), (.85, none), (1.8, none))
-    a.scale('closed', (0, none), (.42, none), (.56, full), (1.36, full), (1.42, none), (1.8, none)).scale('opened', (0, none), (1.35, none), (1.37, (1, .08, 1)), (1.62, (1, 1.06, 1)), (1.8, full)).scale('wide', (0, none), (1.8, none)).scale('lids', (0, none), (1.8, none))
-    a.pos('opened', (0, RIM), (1.8, RIM))
+    a = r.anim('misc.rise', .5)                                                           # down, up with the wings, and off. The third stroke is that of the loop
+    a.rot('body', (0, none), (.12, (16, 0, 0)), (.3, (18, 0, 0)), (.5, (44, 0, 0))).rot('head', (0, none), (.12, (-14, 0, 0)), (.3, (-20, 0, 0)), (.5, (-44, 0, 0))).rot('tail', (0, none), (.2, (10, 0, 0)), (.5, (-24, 0, 0)))
+    a.pos('root', (0, none), (.1, (0, -.5, 0)), (.28, (0, .6, 0)), (.5, none))
+    for side, sx in (('r', -1), ('l', 1)):
+        a.rot(f'wing_{side}', (0, none), (.08, (0, 0, -sx * 14)), (.2, (0, 0, -sx * 104)), (.33, (-12, 0, -sx * 38)), (.5, (0, 0, -sx * 146))).rot(f'leg_{side}', (0, none), (.22, (-8, 0, 0)), (.5, (58, 0, 0)))
+    shown(a, .5)
+    a.scale('lids', (0, none), (.5, none))
+    a = r.anim('misc.alight', .8, HOLD)                                                   # it brakes, puts its feet forward, sits down a little too hard, and puts its wings away
+    a.rot('body', (0, (44, 0, 0)), (.22, (-16, 0, 0)), (.4, (-10, 0, 0)), (.52, (12, 0, 0)), (.68, (-3, 0, 0)), (.8, none)).rot('head', (0, (-44, 0, 0)), (.22, (14, 0, 0)), (.4, (8, 0, 0)), (.54, (12, 0, 0)), (.7, (-4, 0, 0)), (.8, none))
+    a.rot('tail', (0, (-24, 0, 0)), (.24, (26, 0, 0)), (.45, (20, 0, 0)), (.6, (-8, 0, 0)), (.8, none)).pos('root', (0, none), (.4, none), (.5, (0, -.6, 0)), (.64, (0, .2, 0)), (.8, none))
+    for side, sx in (('r', -1), ('l', 1)):
+        a.rot(f'wing_{side}', (0, (0, 0, -sx * 90)), (.1, (0, 0, -sx * 126)), (.24, (14, 0, -sx * 82)), (.34, (8, 0, -sx * 104)), (.48, (0, 0, -sx * 58)), (.7, (0, 0, -sx * 8)), (.8, none))
+        a.rot(f'leg_{side}', (0, (58, 0, 0)), (.22, (-34, 0, 0)), (.42, (-10, 0, 0)), (.55, none), (.8, none))
+    shown(a, .8)
+    a.scale('lids', (0, none), (.48, none), (.53, full), (.6, full), (.66, none), (.8, none))
+
+    # The letter is never in the air: it is in the bag, in the beak, or in the right foot.
+    HIGH, LOW = ((-50, -14, 0), (.6, 1.8, -2.4)), ((-35, -14, 0), (.6, .8, -2.9))         # how the foot holds the envelope, and how it holds the sheet
+    RIM = (0, -.7, .8)                                                                    # the lower edge of the sheet is between its toes, the upper one below the beak
+    PINCH, FOLDED = (0, .6, .9), (.75, .42, 1)                                            # the envelope in the foot, and the sheet when it is as large as the envelope
+    BEAK, REACH_IN = (0, 10.8, -4.9), 1.1
+    BAG, IN = (55, 85, 0), (-4.6, -.4, 6.5)
+    # out of the bag, with the beak, and into the foot; put away it is the same the other way round
+    HEAD = [(0, none), (.42, BAG), (.56, (60, 85, 0)), (.7, (38, 80, 0)), (REACH_IN, (42, 0, 0))]
+    LEAN = [(0, none), (.42, (0, 0, -8)), (.56, (0, 0, -10)), (.74, (0, 0, -5)), (REACH_IN, (0, 0, 3))]
+    TAKES = .56
+
+    def carried(back=False):
+        """Where the envelope is while the beak has it: it hangs by the middle of its upper edge."""
+        at, turned, size = [], [], []
+        for k in range(12):
+            t = TAKES + (REACH_IN - TAKES) * k / 11
+            head, lean = riglib._sample(HEAD, t), riglib._sample(LEAN, t)
+            tip, side, big = where(r, {'head': head, 'body': lean}, 'head', BEAK), head[1] / 85 * 90, .8 + .2 * min(1, k / 6)
+            tip = tip + np.array([0, -1.75 * big, .8 * max(0, 1 - k / 3)]) - np.array([0, 5, -6.5])
+            if k == 11:
+                tip = np.array(PINCH)
+            at.append((t, tuple(tip)))
+            turned.append((t, (0, side, 0)))
+            size.append((t, (big, big, big)))
+        return dict(at=[(0, at[0][1])] + at, turned=[(0, (0, 90, 0))] + turned, size=[(0, none), (.4, none), (.44, (.8, .8, .8))] + size)
+    WAY = carried()
+    LEG = [(0, none), (.72, none), (.95, HIGH[0]), (REACH_IN, HIGH[0])]
+    FOOT = [(0, none), (.72, none), (.95, HIGH[1]), (REACH_IN, HIGH[1])]
+    SACK = [(0, none), (.42, (0, 0, -8)), (.56, (0, 0, -14)), (.68, (0, 0, 4)), (.8, none)]
+
+    def later(keys, by): return [(t + by, v) for t, v in keys]
+
+    def back(keys, at, fast=1.6):
+        """The same, backwards and quicker."""
+        return [(round(at + (REACH_IN - t) / fast, 4), v) for t, v in reversed(keys)]
+
+    a = r.anim('misc.open', 2.3, HOLD)                                                    # out of the bag, and with the beak under the seal
+    a.rot('leg_r', *LEG, (1.62, HIGH[0]), (1.95, LOW[0]), (2.3, LOW[0])).pos('leg_r', *FOOT, (1.62, HIGH[1]), (1.95, LOW[1]), (2.3, LOW[1]))
+    a.rot('head', *HEAD, (1.2, (44, 0, 0)), (1.34, (16, 0, 14)), (1.48, (42, 0, 0)), (1.62, (6, 0, -14)), (1.95, (8, 0, 0)), (2.3, (10, 0, 0)))
+    a.rot('body', *LEAN, (1.34, (-4, 0, 4)), (1.48, (3, 0, 4)), (1.64, (-6, 0, 4)), (1.95, (0, 0, 4)), (2.3, (0, 0, 4))).rot('bag', *SACK, (2.3, none))
+    a.pos('closed', *WAY['at'], (2.3, PINCH)).rot('closed', *WAY['turned'], (2.3, none)).scale('closed', *WAY['size'], (1.55, full), (1.58, none), (2.3, none))
+    a.scale('opened', (0, none), (1.52, none), (1.55, FOLDED), (1.62, FOLDED), (1.95, (1, 1.04, 1)), (2.1, full), (2.3, full)).pos('opened', (0, (0, 2.2, .7)), (1.62, (0, 2.2, .7)), (1.95, RIM), (2.3, RIM))
+    a.scale('wide', (0, none), (2.3, none)).scale('lids', (0, none), (2.3, none))
+    bake(a)
 
     a = r.anim('misc.read', 3.4, HOLD)                                                    # line by line, and with every line a little faster
     lines, t = [(0, (10, 0, 0))], .15
@@ -166,8 +238,8 @@ def postal_owl():
         lines += [(t, (9 + 2 * k, 24, 0)), (t + long, (9 + 2 * k, -24, 0))]
         t += long + .06
     a.rot('head', *lines, (3.4, (24, 0, 0)))
-    a.rot('leg_r', (0, HELD), (3.4, HELD)).pos('leg_r', (0, (.6, 1.8, -1.6)), (3.4, (.6, 1.8, -1.6))).rot('body', (0, (0, 0, 4)), (2.2, (0, 0, 4)), (3.4, (10, 0, 4)))
-    a.scale('body', (0, full), (1.8, full), (3.4, (1.08, 1.02, 1.08)))                    # its feathers begin to rise
+    a.rot('leg_r', (0, LOW[0]), (3.4, LOW[0])).pos('leg_r', (0, LOW[1]), (3.4, LOW[1])).rot('body', (0, (0, 0, 4)), (2.2, (0, 0, 4)), (3.4, (10, 0, 4)))
+    a.scale('body', (0, full), (.7, (1.02, 1, 1.02)), (1.4, full), (1.8, full), (3.4, (1.08, 1.02, 1.08))).rot('tail', (0, none), (1.5, none), (1.62, (12, 0, 0)), (1.8, none), (2.5, none), (2.6, (16, 0, 0)), (2.75, none), (3.4, (8, 0, 0)))   # it breathes, and its feathers begin to rise
     for side, sx in (('r', -1), ('l', 1)):
         a.rot(f'tuft_{side}', (0, none), (1.4, none), (3.2, (0, 0, sx * 34)), (3.4, (0, 0, sx * 36)))
     a.pos('opened', (0, RIM), (3.4, RIM))
@@ -177,55 +249,59 @@ def postal_owl():
     a.scale('body', (0, (1.08, 1.02, 1.08)), (.1, (.92, 1.12, .92)), (.22, (1.42, 1.14, 1.42)), (1.4, (1.38, 1.12, 1.38)), (1.8, (1.05, 1, 1.05)))
     a.scale('head', (0, full), (.22, (.8, .92, .8)), (1.4, (.8, .92, .8)), (1.8, full))
     a.pos('root', (0, none), (.08, (0, -.4, 0)), (.24, (0, 4.4, 0)), (.42, none), (1.8, none))
-    a.rot('head', (0, (24, 0, 0)), (.2, (-16, 0, 0)), (.9, (-8, 0, 0)), (1.1, (18, 0, 0)), (1.3, (18, 0, 0)), (1.45, (-6, 0, 0)), (1.8, none))     # once more: does it really say that? It does
+    a.rot('head', (0, (24, 0, 0)), (.2, (-16, 0, 0)), (.9, (-8, 0, 0)), (1.1, (18, 0, 0)), (1.3, (18, 0, 0)), (1.45, (-6, 0, 0)), (1.8, none)).rot('body', (0, (10, 0, 4)), (.2, (-6, 0, 0)), (1.4, (-3, 0, 0)), (1.8, none))     # once more: does it really say that? It does
     for side, sx in (('r', -1), ('l', 1)):
-        a.rot(f'wing_{side}', (0, none), (.2, (0, 0, -sx * 74)), (.34, (0, 0, -sx * 50)), (1.35, (0, 0, -sx * 54)), (1.8, none))
+        a.rot(f'wing_{side}', (0, none), (.2, (0, 0, -sx * 74)), (.34, (0, 0, -sx * 50)), (.42, (0, 0, -sx * 58)), (.5, (0, 0, -sx * 50)), (1.35, (0, 0, -sx * 54)), (1.8, none))
         a.rot(f'tuft_{side}', (0, (0, 0, sx * 36)), (.16, (0, 0, sx * 44)), (1.4, (0, 0, sx * 44)), (1.8, none))
-    a.rot('leg_r', (0, HELD), (1.8, HELD)).pos('leg_r', (0, (.6, 1.8, -1.6)), (1.8, (.6, 1.8, -1.6)))
+    sheet = [(0, 0), (.24, -.5), (.6, -.5), (1.05, .9), (1.35, .9), (1.6, 0), (1.8, 0)]   # it lowers it, and lifts it once more
+    a.rot('leg_r', (0, LOW[0]), (1.8, LOW[0])).pos('leg_r', *[(t, (LOW[1][0], LOW[1][1] + y, LOW[1][2])) for t, y in sheet])
     a.scale('wide', (0, (.9, .8, 1)), (.12, (1.04, 1.04, 1)), (1.4, (1.04, 1.04, 1)), (1.6, none), (1.8, none)).scale('opened', (0, full), (1.8, full)).scale('closed', (0, none), (1.8, none)).scale('lids', (0, none), (1.8, none))
-    a.pos('opened', (0, RIM), (.24, (0, -2.4, -1)), (.6, (0, -2.4, -1)), (1.05, none), (1.35, none), (1.5, (0, -1.6, -1)), (1.8, (0, -1, 0)))
+    a.pos('opened', *[(t, (0, RIM[1] + y, RIM[2])) for t, y in sheet])
 
-    a = r.anim('misc.seal', 2.8, HOLD)                                                    # fold it, put it down, stamp on it until it is as good as new
-    a.scale('opened', (0, full), (.18, (1, .5, 1)), (.32, (1, .08, 1)), (.34, none), (2.8, none)).scale('closed', (0, none), (.28, none), (.36, full), (2.3, full), (2.42, none), (2.8, none))
-    a.pos('opened', (0, (0, -1, 0)), (2.8, (0, -1, 0)))
-    a.pos('closed', (0, none), (.4, none), (.6, (0, -4.6, 2)), (1.62, (0, -4.6, 2)), (1.95, (0, 0, 1)), (2.2, (-5, 0, 6)), (2.8, (-5, 0, 6))).rot('closed', (0, none), (.4, none), (.6, (-90, 0, 0)), (1.62, (-90, 0, 0)), (1.95, none), (2.2, (0, 70, 0)), (2.8, (0, 70, 0)))
-    stamps = [(.72, 1.0), (.98, 1.3), (1.24, 1.7)]
-    lift, tread = [(0, (.6, 1.8, -1.6)), (.55, (.4, .6, -2.4))], [(0, HELD), (.55, none)]
+    a = r.anim('misc.seal', 3.2, HOLD)                                                    # fold it, put it down, stamp on it until it is as good as new
+    SMALL, FLAT, STOW = (0, -2.1, .8), (0, -4.6, 2), 2.0
+    a.scale('opened', (0, full), (.3, FOLDED), (.33, FOLDED), (.36, none), (3.2, none)).pos('opened', (0, RIM), (3.2, RIM))
+    a.pos('closed', (0, SMALL), (.4, SMALL), (.62, FLAT), (1.6, FLAT), (1.95, PINCH), *back(WAY['at'][1:], STOW), (3.2, WAY['at'][0][1])).rot('closed', (0, none), (.4, none), (.62, (-90, 0, 0)), (1.6, (-90, 0, 0)), (1.95, none), *back(WAY['turned'][1:], STOW), (3.2, (0, 90, 0)))
+    a.scale('closed', (0, none), (.3, none), (.33, full), (1.95, full), *back(WAY['size'][3:], STOW), (2.44, none), (3.2, none))
+    stamps = [(.74, 1.0), (.98, 1.3), (1.24, 1.7)]
+    lift, tread = [(0, LOW[1]), (.4, LOW[1]), (.58, (.4, .9, -2.7))], [(0, LOW[0]), (.4, LOW[0]), (.58, none)]
     hop = [(0, none), (.6, none)]
     for at, how in stamps:                                                                # each time harder
         lift += [(at, (.4, 1.6 + how, -2.6)), (at + .1, (.4, .8, -2.6))]
         tread += [(at, (-26, 0, 0)), (at + .1, none)]
         hop += [(at, (-8 * how, 0, 0)), (at + .1, (9 * how, 0, 0)), (at + .2, (2, 0, 0))]
-    a.pos('leg_r', *lift, (1.62, (.4, .8, -2.6)), (1.9, (.6, 1.8, -1.6)), (2.2, (-1, 1.6, 0)), (2.5, none), (2.8, none)).rot('leg_r', *tread, (1.62, none), (1.9, HELD), (2.2, (-24, 60, 0)), (2.5, none), (2.8, none))
-    a.rot('body', *hop, (1.6, none), (2.2, (0, 0, -5)), (2.5, none), (2.8, none))
-    a.rot('head', (0, none), (.6, (30, 0, 0)), (1.55, (34, 0, 0)), (1.9, (20, 0, 0)), (2.2, (34, 50, 0)), (2.45, (-26, -34, 0)), (2.8, (-26, -34, 0)))     # and then it looks at the sky. What a fine sky
-    a.rot('bag', (0, none), (2.1, none), (2.25, (0, 0, -16)), (2.4, none), (2.8, none))
-    a.scale('wide', (0, none), (2.8, none)).scale('lids', (0, none), (2.5, none), (2.56, full), (2.66, full), (2.74, none), (2.8, none))
+    a.pos('leg_r', *lift, (1.6, (.4, .8, -2.6)), (1.95, HIGH[1]), (2.1, HIGH[1]), (2.35, none), (3.2, none)).rot('leg_r', *tread, (1.6, none), (1.95, HIGH[0]), (2.1, HIGH[0]), (2.35, none), (3.2, none))
+    a.rot('body', *hop, (1.6, (4, 0, 0)), *back(LEAN[1:], STOW), (2.75, none), (3.2, none))
+    a.rot('head', (0, none), (.3, (24, 0, 0)), (.6, (30, 0, 0)), (1.6, (34, 0, 0)), *back(HEAD[1:], STOW), (2.8, (-26, -34, 0)), (3.2, (-26, -34, 0)))     # and then it looks at the sky. What a fine sky
+    a.rot('bag', (0, none), (2.2, none), (2.36, (0, 0, -14)), (2.55, none), (3.2, none))
+    a.scale('wide', (0, none), (3.2, none)).scale('lids', (0, none), (2.86, none), (2.92, full), (3.0, full), (3.06, none), (3.2, none))
+    bake(a)
 
-    IN_BAG, TURNED, FRONT = (-5, 0, 6), (0, 70, 0), (.6, 1.8, -1.6)
-    OUT_OF_BAG = dict(leg=[(0, none), (.2, (-20, 60, 0)), (.45, (-24, 60, 0)), (.7, HELD)], foot=[(0, none), (.45, (-1, 1.6, 0)), (.7, FRONT)], at=[(0, IN_BAG), (.45, IN_BAG), (.7, none)], turned=[(0, TURNED), (.45, TURNED), (.7, none)],
-                      seen=[(0, none), (.34, none), (.46, full)], head=[(0, (-26, -34, 0)), (.2, (30, 50, 0)), (.45, (36, 50, 0))])
-    a = r.anim('misc.address', 3.0, HOLD)                                                 # wait. It has not looked at the address yet. It looks at the letter; at you; at the letter; at you
-    a.rot('leg_r', *OUT_OF_BAG['leg'], (2.4, HELD), (2.62, (-24, 60, 0)), (2.85, none), (3, none)).pos('leg_r', *OUT_OF_BAG['foot'], (2.4, FRONT), (2.62, (-1, 1.6, 0)), (2.85, none), (3, none))
-    a.pos('closed', *OUT_OF_BAG['at'], (2.4, none), (2.62, IN_BAG), (3, IN_BAG)).rot('closed', *OUT_OF_BAG['turned'], (2.4, none), (2.62, TURNED), (3, TURNED)).scale('closed', *OUT_OF_BAG['seen'], (2.6, full), (2.7, none), (3, none))
-    a.rot('head', *OUT_OF_BAG['head'], (.72, (30, 0, 0)), (1.1, (32, 0, 0)), (1.24, (-8, 0, 0)), (1.6, (-8, 0, 16)), (1.74, (34, 0, 0)), (1.98, (34, 0, 0)), (2.08, (-14, 0, 0)), (2.4, (-14, 0, 0)), (2.6, (20, 40, 0)), (2.8, (-6, 0, 0)), (3, none))
-    a.rot('body', (0, none), (.25, (0, 0, -5)), (.7, (0, 0, 4)), (1.98, (0, 0, 4)), (2.08, (-7, 0, 0)), (2.4, (-7, 0, 0)), (2.7, none), (3, none)).scale('body', (0, full), (1.98, full), (2.1, (1.14, 1.06, 1.14)), (2.4, (1.12, 1.05, 1.12)), (2.7, full), (3, full))
-    a.rot('bag', (0, none), (.25, (0, 0, -16)), (.5, (0, 0, -12)), (.7, none), (2.5, none), (2.65, (0, 0, -16)), (2.85, none), (3, none))
+    a = r.anim('misc.address', 3.7, HOLD)                                                 # wait. It has not looked at the address yet. It looks at the letter; at you; at the letter; at you
+    STOW = 2.8
+    first = [(0, (-26, -34, 0))] + HEAD[1:]
+    a.rot('leg_r', *LEG, (STOW, HIGH[0]), (STOW + .1, HIGH[0]), (3.15, none), (3.7, none)).pos('leg_r', *FOOT, (STOW, HIGH[1]), (STOW + .1, HIGH[1]), (3.15, none), (3.7, none))
+    a.pos('closed', *WAY['at'], *back(WAY['at'][1:], STOW), (3.7, WAY['at'][0][1])).rot('closed', *WAY['turned'], *back(WAY['turned'][1:], STOW), (3.7, (0, 90, 0))).scale('closed', *WAY['size'], *back(WAY['size'][3:], STOW), (3.24, none), (3.7, none))
+    a.rot('head', *first, (1.5, (36, 0, 0)), (1.66, (-8, 0, 0)), (2.0, (-8, 0, 16)), (2.14, (36, 0, 0)), (2.38, (36, 0, 0)), (2.5, (-14, 0, 0)), (2.66, (-14, 0, 0)), *back(HEAD[1:], STOW), (3.5, (-6, 0, 0)), (3.7, none))
+    a.rot('body', *LEAN, (2.38, (0, 0, 3)), (2.5, (-7, 0, 0)), (2.66, (-7, 0, 0)), *back(LEAN[1:], STOW), (3.45, none), (3.7, none)).scale('body', (0, full), (2.38, full), (2.5, (1.14, 1.06, 1.14)), (2.7, (1.12, 1.05, 1.12)), (3.0, full), (3.7, full))
+    a.rot('bag', *SACK, (3.0, none), (3.15, (0, 0, -14)), (3.35, none), (3.7, none))
     for side, sx in (('r', -1), ('l', 1)):
-        a.rot(f'tuft_{side}', (0, none), (1.2, none), (1.3, (0, 0, sx * 14)), (1.98, (0, 0, sx * 14)), (2.08, (0, 0, sx * 42)), (2.45, (0, 0, sx * 42)), (2.8, none), (3, none))
-    a.scale('wide', (0, none), (1.98, none), (2.08, full), (2.4, full), (2.52, none), (3, none)).scale('opened', (0, none), (3, none))
-    a.scale('lids', (0, none), (1.3, none), (1.36, full), (1.44, full), (1.5, none), (3, none))
+        a.rot(f'tuft_{side}', (0, none), (1.6, none), (1.7, (0, 0, sx * 14)), (2.38, (0, 0, sx * 14)), (2.5, (0, 0, sx * 42)), (2.75, (0, 0, sx * 42)), (3.1, none), (3.7, none))
+    a.scale('wide', (0, none), (2.38, none), (2.48, full), (2.7, full), (2.82, none), (3.7, none)).scale('opened', (0, none), (3.7, none))
+    a.scale('lids', (0, none), (1.7, none), (1.76, full), (1.84, full), (1.9, none), (3.7, none))
+    bake(a)
 
-    a = r.anim('misc.deliver', 3.3, HOLD)                                                 # so it is yours. It bows, holds it out, lets go of it, salutes; and the seal? The seal has always been like that
-    OUT, REACH = (0, -.4, -2.2), (.6, 1.4, -3.4)
-    a.rot('leg_r', *OUT_OF_BAG['leg'], (1.8, HELD), (2.05, none), (3.3, none)).pos('leg_r', *OUT_OF_BAG['foot'], (1.0, FRONT), (1.3, REACH), (1.8, REACH), (2.05, none), (3.3, none))
-    a.pos('closed', *OUT_OF_BAG['at'], (1.0, none), (1.3, OUT), (3.3, OUT)).rot('closed', *OUT_OF_BAG['turned'], (1.0, none), (1.3, (-22, 0, 0)), (3.3, (-22, 0, 0))).scale('closed', *OUT_OF_BAG['seen'], (1.73, full), (1.76, none), (3.3, none))
-    a.rot('body', (0, none), (.25, (0, 0, -5)), (.7, none), (1.0, none), (1.3, (17, 0, 0)), (1.85, (17, 0, 0)), (2.1, (-4, 0, 0)), (2.7, (-4, 0, 0)), (2.9, none), (3.3, none))
-    a.rot('head', (0, none), *OUT_OF_BAG['head'][1:], (.75, (-6, 0, 0)), (1.0, (-6, 0, 0)), (1.3, (-24, 0, 0)), (1.85, (-24, 0, 0)), (2.1, (-4, 0, 9)), (2.7, (-4, 0, 9)), (2.92, (-26, -44, 0)), (3.3, (-26, -44, 0)))
-    a.rot('wing_r', (0, none), (1.95, none), (2.14, (-136, 0, 4)), (2.55, (-136, 0, 4)), (2.68, (-100, 0, -20)), (2.85, none), (3.3, none)).rot('bag', (0, none), (.25, (0, 0, -16)), (.5, (0, 0, -12)), (.7, none), (3.3, none))
+    a = r.anim('misc.deliver', 3.7, HOLD)                                                 # so it is yours. It bows, holds it out, lets go of it, salutes; and the seal? The seal has always been like that
+    OUT, REACH = (0, -.1, -.8), (.6, 1.2, -4.2)
+    a.rot('leg_r', *LEG, (2.2, HIGH[0]), (2.45, none), (3.7, none)).pos('leg_r', *FOOT, (1.4, HIGH[1]), (1.7, REACH), (2.2, REACH), (2.45, none), (3.7, none))
+    a.pos('closed', *WAY['at'], (1.4, PINCH), (1.7, OUT), (3.7, OUT)).rot('closed', *WAY['turned'], (1.4, none), (1.7, (-22, 0, 0)), (3.7, (-22, 0, 0))).scale('closed', *WAY['size'], (2.13, full), (2.16, none), (3.7, none))
+    a.rot('body', *LEAN, (1.4, none), (1.7, (17, 0, 0)), (2.25, (17, 0, 0)), (2.5, (-4, 0, 0)), (3.1, (-4, 0, 0)), (3.3, none), (3.7, none))
+    a.rot('head', *HEAD, (1.25, (-6, 0, 0)), (1.4, (-6, 0, 0)), (1.7, (-24, 0, 0)), (2.25, (-24, 0, 0)), (2.5, (-4, 0, 9)), (3.1, (-4, 0, 9)), (3.32, (-26, -44, 0)), (3.7, (-26, -44, 0)))
+    a.rot('wing_r', (0, none), (2.35, none), (2.54, (-136, 0, 4)), (2.95, (-136, 0, 4)), (3.08, (-100, 0, -20)), (3.25, none), (3.7, none)).rot('bag', *SACK, (3.7, none))
     for side, sx in (('r', -1), ('l', 1)):
-        a.rot(f'tuft_{side}', (0, none), (1.0, none), (1.3, (0, 0, sx * 20)), (1.9, (0, 0, sx * 20)), (2.1, (0, 0, -sx * 6)), (2.7, (0, 0, -sx * 6)), (2.9, none), (3.3, none))
-    a.scale('wide', (0, none), (3.3, none)).scale('opened', (0, none), (3.3, none)).scale('lids', (0, none), (2.95, none), (3.0, full), (3.08, full), (3.14, none), (3.3, none))
+        a.rot(f'tuft_{side}', (0, none), (1.4, none), (1.7, (0, 0, sx * 20)), (2.3, (0, 0, sx * 20)), (2.5, (0, 0, -sx * 6)), (3.1, (0, 0, -sx * 6)), (3.3, none), (3.7, none))
+    a.scale('wide', (0, none), (3.7, none)).scale('opened', (0, none), (3.7, none)).scale('lids', (0, none), (3.35, none), (3.4, full), (3.48, full), (3.54, none), (3.7, none))
+    bake(a)
     return r
 
 
@@ -326,11 +402,11 @@ def trace_hound():
     a = r.anim('attack.bite', .5, HOLD)
     a.rot('neck', (0, none), (.15, (-20, 0, 0)), (.27, (22, 0, 0)), (.5, none)).rot('jaw', (0, none), (.15, (34, 0, 0)), (.27, (0, 0, 0)), (.5, none)).pos('body', (0, none), (.15, (0, .4, 1.4)), (.27, (0, 0, -3)), (.5, none))
     a = r.anim('attack.brace', 1.4, HOLD)                                                 # down in front, and not a sound. Even the bell inside has stopped
-    a.rot('body', (0, none), (.4, (15, 0, 0)), (1.2, (17, 0, 0)), (1.4, (20, 0, 0))).pos('body', (0, none), (.4, (0, -2.6, 1)), (1.2, (0, -3, 2)), (1.4, (0, -3.2, 3)))
-    a.rot('neck', (0, (10, 0, 0)), (.4, (18, 0, 0)), (1.4, (14, 0, 0))).rot('head', (0, none), (.4, (-34, 0, 0)), (1.4, (-36, 0, 0))).rot('jaw', (0, (4, 0, 0)), (.3, (-6, 0, 0)), (1.4, (-6, 0, 0)))
+    a.rot('body', (0, none), (.18, none), (.62, (15, 0, 0)), (1.2, (17, 0, 0)), (1.4, (20, 0, 0))).pos('body', (0, none), (.18, none), (.62, (0, -2.6, 1)), (.85, (0, -2.5, 1.2)), (1.2, (0, -3, 2)), (1.4, (0, -3.2, 3)))
+    a.rot('neck', (0, (10, 0, 0)), (.35, (30, 0, 0)), (.65, (18, 0, 0)), (1.4, (14, 0, 0))).rot('head', (0, none), (.35, (-20, 0, 0)), (.65, (-34, 0, 0)), (1.4, (-36, 0, 0))).rot('jaw', (0, (4, 0, 0)), (.3, (-6, 0, 0)), (1.4, (-6, 0, 0)))
     for side in 'rl':
-        a.rot(f'leg_f{side}', (0, none), (.4, (12, 0, 0)), (1.4, (8, 0, 0))).rot(f'shin_f{side}', (0, none), (.4, (-87, 0, 0)), (1.4, (-93, 0, 0)))
-        a.rot(f'leg_h{side}', (0, none), (.4, (-26, 0, 0)), (1.0, (-26, 0, 0)), (1.1, (-34, 0, 0)), (1.2, (-26, 0, 0)), (1.4, (-30, 0, 0))).rot(f'shin_h{side}', (0, none), (.4, (12, 0, 0)), (1.4, (14, 0, 0)))
+        a.rot(f'leg_f{side}', (0, none), (.18, none), (.62, (12, 0, 0)), (1.4, (8, 0, 0))).rot(f'shin_f{side}', (0, none), (.18, none), (.62, (-87, 0, 0)), (1.4, (-93, 0, 0)))
+        a.rot(f'leg_h{side}', (0, none), (.25, none), (.66, (-26, 0, 0)), (1.0, (-26, 0, 0)), (1.1, (-34, 0, 0)), (1.2, (-26, 0, 0)), (1.4, (-30, 0, 0))).rot(f'shin_h{side}', (0, none), (.25, none), (.66, (12, 0, 0)), (1.4, (14, 0, 0)))
         a.rot(f'ear_{side}', (0, none), (.3, (24, 0, 0)), (1.4, (26, 0, 0)))
     a.rot('heart', (0, none), (1.4, none)).rot('tail', (0, none), (.4, (-20, 0, 0)), (1.4, (-24, 0, 0)))
     a = r.anim('attack.run', .4, True)                                                    # a gallop: stretched, and gathered
@@ -341,8 +417,16 @@ def trace_hound():
         a.wave(f'leg_h{side}', (54, 0, 0), base=(4, 0, 0), phase=.25 - late).wave(f'shin_h{side}', (24, 0, 0), base=(24, 0, 0), phase=.45 - late)
         a.rot(f'ear_{side}', (0, (30, 0, 0)), (.4, (30, 0, 0)))
     a.rot('tail', (0, (34, 0, 0)), (.2, (22, 0, 0)), (.4, (34, 0, 0))).wave('heart', (20, 0, 0)).rot('jaw', (0, (16, 0, 0)), (.4, (16, 0, 0)))
+    a = r.anim('attack.halt', .9, HOLD)                                                   # all four legs forward, and it slides; then it comes up again and shakes itself
+    a.rot('body', (0, (4, 0, 0)), (.14, (-15, 0, 0)), (.42, (-13, 0, 0)), (.62, (5, 0, 0)), (.76, (-1, 0, 0)), (.9, none)).pos('body', (0, (0, -1, 0)), (.16, (0, -2.2, 2)), (.42, (0, -2, 1.6)), (.64, (0, -.7, -.6)), (.9, none))
+    a.rot('hips', (0, none), (.16, (-14, 0, 0)), (.42, (-12, 0, 0)), (.68, none), (.9, none)).rot('neck', (0, (18, 0, 0)), (.16, (-14, 0, 0)), (.44, (-10, 0, 0)), (.64, (22, 0, 0)), (.9, (10, 0, 0))).rot('head', (0, (-22, 0, 0)), (.18, (20, 0, 0)), (.46, (12, 0, 0)), (.62, (0, 0, 14)), (.7, (0, 0, -14)), (.78, (0, 0, 9)), (.9, none))
+    for side, late in (('r', 0), ('l', .05)):
+        a.rot(f'leg_f{side}', (0, (-20, 0, 0)), (.14 + late, (-34, 0, 0)), (.44, (-31, 0, 0)), (.62 + late, (6, 0, 0)), (.8, none), (.9, none)).rot(f'shin_f{side}', (0, (10, 0, 0)), (.14 + late, (-4, 0, 0)), (.44, (-4, 0, 0)), (.6 + late, (22, 0, 0)), (.8, none), (.9, none))
+        a.rot(f'leg_h{side}', (0, (-10, 0, 0)), (.16 + late, (-36, 0, 0)), (.44, (-34, 0, 0)), (.66 + late, (8, 0, 0)), (.84, none), (.9, none)).rot(f'shin_h{side}', (0, (10, 0, 0)), (.16 + late, (22, 0, 0)), (.44, (20, 0, 0)), (.66 + late, (14, 0, 0)), (.84, none), (.9, none))
+        a.rot(f'ear_{side}', (0, (30, 0, 0)), (.2, (-20, 0, 0)), (.5, (-10, 0, 0)), (.7, none), (.9, none))
+    a.rot('tail', (0, (30, 0, 0)), (.2, (-24, 0, 0)), (.5, (-14, 0, 0)), (.7, (8, 0, 0)), (.9, none)).rot('heart', (0, none), (.12, (-34, 0, 0)), (.3, (26, 0, 0)), (.48, (-18, 0, 0)), (.66, (10, 0, 0)), (.9, none)).rot('jaw', (0, (16, 0, 0)), (.5, (12, 0, 0)), (.9, (4, 0, 0)))
     a = r.anim('attack.stunned', 3.0, HOLD)                                               # the rope was round a tree. They have never understood the rope
-    a.rot('body', (0, none), (.12, (-20, 0, 0)), (.3, (6, 0, 24)), (.5, (2, 0, 18)), (2.3, (2, 0, 18)), (2.7, (0, 0, -4)), (3, none)).pos('body', (0, none), (.12, (0, 2, 3)), (.3, (0, -5.6, 0)), (2.3, (0, -5.6, 0)), (2.7, (0, -.3, 0)), (3, none))
+    a.rot('body', (0, none), (.12, (-20, 0, 0)), (.3, (6, 0, 24)), (.5, (2, 0, 18)), (1.3, (3, 0, 20)), (2.3, (2, 0, 18)), (2.7, (0, 0, -4)), (3, none)).pos('body', (0, none), (.12, (0, 2, 3)), (.3, (0, -5.6, 0)), (2.3, (0, -5.6, 0)), (2.7, (0, -.3, 0)), (3, none))
     a.rot('head', (0, none), (.12, (-40, 0, 0)), (.35, (28, 0, 0)), *[(.7 + .2 * k, (20, 0, 16 if k % 2 else -16)) for k in range(7)], (2.3, (10, 0, 0)), (2.45, (0, 0, 24)), (2.55, (0, 0, -24)), (2.65, (0, 0, 20)), (3, none))
     for side, sx in (('r', -1), ('l', 1)):
         for end, turn in (('f', -72 if side == 'r' else -90), ('h', 58 if side == 'r' else 74)):                                         # all four go their own ways
@@ -407,7 +491,7 @@ WORDS = {
 }
 SEEN = dict(id='secrecy_of_the_post', title='Secrecy of the Post', text='Watch a Postal Owl read what was not addressed to it', icon='minecraft:paper')
 TESTS = {'wild_sleighbell_owl': 1200, 'wild_sleighbell_owl_no_way': 200, 'wild_sleighbell_owl_watched': 900, 'wild_sleighbell_owl_post': 900, 'wild_sleighbell_owl_post_late': 900, 'wild_sleighbell_owl_post_table': 200, 'wild_sleighbell_hounds': 500, 'wild_sleighbell_hounds_no_way': 200, 'wild_sleighbell_hounds_jump': 500,
-         'wild_sleighbell_hounds_snag': 500, 'wild_sleighbell_hounds_widow': 500, 'wild_sleighbell_fallen': 100}
+         'wild_sleighbell_hounds_halt': 200, 'wild_sleighbell_owl_seat': 300, 'wild_sleighbell_owl_post_gone': 900, 'wild_sleighbell_hounds_nobody': 500, 'wild_sleighbell_hounds_parted': 500, 'wild_sleighbell_hounds_snag': 500, 'wild_sleighbell_hounds_widow': 500, 'wild_sleighbell_fallen': 100}
 
 
 def make():
