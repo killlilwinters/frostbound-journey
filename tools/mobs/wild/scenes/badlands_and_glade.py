@@ -171,6 +171,65 @@ def jackalope():
     s.write()
 
 
+# ---------------------------------------------------------------------------------------------------------------- the Stranger
+def the_stranger():
+    s = Scene('the_stranger', 16.0, {'yaw': -48, 'pitch': 12, 'zoom': 1.1})
+    badlands(s, -9, 8, -3, 6)
+    s.block('packed_mud', (-9, -4, -3), (17, 3, 9))                                                             # so deep that the whole clock finds room in it
+    for at, size in (((-9, 0, 5), (3, 1, 1)), ((-1, 0, 5), (9, 1, 1)), ((1, 1, 5), (6, 1, 1)), ((3, 2, 5), (3, 2, 1))): s.block('frostbound:butterscotch_band_block', at, size)
+    for at in ((-8, 0, -1), (0, 0, 4), (5, 0, 3)): s.block('dead_bush', at, solid=False)
+    he, there, mark = (-4, 0, 0), (-5.4, 0, 2.2), (3.2, 0, 0)
+    who = s.actor(he, -90, mob='the_stranger')
+    clock = s.actor(there, toward(there, mark), mob='stranger_noon')
+    p = s.actor((7.4, 0, -2.4), 60, player=True, item='minecraft:iron_sword')
+    p.key(.1, walk_to=list(mark), speed=4.0, then={'yaw': 90})
+    p.at = list(mark)
+    ask = 2.0
+    who.stay(0, animation=IDLE).stay(ask, animation='attack.challenge')
+    s.sound(ask + .7, 'the_stranger.challenge', 1.4)
+    clock.key(0, hidden=True).key(ask + .8, hidden=False, animation='misc.come')
+    s.sound(ask + .85, 'the_stranger.rise', 1.2)
+    s.puff(ask + .95, there, 10, 'c8cac0', 1.3, 1.6)
+    for t, yaw, pitch in ((ask + .5, 0, 0), (ask + .75, 0, 34), (ask + 1.15, 0, 34), (ask + 1.45, -14, -4), (ask + 2.2, -14, -4), (ask + 2.5, 0, 0)): p.stay(t, yaw=90, lookYaw=yaw, lookPitch=pitch)
+    count = ask + 3
+    noon = count + 4.8
+    ring = [(mark[0] + 3 * math.cos(math.tau * k / 30), mark[2] + 3 * math.sin(math.tau * k / 30)) for k in range(30)]
+    line = [(he[0] + .6 + .5 * k, 0) for k in range(8)]
+    for k, (x, z) in enumerate(ring + line):
+        start = ask + (.03 * k if k < 30 else .9 * (k - 29) / 8)
+        s.data['strips'].append({'from': [round(x - .1, 2), .03, round(z, 2)], 'to': [round(x + .1, 2), .03, round(z, 2)], 'width': .2, 'flat': True, 'color': 'e6bd84ff', 'start': round(start, 2), 'end': round(noon + .3 if k < 30 else count + .3, 2)})
+    who.stay(count, animation='attack.count')
+    for k, t in [(k, .5 * k) for k in range(1, 6)] + [(6, 3.8), (7, 4.3)]:
+        clock.stay(count + t, animation=f'misc.beat_{k}')
+        if k == 5:
+            clock.stay(count + 3, animation='misc.stuck_5')
+            s.sound(count + 3, 'the_stranger.stuck', 1.4)
+        s.sound(count + t, 'the_stranger.tick', 1.6, .8 + .05 * k)
+    for t, yaw, pitch in ((3.05, 0, 0), (3.25, -15, -6), (3.75, -15, -6), (3.95, 0, 0)): p.stay(count + t, yaw=90, lookYaw=yaw, lookPitch=pitch)
+    clock.stay(noon, animation='misc.noon')
+    s.sound(noon, 'the_stranger.noon', 2.5)
+    who.stay(noon, animation='attack.draw')
+    p.stay(noon + .35, swing=True)                                                         # quicker than he is, for his arm is frozen
+    hit = noon + .4
+    hip = (-3.9, .95, -.4)
+    for k in range(20):
+        f = (k + 1) / 21
+        s.data['particles'].append({'at': [round(a + (b - a) * f, 2) for a, b in zip((mark[0] - .5, 1.25, 0), hip)], 'velocity': [0, .05, 0], 'gravity': 0, 'start': round(hit + .004 * k, 3), 'end': round(hit + .3 + .012 * k, 2), 'scale': .09, 'color': 'c99a62'})
+    s.puff(hit, hip, 14, 'd9963a', 1.7, 2.2, .8, .09, 9)
+    who.stay(hit, animation='misc.beaten', hurt=True, throw={'velocity': [-.24, .2, 0]})
+    s.sound(hit, 'the_stranger.beaten', 1.4)
+    clock.stay(noon + 1.5, animation='misc.go_8').stay(noon + 2.7, hidden=True)
+    p.stay(noon + .9, walk_to=[-2.4, 0, -.2], speed=5.4, then={'yaw': 90})                    # he is open now, and that is what one uses it for
+    p.at = [-2.4, 0, -.2]
+    p.stay(noon + 2.1, yaw=90, swing=True)
+    who.key(noon + 2.2, hurt=True, throw={'velocity': [-.2, .1, 0]})
+    s.sound(noon + 2.2, 'the_stranger.hit', 1)
+    p.go(noon + 2.7, noon + 4.0, (-.6, 0, -.9), (1.2, 0, -.6), keeps=True)
+    who.key(hit + 4, animation=IDLE)
+    p.stay(hit + 4.4, yaw=90, crouch=True).stay(hit + 4.75, crouch=False)                       # no hard feelings
+    s.write()
+
+
 if __name__ == '__main__':
     import sys
     for what in sys.argv[1:] or ('jackalope', 'the_stranger', 'wish_hart', 'the_unanswered'): globals()[what]()

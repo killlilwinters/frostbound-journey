@@ -249,7 +249,12 @@ public final class PralineTrials {
                 he.hurtServer(t.getLevel(), t.getLevel().damageSources().playerAttack(p), 4);
                 t.assertTrue(Math.abs(now - he.getHealth() - 6) < 0.1, "He is not open: " + (now - he.getHealth()));
             })
-            .thenIdle(60)
+            .thenIdle(32)
+            .thenExecute(() -> {
+                List<StrangerNoon> clocks = all(t, StrangerNoon.class);
+                t.assertTrue(clocks.size() == 1 && clocks.getFirst().shown() == StrangerNoon.GO + TheStranger.BEATS, "Twelve has rung out, and it does not sink with its hands up");
+            })
+            .thenIdle(28)
             .thenExecute(() -> {
                 t.assertTrue(p.getHealth() == before[1], "He threw all the same");
                 noClock(t);
@@ -333,6 +338,11 @@ public final class PralineTrials {
         TheStranger he = stranger(t);
         ServerPlayer p = player(t, 8.5, 7.5), other = player(t, 8.5, 10.5);
         other.setItemInHand(InteractionHand.OFF_HAND, PralineLife.STOPPED_WATCH.toStack());
+        boolean[] greeted = {false};
+        t.onEachTick(() -> {
+            if (he.acts().is(TheStranger.GREET)) greeted[0] = true;
+            for (StrangerNoon clock : all(t, StrangerNoon.class)) t.assertTrue(clock.shown() < StrangerNoon.GO || he.noon() != clock, "It leaves while he still counts");
+        });
         challenged(t, he, p)
             .thenExecute(() -> p.teleportTo(p.getX() + TheStranger.RING + 0.5, p.getY(), p.getZ()))
             .thenWaitUntil(() -> t.assertTrue(he.acts().is(TheStranger.TIP_HAT) && he.challenged() == null, "He insists"))
@@ -344,6 +354,7 @@ public final class PralineTrials {
             .thenIdle(60)
             .thenExecute(() -> {
                 t.assertTrue(p.getHealth() == p.getMaxHealth() && other.getHealth() == other.getMaxHealth() && he.getTarget() == null && !he.canAttack(other), "He does not leave them alone");
+                t.assertTrue(greeted[0], "He has greeted nobody whose watch stands still, or has pulled out his own for it");
                 he.hurtServer(t.getLevel(), t.getLevel().damageSources().playerAttack(p), 1);
                 t.assertTrue(he.canAttack(p) && he.isAngry(), "He lets himself be beaten");
                 noClock(t);

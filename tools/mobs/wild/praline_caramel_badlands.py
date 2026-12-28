@@ -489,12 +489,13 @@ def moves_of_the_stranger(r):
         a.wave('coat_r', (3 * much, 0, 2 * much), phase=.1, cycles=cycles).wave('coat_l', (3.4 * much, 0, -2 * much), phase=.35, cycles=cycles)
 
     def kit(a, hand=None, watch=None, hip=None):
-        """What he has in his hands: keys of 0 and 1."""
+        """What he has in his hands: (when, 0 or 1), and how long it takes to come or go if that is not at once an eighth of a second."""
         for bone, keys in (('shard_hand', hand or [(0, 0)]), ('chain', watch or [(0, 0)]), ('shard_hip', hip or [(0, 1)])):
             out, last = [], None
-            for t, v in keys:
+            for t, v, *long in keys:
                 if last is not None:
-                    out.append((t - .02, ON if last else OFF))
+                    out.append((t, ON if last else OFF))
+                    t += long[0] if long else .12
                 out.append((t, ON if v else OFF))
                 last = v
             held(a, bone, *out, channel='scale')
@@ -528,7 +529,7 @@ def moves_of_the_stranger(r):
     held(a, 'fore_l', (0, Z), (1.0, Z), (1.25, (-70, 20, 0)), (1.45, (-70, 20, 0)), (1.8, SHOW['fore_l']))
     held(a, 'chain', (0, Z), (1.4, (80, 0, 0)), (1.8, (150, 0, 0)), (2.0, (104, 0, 0)), (2.2, (128, 0, 0)), (2.4, SHOW['chain']))
     held(a, 'lid', (0, Z), (2.0, Z), (2.12, (0, 0, 0)), (2.3, (-150, 0, 0)), (2.4, (-138, 0, 0)), (2.5, (-145, 0, 0)))
-    kit(a, watch=[(0, 0), (1.42, 1)])
+    kit(a, watch=[(0, 0), (1.3, 1, .14)])
     blow(a, 1.3, 2)
 
     def standing(a, how=1.0):
@@ -538,10 +539,15 @@ def moves_of_the_stranger(r):
         kit(a, watch=[(0, 1)])
         blow(a, how)
     # It ticks. His hand hangs beside the holster, and only the fingers are alive
-    a = r.anim('attack.count', 2.0, True)
+    # Once in a while he looks at the watch that swings from his other hand, a full swing for every two strokes, and back at whoever it is
+    a = r.anim('attack.count', 4.0, True)
     standing(a, 1.6)
-    a.wave('head', (.8, 0, 0), base=WAIT['head'])
-    a.rot('hand_r', *[(.25 * k, (0, 0, -6 + (7 if k % 2 else -5))) for k in range(8)], (2.0, (0, 0, -11)))
+    a.wave('chain', (15, 0, 0), base=SHOW['chain'], cycles=4)
+    a.wave('torso', (.9, 0, 0), base=WAIT['torso'], cycles=2)
+    a.rot('head', (0, WAIT['head']), (.9, (8, 1, 0)), (1.1, (15, -27, 0)), (1.24, (13, -24, 0)), (1.9, (14, -25, 0)), (2.08, (5, 3, 0)), (2.25, WAIT['head']), (3.1, (8, 0, 2)), (4.0, WAIT['head']))
+    a.rot('arm_r', (0, WAIT['arm_r']), (.6, (0, 0, 20)), (1.5, (1, 0, 24)), (2.1, (3, 0, 17)), (2.9, (4, 0, 16)), (4.0, WAIT['arm_r']))
+    a.rot('fore_r', (0, WAIT['fore_r']), (1.5, (-14, 0, -21)), (2.1, (-20, 0, -16)), (2.9, (-21, 0, -15)), (4.0, WAIT['fore_r']))
+    a.rot('hand_r', *[(.25 * k, (0, 0, -6 + (7 if k % 2 else -5) * (1.3 if 8 <= k < 12 else .8))) for k in range(16)], (4.0, (0, 0, -10)))
 
     # TWELVE. He has not been fast since the frost: the arm has to be broken loose first. Then it comes up all at once
     a = r.anim('attack.draw', 2.2, HOLD)
@@ -553,7 +559,7 @@ def moves_of_the_stranger(r):
     held(a, 'fore_l', (0, SHOW['fore_l']), (1.2, (-20, 0, 0)), (2.2, Z))
     held(a, 'chain', (0, SHOW['chain']), (.5, (80, 0, 0)), (.8, (60, 0, 0)), (1.2, (40, 0, 0)), (2.2, Z))
     held(a, 'lid', (0, (-145, 0, 0)), (1.3, (-145, 0, 0)), (1.45, Z))
-    kit(a, hand=[(0, 0), (.98, 1), (1.38, 0)], watch=[(0, 1), (1.9, 0)], hip=[(0, 1), (.98, 0), (2.18, 1)])
+    kit(a, hand=[(0, 0), (.9, 1, .1), (1.38, 0, .02)], watch=[(0, 1), (1.8, 0, .16)], hip=[(0, 1), (.9, 0, .1), (1.6, 1, .6)])      # out of one goes what the other holds, and a new one grows where it stood
     a.wave('coat_r', (14, 0, 6), cycles=2).wave('coat_l', (12, 0, -6), cycles=2, phase=.3)
 
     # Somebody could not wait. He shakes his head about it, twice. He is in no hurry any more, for this was not a duel
@@ -566,7 +572,7 @@ def moves_of_the_stranger(r):
     held(a, 'arm_r', (0, WAIT['arm_r']), (.4, (6, 0, 14)), (.62, (14, 0, 9)), (.84, (-154, -8, 6)), (.98, (-158, -8, 8)), (1.1, (-66, 6, 0)), (1.24, (-48, 10, 0)), (1.9, Z))
     held(a, 'fore_r', (0, WAIT['fore_r']), (.62, (-32, 0, 0)), (.84, (-70, 0, 0)), (1.1, (4, 0, 0)), (1.9, Z))
     held(a, 'torso', (0, WAIT['torso']), (.62, (0, -6, 0)), (.84, (-8, -16, 0)), (1.1, (10, 16, 0)), (1.9, Z))
-    kit(a, hand=[(0, 0), (.66, 1), (1.08, 0)], watch=[(0, 1), (.5, 0)], hip=[(0, 1), (.66, 0), (1.86, 1)])
+    kit(a, hand=[(0, 0), (.6, 1, .1), (1.08, 0, .02)], watch=[(0, 1), (.42, 0, .16)], hip=[(0, 1), (.6, 0, .1), (1.28, 1, .6)])
     a.wave('coat_r', (12, 0, 6), cycles=2).wave('coat_l', (10, 0, -6), cycles=2, phase=.3)
 
     # Somebody does not care to. That is their right. Two fingers to the brim, a small bow, and he has never seen them
@@ -580,25 +586,39 @@ def moves_of_the_stranger(r):
     held(a, 'head', (0, WAIT['head']), (.8, (4, 0, 0)), (1.05, (24, 0, 0)), (1.4, (24, 0, 0)), (1.75, Z))
     held(a, 'torso', (0, WAIT['torso']), (.8, Z), (1.05, (14, 0, 0)), (1.4, (14, 0, 0)), (1.8, Z))
     held(a, 'hat', (0, Z), (.85, Z), (1.05, (12, 0, 0)), (1.4, (12, 0, 0)), (1.7, Z))
-    kit(a, watch=[(0, 1), (.42, 0)])
+    kit(a, watch=[(0, 1), (.4, 0, .14)])
     blow(a, 1.2, 1)
 
-    # The hand is at the holster, and it is over. What was in it lies about him in pieces. He goes down on one knee, and there he stays for a while
+    # The same to somebody he has not even asked yet, or who does not let him finish: his hands are free
+    a = r.anim('misc.greet', 1.8, HOLD)
+    held(a, 'arm_r', (0, Z), (.12, (5, 0, 4)), (.45, (-76, 0, 6)), (.55, (-74, 0, 6)), (.75, (-62, 0, 6)), (1.15, (-62, 0, 6)), (1.5, (-14, 0, 5)), (1.65, (3, 0, 0)), (1.8, Z))
+    held(a, 'fore_r', (0, Z), (.45, (-106, 0, -14)), (.55, (-104, 0, -14)), (.75, (-98, 0, -14)), (1.15, (-98, 0, -14)), (1.5, (-22, 0, 0)), (1.8, Z))
+    held(a, 'head', (0, Z), (.4, (-3, 0, 0)), (.75, (25, 0, 0)), (.88, (23, 0, 0)), (1.15, (24, 0, 0)), (1.5, (-2, 0, 0)), (1.8, Z))
+    held(a, 'torso', (0, Z), (.4, (-3, 0, 0)), (.75, (15, 0, 0)), (.88, (13, 0, 0)), (1.15, (14, 0, 0)), (1.55, (-1, 0, 0)), (1.8, Z))
+    held(a, 'hat', (0, Z), (.52, Z), (.75, (12, 0, 0)), (1.15, (12, 0, 0)), (1.45, Z))
+    held(a, 'arm_l', (0, Z), (.75, (8, 0, 4)), (1.15, (7, 0, 4)), (1.6, Z))
+    kit(a)
+    blow(a, 1.2, 1)
+
+    # The hand is at the holster, and it is over. What was in it lies about him in pieces. He goes down on one knee, and there he stays for a while. The watch he does not let go of
     a = r.anim('misc.beaten', 4.0, HOLD)
-    held(a, 'torso', (0, WAIT['torso']), (.08, (-20, 24, 0)), (.3, (-14, 20, 0)), (.8, (26, 6, 0)), (3.2, (28, 6, 0)), (3.6, (12, 0, 0)), (4.0, Z))
-    held(a, 'head', (0, WAIT['head']), (.08, (-24, 10, 0)), (.3, (-14, 6, 0)), (.8, (30, 0, 0)), (1.6, (32, 0, 0)), (2.0, (-8, 0, 0)), (2.9, (-6, 0, 0)), (3.2, (22, 0, 0)), (4.0, Z))
-    held(a, 'arm_r', (0, (10, 0, 14)), (.08, (-40, 0, 70)), (.3, (-30, 0, 60)), (.8, (-24, -10, 6)), (3.2, (-24, -10, 6)), (4.0, Z))
-    held(a, 'fore_r', (0, (-26, 0, 0)), (.08, (-10, 0, 0)), (.8, (-66, 0, 0)), (3.2, (-66, 0, 0)), (4.0, Z))
-    held(a, 'arm_l', (0, SHOW['arm_l']), (.3, (-30, 0, 20)), (.8, (-62, 34, 0)), (3.2, (-62, 34, 0)), (4.0, Z))
-    held(a, 'fore_l', (0, SHOW['fore_l']), (.8, (-52, 0, 0)), (3.2, (-52, 0, 0)), (4.0, Z))
-    held(a, 'root', (0, Z), (.12, (0, 0, 1.6)), (.3, (0, 0, 1.6)), (.8, (0, -5.2, 1.6)), (3.2, (0, -5.2, 1.6)), (3.6, (0, -.9, .8)), (4.0, Z), channel='pos')
-    held(a, 'leg_r', (0, Z), (.3, Z), (.8, (6, 0, 0)), (3.2, (6, 0, 0)), (4.0, Z))
-    held(a, 'shin_r', (0, Z), (.3, Z), (.8, (80, 0, 0)), (3.2, (80, 0, 0)), (4.0, Z))
-    held(a, 'leg_l', (0, Z), (.3, Z), (.8, (-76, 0, 0)), (3.2, (-76, 0, 0)), (4.0, Z))
-    held(a, 'shin_l', (0, Z), (.3, Z), (.8, (76, 0, 0)), (3.2, (76, 0, 0)), (4.0, Z))
-    held(a, 'coat_r', (0, Z), (.8, (46, 0, 8)), (3.2, (46, 0, 8)), (4.0, Z))
-    held(a, 'coat_l', (0, Z), (.8, (-30, 0, -10)), (3.2, (-30, 0, -10)), (4.0, Z))
-    kit(a, watch=[(0, 1), (.1, 0)], hip=[(0, 1), (.06, 0), (3.6, 1)])
+    held(a, 'torso', (0, WAIT['torso']), (.08, (-20, 24, 0)), (.16, (-23, 27, 0)), (.32, (-15, 21, 0)), (.62, (14, 9, 0)), (.82, (31, 5, 0)), (1.0, (25, 6, 0)), (2.0, (24, 6, 0)), (2.5, (22, 5, 0)), (3.1, (27, 6, 0)), (3.3, (30, 4, 0)), (3.65, (12, 0, 0)), (3.85, (-2, 0, 0)), (4.0, Z))
+    held(a, 'head', (0, WAIT['head']), (.08, (-24, 10, 0)), (.18, (-28, 12, 0)), (.34, (-10, 6, 0)), (.84, (34, 0, 0)), (1.02, (26, 0, 0)), (1.6, (30, 0, 0)), (2.05, (-10, 0, 0)), (2.2, (-7, 0, 0)), (2.9, (-8, 0, 0)), (3.2, (20, 0, 0)), (3.75, (6, 0, 0)), (4.0, Z))
+    held(a, 'arm_r', (0, (10, 0, 14)), (.08, (-40, 0, 70)), (.2, (-46, 0, 78)), (.45, (-24, 0, 48)), (.84, (-20, -10, 4)), (.98, (-27, -10, 7)), (2.4, (-25, -10, 6)), (3.2, (-30, -10, 6)), (3.6, (-14, 0, 8)), (4.0, Z))
+    held(a, 'fore_r', (0, (-26, 0, 0)), (.08, (-10, 0, 0)), (.45, (-28, 0, 0)), (.84, (-70, 0, 0)), (.98, (-63, 0, 0)), (3.2, (-66, 0, 0)), (4.0, Z))
+    held(a, 'arm_l', (0, SHOW['arm_l']), (.12, (-58, -6, 14)), (.32, (-34, 6, 22)), (.84, (-66, 34, 0)), (1.0, (-60, 34, 0)), (3.2, (-62, 34, 0)), (3.55, (-26, -14, 0)), (3.75, (-12, -10, 0)), (4.0, Z))
+    held(a, 'fore_l', (0, SHOW['fore_l']), (.84, (-55, 0, 0)), (1.0, (-50, 0, 0)), (3.2, (-52, 0, 0)), (3.55, (-68, 14, 0)), (3.75, (-40, 8, 0)), (4.0, Z))
+    held(a, 'chain', (0, SHOW['chain']), (.12, (70, 0, 10)), (.35, (128, 0, 12)), (.62, (74, 0, 6)), (.9, (124, 0, -6)), (1.2, (98, 0, 4)), (1.5, (120, 0, -3)), (1.8, (106, 0, 2)), (2.1, (115, 0, 0)), (2.5, (110, 0, 0)), (3.2, (112, 0, 0)), (3.55, (84, 0, 0)), (3.8, (50, 0, 0)), (4.0, Z))
+    held(a, 'lid', (0, (-145, 0, 0)), (.14, (-120, 0, 0)), (.3, (-150, 0, 0)), (3.3, (-145, 0, 0)), (3.44, Z))
+    held(a, 'root', (0, Z), (.12, (0, .3, 1.8)), (.3, (0, 0, 1.6)), (.45, (0, -.8, 1.6)), (.62, (0, -3.2, 1.6)), (.78, (0, -5.6, 1.6)), (.92, (0, -4.9, 1.6)), (1.05, (0, -5.2, 1.6)), (3.15, (0, -5.2, 1.6)), (3.3, (0, -5.4, 1.5)), (3.65, (0, -.9, .8)), (4.0, Z), channel='pos')
+    held(a, 'leg_r', (0, Z), (.12, (9, 0, 0)), (.3, (4, 0, 0)), (.8, (6, 0, 0)), (3.2, (6, 0, 0)), (4.0, Z))
+    held(a, 'shin_r', (0, Z), (.3, (6, 0, 0)), (.8, (80, 0, 0)), (3.2, (80, 0, 0)), (4.0, Z))
+    held(a, 'leg_l', (0, Z), (.12, (-12, 0, 0)), (.3, (-8, 0, 0)), (.8, (-76, 0, 0)), (3.2, (-76, 0, 0)), (4.0, Z))
+    held(a, 'shin_l', (0, Z), (.3, (8, 0, 0)), (.8, (76, 0, 0)), (3.2, (76, 0, 0)), (4.0, Z))
+    held(a, 'coat_r', (0, Z), (.14, (-16, 0, 4)), (.5, (20, 0, 6)), (.85, (52, 0, 12)), (1.1, (44, 0, 7)), (2.2, (47, 0, 9)), (3.2, (45, 0, 8)), (4.0, Z))
+    held(a, 'coat_l', (0, Z), (.14, (-18, 0, -4)), (.5, (-8, 0, -7)), (.85, (-34, 0, -14)), (1.1, (-28, 0, -9)), (2.2, (-31, 0, -11)), (3.2, (-30, 0, -10)), (4.0, Z))
+    held(a, 'hat', (0, Z), (.1, (-9, 0, -4)), (.3, (3, 0, 3)), (.5, Z), (.86, (7, 0, 0)), (1.05, (-2, 0, 0)), (1.2, Z))
+    kit(a, watch=[(0, 1), (3.62, 0, .14)], hip=[(0, 1), (.04, 0, .06), (3.2, 1, .6)])
 
     # A bell, and it was not his. He looks at the watch, he shakes it, he holds it to where an ear would be. Meanwhile it is noon
     a = r.anim('misc.fooled', 3.0, HOLD)
@@ -609,7 +629,7 @@ def moves_of_the_stranger(r):
     held(a, 'torso', (0, WAIT['torso']), (.12, (-8, 0, 0)), (.4, (8, 6, 0)), (2.5, (6, 6, 0)), (3.0, Z))
     held(a, 'arm_r', (0, WAIT['arm_r']), (.12, (0, 0, 34)), (.5, (0, 0, 8)), (3.0, Z))
     held(a, 'lid', (0, (-145, 0, 0)), (2.6, (-145, 0, 0)), (2.75, Z))
-    kit(a, watch=[(0, 1), (2.8, 0)])
+    kit(a, watch=[(0, 1), (2.74, 0, .16)])
     blow(a, 1, 1)
 
     # There is nobody left to wait for. He shuts the watch
@@ -619,19 +639,23 @@ def moves_of_the_stranger(r):
         held(a, b, (0, SHOW[b]), (.5, SHOW[b]), (1.1, Z))
     for b in ('arm_r', 'fore_r', 'torso', 'head'):
         held(a, b, (0, WAIT[b]), (.5, WAIT[b]), (1.1, Z))
-    kit(a, watch=[(0, 1), (.9, 0)])
+    kit(a, watch=[(0, 1), (.82, 0, .16)])
     blow(a)
 
     # It has been noon twice, and he was beaten twice. That will do. He takes off his hat, and under it there is no more of him than there was
     a = r.anim('misc.settled', 4.0, HOLD)
-    held(a, 'torso', (0, Z), (.5, (-4, 0, 0)), (1.4, (18, 0, 0)), (2.2, (18, 0, 0)), (2.8, (4, 0, 0)))
-    held(a, 'head', (0, Z), (.6, (0, 0, 0)), (1.4, (22, 0, 0)), (2.2, (22, 0, 0)), (2.8, (-10, 0, 0)))
-    held(a, 'arm_r', (0, Z), (.5, (-74, 0, 6)), (.7, (-78, 0, 6)), (1.2, (-58, -22, 0)), (2.2, (-54, -26, 0)), (4.0, (-50, -26, 0)))
-    held(a, 'fore_r', (0, Z), (.5, (-104, 0, -14)), (.7, (-108, 0, -14)), (1.2, (-40, 0, 24)))
+    for b in ('arm_l', 'fore_l', 'chain'):                                                 # first of all he puts the watch away. He will not need it any more
+        held(a, b, (0, SHOW[b]), (.18, SHOW[b]), (.62, Z))
+    held(a, 'lid', (0, (-145, 0, 0)), (.05, (-145, 0, 0)), (.17, Z))
+    held(a, 'torso', (0, WAIT['torso']), (.5, (-4, 0, 0)), (1.4, (18, 0, 0)), (2.2, (18, 0, 0)), (2.8, (4, 0, 0)))
+    held(a, 'head', (0, WAIT['head']), (.6, (0, 0, 0)), (1.4, (22, 0, 0)), (2.2, (22, 0, 0)), (2.8, (-10, 0, 0)))
+    held(a, 'arm_r', (0, WAIT['arm_r']), (.5, (-74, 0, 6)), (.7, (-78, 0, 6)), (1.2, (-58, -22, 0)), (2.2, (-54, -26, 0)), (4.0, (-50, -26, 0)))
+    held(a, 'fore_r', (0, WAIT['fore_r']), (.5, (-104, 0, -14)), (.7, (-108, 0, -14)), (1.2, (-40, 0, 24)))
     held(a, 'hat', (0, Z), (.7, Z), (1.2, (24, 0, -14)), (2.2, (24, 0, -14)))
     held(a, 'hat', (0, Z), (.7, Z), (.85, (0, 3, -2)), (1.2, (-4.4, -11.6, -9)), (2.2, (-4.4, -11.6, -9)), channel='pos')
     held(a, 'root', (0, ON), (2.7, ON), (3.2, (1.14, .68, 1.14)), (3.7, (1.5, .12, 1.5)), (4.0, (1.7, .02, 1.7)), channel='scale')         # caramel, after all
-    kit(a)
+    kit(a, watch=[(0, 1), (.42, 0, .16)])
+    a.wave('coat_r', (3, 0, 2)).wave('coat_l', (3.4, 0, -2), phase=.35)
 
 
 # --------------------------------------------------------------------------------------------------------------- his noon
@@ -709,6 +733,7 @@ def stranger_noon():
     a = r.anim('misc.come', 1.6, HOLD)
     at(a, 0, 0)
     held(a, 'disc', (0, down), (.2, down), (1.2, (0, 1, 0)), (1.35, (0, -1.6, 0)), channel='pos')
+    held(a, 'disc', (0, OFF), (.1, OFF), (.12, ON), channel='scale')                          # where the ground is thin nobody sees it hang there beforehand
     for d in drifts:
         held(a, d, (0, OFF), (.1, OFF), (.4, (1.1, 1.3, 1.1)), (.7, ON), channel='scale')
     for k in range(BEATS + 1):
@@ -723,19 +748,23 @@ def stranger_noon():
         at(a, k, k)
         held(a, 'disc', (0, (0, -1.6, 0)), channel='pos')
         a.rot('sweep', *[(.0625 * i, (0, 0, 45 * k + (5 if i % 2 else 0))) for i in range(8)], (.5, (0, 0, 45 * k)))
-    a = r.anim('misc.noon', 1.4, HOLD)                                                    # all hands up
+    a = r.anim('misc.noon', 1.0, HOLD)                                                    # all hands up, and so they stay for as long as it rings
     at(a, 8, 8)
-    held(a, 'minute_hand', (0, Z), (.1, (0, 0, 54)), (.18, (0, 0, 44)), (.26, (0, 0, 48)))
-    held(a, 'hour_hand', (0, Z), (.1, (0, 0, 7)), (.2, (0, 0, 4)))
-    held(a, 'disc', (0, (0, -1.6, 0)), (.08, (0, -.4, 0)), (.2, (0, -1.6, 0)), (.8, (0, -1.6, 0)), (1.4, down), channel='pos')
+    held(a, 'sweep', (0, (0, 0, 315)), (.08, (0, 0, 367)), (.16, (0, 0, 357)), (.24, (0, 0, 360)))
+    held(a, 'lamp_8', (0, OFF), (.05, OFF), (.12, (1.7, 1.7, 1.2)), (.3, ON), channel='scale')
+    held(a, 'minute_hand', (0, Z), (.12, (0, 0, 54)), (.2, (0, 0, 45)), (.28, (0, 0, 48)))
+    held(a, 'hour_hand', (0, Z), (.12, (0, 0, 7)), (.24, (0, 0, 4)))
+    held(a, 'disc', (0, (0, -1.6, 0)), (.08, (0, -.2, 0)), (.2, (0, -1.9, 0)), (.32, (0, -1.6, 0)), channel='pos')
     held(a, 'disc', (0, ON), (.08, (1.06, 1.06, 1)), (.24, ON), channel='scale')
-    for d in drifts:
-        held(a, d, (0, ON), (1.0, ON), (1.4, OFF), channel='scale')
-    a = r.anim('misc.go', 1.0, HOLD)                                                      # not today
-    at(a, 0, 0)
-    held(a, 'disc', (0, (0, -1.6, 0)), (.9, down), channel='pos')
-    for d in drifts:
-        held(a, d, (0, ON), (.6, ON), (1.0, OFF), channel='scale')
+    for k in range(BEATS + 1):                                                            # not today; or, after the last of them, no more. It goes with its hands as they are, and the lights go out one after the other
+        a = r.anim(f'misc.go_{k}', 1.2, HOLD)
+        at(a, k, k, *((48, 4) if k == BEATS else ()))
+        for i in range(1, k + 1):
+            held(a, f'lamp_{i}', (0, ON), (.05 * i, ON), (.05 * i + .16, OFF), channel='scale')
+        held(a, 'disc', (0, (0, -1.6, 0)), (.14, (0, -.6, 0)), (.35, (0, -5, 0)), (.6, (0, -18, 0)), (.85, (0, -39, 0)), (1.03, down), channel='pos')
+        held(a, 'disc', (0, ON), (1.03, ON), (1.05, OFF), channel='scale')
+        for d in drifts:
+            held(a, d, (0, ON), (.3, (1.08, 1.15, 1.08)), (.8, ON), (1.2, OFF), channel='scale')
     a = r.anim('misc.idle', 1.0, True)
     at(a, 3, 3)
     held(a, 'disc', (0, (0, -1.6, 0)), channel='pos')
