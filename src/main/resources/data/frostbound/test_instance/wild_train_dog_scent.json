@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_train",
+  "function": "frostbound:wild_train_dog_scent",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 400,
+  "setup_ticks": 1,
+  "required": true,
+  "padding": 8
+}

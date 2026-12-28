@@ -160,7 +160,7 @@ SITS = {'body': (-34, 0, 0, 0, -2.4, 2), 'leg_fr': (-3, 0, 0, 0, 0, 1), 'leg_fl'
 def moves_of_the_dog(r):
     def act(name, long, loop=HOLD, tongue=False):
         a = r.anim(name, long, loop)
-        always(a, 'tongue', WHOLE if tongue else NONE)
+        if tongue is not None: always(a, 'tongue', WHOLE if tongue else NONE)
         return a
 
     def half(pose, t):
@@ -173,8 +173,24 @@ def moves_of_the_dog(r):
     # the nose goes over the snow, and stays at one place
     a = act('misc.sniff', 1.6)
     down = {'neck': (46, 0, 0), 'head': (16, 0, 0), 'body': (7, 0, 0)}
-    poses(a, [(0, {}), (.35, down), (.55, {**down, 'head': (22, -16, 0)}), (.75, {**down, 'head': (16, 12, 0)}), (.95, {**down, 'head': (24, 0, 0)}), (1.1, {**down, 'head': (18, 0, 0)}), (1.25, {**down, 'head': (24, 0, 0)}), (1.6, down)])
-    a.rot('keg', (0, NONE), (.35, (-38, 0, 0)), (1.6, (-38, 0, 0)))
+    poses(a, [(0, down), (.35, {**down, 'head': (21, 0, 0)}), (.55, {**down, 'head': (22, -16, 0)}), (.75, {**down, 'head': (16, 12, 0)}), (.95, {**down, 'head': (24, 0, 0)}), (1.1, {**down, 'head': (18, 0, 0)}), (1.25, {**down, 'head': (24, 0, 0)}), (1.6, down)])
+    a.rot('keg', (0, (-38, 0, 0)), (1.6, (-38, 0, 0)))
+
+    # after a scent: the nose close over the snow, now on this side of it and now on that
+    a = act('misc.track', 1.6, True)
+    a.wave('neck', (1.5, 7, 0), base=(46, 0, 0)).wave('head', (0, 11, 0), base=(16, 0, 0), phase=-.12, steps=12).wave('body', (0, 0, 0), base=(7, 0, 0), steps=2)
+    a.wave('jaw', (1.5, 0, 0), base=(1.5, 0, 0), cycles=5, steps=4).wave('tail', (0, 17, 0), base=(24, 0, 0), cycles=3, steps=6).wave('keg', (2, 0, 0), base=(-38, 0, 0), steps=6)
+    # it has lost it. One paw up, and what does the wind say?
+    a = act('misc.wind', 2.0)
+    high = {'body': (-3, 0, 0), 'neck': (-20, 0, 0), 'head': (-12, 0, 0), 'leg_fr': (-52, 0, 0, 0, 1.6, 1.4), 'tail': (30, 0, 0)}
+    side = lambda y, up: {**high, 'neck': (-20, y * .4, 0), 'head': (-12 - up, y, 0)}
+    poses(a, [(0, {**down, 'tail': (24, 0, 0)}), (.42, high), (.6, side(20, 4)), (.68, side(24, 0)), (.76, side(25, 5)), (.84, side(24, 0)), (1.0, side(10, 0)), (1.2, side(-24, 4)), (1.28, side(-26, 0)), (1.36, side(-26, 5)), (1.44, side(-24, 0)),
+              (1.6, {**high, 'head': (4, -12, 0), 'leg_fr': (-20, 0, 0, 0, .6, .4)}), (2.0, {**down, 'tail': (24, 0, 0)})])
+    a.rot('keg', (0, (-38, 0, 0)), (.42, (30, 0, 0)), (.6, (24, 0, 0)), (1.5, (26, 0, 0)), (2.0, (-38, 0, 0)))
+    for ear, sx in (('ear_r', 1), ('ear_l', -1)): a.rot(ear, (0, NONE), (.4, (0, 0, 16 * sx)), (1.5, (0, 0, 13 * sx)), (2.0, NONE))
+    # what it has it has, and everybody may see it
+    a = act('misc.carry', 2.0, True)
+    a.wave('neck', (1.2, 0, 0), base=(-9, 0, 0)).wave('head', (0, 0, 2), base=(-3, 0, 0)).wave('jaw', (0, 0, 0), base=(7, 0, 0), steps=2).wave('tail', (0, 26, 0), base=(20, 0, 0), cycles=5, steps=6)
 
     # with everything it has got, three times, and each time faster
     a = act('misc.dig', 3.0)
@@ -199,6 +215,7 @@ def moves_of_the_dog(r):
     pull = {**into, 'body': (15, 0, 0, 0, -2.6, 2.6), 'neck': (48, 0, 0), 'leg_fr': (-44, 0, 0, 0, 0, 1), 'leg_fl': (-44, 0, 0, 0, 0, 1), 'leg_hr': (-13, 5, 0, 0, -1, 1), 'leg_hl': (-13, -5, 0, 0, -1, 1)}
     poses(a, [(0, {**low, 'neck': (44, 0, 0), 'head': (18, 0, 0)}), (.25, into), (.5, {**into, 'tail': (14, 22, 0)}), (.65, {**into, 'tail': (14, -22, 0)}), (.85, pull), (1.0, into), (1.2, {**pull, 'head': (12, 0, 9)}), (1.3, {**pull, 'head': (12, 0, -9)}),
               (1.5, {'body': (-9, 0, 0, 0, 0, 0), 'neck': (-16, 0, 0), 'head': (-12, 0, 0), 'leg_fr': (8, 0, 0), 'leg_fl': (8, 0, 0)}), (1.75, {'neck': (4, 0, 0), 'head': (0, 0, 0)}), (2.0, {'head': (0, 0, 5)})])
+    a.rot('keg', (0, (-36, 0, 0)), (.25, (-50, 0, 0)), (1.3, (-50, 0, 0)), (1.5, (24, 0, 0)), (1.7, (-9, 0, 0)), (2.0, NONE)).rot('jaw', (0, NONE), (1.2, NONE), (1.35, (7, 0, 0)), (2.0, (7, 0, 0)))
 
     a = act('misc.sneeze', 1.4)
     poses(a, [(0, {'head': (0, 0, 5)}), (.3, {'neck': (-10, 0, 0), 'head': (-14, 0, 0)}), (.5, {'neck': (-15, 0, 0), 'head': (-24, 0, 0)}), (.58, {'neck': (26, 0, 0), 'head': (20, 0, 0), 'body': (4, 0, 0)}), (.75, {'neck': (4, 0, 0), 'head': (4, 0, 0)}),
@@ -206,16 +223,22 @@ def moves_of_the_dog(r):
     a.rot('ear_r', (0, NONE), (.5, (0, 0, 0)), (.6, (0, 0, 42)), *[(.87 + .07 * k, (0, 0, 40 if k % 2 else 4)) for k in range(5)], (1.4, NONE))
     a.rot('ear_l', (0, NONE), (.5, (0, 0, 0)), (.6, (0, 0, -42)), *[(.87 + .07 * k, (0, 0, -4 if k % 2 else -40)) for k in range(5)], (1.4, NONE))
 
+    a.rot('jaw', (0, (7, 0, 0)), (1.4, (7, 0, 0)))
+
     # down with it, and a step back, and it sits
-    a = act('misc.put', 1.2)
+    a = act('misc.put', 1.2, tongue=None)
+    a.scale('tongue', (0, NONE), (.8, NONE), (1.15, WHOLE), (1.2, WHOLE)).rot('jaw', (0, (7, 0, 0)), (.35, (7, 0, 0)), (.45, (14, 0, 0)), (.7, NONE), (1.2, (10, 0, 0)))
     poses(a, [(0, {}), (.35, {'body': (9, 0, 0), 'neck': (48, 0, 0), 'head': (10, 0, 0)}), (.6, {'body': (9, 0, 0), 'neck': (48, 0, 0), 'head': (10, 0, 0)}), (.95, {**half(SITS, .6), 'leg_hr': (-44, 9, 0, 0, -2.6, 0), 'leg_hl': (-44, -9, 0, 0, -2.6, 0)}), (1.2, SITS)])
     a = act('misc.proud', 2.0, True, True)
     poses(a, [(0, SITS), (.7, {**SITS, 'head': (8, 0, 11)}), (1.2, {**SITS, 'head': (8, 0, 11)}), (1.7, {**SITS, 'head': (8, 0, 0)}), (2.0, SITS)], but=('tail',))
     a.wave('tail', (0, 34, 0), base=(30, 0, 0), cycles=5, steps=4).wave('jaw', (3, 0, 0), base=(10, 0, 0), cycles=4, steps=4)
+    a = act('misc.rise', .7, tongue=True)
+    poses(a, [(0, SITS), (.3, {**half(SITS, .45), 'body': (-6, 0, 0, 0, -1.6, -.6), 'leg_fr': (10, 0, 0), 'leg_fl': (10, 0, 0), 'head': (12, 0, 0)}), (.52, {'body': (2, 0, 0, 0, .5, 0), 'tail': (8, 12, 0)}), (.7, {})])
+    a.rot('jaw', (0, (10, 0, 0)), (.7, (9, 0, 0)))
 
     # close beside somebody, and all of it
     a = act('misc.lie', 1.2)
-    poses(a, [(0, {}), (.35, {'body': (9, 0, 0, 0, -4, 0), 'leg_fr': (-66, 3, 0, 0, -5, -1), 'leg_fl': (-66, -3, 0, 0, -5, -1), 'leg_hr': (-58, 12, 0, 0, -1, 0), 'leg_hl': (-58, -12, 0, 0, -1, 0), 'neck': (-6, 0, 0)}), (.75, LIES), (.85, {**LIES, 'body': (0, 0, 0, 0, -8, 0)}), (1.2, LIES)])
+    poses(a, [(0, {}), (.35, {'body': (9, 0, 0, 0, -4, 0), 'leg_fr': (-66, 3, 0, 0, -5, -1), 'leg_fl': (-66, -3, 0, 0, -5, -1), 'leg_hr': (-58, 12, 0, 0, -1, 0), 'leg_hl': (-58, -12, 0, 0, -1, 0), 'neck': (-6, 0, 0)}), (.75, LIES), (.85, {**LIES, 'body': (0, 0, 0, 0, -8, 0)}), (1.2, {**LIES, 'head': (6, 26, 0), 'neck': (6, 0, 0)})])
     a.scale('body', (0, WHOLE), (.7, WHOLE), (.85, (1.04, .96, 1)), (1.0, WHOLE), (1.2, WHOLE))
     a = act('misc.warm', 3.0, True)                                                       # it breathes. It has put its head where one can get at it
     poses(a, [(0, {**LIES, 'head': (6, 26, 0)}), (3.0, {**LIES, 'head': (6, 26, 0)})], but=('tail', 'neck'))
@@ -228,7 +251,7 @@ def moves_of_the_dog(r):
     a.pos('keg', (0, LIES['keg'][3:]), (2.0, LIES['keg'][3:]))
     a.rot('keg', (0, NONE), (.45, (26, 0, 0)), (.75, (32, 0, 0)), (1.4, (28, 0, 0)), (1.7, (-8, 0, 0)), (2.0, NONE)).rot('tap', (0, NONE), (.6, NONE), (.75, (0, 0, 90)), (1.3, (0, 0, 90)), (1.45, NONE), (2, NONE))
     a = act('misc.up', 1.0)
-    poses(a, [(0, LIES), (.35, {'body': (-10, 0, 0, 0, -4, 0), 'leg_fr': (-30, 0, 0, 0, -1, 0), 'leg_fl': (-30, 0, 0, 0, -1, 0), 'leg_hr': (-56, 14, 0, 0, -2, 0), 'leg_hl': (-56, -14, 0, 0, -2, 0)}), (.65, {}), *[(.68 + .05 * k, {'body': (0, 0, 5 if k % 2 else -5), 'head': (0, 0, -9 if k % 2 else 9)}) for k in range(5)], (1.0, {})])
+    poses(a, [(0, {**LIES, 'head': (6, 26, 0), 'neck': (6, 0, 0)}), (.35, {'body': (-10, 0, 0, 0, -4, 0), 'leg_fr': (-30, 0, 0, 0, -1, 0), 'leg_fl': (-30, 0, 0, 0, -1, 0), 'leg_hr': (-56, 14, 0, 0, -2, 0), 'leg_hl': (-56, -14, 0, 0, -2, 0)}), (.65, {}), *[(.68 + .05 * k, {'body': (0, 0, 5 if k % 2 else -5), 'head': (0, 0, -9 if k % 2 else 9)}) for k in range(5)], (1.0, {})])
 
 
 # ------------------------------------------------------------------------------------------------------ the switchman
@@ -552,7 +575,7 @@ WORDS = {'item.frostbound.switchmans_watch': "The Switchman's Watch", 'item.fros
          'entity.frostbound.ice_track': 'Ice Track'}
 SEEN = [dict(id='found_by_the_keg', title='Found', text='Be found by a Keg Dog when you are nearly frozen', icon='hot_cocoa_mug'), dict(id='lost_and_found', title='Lost and Found', text='Let a Keg Dog dig something up and bring it to you', icon='the_right_ski'),
         dict(id='wrong_track', title='All to Amber', text='Set the points, so that the 11:53 takes the Switchman along', icon='minecraft:lever')]
-TESTS = {'wild_train_dog_finds': 600, 'wild_train_dog_warm': 200, 'wild_train_dog_digs': 700, 'wild_train_dog_hurt': 500, 'wild_train_dog_mugs': 200, 'wild_train_switch_hits': 600, 'wild_train_switch_dodged': 600, 'wild_train_switch_thrown': 600,
+TESTS = {'wild_train_dog_finds': 600, 'wild_train_dog_warm': 200, 'wild_train_dog_digs': 700, 'wild_train_dog_scent': 400, 'wild_train_dog_hurt': 500, 'wild_train_dog_mugs': 200, 'wild_train_switch_hits': 600, 'wild_train_switch_dodged': 600, 'wild_train_switch_thrown': 600,
          'wild_train_switch_ground': 600, 'wild_train_switch_wall': 300, 'wild_train_switch_dies': 600, 'wild_train_switch_pain': 400}
 
 

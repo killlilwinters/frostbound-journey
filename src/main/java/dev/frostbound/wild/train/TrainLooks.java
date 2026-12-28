@@ -45,31 +45,54 @@ public final class TrainLooks {
     private static final class DogRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderers.Walker<KegDog, R> {
         private static final DataTicket<Boolean> BUSY = DataTicket.create("frostbound_keg_dog_busy", Boolean.class);
 
-        DogRenderer(EntityRendererProvider.Context context) { super(context, TrainLife.KEG_DOG.get(), Gait.QUADRUPED, 0.6F, false, true); }
+        DogRenderer(EntityRendererProvider.Context context) { super(context, TrainLife.KEG_DOG.get(), Gait.NONE, 0.6F, false, true); }
 
         @Override
         public void addRenderData(KegDog dog, @Nullable Void related, R state, float partialTick) {
             super.addRenderData(dog, related, state, partialTick);
-            state.addGeckolibData(BUSY, dog.acts().busy());
+            state.addGeckolibData(BUSY, dog.acts().still());
         }
 
         @Override
         public void extractRenderState(KegDog dog, R state, float partialTick) {
             super.extractRenderState(dog, state, partialTick);
             if (dog.acts().still()) state.xRot = state.yRot = state.walkAnimationSpeed = 0;
-            else state.walkAnimationSpeed *= 0.8F;
         }
 
-        /** The keg swings when it runs. */
+        /**
+         * A dog has four legs and puts them down one after the other: hind, fore, hind, fore. When it hurries the two that stand crosswise come down together. A paw is on the ground longer than it is in the air, and in the
+         * air it is lifted. The shoulders roll, the head nods, the keg swings behind all of it.
+         */
         @Override
         public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
             super.adjustModelBonesForRender(pass, bones);
             R state = pass.renderState();
             GeoRenderers.show(bones, "keg", !state.isBaby);
             if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
-            float pos = state.walkAnimationPos * 0.6662F, speed = Math.min(1, state.walkAnimationSpeed);
-            GeoRenderers.turn(bones, "keg", Mth.cos(pos * 2) * 0.2F * speed, 0, Mth.sin(pos) * 0.25F * speed);
-            GeoRenderers.turn(bones, "body", Mth.cos(pos * 2) * 0.03F * speed, 0, 0);
+            float pos = state.walkAnimationPos * 1.1F, speed = Math.min(1, state.walkAnimationSpeed), much = Math.min(1, speed * 2.2F), trot = Math.max(0, speed - 0.75F) * 4;
+            leg(bones, "leg_hl", pos, much, trot);
+            leg(bones, "leg_fl", pos - (1 + trot) * Mth.HALF_PI, much, trot);
+            leg(bones, "leg_hr", pos - Mth.PI, much, trot);
+            leg(bones, "leg_fr", pos - (3 + trot) * Mth.HALF_PI, much, trot);
+            float twice = Mth.cos(pos * 2 - 0.6F) * much, once = Mth.sin(pos) * much;
+            lift(bones, "body", twice * (0.4F + trot * 0.5F));
+            GeoRenderers.turn(bones, "body", twice * 0.025F, once * 0.03F, once * 0.045F);
+            GeoRenderers.turn(bones, "neck", Mth.cos(pos * 2 - 1.4F) * 0.07F * much, once * -0.03F, once * -0.045F);
+            GeoRenderers.turn(bones, "keg", Mth.cos(pos * 2 - 1.9F) * 0.16F * much, 0, Mth.sin(pos - 0.7F) * 0.24F * much);
+            GeoRenderers.turn(bones, "tail", twice * 0.08F, Mth.sin(pos - 0.5F) * 0.22F * much, 0);
+            GeoRenderers.turn(bones, "ear_r", 0, 0, (0.5F + 0.5F * Mth.cos(pos * 2 - 2.2F)) * 0.22F * much);
+            GeoRenderers.turn(bones, "ear_l", 0, 0, (0.5F + 0.5F * Mth.cos(pos * 2 - 2.2F)) * -0.22F * much);
+        }
+
+        /** Down in front, slowly back under it, and quickly forward again through the air. */
+        private static void leg(BoneSnapshots bones, String leg, float pos, float much, float trot) {
+            float step = pos - 0.3F + 0.3F * Mth.cos(pos);
+            GeoRenderers.turn(bones, leg, Mth.cos(step) * -(0.52F + trot * 0.2F) * much, 0, 0);
+            lift(bones, leg, Math.max(0, -Mth.sin(step)) * 1.7F * much);
+        }
+
+        private static void lift(BoneSnapshots bones, String bone, float much) {
+            bones.ifPresent(bone, b -> b.setTranslateY(b.getTranslateY() + much));
         }
     }
 
