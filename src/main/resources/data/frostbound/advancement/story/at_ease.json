@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:walnut"
+    },
+    "title": {
+      "translate": "advancement.frostbound.at_ease"
+    },
+    "description": {
+      "translate": "advancement.frostbound.at_ease.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

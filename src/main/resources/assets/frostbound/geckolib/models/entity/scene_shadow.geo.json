@@ -1,0 +1,1 @@
+{"format_version":"1.12.0","minecraft:geometry":[{"description":{"identifier":"geometry.scene_shadow","texture_width":320,"texture_height":80,"visible_bounds_width":6,"visible_bounds_height":1,"visible_bounds_offset":[0,1,0]},"bones":[{"name":"root","pivot":[0,0,0],"cubes":[{"origin":[-40,0.3,-34],"size":[80,0,80],"uv":{"up":{"uv":[80,0],"uv_size":[80,80]}}}]}]}]}

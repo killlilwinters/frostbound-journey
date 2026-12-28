@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:cloud_wool"
+    },
+    "title": {
+      "translate": "advancement.frostbound.that_one_was_a_sheep"
+    },
+    "description": {
+      "translate": "advancement.frostbound.that_one_was_a_sheep.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

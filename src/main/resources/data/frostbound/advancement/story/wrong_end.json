@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:red_stocking"
+    },
+    "title": {
+      "translate": "advancement.frostbound.wrong_end"
+    },
+    "description": {
+      "translate": "advancement.frostbound.wrong_end.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

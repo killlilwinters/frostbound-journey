@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:cobblestone",
+    "minecraft:stone",
+    "minecraft:deepslate",
+    "minecraft:cobbled_deepslate",
+    "minecraft:blackstone",
+    "minecraft:obsidian",
+    "minecraft:crying_obsidian",
+    "minecraft:flint",
+    "minecraft:anvil",
+    "minecraft:chipped_anvil",
+    "minecraft:damaged_anvil",
+    "minecraft:heavy_core",
+    "minecraft:iron_ingot",
+    "minecraft:iron_block",
+    "minecraft:netherite_ingot",
+    "minecraft:diamond",
+    "frostbound:mint_rock_candy",
+    "frostbound:pink_rock_candy",
+    "frostbound:white_rock_candy",
+    "frostbound:clockwork_brass"
+  ]
+}
