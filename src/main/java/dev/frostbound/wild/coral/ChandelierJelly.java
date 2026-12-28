@@ -232,6 +232,9 @@ public class ChandelierJelly extends WildAnimal {
         if (chandelier != null) chandelier.without(this);
     }
 
+    /** Somebody has built something where they hang, or dug the ground away under them. */
+    @Override public boolean goesOn(ServerLevel level, Act act, int gone) { return super.goesOn(level, act, gone) && (chandelier == null || chandelier.fits(level, this)); }
+
     /** It is over for this one, whatever the reason. */
     void leave(boolean finished) {
         chandelier = null;
@@ -262,9 +265,10 @@ public class ChandelierJelly extends WildAnimal {
         if (chandelier != null) chandelier.tick(level, this);
     }
 
+    /** Also when it is only unloaded: remove is not called for that. */
     @Override
-    public void remove(RemovalReason reason) {
+    public void onRemoval(RemovalReason reason) {
         if (!level().isClientSide() && chandelier != null) chandelier.end(false);
-        super.remove(reason);
+        super.onRemoval(reason);
     }
 }

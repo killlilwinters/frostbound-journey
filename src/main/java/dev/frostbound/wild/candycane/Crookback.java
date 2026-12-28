@@ -101,6 +101,19 @@ public class Crookback extends WildMonster {
         }
     }
 
+    /** Stuck is only what is stuck in something: if the tree is felled he has his crook again. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) { return super.goesOn(level, act, gone) && (act != STUCK || crook != null && !crook.isRemoved() && crook.isFast()); }
+
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        super.brokenOff(level, act);
+        if (crook == null || crook.isRemoved()) return;
+        if (crook.isStuck()) crook.comeLoose();
+        else crook.letGo();
+        if (act == STUCK && fallDistance < 1.5) acts().start(HAUL);
+    }
+
     private void swing(ServerLevel level, int gone) {
         LivingEntity target = getTarget();
         if (gone < LET_GO && (target == null || !target.isAlive())) {

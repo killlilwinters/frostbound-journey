@@ -223,6 +223,14 @@ public class PatchworkLamb extends WildAnimal {
         }
     }
 
+    /** It walks on while its thread runs out: that is over too. */
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        super.brokenOff(level, act);
+        errand().forget();
+        getNavigation().stop();
+    }
+
     /** Everything comes back at once, and to where it belongs. */
     private void mend(ServerLevel level) {
         errand().forget();

@@ -42,6 +42,8 @@ public final class PatchworkTrials {
         tests.register("wild_patchwork_dies", () -> PatchworkTrials::dies);
         tests.register("wild_patchwork_not_level", () -> PatchworkTrials::notLevel);
         tests.register("wild_patchwork_dug_away", () -> PatchworkTrials::dugAway);
+        tests.register("wild_patchwork_lamb_hurt", () -> PatchworkTrials::lambHurt);
+        tests.register("wild_patchwork_rests", () -> PatchworkTrials::rests);
     }
 
     // ------------------------------------------------------------------------------------------- the lamb
@@ -373,6 +375,35 @@ public final class PatchworkTrials {
             })
             .thenWaitUntil(() -> t.assertTrue(blanket.acts().is(Coverlet.ROLL_UP), "It lies over a hole"))
             .thenWaitUntil(() -> t.assertFalse(blanket.flat(), "It never gets up"))
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------- an end to it
+    /** Something hurts it while its thread runs out, and nobody has done it: it stops all the same, and no thread is left. */
+    private static void lambHurt(GameTestHelper t) {
+        PatchworkLamb lamb = fenced(t);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(lamb.onGround(), "It hangs in the air"))
+            .thenExecute(() -> t.assertTrue(lamb.perform(t.getLevel()), "It does not find the way round the wall"))
+            .thenWaitUntil(() -> t.assertTrue(lamb.acts().is(PatchworkLamb.UNRAVEL) && lamb.acts().gone() > 20, "It does not walk on"))
+            .thenExecute(() -> lamb.hurtServer(t.getLevel(), t.getLevel().damageSources().magic(), 1))
+            .thenIdle(5)
+            .thenExecute(() -> t.assertTrue(!lamb.acts().busy() && !lamb.errand().busy() && lamb.anchor() == null && !lamb.misfit(), "It walks on as if nothing had happened"))
+            .thenSucceed();
+    }
+
+    /** It has just rolled itself up. Before it lies down in somebody's way again they have time to get away from it. */
+    private static void rests(GameTestHelper t) {
+        WildTests.floor(t, Blocks.GRASS_BLOCK);
+        Coverlet blanket = spread(t);
+        Pig pig = somebody(t, new Vec3(2.5, 2, 2.5));
+        blanket.setTarget(pig);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(blanket.onGround(), "It hangs in the air"))
+            .thenExecute(() -> blanket.acts().start(Coverlet.ROLL_UP))
+            .thenWaitUntil(() -> t.assertTrue(!blanket.flat() && !blanket.acts().busy(), "It never gets up"))
+            .thenExecuteFor(100, () -> t.assertFalse(blanket.ready(pig) || blanket.flat(), "It begins again at once"))
+            .thenWaitUntil(() -> t.assertTrue(blanket.ready(pig) || blanket.flat() || blanket.errand().busy(), "It never begins again"))
             .thenSucceed();
     }
 }

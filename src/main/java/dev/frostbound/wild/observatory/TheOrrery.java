@@ -236,8 +236,8 @@ public class TheOrrery extends WildMonster {
         return true;
     }
 
-    /** Something is in the rings that does not go round. */
-    private void jam(ServerLevel level) {
+    /** Whatever goes round comes to rest where it is. */
+    private void drop(ServerLevel level) {
         for (Map.Entry<UUID, Held> one : held.entrySet()) {
             Entity e = level.getEntity(one.getKey());
             if (e == null || one.getValue().free || e instanceof Projectile) continue;
@@ -245,9 +245,24 @@ public class TheOrrery extends WildMonster {
             e.needsSync = true;
         }
         held.clear();
+    }
+
+    /** Something is in the rings that does not go round. */
+    private void jam(ServerLevel level) {
+        drop(level);
         acts().start(JAMMED);
         playSound(ObservatoryLife.JAM.get(), 1.4F, 1);
     }
+
+    /** Ground nearly all the way round, as at the beginning, and somebody to go round it. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        LivingEntity target = getTarget();
+        return act != WIND && act != ORBIT || round(level) && (target != null && target.isAlive() && target.level() == level && distanceToSqr(target) < 144 || !Blows.around(this, position(), REACH, 3).isEmpty());
+    }
+
+    @Override protected void letItBe() { if (level() instanceof ServerLevel level) drop(level); }
 
     @Override
     public void onActEnd(ServerLevel level, Act act) {

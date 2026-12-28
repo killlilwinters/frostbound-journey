@@ -16,6 +16,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -58,6 +59,8 @@ public class FlungCrook extends Entity implements GeoEntity {
     private @Nullable Crookback shepherd;
     private State state = State.FLYING;
     private Vec3 way = Vec3.ZERO;
+    /** What it is stuck in. */
+    private BlockPos in = BlockPos.ZERO;
     private double flown, sinking;
     private int hauled, blows, held, age, stays = 3;
 
@@ -89,6 +92,8 @@ public class FlungCrook extends Entity implements GeoEntity {
     int tugs() { return entityData.get(TUGGED); }
 
     boolean isStuck() { return state == State.STUCK; }
+    /** If it is stuck: is that still there? */
+    boolean isFast() { return !isStuck() || !level().getBlockState(in).getCollisionShape(level(), in).isEmpty(); }
     List<LivingEntity> caught() { return caught; }
 
     private void turn(Vec3 to) { setYRot((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90); }
@@ -127,6 +132,7 @@ public class FlungCrook extends Entity implements GeoEntity {
         if (wall.getType() != HitResult.Type.MISS) {
             setPos(end.subtract(way.scale(0.75)));
             state = State.STUCK;
+            in = wall.getBlockPos();
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(wall.getBlockPos())), end.x, end.y, end.z, 20, 0.15, 0.15, 0.15, 0.1);
             playSound(CandyCaneLife.STUCK.get(), 1.2F, 0.75F);
         } else {
@@ -181,9 +187,18 @@ public class FlungCrook extends Entity implements GeoEntity {
             LivingEntity one = caught.get(k);
             Vec3 place = position().subtract(ahead.scale(0.4 + 0.35 * k)).subtract(one.position()), pull = ahead.scale(speed).add(place.x * 0.25, 0, place.z * 0.25);
             double most = Math.min(1, 0.6 / Math.max(0.01, pull.horizontalDistance()));
+            if (abyss(level, one, pull)) {                                                                        // everybody goes their own way behind it, and each of them looks where that leads
+                if (one == first) {
+                    letGo();
+                    return;
+                }
+                free(one);
+                continue;
+            }
             one.setDeltaMovement(pull.x * most, Math.min(one.getDeltaMovement().y, 0.1), pull.z * most);
             one.needsSync = true;
         }
+        caught.removeAll(spared);
         if (hauled % 3 == 0) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, slippery(level, first) ? ModBlocks.CHERRY_SYRUP_ICE.get().defaultBlockState() :
             ModBlocks.ICING_SNOW.get().defaultBlockState()),
             first.getX(), first.getY() + 0.1, first.getZ(), 5, 0.3, 0.05, 0.3, 0.05);
@@ -196,14 +211,25 @@ public class FlungCrook extends Entity implements GeoEntity {
     }
 
     /** He lets nobody fall, and draws nobody into a fire. */
-    private static boolean abyss(ServerLevel level, LivingEntity one, Vec3 ahead) {
-        BlockPos.MutableBlockPos p = BlockPos.containing(one.position().add(ahead.scale(1.1)).add(0, 0.2, 0)).mutable();
+    private static boolean abyss(ServerLevel level, LivingEntity one, Vec3 pull) {
+        Vec3 ahead = pull.multiply(1, 0, 1).normalize(), aside = new Vec3(-ahead.z, 0, ahead.x).scale(one.getBbWidth() / 2 + 0.1);
+        for (double far : new double[] {0.55, 1.1}) {
+            Vec3 next = one.position().add(ahead.scale(far)).add(0, 0.2, 0);
+            if (under(level, next) != Under.GROUND || under(level, next.add(aside)) == Under.FIRE || under(level, next.subtract(aside)) == Under.FIRE) return true;
+        }
+        return false;
+    }
+
+    private enum Under { GROUND, NOTHING, FIRE }
+
+    private static Under under(ServerLevel level, Vec3 at) {
+        BlockPos.MutableBlockPos p = BlockPos.containing(at).mutable();
         for (int k = 0; k < 4; k++, p.move(0, -1, 0)) {
             BlockState there = level.getBlockState(p);
-            if (there.getFluidState().is(FluidTags.LAVA)) return true;
-            if (!there.getCollisionShape(level, p).isEmpty() || !there.getFluidState().isEmpty()) return false;
+            if (there.getFluidState().is(FluidTags.LAVA) || there.is(BlockTags.FIRE)) return Under.FIRE;
+            if (!there.getCollisionShape(level, p).isEmpty() || !there.getFluidState().isEmpty()) return Under.GROUND;
         }
-        return true;
+        return Under.NOTHING;
     }
 
     private void arrive(boolean somebody) {
@@ -215,9 +241,22 @@ public class FlungCrook extends Entity implements GeoEntity {
     // ------------------------------------------------------------------------- free again
     void letGo() {
         if (caught.isEmpty()) return;
-        spared.addAll(caught);
+        caught.forEach(this::free);
         caught.clear();
         playSound(CandyCaneLife.LOOSE.get(), 1.0F, 1.2F);
+    }
+
+    /** They stop where they are: on frozen syrup they would slide on, over the very edge he has let them go for. */
+    private void free(LivingEntity one) {
+        spared.add(one);
+        one.setDeltaMovement(0, one.getDeltaMovement().y, 0);
+        one.needsSync = true;
+    }
+
+    @Override
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        if (!level().isClientSide()) letGo();
     }
 
     void tugged() {

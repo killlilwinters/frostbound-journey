@@ -169,6 +169,16 @@ public class CometFox extends WildAnimal {
     }
 
     // ------------------------------------------------------------------------- the scene
+    /** The star, until it has it; a free way to it, until it jumps; and snow to put its head into. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        if (act == GLIMPSE) return star != null;
+        if (act == STALK || act == WIGGLE) return star != null && snowy(level, goal) && free(level, start, goal);
+        if (act == POUNCE) return snowy(level, goal);
+        return act != STUCK && act != OUT || snowy(level, position()) && position().subtract(goal).horizontalDistanceSqr() < 1;
+    }
+
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         if (act == GLIMPSE && gone > 3) Errand.turn(this, goal);                                                    // first the ears, then the nose, then the rest of it
@@ -298,10 +308,11 @@ public class CometFox extends WildAnimal {
         putDown(level);
     }
 
+    /** Also when it is only unloaded: remove is not called for that. */
     @Override
-    public void remove(RemovalReason reason) {
+    public void onRemoval(RemovalReason reason) {
         if (level() instanceof ServerLevel) letItBe();
-        super.remove(reason);
+        super.onRemoval(reason);
     }
 
     /** What a comet leaves behind it. Little of it, and only when it runs in the dark. */

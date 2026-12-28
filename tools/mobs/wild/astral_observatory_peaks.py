@@ -410,7 +410,8 @@ ITEMS = {'brass_planet': dict(name='Brass Planet', picture=planet, desc='There i
 WORDS = {'entity.frostbound.watched_star': 'Star'}
 SEEN = dict(id='lights_out', title='Lights Out', text='Watch a star go out in the company of marmots', icon='observatory_lens_glass')
 TESTS = {'wild_observatory_row': 1500, 'wild_observatory_row_no_way': 300, 'wild_observatory_row_frightened': 900, 'wild_observatory_orbit_flings': 500, 'wild_observatory_orbit_behind': 400, 'wild_observatory_orbit_jammed': 400,
-         'wild_observatory_orbit_cliff': 500, 'wild_observatory_orbit_dies': 300}
+         'wild_observatory_orbit_cliff': 500, 'wild_observatory_orbit_dies': 300,
+         'wild_observatory_row_view_gone': 900, 'wild_observatory_orbit_ground_gone': 300, 'wild_observatory_orbit_prey_gone': 300}
 
 
 def make():

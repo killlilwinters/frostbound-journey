@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -30,6 +31,10 @@ public final class CandyCaneTrials {
         tests.register("wild_candycane_crook_let_go", () -> CandyCaneTrials::letGo);
         tests.register("wild_candycane_crook_dies", () -> CandyCaneTrials::dies);
         tests.register("wild_candycane_crook_ledge", () -> CandyCaneTrials::ledge);
+        tests.register("wild_candycane_crane_syrup_gone", () -> CandyCaneTrials::craneSyrupGone);
+        tests.register("wild_candycane_crook_second", () -> CandyCaneTrials::second);
+        tests.register("wild_candycane_crook_ledge_syrup", () -> CandyCaneTrials::ledgeSyrup);
+        tests.register("wild_candycane_crook_wall_gone", () -> CandyCaneTrials::wallGone);
     }
 
     /** It walks round a wall to the syrup, and nothing of the scene begins before it is there. */
@@ -193,8 +198,10 @@ public final class CandyCaneTrials {
     }
 
     /** Between him and his victim the ground is missing: he lets it go before it falls. */
-    private static void ledge(GameTestHelper t) {
-        for (int x = 1; x < 14; x++) for (int z = 1; z < 14; z++) t.setBlock(new BlockPos(x, x < 6 || x > 7 ? 2 : 0, z), x < 6 || x > 7 ? Blocks.SNOW_BLOCK : Blocks.AIR);
+    private static void ledge(GameTestHelper t) { ledge(t, Blocks.SNOW_BLOCK); }
+
+    private static void ledge(GameTestHelper t, Block of) {
+        for (int x = 1; x < 14; x++) for (int z = 1; z < 14; z++) t.setBlock(new BlockPos(x, x < 6 || x > 7 ? 2 : 0, z), x < 6 || x > 7 ? of : Blocks.AIR);
         Pig pig = somebody(t, new Vec3(11.5, 3, 7.5));
         Crookback shepherd = shepherd(t, new Vec3(3.5, 3, 7.5), pig);
         double floor = pig.getY();
@@ -204,6 +211,68 @@ public final class CandyCaneTrials {
             .thenWaitUntil(() -> t.assertTrue(shepherd.crook() == null || shepherd.crook().caught().isEmpty(), "He does not let go"))
             .thenExecute(() -> t.assertFalse(shepherd.acts().is(Crookback.COUNT), "It came across"))
             .thenIdle(30)
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------- what it takes is taken away
+    /** The syrup is dug away while its foot is frozen to it. */
+    private static void craneSyrupGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        t.setBlock(new BlockPos(9, 1, 7), ModBlocks.CHERRY_SYRUP_ICE.get());
+        CaneCrane crane = t.spawn(CandyCaneLife.CANE_CRANE.get(), new BlockPos(4, 2, 7));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(crane.onGround(), "It hangs in the air"))
+            .thenExecute(() -> t.assertTrue(crane.perform(t.getLevel()), "It does not find the syrup"))
+            .thenWaitUntil(() -> t.assertTrue(crane.acts().is(CaneCrane.TUG), "It never gets stuck"))
+            .thenExecute(() -> t.setBlock(new BlockPos(9, 1, 7), Blocks.SNOW_BLOCK))
+            .thenIdle(8)
+            .thenExecute(() -> t.assertFalse(crane.acts().busy(), "It is stuck to nothing"))
+            .thenSucceed();
+    }
+
+    /** Two hang on it, and between the second one and the crook the ground is missing. That one is let go before it falls, and the first one is hauled in all the same. */
+    private static void second(GameTestHelper t) {
+        for (int x = 1; x < 14; x++) for (int z = 1; z < 14; z++) t.setBlock(new BlockPos(x, 2, z), Blocks.SNOW_BLOCK);
+        Pig far = somebody(t, new Vec3(11.5, 3, 7.5)), near = somebody(t, new Vec3(7.5, 3, 6.4));
+        Crookback shepherd = shepherd(t, new Vec3(2.5, 3, 7.5), far);
+        near.setTarget(shepherd);
+        double floor = near.getY();
+        t.onEachTick(() -> t.assertTrue(near.getY() > floor - 0.5 && far.getY() > floor - 0.5, "Somebody has fallen"));
+        thrown(t, shepherd)
+            .thenWaitUntil(() -> {
+                hangs(t, shepherd, far);
+                hangs(t, shepherd, near);
+            })
+            .thenExecute(() -> {
+                for (int x = 1; x < 14; x++) for (int z = 5; z <= 6; z++) for (int y = 0; y <= 2; y++) t.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                near.setPos(t.absoluteVec(new Vec3(t.relativeVec(shepherd.crook().position()).x + 0.2, 3, 5)));
+            })
+            .thenIdle(3)
+            .thenExecute(() -> {
+                hangs(t, shepherd, far);
+                t.assertFalse(shepherd.crook().caught().contains(near), "He does not let it go");
+            })
+            .thenWaitUntil(() -> t.assertTrue(shepherd.acts().is(Crookback.COUNT), "The other one never arrives"))
+            .thenSucceed();
+    }
+
+    /** On frozen syrup one slides. He stops them before he lets them go. */
+    private static void ledgeSyrup(GameTestHelper t) { ledge(t, ModBlocks.CHERRY_SYRUP_ICE.get()); }
+
+    /** The wall it is stuck in is taken away: then it is not stuck. */
+    private static void wallGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        for (int z = 5; z <= 9; z++) for (int y = 2; y <= 4; y++) t.setBlock(new BlockPos(12, y, z), Blocks.STONE);
+        Pig pig = somebody(t, new Vec3(10.5, 2, 7.5));
+        Crookback shepherd = shepherd(t, new Vec3(3.5, 2, 7.5), pig);
+        thrown(t, shepherd)
+            .thenWaitUntil(() -> t.assertTrue(shepherd.acts().is(Crookback.THROW) && shepherd.acts().gone() > Crookback.AIM, "He is still aiming"))
+            .thenExecute(() -> pig.setPos(pig.position().add(t.absoluteVec(new Vec3(0, 0, 2.5)).subtract(t.absoluteVec(Vec3.ZERO)))))
+            .thenWaitUntil(() -> t.assertTrue(shepherd.acts().is(Crookback.STUCK) && shepherd.crook() != null && shepherd.crook().isStuck(), "It is not stuck"))
+            .thenExecute(() -> { for (int z = 5; z <= 9; z++) for (int y = 2; y <= 4; y++) t.setBlock(new BlockPos(12, y, z), Blocks.AIR); })
+            .thenIdle(8)
+            .thenExecute(() -> t.assertTrue(!shepherd.acts().is(Crookback.STUCK) && (shepherd.crook() == null || !shepherd.crook().isStuck()), "It is stuck in the air"))
+            .thenWaitUntil(() -> t.assertTrue(shepherd.crook() == null, "It never comes back"))
             .thenSucceed();
     }
 }

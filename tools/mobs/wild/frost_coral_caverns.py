@@ -399,4 +399,5 @@ SEEN = [dict(id='house_lights', title='House Lights', text='Stand under Chandeli
         dict(id='leftovers', title='Leftovers', text='Throw a Lure something to eat', icon='minecraft:cod')]
 TESTS = {'wild_coral_chandelier': 1300, 'wild_coral_chandelier_four': 1300, 'wild_coral_chandelier_alone': 100, 'wild_coral_chandelier_low': 100, 'wild_coral_chandelier_hurt': 800, 'wild_coral_jelly_bounces': 400,
          'wild_coral_lure_catches': 600, 'wild_coral_lure_guest': 900, 'wild_coral_lure_no_way': 200, 'wild_coral_lure_cover': 400, 'wild_coral_lure_behind': 400, 'wild_coral_lure_fed': 400, 'wild_coral_lure_chokes': 400, 'wild_coral_lure_ledge': 400,
-         'wild_coral_lure_dies': 400, 'wild_coral_lure_place': 400}
+         'wild_coral_lure_dies': 400, 'wild_coral_lure_place': 400,
+         'wild_coral_chandelier_ground_gone': 800, 'wild_coral_lure_unloaded': 400, 'wild_coral_lure_stands_still': 400, 'wild_coral_lure_taken_away': 400, 'wild_coral_lure_leaves': 400, 'wild_coral_lure_prey_gone': 400}

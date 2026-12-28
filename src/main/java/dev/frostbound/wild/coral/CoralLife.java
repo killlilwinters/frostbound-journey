@@ -10,6 +10,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
@@ -35,6 +37,11 @@ public final class CoralLife {
     private static DeferredHolder<SoundEvent, SoundEvent> jelly(String what) { return Wild.sound("entity.chandelier_jelly." + what); }
     private static DeferredHolder<SoundEvent, SoundEvent> lure(String what) { return Wild.sound("entity.the_lure." + what); }
 
-    /** Everything is registered when this class is loaded, in its static fields. Besides that, whoever has been thrown into the air down here comes down softly. */
-    public static void load() { NeoForge.EVENT_BUS.addListener(Drift::catchFall); }
+    /** Everything is registered when this class is loaded, in its static fields. Besides that, whoever has been thrown into the air down here comes down softly, and nobody stays as small as they were in a mouth. */
+    public static void load() {
+        NeoForge.EVENT_BUS.addListener(Drift::catchFall);
+        NeoForge.EVENT_BUS.addListener(TheLure::watch);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> TheLure.left(event.getEntity()));
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> TheLure.forgetAll());
+    }
 }

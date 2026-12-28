@@ -11,7 +11,9 @@ import dev.frostbound.wild.WildAnimal;
 import dev.frostbound.wild.WildMonster;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -65,6 +67,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -100,7 +103,12 @@ public class TheLure extends WildMonster {
     private static final int SHUT = 8, OUT = 8;
     private static final int LONELY = 2400;
 
+    /** Who is in whose mouth. It cannot be left to the one with the mouth to give them back: it stands still, or is gone, as soon as nobody is near it any more, and somebody may be taken away from there in the middle of it. */
+    private static final Map<LivingEntity, TheLure> SWALLOWED = new IdentityHashMap<>();
+
     private final List<LivingEntity> caught = new ArrayList<>();
+    /** When it last had hold of them, in game time. */
+    private long heldAt;
     private int content, snapIn, eaten, lonely = 600;
     private @Nullable Curious guest;
     private boolean strayed;
@@ -369,6 +377,8 @@ public class TheLure extends WildMonster {
             if (gone % 6 == 0) wedge(level);
         } else if (act == INHALE) inhale(level, gone);
         else if (act == CHOMP) {
+            heldAt = level.getGameTime();
+            caught.removeIf(who -> !holds(who));                                                                    // it bites nobody who is somewhere else by now
             for (LivingEntity one : caught) hold(level, one);
             if (gone == SHUT) {
                 playSound(CoralLife.CHOMP.get(), 1.2F, 1);
@@ -378,6 +388,7 @@ public class TheLure extends WildMonster {
                 }
             }
         } else if (act == SPIT) {
+            heldAt = level.getGameTime();
             if (gone < OUT) for (LivingEntity one : caught) hold(level, one);
             if (gone == OUT) spit(level);
         } else if (act == GASP || act == CHOKE) {
@@ -506,8 +517,32 @@ public class TheLure extends WildMonster {
         toss(level, e, 0.3);
     }
 
+    /** Can they still be in its mouth? */
+    private boolean holds(LivingEntity who) { return who.isAlive() && !who.isRemoved() && who.level() == level() && who.distanceToSqr(this) <= 9; }
+
+    /** Once a tick, whether it lives or not: whoever is in no mouth any more is as large as before, and can be seen. */
+    static void watch(ServerTickEvent.Post event) {
+        if (SWALLOWED.isEmpty()) return;
+        for (Map.Entry<LivingEntity, TheLure> one : List.copyOf(SWALLOWED.entrySet())) {
+            TheLure it = one.getValue();
+            if (it.isAlive() && !it.isRemoved() && it.holds(one.getKey()) && it.level().getGameTime() - it.heldAt < 3) continue;
+            it.caught.remove(one.getKey());
+            it.inside(one.getKey(), false);
+        }
+    }
+
+    /** They have left the game, in its mouth. */
+    static void left(LivingEntity who) {
+        TheLure it = SWALLOWED.get(who);
+        if (it == null) return;
+        it.caught.remove(who);
+        it.inside(who, false);
+    }
+
+    static void forgetAll() { SWALLOWED.clear(); }
+
     private void hold(ServerLevel level, LivingEntity who) {
-        if (!who.isAlive() || who.isRemoved() || who.level() != level || who.distanceToSqr(this) > 9) return;
+        if (!holds(who)) return;
         Vec3 off = gullet().subtract(who.position());
         who.setDeltaMovement(Math.clamp(off.x * 0.5, -0.36, 0.36), Math.clamp(off.y * 0.4, -0.1, 0.2), Math.clamp(off.z * 0.5, -0.36, 0.36));
         who.needsSync = true;
@@ -515,7 +550,9 @@ public class TheLure extends WildMonster {
     }
 
     /** In its mouth one is not to be seen, and small enough for it. Neither is saved with anybody. */
-    private static void inside(LivingEntity who, boolean in) {
+    private void inside(LivingEntity who, boolean in) {
+        if (in) SWALLOWED.put(who, this);
+        else SWALLOWED.remove(who);
         AttributeInstance size = who.getAttribute(Attributes.SCALE);
         if (size != null) {
             size.removeModifier(SMALL.id());
@@ -558,6 +595,28 @@ public class TheLure extends WildMonster {
             one.needsSync = true;
         }
         caught.clear();
+    }
+
+    /** For as long as it breathes in there is somebody it wants, and for as long as its mouth is shut there is somebody in it. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        if (act == CHOMP || act == SPIT && gone < OUT) return !caught.isEmpty();
+        LivingEntity target = getTarget();
+        return act != OPEN && act != INHALE || guest != null || target != null && target.isAlive() && target.level() == level && target.distanceToSqr(this) < 12 * 12;
+    }
+
+    @Override
+    protected void letItBe() {
+        if (level() instanceof ServerLevel level) letGo(level);
+        if (guest != null && guest.part() == Curious.Part.RUN) guest.turnTo(Curious.Part.HUFF);
+    }
+
+    /** All that breath for nothing. */
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        super.brokenOff(level, act);
+        if (act == OPEN || act == INHALE || act == CHOMP || act == SPIT) acts().start(GASP);
     }
 
     @Override
@@ -638,14 +697,15 @@ public class TheLure extends WildMonster {
         super.die(source);
     }
 
+    /** Also when it is only unloaded: remove is not called for that. */
     @Override
-    public void remove(RemovalReason reason) {
+    public void onRemoval(RemovalReason reason) {
         if (level() instanceof ServerLevel level) {
             letGo(level);
             for (int k = 0; k < cracked.length; k++) if (cracked[k] != null) level.destroyBlockProgress(number(k), cracked[k], -1);
         }
         forget();
-        super.remove(reason);
+        super.onRemoval(reason);
     }
 
     // ------------------------------------------------------------------------- the rest

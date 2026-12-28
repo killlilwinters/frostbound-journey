@@ -76,7 +76,10 @@ public class Coverlet extends WildMonster {
     private static final int ROOM = 3;
     private static final double GRAVITY = 0.08, DRAG = 0.98;
 
-    private int lonely, seizedAt;
+    /** For so long after it has rolled itself up it does not lie down before anybody again, in ticks. */
+    private static final int TIRED = 120;
+
+    private int lonely, seizedAt, tired;
     private boolean opening;
     /** How far it has rolled, for whoever draws it. */
     float roll, rollBefore;
@@ -187,7 +190,7 @@ public class Coverlet extends WildMonster {
 
     // ------------------------------------------------------------------------- ahead of somebody
     @Override
-    protected boolean ready(LivingEntity target) { return !flat() && onGround() && distanceToSqr(target) < 14 * 14; }
+    protected boolean ready(LivingEntity target) { return !flat() && tired == 0 && onGround() && distanceToSqr(target) < 14 * 14; }
 
     /** It looks for a level place a few steps ahead of them, rolls there and lies down. */
     @Override
@@ -358,7 +361,10 @@ public class Coverlet extends WildMonster {
         } else if (act == LIMP) {
             release();
             acts().start(ROLL_UP);
-        } else if (act == ROLL_UP) rise();
+        } else if (act == ROLL_UP) {
+            rise();
+            tired = TIRED;
+        }
     }
 
     /** Whoever still stands on it when it rolls itself up gets the roll against their heels and is off it, over the near hem. */
@@ -467,6 +473,7 @@ public class Coverlet extends WildMonster {
     // ------------------------------------------------------------------------- every tick
     @Override
     protected void customServerAiStep(ServerLevel level) {
+        if (tired > 0) tired--;
         super.customServerAiStep(level);
         fit();
         if (isVehicle() && !acts().is(FOLD) && !acts().is(HELD) && !acts().is(OPEN)) release();

@@ -31,6 +31,9 @@ public final class ObservatoryTrials {
         tests.register("wild_observatory_orbit_jammed", () -> ObservatoryTrials::orbitJammed);
         tests.register("wild_observatory_orbit_cliff", () -> ObservatoryTrials::orbitCliff);
         tests.register("wild_observatory_orbit_dies", () -> ObservatoryTrials::orbitDies);
+        tests.register("wild_observatory_row_view_gone", () -> ObservatoryTrials::rowViewGone);
+        tests.register("wild_observatory_orbit_ground_gone", () -> ObservatoryTrials::orbitGroundGone);
+        tests.register("wild_observatory_orbit_prey_gone", () -> ObservatoryTrials::orbitPreyGone);
     }
 
     private static <T extends Entity> List<T> all(GameTestHelper t, Class<T> what) {
@@ -257,6 +260,61 @@ public final class ObservatoryTrials {
                 t.assertTrue(!it.isAlive() && guest.onGround() && guest.getHealth() == guest.getMaxHealth() && guest.getDeltaMovement().horizontalDistance() < 0.2, "It goes on without it");
                 t.assertTrue(all(t, ItemEntity.class).stream().filter(i -> i.getItem().is(Items.DIAMOND)).mapToInt(i -> i.getItem().getCount()).sum() == 3 && !thing.isRemoved(), "The diamonds are gone");
             })
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------- what they take is taken away
+    /** Somebody builds something before the nose of one of two. It gets up, the other one does not sit there alone, and the star goes out. */
+    private static void rowViewGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        List<StargazingMarmot> two = List.of(marmot(t, 5, 6), marmot(t, 8, 8));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(two.stream().allMatch(Entity::onGround), "They hang in the air"))
+            .thenWaitUntil(() -> t.assertTrue(two.getFirst().perform(t.getLevel()), "They find no place"))
+            .thenWaitUntil(() -> t.assertTrue(two.getFirst().row() != null && two.getFirst().row().watching(), "They never begin"))
+            .thenIdle(20)
+            .thenExecute(() -> {
+                StargazingMarmot one = two.getFirst();
+                t.getLevel().setBlockAndUpdate(BlockPos.containing(one.position().add(0, 0.9, 0).add(Vec3.directionFromRotation(-34, one.getYRot()).scale(2.1))), Blocks.STONE.defaultBlockState());
+            })
+            .thenIdle(8)
+            .thenExecute(() -> t.assertTrue(two.stream().allMatch(m -> m.row() == null && !m.acts().busy()), "They look at a stone"))
+            .thenIdle(20)
+            .thenExecute(() -> t.assertTrue(all(t, WatchedStar.class).isEmpty(), "The star is still there"))
+            .thenSucceed();
+    }
+
+    /** The ground round it is dug away while it turns. */
+    private static void orbitGroundGone(GameTestHelper t) {
+        for (int x = 1; x < 14; x++) for (int z = 1; z < 14; z++) t.setBlock(new BlockPos(x, 4, z), Blocks.STONE);
+        TheOrrery it = t.spawn(ObservatoryLife.THE_ORRERY.get(), new BlockPos(7, 5, 7));
+        LivingEntity guest = guest(t, 7.5, 7.5);
+        guest.setPos(t.absoluteVec(new Vec3(10.2, 5, 7.5)));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.onGround() && guest.onGround(), "They hang in the air"))
+            .thenExecute(() -> begin(t, it, guest))
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheOrrery.ORBIT) && it.acts().gone() > 10, "It does not begin"))
+            .thenExecute(() -> { for (int x = 1; x < 14; x++) for (int z = 1; z < 14; z++) if (x < 6 || x > 8 || z < 6 || z > 8) t.setBlock(new BlockPos(x, 4, z), Blocks.AIR); })
+            .thenIdle(8)
+            .thenExecute(() -> t.assertFalse(it.acts().is(TheOrrery.ORBIT), "It turns people round over nothing"))
+            .thenIdle(30)
+            .thenExecute(() -> t.assertTrue(guest.getHealth() == guest.getMaxHealth(), "It has let somebody fall"))
+            .thenSucceed();
+    }
+
+    /** Nobody is there any more to go round it. */
+    private static void orbitPreyGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        TheOrrery it = orrery(t);
+        it.targetSelector.removeAllGoals(goal -> true);
+        LivingEntity guest = guest(t, 10.5, 7.5);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.onGround() && guest.onGround(), "They hang in the air"))
+            .thenExecute(() -> begin(t, it, guest))
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheOrrery.ORBIT) && it.acts().gone() > 10, "It does not begin"))
+            .thenExecute(guest::discard)
+            .thenIdle(8)
+            .thenExecute(() -> t.assertFalse(it.acts().busy(), "It turns for nobody"))
             .thenSucceed();
     }
 }

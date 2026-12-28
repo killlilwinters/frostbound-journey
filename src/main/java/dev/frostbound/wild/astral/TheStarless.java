@@ -110,6 +110,23 @@ public class TheStarless extends WildMonster {
         }
     }
 
+    /** Somebody to draw it round, and ground under every star. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        if (picture != null) return picture.wanted(level) && picture.stands(level);
+        LivingEntity target = getTarget();
+        return act != PLOT || target != null && target.isAlive() && target.level() == level;
+    }
+
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        if (picture != null && picture.wanted(level)) picture.broken(level);                                       // as if somebody had struck the star out
+        super.brokenOff(level, act);
+    }
+
+    @Override protected void letItBe() { if (level() instanceof ServerLevel level) put(level); }
+
     @Override
     public void onActEnd(ServerLevel level, Act act) {
         if (act == PLOT && picture != null) acts().start(JOIN);
@@ -147,10 +164,11 @@ public class TheStarless extends WildMonster {
         if (picture != null && !acts().is(PLOT) && !acts().is(JOIN) && !acts().is(CLOSE)) put(level);
     }
 
+    /** Also when it is only unloaded: remove is not called for that. */
     @Override
-    public void remove(RemovalReason reason) {
+    public void onRemoval(RemovalReason reason) {
         if (level() instanceof ServerLevel level) put(level);
-        super.remove(reason);
+        super.onRemoval(reason);
     }
 
     @Override

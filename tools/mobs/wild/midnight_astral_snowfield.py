@@ -607,7 +607,8 @@ ITEMS = {'star_crumb': dict(name='Star Crumb', picture=crumb, desc='Still a litt
 WORDS = {'entity.frostbound.chart_star': 'Star', 'entity.frostbound.falling_star': 'Falling Star'}
 SEEN = dict(id='make_a_wish', title='Make a Wish', text='Watch a Comet Fox go after a falling star, head first', icon='star_crumb')
 TESTS = {'wild_astral_star': 1100, 'wild_astral_star_no_way': 200, 'wild_astral_star_frightened': 900, 'wild_astral_figure_closes': 360, 'wild_astral_figure_gap': 360, 'wild_astral_figure_star_out': 300, 'wild_astral_figure_block': 360,
-         'wild_astral_figure_dies': 300}
+         'wild_astral_figure_dies': 300,
+         'wild_astral_star_snow_gone': 1100, 'wild_astral_star_blocked': 900, 'wild_astral_figure_left': 300, 'wild_astral_figure_ground_gone': 300}
 
 
 def make():

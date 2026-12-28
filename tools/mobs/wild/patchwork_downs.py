@@ -582,4 +582,5 @@ WORDS = {'item.frostbound.tossing_blanket': 'Tossing Blanket', 'item.frostbound.
 SEEN = dict(id='loose_thread', title='Loose Thread', text='Watch a Patchwork Lamb come undone and pull itself together', icon='thermal_knit_yarn')
 TESTS = {'wild_patchwork_lamb': 900, 'wild_patchwork_lamb_no_way': 200, 'wild_patchwork_lamb_helped': 600, 'wild_patchwork_lamb_bush_gone': 600, 'wild_patchwork_lies_ahead': 500, 'wild_patchwork_tossed': 700, 'wild_patchwork_ceiling': 500,
          'wild_patchwork_stepped_off': 400, 'wild_patchwork_steers_aside': 400, 'wild_patchwork_corner': 400, 'wild_patchwork_friend': 500, 'wild_patchwork_shears': 400, 'wild_patchwork_dies': 500, 'wild_patchwork_not_level': 200,
-         'wild_patchwork_dug_away': 300}
+         'wild_patchwork_dug_away': 300,
+         'wild_patchwork_lamb_hurt': 600, 'wild_patchwork_rests': 500}

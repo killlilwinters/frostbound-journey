@@ -77,7 +77,7 @@ public class StargazingMarmot extends WildAnimal {
             List<Vec3> seats = seats(level, middle, yaw, count);
             if (seats.size() < 2) continue;
             paths++;
-            Row it = new Row(yaw);
+            Row it = new Row(level, yaw);
             for (StargazingMarmot one : all) {
                 if (it.all.size() == seats.size()) break;
                 Vec3 to = seats.get(it.all.size());
@@ -158,12 +158,18 @@ public class StargazingMarmot extends WildAnimal {
     static final class Row {
         final List<StargazingMarmot> all = new ArrayList<>();
         private final float yaw;
-        private boolean watching, warned;
+        private boolean watching, warned, hurt;
+        /** As it was when they sat down: a row by day is only there because somebody has asked for it. */
+        private final boolean night, dry;
         private int clock;
         private @Nullable WatchedStar star;
         private @Nullable StargazingMarmot late, first;
 
-        Row(float yaw) { this.yaw = yaw; }
+        Row(ServerLevel level, float yaw) {
+            this.yaw = yaw;
+            night = level.isDarkOutside();
+            dry = !level.isRaining();
+        }
 
         boolean watching() { return watching; }
         boolean warned() { return warned; }
@@ -213,6 +219,15 @@ public class StargazingMarmot extends WildAnimal {
             }
         }
 
+        /** Is the sky still one with a star in it? */
+        boolean clear(ServerLevel level) { return (!night || level.isDarkOutside()) && (!dry || !level.isRaining()); }
+
+        /** One has gone. Alone nobody sits there, and no star stands in the sky for nobody. */
+        void without(StargazingMarmot who) {
+            all.remove(who);
+            if (all.size() < 2 && !warned) end();
+        }
+
         /** Everybody is there. One of them is always a little late. */
         private void look(ServerLevel level) {
             watching = true;
@@ -241,11 +256,13 @@ public class StargazingMarmot extends WildAnimal {
             for (StargazingMarmot m : all) if (m.errand().busy()) m.leave();
             if (who.row == this) who.acts().start(WHISTLE);
             else who.playSound(ObservatoryLife.WHISTLE.get(), 1.6F, 1);
-            int n = who.row == this ? 9 : 2;
+            hurt = who.row != this;                                                                                // then nobody waits for a whistle, not even the one who is late
+            int n = hurt ? 0 : 9;
             for (StargazingMarmot m : all) {
                 if (m == who || m.row != this) continue;
-                m.startles = m == late ? n + 14 : n;
-                if (m != late) n += 3;
+                m.startles = m == late && !hurt ? n + 14 : n;
+                if (hurt) n++;
+                else if (m != late) n += 3;
             }
         }
 
@@ -268,6 +285,22 @@ public class StargazingMarmot extends WildAnimal {
 
     @Override protected void letItBe() { row = null; }
 
+    /** Whoever looks at the sky needs one to look at, and whoever is in the snow needs snow. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        if (act == DIVE || act == UNDER || act == UP) return soft(level, position());
+        boolean looks = act == SIT || act == WAIT || act == GAZE || act == HOLD || act == WHERE;
+        return !looks || row == null || row.warned || row.clear(level) && view(level, seat, row.yaw);
+    }
+
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        Row was = row;
+        leave();
+        if (was != null) was.without(this);
+    }
+
     // ------------------------------------------------------------------------- what each of them does
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
@@ -285,7 +318,7 @@ public class StargazingMarmot extends WildAnimal {
                 Vec3 top = ground(level, at.x, at.z, at.y);
                 if (top != null && soft(level, top)) level.sendParticles(ParticleTypes.SNOWFLAKE, top.x, top.y + 0.05, top.z, 2, 0.15, 0.02, 0.15, 0.01);
             }
-            if (gone == stays / 2) {
+            if (gone == stays / 2 && level.noCollision(this, getDimensions(getPose()).makeBoundingBox(hole)) && soft(level, hole)) {      // else somebody has built something there, and it comes up where it went in
                 float yaw = random.nextFloat() * 360;
                 snapTo(hole.x, hole.y, hole.z, yaw, 0);
                 yBodyRot = yHeadRot = yaw;
@@ -339,7 +372,7 @@ public class StargazingMarmot extends WildAnimal {
         super.customServerAiStep(level);
         Row mine = row;
         if (mine != null) mine.tick(level, this);
-        if (startles >= 0 && --startles < 0 && row != null) acts().start(row.late == this && row.watching ? ALONE : STARTLE);
+        if (startles >= 0 && --startles < 0 && row != null) acts().start(row.late == this && row.watching && !row.hurt ? ALONE : STARTLE);
     }
 
     /** One is hurt: the others need no whistle to know what that means. */
@@ -354,10 +387,15 @@ public class StargazingMarmot extends WildAnimal {
         return hurt;
     }
 
+    /** Also when it is only unloaded: remove is not called for that. */
     @Override
-    public void remove(RemovalReason reason) {
-        if (row != null && !level().isClientSide()) leave();
-        super.remove(reason);
+    public void onRemoval(RemovalReason reason) {
+        Row was = row;
+        if (was != null && !level().isClientSide()) {
+            leave();
+            was.without(this);
+        }
+        super.onRemoval(reason);
     }
 
     private boolean under() { return acts().is(UNDER); }
