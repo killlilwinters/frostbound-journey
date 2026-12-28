@@ -45,6 +45,7 @@ public final class PralineTrials {
         tests.register("wild_praline_ends", () -> PralineTrials::ends);
         tests.register("wild_praline_settled", () -> PralineTrials::settled);
         tests.register("wild_praline_range", () -> PralineTrials::range);
+        tests.register("wild_praline_ground", () -> PralineTrials::ground);
     }
 
     private static <T extends Entity> List<T> all(GameTestHelper t, Class<T> what) {
@@ -166,6 +167,18 @@ public final class PralineTrials {
             .thenExecute(() -> b.kill(t.getLevel()))
             .thenIdle(3)
             .thenExecute(() -> t.assertTrue(a.meeting() == null && !a.acts().busy(), "It goes on alone"))
+            .thenSucceed();
+    }
+
+    /** They stare at each other, and somebody digs away the ground under one of them. */
+    private static void ground(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_MUD);
+        Jackalope a = hare(t, 3, 7), b = hare(t, 11, 7);
+        meet(t, a, b)
+            .thenWaitUntil(() -> stage(t, a, Meeting.Stage.STARE))
+            .thenExecute(() -> { for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) t.getLevel().setBlockAndUpdate(a.blockPosition().offset(x, -1, z), Blocks.AIR.defaultBlockState()); })
+            .thenIdle(10)
+            .thenExecute(() -> t.assertTrue(a.meeting() == null && b.meeting() == null && !a.acts().busy() && !b.acts().busy(), "It goes on in the hole"))
             .thenSucceed();
     }
 

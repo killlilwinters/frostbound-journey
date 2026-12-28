@@ -82,6 +82,11 @@ public class Jackalope extends WildAnimal {
         return level.noCollision(this, there.move(0, 0.03, 0)) && !level.noCollision(this, there.move(0, -0.12, 0)) && !level.containsAnyLiquid(there);
     }
 
+    /** Between the hops both stand on the ground. If somebody digs it away under one of them, it is over for both. */
+    @Override public boolean goesOn(ServerLevel level, Act act, int gone) { return super.goesOn(level, act, gone) && (meeting == null || act == HOP || onGround()); }
+
+    @Override protected void letItBe() { if (meeting != null) meeting.end(); }
+
     /** Pain ends it for both of them. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {

@@ -42,6 +42,7 @@ public final class GeyserTrials {
         tests.register("wild_geyser_falls_off", () -> GeyserTrials::fallsOff);
         tests.register("wild_geyser_several", () -> GeyserTrials::several);
         tests.register("wild_geyser_ends", () -> GeyserTrials::ends);
+        tests.register("wild_geyser_vent_gone", () -> GeyserTrials::ventGone);
     }
 
     // ------------------------------------------------------------------------- the otter
@@ -153,6 +154,22 @@ public final class GeyserTrials {
             })
             .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It does not come down"))
             .thenExecute(() -> t.assertTrue(one.isAlive() && one.getHealth() >= one.getMaxHealth() - 1.01, "The fall has hurt it: " + one.getHealth()))
+            .thenSucceed();
+    }
+
+    /** Somebody digs out the vent on its way up: there is nothing left to ride on. It comes down unhurt. */
+    private static void ventGone(GameTestHelper t) {
+        vent(t);
+        GeyserOtter one = otter(t, 8, 8);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It hangs in the air"))
+            .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It finds no vent"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.RISE) && one.getY() > t.absolutePos(VENT).getY() + 6, "It does not go up"))
+            .thenExecute(() -> t.setBlock(VENT, SweetBlocks.PEPPERMINT_STONE.get()))
+            .thenIdle(10)
+            .thenExecute(() -> t.assertTrue(one.vent() == null && !one.acts().busy(), "It rides on nothing: " + one.acts().now()))
+            .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It does not come down"))
+            .thenExecute(() -> well(t, one))
             .thenSucceed();
     }
 

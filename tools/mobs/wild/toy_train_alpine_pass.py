@@ -576,7 +576,8 @@ WORDS = {'item.frostbound.switchmans_watch': "The Switchman's Watch", 'item.fros
 SEEN = [dict(id='found_by_the_keg', title='Found', text='Be found by a Keg Dog when you are nearly frozen', icon='hot_cocoa_mug'), dict(id='lost_and_found', title='Lost and Found', text='Let a Keg Dog dig something up and bring it to you', icon='the_right_ski'),
         dict(id='wrong_track', title='All to Amber', text='Set the points, so that the 11:53 takes the Switchman along', icon='minecraft:lever')]
 TESTS = {'wild_train_dog_finds': 600, 'wild_train_dog_warm': 200, 'wild_train_dog_digs': 700, 'wild_train_dog_scent': 400, 'wild_train_dog_hurt': 500, 'wild_train_dog_mugs': 200, 'wild_train_switch_hits': 600, 'wild_train_switch_dodged': 600, 'wild_train_switch_thrown': 600,
-         'wild_train_switch_ground': 600, 'wild_train_switch_wall': 300, 'wild_train_switch_dies': 600, 'wild_train_switch_pain': 400}
+         'wild_train_switch_ground': 600, 'wild_train_switch_wall': 300, 'wild_train_switch_dies': 600, 'wild_train_switch_pain': 400,
+         'wild_train_dog_kicked': 700, 'wild_train_dog_no_snow': 600, 'wild_train_dog_scent_hurt': 500, 'wild_train_dog_too_late': 700, 'wild_train_switch_dug': 600, 'wild_train_switch_blocked': 600}
 
 
 def make():

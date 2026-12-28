@@ -55,6 +55,9 @@ public class SwitchLever extends Entity implements GeoEntity {
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(THROWN, false); }
 
+    /** On firm ground, or still in the air on its way there? */
+    boolean stands(Level level) { return flies > 0 || IceTrack.firm(level, blockPosition()); }
+
     boolean thrown() { return entityData.get(THROWN); }
 
     /** Into the hand it came from, and there it is his again. */

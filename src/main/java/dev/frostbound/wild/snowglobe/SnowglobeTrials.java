@@ -1,18 +1,27 @@
 package dev.frostbound.wild.snowglobe;
 
+import dev.frostbound.citadel.CitadelTests;
 import dev.frostbound.tale.TaleBlocks;
 import dev.frostbound.wild.WildTests;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -35,6 +44,15 @@ public final class SnowglobeTrials {
         tests.register("wild_snowglobe_time", () -> SnowglobeTrials::time);
         tests.register("wild_snowglobe_dies", () -> SnowglobeTrials::dies);
         tests.register("wild_snowglobe_edge", () -> SnowglobeTrials::edge);
+        tests.register("wild_snowglobe_bath_walk_hurt", () -> SnowglobeTrials::walkHurt);
+        tests.register("wild_snowglobe_bath_towel", () -> SnowglobeTrials::towelBack);
+        tests.register("wild_snowglobe_bath_towel_dies", () -> SnowglobeTrials::towelDies);
+        tests.register("wild_snowglobe_bath_retake", () -> SnowglobeTrials::retake);
+        tests.register("wild_snowglobe_bath_drained", () -> SnowglobeTrials::drained);
+        tests.register("wild_snowglobe_bath_drained_rim", () -> SnowglobeTrials::drainedRim);
+        tests.register("wild_snowglobe_ground", () -> SnowglobeTrials::ground);
+        tests.register("wild_snowglobe_laden", () -> SnowglobeTrials::laden);
+        tests.register("wild_snowglobe_porters_globe", () -> SnowglobeTrials::portersGlobe);
     }
 
     private static <T extends Entity> List<T> all(GameTestHelper t, Class<T> what) {
@@ -148,7 +166,7 @@ public final class SnowglobeTrials {
             .thenSucceed();
     }
 
-    /** One is hurt while both sit there. It gets out by itself, and the other one does not wait for it. */
+    /** One is hurt while both sit there. It is over for both of them at once, and they get out by themselves. */
     private static void bathHurt(GameTestHelper t) {
         spring(t);
         SnowMacaque one = macaque(t, 5, 7), two = macaque(t, 3, 11);
@@ -160,11 +178,124 @@ public final class SnowglobeTrials {
             .thenIdle(10)
             .thenExecute(() -> {
                 one.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 2);
-                t.assertTrue(one.bath() == null && !one.inWater() && !one.acts().busy(), "It stays where it is");
+                bothFree(t, one, two);
             })
             .thenWaitUntil(() -> t.assertTrue(!one.isInLiquid() && one.onGround(), "It does not get out of the water"))
             .thenWaitUntil(() -> t.assertTrue(two.bath() == null && !two.acts().busy() && !two.isInLiquid(), "The other one sits there forever"))
             .thenExecute(() -> well(t, two))
+            .thenSucceed();
+    }
+
+    /** Hurt on its way there: it does not arrive, and there is no bath. */
+    private static void walkHurt(GameTestHelper t) {
+        spring(t);
+        SnowMacaque one = macaque(t, 4, 7);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It hangs in the air"))
+            .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()) && one.errand().busy(), "It finds no bath"))
+            .thenIdle(5)
+            .thenExecute(() -> {
+                one.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 1);
+                t.assertTrue(one.bath() == null && !one.errand().busy(), "It still wants to get there");
+            })
+            .thenExecuteFor(70, () -> t.assertTrue(!one.acts().busy() && !one.hasTowel() && one.bath() == null, "It bathes all the same: " + one.acts().now()))
+            .thenSucceed();
+    }
+
+    private static int towels(GameTestHelper t, SnowMacaque... all) {
+        int lie = all(t, ItemEntity.class).stream().filter(e -> e.getItem().is(SnowglobeLife.BATH_TOWEL)).mapToInt(e -> e.getItem().getCount()).sum();
+        for (SnowMacaque one : all) if (one.isAlive() && one.hasTowel()) lie++;
+        return lie;
+    }
+
+    /** One of them sits there with its towel, and the other one has just taken it off its head. */
+    private static GameTestSequence stolen(GameTestHelper t, SnowMacaque one, SnowMacaque two) {
+        spring(t);
+        one.setTowel(true);
+        return t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround() && two.onGround(), "They hang in the air"))
+            .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It finds no bath"))
+            .thenWaitUntil(() -> t.assertTrue(two.acts().is(SnowMacaque.STEAL) && !one.hasTowel() && !two.hasTowel(), "It does not take the towel"));
+    }
+
+    private static void bothFree(GameTestHelper t, SnowMacaque... all) {
+        for (SnowMacaque one : all) t.assertTrue(one.bath() == null && one.other() == null && !one.inWater() && !one.acts().busy(), "It goes on: " + one.acts().now());
+    }
+
+    /** The thief is struck with the towel in its paws: it is where it was, and there is one of it. */
+    private static void towelBack(GameTestHelper t) {
+        SnowMacaque one = macaque(t, 5, 7), two = macaque(t, 3, 11);
+        stolen(t, one, two)
+            .thenExecute(() -> {
+                two.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 1);
+                t.assertTrue(one.hasTowel() && towels(t, one, two) == 1, "There are " + towels(t, one, two) + " towels");
+                bothFree(t, one, two);
+            })
+            .thenIdle(40)
+            .thenExecute(() -> t.assertTrue(towels(t, one, two) == 1, "Later there are " + towels(t, one, two) + " towels"))
+            .thenSucceed();
+    }
+
+    /** Whoever the towel belongs to dies in that moment, and then the thief as well. */
+    private static void towelDies(GameTestHelper t) {
+        SnowMacaque one = macaque(t, 5, 7), two = macaque(t, 3, 11);
+        stolen(t, one, two)
+            .thenExecute(() -> {
+                one.hurtServer(t.getLevel(), t.getLevel().damageSources().genericKill(), 1000);
+                t.assertTrue(two.hasTowel() && towels(t, one, two) == 1, "There are " + towels(t, one, two) + " towels");
+                bothFree(t, two);
+                two.hurtServer(t.getLevel(), t.getLevel().damageSources().genericKill(), 1000);
+            })
+            .thenIdle(2)
+            .thenExecute(() -> t.assertTrue(towels(t, one, two) == 1, "In the end there are " + towels(t, one, two) + " towels"))
+            .thenSucceed();
+    }
+
+    /** It takes its own towel back and is struck over it. */
+    private static void retake(GameTestHelper t) {
+        SnowMacaque one = macaque(t, 5, 7), two = macaque(t, 3, 11);
+        stolen(t, one, two)
+            .thenWaitUntil(() -> t.assertTrue(two.acts().is(SnowMacaque.INNOCENT), "It does not get in"))
+            .thenExecute(() -> {
+                one.acts().start(SnowMacaque.RETAKE);
+                two.acts().start(SnowMacaque.ROBBED);
+            })
+            .thenWaitUntil(() -> t.assertFalse(one.hasTowel() || two.hasTowel(), "It does not take it"))
+            .thenExecute(() -> {
+                one.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 1);
+                t.assertTrue(one.hasTowel() && towels(t, one, two) == 1, "There are " + towels(t, one, two) + " towels");
+                bothFree(t, one, two);
+            })
+            .thenSucceed();
+    }
+
+    private static void drain(GameTestHelper t) { for (int x = 8; x <= 12; x++) for (int z = 5; z <= 8; z++) t.setBlock(new BlockPos(x, 1, z), Blocks.AIR); }
+
+    /** Both sit there, and somebody lets the water out. */
+    private static void drained(GameTestHelper t) {
+        SnowMacaque one = macaque(t, 5, 7), two = macaque(t, 3, 11);
+        stolen(t, one, two)
+            .thenWaitUntil(() -> t.assertTrue(two.acts().is(SnowMacaque.INNOCENT), "It does not get in"))
+            .thenExecute(() -> drain(t))
+            .thenIdle(10)
+            .thenExecute(() -> {
+                bothFree(t, one, two);
+                t.assertTrue(one.isPushable() && two.isPushable() && !one.isNoGravity() && towels(t, one, two) == 1, "Something of it is left over");
+            })
+            .thenSucceed();
+    }
+
+    /** It stands on the rim and folds its towel, and there is no water any more. */
+    private static void drainedRim(GameTestHelper t) {
+        spring(t);
+        SnowMacaque one = macaque(t, 5, 7);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It hangs in the air"))
+            .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It finds no bath"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(SnowMacaque.TOWEL_ON), "It does not get there"))
+            .thenExecute(() -> drain(t))
+            .thenIdle(10)
+            .thenExecute(() -> bothFree(t, one))
             .thenSucceed();
     }
 
@@ -350,6 +481,61 @@ public final class SnowglobeTrials {
                 next[0].remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
                 t.assertTrue(all(t, SnowGlobe.class).isEmpty(), "It is still there without him");
             })
+            .thenSucceed();
+    }
+
+    /** Somebody digs away the ground under one corner of it: it breaks. */
+    private static void ground(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        Globebearer it = bearer(t, 4, 7);
+        LivingEntity guest = guest(t, 9.5, 2, 7.5);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.onGround() && guest.onGround(), "They hang in the air"))
+            .thenExecute(() -> begin(t, it, guest))
+            .thenWaitUntil(() -> t.assertTrue(caught(it), "It does not close"))
+            .thenExecute(() -> {
+                Vec3 corner = it.globe().position().add(1.05, -0.3, 1.05);
+                t.getLevel().setBlockAndUpdate(BlockPos.containing(corner), Blocks.AIR.defaultBlockState());
+            })
+            .thenIdle(10)
+            .thenExecute(() -> t.assertTrue(it.globe() == null && all(t, SnowGlobe.class).isEmpty() && !it.acts().is(Globebearer.SHAKING), "It hangs over the hole"))
+            .thenSucceed();
+    }
+
+    /** He has thrown it, and he comes back out of a save without it. */
+    private static void laden(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        Globebearer it = bearer(t, 4, 7);
+        LivingEntity guest = guest(t, 9.5, 2, 7.5);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.onGround() && guest.onGround(), "They hang in the air"))
+            .thenExecute(() -> begin(t, it, guest))
+            .thenWaitUntil(() -> t.assertFalse(it.isLaden(), "He does not throw it"))
+            .thenExecute(() -> {
+                var out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, t.getLevel().registryAccess());
+                it.saveWithoutId(out);
+                Globebearer back = SnowglobeLife.GLOBEBEARER.get().create(t.getLevel(), EntitySpawnReason.LOAD);
+                back.load(TagValueInput.create(ProblemReporter.DISCARDING, t.getLevel().registryAccess(), out.buildResult()));
+                t.assertFalse(back.isLaden(), "He has another one at once");
+            })
+            .thenSucceed();
+    }
+
+    /** Whoever shakes the small one is out of sight for five seconds, and no longer. */
+    private static void portersGlobe(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        Globebearer it = bearer(t, 4, 7);
+        ServerPlayer p = CitadelTests.fighter(t, t.absoluteVec(new Vec3(9.5, 2, 7.5)));
+        t.onEachTick(() -> { if (!p.isRemoved()) p.doTick(); });
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.getTarget() == p, "He does not see them"))
+            .thenExecute(() -> {
+                p.setItemInHand(InteractionHand.MAIN_HAND, SnowglobeLife.PORTERS_GLOBE.toStack());
+                p.getMainHandItem().use(t.getLevel(), p, InteractionHand.MAIN_HAND);
+            })
+            .thenExecuteFor(PortersGlobe.SNOWS - 10, () -> t.assertTrue(it.getTarget() != p, "He sees them through the snow"))
+            .thenWaitUntil(() -> t.assertTrue(it.getTarget() == p, "He never finds them again"))
+            .thenExecute(() -> CitadelTests.leave(p))
             .thenSucceed();
     }
 

@@ -123,7 +123,7 @@ public class PaleTrain extends Entity implements GeoEntity {
         entityData.set(THERE, (float) (Math.clamp(gone / 2.5, 0, 1) * (1 - faded / (double) (leaves ? BREAKS_OFF : FADES))));
         place(Math.max(0, gone));
         if (gone <= 0 || leaves) {
-            if (leaves) letGo(1);
+            if (leaves) letGo(0.45);
             return;
         }
         if (speed == 0) {

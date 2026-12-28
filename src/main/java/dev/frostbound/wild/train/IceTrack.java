@@ -78,12 +78,18 @@ public class IceTrack extends Entity {
         return null;
     }
 
-    private static boolean firm(Level level, BlockPos p) {
+    static boolean firm(Level level, BlockPos p) {
         if (!level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) return false;
         for (int k = 0; k < 2; k++) {
             BlockState at = level.getBlockState(p.above(k));
             if (!at.getFluidState().isEmpty() || !at.getCollisionShape(level, p.above(k)).isEmpty() && (k > 0 || !at.is(Blocks.SNOW) || lies(level, p) > 0.4)) return false;
         }
+        return true;
+    }
+
+    /** Is there still ground under all of it, and nothing built on it? */
+    boolean whole(Level level) {
+        for (int which = 0; which < 3; which++) for (BlockPos p : blocks(which)) if (!firm(level, p)) return false;
         return true;
     }
 

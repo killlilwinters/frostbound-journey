@@ -6,6 +6,7 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
+import dev.frostbound.wild.Acts;
 import dev.frostbound.wild.Blows;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * The globe of a {@link Globebearer}, over somebody. It is no block and leaves none: four thin panes and a roof that can be walked into and struck ({@link Pane}), and a picture of glass around them.
  *
  * <p>It only closes where there is firm ground under all of it and nothing in its way; everywhere else it breaks and nobody has come to harm. It is never saved, it never lasts longer than {@link #LONGEST} ticks, and it breaks as
- * soon as he who threw it is gone or nobody is in it. Whoever sits in it is not held by anything but the glass. So there is nothing that could be left over.
+ * soon as he who threw it is gone, the ground under it is, or nobody is in it. Whoever sits in it is not held by anything but the glass. So there is nothing that could be left over.
  */
 public class SnowGlobe extends Entity implements GeoEntity {
     /** From the middle to the outside of the glass, and how high it is. */
@@ -100,7 +101,10 @@ public class SnowGlobe extends Entity implements GeoEntity {
     /** Nothing where the glass is to be, and something to stand on under every part of it: nobody is shut in at the edge of a terrace. */
     static boolean fits(Level level, Vec3 at) {
         AABB room = new AABB(at.x - HALF, at.y + 0.55, at.z - HALF, at.x + HALF, at.y + HIGH, at.z + HALF);
-        if (level.getBlockCollisions(null, room).iterator().hasNext()) return false;
+        return !level.getBlockCollisions(null, room).iterator().hasNext() && firm(level, at);
+    }
+
+    private static boolean firm(Level level, Vec3 at) {
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
             AABB foot = new AABB(at.x + dx * 1.05 - 0.05, at.y - 0.6, at.z + dz * 1.05 - 0.05, at.x + dx * 1.05 + 0.05, at.y + 0.02, at.z + dz * 1.05 + 0.05);
             if (!level.getBlockCollisions(null, foot).iterator().hasNext()) return false;
@@ -171,7 +175,7 @@ public class SnowGlobe extends Entity implements GeoEntity {
         closed++;
         prisoners.removeIf(one -> !one.isAlive() || one.isRemoved() || one.level() != level || !covers(one));
         if (shaking > 0 && --shaking == 0) entityData.set(SHAKEN, false);
-        if (closed > LONGEST || prisoners.isEmpty() && closed > 20) shatter(level, false);
+        if (closed > LONGEST || closed % Acts.ASKED == 0 && !firm(level, to) || prisoners.isEmpty() && closed > 20) shatter(level, false);
     }
 
     /** One shove. It snows in there, and nobody stays on their feet. */
