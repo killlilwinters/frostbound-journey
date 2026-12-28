@@ -54,7 +54,7 @@ public final class ClockworkTrials {
             .thenIdle(3)
             .thenExecute(() -> t.assertTrue(two.acts().is(WindUpHare.SPENT), "The helper has not run down: " + two.acts().now()))
             .thenWaitUntil(() -> t.assertTrue(two.acts().is(WindUpHare.REWOUND) && one.acts().is(WindUpHare.WIND) && two.distanceTo(one) < 2, "The favor is not returned: " + one.acts().now() + ", " + two.acts().now()))
-            .thenWaitUntil(() -> t.assertTrue(one.acts().is(WindUpHare.SPRING) || two.acts().is(WindUpHare.SPRING), "Nobody is glad"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(WindUpHare.CHEER) && two.acts().is(WindUpHare.BOUND), "Nobody is glad: " + one.acts().now() + ", " + two.acts().now()))
             .thenWaitUntil(() -> t.assertFalse(one.acts().busy() || two.acts().busy(), "It never ends"))
             .thenSucceed();
     }
