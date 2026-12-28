@@ -135,11 +135,16 @@ public final class GingerbreadTrials {
         });
         apart(t, man)
             .thenExecute(() -> t.assertTrue(crumbs(t, man).size() == 5, "There are " + crumbs(t, man).size() + " pieces"))
+            .thenWaitUntil(() -> t.assertTrue(man.acts().is(StaleMan.GATHER) && man.isHeap(), "It does not wait for its pieces"))
             .thenWaitUntil(() -> t.assertTrue(man.acts().is(StaleMan.RISE), "It never gets up"))
+            .thenExecute(() -> t.assertTrue(crumbs(t, man).isEmpty() && man.missing() == 0, "It gets up without " + (crumbs(t, man).size() + man.missing()) + " of its pieces"))
             .thenExecute(() -> t.assertTrue(man.position().subtract(pig.position()).dot(way) > 1, "It is not behind him but at " + t.relativePos(man.blockPosition()).toShortString() + ", " + from))
             .thenWaitUntil(() -> t.assertTrue(man.acts().is(StaleMan.EMBRACE), "Its arms stay open"))
             .thenExecute(() -> t.assertTrue(man.missing() == 0 && !man.isHeap() && crumbs(t, man).isEmpty(), "It lacks " + man.missing() + " pieces, " + crumbs(t, man).size() + " are still about"))
             .thenWaitUntil(() -> t.assertTrue(pig.hasEffect(ModEffects.CHILLED) && pig.getHealth() < 40, "It has embraced nobody"))
+            .thenIdle(6)
+            .thenExecute(() -> t.assertTrue(pig.distanceTo(man) < 1.3, "Its arms are closed round nothing, he is " + pig.distanceTo(man) + " away"))
+            .thenWaitUntil(() -> t.assertTrue(pig.distanceTo(man) > 2, "It never lets go"))
             .thenSucceed();
     }
 
@@ -198,7 +203,7 @@ public final class GingerbreadTrials {
         Pig pig = somebody(t, new Vec3(8.5, 2, 7.5));
         StaleMan man = man(t, pig);
         apart(t, man)
-            .thenWaitUntil(() -> t.assertTrue(man.acts().is(StaleMan.RISE) && man.acts().gone() > 16, "It never gets up"))
+            .thenWaitUntil(() -> t.assertTrue(man.acts().is(StaleMan.RISE) && man.acts().gone() > 22, "It never gets up"))
             .thenExecute(() -> pig.setPos(t.absoluteVec(new Vec3(3.5, 2, 3.5))))
             .thenWaitUntil(() -> t.assertTrue(man.acts().is(StaleMan.EMBRACE), "Its arms stay open"))
             .thenWaitUntil(() -> t.assertFalse(man.acts().busy(), "Its arms stay closed"))

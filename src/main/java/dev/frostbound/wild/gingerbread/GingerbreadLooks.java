@@ -108,7 +108,9 @@ public final class GingerbreadLooks {
             GeoRenderers.turn(bones, "leg_l", -Mth.cos(pos) * 0.45F * speed, 0, 0);
             float lift = right != left ? Math.abs(Mth.sin(pos)) * 2.4F * speed : right ? 0 : -8.5F, lean = right == left ? 0 : right ? 0.1F : -0.1F;
             GeoRenderers.turn(bones, "root", 0, 0, roll + lean);
-            if (lift != 0) bones.ifPresent("root", b -> b.setTranslateY(b.getTranslateY() + lift));
+            float[] upright = {1};
+            bones.ifPresent("board", b -> upright[0] = Math.max(0, Mth.cos(b.getRotX())));                             // while it lies there it lies on the ground
+            if (lift != 0) bones.ifPresent("root", b -> b.setTranslateY(b.getTranslateY() + lift * upright[0]));
         }
     }
 

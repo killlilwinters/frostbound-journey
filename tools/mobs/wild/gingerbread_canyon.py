@@ -322,7 +322,8 @@ def stale_man():
     """Cut out with a cutter and never fetched. It is as flat as it was on the tray, its arms stand out to the sides, and what has broken off it in a hundred winters is ice now."""
     r = Rig('stale_man', 128, seed=619, visible=(3, 3))
     root = r.bone('root')
-    torso = root.bone('torso', (0, 10, 0))
+    board = root.bone('board', (0, 0, 0))                                                    # all that stands up; the heap does not
+    torso = board.bone('torso', (0, 10, 0))
 
     def chest(f):
         dough(f)
@@ -363,7 +364,7 @@ def stale_man():
         arm.cube((sx * 15.5 - .5, 15, -2), (1, 3, 4), clear if sx < 0 else dough, share=f'tip_{side}', inflate=.1)
         for k, (x, long) in enumerate(((7, 2), (9, 3), (12, 4), (14, 2)) if sx > 0 else ((6, 2), (8, 4), (11, 2), (13, 3))):          # what ran down has frozen as it hung
             arm.cube((sx * x - .5, 14 - long, (-1, .3, -.6, .5)[k] - .5), (1, long, 1), lambda f: f.material(ICE[2:], grain=.5, fall=-1.2).alpha(205), share=f'icicle_{long}', inflate=-.14)
-        leg = root.bone(f'leg_{side}', (sx * 2.6, 10, 0), (0, 0, -sx * 7))
+        leg = board.bone(f'leg_{side}', (sx * 2.6, 10, 0), (0, 0, -sx * 7))
         leg.cube((sx * 2.8 - 2.5, 1, -2), (5, 9, 4), lambda f: (dough(f), spill(f, 'front', ((1, 6), (2, 6), (4, 6), (0, 7)))), share='leg_' + side, inflate=.05)
         leg.cube((sx * 2.8 - 3, .2, -2), (6, 2, 4), clear if sx > 0 else dough, share='foot_' + side)
 
@@ -408,36 +409,47 @@ def moves_of_the_stale_man(r):
     a.rot('leg_r', (0, NONE), (.95, NONE), (1.25, (0, 0, 55)), (1.4, (0, 0, 60))).rot('leg_l', (0, NONE), (.95, NONE), (1.25, (0, 0, -55)), (1.4, (0, 0, -60)))
     a.pos('leg_r', (0, NONE), (1.0, NONE), (1.3, (0, -4.5, 0)), (1.4, (0, -5, 0))).pos('leg_l', (0, NONE), (1.0, NONE), (1.3, (0, -4.5, 0)), (1.4, (0, -5, 0)))
     for bone in whole:
-        a.scale(bone, (0, WHOLE), (1.22, WHOLE), (1.36, (.5, .5, .5)), (1.38, NONE), (1.4, NONE))
-    a.scale('heap', (0, NONE), (1.18, NONE), (1.32, (1.25, .7, 1.25)), (1.4, WHOLE))
+        a.scale(bone, (0, WHOLE), (1.12, WHOLE), (1.34, (.3, .3, .4)), (1.38, NONE), (1.4, NONE))
+    a.scale('heap', (0, NONE), (1.06, NONE), (1.28, (1.2, .75, 1.2)), (1.4, WHOLE))
 
     # the heap runs: every piece of it hops by itself
     a = act('misc.run', .4, True, heap=True)
     for k in range(5):
-        a.wave(f'bit_{k}', (0, 1.3, 0), base=(0, 1.3, 0), phase=k * .23, channel='position', steps=8)
-        a.wave(f'bit_{k}', (14, 0, 11), phase=k * .23 + .2, steps=8)
+        a.wave(f'bit_{k}', (0, 1.7, 0), base=(0, 1.7, 0), phase=k * .23, channel='position', steps=8)
+        a.wave(f'bit_{k}', (24, 0, 18), phase=k * .23 + .2, steps=8)
 
-    # one piece on top of the other, in the wrong order at first; and then the arms go wide open
-    a = act('attack.rise', 1.4)
-    a.scale('heap', (0, WHOLE), (.12, (1.1, .6, 1.1)), (.4, (.7, .5, .7)), (.5, NONE), (1.4, NONE))
-    for k, bone in enumerate(('leg_r', 'leg_l')):
-        t = .1 + .1 * k
-        a.scale(bone, (0, NONE), (t, NONE), (t + .06, (.9, .5, .9)), (t + .18, (1, 1.12, 1)), (t + .26, WHOLE), (1.4, WHOLE))
-    a.scale('torso', (0, NONE), (.3, NONE), (.36, (.9, .6, .9)), (.5, WHOLE), (1.4, WHOLE))
-    a.pos('torso', (0, (0, -7, 0)), (.3, (0, -7, 0)), (.46, (0, 2.5, 0)), (.56, (0, -.6, 0)), (.62, NONE), (1.4, NONE))
-    a.rot('torso', (0, NONE), (.62, NONE), (1.05, (-9, 0, 0)), (1.4, (-11, 0, 0)))
-    a.scale('head', (0, NONE), (.62, NONE), (.66, WHOLE), (1.4, WHOLE)).pos('head', (0, (0, 9, 0)), (.62, (0, 9, 0)), (.76, (0, -1, 0)), (.84, NONE), (1.4, NONE))
-    a.rot('head', (0, (0, 170, 0)), (.76, (0, 170, 0)), (.92, (0, 170, 0)), (1.08, (0, -8, 0)), (1.16, NONE), (1.4, (6, 0, 0)))                       # the wrong way round, and it notices
-    for side, sx, t in (('r', 1, .5), ('l', -1, .58)):
-        a.scale(f'arm_{side}', (0, NONE), (t, NONE), (t + .08, (.5, 1.2, 1.2)), (t + .18, WHOLE), (1.4, WHOLE))
-        a.rot(f'arm_{side}', (0, (0, 0, -sx * 40)), (t + .18, (0, 0, -sx * 30)), (1.05, (0, sx * 26, sx * 8)), (1.4, (0, sx * 32, sx * 10)))
+    # it lies there and waits for the rest, and does not lie quite still
+    a = act('misc.gather', .8, True, heap=True)
+    lying = (-90, 0, 0), (0, 2.1, -6)                                                       # so that nothing has to come down from above when it is seen again
+    a.rot('board', (0, lying[0]), (.8, lying[0])).pos('board', (0, lying[1]), (.8, lying[1]))
+    for k in range(5):
+        a.wave(f'bit_{k}', (0, .35, 0), base=(0, .35, 0), phase=k * .23, channel='position', steps=8)
+        a.wave(f'bit_{k}', (5, 0, 4), phase=k * .23 + .2, steps=8)
 
-    # it has waited so long for somebody
-    a = act('attack.embrace', .8)
-    a.rot('torso', (0, (-11, 0, 0)), (.06, (-14, 0, 0)), (.16, (17, 0, 0)), (.42, (15, 0, 0)), (.8, NONE))
-    a.rot('head', (0, (6, 0, 0)), (.16, (12, 0, 0)), (.42, (12, 0, 14)), (.8, NONE))
+    # the heap comes apart into a man who lies on his back. He gets up without bending anything, puts his head right, and then the arms go wide open
+    a = act('attack.rise', 1.6)
+    a.scale('heap', (0, WHOLE), (.14, (1.08, .85, 1.08)), (.42, (1.15, .3, 1.15)), (.5, NONE), (1.6, NONE))
+    board = lambda t: -90 * (1 - min(1, max(0, (t - .56) / .44)) ** 2 * (3 - 2 * min(1, max(0, (t - .56) / .44))))          # degrees
+    times = [round(.55 + .05 * k, 2) for k in range(10)]
+    a.rot('board', (0, lying[0]), *[(t, (board(t), 0, 0)) for t in times], (1.07, (5, 0, 0)), (1.16, (-1.5, 0, 0)), (1.24, NONE), (1.6, NONE))
+    a.pos('board', (0, lying[1]), *[(t, (0, 2.1 * float(np.sin(np.radians(-board(t)))), board(t) / 15)) for t in times], (1.6, NONE))
+    for bone in whole:
+        a.scale(bone, (0, (.45, .45, .8)), (.3, WHOLE), (1.6, WHOLE))
+    a.pos('torso', (0, (0, -8, 0)), (.1, (0, -8, 0)), (.34, (0, .8, 0)), (.44, NONE), (1.6, NONE)).rot('torso', (0, NONE), (1.22, NONE), (1.5, (-11, 0, 0)), (1.6, (-11, 0, 0)))
+    a.pos('head', (0, (0, -9, 0)), (.18, (0, -9, 0)), (.42, (0, 1, 0)), (.5, NONE), (1.6, NONE))
+    a.rot('head', (0, (0, 0, 40)), (.18, (0, 0, 40)), (.42, (0, 0, 26)), (1.1, (0, 0, 26)), (1.17, (0, 0, -4)), (1.24, NONE), (1.6, (6, 0, 0)))
+    for side, sx, t in (('r', 1, .14), ('l', -1, .2)):
+        a.pos(f'arm_{side}', (0, (sx * 9, 0, 0)), (t, (sx * 9, 0, 0)), (t + .24, (-sx * .8, 0, 0)), (t + .32, NONE), (1.6, NONE))
+        a.rot(f'arm_{side}', (0, (0, 0, -sx * 34)), (t, (0, 0, -sx * 34)), (t + .28, (0, 0, -sx * 9)), (1.24, (0, 0, -sx * 9)), (1.48, (0, sx * 35, sx * 11)), (1.6, (0, sx * 32, sx * 10)))
+        a.pos(f'leg_{side}', (0, (sx * 1.6, 3, 0)), (.08, (sx * 1.6, 3, 0)), (.32, NONE), (1.6, NONE))
+
+    # it has waited so long for somebody. It draws back a little, comes, and does not let go at once
+    a = act('attack.embrace', 1.2)
+    a.rot('torso', (0, (-11, 0, 0)), (.12, (-18, 0, 0)), (.4, (16, 0, 0)), (.58, (12, 0, 0)), (.75, (15, 0, 0)), (.92, (-5, 0, 0)), (1.2, NONE))
+    a.rot('head', (0, (6, 0, 0)), (.12, (-4, 0, 0)), (.4, (10, 0, 6)), (.58, (12, 0, 16)), (.75, (12, 0, 16)), (.95, (-4, 0, 0)), (1.2, NONE))
     for side, sx in (('r', 1), ('l', -1)):
-        a.rot(f'arm_{side}', (0, (0, sx * 32, sx * 10)), (.06, (0, sx * 38, sx * 10)), (.16, (0, -sx * 84, sx * 2)), (.42, (0, -sx * 80, sx * 2)), (.8, (0, 0, -sx * 9)))
+        a.rot(f'arm_{side}', (0, (0, sx * 32, sx * 10)), (.13, (0, sx * 46, sx * 12)), (.4, (0, -sx * 80, sx * 2)), (.58, (0, -sx * 87, sx * 2)), (.75, (0, -sx * 80, sx * 2)), (.92, (0, sx * 14, sx * 4)),
+              (1.2, (0, 0, -sx * 9)))
 
 
 def stale_crumb():
