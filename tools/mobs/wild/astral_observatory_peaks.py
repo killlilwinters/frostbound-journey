@@ -99,6 +99,7 @@ def stargazing_marmot():
 
 # sitting up: what every bone does then
 UPRIGHT = {'body': (-78, 0, 0), 'neck': (78, 0, 0), 'arm_r': (58, 0, -6), 'arm_l': (58, 0, 6), 'tail': (16, 0, 0)}
+LEAN = 4                                                                                   # how far they lean toward where it is
 FORWARD = (0, 0, -2.6)                                                                     # and the hind feet come out in front
 FIRST, FROM, TO, HIGH, LOW = .5, -48, 48, 48, 28                                           # the star: when the heads have found it, from where to where, how high at most and at least. WatchedStar.java knows them too
 
@@ -139,26 +140,30 @@ def marmot_moves(r):
     still(a, 'head', (0, none), (FIRST * .3, (-6, FROM * .25, 0)), (FIRST * .7, (-22, FROM * .8, 0)), *[(t, (-LOW - (HIGH - LOW) * math.sin(math.pi * u), FROM + (TO - FROM) * u, 0)) for t, u in path])
     a.rot('ear_r', (0, none), (3.1, none), (3.2, (0, 0, -18)), (3.3, none), (8.5, none))
     a.wave('body', (1.2, 0, 0), base=UPRIGHT['body'], cycles=3)
+    still(a, 'root', (0, none), (FIRST, (0, 0, -LEAN)), *[(t, (0, 0, LEAN * (2 * u - 1))) for t, u in path[1:]])                                  # and they lean after it
 
     after = (-LOW, TO, 0)
-    a = r.anim('misc.hold', 1.0, True)                                                     # one of them still looks at where it was
+    a = r.anim('misc.hold', 2.0, True)                                                     # one of them still looks at where it was
     for bone, turn in UPRIGHT.items():
-        a.rot(bone, (0, turn), (1, turn))
+        a.rot(bone, (0, turn), (2, turn))
     for leg in ('leg_hr', 'leg_hl'):
-        a.pos(leg, (0, FORWARD), (1, FORWARD))
-    a.rot('head', (0, after), (1, after))
+        a.pos(leg, (0, FORWARD), (2, FORWARD))
+    a.wave('body', (1.2, 0, 0), base=UPRIGHT['body']).wave('head', (1.5, 1, 0), base=after).rot('root', (0, (0, 0, LEAN)), (2, (0, 0, LEAN)))
+    a.rot('ear_l', (0, none), (1.2, none), (1.3, (0, 0, 18)), (1.42, none), (2, none))
 
-    a = r.anim('misc.where', 2.2, 'hold_on_last_frame')                                    # it was there. It is not there
+    a = r.anim('misc.where', 2.6, 'hold_on_last_frame')                                    # it was there. It is not there
     upright(a)
-    still(a, 'head', (0, after), (.2, (-LOW - 8, TO + 4, 0)), (.45, (-LOW - 8, TO + 4, 0)), (.6, (-30, 20, 0)), (.75, (-30, 34, 0)), (.95, (0, 0, 0)), (1.1, (0, 62, 0)), (1.45, (0, 62, 0)), (1.65, (0, -62, 0)), (2.0, (0, -62, 0)), (2.2, none))
+    still(a, 'head', (0, after), (.2, (-LOW - 8, TO + 4, 0)), (.45, (-LOW - 8, TO + 4, 0)), (.65, (-31, 24, 0)), (.85, (-31, 37, 0)), (1.02, (-14, 30, 0)), (1.12, (-8, 34, 0)), (1.3, (0, 62, 0)), (1.6, (0, 60, 0)), (1.8, (-5, 12, 0)), (1.9, (-5, 6, 0)), (2.1, (0, -60, 0)), (2.36, (0, -58, 0)), (2.6, none))
+    still(a, 'root', (0, (0, 0, LEAN)), (.45, (0, 0, LEAN + 1)), (1.1, none), (2.6, none))
     for side, sx in (('r', 1), ('l', -1)):
         still(a, f'ear_{side}', (0, none), (.2, (0, 0, 16 * sx)), (.95, (0, 0, 16 * sx)), (1.1, none))
-        still(a, f'arm_{side}', (0, (58, 0, -6 * sx)), (1.2, (58, 0, -6 * sx)), (1.35, (40, 0, -24 * sx)), (1.8, (40, 0, -24 * sx)), (2.0, (58, 0, -6 * sx)))
+        still(a, f'arm_{side}', (0, (58, 0, -6 * sx)), (1.3, (58, 0, -6 * sx)), (1.6, (40, 0, -24 * sx)), (2.2, (40, 0, -24 * sx)), (2.5, (58, 0, -6 * sx)))
 
-    a = r.anim('misc.alone', 2.0, 'hold_on_last_frame')                                    # and one of them has not noticed
+    a = r.anim('misc.alone', 2.2, 'hold_on_last_frame')                                    # and one of them has not noticed
     upright(a)
-    still(a, 'head', (0, after), (.55, (-LOW - 6, TO + 4, 0)), (.75, (-8, 66, 0)), (1.1, (-4, 66, 0)), (1.25, (-4, -66, 0)), (1.65, (-4, -66, 0)), (1.75, (-10, 0, 0)), (1.8, (4, 0, 0)), (2.0, none))
-    still(a, 'root', (0, none), (1.7, none), (1.78, (0, 1.4, 0)), (1.88, none), channel='pos')
+    still(a, 'head', (0, after), (.55, (-LOW - 6, TO + 4, 0)), (.82, (-8, 66, 0)), (1.12, (-4, 64, 0)), (1.3, (-8, 14, 0)), (1.38, (-8, 8, 0)), (1.58, (-4, -66, 0)), (1.84, (-4, -64, 0)), (2.0, (-12, 0, 0)), (2.1, (4, 0, 0)), (2.2, none))
+    still(a, 'root', (0, (0, 0, LEAN)), (.55, (0, 0, LEAN)), (1.0, none), (2.2, none))
+    still(a, 'root', (0, none), (1.88, none), (1.98, (0, 1.6, 0)), (2.1, none), channel='pos')
 
     a = r.anim('misc.whistle', 1.3, 'hold_on_last_frame')
     upright(a)
@@ -298,10 +303,15 @@ def orrery_moves(r):
     a.rot('meridian', (0, none), (3, (0, 100, 0)), (3.2, (0, 97, 0)), (6, (0, 190, 0)), (9, (0, 285, 0)), (9.15, (0, 282, 0)), (12, (0, 360, 0)))
     a.wave('ecliptic', (2.5, 0, 0), cycles=2).wave('pointer', (3, 4, 0), cycles=3)
 
-    a = r.anim('misc.wind', 1.5, 'hold_on_last_frame')                                     # back, back, like a spring. Then it lets go
+    a = r.anim('misc.wind', 1.5, 'hold_on_last_frame')                                     # back, back, like a spring, a tooth at a time: one with every tick one hears. Then it lets go
     a.dense = True
-    ticks = [(k * .1) for k in range(16)]
-    back = [-70 * math.sin(min(t / 1.1, 1) * math.pi / 2) + 5 * math.sin(t * 40) * (.3 < t < 1.1) + max(0, t - 1.1) * 260 for t in ticks]
+    ticks = [(k * .05) for k in range(31)]
+
+    def wound(t):
+        tooth, on = divmod(min(t, 1.1999), .3)
+        pull = min(on / .15, 1)
+        return -18 * (tooth + pull * pull * (3 - 2 * pull)) + 2.5 * max(0, min((on - .15) / .15, 1)) * (t < 1.1) + 325 * max(0, t - 1.1) ** 2        # it leaves the spring as fast as misc.orbit begins
+    back = [wound(t) for t in ticks]
     still(a, 'meridian', *[(t, (0, v, 0)) for t, v in zip(ticks, back)])
     still(a, 'ecliptic', (0, none), (1.1, (-14, 0, 0)), (1.3, (8, 0, 0)), (1.5, none))
     still(a, 'pointer', (0, none), (.3, (-14, 0, 0)), (.4, (-10, 0, 0)), (1.1, (-14, 0, 0)), (1.3, (6, 0, 0)), (1.5, none))
@@ -322,10 +332,10 @@ def orrery_moves(r):
     shake = [(k * .1, (0, 0, 1.5 * (k / 35) ** 2 * (-1) ** k)) for k in range(36)]
     still(a, 'root', *shake)
 
-    last, wheel, hand = keys[-1][1] % 360, -(keys[-1][1] - start) * .45 % 180, (keys[-1][1] - start) % 360
+    last, wheel, hand = keys[-1][1] % 360, -(keys[-1][1] - start) * .45 % 360, (keys[-1][1] - start) % 360
     a = r.anim('misc.fling', 1.2, 'hold_on_last_frame')                                    # and it lets go of everything
     still(a, 'meridian', (0, (0, last, 0)), (.1, (0, last + 30, 0)), (.3, (0, last - 12, 0)), (1.2, (0, 360, 0)))
-    still(a, 'wheel', (0, (0, wheel, 0)), (.12, (0, wheel + 10, 0)), (.9, (0, 180 if wheel > 90 else 0, 0)))
+    still(a, 'wheel', (0, (0, wheel, 0)), (.12, (0, wheel - 24, 0)), (1.05, (0, 0 if wheel > 110 else -360, 0)))           # on in the same direction, slower and slower, until it stands as it stood
     still(a, 'ecliptic', (0, (24, 0, 0)), (.1, (-16, 0, 0)), (.35, (8, 0, 0)), (1.2, none))
     still(a, 'pointer', (0, (0, hand, 0)), (.15, (-18, hand + 40, 0)), (1.0, (0, 360, 0)))
     for ring in ('meridian', 'ecliptic'):
