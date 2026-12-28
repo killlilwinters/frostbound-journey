@@ -2,6 +2,7 @@ package dev.frostbound.wild.crystal;
 
 import dev.frostbound.wild.Act;
 import dev.frostbound.wild.Blows;
+import dev.frostbound.wild.Errand;
 import dev.frostbound.wild.WildMonster;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
@@ -30,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  * since. Its light goes from crystal to crystal, through three lenses, and comes out in three colors ({@link Zigzag}). Stand between them, break a crystal on the way, or strike a lens and send the light home.
  */
 public class Prism extends WildMonster {
-    static final Act FOCUS = Act.still("misc.focus", 36), BURN = Act.still("misc.burn", 36), GATHER = Act.still("misc.gather", 16), DAZED = Act.still("misc.dazed", 60), FLICK = Act.moving("attack.flick", 14);
+    static final Act FOCUS = Act.still("misc.focus", 36), BURN = Act.still("misc.burn", 36), GATHER = Act.still("misc.gather", 24), DAZED = Act.still("misc.dazed", 60), FLICK = Act.moving("attack.flick", 14);
     /** The light goes out a little before the act is over, so that the lenses have time to come home. */
     private static final int OUT = 31;
 
@@ -63,6 +64,11 @@ public class Prism extends WildMonster {
     /** Where its light comes from. */
     Vec3 heart() { return position().add(0, 1.2, 0); }
 
+    /** Where one of its lenses is when it lets go of it, and where it takes it back: at the end of its arm, a block from the heart. */
+    Vec3 arm(int k) { return heart().add(Vec3.directionFromRotation(0, armYaw(k))); }
+
+    float armYaw(int k) { return yBodyRot - 120 * (k + 1); }
+
     @Nullable Zigzag light() { return light; }
 
     @Override
@@ -92,12 +98,28 @@ public class Prism extends WildMonster {
         return true;
     }
 
+    /** Somebody to send its light to, and every crystal on the way. Broken, the light goes astray for a moment, and then it goes out. While it is dazed it may fall as far as it likes. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (act == DAZED) return true;
+        if (act != FOCUS && act != BURN) return super.goesOn(level, act, gone);
+        LivingEntity target = getTarget();
+        return light != null && !light.isLost(level) && target != null && target.isAlive() && target.level() == level;
+    }
+
+    /** Its lenses are still out there: it takes them back. */
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        put(level);
+        if (act == FOCUS || act == BURN) acts().start(GATHER);
+    }
+
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         LivingEntity target = getTarget();
         if (act == FOCUS) {
             if (light == null) return;
-            face(target == null ? light.lens() : target.position());
+            Errand.turn(this, target == null ? light.lens() : target.position());
             light.announce(level, gone, target);
             if (gone % 6 == 0) level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 1.2, getZ(), 2, 0.5, 0.5, 0.5, 0);
         } else if (act == BURN) {
@@ -114,12 +136,6 @@ public class Prism extends WildMonster {
         }
     }
 
-    private void face(Vec3 to) {
-        float yaw = (float) Math.toDegrees(Math.atan2(to.z - getZ(), to.x - getX())) - 90;
-        setYRot(yaw);
-        yBodyRot = yHeadRot = yaw;
-    }
-
     @Override
     public void onActEnd(ServerLevel level, Act act) {
         if (act == FOCUS) acts().start(BURN);
@@ -131,7 +147,7 @@ public class Prism extends WildMonster {
 
     /** Out with it, and with everything that belongs to it. */
     private void put(ServerLevel level) {
-        if (light != null) light.end();
+        if (light != null) light.end(level);
         light = null;
     }
 

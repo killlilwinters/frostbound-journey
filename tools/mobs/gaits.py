@@ -271,8 +271,10 @@ def _(g): pass
 
 @gait('geode_tortoise')
 def _(g):
-    pos, speed = walks(1.1, 1.5)
-    for k, leg in enumerate(('hr', 'fr', 'hl', 'fl')): g.turn('leg_' + leg, cos(pos - k * PI / 2) * .6 * speed)
+    pos, speed = walks(2, 3.5)
+    for k, leg in enumerate(('hr', 'fr', 'hl', 'fl')):
+        g.turn('leg_' + leg, cos(pos - k * PI / 2) * .62 * speed)
+        g.lift('leg_' + leg, most(0, sin(pos - k * PI / 2)) * .9 * speed)
     g.turn('body', 0, 0, sin(pos) * .05 * speed)
     g.turn('neck', sin(pos * 2) * .08 * speed)
 
@@ -429,10 +431,10 @@ def _(g):
 
 @gait('bauble_hermit')
 def _(g):
-    pos, speed = walks(1.3, 1.6)
+    pos, speed = walks(2.2, 2)
     for k in range(3):
         phase = pos + k * PI
-        swing = cos(phase) * .35 * speed
+        swing = cos(phase) * .5 * speed
         g.turn('leg_%dr' % k, 0, swing, most(0, sin(phase)) * .45 * speed)
         g.turn('leg_%dl' % k, 0, swing, most(0, sin(phase + PI)) * -.45 * speed)
     g.turn('body', 0, 0, sin(pos) * .05 * speed)
