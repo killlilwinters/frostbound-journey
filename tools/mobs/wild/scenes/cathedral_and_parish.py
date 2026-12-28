@@ -144,7 +144,7 @@ def downspout():
     stands = 130 * TICK
     ice_wall(cells, stands)
     s = Stage('downspout', 19.6, {'yaw': -16, 'pitch': 15, 'zoom': 1.1}, [(SNOW, (-8, -1, -5), (16, 1, 11)), (STONE, (-6, 0, -1), (2, 3, 3)), (STONE, (-7, 0, 0), (1, 5, 4)), (STONE, (-7, 5, 1), (1, 1, 2)), (STONE, (-3, 0, 4), (4, 1, 1)),
-                                                                   ('frostbound:carved_gothic_pillar', (1, 0, 4), (1, 4, 1)), ('frostbound:crimson_frost_rose', (-4, 0, 3), (1, 1, 1)), ('frostbound:crimson_frost_rose', (4, 0, 4), (1, 1, 1))])
+                                                                   ('frostbound:carved_gothic_pillar', (2, 0, 4), (1, 4, 1)), ('frostbound:crimson_frost_rose', (-4, 0, 3), (1, 1, 1)), ('frostbound:crimson_frost_rose', (4, 0, 4), (1, 1, 1))])
     rng = random.Random(9)
     wet, water = ('dfeaec', 'c4d9da', 'eef4f4'), ('c4d9da', 'a9c4c8', 'e4f1f0')
     mouth = [S[0] + 1.3, S[1] + .72, S[2]]
