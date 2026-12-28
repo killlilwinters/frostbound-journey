@@ -64,8 +64,11 @@ public final class MusicBoxTrials {
         FiddleCricket first = all.getFirst();
         Set<Act> seen = new HashSet<>();
         Concert[] concert = {null};
+        int[] put = {0};
         t.onEachTick(() -> {
             for (FiddleCricket one : all) if (one.acts().now() != null) seen.add(one.acts().now());
+            Concert now = concert[0];
+            if (now != null && now.part() != Concert.Part.GATHER && now.part() != Concert.Part.BOW && now.band.size() == 4 && all.stream().anyMatch(one -> !one.acts().busy())) put[0]++;
         });
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(all.stream().allMatch(FiddleCricket::onGround), "They hang in the air"))
@@ -87,9 +90,9 @@ public final class MusicBoxTrials {
             .thenWaitUntil(() -> t.assertTrue(all.stream().noneMatch(one -> one.acts().busy() || one.concert != null), "They never stop bowing:" + acts(all)))
             .thenExecute(() -> {
                 for (Act act : new Act[] {FiddleCricket.TUNE, FiddleCricket.PLAY, FiddleCricket.LOOK, FiddleCricket.LAST, FiddleCricket.BOW, FiddleCricket.TUNE_LATE, FiddleCricket.COUNT, FiddleCricket.DREAM,
-                    FiddleCricket.START,
-                    FiddleCricket.TING, FiddleCricket.PROUD, FiddleCricket.BOW_LATE}) t.assertTrue(seen.contains(act), "Nobody has done " + act.animation());
+                    FiddleCricket.START, FiddleCricket.SECOND, FiddleCricket.BASS, FiddleCricket.TING, FiddleCricket.PROUD, FiddleCricket.BOW_LATE}) t.assertTrue(seen.contains(act), "Nobody has done " + act.animation());
                 t.assertFalse(seen.contains(FiddleCricket.HUSH), "Somebody has frightened them");
+                t.assertTrue(put[0] == 0, "They put their fiddles away in the middle of it, for " + put[0] + " ticks");
                 t.assertFalse(first.inTheMood(), "They cannot get enough of it");
             })
             .thenSucceed();
@@ -113,7 +116,7 @@ public final class MusicBoxTrials {
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(all.stream().allMatch(FiddleCricket::onGround), "They hang in the air"))
             .thenExecute(() -> t.assertTrue(all.getFirst().perform(t.getLevel()), "They do not find a place"))
-            .thenWaitUntil(() -> t.assertTrue(all.get(1).acts().is(FiddleCricket.PLAY) || all.get(2).acts().is(FiddleCricket.PLAY), "They do not play:" + acts(all)))
+            .thenWaitUntil(() -> t.assertTrue(all.stream().anyMatch(one -> one.acts().is(FiddleCricket.PLAY)), "They do not play:" + acts(all)))
             .thenIdle(20)
             .thenExecute(() -> all.get(1).hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 1))
             .thenIdle(2)
@@ -297,7 +300,7 @@ public final class MusicBoxTrials {
         t.startSequence()
             .thenIdle(3)
             .thenExecute(() -> turn(t, prima))
-            .thenWaitUntil(() -> t.assertTrue(prima.acts().is(FrozenPrima.SLOW), "She turns for ever"))
+            .thenWaitUntil(() -> t.assertTrue(prima.turns() && prima.acts().gone() >= FrozenPrima.PLAYS, "She does not get slower"))
             .thenWaitUntil(() -> t.assertTrue(prima.acts().is(FrozenPrima.DOWN) && !prima.isWound(), "She does not run down"))
             .thenWaitUntil(() -> t.assertTrue(prima.isWound() && !prima.acts().busy() && prima.onGround(), "She never recovers: " + prima.acts().now()))
             .thenSucceed();

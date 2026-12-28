@@ -80,7 +80,9 @@ public final class SolsticeLooks {
 
     /** The rings turn, each at its own pace and all the same way round, and never stop. In the middle hangs what it has taken. */
     private static final class SwirlRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderers.Walker<TheUnanswered, R> {
-        private static final DataTicket<Float> SPIN = DataTicket.create("frostbound_swirl_spin", Float.class), WIDE = DataTicket.create("frostbound_swirl_open", Float.class);
+        private static final DataTicket<Float> SPIN = DataTicket.create("frostbound_swirl_spin", Float.class), WIDE = DataTicket.create("frostbound_swirl_open", Float.class), COMES = DataTicket.create("frostbound_swirl_comes", Float.class);
+        /** So many ticks a thing takes from the hand it was in to the middle. */
+        private static final float FLIES = 9;
         private static final DataTicket<ItemStackRenderState> THING = DataTicket.create("frostbound_swirl_thing", ItemStackRenderState.class);
         private final ItemModelResolver items;
 
@@ -95,6 +97,7 @@ public final class SolsticeLooks {
             state.addGeckolibData(SPIN, swirl.spin(partialTick));
             float open = swirl.acts().is(TheUnanswered.OPEN) ? Math.clamp(Math.min(swirl.acts().gone() + partialTick, 31 - swirl.acts().gone() - partialTick) / 6, 0.0F, 1.0F) : 0;
             state.addGeckolibData(WIDE, open);
+            state.addGeckolibData(COMES, swirl.acts().is(TheUnanswered.SNATCH) ? Mth.smoothstep(Math.clamp((swirl.acts().gone() + partialTick) / FLIES, 0.0F, 1.0F)) : 1);
             ItemStackRenderState thing = new ItemStackRenderState();
             items.updateForTopItem(thing, swirl.shown(), ItemDisplayContext.FIXED, swirl.level(), null, swirl.getId());
             state.addGeckolibData(THING, thing);
@@ -116,11 +119,13 @@ public final class SolsticeLooks {
         public void submit(R state, PoseStack pose, SubmitNodeCollector nodes, CameraRenderState camera) {
             super.submit(state, pose, nodes, camera);
             ItemStackRenderState thing = state.getGeckolibData(THING);
-            Float spin = state.getGeckolibData(SPIN), wide = state.getGeckolibData(WIDE);
-            if (thing == null || thing.isEmpty() || spin == null || wide == null) return;
+            Float spin = state.getGeckolibData(SPIN), wide = state.getGeckolibData(WIDE), comes = state.getGeckolibData(COMES);
+            if (thing == null || thing.isEmpty() || spin == null || wide == null || comes == null) return;
+            float left = 1 - comes, yaw = state.bodyRot * Mth.DEG_TO_RAD;
             pose.pushPose();
-            pose.translate(0, 1.0 + 0.12 * wide, 0);
+            pose.translate(-Mth.sin(yaw) * left * 1.1F, 1.0 + 0.12 * wide + Mth.sin(comes * Mth.PI) * 0.5F, Mth.cos(yaw) * left * 1.1F);
             pose.rotateDegrees(Axis.YP, -spin * 0.3F);
+            pose.rotateDegrees(Axis.ZP, left * 220);
             float size = 0.62F + 0.2F * wide;
             pose.scale(size, size, size);
             thing.submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);

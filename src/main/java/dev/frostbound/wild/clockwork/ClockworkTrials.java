@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -42,10 +43,15 @@ public final class ClockworkTrials {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
         wall(t, Blocks.STONE, 8, 4, 10);
         WindUpHare one = t.spawn(ClockworkLife.WIND_UP_HARE.get(), new BlockPos(4, 2, 7)), two = t.spawn(ClockworkLife.WIND_UP_HARE.get(), new BlockPos(11, 2, 7));
+        double[] high = {0};
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(one.onGround() && two.onGround(), "They hang in the air"))
             .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It finds no room for three hops"))
-            .thenWaitUntil(() -> t.assertTrue(one.acts().is(WindUpHare.STUCK), "It does not run down"))
+            .thenWaitUntil(() -> {
+                high[0] = Math.max(high[0], one.getY() - t.absolutePos(BlockPos.ZERO).getY() - 2);
+                t.assertTrue(one.acts().is(WindUpHare.STUCK), "It does not run down");
+            })
+            .thenExecute(() -> t.assertTrue(high[0] > 0.15, "It hops only " + high[0] + " blocks high"))
             .thenWaitUntil(() -> {
                 t.assertTrue(one.acts().is(WindUpHare.WOUND), "Nobody winds it up: the other is at " + t.relativePos(two.blockPosition()).toShortString());
                 t.assertTrue(two.acts().is(WindUpHare.WIND) && two.distanceTo(one) < 2, "It is wound up from " + two.distanceTo(one) + " blocks away");
@@ -54,7 +60,7 @@ public final class ClockworkTrials {
             .thenIdle(3)
             .thenExecute(() -> t.assertTrue(two.acts().is(WindUpHare.SPENT), "The helper has not run down: " + two.acts().now()))
             .thenWaitUntil(() -> t.assertTrue(two.acts().is(WindUpHare.REWOUND) && one.acts().is(WindUpHare.WIND) && two.distanceTo(one) < 2, "The favor is not returned: " + one.acts().now() + ", " + two.acts().now()))
-            .thenWaitUntil(() -> t.assertTrue(one.acts().is(WindUpHare.SPRING) || two.acts().is(WindUpHare.SPRING), "Nobody is glad"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(WindUpHare.CHEER) && two.acts().is(WindUpHare.BOUND), "Nobody is glad: " + one.acts().now() + ", " + two.acts().now()))
             .thenWaitUntil(() -> t.assertFalse(one.acts().busy() || two.acts().busy(), "It never ends"))
             .thenSucceed();
     }
@@ -101,6 +107,8 @@ public final class ClockworkTrials {
         jumps.setNoGravity(true);
         List<String> faults = new ArrayList<>();
         boolean[] seen = new boolean[2];
+        boolean[] looked = {false};
+        float[] yaw = {0};
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(jack.onGround(), "He hangs in the air"))
             .thenExecute(() -> jack.setNoAi(true))                                                                 // or he begins by himself while everybody is still waiting
@@ -112,7 +120,20 @@ public final class ClockworkTrials {
             })
             .thenWaitUntil(() -> t.assertTrue(jack.acts().is(FrozenJack.HOURS), "He misses his beat"))
             .thenExecute(() -> t.assertTrue(jack.acts().gone() < 2 && Math.floorMod(t.getLevel().getGameTime(), FrozenJack.BEAT) < 2, "He begins beside the beat: " + t.getLevel().getGameTime() % FrozenJack.BEAT))
-            .thenExecuteFor(23, () -> { if (Ringing.rings(stands)) faults.add("He strikes before the third beat"); })
+            .thenExecute(() -> yaw[0] = jack.yBodyRot)
+            .thenExecuteFor(23, () -> {
+                float turned = Math.abs(Mth.wrapDegrees(jack.yBodyRot - yaw[0]));
+                yaw[0] = jack.yBodyRot;
+                if (turned > 37) faults.add("he jumps round by " + turned + " degrees");
+                if (Ringing.rings(stands)) faults.add("He strikes before the third beat");
+                LivingEntity meant = jack.getTarget();                                                             // of two who stand equally near he may choose the other one
+                if (jack.acts().gone() != FrozenJack.BEAT - 3) return;
+                looked[0] = meant != null;
+                if (meant == null) return;
+                Vec3 to = meant.position().subtract(jack.position());
+                float off = Math.abs(Mth.wrapDegrees((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90 - jack.yBodyRot));
+                if (off > 10) faults.add("he looks " + off + " degrees past " + (meant == stands ? "whoever stands there" : meant == jumps ? "whoever jumps" : "whoever hides"));
+            })
             .thenExecuteFor(70, () -> {
                 if (Ringing.rings(stands)) seen[held(stands) ? 1 : 0] = true;
                 if (Ringing.rings(jumps)) faults.add("the ring reaches whoever is in the air");
@@ -120,6 +141,7 @@ public final class ClockworkTrials {
             })
             .thenExecute(() -> {
                 t.assertTrue(faults.isEmpty(), String.join(", ", faults));
+                t.assertTrue(looked[0], "He turns to nobody");
                 t.assertTrue(seen[0] && seen[1], "Whoever stands there is not met, or is not held between two beats: " + seen[0] + " " + seen[1]);
             })
             .thenWaitUntil(() -> t.assertTrue(jack.acts().is(FrozenJack.HEAVE), "The hammer does not freeze fast"))

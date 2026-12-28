@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class WindUpHare extends WildAnimal {
     static final Act RUNDOWN = Act.still("misc.rundown", 60), STUCK = Act.looping("misc.stuck", 400, true), WOUND = Act.still("misc.wound", 48), WIND = Act.still("misc.wind", 48),
-        SPENT = Act.looping("misc.spent", 500, true), REWOUND = Act.still("misc.rewound", 48), SPRING = Act.still("misc.spring", 28), LOOK = Act.still("misc.look", 40);
+        SPENT = Act.looping("misc.spent", 500, true), REWOUND = Act.still("misc.rewound", 48), SPRING = Act.still("misc.spring", 28), BOUND = Act.still("misc.bound", 30), CHEER = Act.still("misc.cheer", 38), LOOK = Act.still("misc.look", 40);
     /** So long each of them makes sure that the other is still there; at the very end one of the two is always done first. */
     private static final int TOGETHER = 44;
     /** From one to the other when a paw is to reach the key, and how far one goes to help. */
@@ -46,7 +46,7 @@ public class WindUpHare extends WildAnimal {
         return createAnimalAttributes().add(Attributes.MAX_HEALTH, 6).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.STEP_HEIGHT, 1).add(Attributes.SAFE_FALL_DISTANCE, 8);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {RUNDOWN, STUCK, WOUND, WIND, SPENT, REWOUND, SPRING, LOOK}; }
+    @Override protected Act[] repertoire() { return new Act[] {RUNDOWN, STUCK, WOUND, WIND, SPENT, REWOUND, SPRING, BOUND, CHEER, LOOK}; }
 
     @Override public boolean isFood(ItemStack stack) { return stack.is(Items.CARROT) || stack.is(Items.GOLDEN_CARROT); }
 
@@ -79,20 +79,19 @@ public class WindUpHare extends WildAnimal {
         return level.noCollision(this, there) && (up > 0 || !level.noCollision(this, there.move(0, -0.6, 0)));
     }
 
-    private void push(ServerLevel level, double how) {
-        if (!clear(level, getYRot(), how * 2.4, 0)) return;
-        Vec3 way = Vec3.directionFromRotation(0, getYRot()).scale(how);
-        setDeltaMovement(way.x, getDeltaMovement().y, way.z);
+    /** A real hop: what it does with its legs is in the clip, but it is the game that lifts it off the ground and sets it down again. If there is no room ahead it goes straight up. */
+    private void hop(ServerLevel level, double ahead, double up) {
+        Vec3 way = Vec3.directionFromRotation(0, getYRot()).scale(clear(level, getYRot(), ahead * 4.5, 0) ? ahead : 0);
+        setDeltaMovement(way.x, up, way.z);
+        needsSync = true;
     }
 
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         if (act == RUNDOWN) {
-            double how = gone == 2 ? 0.32 : gone == 16 ? 0.24 : gone == 36 ? 0.1 : 0;
-            if (how > 0) {
-                push(level, how);
-                playSound(ClockworkLife.HOP.get(), 0.7F, 0.7F + (float) how);
-            }
+            if (gone == 2) hop(level, 0.19, 0.22);
+            else if (gone == 16) hop(level, 0.155, 0.16);                                                      // the third one never gets off the ground
+            if (gone == 2 || gone == 16) playSound(ClockworkLife.HOP.get(), 0.7F, gone == 2 ? 1.0F : 0.85F);
             if (gone == 56) playSound(ClockworkLife.STOP.get(), 0.8F, 1.0F);
         } else if (act == STUCK) {
             if (gone % 20 == 19 && (other == null || !other.isAlive() || !other.errand().busy())) call(level);
@@ -109,12 +108,13 @@ public class WindUpHare extends WildAnimal {
         } else if (act == WIND) {
             if (gone < TOGETHER && (other == null || !other.isAlive() || !(other.acts().is(WOUND) || other.acts().is(REWOUND)))) acts().stop();
             else if (gone < 8 && other != null) glide(level, beside(other, this), key(other));
-        } else if (act == SPRING) {
-            if (gone == 3) {
-                playSound(ClockworkLife.SPRING.get(), 0.9F, 1.0F);
-                push(level, 0.75);
+        } else if (act == SPRING || act == BOUND || act == CHEER) {
+            int off = act == SPRING ? 3 : act == BOUND ? 6 : 13;
+            if (gone == off) {
+                playSound(ClockworkLife.SPRING.get(), 0.9F, act == CHEER ? 1.15F : 1.0F);
+                hop(level, act == SPRING ? 0.37 : act == BOUND ? 0.2 : 0, act == SPRING ? 0.36 : act == BOUND ? 0.32 : 0.28);
             }
-            if (gone == 17) playSound(ClockworkLife.HOP.get(), 0.9F, 0.8F);
+            if (gone == off + (act == SPRING ? 10 : 9)) playSound(ClockworkLife.HOP.get(), 0.9F, 0.8F);
         } else if (act == SPENT && gone == 0) playSound(ClockworkLife.STOP.get(), 0.8F, 1.1F);
     }
 
@@ -156,7 +156,7 @@ public class WindUpHare extends WildAnimal {
     /** Goes there; only when it is there do both of them begin. */
     private boolean help(WindUpHare whom, Act wakes) {
         Vec3 spot = beside(whom, this);
-        return fits(spot) && goThen(spot, key(whom), () -> {
+        return fits(spot) && errand().begin(spot, key(whom), 0.3, 1.1, 200, () -> {
             Act now = whom.acts().now();
             if (!whom.isAlive() || now != (wakes == WOUND ? STUCK : SPENT) || distanceToSqr(whom) > 4) return;
             other = whom;
@@ -164,24 +164,24 @@ public class WindUpHare extends WildAnimal {
             whom.byHand = false;
             acts().start(WIND);
             whom.acts().start(wakes);
-        });
+        }, this::letItBe);
     }
 
     @Override
     public void onActEnd(ServerLevel level, Act act) {
         if (act == RUNDOWN) acts().start(STUCK);
-        else if (act == STUCK || act == SPENT) acts().start(SPRING);                                             // nobody came. There is always a quarter of a turn left somewhere
+        else if (act == STUCK || act == SPENT) acts().start(act == STUCK ? SPRING : BOUND);                                             // nobody came. There is always a quarter of a turn left somewhere
         else if (act == WOUND) {
             owes = !byHand;
             acts().start(SPRING);
             for (ServerPlayer one : level.players()) if (one.distanceToSqr(this) < 16 * 16 && !one.isSpectator()) Advances.grant(List.of(one), "one_more_turn");
-        } else if (act == REWOUND) acts().start(SPRING);
+        } else if (act == REWOUND) acts().start(BOUND);
         else if (act == WIND) {
             if (owes) {
                 owes = false;                                                                                    // it has just been wound up itself: there is enough for both
-                acts().start(SPRING);
+                acts().start(CHEER);
             } else acts().start(SPENT);
-        } else if (act == SPRING && byHand) {
+        } else if ((act == SPRING || act == BOUND) && byHand) {
             byHand = false;
             giddy = 120;
         } else if (act == SPRING && owes) acts().start(LOOK);

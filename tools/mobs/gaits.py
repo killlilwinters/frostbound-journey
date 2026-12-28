@@ -163,8 +163,8 @@ def _(g):
     g.turn('body', goes * .14, 0, sin(AGE * .21) * .12 * goes)
     g.turn('wing_r', 0, 0, (beat * .75 + .35) * goes)
     g.turn('wing_l', 0, 0, -(beat * .75 + .35) * goes)
-    for row in 'fmh':
-        for side in 'rl': g.turn('leg_' + row + side, (sin(AGE * .4 + ord(row)) * .12 + .45) * goes)
+    for k, row in enumerate('fmh'):
+        for side in 'rl': g.turn('leg_' + row + side, (sin(AGE * .7 + k * 1.3 + (PI if side == 'l' else 0)) * .42 + .3) * goes)
 
 
 @gait('last_dance')
@@ -191,9 +191,12 @@ def _(g):
 def _(g):
     pos, speed = walks(.8)
     for side, phase in (('r', pos), ('l', pos + PI)):
-        g.turn('leg_' + side, cos(phase) * .7 * speed)
-        g.turn('shin_' + side, most(0, sin(phase)) * .9 * speed)
+        swing, lift = cos(phase) * .62 * speed, most(0, sin(phase)) * speed
+        g.turn('leg_' + side, swing + lift * .5)
+        g.turn('shin_' + side, lift * -1.15)
+        g.turn('foot_' + side, lift * .95 - swing)
     g.turn('neck', sin(pos * 2) * .12 * speed)
+    g.turn('head', sin(pos * 2) * -.12 * speed)
 
 
 @gait('pipe_ferret')
@@ -247,14 +250,14 @@ def _(g):
 
 @gait('frozen_jack')
 def _(g):
-    """He walks to the beat of his own clock: twelve ticks a step, the first five of them moving."""
-    beat = AGE * (PI / 12)
-    side = X('math.clamp(%s*2.2,(0-1),1)' % cos(beat).s)
-    leg = side * .5 * least(1, SPEED * 4)
-    twos(g, leg, ('leg_r', 1), ('leg_l', -1))
+    """He walks to the beat of his own clock: twelve ticks a step, the first five of them moving. Between two beats he is walking too (scenes say "walk": 1), he only does not move."""
+    side = X('math.clamp(%s*1.65,(0-1),1)' % sin((AGE - 2.5) * (PI / 12)).s)
+    leg = side * .7 * least(1, SPEED * 4)
+    g.lift('root', leg * leg * -5.3)
+    for bone, way in (('leg_r', 1), ('leg_l', -1), ('foot_r', -1), ('foot_l', 1)): g.turn(bone, leg if way > 0 else -leg)
     g.turn('chest', 0, leg * .16, leg * .1)
     g.turn('arms', 0, leg * -.1)
-    g.turn('pendulum', 0, 0, cos(beat) * math.radians(16))
+    g.turn('pendulum', 0, 0, cos(AGE * (PI / 12)) * math.radians(16))
 
 
 # ------------------------------------------------------------------------------------------------ coral, crystal, fjord
@@ -677,12 +680,12 @@ def _(g): quadruped(g)
 
 # Which clips leave the gait running: all of them but the acts it stands still for; those who drop it for every act they have say so here.
 EVERY_ACT = {'bookworm', 'muff_bee', 'truffle_pig', 'mallow_bear', 'fiddle_cricket', 'frozen_prima', 'postal_owl', 'lantern_squirrel', 'coverlet', 'wish_hart'}
-ALWAYS = {'bog_distiller', 'tonic_toad', 'crookback', 'cane_crane', 'the_starless', 'geode_tortoise', 'prism', 'bosun_seal', 'the_figurehead', 'serac', 'tall_tale', 'the_orrery', 'sugar_glider', 'carder', 'bauble_hermit',
-          'patchwork_lamb', 'hollow_caroler', 'trace_hound', 'parcel_goose', 'jackalope', 'the_stranger', 'the_unset', 'waffle_golem', 'stale_man', 'the_unanswered', 'rimecracker'}
+ALWAYS = {'pull_along_duck', 'bog_distiller', 'tonic_toad', 'crookback', 'cane_crane', 'the_starless', 'geode_tortoise', 'prism', 'bosun_seal', 'the_figurehead', 'serac', 'tall_tale', 'the_orrery', 'sugar_glider', 'carder',
+          'bauble_hermit', 'patchwork_lamb', 'hollow_caroler', 'trace_hound', 'parcel_goose', 'jackalope', 'the_stranger', 'the_unset', 'waffle_golem', 'stale_man', 'the_unanswered', 'rimecracker'}
 # And those whose feet move in some of the acts they stand for: they are shifted about in them. Named are the clips that have the legs to themselves.
 OFF_ITS_FEET = {'toboggan_penguin': {'misc.' + w for w in ('flop', 'slide', 'rise', 'slip', 'slide_back', 'rise_back', 'bowled')}}
-# And acts one stands still for but begins with a step.
-WITH_A_STEP = {'misc.sniff', 'attack.snuff', 'attack.fling'}
+# But not for these: acts one stands still for and yet begins with a step, or the last hand's breadth to a place that is hopped.
+WALKS_ON = {'wick_mouse': {'misc.sniff'}, 'the_snuffer': {'attack.snuff', 'attack.fling'}, 'fiddle_cricket': {'misc.wait', 'misc.wait_late'}}
 ACT = re.compile(r'Act\.(still|moving|looping)\("([^"]+)",[^;]*?(true|false)?\)')
 
 
@@ -707,7 +710,7 @@ def main():
         elif mob not in ALWAYS and g.bones:
             acts = {}
             for m in ACT.finditer(text): acts[m.group(2)] = m.group(1) == 'still' or m.group(3) == 'true'
-            row['clips'] = [c for c in clips if c not in acts or mob not in EVERY_ACT and not acts[c] or mob in ('wick_mouse', 'the_snuffer') and c in WITH_A_STEP]
+            row['clips'] = [c for c in clips if c not in acts or mob not in EVERY_ACT and not acts[c] or c in WALKS_ON.get(mob, ())]
         out[mob] = row
     longest = max(len(s) for r in out.values() for b in r['bones'].values() for v in b.values() for s in v if isinstance(s, str))
     path = ROOT / 'tools/mobs/wild/gaits.json'

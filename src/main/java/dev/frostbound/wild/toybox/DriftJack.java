@@ -44,17 +44,19 @@ import org.jspecify.annotations.Nullable;
  */
 public class DriftJack extends WildMonster {
     private static final EntityDataAccessor<Integer> TUNE = SynchedEntityData.defineId(DriftJack.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> BACK = SynchedEntityData.defineId(DriftJack.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> SPRUNG = SynchedEntityData.defineId(DriftJack.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> TILT = SynchedEntityData.defineId(DriftJack.class, EntityDataSerializers.FLOAT);
 
-    static final Act SHUT = Act.looping("misc.shut", 1 << 30, true), HUSH = Act.still("attack.hush", 24), POP = Act.still("attack.pop", 32), LASH = Act.still("attack.lash", 20), HOP = Act.still("misc.hop", 16),
-        LIMP = Act.still("misc.limp", 120), SHUTTING = Act.still("misc.shutting", 28);
+    static final Act SHUT = Act.looping("misc.shut", 1 << 30, true), HUSH = Act.still("attack.hush", 24), POP = Act.still("attack.pop", 32), LASH = Act.still("attack.lash", 20), HOP = Act.still("misc.hop", 20),
+        LIMP = Act.still("misc.limp", 120), SHUTTING = Act.still("misc.shutting", 28), SLINK = Act.still("misc.slinking", 36);
     /** An old song about a spinning wheel and an animal that is sold for bread, in a minor key. In half tones above F sharp; the note that is missing is the one everybody waits for. */
     private static final int[] SONG = {6, 6, 8, 8, 9, 13, 9, 6, 1, 6, 6, 8, 8, 9, 6, 6, 6, 8, 8, 9, 13, 9};
     static final int NOTES = SONG.length;
     /** From where it hears steps, how far it springs, and on which tick it is there. */
     static final double HEARS = 12, REACH = 6.5;
-    private static final int THERE = 3, AIMS_UNTIL = 10, OUT = 200;
+    private static final int THERE = 5, AIMS_UNTIL = 10, OUT = 200;
+    static final float TURNS = 24;
     private static final double CREEP = 0.02;
 
     private final Map<UUID, Vec3> feet = new HashMap<>();
@@ -71,12 +73,13 @@ public class DriftJack extends WildMonster {
         return createMonsterAttributes().add(Attributes.MAX_HEALTH, 28).add(Attributes.ATTACK_DAMAGE, 3.5).add(Attributes.MOVEMENT_SPEED, 0.25).add(Attributes.FOLLOW_RANGE, 16).add(Attributes.KNOCKBACK_RESISTANCE, 0.6);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {SHUT, HUSH, POP, LASH, HOP, LIMP, SHUTTING}; }
+    @Override protected Act[] repertoire() { return new Act[] {SHUT, HUSH, POP, LASH, HOP, LIMP, SHUTTING, SLINK}; }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
         super.defineSynchedData(data);
         data.define(TUNE, 0);
+        data.define(BACK, 0);
         data.define(SPRUNG, (float) REACH);
         data.define(TILT, 0F);
     }
@@ -91,6 +94,8 @@ public class DriftJack extends WildMonster {
     @Override protected boolean ready(LivingEntity target) { return false; }
 
     int tune() { return entityData.get(TUNE); }
+    /** How often somebody has turned the crank back. Without it nothing would move once the tune is at its beginning. */
+    int back() { return entityData.get(BACK); }
     float sprung() { return entityData.get(SPRUNG); }
     float tilt() { return entityData.get(TILT); }
 
@@ -98,18 +103,15 @@ public class DriftJack extends WildMonster {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        LivingEntity target = getTarget();
+        if (outLeft > 1) outLeft = Math.max(1, outLeft - (target == null || !target.isAlive() ? 3 : 1));                    // the time runs while it hops, too
         if (acts().busy()) {
             if (acts().is(SHUT) && tickCount % 2 == 0) listen(level);
-            return;
+        } else if (outLeft == 0) shut();
+        else if (outLeft == 1 && onGround()) {
+            outLeft = 0;
+            acts().start(SHUTTING);
         }
-        if (outLeft == 0) {
-            shut();
-            return;
-        }
-        LivingEntity target = getTarget();
-        outLeft -= target == null || !target.isAlive() ? Math.min(outLeft, 3) : 1;
-        if (outLeft == 0 && onGround()) acts().start(SHUTTING);
-        else if (outLeft == 0) outLeft = 1;
     }
 
     private void shut() {
@@ -181,6 +183,7 @@ public class DriftJack extends WildMonster {
         if (!acts().is(SHUT)) return super.mobInteract(player, hand);
         if (level() instanceof ServerLevel level && hand == InteractionHand.MAIN_HAND) {
             playSound(ToyboxLife.BACK.get(), 1.0F, 1.2F - turnedBack * 0.12F);
+            if (tune() < 4) entityData.set(BACK, back() + 1);
             entityData.set(TUNE, Math.max(0, tune() - 4));
             wound = 0;
             lastStep = level.getGameTime();
@@ -204,6 +207,7 @@ public class DriftJack extends WildMonster {
             if (gone >= AIMS_UNTIL && gone % 3 == 1) Blows.ring(level, aim.subtract(0, 0.6, 0), 0.7, ParticleTypes.SNOWFLAKE, 8);
         } else if (act == POP) {
             if (gone == 0) {
+                entityData.set(TUNE, 0);                                                                                    // whatever was wound up runs out at once, and the crank with it
                 playSound(ToyboxLife.POP.get(), 1.4F, 1.0F);
                 level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), getX(), getY() + 0.9, getZ(), 40, 0.4, 0.2, 0.4, 0.2);
             }
@@ -219,7 +223,8 @@ public class DriftJack extends WildMonster {
                 if (to.lengthSqr() > 0.01) setDeltaMovement(to.normalize().scale(how).add(0, 0.42, 0));
                 playSound(ToyboxLife.HOP.get(), 0.8F, 1.1F);
             }
-        } else if (act == SHUTTING && gone == 15) {
+            if (gone == 16) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), getX(), getY() + 0.1, getZ(), 10, 0.4, 0.05, 0.4, 0.08);
+        } else if (act == SHUTTING && gone == 15 || act == SLINK && gone == 26) {
             playSound(ToyboxLife.SHUT.get(), 1.0F, 1.0F);
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState()), getX(), getY() + 0.3, getZ(), 24, 0.5, 0.1, 0.5, 0.08);
         }
@@ -238,8 +243,9 @@ public class DriftJack extends WildMonster {
         entityData.set(SPRUNG, (float) far);
         entityData.set(TILT, (float) up);
         float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
-        setYRot(yaw);
-        yBodyRot = yHeadRot = yaw;
+        float off = Mth.wrapDegrees(yaw - getYRot());
+        setYRot(acts().gone() >= AIMS_UNTIL ? yaw : getYRot() + Math.clamp(off * 0.35F, -TURNS, TURNS));                   // it gropes its way round; the aim itself is always exact
+        yBodyRot = yHeadRot = getYRot();
     }
 
     /** Everybody on the line, not only the one it was meant for. A shield stops it. */
@@ -264,8 +270,8 @@ public class DriftJack extends WildMonster {
     public void onActEnd(ServerLevel level, Act act) {
         if (act == HUSH) acts().start(POP);
         else if (act == POP) outLeft = OUT;
-        else if (act == LIMP) acts().start(SHUTTING);
-        else if (act == SHUTTING) shut();
+        else if (act == LIMP) acts().start(SLINK);
+        else if (act == SHUTTING || act == SLINK) shut();
     }
 
     /** Out of the snow it comes after people, a box on no feet: hop, and hop, and if one is near enough it lashes. */
@@ -295,7 +301,7 @@ public class DriftJack extends WildMonster {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean shut = acts().is(SHUT);
-        boolean hurt = super.hurtServer(level, source, shut ? amount * 0.5F : acts().is(LIMP) ? amount * 1.5F : amount);
+        boolean hurt = super.hurtServer(level, source, shut ? amount * 0.5F : acts().is(LIMP) || acts().is(SLINK) ? amount * 1.5F : amount);
         if (hurt && shut && source.getEntity() instanceof LivingEntity by) {
             loudest = by;
             lastStep = level.getGameTime();
@@ -332,7 +338,7 @@ public class DriftJack extends WildMonster {
         }
         if (!level().isClientSide()) return;
         crankBefore = crank;
-        crank += (tune() - crank) * 0.35F;
+        crank += (tune() - 4 * back() - crank) * 0.35F;
         if (tune() > heard) jolt = 1;
         else jolt *= 0.7F;
         heard = tune();

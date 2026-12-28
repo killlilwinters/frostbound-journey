@@ -73,6 +73,10 @@ final class Concert {
 
     /** They set out, all who can. False, and nothing has happened, if that is only one. */
     boolean gather() {
+        FiddleCricket triangle = band.getFirst();                                                                   // whoever has the triangle, or else whoever has the longest way
+        for (FiddleCricket one : band) if (one.distanceToSqr(seats.get(one)) > triangle.distanceToSqr(seats.get(triangle))) triangle = one;
+        for (FiddleCricket one : band) if (one.isLate()) triangle = one;
+        for (FiddleCricket one : band) one.late(one == triangle);
         for (FiddleCricket one : List.copyOf(band)) {
             one.concert = this;
             if (!one.errand().begin(seats.get(one), null, 0.4, one.isLate() ? 0.9 : 1.1, 200, () -> arrived(one), one::letItBe)) {
@@ -126,8 +130,9 @@ final class Concert {
         }
         for (FiddleCricket one : band) settle(one);
         if ((part == Part.TUNE || part == Part.PLAY) && disturbed(level)) return;
+        Part was = part;
         play(level);
-        clock++;
+        if (part == was) clock++;                                                                                   // the first tick of a part is one of its own: the tune begins on it
     }
 
     /** Only now is it clear who is there, and exactly one of them has the triangle: whoever always has it, or else whoever came last. */
@@ -143,7 +148,9 @@ final class Concert {
         clock = 0;
         switch (to) {
             case TUNE -> all(FiddleCricket.TUNE, FiddleCricket.TUNE_LATE);
-            case PLAY -> all(FiddleCricket.PLAY, FiddleCricket.COUNT);
+            case PLAY -> {
+                for (FiddleCricket one : band) one.acts().start(one == late ? FiddleCricket.COUNT : one == fiddle(1) ? FiddleCricket.SECOND : one == fiddle(2) ? FiddleCricket.BASS : FiddleCricket.PLAY);
+            }
             case SILENCE -> all(FiddleCricket.LOOK, null);
             case TING -> all(null, FiddleCricket.TING);
             case LAST -> all(FiddleCricket.LAST, FiddleCricket.PROUD);
@@ -165,8 +172,8 @@ final class Concert {
         if (off.lengthSqr() > 0.0004) one.move(MoverType.SELF, off.scale(Math.min(1, 0.06 / off.length())));
         Vec3 to = middle.add(Vec3.directionFromRotation(0, yaw).scale(1.6));
         if (one != late && late != null && (part == Part.SILENCE && clock > 6 || part == Part.TING && clock < STRIKES + 16)) to = late.position();
-        float want = (float) (Mth.atan2(to.z - one.getZ(), to.x - one.getX()) * Mth.RAD_TO_DEG) - 90;
-        one.setYRot(Mth.approachDegrees(one.getYRot(), want, 16));
+        float want = (float) (Mth.atan2(to.z - one.getZ(), to.x - one.getX()) * Mth.RAD_TO_DEG) - 90, turn = Mth.wrapDegrees(want - one.getYRot());
+        one.setYRot(Math.abs(turn) < 1 ? want : one.getYRot() + Math.clamp(turn * 0.3F, -16, 16));                     // quick at first, and then slower
         one.yBodyRot = one.yHeadRot = one.getYRot();
         one.setXRot(0);
     }
@@ -210,7 +217,7 @@ final class Concert {
         switch (part) {
             case TUNE -> {
                 if (clock == 14 || clock == 21 || clock == 27) for (FiddleCricket one : band) if (one != late) one.playSound(MusicBoxLife.SCRAPE.get(), 0.5F, 0.8F + 0.1F * band.indexOf(one) + clock * 0.01F);
-                if (clock >= 40) next(Part.PLAY);
+                if (over(FiddleCricket.TUNE, 0)) next(Part.PLAY);
             }
             case PLAY -> {
                 for (int[] note : MELODY) {
@@ -231,25 +238,31 @@ final class Concert {
                     late.acts().start(FiddleCricket.START);
                     late.playSound(MusicBoxLife.STARTLE.get(), 0.8F, 1);
                 }
-                if (clock >= WAKES + FiddleCricket.START.ticks()) next(Part.TING);
+                if (over(FiddleCricket.START, WAKES)) next(Part.TING);
             }
             case TING -> {
                 if (clock == STRIKES && late != null) {
                     note(level, late, MusicBoxLife.TING, 20, 1);
                     for (ServerPlayer one : level.players()) if (one.distanceToSqr(middle) < 20 * 20 && !one.isSpectator()) Advances.grant(List.of(one), "ting");
                 }
-                if (clock >= FiddleCricket.TING.ticks()) next(Part.LAST);
+                if (over(FiddleCricket.TING, 0)) next(Part.LAST);
             }
             case LAST -> {
                 if (clock == 7) chord(level, first, 7, 10, 15);
                 if (clock == 15) chord(level, first, 8, 12, 20);
                 if (clock == 15) note(level, null, MusicBoxLife.BASS, 8, 1);
-                if (clock >= FiddleCricket.LAST.ticks()) next(Part.BOW);
+                if (over(FiddleCricket.LAST, 0)) next(Part.BOW);
             }
-            case BOW -> { if (clock >= FiddleCricket.BOW_LATE.ticks()) end(true); }
+            case BOW -> { if (clock >= FiddleCricket.BOW_LATE.ticks() - 1) end(true); }
             default -> {}
         }
     }
+
+    /**
+     * Is it time for what comes after this act, which began at that time of the part? Those who have their tick after the one that keeps the time are one tick ahead with it, and they must not be done before the next begins,
+     * or they put their fiddles away for a moment.
+     */
+    private boolean over(Act act, int since) { return clock >= since + act.ticks() - (since == 0 ? 2 : 1); }
 
     private @Nullable FiddleCricket fiddle(int k) {
         for (FiddleCricket one : band) if (one != late && k-- == 0) return one;

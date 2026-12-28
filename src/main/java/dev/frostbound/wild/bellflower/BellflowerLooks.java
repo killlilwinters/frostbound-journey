@@ -63,7 +63,10 @@ public final class BellflowerLooks {
             GeoRenderers.turn(bones, "body", 0.14F * goes, 0, Mth.sin(age * 0.21F) * 0.12F * goes);
             GeoRenderers.turn(bones, "wing_r", 0, 0, (0.35F + 0.75F * beat) * goes);
             GeoRenderers.turn(bones, "wing_l", 0, 0, -(0.35F + 0.75F * beat) * goes);
-            for (String row : new String[] {"f", "m", "h"}) for (String side : new String[] {"r", "l"}) GeoRenderers.turn(bones, "leg_" + row + side, (0.45F + 0.12F * Mth.sin(age * 0.4F + row.charAt(0))) * goes, 0, 0);
+            for (int k = 0; k < 6; k++) {                                                                                // it paddles, one leg after another, as if that were a help
+                float paddles = Mth.sin(age * 0.7F + k / 2 * 1.3F + (k % 2) * Mth.PI);
+                GeoRenderers.turn(bones, "leg_" + "fmh".charAt(k / 2) + "rl".charAt(k % 2), (0.3F + 0.42F * paddles) * goes, 0, 0);
+            }
         }
     }
 

@@ -45,10 +45,13 @@ public class FlungCrook extends Entity implements GeoEntity {
     static final double RANGE = 13;
     private static final double FLIGHT = 0.9, EMPTY = 0.65, OVER_ICE = 0.36, OVER_SNOW = 0.19;
     private static final int LONGEST = 100, BLOWS = 3, MOST = 4;
+    /** How far behind its middle he holds it, and how much lower than his hand the middle of the model stands. */
+    private static final double GRIP = 13 / 16.0, LOWER = 2 / 16.0;
     private static final EntityDataAccessor<Integer> SHEPHERD = SynchedEntityData.defineId(FlungCrook.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TUGGED = SynchedEntityData.defineId(FlungCrook.class, EntityDataSerializers.INT);
 
-    private enum State { FLYING, STUCK, COMING }
+    /** BACK: he has it in his hand again. It stays for as long as the one in his hand needs to be seen. */
+    private enum State { FLYING, STUCK, COMING, BACK }
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private final List<LivingEntity> caught = new ArrayList<>(), spared = new ArrayList<>();
@@ -56,18 +59,19 @@ public class FlungCrook extends Entity implements GeoEntity {
     private State state = State.FLYING;
     private Vec3 way = Vec3.ZERO;
     private double flown, sinking;
-    private int hauled, blows, held, age;
+    private int hauled, blows, held, age, stays = 3;
 
     public FlungCrook(EntityType<? extends FlungCrook> type, Level level) { super(type, level); }
 
-    /** @param above how far over its way it is let go; it comes down to it within the first ticks */
+    /** @param from where his hand is
+     *  @param above how far over its way it is let go; it comes down to it within the first ticks */
     FlungCrook(ServerLevel level, Crookback shepherd, Vec3 from, Vec3 way, double above) {
         this(CandyCaneLife.FLUNG_CROOK.get(), level);
         this.shepherd = shepherd;
         this.way = way;
-        sinking = above;
+        sinking = above - LOWER;
         entityData.set(SHEPHERD, shepherd.getId());
-        setPos(from);
+        setPos(from.add(way.scale(GRIP)).add(0, -LOWER, 0));
         turn(way);
     }
 
@@ -102,13 +106,14 @@ public class FlungCrook extends Entity implements GeoEntity {
             case FLYING -> fly(level);
             case STUCK -> {}
             case COMING -> come(level);
+            case BACK -> { if (--stays <= 0) discard(); }
         }
     }
 
     private void fly(ServerLevel level) {
         double down = Math.min(sinking, 0.25);
         sinking -= down;
-        Vec3 from = position(), to = from.add(way.scale(FLIGHT)).add(0, -down, 0);
+        Vec3 to = position().add(way.scale(FLIGHT)).add(0, -down, 0), from = flown == 0 ? position().subtract(way.scale(GRIP)) : position();     // at first also what is between his hand and it
         BlockHitResult wall = level.clip(sight(from, to.add(way.scale(0.4)), this));
         Vec3 end = wall.getType() == HitResult.Type.MISS ? to : wall.getLocation();
         LivingEntity first = level.getEntitiesOfClass(LivingEntity.class, new AABB(from, end).inflate(0.4, 0.5, 0.4), this::canCatch).stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(from))).orElse(null);
@@ -144,14 +149,15 @@ public class FlungCrook extends Entity implements GeoEntity {
     /** Back to him: through the air on the way it went if it is empty, else over the ground with everybody it can find. */
     private void come(ServerLevel level) {
         caught.removeIf(e -> !e.isAlive() || e.isRemoved() || e.isPassenger() || e.isSleeping() || e.level() != level || e.distanceToSqr(this) > 7);
-        Vec3 home = shepherd.hand(1).subtract(position());
+        Vec3 home = shepherd.taking(shepherd.hand(1).subtract(position()).horizontalDistance()).add(0, -LOWER, 0).subtract(position());
         double far = home.horizontalDistance();
         if (caught.isEmpty()) {
-            if (home.length() < 1.2) arrive(false);
-            else setPos(position().add(home.normalize().scale(EMPTY)));
+            double left = home.length() - GRIP;                                                                   // its end comes first, and he takes it where he always holds it
+            if (left > 0.02) setPos(position().add(home.normalize().scale(Math.min(EMPTY, left))));
+            if (left <= EMPTY) arrive(false);
             return;
         }
-        if (far < 1.5) {
+        if (far < 0.5) {
             arrive(true);
             return;
         }
@@ -201,9 +207,9 @@ public class FlungCrook extends Entity implements GeoEntity {
     }
 
     private void arrive(boolean somebody) {
-        Crookback to = shepherd;
-        discard();
-        if (to != null) to.fetched(somebody);
+        state = State.BACK;
+        caught.clear();
+        if (shepherd != null) shepherd.fetched(somebody);
     }
 
     // ------------------------------------------------------------------------- free again
