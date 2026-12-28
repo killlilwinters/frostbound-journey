@@ -75,6 +75,8 @@ public final class PatchworkTrials {
                 double last = 0;
                 for (int k = 1; k < lamb.trail().size(); k++) last = Math.max(last, lamb.trail().get(k).distanceTo(lamb.trail().get(k - 1)));
                 t.assertTrue(last < 0.6, "There is a gap in the thread: " + last);
+                double end = lamb.trail().getLast().distanceTo(lamb.trail().get(lamb.trail().size() - 2));
+                t.assertTrue(end < 0.075, "It stops dead: its last step was " + end);
             })
             .thenWaitUntil(() -> t.assertTrue(lamb.acts().is(PatchworkLamb.WRONG), "It never gets wound up"))
             .thenExecute(() -> t.assertTrue(lamb.position().distanceTo(at[0]) < 0.6 && lamb.anchor() == null, "It is not where the thread began: " + lamb.position().distanceTo(at[0])))
@@ -179,10 +181,12 @@ public final class PatchworkTrials {
         blanket.setTarget(pig);
         double[] high = new double[3];
         float[] health = {40};
+        boolean[] limp = new boolean[1];
         StringBuilder blows = new StringBuilder();
         t.onEachTick(() -> {
             if (pig.getHealth() < health[0]) blows.append(' ').append(health[0] - pig.getHealth()).append(" in ").append(blanket.acts().now() == null ? "nothing" : blanket.acts().now().animation()).append(" by ").append(pig.getLastDamageSource());
             health[0] = pig.getHealth();
+            limp[0] |= blanket.acts().is(Coverlet.LIMP);
             t.assertTrue(pig.getHealth() >= 32, "That is too much:" + blows);
             t.assertFalse(pig.isInWall(), "It is inside a block");
             int k = blanket.acts().is(Coverlet.THROW) ? 0 : blanket.acts().is(Coverlet.HIGH) ? 1 : blanket.acts().is(Coverlet.HIGHER) ? 2 : -1;
@@ -196,7 +200,12 @@ public final class PatchworkTrials {
                 t.assertTrue(high[0] > 1.5 && high[1] > high[0] + 0.3 && high[2] > high[1] + 0.3, "It went up " + high[0] + ", " + high[1] + ", " + high[2]);
             })
             .thenWaitUntil(() -> t.assertTrue(blanket.partner() == null && !blanket.flat() && !blanket.acts().busy(), "It never lets go"))
-            .thenExecute(() -> t.assertTrue(pig.getHealth() < 40 && pig.distanceTo(blanket) < 3, "Nothing has happened to it"))
+            .thenExecute(() -> {
+                Vec3 off = pig.position().subtract(blanket.position());
+                t.assertTrue(pig.getHealth() < 40 && pig.distanceTo(blanket) < 4, "Nothing has happened to it");
+                t.assertTrue(Math.max(Math.abs(off.x), Math.abs(off.z)) > 1.2, "It has rolled itself up under somebody's feet: " + off);
+                t.assertTrue(limp[0], "It gives nobody the time to strike at it");
+            })
             .thenSucceed();
     }
 

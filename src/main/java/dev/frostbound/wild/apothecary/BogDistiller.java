@@ -5,12 +5,12 @@ import dev.frostbound.citadel.Advances;
 import dev.frostbound.survival.WarmthManager;
 import dev.frostbound.wild.Act;
 import dev.frostbound.wild.Blows;
+import dev.frostbound.wild.Errand;
 import dev.frostbound.wild.WildMonster;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -31,6 +31,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,6 +54,8 @@ public class BogDistiller extends WildMonster {
     /** The tick in which the flask leaves its hand; until how far away the second one is still aimed at the first; how long it keeps what it has drawn; and how many blows the glass stands. */
     static final int LET_GO = 26, KEEPS = 120, STRENGTH = 3;
     static final int WEAK_FOR = 240;
+    /** How far beside its victim the first flask comes down, and how far the ladle reaches. */
+    static final double BESIDE = 1.2, SPOON = 1.7;
     private static final double PAIR = 4;
     static final float HEALS = 8, ITS_OWN = 8;
 
@@ -122,25 +125,49 @@ public class BogDistiller extends WildMonster {
         return null;
     }
 
-    /** So that the victim is in the middle of the two; but never so far apart that they would not touch. */
-    static Vec3 aim(Vec3 victim, @Nullable Vec3 first) {
-        if (first == null) return victim;
-        Vec3 way = victim.subtract(first).multiply(1, 0, 1);
-        double far = way.length() * 2;
-        if (far < 0.5) return victim;
-        return first.add(way.normalize().scale(Math.min(far, 2.4))).with(Direction.Axis.Y, victim.y);
+    /**
+     * The first one comes down beside the victim, on this side or on that, and the second one just as far on the other side: then the victim is in the middle. A puddle always lies in the middle of a block, so it is a block that is looked
+     * for; and never one so far from the first that the two would not touch.
+     */
+    static Vec3 aim(BlockGetter level, Vec3 thrower, Vec3 victim, @Nullable Vec3 first, boolean left) {
+        if (first == null) {
+            Vec3 way = victim.subtract(thrower).multiply(1, 0, 1), side = way.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : new Vec3(-way.z, 0, way.x).normalize();
+            for (int k = left ? 1 : -1, n = 0; n < 2; n++, k = -k) {
+                Vec3 spot = cell(victim.add(side.scale(k * BESIDE)), victim.y);
+                if (BogDraught.top(level, spot, 0.7, 1.2) != null) return spot;
+            }
+            return victim;
+        }
+        Vec3 opposite = victim.scale(2).subtract(first), best = victim;
+        double least = Double.MAX_VALUE;
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            Vec3 spot = cell(first.add(x, 0, z), victim.y);
+            double apart = spot.subtract(first).horizontalDistance(), off = spot.subtract(opposite).horizontalDistanceSqr();
+            if (apart < 1 || apart > BogDraught.TOUCH - 0.1 || off >= least || BogDraught.top(level, spot, 0.7, 1.2) == null) continue;
+            least = off;
+            best = spot;
+        }
+        return best;
+    }
+
+    private static Vec3 cell(Vec3 at, double y) { return new Vec3(Mth.floor(at.x) + 0.5, y, Mth.floor(at.z) + 0.5); }
+
+    /** Where its right hand is when it lets go. */
+    private Vec3 hand() {
+        Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
+        return position().add(ahead.scale(0.73)).add(-ahead.z * 0.33, 1.7, ahead.x * 0.33);
     }
 
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         LivingEntity target = getTarget();
         if (act == AMBER || act == TEAL) {
-            if (target != null && gone < LET_GO) face(target.position());
+            if (target != null && gone < LET_GO) Errand.turn(this, target.position());
             if (gone == 8) playSound(ApothecaryLife.TAP.get(), 1, act == TEAL ? 1.15F : 0.95F);
             if (gone != LET_GO || target == null || !target.isAlive()) return;
             BogDraught first = first(level, target);
             playSound(ApothecaryLife.THROW.get(), 1, 1);
-            level.addFreshEntity(new BogDraught(level, this, act == TEAL, position().add(Vec3.directionFromRotation(0, yBodyRot).scale(0.6)).add(0, 2.1, 0), aim(target.position(), first == null || first.isTeal() == (act == TEAL) ? null : first.position())));
+            level.addFreshEntity(new BogDraught(level, this, act == TEAL, hand(), aim(level, position(), target.position(), first == null || first.isTeal() == (act == TEAL) ? null : first.position(), random.nextBoolean())));
         } else if (act == DRAW) {
             if (gone == 2) playSound(ApothecaryLife.DRAW.get(), 1.1F, 1);
             if (gone < 30 && gone % 2 == 0) for (UUID id : taken) if (level.getEntity(id) instanceof LivingEntity one) thread(level, one.getBoundingBox().getCenter(), beak(), gone / 2);
@@ -155,7 +182,7 @@ public class BogDistiller extends WildMonster {
         } else if (act == BOIL) {
             if (gone % 14 == 0) playSound(ApothecaryLife.BOIL.get(), 1, 0.9F + gone * 0.004F);
             level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 1.8, getZ(), 2, 0.3, 0.2, 0.3, 0.06);
-        } else if (act == LADLE && gone == 8) for (LivingEntity victim : Blows.before(this, 2.5, 90)) if (hasLineOfSight(victim)) Blows.strike(level, this, victim, 1, position(), 0.4);
+        } else if (act == LADLE && gone == 8) for (LivingEntity victim : Blows.before(this, SPOON, 90)) if (hasLineOfSight(victim)) Blows.strike(level, this, victim, 1, position(), 0.4);
     }
 
     /** Two of its flasks have gone off, and these stood in it. */
@@ -249,12 +276,6 @@ public class BogDistiller extends WildMonster {
     public void remove(Entity.RemovalReason reason) {
         if (level() instanceof ServerLevel level) giveBack(level);
         super.remove(reason);
-    }
-
-    private void face(Vec3 to) {
-        float yaw = (float) (Mth.atan2(to.z - getZ(), to.x - getX()) * Mth.RAD_TO_DEG) - 90;
-        setYRot(yaw);
-        yBodyRot = yHeadRot = yaw;
     }
 
     @Override protected void playStepSound(BlockPos pos, BlockState state) { playSound(ApothecaryLife.STEP.get(), 0.4F, 1); }

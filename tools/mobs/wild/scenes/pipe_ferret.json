@@ -1,361 +1,87 @@
 {
- "duration": 27.6,
+ "duration": 24.98,
+ "camera": {"yaw": 46, "pitch": 25, "zoom": 1.25},
  "blocks": [
-  {
-   "block": "snow_block",
-   "at": [
-    -4,
-    -1,
-    -6
-   ],
-   "size": [
-    9,
-    1,
-    9
-   ]
-  },
-  {
-   "block": "frostbound:copper_pipe_joint",
-   "at": [
-    2,
-    0,
-    0
-   ],
-   "size": [
-    1,
-    1,
-    1
-   ]
-  },
-  {
-   "block": "frostbound:glass_fluid_pipe_item",
-   "at": [
-    2,
-    0,
-    -3
-   ],
-   "size": [
-    1,
-    1,
-    3
-   ]
-  },
-  {
-   "block": "frostbound:copper_pipe_joint",
-   "at": [
-    2,
-    0,
-    -4
-   ],
-   "size": [
-    1,
-    1,
-    1
-   ]
-  }
+  {"block": "snow_block", "at": [-5, -1, -7], "size": [10, 1, 10]},
+  {"block": "stone", "at": [3, 0, 1], "size": [2, 1, 2]},
+  {"block": "stone", "at": [2, 0, 2], "size": [1, 1, 1]},
+  {"block": "snow_block", "at": [3, 1, 1], "size": [2, 1, 2]},
+  {"block": "spruce_log", "at": [4, 0, -5], "size": [1, 2, 1]},
+  {"block": "spruce_leaves", "at": [3, 2, -6], "size": [2, 1, 3]},
+  {"block": "spruce_leaves", "at": [4, 3, -5], "size": [1, 1, 1]},
+  {"block": "frostbound:copper_pipe_joint", "at": [2, 0, 0], "size": [1, 1, 1]},
+  {"block": "frostbound:copper_pipe_joint", "at": [2, 0, -5], "size": [1, 1, 1]},
+  {"block": "frostbound:glass_fluid_pipe_item", "at": [2, 0, -4], "size": [1, 1, 4], "solid": false}
  ],
  "actors": [
-  {
-   "mob": "pipe_ferret",
-   "at": [
-    -1.4,
-    0,
-    0.5
-   ],
-   "yaw": -90,
-   "keys": [
-    {
-     "t": 2,
-     "at": [
-      1.5,
-      0,
-      0.5
-     ],
-     "animation": "pipe.sniff"
-    },
-    {
-     "t": 4,
-     "at": [
-      1.5,
-      0,
-      0.5
-     ],
-     "animation": "pipe.squeeze"
-    },
-    {
-     "t": 6.5,
-     "at": [
-      1.5,
-      0,
-      0.5
-     ],
-     "animation": "pipe.stuck"
-    },
-    {
-     "t": 8.5,
-     "at": [
-      1.5,
-      0,
-      0.5
-     ],
-     "animation": "pipe.stuck"
-    },
-    {
-     "t": 10.5,
-     "at": [
-      1.5,
-      0,
-      0.5
-     ],
-     "animation": "pipe.tugged"
-    },
-    {
-     "t": 13.2,
-     "at": [
-      1.5,
-      0,
-      0.5
-     ],
-     "animation": "pipe.tumble"
-    },
-    {
-     "t": 13.85,
-     "at": [
-      0.5,
-      0,
-      0.5
-     ]
-    },
-    {
-     "t": 14.7,
-     "at": [
-      0.5,
-      0,
-      0.5
-     ],
-     "animation": "pipe.shake"
-    },
-    {
-     "t": 16.7,
-     "at": [
-      0.5,
-      0,
-      0.5
-     ],
-     "animation": "misc.idle"
-    },
-    {
-     "t": 17.3,
-     "at": [
-      1.5,
-      0,
-      0.5
-     ],
-     "animation": "pipe.dive"
-    },
-    {
-     "t": 18.1,
-     "at": [
-      2.5,
-      0.26,
-      0.5
-     ],
-     "animation": "pipe.run",
-     "scale": 0.001
-    },
-    {
-     "t": 18.6,
-     "at": [
-      2.5,
-      0.26,
-      -3.5
-     ],
-     "scale": 0.001,
-     "yaw": 90
-    },
-    {
-     "t": 18.7,
-     "at": [
-      1.5,
-      0,
-      -3.5
-     ],
-     "animation": "pipe.out",
-     "scale": 1,
-     "variant": "chocolate_2",
-     "yaw": 90
-    },
-    {
-     "t": 20.1,
-     "at": [
-      1.5,
-      0,
-      -3.5
-     ],
-     "animation": "misc.idle",
-     "variant": "chocolate_2"
-    },
-    {
-     "t": 22.4,
-     "at": [
-      1.5,
-      0,
-      -3.5
-     ],
-     "animation": "pipe.licked",
-     "variant": "chocolate_2"
-    },
-    {
-     "t": 24.4,
-     "at": [
-      1.5,
-      0,
-      -3.5
-     ],
-     "variant": "chocolate_1"
-    },
-    {
-     "t": 25.4,
-     "at": [
-      1.5,
-      0,
-      -3.5
-     ],
-     "animation": "pipe.shake",
-     "variant": "chocolate_1"
-    },
-    {
-     "t": 27.4,
-     "at": [
-      1.5,
-      0,
-      -3.5
-     ],
-     "animation": "misc.idle",
-     "variant": "chocolate_1"
-    }
-   ]
-  },
-  {
-   "mob": "pipe_ferret",
-   "at": [
-    -3.2,
-    0,
-    1.2
-   ],
-   "yaw": -90,
-   "keys": [
-    {
-     "t": 6.5,
-     "at": [
-      -3.2,
-      0,
-      1.2
-     ],
-     "animation": "misc.idle"
-    },
-    {
-     "t": 10.5,
-     "at": [
-      0.5,
-      0,
-      0.5
-     ],
-     "animation": "pipe.pull"
-    },
-    {
-     "t": 13.2,
-     "at": [
-      0.5,
-      0,
-      0.5
-     ],
-     "animation": "pipe.tumble_over"
-    },
-    {
-     "t": 13.85,
-     "at": [
-      -0.5,
-      0,
-      0.5
-     ]
-    },
-    {
-     "t": 14.7,
-     "at": [
-      -0.5,
-      0,
-      0.5
-     ],
-     "animation": "pipe.shake"
-    },
-    {
-     "t": 16.7,
-     "at": [
-      -0.5,
-      0,
-      0.5
-     ],
-     "animation": "misc.idle"
-    },
-    {
-     "t": 18.8,
-     "at": [
-      -0.5,
-      0,
-      0.5
-     ]
-    },
-    {
-     "t": 22.4,
-     "at": [
-      0.15,
-      0,
-      -3.5
-     ],
-     "animation": "pipe.lick"
-    },
-    {
-     "t": 25.4,
-     "at": [
-      0.15,
-      0,
-      -3.5
-     ],
-     "animation": "misc.idle"
-    }
-   ]
-  },
-  {
-   "player": true,
-   "at": [
-    -2.4,
-    0,
-    -4.6
-   ],
-   "yaw": -110
-  },
-  {
-   "mob": "pipe_ferret",
-   "variant": "chocolate_1",
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "start": 28.6,
-   "keys": []
-  },
-  {
-   "mob": "pipe_ferret",
-   "variant": "chocolate_2",
-   "at": [
-    0,
-    0,
-    0
-   ],
-   "start": 28.6,
-   "keys": []
-  }
+  {"mob": "pipe_ferret", "width": 0.4, "at": [-1.5, 0, -0.94], "yaw": -150, "keys": [{"t": 0, "at": [-1.5, 0, -0.94], "yaw": -150, "animation": "misc.idle"}, {"t": 0.148, "at": [-1.484, 0.0, -0.824], "yaw": -157.3}, {"t": 0.296, "at": [-1.484, 0.0, -0.474], "yaw": -160.6}, {"t": 0.445, "at": [-1.188, 0.0, -0.122], "yaw": -121.6}, {"t": 0.593, "at": [-0.771, 0.0, 0.104], "yaw": -115.4}, {"t": 0.741, "at": [-0.337, 0.0, 0.296], "yaw": -111.7}, {"t": 0.889, "at": [0.107, 0.0, 0.462], "yaw": -108.3}, {"t": 1.037, "at": [0.565, 0.0, 0.582], "yaw": -97.7}, {"t": 1.185, "at": [1.037, 0.0, 0.567], "yaw": -82.2}, {"t": 1.334, "at": [1.383, 0.0, 0.51], "yaw": -88.2}, {"t": 1.482, "at": [1.5, 0.0, 0.5], "yaw": -90.0}, {"t": 1.632, "at": [1.5, 0.0, 0.5], "yaw": -90.0, "animation": "pipe.sniff"}, {"t": 3.632, "at": [1.5, 0.0, 0.5], "yaw": -90.0, "animation": "pipe.squeeze"}, {"t": 6.132, "at": [1.5, 0.0, 0.5], "yaw": -90.0, "animation": "pipe.stuck"}, {"t": 8.204, "at": [1.5, 0.0, 0.5], "yaw": -90.0, "animation": "pipe.tugged"}, {"t": 10.904, "at": [1.5, 0.0, 0.5], "yaw": -90.0, "animation": "pipe.tumble"}, {"t": 10.954, "at": [1.38, 0, 0.5], "gait": false}, {"t": 11.004, "at": [1.268, 0, 0.5], "gait": false}, {"t": 11.054, "at": [1.163, 0, 0.5], "gait": false}, {"t": 11.104, "at": [1.064, 0, 0.5], "gait": false}, {"t": 11.154, "at": [0.973, 0, 0.5], "gait": false}, {"t": 11.204, "at": [0.889, 0, 0.5], "gait": false}, {"t": 11.254, "at": [0.812, 0, 0.5], "gait": false}, {"t": 11.304, "at": [0.743, 0, 0.5], "gait": false}, {"t": 11.354, "at": [0.68, 0, 0.5], "gait": false}, {"t": 11.404, "at": [0.624, 0, 0.5], "gait": false}, {"t": 11.454, "at": [0.576, 0, 0.5], "gait": false}, {"t": 11.504, "at": [0.534, 0, 0.5], "gait": false}, {"t": 11.554, "at": [0.5, 0, 0.5], "gait": false}, {"t": 13.204, "at": [0.5, 0, 0.5], "yaw": -90.0, "gait": null, "animation": "pipe.shake"}, {"t": 15.204, "at": [0.5, 0, 0.5], "yaw": -90.0, "animation": "misc.idle"}, {"t": 15.341, "at": [0.581, 0.0, 0.5], "yaw": -90.0}, {"t": 15.478, "at": [0.825, 0.0, 0.5], "yaw": -90.0}, {"t": 15.615, "at": [1.175, 0.0, 0.5], "yaw": -90.0}, {"t": 15.752, "at": [1.419, 0.0, 0.5], "yaw": -90.0}, {"t": 15.889, "at": [1.5, 0.0, 0.5], "yaw": -90.0}, {"t": 15.939, "at": [1.5, 0.0, 0.5], "yaw": -90.0, "animation": "pipe.dive"}, {"t": 16.739, "at": [1.5, 0.0, 0.5], "yaw": -90.0, "blend": 0, "gait": false, "animation": "pipe.run"}, {"t": 16.74, "at": [2.5, 0.24, 0.5], "yaw": 0.0, "snap": true}, {"t": 16.79, "at": [2.5, 0.24, 0.1], "yaw": 0.0}, {"t": 16.84, "at": [2.5, 0.24, -0.3], "yaw": 0.0}, {"t": 16.89, "at": [2.5, 0.24, -0.7], "yaw": 0.0}, {"t": 16.94, "at": [2.5, 0.24, -1.1], "yaw": 0.0}, {"t": 16.99, "at": [2.5, 0.24, -1.5], "yaw": 0.0}, {"t": 17.04, "at": [2.5, 0.24, -1.9], "yaw": 0.0}, {"t": 17.09, "at": [2.5, 0.24, -2.3], "yaw": 0.0}, {"t": 17.14, "at": [2.5, 0.24, -2.7], "yaw": 0.0}, {"t": 17.19, "at": [2.5, 0.24, -3.1], "yaw": 0.0}, {"t": 17.24, "at": [2.5, 0.24, -3.5], "yaw": 0.0}, {"t": 17.29, "at": [2.5, 0.24, -3.9], "yaw": 0.0}, {"t": 17.34, "at": [2.5, 0.24, -4.3], "yaw": 0.0}, {"t": 17.39, "at": [2.5, 0.24, -4.5], "yaw": 0.0}, {"t": 17.391, "hidden": true, "at": [1.5, 0, -4.5], "yaw": 90.0, "snap": true}]},
+  {"mob": "pipe_ferret", "width": 0.4, "at": [-3.6, 0, -4.6], "yaw": -60, "keys": [{"t": 1.2, "at": [-3.6, 0, -4.6], "yaw": -60}, {"t": 1.346, "at": [-3.585, 0.0, -4.546], "yaw": -85.8}, {"t": 1.491, "at": [-3.542, 0.0, -4.382], "yaw": -135.7}, {"t": 1.637, "at": [-3.486, 0.0, -4.155], "yaw": -166.2}, {"t": 1.782, "at": [-3.432, 0.0, -3.929], "yaw": -166.2}, {"t": 1.928, "at": [-3.375, 0.0, -3.703], "yaw": -164.6}, {"t": 2.074, "at": [-3.309, 0.0, -3.479], "yaw": -161.4}, {"t": 2.219, "at": [-3.228, 0.0, -3.261], "yaw": -155.5}, {"t": 2.365, "at": [-3.115, 0.0, -3.058], "yaw": -144.1}, {"t": 2.51, "at": [-2.957, 0.0, -2.887], "yaw": -130.1}, {"t": 2.656, "at": [-2.773, 0.0, -2.745], "yaw": -127.2}, {"t": 2.802, "at": [-2.641, 0.0, -2.639], "yaw": -128.4}, {"t": 2.947, "at": [-2.6, 0.0, -2.6], "yaw": -127.1}, {"t": 6.232, "at": [-2.6, 0.0, -2.6], "yaw": -127.1}, {"t": 6.388, "at": [-2.558, 0.0, -2.486], "yaw": -136.4}, {"t": 6.544, "at": [-2.44, 0.0, -2.141], "yaw": -154.2}, {"t": 6.7, "at": [-2.296, 0.0, -1.695], "yaw": -162.0}, {"t": 6.856, "at": [-2.147, 0.0, -1.252], "yaw": -159.8}, {"t": 7.012, "at": [-1.972, 0.0, -0.818], "yaw": -154.5}, {"t": 7.168, "at": [-1.739, 0.0, -0.413], "yaw": -142.5}, {"t": 7.324, "at": [-1.423, 0.0, -0.069], "yaw": -131.4}, {"t": 7.48, "at": [-1.047, 0.0, 0.209], "yaw": -122.0}, {"t": 7.636, "at": [-0.636, 0.0, 0.433], "yaw": -114.3}, {"t": 7.792, "at": [-0.185, 0.0, 0.534], "yaw": -87.8}, {"t": 7.948, "at": [0.178, 0.0, 0.501], "yaw": -89.3}, {"t": 8.104, "at": [0.3, 0.0, 0.5], "yaw": -90.0}, {"t": 8.204, "at": [0.3, 0.0, 0.5], "yaw": -90.0, "animation": "pipe.pull"}, {"t": 10.904, "at": [0.3, 0.0, 0.5], "yaw": -90.0, "animation": "pipe.tumble_over"}, {"t": 10.954, "at": [0.143, 0, 0.5], "gait": false}, {"t": 11.004, "at": [-0.007, 0, 0.5], "gait": false}, {"t": 11.054, "at": [-0.15, 0, 0.5], "gait": false}, {"t": 11.104, "at": [-0.287, 0, 0.5], "gait": false}, {"t": 11.154, "at": [-0.417, 0, 0.5], "gait": false}, {"t": 11.204, "at": [-0.54, 0, 0.5], "gait": false}, {"t": 11.254, "at": [-0.657, 0, 0.5], "gait": false}, {"t": 11.304, "at": [-0.767, 0, 0.5], "gait": false}, {"t": 11.354, "at": [-0.87, 0, 0.5], "gait": false}, {"t": 11.404, "at": [-0.967, 0, 0.5], "gait": false}, {"t": 11.454, "at": [-1.057, 0, 0.5], "gait": false}, {"t": 11.504, "at": [-1.14, 0, 0.5], "gait": false}, {"t": 11.554, "at": [-1.217, 0, 0.5], "gait": false}, {"t": 11.604, "at": [-1.287, 0, 0.5], "gait": false}, {"t": 11.654, "at": [-1.35, 0, 0.5], "gait": false}, {"t": 11.704, "at": [-1.407, 0, 0.5], "gait": false}, {"t": 11.754, "at": [-1.457, 0, 0.5], "gait": false}, {"t": 11.804, "at": [-1.5, 0, 0.5], "gait": false}, {"t": 13.504, "at": [-1.5, 0, 0.5], "yaw": -90.0, "gait": null, "animation": "pipe.shake"}, {"t": 15.504, "at": [-1.5, 0, 0.5], "yaw": -90.0, "animation": "misc.idle"}, {"t": 18.84, "at": [-1.5, 0, 0.5], "yaw": -90.0}, {"t": 18.989, "at": [-1.515, 0.0, 0.383], "yaw": -64.8}, {"t": 19.138, "at": [-1.577, 0.0, 0.033], "yaw": -15.5}, {"t": 19.287, "at": [-1.668, 0.0, -0.435], "yaw": 9.3}, {"t": 19.436, "at": [-1.717, 0.0, -0.909], "yaw": 0.3}, {"t": 19.585, "at": [-1.689, 0.0, -1.384], "yaw": -8.0}, {"t": 19.734, "at": [-1.603, 0.0, -1.853], "yaw": -12.4}, {"t": 19.883, "at": [-1.489, 0.0, -2.316], "yaw": -15.9}, {"t": 20.032, "at": [-1.35, 0.0, -2.772], "yaw": -18.8}, {"t": 20.181, "at": [-1.184, 0.0, -3.219], "yaw": -23.7}, {"t": 20.33, "at": [-0.972, 0.0, -3.645], "yaw": -32.8}, {"t": 20.479, "at": [-0.656, 0.0, -3.999], "yaw": -51.8}, {"t": 20.628, "at": [-0.252, 0.0, -4.251], "yaw": -66.7}, {"t": 20.777, "at": [0.054, 0.0, -4.43], "yaw": -79.0}, {"t": 20.926, "at": [0.15, 0.0, -4.5], "yaw": -90.0}, {"t": 21.076, "at": [0.15, 0.0, -4.5], "yaw": -90.0, "animation": "pipe.lick"}, {"t": 24.076, "at": [0.15, 0.0, -4.5], "yaw": -90.0, "animation": "misc.idle"}]},
+  {"mob": "pipe_ferret", "variant": "caramel_2", "start": 17.38991034068679, "animation": "pipe.out", "gait": false, "at": [1.5, 0, -4.5], "yaw": 90, "end": 23.076, "keys": [{"t": 18.79, "at": [1.5, 0, -4.5], "yaw": 90, "gait": null, "animation": "misc.idle"}, {"t": 21.076, "at": [1.5, 0, -4.5], "yaw": 90, "animation": "pipe.licked"}]},
+  {"mob": "pipe_ferret", "variant": "caramel_1", "start": 23.076, "animation": "pipe.licked", "offset": 2, "at": [1.5, 0, -4.5], "yaw": 90, "keys": [{"t": 24.076, "at": [1.5, 0, -4.5], "yaw": 90, "offset": 0, "animation": "misc.idle"}]}
+ ],
+ "sounds": [
+  {"t": 1.932, "sound": "frostbound:entity.pipe_ferret.sniff", "volume": 0.8, "pitch": 1},
+  {"t": 2.782, "sound": "frostbound:entity.pipe_ferret.hatch", "volume": 0.8, "pitch": 1},
+  {"t": 4.232, "sound": "frostbound:entity.pipe_ferret.squeeze", "volume": 0.8, "pitch": 1},
+  {"t": 4.632, "sound": "frostbound:entity.pipe_ferret.kick", "volume": 0.4, "pitch": 0.9},
+  {"t": 4.852, "sound": "frostbound:entity.pipe_ferret.kick", "volume": 0.4, "pitch": 1.0},
+  {"t": 4.932, "sound": "frostbound:entity.pipe_ferret.squeeze", "volume": 0.8, "pitch": 1.15},
+  {"t": 5.072, "sound": "frostbound:entity.pipe_ferret.kick", "volume": 0.4, "pitch": 1.1},
+  {"t": 5.292, "sound": "frostbound:entity.pipe_ferret.kick", "volume": 0.4, "pitch": 0.9},
+  {"t": 5.512, "sound": "frostbound:entity.pipe_ferret.kick", "volume": 0.4, "pitch": 1.0},
+  {"t": 5.732, "sound": "frostbound:entity.pipe_ferret.kick", "volume": 0.4, "pitch": 1.1},
+  {"t": 6.332, "sound": "frostbound:entity.pipe_ferret.stuck", "volume": 0.6, "pitch": 1},
+  {"t": 8.554, "sound": "frostbound:entity.pipe_ferret.tug", "volume": 0.7, "pitch": 0.95},
+  {"t": 9.254, "sound": "frostbound:entity.pipe_ferret.tug", "volume": 0.7, "pitch": 1.05},
+  {"t": 10.004, "sound": "frostbound:entity.pipe_ferret.tug", "volume": 0.7, "pitch": 1.15},
+  {"t": 10.554, "sound": "frostbound:entity.pipe_ferret.pop", "volume": 1, "pitch": 1},
+  {"t": 11.554, "sound": "frostbound:entity.pipe_ferret.thump", "volume": 0.8, "pitch": 1},
+  {"t": 11.804, "sound": "frostbound:entity.pipe_ferret.thump", "volume": 0.8, "pitch": 0.85},
+  {"t": 13.404, "sound": "frostbound:entity.pipe_ferret.shake", "volume": 0.7, "pitch": 1},
+  {"t": 16.389, "sound": "frostbound:entity.pipe_ferret.pop", "volume": 0.8, "pitch": 1.3},
+  {"t": 16.789, "sound": "frostbound:entity.pipe_ferret.run", "volume": 0.5, "pitch": 1.15},
+  {"t": 16.939, "sound": "frostbound:entity.pipe_ferret.run", "volume": 0.5, "pitch": 0.95},
+  {"t": 17.089, "sound": "frostbound:entity.pipe_ferret.run", "volume": 0.5, "pitch": 1.15},
+  {"t": 17.239, "sound": "frostbound:entity.pipe_ferret.run", "volume": 0.5, "pitch": 0.95},
+  {"t": 17.389, "sound": "frostbound:entity.pipe_ferret.run", "volume": 0.5, "pitch": 1.15},
+  {"t": 17.54, "sound": "frostbound:entity.pipe_ferret.out", "volume": 1, "pitch": 1},
+  {"t": 17.54, "sound": "frostbound:entity.pipe_ferret.hatch", "volume": 0.8, "pitch": 1.1},
+  {"t": 21.326, "sound": "frostbound:entity.pipe_ferret.lick", "volume": 0.6, "pitch": 0.95},
+  {"t": 21.726, "sound": "frostbound:entity.pipe_ferret.lick", "volume": 0.6, "pitch": 1.05},
+  {"t": 22.126, "sound": "frostbound:entity.pipe_ferret.lick", "volume": 0.6, "pitch": 0.95},
+  {"t": 22.526, "sound": "frostbound:entity.pipe_ferret.lick", "volume": 0.6, "pitch": 1.05},
+  {"t": 22.926, "sound": "frostbound:entity.pipe_ferret.lick", "volume": 0.6, "pitch": 0.95},
+  {"t": 23.326, "sound": "frostbound:entity.pipe_ferret.lick", "volume": 0.6, "pitch": 1.05}
+ ],
+ "particles": [
+  {"at": [0.8, 0.1, 0.5], "velocity": [0.7, 0.5, 0.0], "gravity": 0, "start": 11.554, "end": 11.954, "scale": 0.09, "color": "eef3f4"},
+  {"at": [0.593, 0.1, 0.88], "velocity": [0.216, 0.5, 0.666], "gravity": 0, "start": 11.554, "end": 11.954, "scale": 0.09, "color": "eef3f4"},
+  {"at": [0.257, 0.1, 0.735], "velocity": [-0.566, 0.5, 0.411], "gravity": 0, "start": 11.554, "end": 11.954, "scale": 0.09, "color": "eef3f4"},
+  {"at": [0.257, 0.1, 0.265], "velocity": [-0.566, 0.5, -0.411], "gravity": 0, "start": 11.554, "end": 11.954, "scale": 0.09, "color": "eef3f4"},
+  {"at": [0.593, 0.1, 0.12], "velocity": [0.216, 0.5, -0.666], "gravity": 0, "start": 11.554, "end": 11.954, "scale": 0.09, "color": "eef3f4"},
+  {"at": [-1.2, 0.1, 0.5], "velocity": [0.7, 0.5, 0.0], "gravity": 0, "start": 11.804, "end": 12.204, "scale": 0.09, "color": "eef3f4"},
+  {"at": [-1.407, 0.1, 0.88], "velocity": [0.216, 0.5, 0.666], "gravity": 0, "start": 11.804, "end": 12.204, "scale": 0.09, "color": "eef3f4"},
+  {"at": [-1.743, 0.1, 0.735], "velocity": [-0.566, 0.5, 0.411], "gravity": 0, "start": 11.804, "end": 12.204, "scale": 0.09, "color": "eef3f4"},
+  {"at": [-1.743, 0.1, 0.265], "velocity": [-0.566, 0.5, -0.411], "gravity": 0, "start": 11.804, "end": 12.204, "scale": 0.09, "color": "eef3f4"},
+  {"at": [-1.407, 0.1, 0.12], "velocity": [0.216, 0.5, -0.666], "gravity": 0, "start": 11.804, "end": 12.204, "scale": 0.09, "color": "eef3f4"},
+  {"at": [1.3, 0.4, -4.5], "velocity": [-0.3, 1.0, -1.3], "gravity": 5, "start": 17.59, "end": 18.04, "scale": 0.07, "color": "cb8d3f"},
+  {"at": [1.3, 0.4, -4.5], "velocity": [-0.912, 1.5, -1.201], "gravity": 5, "start": 17.59, "end": 18.04, "scale": 0.07, "color": "cb8d3f"},
+  {"at": [1.3, 0.4, -4.5], "velocity": [-1.431, 2.0, -0.919], "gravity": 5, "start": 17.59, "end": 18.04, "scale": 0.07, "color": "cb8d3f"},
+  {"at": [1.3, 0.4, -4.5], "velocity": [-1.778, 1.0, -0.497], "gravity": 5, "start": 17.59, "end": 18.04, "scale": 0.07, "color": "cb8d3f"},
+  {"at": [1.3, 0.4, -4.5], "velocity": [-1.9, 1.5, 0.0], "gravity": 5, "start": 17.59, "end": 18.04, "scale": 0.07, "color": "cb8d3f"},
+  {"at": [1.3, 0.4, -4.5], "velocity": [-1.778, 2.0, 0.497], "gravity": 5, "start": 17.59, "end": 18.04, "scale": 0.07, "color": "cb8d3f"},
+  {"at": [1.3, 0.4, -4.5], "velocity": [-1.431, 1.0, 0.919], "gravity": 5, "start": 17.59, "end": 18.04, "scale": 0.07, "color": "cb8d3f"},
+  {"at": [1.3, 0.4, -4.5], "velocity": [-0.912, 1.5, 1.201], "gravity": 5, "start": 17.59, "end": 18.04, "scale": 0.07, "color": "cb8d3f"},
+  {"at": [1.3, 0.4, -4.5], "velocity": [-0.3, 2.0, 1.3], "gravity": 5, "start": 17.59, "end": 18.04, "scale": 0.07, "color": "cb8d3f"}
+ ],
+ "strips": [
+  {"from": [2.5, 0.47, -0.02], "to": [2.5, 0.47, -0.98], "width": 0.56, "color": "ffffff", "texture": "frostbound:block/liquid_caramel_still", "end": 16.739},
+  {"from": [2.5, 0.47, -0.02], "to": [2.5, 0.47, -0.98], "width": 0.56, "color": "ffffff", "texture": "frostbound:block/liquid_caramel_still", "start": 17.189},
+  {"from": [2.5, 0.47, -1.02], "to": [2.5, 0.47, -1.98], "width": 0.56, "color": "ffffff", "texture": "frostbound:block/liquid_caramel_still", "end": 16.839},
+  {"from": [2.5, 0.47, -1.02], "to": [2.5, 0.47, -1.98], "width": 0.56, "color": "ffffff", "texture": "frostbound:block/liquid_caramel_still", "start": 17.289},
+  {"from": [2.5, 0.47, -2.02], "to": [2.5, 0.47, -2.98], "width": 0.56, "color": "ffffff", "texture": "frostbound:block/liquid_caramel_still", "end": 16.939},
+  {"from": [2.5, 0.47, -2.02], "to": [2.5, 0.47, -2.98], "width": 0.56, "color": "ffffff", "texture": "frostbound:block/liquid_caramel_still", "start": 17.439},
+  {"from": [2.5, 0.47, -3.02], "to": [2.5, 0.47, -3.98], "width": 0.56, "color": "ffffff", "texture": "frostbound:block/liquid_caramel_still", "end": 17.089},
+  {"from": [2.5, 0.47, -3.02], "to": [2.5, 0.47, -3.98], "width": 0.56, "color": "ffffff", "texture": "frostbound:block/liquid_caramel_still", "start": 17.539}
  ]
 }
