@@ -3,6 +3,7 @@ package dev.frostbound.wild.gingerbread;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.wild.Act;
 import dev.frostbound.wild.Blows;
+import dev.frostbound.wild.Errand;
 import dev.frostbound.wild.WildMonster;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +16,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -41,27 +41,31 @@ import org.jspecify.annotations.Nullable;
 /**
  * Every winter they baked one more than there were guests and set it on the sill, for whoever might come late. Nobody ever came for this one. It has been waiting for so long that it has gone looking.
  *
- * <p>It cracks, falls into six pieces, and they run past its enemy on both sides ({@link StaleCrumb}; the largest is it itself). Behind him they climb onto each other, the arms go wide open, and it embraces
- * him. Every piece somebody has stamped on by then hurts it and is missing for good.
+ * <p>It cracks, falls into six pieces, and they run past its enemy on both sides ({@link StaleCrumb}; the largest is it itself). Behind him they crawl back into one heap, the whole of it lies there on its back, gets up as
+ * stiff as a board with its arms wide open, and it embraces him. Every piece somebody has stamped on by then hurts it and is missing for good.
  */
 public class StaleMan extends WildMonster {
-    static final Act SLAP = Act.moving("attack.slap", 10), CRUMBLE = Act.still("attack.crumble", 28), RUN = Act.looping("misc.run", 110, false), RISE = Act.still("attack.rise", 28),
-        EMBRACE = Act.still("attack.embrace", 16);
+    static final Act SLAP = Act.moving("attack.slap", 10), CRUMBLE = Act.still("attack.crumble", 28), RUN = Act.looping("misc.run", 130, false),
+        GATHER = Act.looping("misc.gather", 40, true), RISE = Act.still("attack.rise", 32), EMBRACE = Act.still("attack.embrace", 24);
     /** What can come off, in the order of its numbers. */
     static final List<String> PARTS = List.of("head", "arm_r", "arm_l", "leg_r", "leg_l");
     static final int HEAD = 0, ARM_R = 1, ARM_L = 2, LEG_R = 3, LEG_L = 4;
     private static final EntityDataAccessor<Integer> MISSING = SynchedEntityData.defineId(StaleMan.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> HEAP = SynchedEntityData.defineId(StaleMan.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDimensions LOW = EntityDimensions.scalable(0.6F, 0.45F);
-    /** Ticks of rising after which it waits for no piece any more. */
-    private static final int COMPLETE = 14;
+    /** How long it lies there at least before it gets up, in ticks, and when of its embrace the arms are closed and open again. */
+    private static final int LIES = 12, CLOSED = 8, OPEN = 15;
+    /** Slow enough to be stamped on by somebody who is quick. */
+    private static final double PACE = 1.55;
     private static final float PIECE = 3, MIDDLE = 4;
     private static final double BEHIND = 1.9, ASIDE = 1.9;
 
     private @Nullable Vec3 spot;
     private Vec3 roomy = Vec3.ZERO, start = Vec3.ZERO, axis = Vec3.ZERO;
     private List<Vec3> trail = new ArrayList<>();
+    private final List<LivingEntity> held = new ArrayList<>();
     private boolean bothSides;
+    private int joined;
     private int painAt = -1000, stampedAt = -1000;
 
     public StaleMan(EntityType<? extends StaleMan> type, Level level) { super(type, level); }
@@ -70,7 +74,7 @@ public class StaleMan extends WildMonster {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 28).add(Attributes.ATTACK_DAMAGE, 3.5).add(Attributes.MOVEMENT_SPEED, 0.24).add(Attributes.FOLLOW_RANGE, 22).add(Attributes.STEP_HEIGHT, 1);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {SLAP, CRUMBLE, RUN, RISE, EMBRACE}; }
+    @Override protected Act[] repertoire() { return new Act[] {SLAP, CRUMBLE, RUN, GATHER, RISE, EMBRACE}; }
 
     @Override
     protected void registerGoals() {
@@ -166,18 +170,51 @@ public class StaleMan extends WildMonster {
                 playSound(GingerbreadLife.CRUNCH.get(), 1.0F, 0.7F);
                 pain(level, foot, MIDDLE);
             }
+        } else if (act == GATHER) {
+            if (target != null) Errand.turn(this, target.position());
+            if (gone >= LIES && pieces(level).isEmpty()) {
+                acts().stop();
+                rise(level);
+            }
         } else if (act == RISE) {
-            if (target != null && gone < 20) face(target.position());
-            if (gone == 2 || gone == 6 || gone == 11 || gone == 15) playSound(GingerbreadLife.CLICK.get(), 1.0F, 0.7F + gone * 0.03F);
-            if (gone == COMPLETE) for (StaleCrumb one : pieces(level)) one.fallApart(null);
+            if (target != null && gone < 22) Errand.turn(this, target.position());
+            if (gone == 4 || gone == 7 || gone == 23) playSound(GingerbreadLife.CLICK.get(), 1.0F, 0.7F + gone * 0.02F);
+            if (gone == 11) playSound(GingerbreadLife.CRACK.get(), 0.8F, 0.6F);
             if (gone >= 16 && gone % 4 == 0) Blows.ring(level, position().add(Vec3.directionFromRotation(0, yBodyRot).scale(1.4)), 1.1, ParticleTypes.SNOWFLAKE, 14);
-            if (gone == 20) playSound(GingerbreadLife.OPEN.get(), 1.0F, 0.6F);
+            if (gone == 25) playSound(GingerbreadLife.OPEN.get(), 1.0F, 0.6F);
         } else if (act == EMBRACE) {
-            if (gone < 3) move(MoverType.SELF, Vec3.directionFromRotation(0, yBodyRot).scale(0.25));                // one step, with its arms still open
-            if (gone != 3) return;
+            embrace(level, gone);
+        }
+    }
+
+    /** A step with its arms still open, quick at first and then slower. They close, whoever is between them stays there for a moment, and then it has had enough. */
+    private void embrace(ServerLevel level, int gone) {
+        Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
+        if (gone >= 2 && gone < 8) move(MoverType.SELF, ahead.scale(0.75 * (8 - gone) / 21));
+        int arms = (lacks(ARM_R) ? 0 : 1) + (lacks(ARM_L) ? 0 : 1);
+        if (gone == 0) held.clear();
+        if (gone == CLOSED) {
             playSound(GingerbreadLife.EMBRACE.get(), 1.0F, 0.7F);
-            int arms = (lacks(ARM_R) ? 0 : 1) + (lacks(ARM_L) ? 0 : 1);
-            for (LivingEntity one : Blows.before(this, 1.9, 140)) if (hasLineOfSight(one) && Blows.strike(level, this, one, 0.4 + 0.5 * arms, position(), 0.4 + 0.4 * arms)) Blows.chill(one, 3, this);
+            for (LivingEntity one : Blows.before(this, 1.9, 140)) {
+                if (!hasLineOfSight(one) || !Blows.strike(level, this, one, 0.4 + 0.5 * arms, position(), 0)) continue;
+                Blows.chill(one, 3, this);
+                held.add(one);
+            }
+        }
+        held.removeIf(e -> !e.isAlive() || e.isRemoved() || e.isPassenger() || e.isSleeping() || e.level() != level || e.distanceToSqr(this) > 9);
+        if (gone >= CLOSED && gone < OPEN && arms > 0) {
+            Vec3 chest = position().add(ahead.scale(0.3 + getBbWidth() / 2));
+            for (LivingEntity one : held) {
+                Vec3 to = chest.subtract(one.position()).multiply(1, 0, 1).scale(0.35);
+                one.setDeltaMovement(to.x, Math.min(one.getDeltaMovement().y, 0), to.z);
+                one.needsSync = true;
+            }
+        } else if (gone == OPEN || gone == CLOSED) {
+            for (LivingEntity one : held) {
+                one.knockback(0.3 + 0.2 * arms, getX() - one.getX(), getZ() - one.getZ(), damageSources().mobAttack(this), 1);
+                one.needsSync = true;
+            }
+            held.clear();
         }
     }
 
@@ -186,8 +223,9 @@ public class StaleMan extends WildMonster {
         if (act == CRUMBLE) run(level);
         else if (act == RUN) {
             errand().forget();
-            rise();
-        } else if (act == RISE) acts().start(EMBRACE);
+            gather();
+        } else if (act == GATHER) rise(level);
+        else if (act == RISE) acts().start(EMBRACE);
     }
 
     private void run(ServerLevel level) {
@@ -204,7 +242,7 @@ public class StaleMan extends WildMonster {
         Vec3 aside = new Vec3(-axis.z, 0, axis.x).scale(random.nextBoolean() ? ASIDE : -ASIDE), by = target == null ? spot : target.position();
         for (int side = 1; side >= -1; side -= 2) {                                                               // past him on the one side, or on the other
             Vec3 at = ground(level, by.add(aside.scale(side)));
-            if (at == null || !reaches(at) || !goThen(at, null, 1.9, this::onward)) continue;
+            if (at == null || !reaches(at) || !goThen(at, null, PACE, this::onward)) continue;
             Vec3 other = by.add(aside.scale(-side));
             bothSides = clear(start, other) && clear(other, spot);
             return;
@@ -212,17 +250,30 @@ public class StaleMan extends WildMonster {
         onward();
     }
 
-    private void onward() { if (spot == null || !goThen(spot, null, 1.9, this::rise)) rise(); }
+    private void onward() { if (spot == null || !goThen(spot, null, PACE, this::gather)) gather(); }
 
-    @Override protected void letItBe() { if (acts().is(RUN)) rise(); }
+    @Override protected void letItBe() { if (acts().is(RUN)) gather(); }
 
     /** Wherever it has got to. It never stands up inside anything. */
-    private void rise() {
+    private void gather() {
         if (!level().noCollision(this, whole(position()))) snapTo(roomy.x, roomy.y, roomy.z, getYRot(), 0);
         getNavigation().stop();
         setDeltaMovement(0, getDeltaMovement().y, 0);
+        joined = 0;
+        acts().start(GATHER);
+    }
+
+    /** Whatever is still on its way by now is left behind. */
+    private void rise(ServerLevel level) {
+        for (StaleCrumb one : pieces(level)) one.fallApart(null);
         entityData.set(HEAP, false);
         acts().start(RISE);
+    }
+
+    /** A piece has come back into the heap. */
+    void joins() {
+        playSound(GingerbreadLife.CLICK.get(), 1.0F, 0.7F + 0.08F * joined++);
+        if (level() instanceof ServerLevel level) level.sendParticles(crumbs(), getX(), getY() + 0.3, getZ(), 6, 0.2, 0.08, 0.2, 0.03);
     }
 
     private List<StaleCrumb> pieces(ServerLevel level) { return level.getEntitiesOfClass(StaleCrumb.class, getBoundingBox().inflate(24, 8, 24), c -> c.whose() == this); }
@@ -247,7 +298,7 @@ public class StaleMan extends WildMonster {
         return start;
     }
 
-    boolean collects() { return acts().is(RISE); }
+    boolean collects() { return acts().is(GATHER); }
 
     /** A piece will not come. Whoever has stamped on it has hurt the whole of it. */
     void lose(ServerLevel level, int part, @Nullable DamageSource by) {
@@ -272,12 +323,6 @@ public class StaleMan extends WildMonster {
     }
 
     static ParticleOptions crumbs() { return new BlockParticleOption(ParticleTypes.BLOCK, ModBlocks.GINGERBREAD_STONE.get().defaultBlockState()); }
-
-    private void face(Vec3 what) {
-        float yaw = (float) (Mth.atan2(what.z - getZ(), what.x - getX()) * Mth.RAD_TO_DEG) - 90;
-        setYRot(yaw);
-        yBodyRot = yHeadRot = yaw;
-    }
 
     // ------------------------------------------------------------------------- the rest of it
     @Override

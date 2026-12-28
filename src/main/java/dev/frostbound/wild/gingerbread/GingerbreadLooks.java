@@ -31,6 +31,8 @@ public final class GingerbreadLooks {
         /** Which corners are to be left out; none during an act, where the animation says what is off. */
         private static final DataTicket<Integer> OFF = DataTicket.create("frostbound_waffle_off", Integer.class);
         private static final DataTicket<Boolean> ACTS = DataTicket.create("frostbound_waffle_acts", Boolean.class);
+        /** How big the corners are again that are growing back outside its scene. */
+        private static final DataTicket<Float> GROWN = DataTicket.create("frostbound_waffle_grown", Float.class);
 
         GolemRenderer(EntityRendererProvider.Context context) { super(context, GingerbreadLife.WAFFLE_GOLEM.get(), Gait.NONE, 0.4F, false, false); }
 
@@ -40,6 +42,7 @@ public final class GingerbreadLooks {
             boolean scene = golem.acts().busy() && !golem.acts().is(WaffleGolem.MEND);
             state.addGeckolibData(ACTS, scene);
             state.addGeckolibData(OFF, scene ? 0 : golem.missing());
+            state.addGeckolibData(GROWN, golem.acts().is(WaffleGolem.MEND) ? rises((golem.acts().gone() + partialTick - 2) / 7) : 0F);
         }
 
         @Override
@@ -47,8 +50,9 @@ public final class GingerbreadLooks {
             super.adjustModelBonesForRender(pass, bones);
             R state = pass.renderState();
             Integer off = state.getGeckolibData(OFF);
-            GeoRenderers.show(bones, "corner_r", off == null || (off & WaffleGolem.RIGHT) == 0);
-            GeoRenderers.show(bones, "corner_l", off == null || (off & WaffleGolem.LEFT) == 0);
+            Float grown = state.getGeckolibData(GROWN);
+            corner(bones, "corner_r", off == null || (off & WaffleGolem.RIGHT) == 0, grown);
+            corner(bones, "corner_l", off == null || (off & WaffleGolem.LEFT) == 0, grown);
             float pos = state.walkAnimationPos * 0.9F, speed = Math.min(1, state.walkAnimationSpeed * 1.4F);
             GeoRenderers.turn(bones, "leg_r", Mth.cos(pos) * 0.9F * speed, 0, 0);
             GeoRenderers.turn(bones, "leg_l", -Mth.cos(pos) * 0.9F * speed, 0, 0);
@@ -57,6 +61,18 @@ public final class GingerbreadLooks {
             GeoRenderers.turn(bones, "arm_l", Mth.cos(pos) * 0.4F * speed, 0, -0.12F * speed);
             GeoRenderers.turn(bones, "butter", 0, Mth.sin(pos - 0.9F) * 0.22F * speed, 0);
             if (!Boolean.TRUE.equals(state.getGeckolibData(ACTS))) GeoRenderers.turn(bones, "body", state.xRot * 0.3F * Mth.DEG_TO_RAD, state.yRot * 0.45F * Mth.DEG_TO_RAD, 0);
+        }
+
+        private static void corner(BoneSnapshots bones, String bone, boolean there, @Nullable Float grown) {
+            boolean grows = !there && grown != null && grown > 0;
+            GeoRenderers.show(bones, bone, there || grows);
+            if (grows) bones.ifPresent(bone, b -> b.setScale(grown, grown, grown));
+        }
+
+        /** Like dough in the heat: a little too much at first. */
+        private static float rises(float x) {
+            float left = Math.clamp(x, 0F, 1F) - 1;
+            return Math.max(0, 1 + 3.4F * left * left * left + 2.4F * left * left);
         }
     }
 
@@ -92,7 +108,9 @@ public final class GingerbreadLooks {
             GeoRenderers.turn(bones, "leg_l", -Mth.cos(pos) * 0.45F * speed, 0, 0);
             float lift = right != left ? Math.abs(Mth.sin(pos)) * 2.4F * speed : right ? 0 : -8.5F, lean = right == left ? 0 : right ? 0.1F : -0.1F;
             GeoRenderers.turn(bones, "root", 0, 0, roll + lean);
-            if (lift != 0) bones.ifPresent("root", b -> b.setTranslateY(b.getTranslateY() + lift));
+            float[] upright = {1};
+            bones.ifPresent("board", b -> upright[0] = Math.max(0, Mth.cos(b.getRotX())));                             // while it lies there it lies on the ground
+            if (lift != 0) bones.ifPresent("root", b -> b.setTranslateY(b.getTranslateY() + lift * upright[0]));
         }
     }
 

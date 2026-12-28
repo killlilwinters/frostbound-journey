@@ -191,9 +191,12 @@ def _(g):
 def _(g):
     pos, speed = walks(.8)
     for side, phase in (('r', pos), ('l', pos + PI)):
-        g.turn('leg_' + side, cos(phase) * .7 * speed)
-        g.turn('shin_' + side, most(0, sin(phase)) * .9 * speed)
+        swing, lift = cos(phase) * .62 * speed, most(0, sin(phase)) * speed
+        g.turn('leg_' + side, swing + lift * .5)
+        g.turn('shin_' + side, lift * -1.15)
+        g.turn('foot_' + side, lift * .95 - swing)
     g.turn('neck', sin(pos * 2) * .12 * speed)
+    g.turn('head', sin(pos * 2) * -.12 * speed)
 
 
 @gait('pipe_ferret')

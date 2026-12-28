@@ -266,28 +266,42 @@
   "bones": {
    "leg_r": {
     "rotation": [
-     "math.cos(query.walk_pos*0.8*57.29578)*0.7*math.min(1,query.walk_speed*1)*57.29578",
+     "(math.cos(query.walk_pos*0.8*57.29578)*0.62*math.min(1,query.walk_speed*1)+math.max(0,math.sin(query.walk_pos*0.8*57.29578))*math.min(1,query.walk_speed*1)*0.5)*57.29578",
      0,
      0
     ]
    },
    "shin_r": {
     "rotation": [
-     "math.max(0,math.sin(query.walk_pos*0.8*57.29578))*0.9*math.min(1,query.walk_speed*1)*57.29578",
+     "math.max(0,math.sin(query.walk_pos*0.8*57.29578))*math.min(1,query.walk_speed*1)*(0-1.15)*57.29578",
+     0,
+     0
+    ]
+   },
+   "foot_r": {
+    "rotation": [
+     "(math.max(0,math.sin(query.walk_pos*0.8*57.29578))*math.min(1,query.walk_speed*1)*0.95-math.cos(query.walk_pos*0.8*57.29578)*0.62*math.min(1,query.walk_speed*1))*57.29578",
      0,
      0
     ]
    },
    "leg_l": {
     "rotation": [
-     "math.cos((query.walk_pos*0.8+3.14159)*57.29578)*0.7*math.min(1,query.walk_speed*1)*57.29578",
+     "(math.cos((query.walk_pos*0.8+3.14159)*57.29578)*0.62*math.min(1,query.walk_speed*1)+math.max(0,math.sin((query.walk_pos*0.8+3.14159)*57.29578))*math.min(1,query.walk_speed*1)*0.5)*57.29578",
      0,
      0
     ]
    },
    "shin_l": {
     "rotation": [
-     "math.max(0,math.sin((query.walk_pos*0.8+3.14159)*57.29578))*0.9*math.min(1,query.walk_speed*1)*57.29578",
+     "math.max(0,math.sin((query.walk_pos*0.8+3.14159)*57.29578))*math.min(1,query.walk_speed*1)*(0-1.15)*57.29578",
+     0,
+     0
+    ]
+   },
+   "foot_l": {
+    "rotation": [
+     "(math.max(0,math.sin((query.walk_pos*0.8+3.14159)*57.29578))*math.min(1,query.walk_speed*1)*0.95-math.cos((query.walk_pos*0.8+3.14159)*57.29578)*0.62*math.min(1,query.walk_speed*1))*57.29578",
      0,
      0
     ]
@@ -295,6 +309,13 @@
    "neck": {
     "rotation": [
      "math.sin(query.walk_pos*0.8*2*57.29578)*0.12*math.min(1,query.walk_speed*1)*57.29578",
+     0,
+     0
+    ]
+   },
+   "head": {
+    "rotation": [
+     "math.sin(query.walk_pos*0.8*2*57.29578)*(0-0.12)*math.min(1,query.walk_speed*1)*57.29578",
      0,
      0
     ]

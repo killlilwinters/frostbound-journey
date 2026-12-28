@@ -113,15 +113,14 @@ public class WaffleGolem extends WildAnimal implements Shearable {
         else if (act == GROW || act == MEND) {
             if (act == MEND ? gone == 4 : gone == 10 || gone == 19) {
                 playSound(GingerbreadLife.GROW.get(), 0.9F, act == GROW && gone == 19 ? 1.35F : 1.1F);
-                crumbs(level, 6, 0.95);
+                for (int corner = RIGHT; corner <= LEFT; corner++) if (act == MEND ? (missing() & corner) != 0 : corner == (gone == 10 ? RIGHT : LEFT)) crumbs(level, 4, 0.9, beside(corner, 0.3));
             }
-            if (act == GROW ? gone == 0 : gone == 4) entityData.set(MISSING, 0);
         } else {
             if (pool == null || !cocoa(level, pool)) {                                                             // somebody has taken it away in a bucket
                 acts().stop();
                 return;
             }
-            Vec3 over = Vec3.atCenterOf(pool).subtract(position()).multiply(1, 0, 1).normalize().scale(0.55).add(getX(), pool.getY() + 0.9, getZ());
+            Vec3 over = Vec3.atCenterOf(pool).subtract(position()).multiply(1, 0, 1).normalize().scale(0.7).add(beside(act == AGAIN ? LEFT : RIGHT, 0.47)).add(getX(), pool.getY() + 0.9, getZ());
             if (act == SNIFF) {
                 Vec3 off = brim.subtract(position()).multiply(1, 0, 1);
                 if (gone < SHUFFLE && off.lengthSqr() > 1.0E-4) move(MoverType.SELF, off.scale(1.0 / (SHUFFLE - gone)));   // walking is not exact enough for this
@@ -146,7 +145,7 @@ public class WaffleGolem extends WildAnimal implements Shearable {
     private void eat(ServerLevel level, int gone) {
         if (gone == 7 || gone == 15 || gone == 23) {
             playSound(GingerbreadLife.MUNCH.get(), 0.8F, 1.0F + gone * 0.01F);
-            crumbs(level, 5, 0.45);
+            crumbs(level, 5, 0.45, Vec3.ZERO);
             heal(1);
         }
         if (gone == 27) playSound(GingerbreadLife.HUM.get(), 0.9F, 1.3F);
@@ -156,12 +155,15 @@ public class WaffleGolem extends WildAnimal implements Shearable {
         entityData.set(MISSING, missing() | corner);
         growsIn = 200;                                                                                            // in case something comes between
         playSound(GingerbreadLife.SNAP.get(), 1.0F, 1.2F);
-        crumbs(level, 10, 0.95);
+        crumbs(level, 10, 0.9, beside(corner, 0.3));
     }
 
-    private void crumbs(ServerLevel level, int count, double high) {
-        Vec3 front = Vec3.directionFromRotation(0, yBodyRot).scale(0.25);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ModBlocks.WAFER_BLOCK.get().defaultBlockState()), getX() + front.x, getY() + high, getZ() + front.z, count, 0.2, 0.08, 0.2, 0.03);
+    /** So far to the side on which it has this corner. */
+    private Vec3 beside(int corner, double far) { return Vec3.directionFromRotation(0, yBodyRot + (corner == RIGHT ? 90 : -90)).scale(far); }
+
+    private void crumbs(ServerLevel level, int count, double high, Vec3 aside) {
+        Vec3 front = Vec3.directionFromRotation(0, yBodyRot).scale(0.2).add(aside);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ModBlocks.WAFER_BLOCK.get().defaultBlockState()), getX() + front.x, getY() + high, getZ() + front.z, count, 0.12, 0.08, 0.12, 0.03);
     }
 
     private void wet(ServerLevel level, Vec3 at, int count, SoundEvent sound, float pitch) {
@@ -171,6 +173,7 @@ public class WaffleGolem extends WildAnimal implements Shearable {
 
     @Override
     public void onActEnd(ServerLevel level, Act act) {
+        if (act == GROW || act == MEND) entityData.set(MISSING, 0);                                                   // until then the pictures show them growing
         Act next = act == SNIFF ? SNAP : act == SNAP ? DIP : act == DIP ? STARE : act == STARE ? AGAIN : act == AGAIN ? EAT : act == EAT ? GROW : null;
         if (next != null) acts().start(next);
     }
@@ -190,7 +193,7 @@ public class WaffleGolem extends WildAnimal implements Shearable {
         entityData.set(MISSING, missing() | corner);
         growsIn = 4800;
         level.playSound(null, this, SoundEvents.SHEEP_SHEAR, source, 1.0F, 1.0F);
-        crumbs(level, 10, 0.95);
+        crumbs(level, 10, 0.9, beside(corner, 0.3));
         spawnAtLocation(level, new ItemStack(GingerbreadLife.WAFFLE.get()), 0.8F);
     }
 
