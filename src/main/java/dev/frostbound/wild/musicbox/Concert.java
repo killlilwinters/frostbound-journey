@@ -217,7 +217,7 @@ final class Concert {
         switch (part) {
             case TUNE -> {
                 if (clock == 14 || clock == 21 || clock == 27) for (FiddleCricket one : band) if (one != late) one.playSound(MusicBoxLife.SCRAPE.get(), 0.5F, 0.8F + 0.1F * band.indexOf(one) + clock * 0.01F);
-                if (clock >= FiddleCricket.TUNE.ticks() - 1) next(Part.PLAY);                                        // in the tick in which their act ends, or they would put their fiddles away for one
+                if (over(FiddleCricket.TUNE, 0)) next(Part.PLAY);
             }
             case PLAY -> {
                 for (int[] note : MELODY) {
@@ -238,25 +238,31 @@ final class Concert {
                     late.acts().start(FiddleCricket.START);
                     late.playSound(MusicBoxLife.STARTLE.get(), 0.8F, 1);
                 }
-                if (clock >= WAKES + FiddleCricket.START.ticks()) next(Part.TING);
+                if (over(FiddleCricket.START, WAKES)) next(Part.TING);
             }
             case TING -> {
                 if (clock == STRIKES && late != null) {
                     note(level, late, MusicBoxLife.TING, 20, 1);
                     for (ServerPlayer one : level.players()) if (one.distanceToSqr(middle) < 20 * 20 && !one.isSpectator()) Advances.grant(List.of(one), "ting");
                 }
-                if (clock >= FiddleCricket.TING.ticks() - 1) next(Part.LAST);
+                if (over(FiddleCricket.TING, 0)) next(Part.LAST);
             }
             case LAST -> {
                 if (clock == 7) chord(level, first, 7, 10, 15);
                 if (clock == 15) chord(level, first, 8, 12, 20);
                 if (clock == 15) note(level, null, MusicBoxLife.BASS, 8, 1);
-                if (clock >= FiddleCricket.LAST.ticks() - 1) next(Part.BOW);
+                if (over(FiddleCricket.LAST, 0)) next(Part.BOW);
             }
             case BOW -> { if (clock >= FiddleCricket.BOW_LATE.ticks() - 1) end(true); }
             default -> {}
         }
     }
+
+    /**
+     * Is it time for what comes after this act, which began at that time of the part? Those who have their tick after the one that keeps the time are one tick ahead with it, and they must not be done before the next begins,
+     * or they put their fiddles away for a moment.
+     */
+    private boolean over(Act act, int since) { return clock >= since + act.ticks() - (since == 0 ? 2 : 1); }
 
     private @Nullable FiddleCricket fiddle(int k) {
         for (FiddleCricket one : band) if (one != late && k-- == 0) return one;
