@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * "Gray: that one was a sheep", says the board of the shearers. It eats of the ground it stands on, and the ground is a cloud. So it gets rounder, and darker, and then it goes up a little; and up there it does what clouds do. What
  * comes down again is small and white, and nobody is to say a word about it.
  *
- * <p>It goes straight up and straight down, well away from every edge, and never higher than one can jump at. If somebody digs the cloud away below it, it floats back to where it last stood: it weighs next to nothing.
+ * <p>It goes straight up and straight down, well away from every edge, and never so high that whoever stands below could not reach it. If somebody digs the cloud away below it, it floats back to where it last stood: it weighs next to nothing.
  */
 public class CloudSheep extends WildAnimal implements Shearable {
     static final Act GRAZE = Act.still("misc.graze", 68), SWELL = Act.still("misc.swell", 48), RISE = Act.still("misc.rise", 52), RAIN = Act.still("misc.rain", 88), LANDED = Act.still("misc.landed", 52);
