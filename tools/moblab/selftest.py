@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 from statistics import median
 import struct
+import subprocess
+import sys
 import tempfile
 import time
 import zlib
@@ -13,6 +15,7 @@ import zlib
 import moblab as lab
 
 OUT = lab.ROOT / "run/moblab"
+SERIAL = "--serial" in sys.argv
 
 
 def picture(tool="picture", **args):
@@ -57,6 +60,27 @@ def isolation():
         assert before == picture(mob="raccoon", animation="rest", size=128)[1]
         model.write_text("{")
         reject("picture", **args)
+
+        # Local child overrides its parent's two hand displays with right only.
+        models = root / rel / "models/item"
+        models.mkdir(parents=True)
+        held = models / "test.json"
+        parent = {"parent": "minecraft:item/handheld", "textures": {"layer0": "minecraft:item/iron_sword"}}
+        held.write_text(json.dumps(parent))
+
+        def render(hand):
+            actor = {"player": True, hand: "frostbound:test"}
+            return picture("scene", root=str(root), scene=json.dumps({"actors": [actor]}),
+                           frames=1, size=128, view="side")[1]
+
+        before = [render(hand) for hand in ("item", "offhand")]
+        parent["display"] = {"thirdperson_righthand": {"translation": [0, 6, 2], "rotation": [0, -90, 20]}}
+        held.write_text(json.dumps(parent))
+        after = [render(hand) for hand in ("item", "offhand")]
+        assert all(a != b for a, b in zip(before, after))
+        parent["display"]["thirdperson_lefthand"] = {"rotation": [0, 90, 60]}
+        held.write_text(json.dumps(parent))
+        assert render("item") == after[0] and render("offhand") != after[1]
 
 
 def routing():
@@ -107,12 +131,13 @@ def timed(i, sheet=False):
     if sheet:
         lab.call("sheet", mob="frost_king", animation="slam", frames=6, angles="front,side", size=288)
     else:
-        lab.call("picture", mob="frost_king", yaw=30+i, time=i*.1, size=640)
+        lab.call("picture", mob="frost_king", yaw=30+i, time=i*.1, size=320 if SERIAL else 640)
     return round(1000 * (time.perf_counter() - start))
 
 
 def main():
     start = time.perf_counter()
+    subprocess.run([*lab.java(), "-Xmx96m", "moblab.PlayerTest", str(lab.ROOT)], check=True)
     lab.start()
     assert lab.running()
     conn = http.client.HTTPConnection(lab.HOST, lab.PORT, timeout=10)
@@ -135,15 +160,18 @@ def main():
     picture("sheet", mob="goblin_foreman", ref="HEAD", size=128)
     picture(mob="raccoon", item="cookie", dark=True, size=160)
     picture(mob="rime_weaver,frost_king", player=True, grid=True, size=256)
-    assert "texel" in lab.call("pick", mob="raccoon", x=320, y=320)[0]["text"]
+    size = 320 if SERIAL else 640
+    assert "texel" in lab.call("pick", mob="raccoon", size=size, x=size//2, y=size//2)[0]["text"]
     for i in range(4):
         timed(i)
     single = [timed(i) for i in range(10)]
     timed(0, True)
     sheets = [timed(i, True) for i in range(4)]
-    with ThreadPoolExecutor(5) as pool:
-        parallel = list(pool.map(timed, range(15)))
-    for tag, values in (("640 px", single), ("12 tiles", sheets), ("5 clients", parallel)):
+    timings = [(f"{size} px", single), ("12 tiles", sheets)]
+    if not SERIAL:
+        with ThreadPoolExecutor(5) as pool:
+            timings.append(("5 clients", list(pool.map(timed, range(15)))))
+    for tag, values in timings:
         print(f"{tag}: median {median(values):.1f} ms, range {min(values)}-{max(values)} ms")
     print(f"Passed with {len(names)} rigs in {time.perf_counter() - start:.1f} s")
 

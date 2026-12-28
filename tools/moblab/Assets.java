@@ -22,6 +22,9 @@ final class Assets {
     final Path root;
     final String ref;
     final Map<String,byte[]> snapshot = new HashMap<>();
+    final Blocks models=new Blocks(this);
+    final Map<String,JsonObject> items=new HashMap<>();
+    final Set<String> missingSprites=new LinkedHashSet<>();
     final Set<Path> checked=new HashSet<>();
 
     static <K,T> Map<K,T> cache(int limit) {
@@ -214,12 +217,20 @@ final class Assets {
         return rig;
     }
     Skin skin(String path) throws IOException {
+        return skin(path,false);
+    }
+    Skin skin(String path,boolean itemSprite) throws IOException {
         boolean mod=path.startsWith(namespace+":");
         String rel="textures/"+id(path.substring(path.indexOf(':')+1))+".png";
         String key=mod?stamp(base+rel):rel;
         Skin skin=skins.get(key);
         if(skin==null) {
             byte[] data=mod?bytes(base+rel):vanilla(rel);
+            if(data==null && itemSprite) {
+                missingSprites.add(path);
+                // The atlas substitutes a black and magenta checker for an absent sprite.
+                return new Skin(2,2,new int[]{0xff000000,-524040,-524040,0xff000000});
+            }
             require(data!=null,"Missing "+path);
             skin=new Skin(data);
             if(skin.pixels.length<=32768) skins.put(key,skin);
