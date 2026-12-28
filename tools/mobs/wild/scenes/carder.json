@@ -1,6 +1,6 @@
 {
  "night": true,
-  "duration": 14.15,
+ "duration": 14.15,
  "camera": {"yaw": 24, "pitch": 22, "zoom": 1.1},
  "blocks": [
   {"block": "frostbound:mint_sugar_grass", "at": [-5, -1, -4], "size": [10, 1, 8]},
