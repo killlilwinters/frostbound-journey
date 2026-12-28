@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 
 /** How they are drawn. Only ever loaded on a client. */
 public final class CaramelLooks {
-    private static final DataTicket<Boolean> BUSY = DataTicket.create("frostbound_gorge_busy", Boolean.class), INSIDE = DataTicket.create("frostbound_ferret_inside", Boolean.class), GLASS = DataTicket.create("frostbound_ferret_glass", Boolean.class);
+    private static final DataTicket<Boolean> BUSY = DataTicket.create("frostbound_gorge_busy", Boolean.class), INSIDE = DataTicket.create("frostbound_ferret_inside", Boolean.class), GLASS = DataTicket.create("frostbound_ferret_glass", Boolean.class), SHUFFLES = DataTicket.create("frostbound_ferret_shuffles", Boolean.class);
     private static final DataTicket<Integer> STUFF = DataTicket.create("frostbound_ferret_stuff", Integer.class), COAT = DataTicket.create("frostbound_ferret_coat", Integer.class);
     private static final DataTicket<Float> PRESSURE = DataTicket.create("frostbound_fitter_pressure", Float.class);
 
@@ -43,6 +43,7 @@ public final class CaramelLooks {
             super.addRenderData(one, related, state, partialTick);
             state.addGeckolibData(BUSY, one.acts().still());
             state.addGeckolibData(INSIDE, one.inPipe());
+            state.addGeckolibData(SHUFFLES, one.shuffles());
             state.addGeckolibData(GLASS, one.byGlass());
             state.addGeckolibData(STUFF, one.stuff());
             state.addGeckolibData(COAT, one.coat());
@@ -62,20 +63,27 @@ public final class CaramelLooks {
             GeoRenderers.show(bones, "hatch_dark", !glass);
             GeoRenderers.show(bones, "hatch_back_dark", !glass);
             if (Boolean.TRUE.equals(state.getGeckolibData(INSIDE))) GeoRenderers.turn(bones, "ferret", state.xRot * Mth.DEG_TO_RAD, 0, 0);
-            if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
+            if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) {
+                if (Boolean.TRUE.equals(state.getGeckolibData(SHUFFLES))) legs(bones, state.walkAnimationPos * 1.3F, Math.min(1, state.walkAnimationSpeed * 1.5F));
+                return;
+            }
             GeoRenderers.turn(bones, "head", state.xRot * Mth.DEG_TO_RAD * 0.7F, Math.clamp(state.yRot, -45, 45) * Mth.DEG_TO_RAD, 0);
             if (state.isBaby) bones.ifPresent("head", b -> b.setScale(1.3F, 1.3F, 1.3F));
             float pos = state.walkAnimationPos * 1.3F, speed = Math.min(1, state.walkAnimationSpeed * 1.5F), wave = Mth.sin(pos) * speed;
             GeoRenderers.turn(bones, "front", wave * 0.2F, 0, 0);
             GeoRenderers.turn(bones, "rear", -wave * 0.2F, 0, 0);
             GeoRenderers.turn(bones, "head", -wave * 0.16F, 0, 0);
+            legs(bones, pos, speed);
+            GeoRenderers.turn(bones, "tail", wave * 0.25F, 0, 0);
+            GeoRenderers.turn(bones, "tail_2", Mth.sin(pos - 0.8F) * speed * 0.2F, 0, 0);
+            bones.ifPresent("ferret", b -> b.setTranslateY(b.getTranslateY() + Math.max(0, wave) * 1.6F));
+        }
+
+        private static void legs(BoneSnapshots bones, float pos, float speed) {
             GeoRenderers.turn(bones, "leg_fr", Mth.cos(pos) * 0.9F * speed, 0, 0);
             GeoRenderers.turn(bones, "leg_fl", Mth.cos(pos - 0.7F) * 0.9F * speed, 0, 0);
             GeoRenderers.turn(bones, "leg_hr", -Mth.cos(pos) * 0.9F * speed, 0, 0);
             GeoRenderers.turn(bones, "leg_hl", -Mth.cos(pos - 0.7F) * 0.9F * speed, 0, 0);
-            GeoRenderers.turn(bones, "tail", wave * 0.25F, 0, 0);
-            GeoRenderers.turn(bones, "tail_2", Mth.sin(pos - 0.8F) * speed * 0.2F, 0, 0);
-            bones.ifPresent("ferret", b -> b.setTranslateY(b.getTranslateY() + Math.max(0, wave) * 1.6F));
         }
     }
 
@@ -89,7 +97,7 @@ public final class CaramelLooks {
         public void addRenderData(TheFitter one, @Nullable Void related, R state, float partialTick) {
             super.addRenderData(one, related, state, partialTick);
             state.addGeckolibData(BUSY, one.acts().still());
-            state.addGeckolibData(PRESSURE, one.pressure());
+            state.addGeckolibData(PRESSURE, one.needle(partialTick));
         }
 
         @Override public @Nullable RenderType getRenderType(R state, Identifier texture) { return state.isInvisible ? super.getRenderType(state, texture) : RenderTypes.entityTranslucent(texture); }
@@ -98,10 +106,10 @@ public final class CaramelLooks {
         @Override
         public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
             R state = pass.renderState();
-            if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
             Float now = state.getGeckolibData(PRESSURE);
             float full = now == null ? 0 : now, round = 1 + full * 0.0011F;
-            GeoRenderers.turn(bones, "needle", 0, 0, full * STROKE * Mth.DEG_TO_RAD);
+            GeoRenderers.turn(bones, "needle", 0, 0, full * STROKE * Mth.DEG_TO_RAD);                                           // whatever it does, the gauge tells the truth
+            if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
             bones.ifPresent("torso", b -> b.setScale(round, 1, 1 + (round - 1) * 1.5F));
             GeoRenderers.turn(bones, "head", state.xRot * Mth.DEG_TO_RAD * 0.6F, Math.clamp(state.yRot, -55, 55) * Mth.DEG_TO_RAD, 0);
             float pos = state.walkAnimationPos * 0.75F, speed = Math.min(1, state.walkAnimationSpeed * 1.5F);

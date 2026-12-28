@@ -1,0 +1,306 @@
+"""The scenes of the Tonic Toad, the Bog Distiller, the Pipe Ferret, the Fitter, the Patchwork Lamb and the Coverlet, written out for Moblab.
+
+    python tools/mobs/wild/scenes/bog_gorge_downs.py [creature ...]
+
+Times, ways and distances are those of the acts in the game."""
+import math
+import sys
+
+from stage import Actor, IDLE, Stage, flight, toward
+
+GOLD = {'jacket': 'b98a3c', 'scarf': 'd9d2c0', 'hair': '5a3a26'}
+TEAL = {'jacket': '3f7f7a', 'scarf': 'e8e0cf', 'hair': '2f2620'}
+SWORD, SHIELD = 'minecraft:iron_sword', 'minecraft:shield'
+
+
+# ------------------------------------------------------------------------------------------------ the gorge
+def ledge(x0=-8, x1=9, z0=-4, z1=5):
+    """An inspection ledge: snow, the wall of the gorge behind it, a pipe along the wall."""
+    w, d = x1 - x0, z1 - z0
+    return [('snow_block', (x0, -1, z0), (w, 1, d)), ('stone', (x0, 0, z1), (w, 1, 1)), ('stone', (x0, 1, z1), (3, 2, 1)), ('andesite', (x0 + 3, 1, z1), (4, 1, 1)), ('stone', (x1 - 4, 1, z1), (4, 2, 1)), ('snow_block', (x0 + 3, 2, z1), (2, 1, 1)),
+            ('snow_block', (x0, 3, z1), (3, 1, 1)), ('snow_block', (x1 - 4, 3, z1), (4, 1, 1))]
+
+
+def the_fitter():
+    s = Stage('the_fitter', 18.4, dict(yaw=-32, pitch=18, zoom=1), ledge() + [
+        ('frostbound:copper_pipe_joint', (-1, 0, 2), (1, 1, 1)), ('frostbound:copper_pipe_joint', (0, 0, 2), (1, 1, 1)), ('frostbound:glass_fluid_pipe_item', (0, 0, 3), (1, 1, 1)), ('frostbound:copper_pipe_joint', (0, 0, 4), (1, 1, 1))])
+    full = 66.0                                                                                       # what is on the gauge
+    it, a, b = Actor((-5.6, 0, .9), -90, mob='the_fitter'), Actor((-1.9, 0, 0), 90, player=True, skin=GOLD, item=SWORD), Actor((1.2, 0, 1.0), 75, player=True, skin=TEAL, item=SWORD)
+    state = {'clip': IDLE, 't': 0.0, 'still': False}
+
+    def clip(p): return '%s+%s@%.2f' % (state['clip'], 'gauge.needle' if state['still'] else 'gauge.full', p / 100)
+
+    def act(t, name, still=False, p=None, **what):
+        state.update(clip=name, t=t, still=still)
+        it.do(t, clip(full if p is None else p), offset=0 if name != IDLE else round(t % 4, 3), **what)
+
+    def gauge(t0, t1, p0, p1, step=.5):
+        """The needle goes from here to there; the clip goes on underneath."""
+        rows = []
+        n = max(1, round((t1 - t0) / step))
+        for k in range(1, n + 1):
+            t = t0 + (t1 - t0) * k / n
+            rows.append((t, dict(animation='%s+%s@%.2f' % (state['clip'], 'gauge.needle' if state['still'] else 'gauge.full', (p0 + (p1 - p0) * k / n) / 100), offset=round((t - state['t']) if state['clip'] != IDLE else t % 4, 3), blend=0)))
+        return rows
+
+    def mixin(rows):
+        for t, what in rows:
+            it.put(t, **what)
+
+    hiss = lambda t, red: (s.hear(t, 'the_fitter.whistle', .8 if red else .5, 1.1 if red else 1), [s.puff(t + .06 * k, (it.at[0] - .55 + .1 * k, 1.2, it.at[2] + .12 * (-1) ** k), (-.5 - .2 * k, .5 + .2 * k, .12 * (-1) ** k), .6, .13) for k in range(3 if red else 2)])
+
+    # it comes along the ledge, and the needle is not far from the red any more
+    act(0, IDLE)
+    t = it.go(0, 2.3, (-4.4, 0, .45), (-3.45, 0, .1), face=(-1.9, 0, 0), clip=clip(full))
+    mixin(gauge(.0, t - .1, 66, 65 + t * 10))
+    for k in range(3):
+        s.hear(.25 + .45 * k, 'the_fitter.step', .5)
+    a.look(0, it)
+    b.look(0, it)
+    # over the shoulder, and down
+    full = 66 + t * 10
+    act(t, 'wrench.swing')
+    s.hear(t + .45, 'the_fitter.swing', .9)
+    hit = t + .55
+    a.do(hit - .05).do(hit, hurt=True)
+    way = (.27, .34, -.03)
+    a.throw(hit, way)
+    s.hear(hit, 'minecraft:entity.player.hurt')
+    a.at = flight(a.at, way, .85)
+    a.do(hit + .85)
+    t2 = t + 1.1
+    act(t2, IDLE, p=full + 11)
+    it.go(t2, 1.9, (-2.75, 0, 0), face=(0, 0, 0), clip=clip(full + 11))
+    # and gets one back. That was one too many: every blow from the front makes it worse
+    at = a.go(hit + .9, 3.4, (-.9, 0, -.05), face=(-3, 0, 0), soft=.12)
+    a.put(at + .02, swing=True)
+    s.hear(at + .1, 'minecraft:entity.player.attack.strong')
+    s.hear(at + .12, 'the_fitter.hurt')
+    it.put(at + .14, hurt=True)
+    strain = at + .2
+    full = 100
+    act(strain, 'steam.strain', True)
+    where = list(it.at)
+    for k, g in enumerate((0, .7, 1.35)):
+        s.hear(strain + g, 'the_fitter.strain', 1, .9 + .13 * k)
+    for g in range(5):
+        s.hear(strain + g * .4, 'the_fitter.whistle', .9, 1.2 + g * .1)
+    s.ring(strain, strain + 2.05, where, 5)
+    # the one with the sword cannot believe it, and then runs too late; the other one knows a place
+    a.do(strain + .3)
+    a.go(strain + .3, 1.6, (-.2, 0, -.1), back=True, soft=.15)
+    a.do(strain + .97)
+    a.look(strain + 1.45)
+    a.go(strain + 1.45, 5, (.6, 0, -.3), (1.6, 0, -.5), t1=strain + 2.2, soft=.25)
+    b.do(strain + .45).look(strain + .5)
+    there = b.go(strain + .5, 4, (1.75, 0, 1.6), (1.5, 0, 2.6), soft=.2)
+    b.do(there + .05, crouch=True, yaw=toward(b.at, where)).look(there + .3, it)
+    # everything at once, on all sides
+    boom = strain + 2
+    act(boom, 'steam.burst', True)
+    mixin(gauge(boom + .25, boom + .6, 75, 0, .1))
+    s.hear(boom + .05, 'the_fitter.burst', 1.6)
+    for k in range(22):
+        c = 2 * math.pi * k / 22
+        s.puff(boom + .04, (where[0] + .5 * math.cos(c), .5 + k % 4 * .4, where[2] + .5 * math.sin(c)), (math.cos(c) * 7.5, .4, math.sin(c) * 7.5), .62, .3)
+    cut = [k for k in a.keys if k['t'] <= boom + .1]
+    a.keys, a.at, a.yaw = cut, list(cut[-1]['at']), cut[-1]['yaw']
+    far = math.hypot(a.at[0] - where[0], a.at[2] - where[2])
+    way = ((a.at[0] - where[0]) / far * .7, .32, (a.at[2] - where[2]) / far * .7)
+    a.throw(boom + .12, way, hurt=True, pitch=-18)
+    s.hear(boom + .12, 'minecraft:entity.player.hurt')
+    a.at = flight(a.at, way, .95)
+    a.key(boom + .5, pitch=-60)
+    a.do(boom + 1.07, lie=True, pitch=0)
+    s.hear(boom + .62, 'minecraft:entity.player.small_fall')
+    a.do(boom + 1.7, lie=None, crouch=True)
+    a.do(boom + 2.1, crouch=None)
+    # now it is an empty suit on two legs, for two seconds
+    slack = boom + 1
+    act(slack, 'steam.drained', True, 0)
+    s.hear(slack + 1.35, 'the_fitter.fill', .8)
+    a.turn(boom + 2.15, boom + 2.6, where).look(boom + 1.8, it)
+    b.do(slack + .7, crouch=None, yaw=toward(b.at, where))
+    wake = slack + 2
+    act(wake, IDLE, p=0)
+    # the one keeps it busy, with a shield, from the front, and the other one goes round
+    a.put(wake - .5, offhand=SHIELD)
+    a.go(wake - .35, 3.6, (3, 0, -.5), (1.35, 0, 0), face=where)
+    met = it.go(wake + .05, 2.3, (-1.4, 0, 0), (-.35, 0, 0), face=(1.3, 0, 0), clip=clip(0))
+    p = lambda t: (t - wake) * 10 + 9 * sum(1 for h in hits if t >= h)
+    hits = [met - .05, met + 1.15, met + 2.3, met + 2.95]
+    s2 = met + .02
+    behind = b.go(wake + .1, 2.3, (1.9, 0, 1.4), (.2, 0, 1.2), (-2.2, 0, 1.7), (-2.9, 0, .8), (-2.35, 0, .1), face=(0, 0, 0), t1=met + 2.3)
+    a.do(hits[0], swing=True)
+    act(s2, 'wrench.swing', p=p(s2))
+    a.do(s2 + .2, use='block')
+    a.do(s2 + .55)
+    a.do(s2 + .62, at=(a.at[0] + .22, 0, a.at[2]))
+    s.hear(s2 + .45, 'the_fitter.swing', .9)
+    s.hear(s2 + .56, 'minecraft:item.shield.block')
+    a.do(s2 + .95, use=None)
+    a.do(hits[1], at=(1.3, 0, 0), swing=True)
+    s3 = met + 1.35
+    act(s2 + 1.1, IDLE, p=p(s2 + 1.1))
+    act(s3, 'wrench.swing', p=p(s3))
+    s.hear(s3 + .45, 'the_fitter.swing', .9)
+    a.go(s3 + .22, 4.2, (2.45, 0, -.1), back=True, soft=.1)                                             # this time it steps back, and the wrench goes past
+    act(s3 + 1.1, IDLE, p=p(s3 + 1.1))
+    a.go(s3 + .62, 3.4, (1.75, 0, 0), face=(-.3, 0, 0), soft=.12)
+    for h in hits[2:]:
+        a.put(h, swing=True)
+    it.go(s3 + 1.15, 1.6, (.1, 0, 0), face=(1.7, 0, 0), clip=clip(p(s3 + 1.15)))
+    for h in hits:
+        s.hear(h + .1, 'minecraft:entity.player.attack.strong')
+        s.hear(h + .12, 'the_fitter.hurt')
+        mixin([(h + .1, dict(hurt=True))])
+    turn = met + 3.4
+    state.update(clip=IDLE, still=False)
+    rows, k = [], met + 2.75
+    while k < turn - .05:
+        rows.append((k, dict(animation=clip(p(k)), offset=round(k % 4, 3), blend=0)))
+        k += .25
+    mixin(rows)
+    state['clip'] = IDLE
+    it_at = it.at
+    for h in (met + 2.0, met + 2.75):
+        it.at = [-.3, 0, 0]
+        hiss(h, h > met + 2.6)
+    it.at = it_at
+    # the wheel
+    b.look(behind + .1, (0, 1.05, 0))
+    b.go(turn - .35, 3, (-1.55, 0, .05), face=(0, 0, 0), soft=.1)
+    b.put(turn - .1, swing=True)
+    s.hear(turn, 'the_fitter.valve', 1.4)
+    s.hear(turn, 'minecraft:entity.player.attack.strong')
+    full = p(turn)
+    act(turn, 'steam.jet', True, full, hurt=True)
+    x = it.at[0]
+    for n, on in enumerate((.1, .24, .38, .48, .54, .56, .54, .48, .4, .32, .24, .16, .1, .06)):
+        x += on
+        it.do(turn + (n + 1) * .05, at=(x, 0, it.at[2]))
+    mixin(gauge(turn + .25, turn + .65, full * .6, 0, .1))
+    a.do(turn - .12)
+    a.go(turn - .1, 4.6, (2.0, 0, -1.1), (2.6, 0, -1.75), soft=.1, face=(3.6, 0, 0))
+    for k in range(6):
+        s.puff(turn + .1 + k * .09, (it_at[0] - .6 + k * .5, 1.2, 0), (-3 - k % 2, .5, (-1) ** k * .5), .5, .28)
+    down = turn + .8
+    s.hear(turn + .7, 'the_fitter.fall', 1.2)
+    act(down, 'steam.tipped', True, 0)
+    for k in range(6):
+        c = 2 * math.pi * k / 6
+        s.puff(down, (x + 1.2 + .5 * math.cos(c), .15, .5 * math.sin(c)), (math.cos(c) * 1.3, .3, math.sin(c) * 1.3), .5, .16, 'f4f7f8')
+    # there it lies. They look at it, and at each other
+    face = (x + .9, .3, 0)
+    a.look(down + .3, face)
+    b.look(turn + .2, it)
+    b.go(down + .3, 3, (.6, 0, -.3), (1.9, 0, -1.2), face=face)
+    b.look(down + 1.6, face)
+    a.look(down + 1.9, b)
+    b.look(down + 2.1, a)
+    a.look(down + 2.8, face)
+    b.look(down + 2.8, face)
+    # and then it gets up again
+    a.go(down + 3.1, 1.6, (a.at[0] - .2, 0, -2.7), back=True)
+    b.go(down + 3.2, 1.6, (b.at[0] - .9, 0, -1.7), back=True)
+    act(down + 4, IDLE, p=0)
+    for one in (a, b):
+        one.look(down + 3.8, it)
+    it.do(down + 4.2)
+    it.do(down + 4.9, yaw=toward(it.at, a.at))
+    s.data['duration'] = round(down + 5.6, 2)
+    s.write(it, a, b)
+
+
+def pipe_ferret():
+    pipe = [('frostbound:copper_pipe_joint', (2, 0, 0), (1, 1, 1)), ('frostbound:copper_pipe_joint', (2, 0, -5), (1, 1, 1)), ('frostbound:glass_fluid_pipe_item', (2, 0, -4), (1, 1, 4), dict(solid=False))]
+    s = Stage('pipe_ferret', 25, dict(yaw=46, pitch=25, zoom=1.25), [('snow_block', (-5, -1, -7), (10, 1, 10)), ('stone', (3, 0, 1), (2, 1, 2)), ('stone', (2, 0, 2), (1, 1, 1)), ('snow_block', (3, 1, 1), (2, 1, 2)), ('spruce_log', (4, 0, -5), (1, 2, 1)), ('spruce_leaves', (3, 2, -6), (2, 1, 3)), ('spruce_leaves', (4, 3, -5), (1, 1, 1)), *pipe])
+    one, two = Actor((-1.7, 0, -1.6), -150, mob='pipe_ferret', width=.4), Actor((-3.6, 0, -4.6), -60, mob='pipe_ferret', width=.4)
+    hatch, out = (1.5, 0, .5), (1.5, 0, -4.5)
+    hear = lambda t, what, v=.8, p=1: s.hear(t, 'pipe_ferret.' + what, v, p)
+    # it knows every hatch there is
+    t = one.go(.2, 3.2, (-1.3, 0, -.2), (.4, 0, .55), hatch, face=(2.5, 0, .5), clip=IDLE)
+    t += .15
+    one.do(t, 'pipe.sniff', yaw=-90)
+    hear(t + .3, 'sniff'), hear(t + 1.15, 'hatch')
+    two.do(1.2)
+    two.go(1.2, 1.6, (-3.2, 0, -3.2), (-2.6, 0, -2.6), face=hatch)                                  # the other one has seen that, and comes nearer
+    q = t + 2
+    one.do(q, 'pipe.squeeze')
+    hear(q + .6, 'squeeze'), hear(q + 1.3, 'squeeze', .8, 1.15)
+    for k in range(6):
+        hear(q + 1 + k * .22, 'kick', .4, .9 + k % 3 * .1)
+    st = q + 2.5
+    one.do(st, 'pipe.stuck')
+    hear(st + .2, 'stuck', .6)
+    # somebody has to pull
+    p = two.go(st + .1, 3.0, (-1.8, 0, -.5), (-.6, 0, .45), (.3, 0, .5), face=hatch) + .1
+    two.do(p, 'pipe.pull', yaw=-90)
+    one.do(p, 'pipe.tugged')
+    for k, g in enumerate((.35, 1.05, 1.8)):
+        hear(p + g, 'tug', .7, .95 + .1 * k)
+    hear(p + 2.35, 'pop', 1)
+    f = p + 2.7
+    one.do(f, 'pipe.tumble')
+    two.do(f, 'pipe.tumble_over')
+    for who, a, b, n in ((one, 1.5, .5, 13), (two, .3, -1.5, 18)):
+        for k in range(1, n + 1):
+            u = k / n
+            who.key(f + k * .05, at=(a + (b - a) * (1 - (1 - u) * (1 - u * .6)), 0, .5), gait=False)
+        hear(f + n * .05, 'thump', .8, 1 if who is one else .85)
+        for k in range(5):
+            c = 2 * math.pi * k / 5
+            s.puff(f + n * .05, (b + .3 * math.cos(c), .1, .5 + .4 * math.sin(c)), (math.cos(c) * .7, .5, math.sin(c) * .7), .4, .09)
+    one.do(f + 2.3, 'pipe.shake', gait=None)
+    two.do(f + 2.6, 'pipe.shake', gait=None)
+    hear(f + 2.5, 'shake', .7)
+    # and once more, with a run-up
+    g = f + 4.3
+    one.do(g, IDLE)
+    two.do(g + .3, IDLE)
+    d = one.go(g, 2.6, hatch, face=(2.5, 0, .5)) + .05
+    one.do(d, 'pipe.dive', yaw=-90)
+    hear(d + .45, 'pop', .8, 1.3)
+    r = d + .8
+    blocks = [(2.5, .24, .5 - k) for k in range(6)]
+    one.do(r, 'pipe.run', blend=0, gait=False)
+    one.key(r + .001, at=blocks[0], yaw=0, snap=True)
+    n = 13
+    for k in range(1, n + 1):
+        one.key(r + .001 + k * .05, at=(2.5, .24, .5 - min(5, k * .4)), yaw=0)
+        if k % 3 == 1:
+            hear(r + k * .05, 'run', .5, .95 + k % 2 * .2)
+    o = r + .001 + n * .05
+    # what is in the glass; round the one that runs there is nothing
+    for j in range(4):
+        here = 1 + j
+        empty = [m for m in range(n + 1) if abs(min(5, m * .4) + .5 - here - .5) < 1.55]
+        ends = {'from': [2.5, .47, -j - .02], 'to': [2.5, .47, -j - .98], 'width': .56, 'color': 'ffffff', 'texture': 'frostbound:block/liquid_caramel_still'}
+        s.strips += [{**ends, 'end': round(r + empty[0] * .05, 3)}, {**ends, 'start': round(r + empty[-1] * .05 + .15, 3)}]
+    # out of the other one, with everything on it that was in the pipe
+    one.key(o + .001, hidden=True, at=out, yaw=90, snap=True)
+    three = Actor(out, 90, mob='pipe_ferret', variant='caramel_2', start=o, animation='pipe.out', gait=False)
+    hear(o + .15, 'out', 1), hear(o + .15, 'hatch', .8, 1.1)
+    for k in range(9):
+        c = math.pi * (k / 8 - .5)
+        s.puff(o + .2, (1.3, .4, -4.5), (-1.6 * math.cos(c) - .3, 1 + k % 3 * .5, 1.3 * math.sin(c)), .45, .07, 'cb8d3f', 5)
+    w = o + 1.4
+    three.do(w, IDLE, gait=None)
+    # the other one has to have a look at that
+    k = two.go(w + .05, 3.2, (-1.7, 0, -1.3), (-1.0, 0, -3.6), (.15, 0, -4.5), face=out) + .15
+    two.do(k, 'pipe.lick', yaw=-90)
+    three.do(k, 'pipe.licked')
+    for j in range(6):
+        hear(k + .25 + j * .4, 'lick', .6, .95 + j % 2 * .1)
+    four = Actor(out, 90, mob='pipe_ferret', variant='caramel_1', start=round(k + 2, 3), animation='pipe.licked', offset=2)
+    three.head['end'] = round(k + 2, 3)
+    four.do(k + 3, IDLE, offset=0)
+    two.do(k + 3, IDLE)
+    s.data['duration'] = round(k + 4.4, 2)
+    s.write(one, two, three, four)
+
+
+ALL = dict(the_fitter=the_fitter, pipe_ferret=pipe_ferret)
+if __name__ == '__main__':
+    for name in sys.argv[1:] or ALL:
+        ALL[name]()

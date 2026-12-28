@@ -2267,6 +2267,8 @@
   "speed": 2.29,
   "clips": [
    "misc.idle",
+   "gauge.full",
+   "gauge.needle",
    "wrench.swing"
   ]
  },
