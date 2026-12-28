@@ -1,0 +1,14 @@
+{
+  "item iron_sword": {"actor": {"item":"iron_sword"}, "sha256": "52735bf7bc0fd67d66466c80c17d09cd5758d8f339691e5dda95fcbdd7c85761"},
+  "item bow": {"actor": {"item":"bow"}, "sha256": "23882941131e6d29ba5902ce2cbabef684806215bea9a92edfcae512492c63a3"},
+  "item stone": {"actor": {"item":"stone"}, "sha256": "33e9a1897fbebb5a2d7d7ad654599bbcb66b18ef95c877f913e7dda670725a58"},
+  "offhand iron_sword": {"actor": {"offhand":"iron_sword"}, "sha256": "9ba6be9230b032de5127af8e08447f0c29d1da3a986d6942612df8dee81e44d8"},
+  "offhand bow": {"actor": {"offhand":"bow"}, "sha256": "45b74d24f0eac70bdf8c76793c6db2a2a336dbf3646d257eca483758535d3cbd"},
+  "offhand stone": {"actor": {"offhand":"stone"}, "sha256": "04cfc3039f16859352a587c1466df6a080e023a04b54cbf375889b25d88364a4"},
+  "crouch": {"actor": {"crouch":true}, "sha256": "e12906730c157e4a7972cd5b0aeb401671e9161960a67c1db1e922df4bb5c6a2"},
+  "sneak walk": {"actor": {"crouch":true,"item":"iron_sword","walk":0.8,"stride":1}, "sha256": "d3ec2ae940cdc17848c71ffaee9cdce341f6a95aa8246fcf8edb56ec61dbbd76"},
+  "block": {"actor": {"item":"iron_sword","offhand":"shield","use":"block"}, "sha256": "77f5a17905453bdeb0f354c8a5c4a0a456c9909a0e0c666bbeee91ac16bc2c29"},
+  "pull": {"actor": {"item":"bow","use":"bow","useTicks":19}, "sha256": "30bedeff1f245f9511535165960f61509fa710bca031fe334a8dac1683ac6d2b"},
+  "slim": {"actor": {"skin":{"texture":"entity/player/slim/alex"},"item":"iron_sword"}, "sha256": "3c8c3b520b2dec0f49338dcda318d853b12a30a302e49b9f2487d2babeaf80f8"},
+  "mod": {"actor": {"item":"frostbound:the_right_ski"}, "sha256": "50ea61ba0c786b7ee33e12a5609a48d5ff31b20db86b6e997e2a40573f43a934"}
+}
