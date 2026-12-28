@@ -1,0 +1,251 @@
+{
+  "entity.cloud_sheep.ambient": {
+    "subtitle": "subtitles.frostbound.entity.cloud_sheep.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.ambient",
+        "type": "event",
+        "pitch": 1.35,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.cloud_sheep.hurt": {
+    "subtitle": "subtitles.frostbound.entity.cloud_sheep.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.hurt",
+        "type": "event",
+        "pitch": 1.35,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.cloud_sheep.death": {
+    "subtitle": "subtitles.frostbound.entity.cloud_sheep.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.sheep.death",
+        "type": "event",
+        "pitch": 1.35,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.cloud_sheep.graze": {
+    "subtitle": "subtitles.frostbound.entity.cloud_sheep.graze",
+    "sounds": [
+      {
+        "name": "minecraft:entity.llama.eat",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.wool.break",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.6
+      }
+    ]
+  },
+  "entity.cloud_sheep.rumble": {
+    "subtitle": "subtitles.frostbound.entity.cloud_sheep.rumble",
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.thunder",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.12
+      }
+    ]
+  },
+  "entity.cloud_sheep.rise": {
+    "subtitle": "subtitles.frostbound.entity.cloud_sheep.rise",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.slide",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.cloud_sheep.rain": {
+    "subtitle": "subtitles.frostbound.entity.cloud_sheep.rain",
+    "sounds": [
+      {
+        "name": "minecraft:weather.rain",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.cloud_sheep.landed": {
+    "subtitle": "subtitles.frostbound.entity.cloud_sheep.landed",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.fall",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.thunderray.ambient": {
+    "subtitle": "subtitles.frostbound.entity.thunderray.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.ambient",
+        "type": "event",
+        "pitch": 0.45,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.thunderray.hurt": {
+    "subtitle": "subtitles.frostbound.entity.thunderray.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.hurt",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.9
+      }
+    ]
+  },
+  "entity.thunderray.death": {
+    "subtitle": "subtitles.frostbound.entity.thunderray.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.death",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.thunderray.thunder": {
+    "subtitle": "subtitles.frostbound.entity.thunderray.thunder",
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.thunder",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.3
+      }
+    ]
+  },
+  "entity.thunderray.pour": {
+    "subtitle": "subtitles.frostbound.entity.thunderray.pour",
+    "sounds": [
+      {
+        "name": "minecraft:weather.rain",
+        "type": "event",
+        "pitch": 1,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.thunderray.catch": {
+    "subtitle": "subtitles.frostbound.entity.thunderray.catch",
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.swoop",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.thunderray.shock": {
+    "subtitle": "subtitles.frostbound.entity.thunderray.shock",
+    "sounds": [
+      {
+        "name": "minecraft:entity.bee.sting",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.redstone_torch.burnout",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.thunderray.lash": {
+    "subtitle": "subtitles.frostbound.entity.thunderray.lash",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.thunderray.flinch": {
+    "subtitle": "subtitles.frostbound.entity.thunderray.flinch",
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.hurt",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.thunderray.stranded": {
+    "subtitle": "subtitles.frostbound.entity.thunderray.stranded",
+    "sounds": [
+      {
+        "name": "minecraft:entity.cod.flop",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.thunderray.breach": {
+    "subtitle": "subtitles.frostbound.entity.thunderray.breach",
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.flap",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.4
+      },
+      {
+        "name": "minecraft:block.wool.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.thunderray.fare": {
+    "subtitle": "subtitles.frostbound.entity.thunderray.fare",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.thunderray.regrow": {
+    "subtitle": "subtitles.frostbound.entity.thunderray.regrow",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.place",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.7
+      }
+    ]
+  }
+}

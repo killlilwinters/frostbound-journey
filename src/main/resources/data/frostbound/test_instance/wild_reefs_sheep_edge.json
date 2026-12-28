@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_reefs",
+  "function": "frostbound:wild_reefs_sheep_edge",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 400,
+  "setup_ticks": 1,
+  "required": true,
+  "padding": 8
+}
