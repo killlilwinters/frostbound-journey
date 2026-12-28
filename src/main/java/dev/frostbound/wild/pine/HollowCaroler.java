@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * <p>There is nobody in them. They sing the last song they had on the sheet, in three voices ({@link Choir}). Two of them still sing for two. One alone begins, waits for the others, and a little more of it breaks.
  */
 public class HollowCaroler extends WildMonster {
-    static final Act SLAP = Act.moving("attack.slap", 10), PAGE = Act.still("misc.page", 24), SING = Act.still("attack.sing", 80), CHORD = Act.still("attack.chord", 24), SILENCED = Act.still("misc.silenced", 60),
+    static final Act SLAP = Act.moving("attack.slap", 10), PAGE = Act.still("misc.page", 24), SING = Act.still("attack.sing", 80), CHORD = Act.still("attack.chord", 28), SILENCED = Act.still("misc.silenced", 60),
         ALONE = Act.still("misc.alone", 90), WAIT = Act.looping("misc.idle", 100, true);
     /** As in the names of the skins; the place in the list is the voice. */
     static final List<String> VOICES = List.of("low", "middle", "high");

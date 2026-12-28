@@ -19,6 +19,7 @@ import org.jspecify.annotations.Nullable;
 public final class PineLooks {
     private static final DataTicket<Integer> VOICE = DataTicket.create("frostbound_caroler_voice", Integer.class);
     private static final DataTicket<Boolean> BUSY = DataTicket.create("frostbound_hedgehog_busy", Boolean.class);
+    private static final DataTicket<Float> TURNED = DataTicket.create("frostbound_hedgehog_turned", Float.class);
 
     private PineLooks() {}
 
@@ -35,12 +36,16 @@ public final class PineLooks {
         public void addRenderData(FirHedgehog one, @Nullable Void related, R state, float partialTick) {
             super.addRenderData(one, related, state, partialTick);
             state.addGeckolibData(BUSY, one.acts().still());
+            state.addGeckolibData(TURNED, one.turned(partialTick));
         }
 
         @Override
         public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
             R state = pass.renderState();
-            if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;                                           // a snowball has no legs
+            if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) {                                                  // a snowball has no legs
+                if (state.getGeckolibData(TURNED) instanceof Float round) GeoRenderers.turn(bones, "ball", round * Mth.DEG_TO_RAD, 0, 0);
+                return;
+            }
             super.adjustModelBonesForRender(pass, bones);
             GeoRenderers.show(bones, "ball", false);
             float pos = state.walkAnimationPos * 1.5F, speed = Math.min(1, state.walkAnimationSpeed * 1.6F), legs = Mth.cos(pos) * 0.8F * speed;
@@ -53,7 +58,7 @@ public final class PineLooks {
         }
     }
 
-    /** They have no feet. They come over the snow without a step, leaning a little forward, and the coats swing. */
+    /** They have no feet. They come over the snow without a step, leaning forward; but the coats rise and sink and swing from side to side as if somebody were walking in them, and the scarves trail. */
     private static final class CarolerRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderers.Walker<HollowCaroler, R> {
         CarolerRenderer(EntityRendererProvider.Context context) { super(context, PineLife.HOLLOW_CAROLER.get(), Gait.NONE, 0.4F, false, false); }
 
@@ -75,9 +80,14 @@ public final class PineLooks {
         public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
             super.adjustModelBonesForRender(pass, bones);
             R state = pass.renderState();
-            float pos = state.walkAnimationPos * 0.5F, speed = Math.min(1, state.walkAnimationSpeed * 1.4F);
-            GeoRenderers.turn(bones, "root", 0.1F * speed, 0, Mth.sin(pos) * 0.05F * speed);
-            GeoRenderers.turn(bones, "head", -0.08F * speed, 0, -Mth.sin(pos - 0.8F) * 0.05F * speed);
+            float pos = state.walkAnimationPos * 0.5F, speed = Math.min(1, state.walkAnimationSpeed * 1.4F), rise = (1 - Mth.cos(pos * 2)) * 0.6F * speed;
+            GeoRenderers.turn(bones, "root", 0.12F * speed, 0, 0);
+            bones.ifPresent("root", b -> b.setTranslateY(b.getTranslateY() + rise));
+            GeoRenderers.turn(bones, "body", 0, Mth.sin(pos) * 0.12F * speed, Mth.sin(pos) * 0.09F * speed);
+            GeoRenderers.turn(bones, "chest", 0.05F * speed, -Mth.sin(pos) * 0.1F * speed, -Mth.sin(pos - 0.6F) * 0.08F * speed);
+            GeoRenderers.turn(bones, "head", -0.14F * speed, 0, -Mth.sin(pos - 1.0F) * 0.07F * speed);
+            GeoRenderers.turn(bones, "tail_0", (-0.5F + Mth.sin(pos * 2) * 0.15F) * speed, 0, Mth.sin(pos - 1.2F) * 0.2F * speed);
+            GeoRenderers.turn(bones, "tail_1", (-0.6F + Mth.sin(pos * 2 - 0.7F) * 0.15F) * speed, 0, Mth.sin(pos - 1.6F) * 0.2F * speed);
         }
     }
 }
