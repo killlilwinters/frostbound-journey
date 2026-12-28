@@ -124,7 +124,7 @@ SAGE, MAUVE, STRAW = '7f9a7c', '9a7f98', 'c4ae79'                               
 
 
 def hollow_caroler():
-    s = Stage('hollow_caroler', 13, dict(yaw=-36, pitch=24, zoom=1), [('snow_block', (-9, -1, -3), (18, 1, 11)), ('snow_block', (7, 0, 1), (2, 1, 5)), ('snow_block', (8, 1, 2), (1, 1, 4)), ('snow_block', (-9, 0, 4), (4, 1, 2))]
+    s = Stage('hollow_caroler', 13, dict(yaw=-36, pitch=24, zoom=1), [('snow_block', (-9, -1, -3), (18, 1, 11)), ('snow_block', (7, 0, 1), (2, 1, 5)), ('snow_block', (8, 1, 2), (1, 1, 4)), ('snow_block', (-9, 0, 4), (2, 1, 2))]
               + fir(-6, 4, 6) + fir(3, 4, 6) + fir(-2, 6, 7))
     s.data['night'] = True
     row = [(-3.5, 0, -1.35), (-3.6, 0, .25), (-3.45, 0, 1.75)]
@@ -211,7 +211,7 @@ def hollow_caroler():
     t = b.go(landed + .4, 4.2, (5.6, 0, 3.1), (5.0, 0, 1.1), face=three[1].at)
     b.look(t + .3, a).look(t + 1.0, three[1])
     s.data['duration'] = round(t + 2.3, 1)
-    s.data['shots'] = [dict(zip(('from', 'to', 'crop'), v)) for v in ((0, round(page, 2), [0, .16, 1, .64]), (round(page, 2), round(page + 2.1, 2), [.02, .26, .5, .32]), (round(page + 2.1, 2), s.data['duration'], [0, .16, 1, .64]))]
+    s.data['shots'] = [dict(zip(('from', 'to', 'crop'), v)) for v in ((0, round(page, 2), [0, .16, 1, .64]), (round(page, 2), round(page + 2.1, 2), [.02, .21, .5, .32]), (round(page + 2.1, 2), s.data['duration'], [0, .16, 1, .64]))]
     s.write(*three, a, b)
 
 
@@ -285,7 +285,105 @@ def parcel_goose():
     s.write(goose, parcel, one)
 
 
-ALL = {f.__name__: f for f in (fir_hedgehog, hollow_caroler, parcel_goose)}
+def sackbearer():
+    """At night. It comes out of the dark, opens its sack, has one of the two and carries them off; the other one runs after it."""
+    s = Stage('sackbearer', 20, dict(yaw=24, pitch=18, zoom=1), [('snow_block', (-11, -1, -4), (20, 1, 10)), ('snow_block', (-11, 0, 4), (7, 1, 2)), ('snow_block', (-10, 1, 5), (4, 1, 1)),
+              ('frostbound:red_gift_block', (6, 0, 2), (1, 1, 1)), ('frostbound:gold_gift_block', (7, 0, 1), (1, 1, 1)), ('frostbound:green_gift_block', (7, 0, 2), (1, 1, 1))] + fir(-1, 4, 6) + fir(5, 4, 5))
+    s.data['night'] = True
+    say = lambda t, what, volume=1.0, pitch=1.0: s.hear(t, 'sackbearer.' + what, volume, pitch)
+    it = Actor((-4.6, 0, .9), -75, mob='sackbearer')
+    a, b = Actor((2.8, 0, .1), -70, player=True, skin=MOSS, offhand='minecraft:lantern'), Actor((5.3, 0, -.4), -140, player=True, skin=RUST, item='minecraft:iron_sword')
+    # it comes, not fast. They look at the presents
+    t = it.go(0, 2.7, (-2.4, 0, .5), (-.4, 0, .1), face=a.at, clip=IDLE, soft=.3)
+    a.look(0, (6.5, .5, 2.4)).look(t - .5, it), b.look(0, (6.5, .5, 2.4)).look(t + .3, it)
+    a.do(0).turn(t - .4, t + .1, it.at), b.do(0).turn(t + .4, t + .9, it.at)
+    # so much fits into it. The edges are on the ground from the sixth tick, and thick as soon as it has made up its mind
+    begin = t
+    it.do(t, 'attack.open')
+    say(t, 'untie', 1.2, .7), say(t + 1.0, 'untie', 1.2, .5)
+    way = toward(it.at, a.at)
+    def ground(turn, far): return [it.at[0] - math.sin(math.radians(way + turn)) * far, .05, it.at[2] - math.cos(math.radians(way + turn)) * far]
+    corner, left, right = ground(0, .3), ground(32, 4.6), ground(-32, 4.6)
+    for p, q in ((corner, left), (corner, right), (left, right)):
+        for k in range(8):
+            u, v = ([p[i] + (q[i] - p[i]) * (k + e) / 8 for i in range(3)] for e in (0, .6))
+            s.strips.append({'from': [round(x, 3) for x in u], 'to': [round(x, 3) for x in v], 'flat': True, 'width': .06, 'color': '7fa3b800', 'start': round(t + .3, 3), 'end': round(t + 1.85, 3),
+                             'keys': [dict(t=round(t + .5, 3), color='7fa3b8b0', width=.06), dict(t=round(t + 1.0, 3), color='7fa3b8b0', width=.06), dict(t=round(t + 1.1, 3), color='5f8ba6ff', width=.15)]})
+    # one steps back, but not far enough. The other one gets away
+    a.do(t + .9)
+    a.go(t + .95, 1.0, (a.at[0] + .55, 0, a.at[2]), back=True, soft=.2)
+    b.go(t + 1.25, 3.4, (6.0, 0, -1.6), back=True, soft=.15)
+    # the lunge: a step of .36 in every tick from the third to the tenth, until somebody is there
+    t += 1.8
+    it.do(t, 'attack.lunge')
+    for k in range(3, 11):
+        if math.dist(it.at, a.at) < 1.9:
+            break
+        far = math.dist(it.at, a.at)
+        it.do(t + k * .05, at=[it.at[i] + (a.at[i] - it.at[i]) / far * .36 for i in range(3)])
+    caught = t + k * .05
+    print('  caught in tick', k, 'of the lunge')
+    a.do(caught, hurt=True, gait=False, pitch=0, scale=1)
+    say(caught, 'catch', 1.2, .7), s.hear(caught, 'minecraft:entity.player.hurt')
+    here, ahead = list(a.at), [(a.at[i] - it.at[i]) / math.dist(it.at, a.at) for i in range(3)]
+    mouth = [it.at[i] + ahead[i] + (1.1 if i == 1 else 0) for i in range(3)]
+    for k in range(1, 9):                                                                          # as Sackbearer.seen
+        seen = 1 - (k / 8) ** 2
+        a.do(caught + k * .05, at=[mouth[i] + (here[i] - mouth[i]) * (1 - k / 8 if i == 1 else seen) for i in range(3)], pitch=-24 * k / 8, scale=.2 + .8 * seen if k < 8 else .001)
+    for k in range(6):
+        s.puff(caught + .02 * k, (mouth[0] + .1 * k - .3, 1.1, mouth[2] + .12 * (k % 3) - .1), (.7 * (-1) ** k, 1.2, .5), .5, .09, color='6b5238', gravity=5)
+    a.do(caught + .45, hurt=False)
+    b.look(caught, it)
+    t += .7
+    it.do(t, 'misc.sling')
+    t += 1.0
+    # away with it, as fast as it goes
+    it.do(t, 'misc.carry')
+    gone = t
+    t = it.go(t, 4.5, (it.at[0] - .3, 0, -1.3), (-1.8, 0, -1.6), (-4.6, 0, -.7), (-7.0, 0, .3), soft=.2)
+    for k in range(4, round((t - gone) * 20), 11):
+        say(gone + k * .05, 'kick', .7, .8 + .1 * (k % 3))
+    b.turn(caught + .3, caught + .7, it.at)
+    b.go(gone + .35, 4.3, (3.4, 0, -1.5), (-.4, 0, -1.9), (-3.6, 0, -1.7), face=(-7.6, 0, .4), soft=.3)
+    # far enough
+    tip = max(t, gone + .65)
+    it.do(tip, 'misc.tip')
+    out = tip + .7
+    say(out - .15, 'tip', 1, .8)
+    ahead = [-math.sin(math.radians(it.yaw)), 0, -math.cos(math.radians(it.yaw))]
+    at = [it.at[0] + ahead[0] * 1.25, .7, it.at[2] + ahead[2] * 1.25]
+    a.do(out - .05, at=at, yaw=it.yaw + 180, scale=.001, pitch=0)
+    v = [ahead[0] * .16, .05, ahead[2] * .16]
+    for k in range(0, 13):                                                                         # the way the game lets somebody fall who is let go there
+        u = min(1, k / 6)
+        a.do(out + k * .05, at=at, scale=.2 + .8 * u * (2 - u), pitch=-min(60, 12 * k))
+        at = [at[i] + v[i] for i in range(3)]
+        if at[1] <= 0:
+            at[1] = 0
+        v = [v[0] * (.546 if at[1] == 0 else .91), (v[1] - .08) * .98, v[2] * (.546 if at[1] == 0 else .91)]
+    s.hear(out + .3, 'minecraft:entity.player.small_fall')
+    for k in range(12):
+        s.puff(out + .3 + .02 * k, (a.at[0] + .3 * math.cos(k * 2.4), .3, a.at[2] + .3 * math.sin(k * 2.4)), (.6 * math.cos(k * 2.4), .5, .6 * math.sin(k * 2.4)), .8, .08, color='dff0f6')
+    a.do(out + .65, lie=True, pitch=0)
+    a.do(out + 1.7, lie=None, crouch=True)
+    a.do(out + 2.3, crouch=None, gait=True)
+    a.look(out + 2.2, it)
+    a.go(out + 2.4, 1.3, (a.at[0] - .7, 0, a.at[2] - .3), back=True, face=it.at, soft=.2)
+    t = tip + 1.7
+    it.do(t, IDLE)
+    t = out + 3.2
+    b.look(out, a).look(out + 2.4, it)
+    b.do(out + .5)
+    b.go(out + .7, 2.4, (-4.4, 0, -1.4), (-5.0, 0, -.6), face=it.at, soft=.3)
+    s.data['duration'] = round(t + 1.2, 1)
+    cuts = [0, round(begin, 2), round(gone, 2), round(tip, 2), s.data['duration']]
+    s.data['shots'] = [{'from': u, 'to': v, 'crop': [0, .13, 1, .74]} for u, v in zip(cuts, cuts[1:])]
+    s.data['shots'][1].update(yaw=-32, zoom=.92, crop=[0, .15, 1, .74])                                                         # from here one looks into it
+    print('  opens', round(begin, 2), 'caught', round(caught, 2), 'carries', round(gone, 2), 'tips', round(tip, 2), 'out', round(out, 2))
+    s.write(it, a, b)
+
+
+ALL = {f.__name__: f for f in (fir_hedgehog, hollow_caroler, parcel_goose, sackbearer)}
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or ALL:

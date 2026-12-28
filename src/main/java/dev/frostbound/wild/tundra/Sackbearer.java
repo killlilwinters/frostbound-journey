@@ -7,7 +7,10 @@ import dev.frostbound.wild.WildMonster;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -50,12 +53,12 @@ import org.jspecify.annotations.Nullable;
  * the sack is full.
  */
 public class Sackbearer extends WildMonster {
-    static final Act SWAT = Act.moving("attack.swat", 12), OPEN = Act.still("attack.open", 32), LUNGE = Act.still("attack.lunge", 14), SLING = Act.still("misc.sling", 14), CARRY = Act.looping("misc.carry", 56, false),
-        TIP = Act.still("misc.tip", 18), MISS = Act.still("misc.miss", 44), BURST = Act.still("misc.burst", 36);
+    static final Act SWAT = Act.moving("attack.swat", 12), OPEN = Act.still("attack.open", 36), LUNGE = Act.still("attack.lunge", 14), SLING = Act.still("misc.sling", 20), CARRY = Act.looping("misc.carry", 50, false),
+        TIP = Act.still("misc.tip", 34), MISS = Act.still("misc.miss", 52), BURST = Act.still("misc.burst", 36);
     private static final EntityDataAccessor<Integer> TEARS = SynchedEntityData.defineId(Sackbearer.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LADEN = SynchedEntityData.defineId(Sackbearer.class, EntityDataSerializers.BOOLEAN);
     /** Until when it still turns after its victim; the ticks of the lunge in which the sack is where it has to be; and when somebody falls out of it. */
-    static final int AIM = 18, FROM = 3, TO = 10, OUT = 10;
+    static final int AIM = 20, FROM = 3, TO = 10, OUT = 14;
     /** How far the sack reaches altogether, how wide in degrees, and how far it goes forward for that. */
     private static final double REACH = 4.6, WIDE = 64, NEAR = 1.9, STEP = 0.36;
     /** So much and the sack is open: a blow from inside counts one, a blow from behind two. Or it has been hurt so much that it lets go. */
@@ -63,6 +66,14 @@ public class Sackbearer extends WildMonster {
     private static final float ENOUGH = 10;
     /** Longest time in the sack in ticks, and how far from where it has caught somebody it goes. */
     static final int LONGEST = 98, FARTHEST = 15;
+
+    /** So many ticks somebody is still to be seen while they go into the sack, and while they come out of it. */
+    private static final int SWALLOWS = 8, SPITS = 6;
+    /** Who is on the way in or out, since when, and from where. Only those who watch keep this. */
+    private static final Map<Entity, Passage> PASSING = new WeakHashMap<>();
+
+    /** {@code from} is null for somebody on the way out. */
+    private record Passage(@Nullable Vec3 from, long since) {}
 
     private @Nullable LivingEntity captive;
     private Vec3 caught = Vec3.ZERO;
@@ -148,10 +159,11 @@ public class Sackbearer extends WildMonster {
             if (captive != null && gone % 11 == 4) playSound(TundraLife.KICK.get(), 0.7F, 0.8F + random.nextFloat() * 0.3F);
             if (captive != null && !errand().busy() && gone > 12 && position().distanceToSqr(caught) > 9) tip();             // it is where it wanted to go
         } else if (act == TIP) {
-            if (gone == 3) playSound(TundraLife.TIP.get(), 1.0F, 0.8F);
+            if (gone == OUT - 3) playSound(TundraLife.TIP.get(), 1.0F, 0.8F);
             if (gone != OUT || captive == null) return;
             LivingEntity one = captive;
             letOut();
+            toss(level, one);
             Blows.chill(one, 4, this);
             level.sendParticles(ParticleTypes.SNOWFLAKE, one.getX(), one.getY() + 0.3, one.getZ(), 16, 0.4, 0.2, 0.4, 0.03);
         } else if (act == MISS && gone == 14) playSound(TundraLife.MISS.get(), 0.9F, 0.7F);
@@ -287,7 +299,7 @@ public class Sackbearer extends WildMonster {
         else if (act == TIP || act == BURST) entityData.set(TEARS, 0);                                            // it knots it together again
     }
 
-    private void tip() {
+    void tip() {
         errand().forget();
         acts().start(TIP);
     }
@@ -357,6 +369,17 @@ public class Sackbearer extends WildMonster {
         one.setDeltaMovement(Vec3.ZERO);
     }
 
+    /** They fall a little forward out of it, unless there is an edge. */
+    private void toss(ServerLevel level, LivingEntity one) {
+        Vec3 way = one.position().subtract(position()).multiply(1, 0, 1).normalize();
+        for (double far = 0.6; far < 2; far += 0.6) {
+            Vec3 on = one.position().add(way.scale(far));
+            if (!Ground.under(level, new Vec3(on.x, getY(), on.z)) || !level.noCollision(one, one.getBoundingBox().move(way.scale(far)))) return;
+        }
+        one.setDeltaMovement(way.x * 0.16, 0.05, way.z * 0.16);
+        one.syncVelocity = true;
+    }
+
     /** Nobody gets out of a sack by ducking. Everything else that takes somebody off a mount works as ever. */
     boolean keeps(Entity one) { return one == captive && one.isAlive() && one.isShiftKeyDown() && isAlive() && !isRemoved() && !level().isClientSide(); }
 
@@ -374,15 +397,48 @@ public class Sackbearer extends WildMonster {
     /** Inside its own outline: where there is room for it there is room for whoever it carries. */
     @Override protected void positionRider(Entity passenger, MoveFunction move) { move.accept(passenger, getX(), getY(), getZ()); }
 
-    /** Tipped out before it, on the side of the sack, and out of a torn sack behind it. If there is no room there, on another side; and if there is none anywhere, where it stands itself. */
+    @Override
+    protected void addPassenger(Entity one) {
+        super.addPassenger(one);
+        if (level().isClientSide()) PASSING.put(one, new Passage(one.position(), level().getGameTime()));
+    }
+
+    @Override
+    protected void removePassenger(Entity one) {
+        super.removePassenger(one);
+        if (level().isClientSide()) PASSING.put(one, new Passage(null, level().getGameTime()));
+    }
+
+    /** How much of somebody is to be seen: 1 is everything, 0 is nothing, and in between they are on their way into the sack or out of it. */
+    static float seen(Entity one, float partialTick) {
+        boolean inside = one.getVehicle() instanceof Sackbearer;
+        Passage way = PASSING.isEmpty() ? null : PASSING.get(one);
+        if (way == null || inside != (way.from != null)) return inside ? 0 : 1;
+        float gone = (one.level().getGameTime() - way.since + partialTick) / (inside ? SWALLOWS : SPITS);
+        if (gone < 1) return inside ? 1 - gone * gone : gone * (2 - gone);
+        if (!inside) PASSING.remove(one);
+        return inside ? 0 : 1;
+    }
+
+    /** Where they are to be seen meanwhile: they are drawn off their feet, up over the edge and into the open mouth. */
+    @Nullable Vec3 onTheWayIn(Entity one, float seen, float partialTick) {
+        Passage way = PASSING.get(one);
+        if (way == null || way.from == null) return null;
+        Vec3 mouth = getPosition(partialTick).add(Vec3.directionFromRotation(0, yBodyRot)).add(0, 1.1, 0);
+        return mouth.lerp(way.from, seen).with(Direction.Axis.Y, Mth.lerp(Math.sqrt(1 - seen), way.from.y, mouth.y));
+    }
+
+    /** Tipped out before it, from as high as the mouth of the sack is, and out of a torn sack behind it. If there is no room there, on another side; and if there is none anywhere, where it stands itself. */
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
         Vec3 middle = position().add(0, 1, 0);
-        for (int turn : acts().is(TIP) ? new int[] {45, 0, -45, 90, -90, 180} : new int[] {180, 90, -90, 0}) {
-            Vec3 at = position().add(Vec3.directionFromRotation(0, yBodyRot + turn).scale(1.05));
+        boolean tips = acts().is(TIP);
+        for (int turn : tips ? new int[] {0, 45, -45, 90, -90, 180} : new int[] {180, 90, -90, 0}) {
+            Vec3 at = position().add(Vec3.directionFromRotation(0, yBodyRot + turn).scale(tips && turn == 0 ? 1.25 : 1.05));
             AABB room = passenger.getDimensions(Pose.STANDING).makeBoundingBox(at);
             if (Ground.under(level(), at) && level().noCollision(passenger, room)
-                && level().clip(new ClipContext(middle, at.add(0, 1, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS) return at;
+                && level().clip(new ClipContext(middle, at.add(0, 1, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS)
+                return tips && level().noCollision(passenger, room.expandTowards(0, 0.7, 0)) ? at.add(0, 0.7, 0) : at;
         }
         return position();
     }

@@ -5,7 +5,7 @@
   {"block": "snow_block", "at": [-9, -1, -3], "size": [18, 1, 11]},
   {"block": "snow_block", "at": [7, 0, 1], "size": [2, 1, 5]},
   {"block": "snow_block", "at": [8, 1, 2], "size": [1, 1, 4]},
-  {"block": "snow_block", "at": [-9, 0, 4], "size": [4, 1, 2]},
+  {"block": "snow_block", "at": [-9, 0, 4], "size": [2, 1, 2]},
   {"block": "minecraft:spruce_log", "at": [-6, 0, 4], "size": [1, 4, 1]},
   {"block": "minecraft:spruce_leaves", "at": [-6, 4, 4], "size": [1, 2, 1]},
   {"block": "snow", "at": [-6, 6, 4], "size": [1, 1, 1]},
@@ -60,7 +60,7 @@
  "night": true,
  "shots": [
   {"from": 0, "to": 2.46, "crop": [0, 0.16, 1, 0.64]},
-  {"from": 2.46, "to": 4.56, "crop": [0.02, 0.26, 0.5, 0.32]},
+  {"from": 2.46, "to": 4.56, "crop": [0.02, 0.21, 0.5, 0.32]},
   {"from": 4.56, "to": 12.3, "crop": [0, 0.16, 1, 0.64]}
  ],
  "actors": [

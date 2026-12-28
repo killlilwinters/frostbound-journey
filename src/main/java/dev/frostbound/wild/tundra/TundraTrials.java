@@ -33,6 +33,7 @@ public final class TundraTrials {
         tests.register("wild_tundra_goose_robbed", () -> TundraTrials::gooseRobbed);
         tests.register("wild_tundra_parcel", () -> TundraTrials::parcel);
         tests.register("wild_tundra_sack_carries", () -> TundraTrials::carries);
+        tests.register("wild_tundra_sack_tosses", () -> TundraTrials::tosses);
         tests.register("wild_tundra_sack_misses", () -> TundraTrials::misses);
         tests.register("wild_tundra_sack_torn", () -> TundraTrials::torn);
         tests.register("wild_tundra_sack_cut", () -> TundraTrials::cut);
@@ -222,8 +223,34 @@ public final class TundraTrials {
                 free(t, it, p);
                 t.assertTrue(p.hasEffect(ModEffects.CHILLED), "And it was not even cold");
             })
+            .thenIdle(16)
+            .thenExecute(() -> {
+                Vec3 to = p.position().subtract(it.position()).multiply(1, 0, 1);
+                t.assertTrue(to.length() < 3.2 && Ground.under(t.getLevel(), p.position()), "They have come out " + to.length() + " away from it");
+                t.assertTrue(it.acts().is(Sackbearer.TIP), "It is done before the sack is on its back again");
+            })
             .thenWaitUntil(() -> t.assertFalse(it.acts().busy(), "It is never done"))
             .thenExecute(() -> CitadelTests.leave(p))
+            .thenSucceed();
+    }
+
+    /** With room before it: they come out as high as the mouth of the sack is, before it, and fall forward. */
+    private static void tosses(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        ServerPlayer p = player(t, new Vec3(7.5, 2, 7.5));
+        Sackbearer it = bearer(t, new Vec3(4.5, 2, 7.5));
+        double floor = t.absoluteVec(new Vec3(0, 2, 0)).y;
+        catches(t, it, p)
+            .thenExecute(it::tip)
+            .thenWaitUntil(() -> t.assertTrue(it.captive() == null, "It keeps what it has"))
+            .thenExecute(() -> {
+                Vec3 way = Vec3.directionFromRotation(0, it.yBodyRot), to = p.position().subtract(it.position()).multiply(1, 0, 1), fall = p.getDeltaMovement();
+                t.assertTrue(to.normalize().dot(way) > 0.95 && to.length() > 1.1 && to.length() < 1.4, "They do not come out before it: " + to);
+                t.assertTrue(p.getY() > floor + 0.4 && p.getY() < floor + 0.8, "They come out " + (p.getY() - floor) + " above the ground");
+                t.assertTrue(fall.horizontalDistance() > 0.05 && fall.horizontalDistance() < 0.2 && fall.multiply(1, 0, 1).normalize().dot(way) > 0.95, "They do not fall forward: " + fall);
+                free(t, it, p);
+                CitadelTests.leave(p);
+            })
             .thenSucceed();
     }
 
@@ -365,7 +392,11 @@ public final class TundraTrials {
         t.onEachTick(() -> t.assertTrue(p.getY() > floor - 0.2, "Somebody has been dropped over the edge"));
         catches(t, it, p)
             .thenWaitUntil(() -> t.assertTrue(it.captive() == null, "It keeps what it has"))
-            .thenExecute(() -> free(t, it, p))
+            .thenExecute(() -> {
+                free(t, it, p);
+                Vec3 fall = p.getDeltaMovement().multiply(1, 0, 1);
+                t.assertTrue(fall.length() < 0.01 || Ground.under(t.getLevel(), new Vec3(p.getX(), floor, p.getZ()).add(fall.normalize().scale(1.5))), "They are thrown over the edge");
+            })
             .thenIdle(20)
             .thenExecute(() -> CitadelTests.leave(p))
             .thenSucceed();
