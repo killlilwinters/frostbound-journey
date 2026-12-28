@@ -34,8 +34,8 @@ import org.jspecify.annotations.Nullable;
  * worse. It wants nothing more to do with the matter and walks off.
  */
 public class ParcelGoose extends WildAnimal {
-    static final Act INSPECT = Act.still("misc.inspect", 40), TREAD = Act.still("misc.tread", 34), LAY = Act.still("misc.lay", 44), TURN = Act.still("misc.turn", 24), PRIDE = Act.still("misc.pride", 36),
-        NOTICE = Act.still("misc.notice", 32), TUG = Act.still("misc.tug", 48), SNUB = Act.still("misc.snub", 36);
+    static final Act INSPECT = Act.still("misc.inspect", 48), TREAD = Act.still("misc.tread", 50), LAY = Act.still("misc.lay", 48), TURN = Act.still("misc.turn", 24), PRIDE = Act.still("misc.pride", 36),
+        NOTICE = Act.still("misc.notice", 32), TUG = Act.still("misc.tug", 48), SNUB = Act.still("misc.snub", 46);
     private static final int REACH = 9, SETTLE = 8, OUT = 30, TURN_FROM = 3, TURN_TO = 20;
     /** How far behind it the parcel comes to lie, and how much it moves on while it turns round, so that its bill is at the bow. */
     private static final double BEHIND = 0.7, ON = 0.25;
@@ -134,11 +134,11 @@ public class ParcelGoose extends WildAnimal {
             return;
         }
         if (act == INSPECT) {
-            if (gone == 12 || gone == 27) playSound(TundraLife.MUTTER.get(), 0.7F, gone == 12 ? 1.0F : 0.85F);
+            if (gone == 14 || gone == 34) playSound(TundraLife.MUTTER.get(), 0.7F, gone == 14 ? 1.0F : 0.85F);
         } else if (act == TREAD) {
             Vec3 off = nest == null ? Vec3.ZERO : nest.subtract(position()).multiply(1, 0, 1);
             if (gone < SETTLE && off.lengthSqr() > 1.0E-4) move(MoverType.SELF, off.scale(1.0 / (SETTLE - gone)));        // walking is not exact enough for this
-            if (gone % 7 == 4 && gone < 26) {
+            if (gone % 5 == 0 && gone > 0 && gone <= 20) {                                                                 // whenever a foot comes down
                 playSound(TundraLife.TREAD.get(), 0.6F, 1.1F + random.nextFloat() * 0.2F);
                 snow(level, 5);
             }
@@ -159,11 +159,11 @@ public class ParcelGoose extends WildAnimal {
             if (gone == 16) playSound(TundraLife.MUTTER.get(), 0.6F, 0.75F);
         } else if (act == TUG) {
             if (gone == 0) parcel.state(GooseParcel.TUGGED);
-            if (gone == 10 || gone == 22 || gone == 34) playSound(TundraLife.TUG.get(), 0.8F, 0.9F + gone * 0.01F);
+            if (gone == 10 || gone == 22 || gone == 27) playSound(TundraLife.TUG.get(), 0.8F, 0.9F + gone * 0.01F);
             if (gone < 46) return;
             parcel.state(GooseParcel.SPOILED);
             if (gone == 46) for (ServerPlayer one : level.players()) if (one.distanceToSqr(this) < 16 * 16 && !one.isSpectator()) Advances.grant(List.of(one), "wrapped_with_care");
-        } else if (act == SNUB && gone == 24) playSound(TundraLife.HUFF.get(), 0.9F, 1.0F);
+        } else if (act == SNUB && gone == 30) playSound(TundraLife.HUFF.get(), 0.9F, 1.0F);
     }
 
     private void lay(ServerLevel level) {
