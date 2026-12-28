@@ -138,6 +138,21 @@ public class Rimecracker extends WildMonster {
         return true;
     }
 
+    /** He opens his mouth for somebody. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        return super.goesOn(level, act, gone) && (act != RAISE && act != GAPE || getTarget() != null && getTarget().isAlive());
+    }
+
+    @Override public void brokenOff(ServerLevel level, Act act) { dropNut(level); }
+
+    /** A walnut he has not got round to cracking falls out as it was. */
+    private void dropNut(ServerLevel level) {
+        if (!nut) return;
+        nut = false;
+        spawnAtLocation(level, new ItemStack(RealmLife.WALNUT.get()));
+    }
+
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         if (act == RAISE) {
@@ -376,6 +391,7 @@ public class Rimecracker extends WildMonster {
         boolean first = !dead;
         super.die(source);
         if (!first || !dead || !(level() instanceof ServerLevel level) || getY() < level.getMinY()) return;
+        dropNut(level);
         ice(level, 70, 1.4);
         level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 1.4, getZ(), 24, 0.4, 0.7, 0.4, 0.05);
         playSound(RealmLife.THAW.get(), 1.4F, 0.8F);

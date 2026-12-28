@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * "Gray: that one was a sheep", says the board of the shearers. It eats of the ground it stands on, and the ground is a cloud. So it gets rounder, and darker, and then it goes up a little; and up there it does what clouds do. What
  * comes down again is small and white, and nobody is to say a word about it.
  *
- * <p>It goes straight up and straight down, well away from every edge, and never higher than one can jump at. If somebody digs the cloud away below it, it floats back to where it last stood: it weighs next to nothing.
+ * <p>It goes straight up and straight down, well away from every edge, and never so high that whoever stands below could not reach it. If somebody digs the cloud away below it, it floats back to where it last stood: it weighs next to nothing.
  */
 public class CloudSheep extends WildAnimal implements Shearable {
     static final Act GRAZE = Act.still("misc.graze", 68), SWELL = Act.still("misc.swell", 48), RISE = Act.still("misc.rise", 52), RAIN = Act.still("misc.rain", 88), LANDED = Act.still("misc.landed", 52);
@@ -112,6 +112,13 @@ public class CloudSheep extends WildAnimal implements Shearable {
     private static boolean under(Level level, BlockPos p) {
         for (int k = 1; k <= 3; k++) if (level.getBlockState(p.below(k)).isFaceSturdy(level, p.below(k), Direction.UP)) return true;
         return false;
+    }
+
+    /** Cloud between its teeth, and later ground to come down on. In the air it is on purpose. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (act == RISE || act == RAIN) return straight != null && under(level, BlockPos.containing(straight.x, ground + 0.2, straight.z));
+        return super.goesOn(level, act, gone) && (act == LANDED || Cloud.isCloud(level.getBlockState(blockPosition().below())));
     }
 
     @Override
@@ -186,15 +193,31 @@ public class CloudSheep extends WildAnimal implements Shearable {
         if (acts().is(RISE) || acts().is(RAIN)) return;
         straight = null;
         if (onGround()) {
-            if (tickCount % 10 == 0 && under(level, blockPosition()) && level.getBlockState(blockPosition().below()).isFaceSturdy(level, blockPosition().below(), Direction.UP)) stood = blockPosition();
+            if (tickCount % 10 == 0 && firm(level, blockPosition())) stood = blockPosition();
             return;
         }
         if (isInWater() || isPassenger()) return;
         Vec3 goes = getDeltaMovement();
         if (goes.y < SLOW) setDeltaMovement(goes.x, SLOW, goes.z);
-        if (stood == null || below(level)) return;
+        if (below(level)) return;
+        if (tickCount % 20 == 0 && (stood == null || !firm(level, stood))) stood = nearest(level);                      // that is gone as well: then where there still is something
+        if (stood == null) return;
         Vec3 home = Vec3.atBottomCenterOf(stood).add(0, 0.6, 0).subtract(position());                               // there is nothing down there. Then not down there
         if (home.length() > 0.3) setDeltaMovement(home.normalize().scale(Math.min(0.22, home.length())));
+    }
+
+    private static boolean firm(Level level, BlockPos feet) { return level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP); }
+
+    private @Nullable BlockPos nearest(ServerLevel level) {
+        BlockPos best = null;
+        double least = 99;
+        for (BlockPos p : BlockPos.betweenClosed(blockPosition().offset(-8, -6, -8), blockPosition().offset(8, 2, 8))) {
+            double far = p.distToCenterSqr(position());
+            if (far >= least || !firm(level, p) || !level.noCollision(new AABB(p).deflate(0.02))) continue;
+            best = p.immutable();
+            least = far;
+        }
+        return best;
     }
 
     private boolean below(ServerLevel level) {

@@ -52,7 +52,8 @@ def cloud_sheep():
                 a[-1] = [mix(p, '#6f6157', .6) for p in a[-1]]
         root.bone(f'leg_{name}', (x, 7, z)).cube((x - 1, 0, z - 1), (2, 8, 2), shank)
 
-    head = body.bone('head', (0, 13.4, -7.4))
+    nape = body.bone('nape', (0, 13.4, -7.4))                                              # however round it gets, its face looks out of it
+    head = nape.bone('head', (0, 13.4, -7.4))
 
     def face(f):
         f.material(SKIN[1:], grain=.4, fall=.8)
@@ -75,7 +76,7 @@ def cloud_sheep():
         f.material(ramp('#7f9fae', '#a5c1cc', '#c8dce3', n=4), grain=.4, fall=-.8)
         f.alpha(170)
     for k, (x, z) in enumerate(spots):
-        drops.bone(f'drop_{k}', (x, 6, z)).cube((x - .5, 5, z - .5), (1, 2, 1), drop_, inflate=-.26, share='drop')
+        drops.bone(f'drop_{k}', (x, 6, z)).cube((x - .5, 5, z - .5), (1, 2, 1), drop_, inflate=-.14, share='drop')
 
     # -------------------------------------------------------------------------------------------------- how it moves
     LIGHT = [k for k in HEAPS]
@@ -85,6 +86,7 @@ def cloud_sheep():
         """size: (time, how large the cloud on it is); dark: (time, how much of it has turned gray, 0 to 1); one heap after the other"""
         a.scale('fleece', *[(t, (s, s * (1.0 if s < 1 else 1 - (s - 1) * .1), s if s < 1 else 1 + (s - 1) * .7)) for t, s in size])
         a.scale('storm', *a.tracks['fleece']['scale'])
+        a.pos('nape', *[(t, (0, 1.4 * max(0, s - 1), -7.4 * max(0, s - 1))) for t, s in size])
         a.scale('tail', *[(t, (s ** .5,) * 3) for t, s in size]).pos('tail', *[(t, (0, -1.2 * max(0, 1 - s), -6.6 * max(0, 1 - s))) for t, s in size])   # it sits on the body and not on the wool
         order = ['top', 'mid', 'left', 'right', 'rear', 'neck', 'cap']
         n = len(order)
@@ -114,9 +116,9 @@ def cloud_sheep():
     bites = (.3, 1.3, 2.3)
     head_, wisp = [(0, NONE)], [(0, NONE)]
     for t in bites:
-        head_ += [(t, (62, 0, 0)), (t + .1, (56, 0, 0)), (t + .2, (64, 0, 0)), (t + .34, (52, 6, 0)), (t + .42, (6, 0, 0)), (t + .55, (10, 0, 5)), (t + .65, (4, 0, -5)), (t + .75, (8, 0, 4))]
+        head_ += [(t, (62, 0, 0)), (t + .1, (56, 0, 0)), (t + .2, (64, 0, 0)), (t + .34, (52, 6, 0)), (t + .44, (34, 3, 0)), (t + .56, (6, 0, 0)), (t + .66, (10, 0, 5)), (t + .76, (4, 0, -5)), (t + .86, (8, 0, 4))]
         wisp += [(t + .19, NONE), (t + .2, FULL), (t + .45, FULL), (t + .8, NONE)]
-    a.rot('head', *head_, (3.4, NONE)).pos('head', (0, NONE), *[p for t in bites for p in ((t, (0, -3, 0)), (t + .34, (0, -3, 0)), (t + .42, NONE), (t + .75, NONE))], (3.4, NONE))
+    a.rot('head', *head_, (3.4, NONE)).pos('head', (0, NONE), *[p for t in bites for p in ((t, (0, -3, 0)), (t + .34, (0, -3, 0)), (t + .56, NONE), (t + .86, NONE))], (3.4, NONE))
     state(a, [(0, 1), (.9, 1), (1.05, 1.14), (1.15, 1.09), (1.9, 1.09), (2.05, 1.24), (2.15, 1.18), (2.9, 1.18), (3.05, 1.36), (3.18, 1.28), (3.4, 1.28)], [(0, 0), (3.4, 0)], wisp=wisp + [(3.4, NONE)])
 
     a = r.anim('misc.swell', 2.4, HOLD)                                                   # something in it is not right. It listens to itself
@@ -129,10 +131,12 @@ def cloud_sheep():
 
     def dangling(a, *keys):
         for k, leg in enumerate(('fr', 'hl', 'fl', 'hr')):
-            a.rot(f'leg_{leg}', *[(t, (s * (1 if k % 2 else -1), 0, side * (1 if leg[1] == 'r' else -1))) for t, s, side in keys])
+            a.rot(f'leg_{leg}', *[(t, (s * (1 if k < 2 else -1), 0, side * (1 if leg[1] == 'r' else -1))) for t, s, side in keys])
 
     a = r.anim('misc.rise', 2.6, HOLD)                                                    # the ground goes away
-    dangling(a, (0, 0, 9), (.4, 0, 6), *[(.6 + .16 * k, 34 * (1 if k % 2 else -1), 3) for k in range(9)], (2.2, 0, 0), (2.6, 4, 0))
+    for leg, late, side in (('fr', 0, 1), ('hl', .3, -1), ('fl', math.pi, -1), ('hr', math.pi + .3, 1)):            # it goes on walking for a while, only that there is nothing there; and then it gives that up
+        last = 4 if leg in ('fr', 'hl') else -4
+        a.rot(f'leg_{leg}', (0, (0, 0, 9 * side)), (.4, (0, 0, 6 * side)), *[(t, (27 * min(1, (t - .4) / .3) * (1 - max(0, t - 1.4) / .95) * math.sin(2 * math.pi * (t - .4) / .66 + late), 0, 3 * side)) for t in [.5 + .08 * k for k in range(22)]], (2.4, (last * .5, 0, 0)), (2.6, (last, 0, 0)))
     a.rot('head', (0, (-6, 0, 0)), (.5, (-6, 0, 0)), (.7, (44, 0, 0)), (1.3, (44, 0, 0)), (1.45, (40, 30, 0)), (1.75, (40, -30, 0)), (2.1, (-10, 0, 0)), (2.6, (-10, 0, 0)))
     a.rot('body', (0, NONE), (.4, (0, 0, 4)), (.9, (3, 0, -5)), (1.5, (-3, 0, 5)), (2.1, (2, 0, -3)), (2.6, NONE))
     a.rot('ear_r', (0, (0, 0, 8)), (.6, (0, 0, -20)), (2.6, (0, 0, -10))).rot('ear_l', (0, (0, 0, -8)), (.6, (0, 0, 20)), (2.6, (0, 0, 10)))
@@ -144,7 +148,7 @@ def cloud_sheep():
     a.rot('head', (0, (-10, 0, 0)), (.12, (-26, 0, 0)), (.4, (-6, 0, 0)), (1.2, (30, 0, 0)), (2.6, (34, 0, 0)), (3.2, (8, 0, 0)), (LONG, (4, 0, 0)))
     a.rot('ear_r', (0, (0, 0, -10)), (.2, (0, 0, 14)), (.5, NONE), (LONG, NONE)).rot('ear_l', (0, (0, 0, 10)), (.2, (0, 0, -14)), (.5, NONE), (LONG, NONE))
     dangling(a, (0, 4, 0), (.12, 20, 4), (.4, -6, 0), (1.6, 8, 0), (2.8, -8, 0), (LONG, 0, 0))
-    state(a, [(0, 1.54), (.12, 1.66), (.3, 1.5), (3.9, THIN * .94), (LONG, THIN)], [(0, 1), (.5, 1), (3.7, 0), (LONG, 0)], rain=[(0, NONE), (.14, NONE), (.15, FULL), (3.9, FULL), (3.92, NONE), (LONG, NONE)])
+    state(a, [(0, 1.54), (.12, 1.66), (.3, 1.5), (3.9, THIN * .94), (LONG, THIN)], [(0, 1), (.5, 1), (4.0, 0), (LONG, 0)], rain=[(0, NONE), (.12, NONE), (.4, FULL), (3.5, FULL), (3.92, NONE), (LONG, NONE)])
     for k in range(len(spots)):                                                           # each falls as long as it takes, and then the next one
         line, t, one = [(0, NONE)], .15 + .037 * k * 2, .42 + .02 * (k % 4)
         while t + one < 4.0:
@@ -153,13 +157,13 @@ def cloud_sheep():
         a.pos(f'drop_{k}', *line, (LONG, (0, 3, 0)))
 
     a = r.anim('misc.landed', 2.6, HOLD)                                                  # and nobody is to say a word about it
-    a.pos('root', (0, NONE), (.08, (0, -.9, 0)), (.2, (0, 1.2, 0)), (.32, NONE), (2.6, NONE))
-    shake = [(.6 + .07 * k, 1 if k % 2 else -1, 1 - k / 13) for k in range(11)]
-    a.rot('body', (0, NONE), (.5, NONE), *[(t, (0, 0, 13 * s * m)) for t, s, m in shake], (1.45, NONE), (2.6, NONE))
-    a.rot('head', (0, (4, 0, 0)), (.1, (18, 0, 0)), (.4, NONE), *[(t + .03, (4, 0, -20 * s * m)) for t, s, m in shake], (1.45, NONE), (1.6, (-4, 40, 0)), (1.9, (-4, 40, 0)), (2.05, (-4, -40, 0)), (2.35, (-4, -40, 0)), (2.6, NONE))
-    a.rot('ear_r', (0, NONE), *[(t + .05, (0, 0, 34 if s > 0 else -6)) for t, s, m in shake], (1.5, NONE), (2.6, NONE)).rot('ear_l', (0, NONE), *[(t + .05, (0, 0, -34 if s < 0 else 6)) for t, s, m in shake], (1.5, NONE), (2.6, NONE))
+    a.pos('root', (0, NONE), (.1, (0, -1, 0)), (.26, (0, .8, 0)), (.4, NONE), (2.6, NONE))
+    shake = [(.56 + .08 * k + .002 * k * k, 1 if k % 2 else -1, math.sin(math.pi * (k + 1.4) / 13)) for k in range(11)]        # wet through: it begins small, and dies away more slowly than it came
+    a.rot('body', (0, NONE), (.5, NONE), *[(t, (0, 0, 13 * s * m)) for t, s, m in shake], (1.68, NONE), (2.6, NONE))
+    a.rot('head', (0, (4, 0, 0)), (.12, (18, 0, 0)), (.44, NONE), *[(t + .03, (4, 0, -20 * s * m)) for t, s, m in shake], (1.7, NONE), (1.84, (-4, 40, 0)), (2.04, (-4, 40, 0)), (2.2, (-4, -40, 0)), (2.4, (-4, -40, 0)), (2.6, NONE))
+    a.rot('ear_r', (0, NONE), *[(t + .05, (0, 0, 34 if s > 0 else -6)) for t, s, m in shake], (1.72, NONE), (2.6, NONE)).rot('ear_l', (0, NONE), *[(t + .05, (0, 0, -34 if s < 0 else 6)) for t, s, m in shake], (1.72, NONE), (2.6, NONE))
     for leg, x in (('fr', -26), ('fl', -20), ('hr', 24), ('hl', 28)):
-        a.rot(f'leg_{leg}', (0, NONE), (.08, (x, 0, 0)), (.3, NONE), (2.6, NONE))
+        a.rot(f'leg_{leg}', (0, NONE), (.12, (x * .8, 0, 0)), (.4, NONE), (2.6, NONE))
     state(a, [(0, THIN), (.08, THIN * 1.1), (.3, THIN), (1.0, THIN * 1.12), (1.4, THIN), (2.6, THIN)], [(0, 0), (2.6, 0)])
     return r
 
@@ -419,7 +423,8 @@ SEEN = [dict(id='that_one_was_a_sheep', title='That One Was a Sheep', text='Watc
 TESTS = {'wild_reefs_sheep': 900, 'wild_reefs_sheep_edge': 400, 'wild_reefs_sheep_lost': 400, 'wild_reefs_sheep_shorn': 400, 'wild_reefs_come': 400,
          'wild_reefs_ray': 1200, 'wild_reefs_ray_leaves_alone': 700, 'wild_reefs_ray_built': 700, 'wild_reefs_ray_thin': 700, 'wild_reefs_ray_dies_raining': 700,
          'wild_reefs_ray_dies_carrying': 700, 'wild_reefs_ray_unloaded': 700, 'wild_reefs_ray_friend': 700, 'wild_reefs_ray_two': 700, 'wild_reefs_ray_fare': 700,
-         'wild_reefs_ray_logout': 700, 'wild_reefs_ray_filled': 700, 'wild_reefs_ray_down_there': 700}
+         'wild_reefs_ray_logout': 700, 'wild_reefs_ray_filled': 700, 'wild_reefs_ray_down_there': 700,
+         'wild_reefs_sheep_dug_away': 900, 'wild_reefs_sheep_hit': 600, 'wild_reefs_ray_floor': 400, 'wild_reefs_ray_lash_floor': 400, 'wild_reefs_ray_nobody': 700, 'wild_reefs_ray_rider_gone': 700}
 
 
 def make():
