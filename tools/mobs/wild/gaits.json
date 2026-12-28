@@ -704,16 +704,37 @@
  },
  "frozen_jack": {
   "bones": {
+   "root": {
+    "position": [
+     0,
+     "math.clamp(math.sin((query.life_time*20-2.5)*0.2618*57.29578)*1.65,(0-1),1)*0.7*math.min(1,query.walk_speed*4)*math.clamp(math.sin((query.life_time*20-2.5)*0.2618*57.29578)*1.65,(0-1),1)*0.7*math.min(1,query.walk_speed*4)*(0-5.3)*1",
+     0
+    ]
+   },
    "leg_r": {
     "rotation": [
-     "math.clamp(math.cos(query.life_time*20*0.2618*57.29578)*2.2,(0-1),1)*0.5*math.min(1,query.walk_speed*4)*1*57.29578",
+     "math.clamp(math.sin((query.life_time*20-2.5)*0.2618*57.29578)*1.65,(0-1),1)*0.7*math.min(1,query.walk_speed*4)*57.29578",
      0,
      0
     ]
    },
    "leg_l": {
     "rotation": [
-     "math.clamp(math.cos(query.life_time*20*0.2618*57.29578)*2.2,(0-1),1)*0.5*math.min(1,query.walk_speed*4)*(0-1)*57.29578",
+     "(0-math.clamp(math.sin((query.life_time*20-2.5)*0.2618*57.29578)*1.65,(0-1),1)*0.7*math.min(1,query.walk_speed*4))*57.29578",
+     0,
+     0
+    ]
+   },
+   "foot_r": {
+    "rotation": [
+     "(0-math.clamp(math.sin((query.life_time*20-2.5)*0.2618*57.29578)*1.65,(0-1),1)*0.7*math.min(1,query.walk_speed*4))*57.29578",
+     0,
+     0
+    ]
+   },
+   "foot_l": {
+    "rotation": [
+     "math.clamp(math.sin((query.life_time*20-2.5)*0.2618*57.29578)*1.65,(0-1),1)*0.7*math.min(1,query.walk_speed*4)*57.29578",
      0,
      0
     ]
@@ -721,14 +742,14 @@
    "chest": {
     "rotation": [
      0,
-     "math.clamp(math.cos(query.life_time*20*0.2618*57.29578)*2.2,(0-1),1)*0.5*math.min(1,query.walk_speed*4)*0.16*57.29578",
-     "math.clamp(math.cos(query.life_time*20*0.2618*57.29578)*2.2,(0-1),1)*0.5*math.min(1,query.walk_speed*4)*0.1*57.29578"
+     "math.clamp(math.sin((query.life_time*20-2.5)*0.2618*57.29578)*1.65,(0-1),1)*0.7*math.min(1,query.walk_speed*4)*0.16*57.29578",
+     "math.clamp(math.sin((query.life_time*20-2.5)*0.2618*57.29578)*1.65,(0-1),1)*0.7*math.min(1,query.walk_speed*4)*0.1*57.29578"
     ]
    },
    "arms": {
     "rotation": [
      0,
-     "math.clamp(math.cos(query.life_time*20*0.2618*57.29578)*2.2,(0-1),1)*0.5*math.min(1,query.walk_speed*4)*(0-0.1)*57.29578",
+     "math.clamp(math.sin((query.life_time*20-2.5)*0.2618*57.29578)*1.65,(0-1),1)*0.7*math.min(1,query.walk_speed*4)*(0-0.1)*57.29578",
      0
     ]
    },
@@ -1787,10 +1808,7 @@
     ]
    }
   },
-  "speed": 2.09,
-  "clips": [
-   "misc.idle"
-  ]
+  "speed": 2.09
  },
  "rimecracker": {
   "bones": {

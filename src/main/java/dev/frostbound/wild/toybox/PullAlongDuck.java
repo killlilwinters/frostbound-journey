@@ -69,12 +69,12 @@ public class PullAlongDuck extends WildAnimal {
         }
         if (best == null) return false;
         Vec3 start = Vec3.atBottomCenterOf(best), to = where.getUnitVec3();
-        return goThen(start, start.add(to), () -> {
+        return errand().begin(start, start.add(to), 0.3, 1.1, 200, () -> {
             way = to;
             mark = start;
             ran = 0;
             acts().start(COUNT);
-        });
+        }, this::letItBe);
     }
 
     private static @Nullable BlockPos ground(ServerLevel level, BlockPos p) {
@@ -140,7 +140,7 @@ public class PullAlongDuck extends WildAnimal {
                 shavings(level, 4);
             }
         } else if (act == PILEUP) {
-            if (gone == 3 || gone == 8 || gone == 12) playSound(ToyboxLife.BUMP.get(), 0.9F, 0.9F + gone * 0.03F);
+            if (gone == 2 || gone == 7 || gone == 12) playSound(ToyboxLife.BUMP.get(), 0.9F, 0.9F + gone * 0.03F);
             if (gone == LANDS) {
                 playSound(ToyboxLife.BUMP.get(), 1.0F, 0.8F);
                 playSound(ToyboxLife.QUACK.get(), 1.0F, 1.3F);
@@ -149,7 +149,7 @@ public class PullAlongDuck extends WildAnimal {
         } else if (act == SORT) {
             if (gone == 34) playSound(ToyboxLife.QUACK.get(), 0.9F, 0.75F);
             if (gone == 39) playSound(ToyboxLife.PEEP.get(), 0.9F, 0.8F);
-            if (gone == 50 || gone == 54) playSound(ToyboxLife.BUMP.get(), 0.4F, 1.4F);
+            if (gone == 48 || gone == 51) playSound(ToyboxLife.BUMP.get(), 0.4F, 1.4F);
         }
     }
 
