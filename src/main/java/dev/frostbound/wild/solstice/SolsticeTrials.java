@@ -361,10 +361,16 @@ public final class SolsticeTrials {
 
     /** While it has the thing it stays near and out of reach, opens now and then, and the thing exists once. */
     private static void taken(GameTestHelper t) {
+        int[] looks = {0};
         TheUnanswered it = swirl(t);
         ServerPlayer p = victim(t, 9.5, 7.5);
         robbed(t, it, p)
-            .thenExecuteFor(150, () -> t.assertTrue(count(t, p) == 1 && it.owner() == p, "There are " + count(t, p)))
+            .thenExecuteFor(150, () -> {
+                t.assertTrue(count(t, p) == 1 && it.owner() == p, "There are " + count(t, p));
+                Vec3 to = p.position().subtract(it.position()).multiply(1, 0, 1).normalize();
+                if (to.dot(Vec3.directionFromRotation(0, it.yBodyRot)) > 0.5) looks[0]++;
+            })
+            .thenExecute(() -> t.assertTrue(looks[0] > 100, "It turns its back on whom it has robbed: " + looks[0]))
             .thenExecute(() -> CitadelTests.leave(p))
             .thenIdle(2)
             .thenExecute(() -> t.assertTrue(it.owner() == null && it.shown().isEmpty(), "It carries it about for nobody"))

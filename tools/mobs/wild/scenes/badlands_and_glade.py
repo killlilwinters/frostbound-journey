@@ -353,6 +353,115 @@ def wish_hart():
     s.write()
 
 
+# ---------------------------------------------------------------------------------------------------------------- the Unanswered
+def the_unanswered():
+    s = Scene('the_unanswered', 22.4, {'yaw': 14, 'pitch': 11, 'zoom': 1.06})
+    glade(s, -6, 7, -3, 6, ((3, 5, 5),))
+    for x, w, high in ((-6, 2, 2), (-4, 2, 3), (-2, 2, 2), (0, 1, 3), (5, 2, 2)): s.block('spruce_leaves', (x, 0, 5), (w, high, 1))      # a dark thicket: pale paper is seen against it
+    for x, w in ((-5, 1), (-2, 2), (1, 1)): s.block('spruce_leaves', (x, 0, 4), (w, 1, 1))
+    for x, z in ((-4, 3), (2, 3), (5, 2), (-5, -2)): s.block('frostbound:golden_snow_crocus', (x, 0, z), solid=False)
+    TOOL, LETTER = 'minecraft:iron_pickaxe', 'frostbound:unanswered_letter'
+    there, here = (-3.0, 0, .6), (1.3, 0, 0)
+    it = s.actor(there, toward(there, here), mob='the_unanswered')
+    p = s.actor((4.5, 0, -1.0), 70, player=True, item=TOOL)
+    thing = s.actor((0, -3, 0), 0, item=TOOL)
+    thing.key(0, hidden=True)
+    # it draws together, and there is a line of paper in the snow
+    gather = 1.7
+    p.key(.1, walk_to=list(here), speed=3.6, then={'yaw': toward(here, there)})
+    p.at = list(here)
+    look = toward(here, there)
+    it.stay(0, animation=IDLE).stay(gather, animation='attack.gather')
+    s.sound(gather + .05, 'the_unanswered.gather', 1.3)
+    d = math.hypot(here[0] - there[0], here[2] - there[2])
+    way = [(here[0] - there[0]) / d, (here[2] - there[2]) / d]
+    rush = gather + 1.4
+    for k in range(16):
+        far = .8 + .6 * k
+        s.data['strips'].append({'from': [round(there[0] + way[0] * (far - .11), 2), .03, round(there[2] + way[1] * (far - .11), 2)], 'to': [round(there[0] + way[0] * (far + .11), 2), .03, round(there[2] + way[1] * (far + .11), 2)],
+                                 'width': .2, 'flat': True, 'color': 'c9b996ff', 'start': round(gather + .1 + k * .05, 2), 'end': round(rush + .05 + max(0, far - .8) * .09, 2)})
+    p.stay(gather + .5, yaw=look, lookPitch=0).stay(gather + .8, yaw=look, lookPitch=20)
+    # and there it comes
+    reach = d - 1.0
+    hit = rush + round(reach / 11 * 20) / 20
+    at = [there[0] + way[0] * reach, 0, there[2] + way[1] * reach]
+    it.stay(rush, animation='attack.rush').key(rush + .06, at=(there[0] + way[0] * .4, 0, there[2] + way[1] * .4)).key(hit, at=at, animation='attack.snatch').key(hit + .2, at=(at[0] + way[0] * .15, 0, at[2]))
+    s.sound(rush, 'the_unanswered.rush')
+    s.sound(hit, 'the_unanswered.snatch', 1.3)
+    p.stay(hit, yaw=look, item=LETTER, hurt=True, throw={'velocity': [round(way[0] * .35, 3), .35, round(way[1] * .35, 3)]})
+    hand = (here[0] - .45, 1.0, here[2] - .3)
+    mid = (at[0] + way[0] * .15, 1.0, at[2])
+    for k in range(6):
+        f = smooth(k / 5)
+        thing.key(hit + .01 + k * .08, at=[a + (b - a) * f + (.5 * math.sin(math.pi * f) if n == 1 else 0) for n, (a, b) in enumerate(zip(hand, mid))], yaw=40 * k, hidden=False, scale=1 - .35 * f)
+    INSIDE = {'actor': 0, 'bone': 'stem', 'offset': [0, .82, 0]}
+    thing.key(hit + .43, held_by=INSIDE, scale=.65)
+    # it flutters away with it, and looks at them all the while. They look at what they have got instead
+    away = hit + .8
+    rest = (-1.5, 0, 1.0)
+    land = [here[0] + way[0] * 2.6, 0, here[2] + way[1] * 2.6]
+    face = toward(rest, land)
+    back = toward(land, rest)
+    it.stay(away, animation=IDLE)
+    it.go(away + .05, away + 2.1, (-.8, 0, -1.6), (-2.2, 0, -.6), rest, keeps=True)
+    it.stay(away + 2.11, yaw=face)
+    read = hit + 3.1
+    p.key(hit + .9, lookPitch=5)                                                            # by now they lie where the blow has thrown them
+    p.at = land
+
+    def looks(*keys):
+        for t, pitch in keys: p.stay(t, yaw=back, lookPitch=pitch)
+
+    def reads(t):
+        s.sound(t, 'the_unanswered.read')
+        p.stay(t, yaw=back, swing=True)
+    looks((hit + 1.15, 42), (hit + 1.9, 42), (hit + 2.15, 0), (read - .35, 0), (read - .1, 34))
+    reads(read)
+    looks((read + 1.3, 34), (read + 1.6, 0))
+    it.stay(read, animation='misc.listen')
+    s.sound(read + .1, 'the_unanswered.listen')
+    # whoever is listened to gives, too
+    give = read + 2.25
+    out = (rest[0], 1.0, rest[2])
+    palm = (land[0] - .4, 1.0, land[2] - .3)
+    for k in range(6):
+        f = smooth(k / 5)
+        thing.key(give + k * .09, at=[a + (b - a) * f + (.6 * math.sin(math.pi * f) if n == 1 else 0) for n, (a, b) in enumerate(zip(out, palm))], yaw=-50 * k, scale=.65 + .35 * f)
+    thing.key(give + .46, hidden=True)
+    p.stay(give + .46, yaw=back, item=TOOL, lookPitch=26).stay(give + 1.2, yaw=back, lookPitch=26).stay(give + 1.5, yaw=back, lookPitch=0)
+    s.sound(give, 'the_unanswered.give')
+    it.stay(read + 4, animation=IDLE)
+    # they have got what they wanted. And they read to it again
+    near = [land[0] - 1.5, 0, land[2] + .3]
+    p.stay(read + 3.95, item=LETTER, yaw=back, lookPitch=4)
+    p.go(read + 4.1, read + 4.8, near, keeps=True)
+    second = read + 5.05
+    back = toward(near, rest)
+    p.stay(second - .15, yaw=back, lookPitch=30)
+    reads(second)
+    p.stay(second + 1.5, yaw=back, lookPitch=30).stay(second + 1.8, yaw=back, lookPitch=2)
+    it.stay(second, animation='misc.listen').stay(second + 4, animation=IDLE)
+    s.sound(second + .1, 'the_unanswered.listen')
+    closer = [near[0] - .9, 0, near[2] + .2]
+    p.go(second + 3.6, second + 4.2, closer, keeps=True)
+    third = second + 5.05
+    p.stay(third - .5, yaw=back, crouch=True, lookPitch=2).stay(third - .15, yaw=back, lookPitch=26)
+    reads(third)
+    it.stay(third, animation='misc.answered')
+    for t, pitch in ((third + 1.0, 26), (third + 1.3, -8), (third + 2.4, -34), (third + 4.2, -40), (third + 4.8, 14), (third + 6, 14)): p.stay(t, yaw=back, lookPitch=pitch, **({'crouch': False} if t > third + 2 else {}))
+    for k in range(8, 80, 10): s.sound(third + k / 20, 'the_unanswered.go', .9, .7 + k * .01)
+    gone = third + 5
+    s.sound(gone, 'the_unanswered.answered', 1.4)
+    it.stay(gone, hidden=True)
+    for item, dx, dz, spin in (('minecraft:paper', -.25, -.1, 30), ('minecraft:string', .25, .15, 110)):
+        one = s.actor((rest[0], -3, rest[2]), spin, item=item)
+        one.key(0, hidden=True).key(gone, hidden=False, at=(rest[0], .35, rest[2]), scale=.5)
+        for k, y in ((.12, .5), (.25, .42), (.38, .16)): one.key(gone + k, at=(rest[0] + dx * k / .38, y, rest[2] + dz * k / .38), scale=.5)
+        one.key(gone + 1.3, at=(rest[0] + dx, .22, rest[2] + dz), yaw=spin + 60, scale=.5)
+    s.data['duration'] = round(gone + 1.3, 1)
+    s.write()
+
+
 if __name__ == '__main__':
     import sys
     for what in sys.argv[1:] or ('jackalope', 'the_stranger', 'wish_hart', 'the_unanswered'): globals()[what]()

@@ -25,6 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.player.Player;
@@ -108,6 +109,14 @@ public class TheUnanswered extends WildMonster {
             spin -= 3600;
             spinBefore -= 3600;
         }
+    }
+
+    /** It has no feet that would have to point where it goes: its two blots look at whomever it means, wherever the wind takes it. */
+    @Override
+    protected BodyRotationControl createBodyControl() {
+        return new BodyRotationControl(this) {
+            @Override public void clientTick() { yBodyRot = yHeadRot; }
+        };
     }
 
     // ------------------------------------------------------------------------- the attack
@@ -245,8 +254,19 @@ public class TheUnanswered extends WildMonster {
 
     void letGo() {
         ServerPlayer whose = owner;
+        if (whose != null && !isRemoved() && !shown().isEmpty() && whose.level() == level() && distanceToSqr(whose) < 24 * 24) back((ServerLevel) level(), whose, shown());
         drop();
         if (whose != null) Keepsake.look(whose);
+    }
+
+    /** So that one sees where it goes: from the middle of all that paper to the hand it was taken from. */
+    private void back(ServerLevel level, ServerPlayer whose, ItemStack thing) {
+        Vec3 from = position().add(0, 1, 0), way = whose.position().add(0, 1, 0).subtract(from);
+        ItemParticleOption what = new ItemParticleOption(ParticleTypes.ITEM, thing.getItem());
+        for (int k = 0; k <= 12; k++) {
+            Vec3 at = from.add(way.scale(k / 12.0)).add(0, Math.sin(Math.PI * k / 12) * 0.5, 0);
+            level.sendParticles(what, at.x, at.y, at.z, 1, 0.03, 0.03, 0.03, 0.01);
+        }
     }
 
     /** A hand reaches in. */

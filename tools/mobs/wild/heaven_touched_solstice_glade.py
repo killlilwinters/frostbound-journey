@@ -510,13 +510,20 @@ def moves_of_the_unanswered(r):
 
     # It draws together until it is as narrow as somebody who has made up their mind
     a = r.anim('attack.gather', 1.4, HOLD)
-    spread(a, (0, (1, 1, 1)), (.5, (.8, .75, .72)), (1.0, (.7, .55, .5)), (1.4, (.7, .5, .45)))
-    held(a, 'stem', (0, Z), (.5, (-8, 0, 0)), (1.1, (-17, 0, 0)), (1.3, (-19, 0, 0)), (1.4, (-14, 0, 0)))
-    held(a, 'face', (0, Z), (.4, Z), (1.4, (8, 0, 0)))
-    held(a, 'eye_r', (0, Z), (.4, (0, 0, 7)), (1.4, (0, 0, -8)))
-    held(a, 'eye_l', (0, Z), (.4, (0, 0, -7)), (1.4, (0, 0, 8)))
+    spread(a, (0, (1, 1, 1)), (.5, (.8, .75, .72)), (1.0, (.7, .55, .5)), (1.22, (.68, .48, .43)), (1.4, (.8, .7, .66)))
+    held(a, 'stem', (0, Z), (.5, (-8, 0, 0)), (1.0, (-17, 0, 0)), (1.2, (-20, 0, 0)), (1.4, (24, 0, 4)))               # leans back, and throws itself forward: that is the first step of the gust
+    held(a, 'face', (0, Z), (.4, Z), (1.2, (8, 0, 0)), (1.4, (-14, 0, 0)))
+    held(a, 'eye_r', (0, Z), (.4, (0, 0, 7)), (1.15, (0, 0, -8)), (1.4, Z))
+    held(a, 'eye_l', (0, Z), (.4, (0, 0, -7)), (1.15, (0, 0, 8)), (1.4, Z))
     held(a, 'root', (0, Z), *[(.5 + .1 * k, (.35 if k % 2 else -.35, 0, 0)) for k in range(9)], (1.4, Z), channel='pos')
-    flutter(a, 9, 5)
+    for i, k in LEAVES:                                                                    # faster and faster, and at last they trail behind
+        keys = []
+        for n in range(29):
+            t = n / 20
+            late = min(1, max(0, (t - 1.2) / .2))
+            s = math.sin(math.tau * (3.2 * t + i * .31 + k * .23)) * (1 - late) + math.sin(math.tau * k * .23) * late
+            keys.append((t, ((9 + late) * s + 34 * late, 0, (5.4 + .6 * late) * s)))
+        a.rot(f'paper_{i}{k}', *keys)
 
     a = r.anim('attack.rush', .5, True)
     a.rot('stem', (0, (24, 0, 4)), (.25, (27, 0, -4)), (.5, (24, 0, 4)))
@@ -563,13 +570,15 @@ def moves_of_the_unanswered(r):
     order = sorted(LEAVES, key=lambda p: (-p[0], p[1] * 7 % 5))
     for n, (i, k) in enumerate(order):
         t = .3 + n * .16
-        held(a, f'paper_{i}{k}', (0, Z), (t, Z), (t + .5, (0, 9, 0)), (t + 1.1, (0, 30, 0)), channel='pos')
-        held(a, f'paper_{i}{k}', (0, ON), (t + .6, ON), (t + 1.1, OFF), channel='scale')
-        held(a, f'paper_{i}{k}', (0, Z), (t, Z), (t + .5, (-30, 0, 14)), (t + 1.1, (-70, 0, -10)))
+        way = -1 if n % 2 else 1
+        held(a, f'paper_{i}{k}', (0, Z), (t, Z), (t + .14, (0, -.8, 0)), (t + .6, (way * 1.5, 9, 0)), (t + 1.2, (way * -2.5, 26, -1)), (t + 1.9, (way * 2, 50, 0)), channel='pos')
+        held(a, f'paper_{i}{k}', (0, ON), (t + 1.0, ON), (t + 1.5, (.7, .7, .7)), (t + 1.9, OFF), channel='scale')
+        held(a, f'paper_{i}{k}', (0, Z), (t * .5, (4, 0, 3)), (t, Z), (t + .6, (-24, 0, way * 16)), (t + 1.2, (-8, 0, way * -18)), (t + 1.9, (-40, 0, way * 14)))
     for n, side in enumerate(('r', 'l')):
-        t = 3.2 + .3 * n
-        held(a, f'eye_{side}', (0, Z), (t, Z), (t + .6, (0, 10, 0)), (t + 1.2, (0, 34, 0)), channel='pos')
-        held(a, f'eye_{side}', (0, ON), (t + .7, ON), (t + 1.2, OFF), channel='scale')
+        t = 2.8 + .3 * n
+        held(a, f'eye_{side}', (0, Z), (t, Z), (t + .14, (0, -.8, 0)), (t + .7, (0, 9, 0)), (t + 1.3, (n * 2 - 1, 26, 0)), (t + 1.9, (0, 46, 0)), channel='pos')
+        held(a, f'eye_{side}', (0, ON), (t + 1.1, ON), (t + 1.9, OFF), channel='scale')
+        held(a, f'eye_{side}', (0, Z), (.8, (0, 0, 5 - n * 10)), (t, Z), (t + .7, (-10, 0, 8)), (t + 1.3, (4, 0, -8)), (t + 1.9, (-10, 0, 6)))
     for i, y in enumerate((-5.8, -13.6, -22.4)):
         held(a, f'ring_{i}', (0, Z), (2.9 + .3 * i, Z), (4.2 + .2 * i, (0, y, 0)), channel='pos')
         held(a, f'ring_{i}', (0, ON), (2.9 + .3 * i, ON), (4.2 + .2 * i, (.6, 1, .6)), (4.6, (.6, 1, .6)), (5.0, OFF), channel='scale')
