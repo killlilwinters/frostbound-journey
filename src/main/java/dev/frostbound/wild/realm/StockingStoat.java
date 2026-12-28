@@ -48,7 +48,7 @@ import org.jspecify.annotations.Nullable;
  * <p>The stocking on the wall is never touched, not for a moment: whoever is there to see it is told that the hook is empty as long as the scene lasts, and that is all. What hops about is part of the stoat.
  */
 public class StockingStoat extends WildAnimal {
-    static final Act SNIFF = Act.still("misc.sniff", 32), BUMP = Act.still("misc.bump", 26), LOST = Act.still("misc.lost", 56), WRONG_END = Act.still("misc.wrong_end", 56), WRIGGLE = Act.still("misc.wriggle", 42),
+    static final Act SNIFF = Act.still("misc.sniff", 32), BUMP = Act.still("misc.bump", 26), LOST = Act.still("misc.lost", 56), WRONG_END = Act.still("misc.wrong_end", 56), WRIGGLE = Act.still("misc.wriggle", 54),
         ADMIRE = Act.still("misc.admire", 52), GIVE = Act.still("misc.give", 36);
     static final List<Act> LEAP = List.of(Act.still("misc.leap_0", 30), Act.still("misc.leap_1", 30), Act.still("misc.leap_2", 30)),
         HANG = List.of(Act.still("misc.hang_0", 24), Act.still("misc.hang_1", 24), Act.still("misc.hang_2", 24));
@@ -60,6 +60,10 @@ public class StockingStoat extends WildAnimal {
     static final int PLAIN = 0, INSIDE = 1, DRAGGING = 2, CARRYING = 3;
     /** The tick of the leap in which it is in, and that of the other leap in which the stocking hangs again. */
     static final int IN = 14, UP = 10;
+    /** In these ticks of the wriggle it goes over from where the stocking lies to where it stands itself: half a block. */
+    private static final int STEPS_OUT = 14, IS_OUT = 34;
+    /** A stocking cannot run, and with one between its teeth it is a little slower. */
+    private static final double IN_IT = 0.62, WITH_IT = 0.78;
     /** How far it smells, how far it hops, and how often it gives something away: it keeps most of what it finds, and nobody gets rich by it. */
     private static final int SMELLS = 14, HOPS = 6;
     private static final int GENEROUS = 3, NOT_BEFORE = 12000;
@@ -186,8 +190,11 @@ public class StockingStoat extends WildAnimal {
             notice(level);
         } else if (act == WRIGGLE) {
             if (gone == 12) playSound(RealmLife.OUT.get(), 0.8F, 1.1F);
+            Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
+            if (gone >= STEPS_OUT && gone < IS_OUT && firm(level, BlockPos.containing(position().add(ahead.scale(0.3))))) nudgeAll(ahead.scale(0.5 / (IS_OUT - STEPS_OUT)));
             notice(level);
         } else if (HANG.contains(act)) {
+            if (gone < 7 && under != null) nudgeAll(under.subtract(position()).multiply(1, 0, 1).scale(1.0 / (7 - gone)));      // it hung exactly here
             if (gone != UP) return;
             entityData.set(STAGE, PLAIN);
             tell(level, false);
@@ -231,20 +238,17 @@ public class StockingStoat extends WildAnimal {
         before = null;
         for (int k = 0; k < Math.min(6, ways.size()); k++) {
             Way way = ways.get(k);
-            if (goThen(way.at, way.into, () -> {
+            if (errand().begin(way.at, way.into, 0.7, IN_IT, 260, () -> {
                 before = way.at;
                 face((float) (Mth.atan2(way.into.z - way.at.z, way.into.x - way.at.x) * Mth.RAD_TO_DEG) - 90);
                 acts().start(BUMP);
-            })) return;
+            }, this::letItBe)) return;
         }
         acts().start(BUMP);                                                                                           // not even that. Then into itself
     }
 
     /** The one place where one cannot find anything in a stocking is where it hangs. */
     private void back() {
-        Vec3 ahead = Vec3.directionFromRotation(0, getYRot()).scale(0.5);
-        if (firm(level(), BlockPos.containing(position().add(ahead)))) nudgeAll(ahead);                             // that is where it has come out
-        face(getYRot() + 180);                                                                                        // and it has turned round to it
         entityData.set(STAGE, DRAGGING);
         if (hook == null || under == null || !(level() instanceof ServerLevel level) || !hangs(level, hook)) {
             plain();
@@ -252,7 +256,7 @@ public class StockingStoat extends WildAnimal {
         }
         BlockPos p = hook;
         Direction out = level.getBlockState(p).getValue(StockingBlock.FACING);
-        if (!goThen(under, under.subtract(out.getStepX(), 0, out.getStepZ()), () -> { if (hook != null) acts().start(HANG.get(high)); })) plain();
+        if (!errand().begin(under, under.subtract(out.getStepX(), 0, out.getStepZ()), 0.7, WITH_IT, 260, () -> { if (hook != null) acts().start(HANG.get(high)); }, this::letItBe)) plain();
     }
 
     /** It gives up, or somebody has frightened it. A stocking always hangs where it hung. */

@@ -124,15 +124,15 @@ public final class RealmLooks {
 
         @Override public @Nullable RenderType getRenderType(R state, Identifier texture) { return state.isInvisible ? super.getRenderType(state, texture) : RenderTypes.entityTranslucent(texture); }
 
-        /** Stiff knees, and the whole of him tilts from one foot to the other. There is ice in every joint. */
+        /** Stiff knees, and the whole of him tilts from one foot to the other. There is ice in every joint. His steps are as long as the way he goes with them. */
         @Override
         public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
             R state = pass.renderState();
             boolean busy = Boolean.TRUE.equals(state.getGeckolibData(BUSY));
             GeoRenderers.turn(bones, "head", busy ? 0 : state.xRot * 0.5F * Mth.DEG_TO_RAD, busy ? 0 : state.yRot * Mth.DEG_TO_RAD, 0);
-            float pos = state.walkAnimationPos * 0.62F, speed = Math.min(1, state.walkAnimationSpeed * 1.2F);
-            GeoRenderers.turn(bones, "leg_r", Mth.cos(pos) * 0.6F * speed, 0, 0);
-            GeoRenderers.turn(bones, "leg_l", -Mth.cos(pos) * 0.6F * speed, 0, 0);
+            float pos = state.walkAnimationPos, speed = Math.min(1, state.walkAnimationSpeed * 2.4F);
+            GeoRenderers.turn(bones, "leg_r", Mth.cos(pos) * 0.5F * speed, 0, 0);
+            GeoRenderers.turn(bones, "leg_l", -Mth.cos(pos) * 0.5F * speed, 0, 0);
             GeoRenderers.turn(bones, "torso", 0, 0, Mth.sin(pos) * 0.07F * speed);
             if (!busy) {
                 GeoRenderers.turn(bones, "arm_r", -Mth.cos(pos) * 0.2F * speed, 0, 0);

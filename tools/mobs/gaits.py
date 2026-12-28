@@ -666,8 +666,8 @@ def _(g):
 
 @gait('rimecracker')
 def _(g):
-    pos, speed = walks(.62, 1.2)
-    twos(g, cos(pos) * speed, ('leg_r', .6), ('leg_l', -.6), ('arm_r', -.2), ('arm_l', .2))
+    pos, speed = walks(1, 2.4)
+    twos(g, cos(pos) * speed, ('leg_r', .5), ('leg_l', -.5), ('arm_r', -.2), ('arm_l', .2))
     g.turn('torso', 0, 0, sin(pos) * .07 * speed)
 
 

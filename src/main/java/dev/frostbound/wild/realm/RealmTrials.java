@@ -13,6 +13,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -88,7 +89,8 @@ public final class RealmTrials {
     private static void stoat(GameTestHelper t) {
         StockingStoat stoat = room(t);
         BlockState[] was = {null};
-        Vec3[] at = new Vec3[2];
+        Vec3[] at = new Vec3[3];
+        float[] looks = {0};
         Runnable hangs = () -> t.assertTrue(t.getBlockState(HOOK) == was[0], "The stocking has been touched");
         inside(t, stoat)
             .thenExecute(() -> {
@@ -105,10 +107,22 @@ public final class RealmTrials {
                 BlockPos ahead = BlockPos.containing(at[1].add(Vec3.directionFromRotation(0, stoat.getYRot()).scale(1)));
                 t.assertTrue(!t.getLevel().getBlockState(ahead).isAir(), "There is nothing there to bump into");
             })
-            .thenWaitUntil(() -> { hangs.run(); t.assertTrue(stoat.stage() == StockingStoat.DRAGGING, "It never gets out"); })
+            .thenWaitUntil(() -> {
+                hangs.run();
+                if (at[2] != null) t.assertTrue(stoat.position().distanceTo(at[2]) < 0.3 && Mth.degreesDifferenceAbs(stoat.getYRot(), looks[0]) <= 91, "It is thrown about when it is out: " + stoat.position().distanceTo(at[2]) + ", " + Mth.degreesDifferenceAbs(stoat.getYRot(), looks[0]));
+                boolean out = stoat.stage() == StockingStoat.DRAGGING;
+                if (stoat.acts().is(StockingStoat.WRIGGLE)) {
+                    at[2] = stoat.position();
+                    looks[0] = stoat.getYRot();
+                }
+                t.assertTrue(out, "It never gets out");
+            })
             .thenWaitUntil(() -> { hangs.run(); t.assertTrue(stoat.acts().is(StockingStoat.HANG.get(1)), "It does not hang it up again"); })
             .thenWaitUntil(() -> t.assertTrue(stoat.acts().is(StockingStoat.ADMIRE), "It does not look at what it has found"))
-            .thenExecute(() -> t.assertTrue(stoat.stage() == StockingStoat.PLAIN && stoat.hook() == null, "It still has it"))
+            .thenExecute(() -> {
+                t.assertTrue(stoat.stage() == StockingStoat.PLAIN && stoat.hook() == null, "It still has it");
+                t.assertTrue(stoat.position().subtract(t.absoluteVec(new Vec3(7.5, 2, 2.6))).horizontalDistance() < 0.05, "It has hung it up somewhere else: " + t.relativeVec(stoat.position()));
+            })
             .thenWaitUntil(() -> { hangs.run(); t.assertFalse(stoat.acts().busy(), "It is never done"); })
             .thenSucceed();
     }
@@ -376,6 +390,7 @@ public final class RealmTrials {
         Rimecracker it = cracker(t);
         ServerPlayer p = player(t, new Vec3(7.5, 2, 9));
         List<ThawedGuard>[] who = new List[1];
+        float[] looks = {0, 0};
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(it.onGround(), "He hangs in the air"))
             .thenExecute(() -> {
@@ -387,9 +402,19 @@ public final class RealmTrials {
             })
             .thenWaitUntil(() -> t.assertTrue(it.isRemoved(), "What is left of him falls over"))
             .thenWaitUntil(() -> t.assertTrue(count(t, RealmLife.WALNUT_HALVES.get()) == 1, "He keeps the nut to himself"))
-            .thenWaitUntil(() -> t.assertTrue(who[0].getFirst().isOff(), "He stands there for ever"))
-            .thenWaitUntil(() -> t.assertTrue(who[0].getFirst().isRemoved(), "He never gets home"))
+            .thenWaitUntil(() -> {
+                boolean off = who[0].getFirst().isOff();
+                if (!off) looks[0] = who[0].getFirst().getYRot();
+                t.assertTrue(off, "He stands there for ever");
+            })
+            .thenWaitUntil(() -> {
+                float now = who[0].getFirst().getYRot();
+                looks[1] = Math.max(looks[1], Mth.degreesDifferenceAbs(now, looks[0]));
+                looks[0] = now;
+                t.assertTrue(who[0].getFirst().isRemoved(), "He never gets home");
+            })
             .thenExecute(() -> {
+                t.assertTrue(looks[1] > 0 && looks[1] < 40, "He turns round in one jerk, or not at all: " + looks[1]);
                 t.assertTrue(count(t, Items.IRON_SWORD, p) == 1 && count(t, RealmLife.WALNUT_HALVES.get(), p) == 1, "There is more or less of it now");
                 CitadelTests.leave(p);
             })

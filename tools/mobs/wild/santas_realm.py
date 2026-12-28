@@ -157,23 +157,25 @@ def stocking_stoat(knit='red'):
         a.rot('tail', *[(t, (52 * k, 0, 0)) for t, k in keys])
 
     a = r.anim('misc.sniff', 1.6, HOLD)
-    upright(a, (0, 0), (.3, 0), (.5, 1.06), (.62, 1), (1.6, 1))
-    a.rot('head', (0, NONE), (.12, (14, 0, 0)), (.2, (4, 0, 0)), (.3, (12, 0, 0)), (.5, (54, 0, 0)), *[(.62 + .08 * k, (34 + (6 if k % 2 else -4), 9 * math.sin(k * .9), 0)) for k in range(9)], (1.4, (28, 0, 0)), (1.6, (28, 0, 0)))
+    upright(a, (0, 0), (.3, 0), (.5, 1.06), (.62, 1), (1.12, 1), (1.36, .45), (1.52, 0), (1.6, 0))     # and down again: nobody leaps from the tips of their toes
+    a.pos('stoat', (0, NONE), (1.4, NONE), (1.6, (0, -.4, .6)))
+    a.rot('head', (0, NONE), (.12, (14, 0, 0)), (.2, (4, 0, 0)), (.3, (12, 0, 0)), (.5, (54, 0, 0)), *[(.62 + .08 * k, (34 + (6 if k % 2 else -4), 9 * math.sin(k * .9), 0)) for k in range(7)], (1.2, (20, 0, 0)), (1.5, (-32, 0, 0)), (1.6, (-34, 0, 0)))
     a.rot('ear_r', (0, NONE), (.5, (0, 0, 12)), (1.6, (0, 0, 12))).rot('ear_l', (0, NONE), (.5, (0, 0, -12)), (1.6, (0, 0, -12)))
+    a.rot('tail_end', (0, NONE), (1.3, NONE), (1.42, (0, 24, 0)), (1.54, (0, -20, 0)), (1.6, NONE))
     show(a)
 
     WALL = -9.6                                                                           # so far before it hangs the stocking, seen from where it stands
     for h in HEIGHTS:
         a = r.anim(f'misc.leap_{h}', 1.5, HOLD)
         top, up = 16 * h + 13, 16 * h + 21
-        a.pos('stoat', (0, NONE), (.16, (0, -.6, 1)), (.3, (0, up * .62, WALL * .25)), (.46, (0, up, WALL * .85)), (.56, (0, up - 2, WALL)), (.72, (0, top - 8, WALL)), (1.5, (0, top - 8, WALL)))
-        a.rot('stoat', (0, NONE), (.16, (14, 0, 0)), (.3, (-74, 0, 0)), (.46, (10, 0, 0)), (.58, (92, 0, 0)), (1.5, (92, 0, 0)))
-        a.rot('body', (0, (UP, 0, 0)), (.16, NONE), (1.5, NONE)).pos('body', (0, (0, 1.2, 1.6)), (.16, NONE), (1.5, NONE)).rot('head', (0, (28, 0, 0)), (.16, NONE), (1.5, NONE))
+        a.pos('stoat', (0, (0, -.4, .6)), (.1, (0, -.8, 1.3)), (.18, (0, -.8, 1.3)), (.3, (0, up * .62, WALL * .25)), (.46, (0, up, WALL * .85)), (.56, (0, up - 2, WALL)), (.72, (0, top - 8, WALL)), (1.5, (0, top - 8, WALL)))
+        a.rot('stoat', (0, NONE), (.1, (6, 0, 0)), (.18, (10, 0, 0)), (.3, (-74, 0, 0)), (.46, (10, 0, 0)), (.58, (92, 0, 0)), (1.5, (92, 0, 0)))
+        a.rot('body', (0, NONE), (.05, (0, 7, 0)), (.1, (0, -7, 0)), (.15, (0, 5, 0)), (.2, NONE), (1.5, NONE)).rot('head', (0, (-34, 0, 0)), (.18, (-34, 0, 0)), (.32, NONE), (1.5, NONE))
         a.rot('ear_r', (0, (0, 0, 12)), (.2, NONE), (1.5, NONE)).rot('ear_l', (0, (0, 0, -12)), (.2, NONE), (1.5, NONE))
-        a.rot('tail', (0, (52, 0, 0)), (.16, (10, 0, 0)), (.3, (30, 0, 0)), (.5, (-30, 0, 0)), (.7, NONE), (1.5, NONE))
+        a.rot('tail', (0, NONE), (.16, (10, 0, 0)), (.3, (30, 0, 0)), (.5, (-30, 0, 0)), (.7, NONE), (1.5, NONE))
         for leg, sw in (('hr', 26), ('hl', -26)):
-            a.rot(f'leg_{leg}', (0, (-UP, 0, 0)), (.18, (-30, 0, 0)), (.32, (50, 0, 0)), (.54, (sw, 0, 0)), (.6, (-sw, 0, 0)), (.66, (sw, 0, 0)), (.72, (-sw, 0, 0)), (1.5, NONE))
-        a.rot('leg_fr', (0, (62, 0, 0)), (.16, NONE), (.3, (-70, 0, 0)), (.6, (-80, 0, 0)), (1.5, (-80, 0, 0))).rot('leg_fl', (0, (58, 0, 0)), (.16, NONE), (.3, (-70, 0, 0)), (.6, (-80, 0, 0)), (1.5, (-80, 0, 0)))
+            a.rot(f'leg_{leg}', (0, NONE), (.18, (-26, 0, 0)), (.32, (50, 0, 0)), (.54, (sw, 0, 0)), (.6, (-sw, 0, 0)), (.66, (sw, 0, 0)), (.72, (-sw, 0, 0)), (1.5, NONE))
+        a.rot('leg_fr', (0, NONE), (.16, NONE), (.3, (-70, 0, 0)), (.6, (-80, 0, 0)), (1.5, (-80, 0, 0))).rot('leg_fl', (0, NONE), (.16, NONE), (.3, (-70, 0, 0)), (.6, (-80, 0, 0)), (1.5, (-80, 0, 0)))
         # and down comes the stocking, with its foot along the wall as it hung there
         fall = 16 * h + 1
         a.pos('sock', (0, (0, fall, WALL + 1)), (.72, (0, fall, WALL + 1)), (.8, (0, fall + 1, WALL + 1)), (.8 + .07 * (h + 1), (0, 0, WALL * .5)), (1.12, (0, 2.2, WALL * .2)), (1.22, NONE), (1.5, NONE))
@@ -253,39 +255,48 @@ def stocking_stoat(knit='red'):
     show(a, stoat=[(0, True)], sock=[(0, True)], peep=[(0, False), (1.6, True)], prize=[(0, True)])
     a.scale('body', (0, FULL), (2.8, FULL)).scale('tail', (0, NONE), (2.8, NONE)).scale('leg_hr', (0, NONE), (2.8, NONE)).scale('leg_hl', (0, NONE), (2.8, NONE))
 
-    a = r.anim('misc.wriggle', 2.1, HOLD)                                                 # out with it, and a good shake
-    lying(a, 2.1)
+    # In the teeth, by the middle and across, as a dog carries a stick that is too long for it: the toe looks back on one side and the cuff sweeps the floor on the other
+    ACROSS = dict(pos=(-6.3, 4.2, -12.4), rot=(0, 180, 94))
+    a = r.anim('misc.wriggle', 2.7, HOLD)                                                 # out with it, a good shake, and the stocking is thrown up, turned over and caught
+    out_, is_out = .7, 1.7                                                                # STEPS_OUT and IS_OUT of the Java: the creature itself goes half a block ahead, and what one sees stays where it is
+
+    def off(t): return 8 * min(1, max(0, (t - out_) / (is_out - out_)))
+    def lies(*keys): return [(t, (0, 2.6, 2 + off(t))) for t in keys]
+    for b in ('sock', 'peep'):
+        a.pos(b, *lies(0, out_, is_out, 2.0), *([(2.16, (0, 12, 7)), (2.3, (-2, 15, -2)), (2.42, (-5, 11, -10)), (2.52, (-6.3, 3.6, -12.4)), (2.6, (-6.3, 4.6, -12.4)), (2.7, ACROSS['pos'])] if b == 'sock' else [(2.7, (0, 2.6, 10))]))
+        a.rot(b, (0, (-88, 0, 0)), (2.0, (-88, 0, 0)), *([(2.16, (-60, 40, 10)), (2.3, (-28, 110, 46)), (2.42, (-6, 170, 80)), (2.52, (0, 180, 102)), (2.6, (0, 180, 90)), (2.7, ACROSS['rot'])] if b == 'sock' else [(2.7, (-88, 0, 0))]))
     base = HEAD_OUT[1] + 1.4
-    a.pos('stoat', (0, (0, base, 4.8)), (.12, (.6, base + .6, 4.8)), (.24, (-.6, base + 1.6, 4.8)), (.36, (.6, base + 2.4, 4.6)), (.5, (0, base + 6, 2)), (.66, (0, base + 1, -6)), (.8, (0, 0, -8)), (1.58, (0, 0, -8)), (1.68, (0, 1.2, -8)), (1.78, (0, 0, -8)), (1.88, (0, 1, -8)), (1.96, (0, 0, -8)), (2.1, (0, 0, -8)))
-    a.rot('stoat', (0, (-88, 0, 0)), (.12, (-88, 0, 9)), (.24, (-88, 0, -9)), (.36, (-88, 0, 9)), (.5, (-60, 0, 0)), (.66, (20, 0, 0)), (.8, NONE), (1.58, NONE), (1.78, (0, 95, 0)), (1.96, (0, 180, 0)), (2.1, (0, 180, 0)))
-    a.rot('head', (0, (112, 0, 0)), (.2, (84, 0, 0)), (.5, (40, 0, 0)), (.8, (12, 0, 0)), (.9, NONE), *[(.98 + .06 * k, (0, 0, 26 * (1 if k % 2 else -1) * (1 - k / 11))) for k in range(9)], (1.55, NONE), (1.7, (0, 30, 0)), (1.96, (0, 0, 0)), (2.1, (22, 0, 0)))
-    a.rot('body', (0, NONE), (.92, NONE), *[(1.0 + .06 * k, (0, 0, 15 * (1 if k % 2 else -1) * (1 - k / 11))) for k in range(9)], (1.6, NONE), (2.1, NONE))
-    a.rot('leg_fr', (0, (-50, 0, 0)), (.5, (-50, 0, 0)), (.8, NONE), (2.1, NONE)).rot('leg_fl', (0, (-50, 0, 0)), (.5, (-50, 0, 0)), (.8, NONE), (2.1, NONE))
-    a.rot('ear_r', (0, (0, 0, 20)), (.6, NONE), (2.1, NONE)).rot('ear_l', (0, (0, 0, -20)), (.6, NONE), (2.1, NONE)).rot('tail', (0, NONE), (1.9, NONE), (2.1, (20, 0, 0)))
-    a.scale('toe', (0, (1.16, 1.16, .4)), (.5, (1.16, 1.16, .4)), (.62, FULL), (2.1, FULL))
-    a.scale('tail', (0, NONE), (.36, NONE), (.42, FULL), (2.1, FULL)).scale('leg_hr', (0, NONE), (.36, NONE), (.42, FULL), (2.1, FULL)).scale('leg_hl', (0, NONE), (.36, NONE), (.42, FULL), (2.1, FULL))
-    a.pos('peep_tail', (0, NONE), (.2, (0, -6, 0)), (.3, (0, -9, 0)), (2.1, (0, -9, 0)))
-    show(a, stoat=[(0, True)], sock=[(0, True)], peep=[(0, True), (.3, False)], prize=[(0, True), (2.04, False)])                    # into its cheek with it, it needs its mouth
+    a.pos('stoat', (0, (0, base, 4.8)), (.12, (.6, base + .6, 4.8)), (.24, (-.6, base + 1.6, 4.8)), (.36, (.6, base + 2.4, 4.6)), (.5, (0, base + 6, 2)), (.58, (0, base + 5, -2.4)), (.66, (0, base + .6, -6)), (.75, (0, 0, -8 + off(.75))),
+          (.82, (0, -.5, -8 + off(.82))), (.9, (0, 0, -8 + off(.9))), (1.58, (0, 0, -8 + off(1.58))), (1.68, (0, 1.4, 0)), (1.8, (0, 0, 0)), (1.96, (0, -.4, .6)), (2.06, (0, 0, -.6)), (2.16, (0, .6, 0)), (2.28, (0, 1.6, 0)), (2.4, NONE), (2.52, (0, -.6, 0)), (2.62, NONE), (2.7, NONE))
+    a.rot('stoat', (0, (-88, 0, 0)), (.12, (-88, 0, 9)), (.24, (-88, 0, -9)), (.36, (-88, 0, 9)), (.5, (-60, 0, 0)), (.66, (20, 0, 0)), (.8, NONE), (1.56, NONE), (1.68, (0, 88, 0)), (1.8, (0, 172, 0)), (2.08, (0, 172, 0)), (2.24, (0, 84, 0)), (2.38, (0, 0, 0)), (2.7, NONE))
+    a.rot('head', (0, (112, 0, 0)), (.2, (84, 0, 0)), (.5, (40, 0, 0)), (.8, (12, 0, 0)), (.9, NONE), *[(.98 + .06 * k, (0, 0, 26 * (1 if k % 2 else -1) * (1 - k / 11))) for k in range(9)], (1.52, NONE), (1.6, (0, 34, 0)), (1.8, NONE), (1.92, (26, 0, 0)), (2.0, (22, 0, 0)), (2.12, (-40, 0, 0)), (2.4, (-34, 0, 0)), (2.52, (10, 0, 0)), (2.62, (-12, 0, 0)), (2.7, (-8, 0, 0)))
+    a.rot('body', (0, NONE), (.92, NONE), *[(1.0 + .06 * k, (0, 0, 15 * (1 if k % 2 else -1) * (1 - k / 11))) for k in range(9)], (1.56, NONE), (2.7, NONE))
+    a.rot('leg_fr', (0, (-50, 0, 0)), (.5, (-50, 0, 0)), (.8, NONE), (2.7, NONE)).rot('leg_fl', (0, (-50, 0, 0)), (.5, (-50, 0, 0)), (.8, NONE), (2.7, NONE))
+    a.rot('ear_r', (0, (0, 0, 20)), (.6, NONE), (2.7, NONE)).rot('ear_l', (0, (0, 0, -20)), (.6, NONE), (2.7, NONE)).rot('tail', (0, NONE), (1.6, NONE), (1.72, (0, 30, 0)), (1.9, (20, 0, 0)), (2.24, (10, -34, 0)), (2.5, (26, 0, 0)), (2.7, (20, 0, 0)))
+    a.scale('toe', (0, (1.16, 1.16, .4)), (.5, (1.16, 1.16, .4)), (.62, FULL), (2.7, FULL))
+    for b in ('tail', 'leg_hr', 'leg_hl'):
+        a.scale(b, (0, NONE), (.36, NONE), (.42, FULL), (2.7, FULL))
+    a.pos('peep_tail', (0, NONE), (.2, (0, -6, 0)), (.3, (0, -9, 0)), (2.7, (0, -9, 0)))
+    show(a, stoat=[(0, True)], sock=[(0, True)], peep=[(0, True), (.3, False)], prize=[(0, True), (1.56, False)])                    # into its cheek with it, it needs its mouth
 
-    # It goes back to its place, held by the cuff. One is not a thief
-    DRAG = dict(pos=(0, 1.6, -9.5), rot=(-90, 180, 0))
-
-    def dragged(a, long, sway=0):
-        n = 8 if sway else 1
-        a.pos('sock', *[(long * k / n, DRAG['pos']) for k in range(n + 1)])
-        a.rot('sock', *[(long * k / n, (DRAG['rot'][0], DRAG['rot'][1] + sway * math.sin(2 * math.pi * k / n), 0)) for k in range(n + 1)])
+    # It goes back to its place. One is not a thief
     a = r.anim('misc.drag', .8, True)
-    dragged(a, .8, 6)
-    a.rot('head', (0, (22, 0, 0)), (.2, (16, 6, 0)), (.4, (22, 0, 0)), (.6, (16, -6, 0)), (.8, (22, 0, 0))).rot('body', (0, NONE), (.4, (-3, 0, 0)), (.8, NONE)).rot('tail', (0, (20, 0, 0)), (.8, (20, 0, 0)))
+    x, y, z = ACROSS['pos']
+    a.pos('sock', (0, (x, y, z)), (.2, (x, y + .7, z)), (.4, (x, y, z)), (.6, (x, y + .7, z)), (.8, (x, y, z))).rot('sock', (0, ACROSS['rot']), (.2, (0, 183, 97)), (.4, ACROSS['rot']), (.6, (0, 177, 91)), (.8, ACROSS['rot']))
+    a.rot('head', (0, (-8, 0, 0)), (.2, (-13, 0, 3)), (.4, (-8, 0, 0)), (.6, (-13, 0, -3)), (.8, (-8, 0, 0))).rot('tail', (0, (20, 0, 0)), (.4, (26, 8, 0)), (.8, (20, 0, 0)))
     show(a, stoat=[(0, True)], sock=[(0, True)])
 
     for h in HEIGHTS:
         a = r.anim(f'misc.hang_{h}', 1.2, HOLD)
-        up = 16 * h + 6
-        a.pos('stoat', (0, NONE), (.2, (0, -.6, 1.5)), (.42, (0, up, WALL * .3)), (.52, (0, up + 1, WALL * .34)), (.72, (0, 0, 0)), (.8, (0, -.5, 0)), (.9, NONE), (1.2, NONE))
-        a.rot('stoat', (0, NONE), (.2, (12, 0, 0)), (.42, (-70, 0, 0)), (.52, (-60, 0, 0)), (.7, (10, 0, 0)), (.85, NONE), (1.2, NONE))
-        a.rot('tail', (0, (20, 0, 0)), (.2, NONE), (1.2, NONE)).rot('head', (0, (22, 0, 0)), (.2, (30, 0, 0)), (.42, (30, 0, 0)), (.6, (0, 0, 0)), (.95, (-34, 0, 0)), (1.2, (-34, 0, 0)))
-        a.pos('sock', (0, DRAG['pos']), (.2, DRAG['pos']), (.45, (0, 16 * h + 1, WALL + 1)), (1.2, (0, 16 * h + 1, WALL + 1))).rot('sock', (0, (-90, 180, 0)), (.2, (-90, 180, 0)), (.45, (0, 90, 0)), (1.2, (0, 90, 0)))
+        up, hook = 16 * h + 6, (0, 16 * h + 1, WALL + 1)
+        falls = .3 * math.sqrt(up / 22)                                                   # as fast as anything falls from there
+        down = .58 + falls
+        a.pos('stoat', (0, NONE), (.12, (0, -.8, 1.5)), (.2, (0, -.8, 1.5)), (.32, (0, up * .7, WALL * .16)), (.42, (0, up, WALL * .3)), (.52, (0, up + .6, WALL * .34)), (.58, (0, up, WALL * .3)),
+              *[(.58 + falls * u, (0, up * (1 - u * u), WALL * .3 * (1 - u))) for u in (.4, .7, 1)], (down + .07, (0, -.8, 0)), (down + .18, NONE), (1.2, NONE))
+        a.rot('stoat', (0, NONE), (.18, (12, 0, 0)), (.32, (-66, 0, 0)), (.42, (-72, 0, 0)), (.56, (-62, 0, 0)), (down - .04, (8, 0, 0)), (down + .12, NONE), (1.2, NONE))
+        a.rot('leg_fr', (0, NONE), (.2, NONE), (.36, (-70, 0, 0)), (.56, (-60, 0, 0)), (down, NONE), (1.2, NONE)).rot('leg_fl', (0, NONE), (.2, NONE), (.36, (-54, 0, 0)), (.56, (-72, 0, 0)), (down, NONE), (1.2, NONE))
+        a.rot('tail', (0, (20, 0, 0)), (.2, NONE), (.4, (-24, 0, 0)), (down, (34, 0, 0)), (1.15, NONE), (1.2, NONE)).rot('head', (0, (-8, 0, 0)), (.2, (-20, 0, 0)), (.42, (24, 0, 0)), (.56, (10, 0, 0)), (down, (6, 0, 0)), (down + .2, (-34, 0, 0)), (1.2, (-34, 0, 0)))
+        a.pos('sock', (0, ACROSS['pos']), (.2, (x, y - .8, z + 1.5)), (.32, (x * .6, y + up * .75, z + 1.5)), (.44, hook), (1.2, hook)).rot('sock', (0, ACROSS['rot']), (.2, ACROSS['rot']), (.32, (0, 140, 50)), (.44, (0, 90, 0)), (.5, (0, 90, 7)), (1.2, (0, 90, 0)))
         show(a, stoat=[(0, True)], sock=[(0, True), (.5, False)])
 
     a = r.anim('misc.hung', 1.0, True)                                                    # only for the scenes in Moblab, whose blocks cannot come and go: the stocking as it hangs on its nail
@@ -293,9 +304,9 @@ def stocking_stoat(knit='red'):
     show(a, stoat=[(0, False)], sock=[(0, True)])
 
     a = r.anim('misc.admire', 2.6, HOLD)                                                  # sits up and looks at it from all sides
-    upright(a, (0, 0), (.25, 1.05), (.35, 1), (2.3, 1), (2.6, 0))
-    a.rot('head', (0, (-34, 0, 0)), (.3, (60, 0, 0)), (.7, (62, 0, 16)), (1.0, (62, 0, 16)), (1.2, (62, 0, -16)), (1.5, (62, 0, -16)), (1.7, (74, 0, 0)), (2.3, (74, 0, 0)), (2.6, NONE))
-    a.rot('leg_fr', (0, NONE), (.35, (20, 0, 0)), (.8, (14, 0, 0)), (1.2, (26, 0, 0)), (2.3, (20, 0, 0)), (2.6, NONE)).rot('leg_fl', (0, NONE), (.35, (20, 0, 0)), (.8, (26, 0, 0)), (1.2, (14, 0, 0)), (2.3, (20, 0, 0)), (2.6, NONE))
+    upright(a, (0, 0), (.28, 1.05), (.4, 1), (1.95, 1), (2.3, .45), (2.5, 0), (2.6, 0))
+    a.rot('head', (0, (-34, 0, 0)), (.3, (60, 0, 0)), (.7, (62, 0, 16)), (1.0, (62, 0, 16)), (1.2, (62, 0, -16)), (1.5, (62, 0, -16)), (1.7, (74, 0, 0)), (1.95, (74, 0, 0)), (2.45, NONE), (2.6, (-6, 0, 0)))
+    a.rot('leg_fr', (0, NONE), (.35, (20, 0, 0)), (.8, (14, 0, 0)), (1.2, (26, 0, 0)), (1.95, (20, 0, 0)), (2.45, NONE), (2.6, NONE)).rot('leg_fl', (0, NONE), (.35, (20, 0, 0)), (.8, (26, 0, 0)), (1.2, (14, 0, 0)), (1.95, (20, 0, 0)), (2.45, NONE), (2.6, NONE))
     show(a, prize=[(0, False), (.3, True)])
 
     a = r.anim('misc.carry', 5.0, True)                                                   # its nose is full
@@ -544,7 +555,7 @@ def rimecracker():
     a.rot('arm_r', (0, (-4, 0, 0)), (1, (-4, 0, 0)))
 
     a = r.anim('attack.snap', .5, HOLD)
-    mouth(a, (0, 1), (.06, 1.06), (.12, 0), (.18, .06), (.24, 0), (.5, 0))
+    mouth(a, (0, 1), (.05, 1.07), (.1, .7), (.15, 0), (.2, .07), (.27, 0), (.5, 0))
     a.rot('torso', (0, (10, 0, 0)), (.05, (4, 0, 0)), (.13, (24, 0, 0)), (.24, (16, 0, 0)), (.5, (12, 0, 0))).rot('head', (0, (-12, 0, 0)), (.13, (2, 0, 0)), (.24, (-4, 0, 0)), (.5, (-4, 0, 0)))
 
     a = r.anim('attack.shut', 1.9, HOLD)                                                  # nothing between his teeth but his teeth. Now
@@ -556,7 +567,7 @@ def rimecracker():
     a.rot('torso', (0, (12, 0, 0)), (.08, (-14, 0, 6)), (.24, (-8, 0, -4)), (.45, (-3, 0, 2)), (.7, NONE)).rot('head', (0, (-4, 0, 0)), (.08, (-20, 14, 0)), (.3, (-6, -8, 0)), (.7, NONE))
 
     a = r.anim('attack.catch', .8, HOLD)                                                  # he has it, and turns it out of one's hand
-    mouth(a, (0, 1), (.06, .14), (.8, .14))
+    mouth(a, (0, 1), (.05, .84), (.15, .1), (.21, .22), (.28, .14), (.8, .14))
     a.rot('torso', (0, (10, 0, 0)), (.1, (16, 0, 0)), (.3, (4, 34, 0)), (.42, (2, 38, 0)), (.7, NONE), (.8, NONE)).rot('head', (0, (-12, 0, 0)), (.1, NONE), (.3, (-6, 26, -14)), (.45, (-6, 28, -14)), (.75, NONE), (.8, NONE))
 
     a = r.anim('misc.hold', 2.0, True)
@@ -565,8 +576,11 @@ def rimecracker():
 
     a = r.anim('attack.chop', 1.5, HOLD)                                                  # it was not made for this, and neither was he
     mouth(a, (0, .14), (1.5, .14))
-    a.rot('torso', (0, NONE), (.5, (-10, -36, 0)), (.86, (-12, -42, 0)), (.98, (16, 40, 0)), (1.14, (14, 46, 0)), (1.5, NONE))
-    a.rot('head', (0, NONE), (.5, (-6, -30, 10)), (.86, (-8, -36, 14)), (.98, (8, 34, -8)), (1.14, (8, 40, -8)), (1.5, NONE))
+    # He lifts the point of it over his shoulder, steps in, and lets it come down across: the head falls over to the other side, and the rest of him goes after it
+    a.rot('torso', (0, NONE), (.4, (-9, -18, -5)), (.78, (-12, -24, -8)), (.86, (-6, -16, -4)), (.95, (12, 6, 5)), (1.04, (18, 18, 8)), (1.2, (16, 20, 7)), (1.5, NONE))
+    a.rot('head', (0, NONE), (.4, (-6, -14, 22)), (.7, (-10, -18, 28)), (.78, (-10, -20, 30)), (.86, (-4, -12, 16)), (.95, (10, 8, -14)), (1.04, (14, 14, -22)), (1.2, (12, 14, -19)), (1.5, NONE))
+    a.rot('leg_r', (0, NONE), (.6, (6, 0, 0)), (.78, (-20, 0, 0)), (.95, (-16, 0, 0)), (1.2, (-14, 0, 0)), (1.5, NONE)).rot('leg_l', (0, NONE), (.6, NONE), (.95, (14, 0, 0)), (1.2, (12, 0, 0)), (1.5, NONE))
+    a.rot('arm_r', (0, NONE), (.5, (16, 0, 0)), (.8, (20, 0, 0)), (1.0, (-24, 0, 0)), (1.2, (-18, 0, 0)), (1.5, NONE)).rot('arm_l', (0, NONE), (.5, (-14, 0, 0)), (.8, (-18, 0, 0)), (1.0, (16, 0, 0)), (1.2, (12, 0, 0)), (1.5, NONE))
 
     a = r.anim('attack.spit', .8, HOLD)                                                   # out, and the lever goes up by itself
     mouth(a, (0, .14), (.1, .3), (.18, 1.1), (.26, 1), (.55, .9), (.8, 0))
@@ -579,8 +593,12 @@ def rimecracker():
     a.rot('arm_r', (0, NONE), (.9, NONE), (1.0, (-14, 0, 0)), (1.2, (-6, 0, 0)), (1.4, (-14, 0, 0)), (2.2, NONE), (3, NONE))
 
     a = r.anim('misc.pulled', 2.2, HOLD)                                                  # somebody has pulled the lever, and somebody pulled it for him for a hundred years
-    mouth(a, (0, .14), (.08, .5), (.2, 1.1), (.3, 1), (1.8, 1), (1.95, 0), (2.2, 0))
+    mouth(a, (0, .14), (.08, .5), (.2, 1.1), (.3, 1), (1.66, 1), (1.76, .9), (1.88, .5), (2.0, 0), (2.06, .08), (2.13, 0), (2.2, 0))
     a.rot('torso', (0, NONE), (.16, (-14, 0, 0)), (.4, (-9, 0, 0)), (1.8, (-9, 0, 0)), (2.2, NONE)).rot('head', (0, NONE), (.16, (-16, 0, 0)), (.4, (-10, 0, 0)), (1.8, (-10, 0, 0)), (2.2, NONE))
+
+    a = r.anim('misc.two_off', 1.0, True)                                                 # only for the scene in Moblab: what the renderer leaves away after two blows on his teeth
+    for piece in ('ice_0', 'ice_1', 'ice_hat'):
+        a.scale(piece, (0, NONE), (1, NONE))
 
     a = r.anim('attack.butt', .8, HOLD)
     a.rot('torso', (0, NONE), (.24, (-16, 0, 0)), (.36, (28, 0, 0)), (.5, (24, 0, 0)), (.8, NONE)).rot('head', (0, NONE), (.24, (-14, 0, 0)), (.36, (18, 0, 0)), (.8, NONE))

@@ -47,6 +47,8 @@ public class ThawedGuard extends Entity implements GeoEntity {
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable UUID friend;
     private int age;
+    /** Where his post is, seen from here. */
+    private float homeward;
 
     public ThawedGuard(EntityType<? extends ThawedGuard> type, Level level) { super(type, level); }
 
@@ -83,8 +85,7 @@ public class ThawedGuard extends Entity implements GeoEntity {
         } else if (age == CAP + 6 && one instanceof ServerPlayer player) Advances.grant(List.of(player), "at_ease");
         else if (age >= DONE) {
             entityData.set(OFF, true);
-            if (level.dimension() == RealmModule.REALM) setYRot(towards(new Vec3(0.5, 0, 24.5)));                       // his post is up there
-            else if (one != null) setYRot(towards(one.position()) + 180);
+            homeward = level.dimension() == RealmModule.REALM ? towards(new Vec3(0.5, 0, 24.5)) : one != null ? towards(one.position()) + 180 : getYRot();       // his post is up there
         }
     }
 
@@ -99,13 +100,18 @@ public class ThawedGuard extends Entity implements GeoEntity {
 
     /** As far as the ground goes, or until something is in his way. */
     private void go(ServerLevel level) {
+        if ((age - DONE) % 8 == 0) level.playSound(null, this, RealmLife.MARCH.get(), getSoundSource(), 0.6F, 1);
+        if (Mth.degreesDifferenceAbs(getYRot(), homeward) > 1) {                                                      // about turn, on the spot
+            setYRot(Mth.approachDegrees(getYRot(), homeward, 12));
+            move(MoverType.SELF, getDeltaMovement());
+            return;
+        }
         Vec3 way = Vec3.directionFromRotation(0, getYRot());
         BlockPos ahead = BlockPos.containing(position().add(way.scale(0.8)));
         boolean ground = false;
         for (int k = 0; k <= 2; k++) ground |= level.getBlockState(ahead.below(k)).isFaceSturdy(level, ahead.below(k), Direction.UP);
         Vec3 before = position();
         if (ground) move(MoverType.SELF, way.scale(0.11).add(0, getDeltaMovement().y, 0));
-        if ((age - DONE) % 8 == 0) level.playSound(null, this, RealmLife.MARCH.get(), getSoundSource(), 0.6F, 1);
         if (age > DONE + GOES - 40) level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 1.3, getZ(), 3, 0.3, 0.7, 0.3, 0.02);
         if (ground && position().subtract(before).horizontalDistanceSqr() > 0.001 && age < DONE + GOES) return;
         level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 1.3, getZ(), 50, 0.3, 0.8, 0.3, 0.03);
