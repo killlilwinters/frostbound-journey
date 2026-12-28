@@ -115,6 +115,12 @@ public class TallTale extends WildMonster {
     /** How far its arms get. */
     double reach() { return 3 + 9 * size(); }
 
+    /** How far before it its hands lie on the ground when it bends down. What creeps on from there begins there; as in the model, attack.lay in tools/mobs/wild/marshmallow_snowdrifts.py. */
+    double hands() { return 0.3 + 0.8 * size(); }
+
+    /** How long the shadow may get: together with the arms themselves it is no longer than {@link #reach}. */
+    private double longest() { return reach() + 0.4 - hands(); }
+
     boolean watched() { return watchers > 0; }
 
     private void look(ServerLevel level) {
@@ -222,7 +228,7 @@ public class TallTale extends WildMonster {
                 burnt(level);
                 return;
             }
-            double most = reach();
+            double most = longest();
             if (arms.length() > most) arms.pull(Math.min(0.3, arms.length() - most + 0.1));
             else arms.creep(level, target == null || !target.isAlive() ? null : target.position(), most);
             if (gone % 14 == 3) arms.playSound(MarshmallowLife.CREEP.get(), 0.8F, 0.7F + gone * 0.004F);
@@ -259,7 +265,7 @@ public class TallTale extends WildMonster {
     private void hold(ServerLevel level, int gone) {
         LivingEntity one = held;
         if (arms == null || arms.isRemoved() || one == null || !one.isAlive() || one.isRemoved() || one.level() != level || one.isPassenger() || one.isSleeping() || !Blows.victim(this, one)
-            || one.position().distanceToSqr(arms.tip()) > 6 || arms.length() > reach() + 0.4 || pain >= 5) {
+            || one.position().distanceToSqr(arms.tip()) > 6 || arms.length() > longest() + 0.4 || pain >= 5) {
             stopIt();
             return;
         }
@@ -267,7 +273,7 @@ public class TallTale extends WildMonster {
             burnt(level);
             return;
         }
-        if (arms.length() < 1.6 || gone > 56) {
+        if (arms.length() + hands() < 2.1 || gone > 56) {
             boolean near = distanceTo(one) < 3.4;
             letGo();
             if (near) acts().start(OVER);

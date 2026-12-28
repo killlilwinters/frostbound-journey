@@ -66,6 +66,10 @@ public final class MarshmallowTrials {
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(bear.onGround() && bear.perform(t.getLevel()), "It does not find the way round the wall"))
             .thenWaitUntil(() -> t.assertTrue(bear.acts().is(MallowBear.SIT), "It never arrives: " + t.relativeVec(bear.position())))
+            .thenExecute(() -> {
+                double off = Math.abs(bear.position().subtract(t.absoluteVec(Vec3.atBottomCenterOf(FIRE))).horizontalDistance() - MallowBear.AWAY);
+                t.assertTrue(off < 0.36, "It sits down beside its place and has to slide there: " + off);
+            })
             .thenWaitUntil(() -> t.assertTrue(bear.acts().is(MallowBear.TOAST), "It sits there and does nothing: " + bear.acts().now()))
             .thenExecute(() -> {
                 Vec3 fire = t.absoluteVec(Vec3.atBottomCenterOf(FIRE)), at = bear.position(), ahead = Vec3.directionFromRotation(0, bear.yBodyRot);
@@ -243,6 +247,8 @@ public final class MarshmallowTrials {
             .thenWaitUntil(() -> t.assertTrue(begins(t, tale, one), "It does not begin"))
             .thenWaitUntil(() -> t.assertTrue(tale.arms() != null && tale.arms().length() > 2, "The arms do not come: " + tale.acts().now()))
             .thenExecute(() -> {
+                double from = tale.arms().points().getFirst().distanceTo(tale.position());
+                t.assertTrue(Math.abs(from - 1.1) < 0.05, "The shadow does not begin at its hands: " + from);
                 t.setBlock(new BlockPos(7, 2, 9), Blocks.TORCH);
                 WildTests.shines(t, new BlockPos(6, 2, 8));
             })
