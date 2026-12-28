@@ -52,20 +52,26 @@ import org.jspecify.annotations.Nullable;
  * <p>Its place in the world is that of its lower end. It never walks. When nobody is looking it hangs somewhere else.
  */
 public class Garland extends WildMonster {
-    static final Act GATHER = Act.still("attack.gather", 24), WHIP = Act.still("attack.whip", 10), HOLD = Act.looping("attack.hold", 84, true), LIMP = Act.still("attack.limp", 48), LOSE = Act.still("attack.lose", 16);
+    static final Act GATHER = Act.still("attack.gather", 24), WHIP = Act.still("attack.whip", 10), HOLD = Act.still("attack.hold", 84), LIMP = Act.still("attack.limp", 48), LOSE = Act.still("attack.lose", 16);
     private static final EntityDataAccessor<Optional<BlockPos>> ANCHOR = SynchedEntityData.defineId(Garland.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     /** How far to the side it strikes, how long it can get, and how wide the place is that it hits. */
     static final double SIDE = 4.5, LONG = 13, WIDE = 1.1;
     /** The ankles of its victim are so far above its lower end. */
     private static final double ANKLES = 0.4;
+    /** So long it takes until whoever it has caught is head down, in ticks: the feet go up first, and the rest comes after. */
+    static final int TURN = 7;
+    /** When it shakes whoever hangs from it. */
+    static final int SHAKES = 32, AGAIN = 62;
     /** So long one is held at least before one can simply wriggle out (sneak), in ticks. */
     private static final int GRIP = 40;
 
     /** Where its lower end hangs when it is doing nothing. */
     private double rest;
-    private Vec3 aim = Vec3.ZERO, from = Vec3.ZERO;
+    /** The place it has marked, where its claws come down in it, and where they come from. */
+    private Vec3 aim = Vec3.ZERO, claws = Vec3.ZERO, from = Vec3.ZERO;
     private int blows, cut = -1;
     private boolean opening;
+    private float hung;
 
     public Garland(EntityType<? extends Garland> type, Level level) { super(type, level); }
 
@@ -190,10 +196,12 @@ public class Garland extends WildMonster {
         } else if (act == WHIP) {
             if (gone == 0) {
                 from = position();
+                claws = aim;
                 playSound(TinselLife.WHIP.get(), 1, 1);
             }
             if (gone < 4) {
-                Vec3 next = from.lerp(aim, (gone + 1) / 4.0);
+                if (gone == 2) claws = caught(aim).map(one -> new Vec3(one.getX(), Math.min(one.getY(), aim.y + 0.5), one.getZ())).orElse(aim);      // straight at the ankles, if there are any
+                Vec3 next = position().lerp(claws, 1.0 / (4 - gone));
                 if (Footing.clear(level, position().add(0, 0.2, 0), next.add(0, 0.2, 0), this)) setPos(next);
             }
             if (gone == 4) strike(level);
@@ -208,9 +216,12 @@ public class Garland extends WildMonster {
         return foot == null ? at : new Vec3(at.x, Math.min(at.y, foot.getY()), at.z);
     }
 
+    /** Whoever stands in the place it has marked, the nearest to its claws. */
+    private Optional<LivingEntity> caught(Vec3 at) { return Blows.around(this, at, WIDE, 1.6).stream().filter(Garland::catchable).min(Comparator.comparingDouble(this::distanceToSqr)); }
+
     private void strike(ServerLevel level) {
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(BlockPos.containing(getX(), getY() - 0.3, getZ()))), getX(), getY() + 0.1, getZ(), 14, 0.5, 0.05, 0.5, 0.08);
-        LivingEntity one = position().distanceToSqr(aim) > 1 ? null : Blows.around(this, position(), WIDE, 1.6).stream().filter(Garland::catchable).min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        LivingEntity one = position().distanceToSqr(claws) > 1 ? null : caught(aim).orElse(null);
         if (one == null || !Blows.strike(level, this, one, 0.5, position(), 0) && one.isInvulnerableTo(level, damageSources().mobAttack(this)) || !one.isAlive()) {
             acts().start(LIMP);
             return;
@@ -220,7 +231,7 @@ public class Garland extends WildMonster {
 
     void seize(LivingEntity one) {
         Vec3 here = position();
-        setPos(one.getX(), one.getY() + one.getBbHeight() - ANKLES, one.getZ());                                   // the ankles go up first: whoever it is turns over where they stand
+        setPos(one.getX(), one.getY(), one.getZ());                                                                        // round the ankles, where they stand
         blows = 0;
         if (!one.startRiding(this, true, true)) {
             setPos(here);
@@ -230,6 +241,21 @@ public class Garland extends WildMonster {
         Blows.chill(one, 3, this);
         playSound(TinselLife.CATCH.get(), 1, 1);
         acts().start(HOLD);
+    }
+
+    /** How far whoever hangs from it is turned over, from 0 to 1. Both sides know it, for both count the ticks. */
+    private float over(int gone) {
+        if (!acts().is(HOLD)) return 0;
+        float t = Math.clamp((gone + 1F) / TURN, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+
+    float over(float partialTick) { return Mth.lerp(partialTick, over(acts().gone() - 1), over(acts().gone())); }
+
+    /** How far below its lower end the lower end of whoever hangs from it is: nothing while they stand, nearly all of them when they are head down. */
+    private double below(Entity one) {
+        if (acts().is(HOLD)) hung = over(acts().gone());                                                           // it lets go only when the act is over, and they are still where they were
+        return (one.getBbHeight() - ANKLES) * hung;
     }
 
     /** Up it goes, as long as there is room for the whole body on the way, and no higher than one can fall. */
@@ -243,11 +269,13 @@ public class Garland extends WildMonster {
         BlockPos ground = Footing.near(level, one.blockPosition(), 0, 5, 1);
         double high = Math.min(a.getY() - 1.7, (ground == null ? getY() - 0.2 : ground.getY() + 2.3) + one.getBbHeight() - ANKLES);
         Vec3 to = new Vec3(a.getX() + 0.5 - getX(), high - getY(), a.getZ() + 0.5 - getZ());
-        double y = Math.clamp(to.y, -0.1, 0.26);
+        double turning = (one.getBbHeight() - ANKLES) * (over(gone) - over(gone - 1));                              // first only the ankles, so that the head stays where it is until it is the lowest part
+        if (turning > 0) setPos(getX(), getY() + turning, getZ());
+        double y = gone < 2 ? 0 : Math.clamp((to.y - turning) * 0.4, -0.1, Math.min(0.26, 0.05 * gone));
         if (free(level, one, new Vec3(0, y, 0))) setPos(getX(), getY() + y, getZ());
-        Vec3 aside = new Vec3(Math.clamp(to.x, -0.14, 0.14), 0, Math.clamp(to.z, -0.14, 0.14));
-        if (gone > 5 && aside.lengthSqr() > 1e-4 && free(level, one, aside)) setPos(getX() + aside.x, getY(), getZ() + aside.z);
-        if (gone == 32 || gone == 62) {
+        Vec3 aside = new Vec3(Math.clamp(to.x * 0.4, -0.14, 0.14), 0, Math.clamp(to.z * 0.4, -0.14, 0.14));
+        if (gone > TURN && aside.lengthSqr() > 1e-4 && free(level, one, aside)) setPos(getX() + aside.x, getY(), getZ() + aside.z);
+        if (gone == SHAKES || gone == AGAIN) {
             Blows.strike(level, this, one, 0.35, position(), 0);
             Blows.chill(one, 3, this);
         }
@@ -325,9 +353,9 @@ public class Garland extends WildMonster {
             return;
         }
         if (isVehicle() && !acts().is(HOLD)) letGo();
-        if (acts().busy() && !acts().is(LOSE)) return;
+        if (acts().busy() && !(acts().is(LOSE) && acts().gone() > 11)) return;                                       // it does not come down after whoever it has just dropped
         Vec3 home = new Vec3(a.getX() + 0.5, rest, a.getZ() + 0.5), way = home.subtract(position());
-        if (way.lengthSqr() > 1e-4) setPos(way.length() < 0.22 ? home : position().add(way.normalize().scale(0.22)));                 // it is let down and drawn up, slowly
+        if (way.lengthSqr() > 1e-4) setPos(way.length() < 0.02 ? home : position().add(way.normalize().scale(Math.min(way.length(), Math.min(0.22, 0.02 + way.length() * 0.3)))));      // it is let down and drawn up, slowly
         else if (tickCount % 100 == 0 && !acts().busy()) elsewhere(level);
         if (tickCount % 30 == 0) level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.6, getZ(), 1, 0.15, 0.4, 0.15, 0);       // no other strand here has rime coming off it
     }
@@ -345,7 +373,7 @@ public class Garland extends WildMonster {
     }
 
     // ------------------------------------------------------------------------- whoever hangs from it
-    @Override protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) { return new Vec3(0, ANKLES - passenger.getBbHeight() + passenger.getVehicleAttachmentPoint(this).y, 0); }
+    @Override protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) { return new Vec3(0, passenger.getVehicleAttachmentPoint(this).y - below(passenger), 0); }
 
     @Override public boolean shouldRiderSit() { return false; }
     @Override public boolean canRiderInteract() { return true; }
@@ -353,7 +381,7 @@ public class Garland extends WildMonster {
     /** Exactly where they have been hanging. There is room there, or they would not have got there. */
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-        Vec3 there = position().add(0, ANKLES - passenger.getBbHeight(), 0);
+        Vec3 there = position().subtract(0, below(passenger), 0);
         return level().noCollision(passenger, passenger.getDimensions(passenger.getPose()).makeBoundingBox(there).deflate(0.02)) ? there : passenger.position();
     }
 
@@ -361,6 +389,7 @@ public class Garland extends WildMonster {
     @Override
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
+        hung = 0;
         passenger.refreshDimensions();
     }
 
