@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_cathedral",
+  "function": "frostbound:wild_cathedral_spout_walls",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 500,
+  "setup_ticks": 1,
+  "required": true
+}

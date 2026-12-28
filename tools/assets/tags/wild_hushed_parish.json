@@ -1,0 +1,10 @@
+{
+  "entity_type|minecraft:immune_to_freezing": [
+    "frostbound:sexton_crow",
+    "frostbound:pallbearers"
+  ],
+  "entity_type|minecraft:powder_snow_walkable_mobs": [
+    "frostbound:sexton_crow",
+    "frostbound:pallbearers"
+  ]
+}

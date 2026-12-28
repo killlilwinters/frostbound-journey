@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "frostbound:stained_glass_cathedral_glade",
+  "spawners": [
+    {
+      "type": "frostbound:downspout",
+      "weight": 60,
+      "count": 1
+    }
+  ]
+}
