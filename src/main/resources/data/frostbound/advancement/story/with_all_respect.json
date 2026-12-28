@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:weathered_headstone"
+    },
+    "title": {
+      "translate": "advancement.frostbound.with_all_respect"
+    },
+    "description": {
+      "translate": "advancement.frostbound.with_all_respect.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

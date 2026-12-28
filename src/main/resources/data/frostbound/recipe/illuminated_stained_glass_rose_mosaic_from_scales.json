@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "illuminated_stained_glass",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": "frostbound:glass_scale"
+  },
+  "result": {
+    "id": "frostbound:illuminated_stained_glass_rose_mosaic",
+    "count": 1
+  }
+}

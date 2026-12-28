@@ -1,0 +1,19 @@
+{
+  "parent": "frostbound:story/root",
+  "display": {
+    "icon": {
+      "id": "frostbound:illuminated_stained_glass_rose_mosaic"
+    },
+    "title": {
+      "translate": "advancement.frostbound.rose_window"
+    },
+    "description": {
+      "translate": "advancement.frostbound.rose_window.description"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

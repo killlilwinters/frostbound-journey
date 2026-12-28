@@ -1,0 +1,342 @@
+{
+  "entity.sexton_crow.ambient": {
+    "subtitle": "subtitles.frostbound.entity.sexton_crow.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.imitate.vindicator",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.35
+      }
+    ]
+  },
+  "entity.sexton_crow.hurt": {
+    "subtitle": "subtitles.frostbound.entity.sexton_crow.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.hurt",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.sexton_crow.death": {
+    "subtitle": "subtitles.frostbound.entity.sexton_crow.death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.death",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.sexton_crow.peck": {
+    "subtitle": "subtitles.frostbound.entity.sexton_crow.peck",
+    "sounds": [
+      {
+        "name": "minecraft:block.snow.break",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.sexton_crow.find": {
+    "subtitle": "subtitles.frostbound.entity.sexton_crow.find",
+    "sounds": [
+      {
+        "name": "minecraft:item.bundle.remove_one",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.snow.break",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.sexton_crow.lay": {
+    "subtitle": "subtitles.frostbound.entity.sexton_crow.lay",
+    "sounds": [
+      {
+        "name": "minecraft:item.bundle.drop_contents",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.sexton_crow.push": {
+    "subtitle": "subtitles.frostbound.entity.sexton_crow.push",
+    "sounds": [
+      {
+        "name": "minecraft:block.gravel.step",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.sexton_crow.plop": {
+    "subtitle": "subtitles.frostbound.entity.sexton_crow.plop",
+    "sounds": [
+      {
+        "name": "minecraft:block.snow.fall",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.4
+      }
+    ]
+  },
+  "entity.sexton_crow.shake": {
+    "subtitle": "subtitles.frostbound.entity.sexton_crow.shake",
+    "sounds": [
+      {
+        "name": "minecraft:entity.wolf.shake",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.sexton_crow.bow": {
+    "subtitle": "subtitles.frostbound.entity.sexton_crow.bow",
+    "sounds": [
+      {
+        "name": "minecraft:entity.parrot.fly",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.sexton_crow.pat": {
+    "subtitle": "subtitles.frostbound.entity.sexton_crow.pat",
+    "sounds": [
+      {
+        "name": "minecraft:block.snow.place",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.pallbearers.ambient": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.ambient",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_leather",
+        "type": "event",
+        "pitch": 0.4,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block.snow.step",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.pallbearers.hurt": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.hurt",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.wool.hit",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.pallbearers.death": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.death",
+    "sounds": [
+      {
+        "name": "minecraft:block.chest.close",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.pallbearers.knell": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.knell",
+    "sounds": [
+      {
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.pallbearers.run": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.run",
+    "sounds": [
+      {
+        "name": "minecraft:entity.iron_golem.step",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block.snow.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.pallbearers.crash": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.crash",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:entity.iron_golem.attack",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.pallbearers.open": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.open",
+    "sounds": [
+      {
+        "name": "minecraft:block.chest.open",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.2
+      },
+      {
+        "name": "minecraft:entity.player.hurt_freeze",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "entity.pallbearers.hands": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.hands",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.inhale",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.pallbearers.hold": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.hold",
+    "sounds": [
+      {
+        "name": "minecraft:entity.player.hurt_freeze",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.pallbearers.let_go": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.let_go",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.7
+      }
+    ]
+  },
+  "entity.pallbearers.close": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.close",
+    "sounds": [
+      {
+        "name": "minecraft:block.chest.close",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.pallbearers.fall": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.fall",
+    "sounds": [
+      {
+        "name": "minecraft:block.glass.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      },
+      {
+        "name": "minecraft:block.wool.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.4
+      }
+    ]
+  },
+  "entity.pallbearers.drag": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.drag",
+    "sounds": [
+      {
+        "name": "minecraft:block.gravel.hit",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.8
+      }
+    ]
+  },
+  "entity.pallbearers.drop": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.drop",
+    "sounds": [
+      {
+        "name": "minecraft:block.packed_mud.fall",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.4
+      },
+      {
+        "name": "minecraft:block.glass.hit",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1.2
+      }
+    ]
+  },
+  "entity.pallbearers.step": {
+    "subtitle": "subtitles.frostbound.entity.pallbearers.step",
+    "sounds": [
+      {
+        "name": "minecraft:block.snow.step",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7
+      }
+    ]
+  }
+}
