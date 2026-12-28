@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Hands of ice round somebody's ankles. Whoever they hold cannot take a step and cannot jump, but can look round, strike and be struck. They never pull anybody anywhere. If the ones they belong to are gone, or whoever they held is
- * somewhere else, they let go: this is the only place where that is done, and it is done whenever this is removed, for whatever reason.
+ * somewhere else or in danger, they let go: this is the only place where that is done, and it is done whenever this is removed, for whatever reason.
  */
 public class ColdGrasp extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Integer> WHOM = SynchedEntityData.defineId(ColdGrasp.class, EntityDataSerializers.INT);
@@ -66,6 +66,9 @@ public class ColdGrasp extends Entity implements GeoEntity {
 
     @Nullable LivingEntity victim() { return victim; }
 
+    /** They are to be cold and no more than that: whoever burns, drowns, is stuck in something or falls has to be able to get away. */
+    private static boolean danger(LivingEntity one) { return one.isOnFire() || one.isInLava() || one.isUnderWater() || one.isInWall() || one.isInPowderSnow || one.fallDistance > 1; }
+
     /** Whoever strikes at the coffin while they are held gets a finger loose. True if that was the last one. */
     boolean pull() { return ++pulled >= PULLS; }
 
@@ -79,7 +82,7 @@ public class ColdGrasp extends Entity implements GeoEntity {
             return;
         }
         if (victim == null || whose == null || !victim.isAlive() || victim.isRemoved() || victim.level() != level || !whose.isAlive() || whose.isRemoved() || whose.level() != level || tickCount > LONGEST
-            || victim.distanceToSqr(whose) > 6 * 6 || victim.isSpectator()) {
+            || victim.distanceToSqr(whose) > 6 * 6 || !whose.canAttack(victim) || danger(victim)) {
             discard();
             return;
         }

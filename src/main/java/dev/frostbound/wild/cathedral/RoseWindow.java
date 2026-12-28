@@ -103,6 +103,9 @@ final class RoseWindow {
 
     private static boolean roomy(ServerLevel level, Vec3 at) { return level.noBlockCollision(null, new AABB(at.x - HALF, at.y - HALF - 0.2, at.z - HALF, at.x + HALF, at.y + HALF, at.z + HALF)); }
 
+    /** Has nobody built anything into it since? */
+    boolean fits(ServerLevel level) { return roomy(level, middle); }
+
     /** Each takes the nearest place there still is, and all of them have to be able to get to theirs. */
     private boolean gather(List<RoseWindowMoth> all) {
         List<RoseWindowMoth> left = new ArrayList<>(all);
@@ -140,7 +143,7 @@ final class RoseWindow {
     /** Asked by each of them, once a tick; the one at the top keeps the time. */
     void tick(ServerLevel level, RoseWindowMoth asks) {
         if (over) return;
-        for (RoseWindowMoth one : moths) if (!one.isAlive() || one.isRemoved() || one.level() != level || one.window != this || part != Part.GATHER && !one.acts().busy()) {
+        for (RoseWindowMoth one : moths) if (!one.isAlive() || one.isRemoved() || one.level() != level || one.window != this || one.isLeashed() || one.isPassenger() || part != Part.GATHER && !one.acts().busy()) {
             end(false);
             return;
         }

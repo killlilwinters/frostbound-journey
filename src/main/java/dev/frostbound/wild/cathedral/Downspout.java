@@ -77,6 +77,8 @@ public class Downspout extends WildMonster {
     private List<BlockPos> cells = List.of();
     private Vec3 from = Vec3.ZERO, to = Vec3.ZERO;
     private double hop;
+    /** Whom all of this is for. */
+    private @Nullable LivingEntity whom;
     private float felt;
     private int alone;
 
@@ -257,10 +259,26 @@ public class Downspout extends WildMonster {
         BlockPos under = under(level, target);
         if (under == null) return false;
         aimAt(under);
+        whom = target;
         felt = 0;
         acts().start(SWELL);
         playSound(CathedralLife.SWELL.get(), 1.4F, 1);
         return true;
+    }
+
+    /** For nobody it draws no wall and pours no water. Whoever has only stepped aside is still there. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        return super.goesOn(level, act, gone) && (!full() && act != FLUSH || whom != null && whom.isAlive() && !whom.isRemoved() && whom.level() == level && canAttack(whom) && whom.distanceToSqr(this) < 24 * 24);
+    }
+
+    /** Its ledge is gone, or its victim: no water comes, and the ice melts. */
+    @Override
+    protected void letItBe() {
+        entityData.set(AIM, Optional.empty());
+        whom = null;
+        if (level() instanceof ServerLevel level) Gutter.melt(level, List.copyOf(built));
+        built.clear();
     }
 
     /** The block somebody stands in, or falls to. */

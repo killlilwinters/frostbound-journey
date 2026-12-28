@@ -35,6 +35,11 @@ public final class ParishTrials {
         tests.register("wild_parish_crow_no_grave", () -> ParishTrials::noGrave);
         tests.register("wild_parish_crow_hurt", () -> ParishTrials::hurt);
         tests.register("wild_parish_crow_stone_gone", () -> ParishTrials::stoneGone);
+        tests.register("wild_parish_crow_stone_gone_early", () -> ParishTrials::stoneGoneEarly);
+        tests.register("wild_parish_crow_gift_gone", () -> ParishTrials::giftGone);
+        tests.register("wild_parish_crow_nods_to_nobody", () -> ParishTrials::nodsToNobody);
+        tests.register("wild_parish_pall_nobody", () -> ParishTrials::nobody);
+        tests.register("wild_parish_pall_danger", () -> ParishTrials::danger);
         tests.register("wild_parish_pall_holds", () -> ParishTrials::holds);
         tests.register("wild_parish_pall_misses", () -> ParishTrials::misses);
         tests.register("wild_parish_pall_crash", () -> ParishTrials::crash);
@@ -153,8 +158,53 @@ public final class ParishTrials {
         bows(t, crow)
             .thenWaitUntil(() -> t.assertTrue(crow.acts().is(SextonCrow.BOW), "It does not bow"))
             .thenExecute(() -> t.setBlock(at, Blocks.AIR))
-            .thenIdle(3)
+            .thenIdle(8)
             .thenExecute(() -> t.assertTrue(!crow.acts().busy() && crow.grave() == null, "It bows before nothing"))
+            .thenSucceed();
+    }
+
+    /** The stone is gone before it gets there: it lets fall what it has brought, and lays nothing down before nothing. */
+    private static void stoneGoneEarly(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        BlockPos at = new BlockPos(7, 2, 12);
+        stone(t, at, true);
+        SextonCrow crow = t.spawn(ParishLife.SEXTON_CROW.get(), new BlockPos(7, 2, 3));
+        t.onEachTick(() -> t.assertTrue(!crow.acts().is(SextonCrow.LAY), "It lays something down before nothing"));
+        bows(t, crow)
+            .thenWaitUntil(() -> t.assertTrue(crow.errand().busy(), "It does not set out"))
+            .thenExecute(() -> t.setBlock(at, Blocks.AIR))
+            .thenWaitUntil(() -> t.assertTrue(!crow.errand().busy(), "It never gets there"))
+            .thenIdle(2)
+            .thenExecute(() -> t.assertTrue(!crow.acts().busy() && crow.getMainHandItem().isEmpty() && all(t, ItemEntity.class).size() == 1, "It does not know what to do with it"))
+            .thenSucceed();
+    }
+
+    /** What it has brought is taken away before it has put it straight. */
+    private static void giftGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        stone(t, new BlockPos(7, 2, 10), true);
+        SextonCrow crow = t.spawn(ParishLife.SEXTON_CROW.get(), new BlockPos(7, 2, 5));
+        bows(t, crow)
+            .thenWaitUntil(() -> t.assertTrue(crow.acts().is(SextonCrow.TIDY), "It does not put it straight"))
+            .thenExecute(() -> crow.gift().discard())
+            .thenIdle(8)
+            .thenExecute(() -> t.assertTrue(!crow.acts().busy() && crow.grave() == null, "It puts nothing straight"))
+            .thenSucceed();
+    }
+
+    /** Whoever has bowed with it leaves while it nods. */
+    private static void nodsToNobody(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        stone(t, new BlockPos(7, 2, 11), true);
+        SextonCrow crow = t.spawn(ParishLife.SEXTON_CROW.get(), new BlockPos(7, 2, 5));
+        ServerPlayer p = CitadelTests.fighter(t, t.absoluteVec(new Vec3(10.5, 2, 7.5)));
+        bows(t, crow)
+            .thenWaitUntil(() -> t.assertTrue(crow.acts().is(SextonCrow.BOW), "It does not bow"))
+            .thenExecute(() -> p.setShiftKeyDown(true))
+            .thenWaitUntil(() -> t.assertTrue(crow.acts().is(SextonCrow.NOD), "It does not nod"))
+            .thenExecute(() -> CitadelTests.leave(p))
+            .thenIdle(8)
+            .thenExecute(() -> t.assertTrue(!crow.acts().busy(), "It nods to nobody"))
             .thenSucceed();
     }
 
@@ -225,6 +275,33 @@ public final class ParishTrials {
                 t.assertTrue(guest.getHealth() > 28, "It has cost " + (40 - guest.getHealth()));
                 t.assertTrue(all(t, ColdGrasp.class).isEmpty(), "The hands are still there");
             })
+            .thenSucceed();
+    }
+
+    /** The bell has tolled for somebody who is no longer there: they do not run. */
+    private static void nobody(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        Pallbearers it = four(t, 3.5, 2, 7.5);
+        LivingEntity guest = guest(t, 9.5, 2, 7.5);
+        t.onEachTick(() -> t.assertTrue(!it.acts().is(Pallbearers.RAM), "They run at nobody"));
+        tolls(t, it, guest)
+            .thenExecute(guest::discard)
+            .thenIdle(8)
+            .thenExecute(() -> t.assertTrue(!it.acts().busy() && it.track().isEmpty(), "They go on: " + it.acts().now()))
+            .thenIdle(40)
+            .thenSucceed();
+    }
+
+    /** Whoever burns has to get to water. The hands let go. */
+    private static void danger(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        Pallbearers it = four(t, 3.5, 2, 7.5);
+        LivingEntity guest = guest(t, 9.5, 2, 7.5);
+        tolls(t, it, guest)
+            .thenWaitUntil(() -> t.assertTrue(held(guest), "They do not get hold of anybody"))
+            .thenExecute(() -> guest.setRemainingFireTicks(100))
+            .thenIdle(3)
+            .thenExecute(() -> t.assertTrue(!held(guest) && all(t, ColdGrasp.class).isEmpty(), "They hold somebody who burns"))
             .thenSucceed();
     }
 

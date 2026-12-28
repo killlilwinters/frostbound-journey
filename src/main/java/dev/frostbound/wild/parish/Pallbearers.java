@@ -90,6 +90,8 @@ public class Pallbearers extends WildMonster {
     private final List<ColdGrasp> grasps = new ArrayList<>();
     private final List<Vec3> track = new ArrayList<>();
     private Fit end = Fit.YES;
+    /** Whom the bell tolls for. */
+    private @Nullable LivingEntity whom;
     private int blocked, swerving;
     private Vec3 swerve = Vec3.ZERO;
 
@@ -293,8 +295,23 @@ public class Pallbearers extends WildMonster {
         }
         if (!onGround()) return false;
         track.clear();
+        whom = getTarget();
         acts().start(KNELL);
         return true;
+    }
+
+    /** They do not run for nobody. Whoever has only stepped aside is still there. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        return super.goesOn(level, act, gone) && (act != KNELL && act != RAM || whom != null && whom.isAlive() && !whom.isRemoved() && whom.level() == level && canAttack(whom) && whom.distanceToSqr(this) < 32 * 32);
+    }
+
+    /** The ground is gone from under them, or whoever they were after: nobody is held any longer. */
+    @Override
+    protected void letItBe() {
+        letGo();
+        track.clear();
+        whom = null;
     }
 
     /** Where they are going to run: straight ahead, or, if one of them is missing, in a bow toward the corner that drags. It ends where they do not fit anymore. */

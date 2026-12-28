@@ -56,6 +56,8 @@ public class SextonCrow extends WildAnimal {
     /** The stone it has in mind, and the thing that lies there now. */
     private @Nullable BlockPos grave;
     private @Nullable ItemEntity gift;
+    /** Whom it nods to. */
+    private @Nullable ServerPlayer mourner;
     private long lastGift = -1;
     private final Set<UUID> bowed = new HashSet<>();
 
@@ -78,6 +80,7 @@ public class SextonCrow extends WildAnimal {
     public boolean perform(ServerLevel level) {
         if (acts().busy() || errand().busy() || !onGround()) return false;
         bowed.clear();
+        mourner = null;
         gift = null;
         if (lastGift < 0 || level.getGameTime() - lastGift >= DAY || lastGift > level.getGameTime()) {
             acts().start(DIG);
@@ -101,6 +104,10 @@ public class SextonCrow extends WildAnimal {
             boolean slab = !level.getBlockState(p).getCollisionShape(level, p).isEmpty() && y > stone.getY() + 0.3;
             Vec3 spot = Vec3.atBottomCenterOf(stone).add(Vec3.atLowerCornerOf(front.getUnitVec3i()).scale(BEFORE)).with(Direction.Axis.Y, slab ? Math.ceil(y) : y);
             if (errand().begin(spot, Vec3.atCenterOf(stone), 0.3, 1.1, 200, () -> {                               // on its own feet to where it is going to stand, and not pushed there afterward
+                if (!old(level.getBlockState(stone))) {                                                           // somebody has taken it away in the meantime
+                    letItBe();
+                    return;
+                }
                 grave = stone;
                 acts().start(brings ? LAY : TIDY);
             }, this::letItBe)) return true;
@@ -111,9 +118,20 @@ public class SextonCrow extends WildAnimal {
 
     static boolean old(BlockState state) { return state.is(KeeperBlocks.WEATHERED_HEADSTONE) && state.getValue(HeadstoneBlock.CARVED); }
 
+    /** The stone, the thing it straightens, and whoever it nods to have to be there. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        if ((act == LAY || act == TIDY || act == BOW) && (grave == null || !old(level.getBlockState(grave)))) return false;
+        if (act == TIDY && gone < 35 && gift != null && !gift.isAlive() && level.getEntitiesOfClass(ItemEntity.class, gift.getBoundingBox().inflate(0.6)).isEmpty()) return false;      // two of the same become one
+        return act != NOD || mourner != null && mourner.isAlive() && !mourner.isRemoved() && mourner.level() == level && mourner.distanceToSqr(this) < 14 * 14;
+    }
+
     /** Something has come between. What it has in its beak falls into the snow. */
     @Override
     protected void letItBe() {
+        grave = null;
+        mourner = null;
         ItemStack held = getMainHandItem();
         if (held.isEmpty()) return;
         setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -134,7 +152,6 @@ public class SextonCrow extends WildAnimal {
             errand().forget();
             getNavigation().stop();
             letItBe();
-            grave = null;
         }
         return hurt;
     }
@@ -148,15 +165,7 @@ public class SextonCrow extends WildAnimal {
     // ------------------------------------------------------------------------- what it does there
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
-        if (grave != null && (act == LAY || act == TIDY || act == BOW)) {
-            if (!old(level.getBlockState(grave))) {                                                               // somebody has taken the stone away from under its beak
-                acts().stop();
-                letItBe();
-                grave = null;
-                return;
-            }
-            stand(level);
-        }
+        if (grave != null && (act == LAY || act == TIDY || act == BOW) && old(level.getBlockState(grave))) stand(level);
         if (act == DIG) {
             if (gone == 21 || gone == 26 || gone == 32 || gone == 40) {
                 playSound(ParishLife.PECK.get(), 0.7F, 0.9F + gone * 0.008F);
@@ -234,7 +243,8 @@ public class SextonCrow extends WildAnimal {
             grave = null;
             for (ServerPlayer one : level.players()) {
                 if (!bowed.contains(one.getUUID()) || one.distanceToSqr(this) > 10 * 10) continue;
-                errand().begin(position(), one.position(), 0.7, 1, 60, () -> acts().start(NOD), () -> {});           // it turns round to them first, in its own time
+                mourner = one;
+                errand().begin(position(), one.position(), 0.7, 1, 60, () -> acts().start(NOD), this::letItBe);           // it turns round to them first, in its own time
                 break;
             }
             bowed.clear();

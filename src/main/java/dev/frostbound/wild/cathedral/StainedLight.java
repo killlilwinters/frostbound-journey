@@ -48,9 +48,15 @@ final class StainedLight {
             int sector = one.getValue().sector;
             if (one.getValue().far > reach) continue;
             Tint tint = sector < 0 ? Tint.GOLD : ROUND[(sector + turned) % ROUND.length];
-            if (bare(level, one.getKey())) tell(level, one.getKey(), CathedralBlocks.STAINED_LIGHT_SNOW.get().defaultBlockState().setValue(StainedLightBlock.TINT, tint));
+            BlockPos p = one.getKey();
+            tell(level, p, bare(level, p) && ground(level, p) ? CathedralBlocks.STAINED_LIGHT_SNOW.get().defaultBlockState().setValue(StainedLightBlock.TINT, tint) : level.getBlockState(p));
         }
     }
+
+    /** Has nobody dug away what it lies on? */
+    boolean lies(ServerLevel level) { return on.keySet().stream().allMatch(p -> ground(level, p)); }
+
+    private static boolean ground(ServerLevel level, BlockPos p) { return !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty(); }
 
     /** Beyond {@code reach} there is only snow again. */
     void fade(ServerLevel level, double reach) { on.forEach((p, spot) -> { if (spot.far > reach && level.isLoaded(p)) tell(level, p, level.getBlockState(p)); }); }

@@ -463,7 +463,8 @@ CREATURES['pallbearers']['loot'].append(named(BELL, 'minecraft:bell', .06))
 ITEMS = {}
 WORDS = {BELL: 'Passing Bell', BELL + '.lore': 'It has rung for everybody but them', 'entity.frostbound.cold_grasp': 'Cold Hands'}
 TESTS = {'wild_parish_crow_grave': 1500, 'wild_parish_crow_nods': 1200, 'wild_parish_crow_no_grave': 600, 'wild_parish_crow_hurt': 900, 'wild_parish_crow_stone_gone': 900, 'wild_parish_pall_holds': 600, 'wild_parish_pall_misses': 500, 'wild_parish_pall_crash': 500,
-         'wild_parish_pall_friend': 500, 'wild_parish_pall_free': 500, 'wild_parish_pall_dies': 500, 'wild_parish_pall_fall': 500, 'wild_parish_pall_ledge': 600, 'wild_parish_pall_round': 900}
+         'wild_parish_pall_friend': 500, 'wild_parish_pall_free': 500, 'wild_parish_pall_dies': 500, 'wild_parish_pall_fall': 500, 'wild_parish_pall_ledge': 600, 'wild_parish_pall_round': 900,
+         'wild_parish_crow_stone_gone_early': 900, 'wild_parish_crow_gift_gone': 900, 'wild_parish_crow_nods_to_nobody': 1200, 'wild_parish_pall_nobody': 500, 'wild_parish_pall_danger': 500}
 SEEN = dict(id='with_all_respect', title='With All Respect', text='Watch a Sexton Crow bow before a grave, whatever happens to it', icon='weathered_headstone')
 
 

@@ -499,7 +499,8 @@ CREATURES['downspout']['loot'].append(named(COIN, 'minecraft:gold_nugget', .08))
 ITEMS = {'glass_scale': dict(name='Glass Scale', picture=scale, desc='It belongs in a window')}
 WORDS = {COIN: 'Coin from the Gutter', COIN + '.lore': 'Somebody threw it up there for luck'}
 TESTS = {'wild_cathedral_window': 1600, 'wild_cathedral_window_no_room': 200, 'wild_cathedral_window_hurt': 900, 'wild_cathedral_moth_alone': 700, 'wild_cathedral_spout_walls': 500, 'wild_cathedral_spout_turns': 300, 'wild_cathedral_spout_misses': 400,
-         'wild_cathedral_spout_chokes': 500, 'wild_cathedral_spout_dies': 400, 'wild_cathedral_spout_torch': 400, 'wild_cathedral_spout_ledge': 1200}
+         'wild_cathedral_spout_chokes': 500, 'wild_cathedral_spout_dies': 400, 'wild_cathedral_spout_torch': 400, 'wild_cathedral_spout_ledge': 1200,
+         'wild_cathedral_window_built_in': 900, 'wild_cathedral_window_partner': 900, 'wild_cathedral_moth_snow_gone': 700, 'wild_cathedral_spout_ledge_gone': 500, 'wild_cathedral_spout_nobody': 400}
 SEEN = dict(id='rose_window', title='The Missing Pane', text='Watch four moths put a window together', icon='illuminated_stained_glass_rose_mosaic')
 
 

@@ -41,6 +41,8 @@ public class RoseWindowMoth extends WildAnimal {
     private static final double TOGETHER = 16;
 
     @Nullable RoseWindow window;
+    @Nullable StainedLight light() { return light; }
+
     /** By the clock of the world: until then it has had enough. */
     long tired;
     private @Nullable StainedLight light;
@@ -126,6 +128,13 @@ public class RoseWindowMoth extends WildAnimal {
             if (goThen(at, sees == null ? at.add(getForward()) : sees.position(), () -> acts().start(SPREAD))) return true;
         }
         return false;
+    }
+
+    /** For the window there has to be room as long as it hangs there. Whoever is alone needs the ground, and the snow its light lies on. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (window != null) return window.fits(level);
+        return super.goesOn(level, act, gone) && !level.noBlockCollision(this, getBoundingBox().move(0, -1, 0)) && (light == null || light.lies(level));
     }
 
     /** One of them has something better to do, or is afraid: there is no window with a hole in it. */
