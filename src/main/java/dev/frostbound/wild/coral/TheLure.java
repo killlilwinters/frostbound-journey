@@ -1,13 +1,16 @@
 package dev.frostbound.wild.coral;
 
 import com.geckolib.animation.RawAnimation;
+import dev.frostbound.Frostbound;
 import dev.frostbound.citadel.Advances;
 import dev.frostbound.entity.LegionSpawns;
 import dev.frostbound.tale.ReefBlocks;
 import dev.frostbound.wild.Act;
 import dev.frostbound.wild.Blows;
+import dev.frostbound.wild.WildAnimal;
 import dev.frostbound.wild.WildMonster;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,6 +27,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -31,14 +35,18 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -53,9 +61,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * It used to live under the harbor, where the ships' cooks rang a bell and emptied a bucket over the side. The water has gone, and so have the cooks. It lies in the ice with its mouth shut, and something lies over it that somebody
@@ -65,6 +75,9 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Whoever comes near sees it open, and then it breathes in, for three seconds. Out: run at once; get behind something solid, or behind its back; crouch, that holds a little. Throw something into its mouth: it chokes on it, and lies
  * there. Or throw in something to eat. That is all it ever wanted.
+ *
+ * <p>It does not do this to people only. When somebody is there to see it, an animal comes along now and then that is curious ({@link Curious}). Nothing happens to it that would hurt, and whoever has watched knows what a light in
+ * the ice means. Afterward it goes to lie where the next one is, under the ice: a fin, a thing on a thread, and cracks.
  *
  * <p>What it swallows it gives back, all of it. It only ever pushes, tick by tick, so that nobody hangs on anything if it dies. And it pulls nobody over an edge.
  */
@@ -81,8 +94,20 @@ public class TheLure extends WildMonster {
     private static final EntityDataAccessor<ItemStack> BAIT = SynchedEntityData.defineId(TheLure.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDimensions LOW = EntityDimensions.scalable(1.6F, 0.45F).withEyeHeight(0.4F);
 
+    /** Whoever is swallowed fits into it, with everything they have on. */
+    private static final AttributeModifier SMALL = new AttributeModifier(Frostbound.id("swallowed"), -0.5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+    /** When its mouth is shut, and at which tick of {@link #SPIT} it opens again. */
+    private static final int SHUT = 8, OUT = 8;
+    private static final int LONELY = 2400;
+
     private final List<LivingEntity> caught = new ArrayList<>();
-    private int content, snapIn, eaten;
+    private int content, snapIn, eaten, lonely = 600;
+    private @Nullable Curious guest;
+    private boolean strayed;
+    /** Where the ice is cracked, for how long already, and how badly. */
+    private final BlockPos[] cracked = new BlockPos[7];
+    private final int[] since = new int[7], bad = new int[7];
+    private int nextCrack;
 
     public TheLure(EntityType<? extends TheLure> type, Level level) { super(type, level); }
 
@@ -147,6 +172,8 @@ public class TheLure extends WildMonster {
         if (content > 0) content--;
         if (snapIn > 0) snapIn--;
         super.customServerAiStep(level);
+        heal(level);
+        if (guest != null && !guest.canUse()) forget();
         if (acts().is(SWIM) && !errand().busy()) {                                                                 // there, or as far as it gets
             acts().stop();
             playSound(CoralLife.SINK.get(), 0.6F, 1);
@@ -161,6 +188,11 @@ public class TheLure extends WildMonster {
             level.sendParticles(ParticleTypes.CLOUD, mouth.x, getY() + 0.1, mouth.z, 5, 0.3, 0.02, 0.3, 0.015);
             playSound(CoralLife.GASP.get(), 0.25F, 0.6F);
         }
+        if (guest != null && guest.trusts()) turnSlowly(guest.who.position());
+        else if (guest == null && content == 0 && level.hasNearbyAlivePlayer(getX(), getY(), getZ(), 24)) {
+            if (lonely > 0) lonely--;
+            else if (tickCount % 40 == 3 && !invite(level)) stray(level);
+        }
         LivingEntity target = getTarget();
         if (snapIn == 0 && content == 0 && target != null && target.isAlive() && distanceToSqr(target) < 1.9 * 1.9 && sees(target)) {
             face(target.position());
@@ -169,7 +201,103 @@ public class TheLure extends WildMonster {
         }
     }
 
+    // ------------------------------------------------------------------------- somebody is curious
+    /** An animal nearby that has not seen it yet, and from which there is a way here. False if there is none. */
+    private boolean invite(ServerLevel level) {
+        if (guest != null || !onGround()) return false;
+        for (Animal one : level.getEntitiesOfClass(Animal.class, getBoundingBox().inflate(11, 2.5, 11), Curious::innocent)) {
+            if (one.distanceToSqr(this) < 2.6 * 2.6 || level.clip(new ClipContext(one.getEyePosition(), hangs().add(0, 0.3, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, one)).getType() != HitResult.Type.MISS) continue;
+            Path way = one.getNavigation().createPath(blockPosition(), 1);
+            if (way == null || !way.canReach()) continue;
+            guest = new Curious(one, this);
+            one.goalSelector.addGoal(1, guest);
+            lonely = LONELY + random.nextInt(LONELY);
+            return true;
+        }
+        return false;
+    }
+
+    /** Down here there are no animals but those that have come after a light. One does, once, from where nobody is looking. */
+    private void stray(ServerLevel level) {
+        if (strayed || !level.getEntitiesOfClass(Animal.class, getBoundingBox().inflate(24, 8, 24), a -> !(a instanceof WildAnimal)).isEmpty()) return;
+        for (int go = 0; go < 12; go++) {
+            double a = random.nextDouble() * Math.PI * 2, x = getX() + Math.cos(a) * 9.5, z = getZ() + Math.sin(a) * 9.5, y = Drift.floor(level, x, getY(), z, 2, 2);
+            if (Double.isNaN(y)) continue;
+            Vec3 at = new Vec3(x, y, z);
+            BlockPos p = BlockPos.containing(x, y + 0.01, z);
+            if (!bed(level, p) || level.getNearestPlayer(x, y, z, 7, false) != null || level.players().stream().anyMatch(one -> one.distanceToSqr(at) < 1600 && at.subtract(one.position()).normalize().dot(one.getLookAngle()) > 0.3)) continue;
+            strayed = EntityTypes.PIG.spawn(level, p, EntitySpawnReason.NATURAL) != null;
+            return;
+        }
+    }
+
+    /** It has its nose on it. */
+    void spring(Curious one) {
+        if (one != guest || !isHidden() || acts().busy() || errand().busy()) {
+            one.turnTo(Curious.Part.OVER);
+            return;
+        }
+        face(one.who.position());
+        caught.clear();
+        if (level() instanceof ServerLevel level) surface(level, OPEN);
+        one.turnTo(Curious.Part.RUN);
+    }
+
+    boolean breathes() { return acts().is(INHALE); }
+
+    @Nullable Curious guest() { return guest; }
+
+    /** The animal goes on with its own life. */
+    private void forget() {
+        if (guest == null) return;
+        guest.turnTo(Curious.Part.OVER);
+        guest.who.goalSelector.removeGoal(guest);
+        guest = null;
+    }
+
+    /** Where the thing on the thread is, when it lies in the ice. */
+    Vec3 hangs() { return position().add(ahead().scale(0.88)).add(0, 0.2, 0); }
+
+    /** The rod comes round, and the thing on it, to where somebody is coming from. */
+    private void turnSlowly(Vec3 to) {
+        float yaw = (float) (Mth.atan2(to.z - getZ(), to.x - getX()) * Mth.RAD_TO_DEG) - 90, now = Mth.approachDegrees(yBodyRot, yaw, 4);
+        setYRot(now);
+        yBodyRot = yHeadRot = now;
+    }
+
+    // ------------------------------------------------------------------------- the ice over it
+    private void crack(BlockPos at, int how) {
+        if (!hides(level().getBlockState(at)) || !level().getBlockState(at.above()).getCollisionShape(level(), at.above()).isEmpty()) return;
+        for (int k = 0; k < cracked.length; k++) if (at.equals(cracked[k])) {
+            since[k] = Math.min(since[k], 3);
+            return;
+        }
+        int k = nextCrack++ % cracked.length;
+        if (cracked[k] != null && level() instanceof ServerLevel level) level.destroyBlockProgress(number(k), cracked[k], -1);
+        cracked[k] = at.immutable();
+        since[k] = 0;
+        bad[k] = how;
+    }
+
+    /** Nobody who digs has a number like this. */
+    private int number(int k) { return Integer.MIN_VALUE + getId() * 8 + k; }
+
+    /** Nothing is broken by it. It cracks where it passes, and a second later it has frozen shut again. */
+    private void heal(ServerLevel level) {
+        for (int k = 0; k < cracked.length; k++) {
+            if (cracked[k] == null) continue;
+            int t = since[k]++, now = t < 3 ? bad[k] - 3 + t : t < 14 ? bad[k] : bad[k] - (t - 14) / 3;
+            if (now >= 0 && (t < 4 || t % 3 == 2)) level.destroyBlockProgress(number(k), cracked[k], now);
+            if (now >= 0) continue;
+            level.destroyBlockProgress(number(k), cracked[k], -1);
+            cracked[k] = null;
+        }
+    }
+
     private Vec3 ahead() { return Vec3.directionFromRotation(0, yBodyRot); }
+
+    /** Far back in it, where nobody can be seen any more. */
+    private Vec3 gullet() { return position().add(ahead().scale(0.1)).add(0, 0.3, 0); }
 
     /** The middle of its mouth. */
     Vec3 mouth() { return position().add(ahead().scale(0.75)).add(0, 0.55, 0); }
@@ -185,6 +313,8 @@ public class TheLure extends WildMonster {
             playSound(CoralLife.OPEN.get(), 1.2F, 1);
             BlockState ice = level.getBlockState(getOnPos());
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ice), getX(), getY() + 0.1, getZ(), 40, 0.8, 0.1, 0.8, 0.1);
+            BlockPos under = getOnPos();
+            for (int k = 0; k < 4; k++) crack(under.offset(k == 0 ? 1 : k == 1 ? -1 : 0, 0, k == 2 ? 1 : k == 3 ? -1 : 0), 7);
         }
         entityData.set(HIDDEN, false);
         getNavigation().stop();
@@ -209,7 +339,9 @@ public class TheLure extends WildMonster {
     @Override
     public boolean perform(ServerLevel level) {
         LivingEntity target = getTarget();
-        if (!isHidden() || acts().busy() || errand().busy() || target == null) return false;
+        if (!isHidden() || acts().busy() || errand().busy()) return false;
+        if (target == null) return invite(level);
+        if (guest != null && guest.trusts()) guest.turnTo(Curious.Part.RUN);
         face(target.position());
         caught.clear();
         surface(level, OPEN);
@@ -225,8 +357,11 @@ public class TheLure extends WildMonster {
         if (e.isPassenger() || e.isRemoved()) return false;
         if (e instanceof ItemEntity) return true;
         if (e instanceof Projectile) return e.getDeltaMovement().lengthSqr() > 0.01;
-        return e instanceof LivingEntity who && !who.isSleeping() && Blows.victim(this, who);
+        return e instanceof LivingEntity who && !who.isSleeping() && (mine(who) || Blows.victim(this, who));
     }
+
+    /** The animal that has come of its own accord. */
+    private boolean mine(LivingEntity who) { return guest != null && guest.who == who; }
 
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
@@ -235,13 +370,16 @@ public class TheLure extends WildMonster {
         } else if (act == INHALE) inhale(level, gone);
         else if (act == CHOMP) {
             for (LivingEntity one : caught) hold(level, one);
-            if (gone == 6) {
+            if (gone == SHUT) {
                 playSound(CoralLife.CHOMP.get(), 1.2F, 1);
-                for (LivingEntity one : caught) if (Blows.strike(level, this, one, 1, position(), 0)) Blows.chill(one, 4, this);
+                for (LivingEntity one : caught) {
+                    inside(one, true);
+                    if (!mine(one) && Blows.strike(level, this, one, 1, position(), 0)) Blows.chill(one, 4, this);         // an animal has only been frightened
+                }
             }
         } else if (act == SPIT) {
-            if (gone < 8) for (LivingEntity one : caught) hold(level, one);
-            if (gone == 8) spit(level);
+            if (gone < OUT) for (LivingEntity one : caught) hold(level, one);
+            if (gone == OUT) spit(level);
         } else if (act == GASP || act == CHOKE) {
             if (gone % 14 == 5) {
                 playSound((act == GASP ? CoralLife.GASP : CoralLife.CHOKE).get(), 0.9F, 0.9F + random.nextFloat() * 0.2F);
@@ -257,7 +395,9 @@ public class TheLure extends WildMonster {
         } else if (act == SNAP && gone == 8) {
             playSound(CoralLife.SNAP.get(), 1, 1);
             for (LivingEntity one : Blows.before(this, 2.4, 130)) if (sees(one)) Blows.strike(level, this, one, 0.75, position(), 0.7);
-        } else if (act == SWIM && gone % 6 == 0) {
+        } else if (act == SWIM) {
+            crack(getOnPos(), 5);
+            if (gone % 6 != 0) return;
             playSound(CoralLife.SWIM.get(), 0.6F, 0.8F + random.nextFloat() * 0.3F);
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(getOnPos())), getX(), getY() + 0.05, getZ(), 5, 0.4, 0.02, 0.4, 0.02);
         }
@@ -292,6 +432,7 @@ public class TheLure extends WildMonster {
             if (inside && Math.abs(to.y) < 1.4) {
                 if (e instanceof LivingEntity who) {
                     if (!caught.contains(who)) caught.add(who);
+                    if (mine(who) && guest != null) guest.turnTo(Curious.Part.INSIDE);
                     hold(level, who);
                 } else {
                     swallow(level, e);
@@ -299,7 +440,8 @@ public class TheLure extends WildMonster {
                 }
                 continue;
             }
-            pull(level, e, to, far, strong);
+            if (e instanceof LivingEntity who && mine(who)) tug(level, who, to, far, gone);
+            else pull(level, e, to, far, strong);
         }
         if (!caught.isEmpty()) shut();
     }
@@ -307,6 +449,16 @@ public class TheLure extends WildMonster {
     private void shut() {
         caught.removeIf(who -> !who.isAlive() || who.isRemoved());
         acts().start(CHOMP);
+    }
+
+    /** An animal runs against it with all it has. For a moment it even gets on. Then it stands still, running; and then it goes backward. */
+    private void tug(ServerLevel level, LivingEntity who, Vec3 to, double far, int gone) {
+        Vec3 way = to.multiply(1, 0, 1).normalize();
+        if (!Drift.safe(level, who.position(), way, 1.2)) return;
+        double fast = gone < 12 ? -0.07 : gone < 22 ? 0.02 * Math.sin(gone) : Math.clamp(Math.max((gone - 22) * 0.008, (far - 0.9) / Math.max(4, 56 - gone)), 0, 0.45);
+        who.setDeltaMovement(way.x * fast, who.getDeltaMovement().y, way.z * fast);
+        who.needsSync = true;
+        Drift.spare(level, who);
     }
 
     /** One tick of it. Nobody is ever drawn to where there is no ground, or into lava; and it only pushes, so that walls hold. */
@@ -356,17 +508,31 @@ public class TheLure extends WildMonster {
 
     private void hold(ServerLevel level, LivingEntity who) {
         if (!who.isAlive() || who.isRemoved() || who.level() != level || who.distanceToSqr(this) > 9) return;
-        Vec3 off = mouth().subtract(who.getX(), who.getY() + 0.5, who.getZ());
-        who.setDeltaMovement(Math.clamp(off.x * 0.4, -0.3, 0.3), Math.clamp(off.y * 0.3, -0.1, 0.2), Math.clamp(off.z * 0.4, -0.3, 0.3));
+        Vec3 off = gullet().subtract(who.position());
+        who.setDeltaMovement(Math.clamp(off.x * 0.5, -0.36, 0.36), Math.clamp(off.y * 0.4, -0.1, 0.2), Math.clamp(off.z * 0.5, -0.36, 0.36));
         who.needsSync = true;
         Drift.spare(level, who);
+    }
+
+    /** In its mouth one is not to be seen, and small enough for it. Neither is saved with anybody. */
+    private static void inside(LivingEntity who, boolean in) {
+        AttributeInstance size = who.getAttribute(Attributes.SCALE);
+        if (size != null) {
+            size.removeModifier(SMALL.id());
+            if (in) size.addTransientModifier(SMALL);
+        }
+        who.setInvisible(in || who.hasEffect(MobEffects.INVISIBILITY));
     }
 
     /** Out with all of it, as far away as there is ground. */
     private void spit(ServerLevel level) {
         playSound(CoralLife.SPIT.get(), 1.3F, 1);
         level.sendParticles(ParticleTypes.CLOUD, mouth().x, mouth().y, mouth().z, 24, 0.3, 0.2, 0.3, 0.12);
-        for (LivingEntity one : caught) if (one.isAlive() && !one.isRemoved() && one.distanceToSqr(this) < 16) toss(level, one, 0.75);
+        for (LivingEntity one : caught) {
+            inside(one, false);
+            if (one.isAlive() && !one.isRemoved() && one.distanceToSqr(this) < 16) toss(level, one, 0.75);
+            if (mine(one) && guest != null) guest.turnTo(Curious.Part.HUFF);
+        }
         caught.clear();
     }
 
@@ -384,6 +550,8 @@ public class TheLure extends WildMonster {
     /** Nobody is held any longer than it holds them. */
     private void letGo(ServerLevel level) {
         for (LivingEntity one : caught) {
+            inside(one, false);
+            if (mine(one) && guest != null) guest.turnTo(Curious.Part.HUFF);
             if (one.isRemoved()) continue;
             Drift.spare(level, one);
             one.setDeltaMovement(one.getDeltaMovement().scale(0.2));
@@ -394,6 +562,7 @@ public class TheLure extends WildMonster {
 
     @Override
     public void onActEnd(ServerLevel level, Act act) {
+        if (guest != null && guest.part() == Curious.Part.RUN && act != OPEN && act != INHALE || guest != null && act == INHALE && caught.isEmpty()) guest.turnTo(Curious.Part.HUFF);       // it has got away
         if (act == OPEN) acts().start(INHALE);
         else if (act == INHALE) acts().start(GASP);
         else if (act == CHOMP) acts().start(SPIT);
@@ -409,18 +578,21 @@ public class TheLure extends WildMonster {
         }
     }
 
-    /** To another place: here everybody knows it now. If there is none it stays. */
+    /** To another place: here everybody knows it now. It goes where the next one is and lies down before their feet, as near as it needs; if there is nobody, anywhere. If there is no place it stays. */
     private void swim(ServerLevel level) {
-        for (int go = 0, tried = 0; go < 24 && tried < 3; go++) {
-            double a = random.nextDouble() * Math.PI * 2, far = 6 + random.nextDouble() * 6, x = getX() + Math.cos(a) * far, z = getZ() + Math.sin(a) * far, y = Drift.floor(level, x, getY(), z, 2, 3);
+        LivingEntity next = level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(18, 3, 18), e -> !mine(e) && e != getLastHurtMob() && (Curious.innocent(e) || e instanceof Player p && !p.isCreative() && !p.isSpectator())).stream()
+            .min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        List<BlockPos> beds = new ArrayList<>();
+        for (int go = 0; go < 40 && beds.size() < (next == null ? 3 : 12); go++) {
+            double a = random.nextDouble() * Math.PI * 2, far = 5 + random.nextDouble() * 8, x = getX() + Math.cos(a) * far, z = getZ() + Math.sin(a) * far, y = Drift.floor(level, x, getY(), z, 2, 3);
             if (Double.isNaN(y)) continue;
             BlockPos p = BlockPos.containing(x, y + 0.01, z);
-            if (!bed(level, p)) continue;
-            tried++;
-            if (goThen(Vec3.atBottomCenterOf(p), null, 1, () -> {})) {
-                acts().start(SWIM);
-                return;
-            }
+            if (bed(level, p)) beds.add(p);
+        }
+        if (next != null) beds.sort(Comparator.comparingDouble(p -> Math.abs(Math.sqrt(p.distToCenterSqr(next.position())) - 4.5)));
+        for (int k = 0; k < Math.min(3, beds.size()); k++) if (goThen(Vec3.atBottomCenterOf(beds.get(k)), next == null ? null : next.position(), 1, () -> {})) {
+            acts().start(SWIM);
+            return;
         }
     }
 
@@ -462,12 +634,17 @@ public class TheLure extends WildMonster {
     @Override
     public void die(DamageSource source) {
         if (level() instanceof ServerLevel level) letGo(level);
+        forget();
         super.die(source);
     }
 
     @Override
     public void remove(RemovalReason reason) {
-        if (level() instanceof ServerLevel level) letGo(level);
+        if (level() instanceof ServerLevel level) {
+            letGo(level);
+            for (int k = 0; k < cracked.length; k++) if (cracked[k] != null) level.destroyBlockProgress(number(k), cracked[k], -1);
+        }
+        forget();
         super.remove(reason);
     }
 
@@ -479,6 +656,9 @@ public class TheLure extends WildMonster {
         boolean was = getBbHeight() < 0.8;
         super.tick();
         if (low() != was) refreshDimensions();
+        if (level().isClientSide() && (acts().is(INHALE) || acts().is(OPEN) && acts().gone() > 8)) {                                    // whoever runs and does not get on moves their legs all the same
+            for (Animal one : level().getEntitiesOfClass(Animal.class, getBoundingBox().inflate(REACH, 1.5, REACH), a -> a.position().subtract(position()).normalize().dot(ahead()) > WIDE)) one.walkAnimation.setSpeed(1);
+        }
     }
 
     @Override public boolean isPushable() { return false; }
@@ -490,6 +670,7 @@ public class TheLure extends WildMonster {
         super.addAdditionalSaveData(output);
         if (!bait().isEmpty()) output.store("bait", ItemStack.CODEC, bait());
         output.putInt("content", content);
+        output.putBoolean("strayed", strayed);
     }
 
     @Override
@@ -497,6 +678,7 @@ public class TheLure extends WildMonster {
         super.readAdditionalSaveData(input);
         input.read("bait", ItemStack.CODEC).ifPresent(bait -> entityData.set(BAIT, bait));
         content = input.getIntOr("content", 0);
+        strayed = input.getBooleanOr("strayed", false);
         entityData.set(HIDDEN, true);
     }
 }

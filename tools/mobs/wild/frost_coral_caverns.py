@@ -253,6 +253,7 @@ def the_lure():
     tip.cube((-.5, 26.6, -14.5), (1, 1, 10), old_rod, inflate=.06)
     thread = tip.bone('thread', (0, 27, -14))
     thread.cube((-.5, 24, -14.5), (1, 3, 1), lambda f: f.material(DEEP[6:], grain=.4), inflate=-.24)
+    thread.cube((-.5, 19, -14.5), (1, 4, 1), lambda f: f.material(DEEP[6:], grain=.4), inflate=-.3)       # and on under the lamp, down to what hangs there
     bait = thread.bone('bait', (0, 21, -14))
     lamp = thread.bone('lamp', (0, 23.5, -14))
     lamp.cube((-1, 22.6, -15), (2, 2, 2), lambda f: f.material(ramp('#7fc4b4', '#b7e8d6', '#e2f7ea', n=4), grain=.5, fall=-.8).alpha(210).glow_all())
@@ -273,33 +274,42 @@ def moves_of_the_lure(r):
     a.rot('skull', (0, NONE), (4.2, NONE), (4.8, (-2, 0, 0)), (5.4, NONE), (6, NONE))
     # on its way to another place: the back fin and the rod cut through the ice
     a = r.anim('misc.swim', 1.0, True)
-    a.pos('body', (0, (0, -14, 0)), (1, (0, -14, 0))).wave('body', (0, 4, 0)).wave('tail', (0, 22, 0), phase=.3).rot('rod', (0, (58, 0, 0)), (1, (58, 0, 0))).wave('thread', (12, 0, 10), base=(-30, 0, 0))
+    a.wave('body', (0, .5, 0), base=(0, DOWN + .6, 0), channel='position').wave('body', (0, 5, 0)).wave('tail', (0, 22, 0), phase=.3).wave('rod', (3, 0, 4), base=(-24, 0, 0), phase=.2).wave('thread', (10, 0, 9), base=(52, 0, 0), phase=.35)
     # it comes up, and it opens
     a = r.anim('attack.open', 1.2, 'hold_on_last_frame')
     at(a, (0, DOWN), (.2, DOWN - .6), (.55, .8), (.75, 0), (1.2, 0))
     keep(a, 'skull', (0, NONE), (.3, NONE), (.62, (-22, 0, 0)), (.75, (-14, 0, 0)), (1.12, (GAPE - 6, 0, 0)), (1.2, (GAPE, 0, 0)))
     keep(a, 'jaw', (0, NONE), (.75, NONE), (1.12, (9, 0, 0)), (1.2, (7, 0, 0)))
     keep(a, 'rod', (0, NONE), (.4, (-26, 0, 0)), (.75, (10, 0, 0)), (1.2, (28, 0, 0)))
-    keep(a, 'thread', (0, NONE), (.4, (30, 0, 0)), (.75, (-24, 0, 0)), (1.2, (26, 0, 0)))
+    keep(a, 'thread', (0, NONE), (.4, (30, 0, 0)), (.75, (-24, 0, 0)), (1.2, (50, 0, 0)))
     # the breath. The whole head trembles, and what hangs loose goes toward the mouth
     a = r.anim('attack.inhale', 1.0, True)
     a.wave('skull', (1.8, 0, .8), base=(GAPE, 0, 0), cycles=4, steps=6).wave('jaw', (1.2, 0, 0), base=(7, 0, 0), cycles=4, steps=6, phase=.3)
     a.wave('hump', (.035, .05, .02), base=(1.05, 1.08, 1), channel='scale', cycles=1).wave('rod', (3, 0, 0), base=(28, 0, 0), cycles=3, steps=6).wave('thread', (6, 0, 6), base=(52, 0, 0), cycles=4, steps=6)
     a.wave('tail', (0, 6, 0), cycles=2)
+    # wider still, until they are all the way in; and shut. One sees them go down
     a = r.anim('attack.chomp', .8, 'hold_on_last_frame')
-    keep(a, 'skull', (0, (GAPE, 0, 0)), (.12, (GAPE - 8, 0, 0)), (.26, (-30, 0, 0)), (.38, (-37, 0, 0)), (.55, (-31, 0, 0)), (.8, (-34, 0, 0)))
-    keep(a, 'jaw', (0, (7, 0, 0)), (.26, (-3, 0, 0)), (.8, NONE))
-    keep(a, 'rod', (0, (28, 0, 0)), (.26, (-10, 0, 0)), (.5, (12, 0, 0)), (.8, (4, 0, 0)))
-    # it was not what it wanted
+    keep(a, 'skull', (0, (GAPE, 0, 0)), (.16, (GAPE - 9, 0, 0)), (.28, (GAPE - 9, 0, 0)), (.41, (-5, 0, 0)), (.47, (1, 0, 0)), (.58, (-9, 0, 0)), (.68, (-1, 0, 0)), (.8, (-4, 0, 0)))
+    keep(a, 'jaw', (0, (7, 0, 0)), (.28, (10, 0, 0)), (.41, (-3, 0, 0)), (.55, (3, 0, 0)), (.8, NONE))
+    keep(a, 'body', (0, NONE), (.16, (-4, 0, 0)), (.41, (6, 0, 0)), (.55, (-2, 0, 0)), (.8, NONE))
+    keep(a, 'hump', (0, (1.05, 1.08, 1)), (.41, WHOLE), (.6, (1.16, 1.24, 1.08)), (.8, (1.1, 1.14, 1.04)), channel='scale')
+    keep(a, 'rod', (0, (28, 0, 0)), (.16, (38, 0, 0)), (.41, (-22, 0, 0)), (.56, (18, 0, 0)), (.68, (-4, 0, 0)), (.8, (4, 0, 0)))
+    keep(a, 'thread', (0, (52, 0, 0)), (.3, (60, 0, 0)), (.46, (-40, 0, 0)), (.62, (26, 0, 0)), (.8, (-8, 0, 0)))
+    keep(a, 'tail', (0, NONE), (.41, (0, 24, 0)), (.6, (0, -18, 0)), (.8, NONE))
+    # it was not what it wanted: it thinks about it, it gathers, and out
     a = r.anim('attack.spit', .9, 'hold_on_last_frame')
-    keep(a, 'skull', (0, (-34, 0, 0)), (.3, (-24, 0, 0)), (.42, (GAPE - 14, 0, 0)), (.6, (GAPE - 4, 0, 0)), (.9, (-42, 0, 0)))
-    keep(a, 'body', (0, NONE), (.3, (10, 0, 0)), (.42, (-13, 0, 0)), (.65, (-4, 0, 0)), (.9, NONE))
-    keep(a, 'hump', (0, WHOLE), (.3, (1.12, 1.18, 1.05)), (.45, (.92, .84, .95)), (.9, WHOLE), channel='scale')
+    keep(a, 'skull', (0, (-4, 0, 0)), (.12, (-9, 0, 0)), (.24, (3, 0, 0)), (.32, (3, 0, 0)), (.42, (GAPE - 14, 0, 0)), (.6, (GAPE - 4, 0, 0)), (.9, (-42, 0, 0)))
+    keep(a, 'jaw', (0, NONE), (.32, (-3, 0, 0)), (.42, (10, 0, 0)), (.9, (3, 0, 0)))
+    keep(a, 'body', (0, NONE), (.3, (13, 0, 0)), (.42, (-15, 0, 0)), (.65, (-4, 0, 0)), (.9, NONE))
+    keep(a, 'hump', (0, (1.1, 1.14, 1.04)), (.3, (1.2, 1.3, 1.1)), (.45, (.9, .8, .95)), (.65, (1.04, 1.05, 1)), (.9, WHOLE), channel='scale')
     keep(a, 'rod', (0, (4, 0, 0)), (.3, (-24, 0, 0)), (.45, (34, 0, 0)), (.7, (-8, 0, 0)), (.9, (6, 0, 0)))
+    keep(a, 'thread', (0, (-8, 0, 0)), (.3, (24, 0, 0)), (.45, (-56, 0, 0)), (.7, (24, 0, 0)), (.9, NONE))
     # out of breath: the head sinks, comes up a little with every gasp
     a = r.anim('misc.gasp', 3.0, 'hold_on_last_frame')
     keep(a, 'skull', (0, (-42, 0, 0)), (.5, (-16, 0, 0)), (.9, (-30, 0, 0)), (1.4, (-13, 0, 0)), (1.8, (-25, 0, 0)), (2.3, (-9, 0, 0)), (2.6, (-15, 0, 0)), (3.0, (-3, 0, 0)))
     keep(a, 'body', (0, NONE), (.5, (4, 0, 3)), (1.4, (5, 0, -3)), (2.3, (3, 0, 2)), (3, NONE))
+    keep(a, 'jaw', (0, (3, 0, 0)), (.5, NONE), (.9, (3, 0, 0)), (1.4, NONE), (1.8, (3, 0, 0)), (2.3, NONE), (3, NONE))
+    keep(a, 'hump', (0, WHOLE), (.5, (1.04, .92, 1.02)), (.9, (.98, 1.07, 1)), (1.4, (1.03, .93, 1.02)), (1.8, (.98, 1.05, 1)), (2.3, (1.02, .95, 1)), (3, WHOLE), channel='scale')
     keep(a, 'rod', (0, (6, 0, 0)), (.6, (30, 0, 0)), (1.4, (38, 0, 0)), (2.3, (32, 0, 0)), (3, NONE))
     # something is stuck in it that it cannot spit out
     a = r.anim('misc.choke', 3.2, 'hold_on_last_frame')
@@ -318,8 +328,10 @@ def moves_of_the_lure(r):
     keep(a, 'lamp', (0, WHOLE), (1.4, WHOLE), (1.7, (1.7, 1.7, 1.7)), (2.2, WHOLE), channel='scale')
     keep(a, 'rod', (0, (28, 0, 0)), (.4, NONE), (1.7, (-14, 0, 0)), (2.2, NONE))
     a = r.anim('misc.sink', 1.0, 'hold_on_last_frame')
-    at(a, (0, 0), (.2, 1.2), (1.0, DOWN))
-    keep(a, 'skull', (0, (-3, 0, 0)), (.3, (-8, 0, 0)), (.6, NONE))
+    at(a, (0, 0), (.25, 1.6), (.45, 0), (.9, DOWN - .8), (1.0, DOWN))
+    keep(a, 'body', (0, NONE), (.25, (-3, 0, 0)), (.6, (5, 0, 3)), (.9, NONE), (1, NONE))
+    keep(a, 'skull', (0, (-3, 0, 0)), (.3, (-9, 0, 0)), (.6, NONE), (1, NONE))
+    keep(a, 'rod', (0, NONE), (.3, (10, 0, 0)), (.7, (-20, 0, 0)), (1.0, (-12, 0, 0)))
     # whoever comes too near
     a = r.anim('attack.snap', .8, 'hold_on_last_frame')
     keep(a, 'skull', (0, (-3, 0, 0)), (.3, (-46, 0, 0)), (.38, (-46, 0, 0)), (.48, (3, 0, 0)), (.6, (-3, 0, 0)))
@@ -380,5 +392,5 @@ WORDS = {'item.frostbound.dinner_bell': 'Dinner Bell', 'item.frostbound.dinner_b
 SEEN = [dict(id='house_lights', title='House Lights', text='Stand under Chandelier Jellies when the last one finally lights', icon='frost_coral_chandelier'),
         dict(id='leftovers', title='Leftovers', text='Throw a Lure something to eat', icon='minecraft:cod')]
 TESTS = {'wild_coral_chandelier': 1300, 'wild_coral_chandelier_alone': 100, 'wild_coral_chandelier_low': 100, 'wild_coral_chandelier_hurt': 800, 'wild_coral_jelly_bounces': 400,
-         'wild_coral_lure_catches': 600, 'wild_coral_lure_cover': 400, 'wild_coral_lure_behind': 400, 'wild_coral_lure_fed': 400, 'wild_coral_lure_chokes': 400, 'wild_coral_lure_ledge': 400,
+         'wild_coral_lure_catches': 600, 'wild_coral_lure_guest': 900, 'wild_coral_lure_no_way': 200, 'wild_coral_lure_cover': 400, 'wild_coral_lure_behind': 400, 'wild_coral_lure_fed': 400, 'wild_coral_lure_chokes': 400, 'wild_coral_lure_ledge': 400,
          'wild_coral_lure_dies': 400, 'wild_coral_lure_place': 400}

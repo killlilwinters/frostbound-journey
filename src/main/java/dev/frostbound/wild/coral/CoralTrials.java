@@ -38,6 +38,8 @@ public final class CoralTrials {
         tests.register("wild_coral_lure_chokes", () -> CoralTrials::chokes);
         tests.register("wild_coral_lure_ledge", () -> CoralTrials::ledge);
         tests.register("wild_coral_lure_dies", () -> CoralTrials::dies);
+        tests.register("wild_coral_lure_guest", () -> CoralTrials::guest);
+        tests.register("wild_coral_lure_no_way", () -> CoralTrials::noWay);
         tests.register("wild_coral_lure_place", () -> CoralTrials::place);
     }
 
@@ -187,6 +189,48 @@ public final class CoralTrials {
                 t.assertTrue(Math.abs(before - lure.getHealth() - 6) < 0.1, "It cost it " + (before - lure.getHealth()));
             })
             .thenWaitUntil(() -> t.assertTrue(lure.isHidden(), "It does not go back into the ice"))
+            .thenSucceed();
+    }
+
+    private static boolean asItWas(Pig pig) { return !pig.isInvisible() && Math.abs(pig.getScale() - 1) < 0.01 && pig.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof Curious); }
+
+    /** A pig comes round a wall on its own legs, puts its nose to the thing, and only then the mouth opens. It is swallowed, comes out again as it was, and goes its way. Nothing of it hurts. */
+    private static void guest(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        for (int z = 3; z <= 6; z++) t.setBlock(new BlockPos(7, 2, z), Blocks.STONE);
+        Pig pig = t.spawn(EntityTypes.PIG, new Vec3(10.5, 2, 5.5));
+        TheLure lure = t.spawn(CoralLife.THE_LURE.get(), new Vec3(3.5, 2, 7.5));
+        boolean[] gone = {false};
+        t.onEachTick(() -> {
+            t.assertTrue(pig.getHealth() == pig.getMaxHealth(), "It has hurt a guest");
+            t.assertFalse(pig.isInWall(), "It is inside a block");
+            if (lure.isHidden() && !gone[0]) t.assertTrue(asItWas(pig) || lure.guest() != null, "Something is wrong with it before anything has happened");
+        });
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(lure.onGround() && pig.onGround() && lure.perform(t.getLevel()), "Nobody is curious"))
+            .thenWaitUntil(() -> t.assertTrue(lure.acts().is(TheLure.OPEN), "It does not open: " + lure.guest().part() + " " + pig.distanceTo(lure)))
+            .thenExecute(() -> {
+                gone[0] = true;
+                t.assertTrue(pig.distanceTo(lure) < 2.2, "It has opened, and nobody was there: " + pig.distanceTo(lure));
+            })
+            .thenWaitUntil(() -> t.assertTrue(lure.acts().is(TheLure.INHALE), "It does not breathe in"))
+            .thenExecute(() -> t.assertTrue(pig.distanceTo(lure) > 2.2, "It does not run"))
+            .thenWaitUntil(() -> t.assertTrue(lure.acts().is(TheLure.CHOMP) && pig.isInvisible() && pig.getScale() < 0.6, "It is not swallowed: " + lure.acts().now() + " " + pig.distanceTo(lure)))
+            .thenWaitUntil(() -> t.assertTrue(lure.acts().is(TheLure.GASP) && !pig.isInvisible() && pig.getScale() == 1, "It is not given back"))
+            .thenWaitUntil(() -> t.assertTrue(pig.onGround() && pig.distanceTo(lure) > 2.5, "It is not thrown out"))
+            .thenWaitUntil(() -> t.assertTrue(asItWas(pig) && lure.guest() == null, "It never has enough of it"))
+            .thenSucceed();
+    }
+
+    /** From behind a wall without a gap nobody comes, and nothing begins. */
+    private static void noWay(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        for (int z = 0; z <= 14; z++) for (int y = 2; y <= 4; y++) t.setBlock(new BlockPos(7, y, z), Blocks.GLASS);
+        Pig pig = t.spawn(EntityTypes.PIG, new Vec3(10.5, 2, 7.5));
+        TheLure lure = t.spawn(CoralLife.THE_LURE.get(), new Vec3(3.5, 2, 7.5));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(lure.onGround() && pig.onGround(), "They hang in the air"))
+            .thenExecuteFor(20, () -> t.assertFalse(lure.perform(t.getLevel()) || lure.acts().busy(), "It calls somebody who cannot come"))
             .thenSucceed();
     }
 
