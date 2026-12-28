@@ -39,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
  * <p>Whoever wants to can take the truffle from it now. That works once a day with each pig: it remembers, and digs up nothing more until tomorrow. The ground is not changed by any of this.
  */
 public class TrufflePig extends WildAnimal {
-    static final Act DIG = Act.still("misc.dig", 68), ROLL = Act.still("misc.roll", 60), SET = Act.still("misc.set", 84), CRACK = Act.still("misc.crack", 32), EAT = Act.still("misc.eat", 44), ROBBED = Act.still("misc.robbed", 60);
+    static final Act DIG = Act.still("misc.dig", 68), ROLL = Act.still("misc.roll", 80), SET = Act.still("misc.set", 84), CRACK = Act.still("misc.crack", 48), EAT = Act.still("misc.eat", 44), ROBBED = Act.still("misc.robbed", 60);
     private static final EntityDataAccessor<Boolean> TAKEN = SynchedEntityData.defineId(TrufflePig.class, EntityDataSerializers.BOOLEAN);
     /** How far it follows its nose, and how long a day is. */
     private static final int SMELLS = 12, DAY = 24000;
@@ -127,9 +127,9 @@ public class TrufflePig extends WildAnimal {
                 dust(level, level.getBlockState(BlockPos.containing(nose).below()), nose, 18, 0.2);
             }
         } else if (act == ROLL) {
-            if (gone == 9 || gone == 20 || gone == 31 || gone == 42) {
-                playSound(ChocolateLife.ROLL.get(), 1, 0.8F + gone * 0.006F);
-                dust(level, SweetBlocks.LIQUID_CHOCOLATE.get().defaultBlockState(), river, 16, 0.25);
+            if (gone == 20 || gone == 34 || gone == 44 || gone == 54) {
+                playSound(ChocolateLife.ROLL.get(), 1, 0.8F + gone * 0.005F);
+                dust(level, SweetBlocks.LIQUID_CHOCOLATE.get().defaultBlockState(), river, gone == 20 ? 30 : 14, 0.3);
             }
         } else if (act == SET) {
             if (gone == 36 || gone == 62) playSound(ChocolateLife.GRUNT.get(), 0.8F, 1);

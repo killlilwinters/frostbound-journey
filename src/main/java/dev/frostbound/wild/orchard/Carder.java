@@ -5,6 +5,7 @@ import dev.frostbound.wild.Blows;
 import dev.frostbound.wild.WildMonster;
 import dev.frostbound.wild.patchwork.Falls;
 import java.util.Comparator;
+import java.util.EnumSet;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -34,7 +36,7 @@ public class Carder extends WildMonster {
     private static final double FAR = 7.5, WIDE = 0.45;
     /** There is no blue in the orchard, and its frost is made of sugar. */
     private static final ParticleOptions DUST = new DustParticleOptions(0xDFB1BD, 0.9F), FLUFF = new DustParticleOptions(0xE2D1C1, 0.9F);
-    private static final int BLOWS = 3;
+    private static final int BLOWS = 3, CASTS = 2;
 
     private @Nullable CardedThread thread, top;
     private Vec3 aim = Vec3.ZERO;
@@ -54,6 +56,19 @@ public class Carder extends WildMonster {
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        goalSelector.addGoal(1, new Goal() {                                                                       // as long as somebody spins it stands there and watches
+            { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP)); }
+
+            @Override public boolean canUse() { return admires() && !acts().busy(); }
+            @Override public boolean requiresUpdateEveryTick() { return true; }
+            @Override public void start() { getNavigation().stop(); }
+
+            @Override
+            public void tick() {
+                LivingEntity who = top == null ? null : top.victim();
+                if (who != null) getLookControl().setLookAt(who, 10, 20);
+            }
+        });
         goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0, false) {
             @Override
             protected void checkAndPerformAttack(LivingEntity target) {
@@ -74,14 +89,14 @@ public class Carder extends WildMonster {
     public boolean perform(ServerLevel level) {
         LivingEntity target = getTarget();
         if (target == null || !onGround() || thread() != null || admires() || !ready(target)) return false;
-        face(target.position());
         aim = target.position();
         acts().start(COMB);
         return true;
     }
 
+    /** A good part of the way round towards it, once a tick. */
     private void face(Vec3 to) {
-        float yaw = (float) (Mth.atan2(to.z - getZ(), to.x - getX()) * Mth.RAD_TO_DEG) - 90;
+        float yaw = Mth.rotLerp(0.4F, yBodyRot, (float) (Mth.atan2(to.z - getZ(), to.x - getX()) * Mth.RAD_TO_DEG) - 90);
         setYRot(yaw);
         yBodyRot = yHeadRot = yaw;
     }
@@ -92,7 +107,8 @@ public class Carder extends WildMonster {
         if (act == COMB) comb(level, gone);
         else if (act == HOOK) {
             if (gone == 0) playSound(OrchardLife.SWING.get(), 1, 0.7F);
-            if (gone == 3) hook(level);
+            if (gone == CASTS) hook(level);
+            if (gone == CASTS + CardedThread.FLIES && thread() != null) bites(level, thread());
         } else if (act == WIND) wind(level, gone);
         else if (act == SNARLED) {
             if (gone == 1) playSound(OrchardLife.SNARL.get(), 1, 0.8F);
@@ -121,7 +137,7 @@ public class Carder extends WildMonster {
         }
     }
 
-    /** The first one on that line, if nothing is in between. */
+    /** It throws a thread at the first one on that line, if nothing is in between. */
     private void hook(ServerLevel level) {
         Vec3 way = Vec3.directionFromRotation(0, yBodyRot);
         LivingEntity one = Blows.around(this, position(), FAR, 3).stream().filter(e -> {
@@ -130,11 +146,16 @@ public class Carder extends WildMonster {
             return ahead > 0 && to.subtract(way.scale(ahead)).horizontalDistance() < WIDE + e.getBbWidth() / 2 && !e.isPassenger() && !e.isSleeping() && hasLineOfSight(e);
         }).min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
         if (one == null) return;
-        Falls.hurt(level, this, one, 0.4);
-        if (!one.isAlive()) return;
         blows = 0;
         thread = new CardedThread(level, this, one);
         level.addFreshEntity(thread);
+    }
+
+    /** It has got there, and it has a hook. */
+    private void bites(ServerLevel level, CardedThread thread) {
+        LivingEntity one = thread.victim();
+        if (one == null) return;
+        Falls.hurt(level, this, one, 0.4);
         playSound(OrchardLife.HOOK.get(), 1, 1);
         level.sendParticles(FLUFF, one.getX(), one.getY() + 0.9, one.getZ(), 12, 0.3, 0.3, 0.3, 0);
     }
