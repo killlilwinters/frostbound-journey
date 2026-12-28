@@ -65,6 +65,8 @@ public class Thunderray extends WildMonster {
     /** In which tick of the lash the tail comes down, and how far behind it that is. */
     static final int STRIKE = 22;
     private static final double TAIL = 3.3, STING = 1.7;
+    /** In which tick of the setting down it tips over to one side. */
+    static final int OFF = 12;
     /** For how long it weighs up whoever sits on it, how long it takes to rise, and the round. */
     static final int WEIGHS = 22, RISES = 24, ROUND = 84;
     /** How long a hole stays, at most. */
@@ -81,6 +83,8 @@ public class Thunderray extends WildMonster {
     private int carried, hits, content;
     private boolean paid;
     private double breachFrom;
+    /** How high it lay when it set out to go down again, as long as it is on its way; otherwise not a number. */
+    private double dives = Double.NaN;
 
     /** For the client: its shadow, see ReefsLooks. */
     float[] ground = new float[0];
@@ -149,6 +153,7 @@ public class Thunderray extends WildMonster {
         BlockPos under = target == null ? null : standing(target);
         if (under == null || rider != null || !new Cloud.Eye(level).natural(under)) return false;
         settle(level);
+        dives = Double.NaN;
         acts().start(SHADOW);
         bowl = under;
         return true;
@@ -235,8 +240,8 @@ public class Thunderray extends WildMonster {
         else if (act == RAIN) rain(level, gone);
         else if (act == CARRY) carry(level);
         else if (act == SET_DOWN) {
-            glide(shore == null ? position() : shore.add(0, 0.1, 0), 0.3);
-            if (gone == 12) setDown(level);
+            glide(shore == null ? position() : shore.add(0, 0.1, 0), 0.12);
+            if (gone == OFF) setDown(level);
         } else if (act == STRANDED) {
             setDeltaMovement(Vec3.ZERO);
             if (gone % 16 == 5) {
@@ -330,7 +335,7 @@ public class Thunderray extends WildMonster {
         Vec3 middle = Vec3.atBottomCenterOf(bowl).add(0, 1 + HOVER, 0);
         int t = carried - WEIGHS - RISES;
         if (t < 0) {
-            glide(middle, 0.35);
+            glide(middle, Math.min(0.42, 0.06 + 0.03 * (carried - WEIGHS)));                                             // slowly at first: there is somebody on it
             return;
         }
         if (t < ROUND && hits < 3) {
@@ -344,7 +349,7 @@ public class Thunderray extends WildMonster {
             return;
         }
         Vec3 to = shore == null ? middle : shore.add(0, 0.4, 0);
-        glide(to, 0.5);
+        glide(to, Math.clamp(position().distanceTo(to) * 0.16, 0.1, 0.5));
         if (position().distanceToSqr(to) < 0.4) acts().start(SET_DOWN);
     }
 
@@ -382,11 +387,59 @@ public class Thunderray extends WildMonster {
 
     private void setDown(ServerLevel level) {
         LivingEntity one = rider;
-        if (one != null) setAshore(one);
+        if (one != null) tipOff(level, one);
         if (paid) {
             content = 2400;
             setTarget(null);
         }
+    }
+
+    /** Over the edge of it, in a small arc, onto the ground beside it. Only if there is nowhere to stand there it puts them where it lies itself. */
+    private void tipOff(ServerLevel level, LivingEntity one) {
+        Vec3 to = beside(level, one);
+        if (to == null) {
+            setAshore(one);
+            return;
+        }
+        rider = null;
+        if (one.getVehicle() == this) one.stopRiding();
+        Falls.spare(level, one);
+        Vec3 way = to.subtract(one.position());
+        double up = 0.36, high = up, goes = 1, far = 1;
+        for (int k = 1; k < 20 && high > way.y; k++) {                                                                // how far one gets in the time it takes to come down there
+            up = (up - 0.08) * 0.98;
+            high += up;
+            goes *= 0.91;
+            far += goes;
+        }
+        one.setDeltaMovement(way.x / far, 0.36, way.z / far);
+        one.needsSync = true;
+    }
+
+    /** The nearest place where one stands on firm ground and not in it, and not in the hole either. */
+    private @Nullable Vec3 beside(ServerLevel level, LivingEntity one) {
+        Vec3 best = null;
+        double least = 99;
+        for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) {
+            Vec3 at = Vec3.atBottomCenterOf(blockPosition()).add(x, 0, z);
+            if (covers(at, one.getBbWidth() / 2 + 0.1) || bowl != null && Vec3.atBottomCenterOf(bowl).subtract(at).horizontalDistance() < DEEP + 1.4) continue;
+            double far = at.subtract(position()).horizontalDistance() + (side(at) < 0 ? 0.6 : 0);                       // to its left is where it tips
+            if (far >= least) continue;
+            Vec3 there = footing(level, at.x, shore == null ? getY() : shore.y, at.z, one);
+            if (there == null || Math.abs(there.y - getY()) > 1.3 || !level.noCollision(one.getDimensions(Pose.STANDING).makeBoundingBox(position().lerp(there, 0.5).add(0, 0.9, 0)))) continue;
+            best = there;
+            least = far;
+        }
+        return best;
+    }
+
+    private double side(Vec3 at) { return at.subtract(position()).dot(Vec3.directionFromRotation(0, getYRot() - 90)); }
+
+    /** Does it lie there, as seen from above? Its body with the head, the thick part of its wings, their ends, and its tail. */
+    boolean covers(Vec3 at, double more) {
+        double ahead = at.subtract(position()).dot(Vec3.directionFromRotation(0, getYRot())), side = Math.abs(side(at));
+        return side < 0.6 + more && ahead > -1 - more && ahead < 1.95 + more || side < 1.35 + more && Math.abs(ahead) < 0.9 + more || side < 2.5 + more && Math.abs(ahead) < 0.65 + more
+            || side < 0.2 + more && ahead < 0 && ahead > -3.8 - more;
     }
 
     /** Off its back, and with both feet on the ground. */
@@ -452,8 +505,9 @@ public class Thunderray extends WildMonster {
         } else if (act == CARRY) acts().start(SET_DOWN);
         else if (act == SET_DOWN) {
             if (bowl != null) Cloud.release(level, bowl);
-            if (!paid) acts().start(STRANDED);
-        }
+            if (paid) dives = getY();
+            else acts().start(STRANDED);
+        } else if (act == STRANDED) dives = getY();
     }
 
     // ------------------------------------------------------------------------- it swims
@@ -482,6 +536,10 @@ public class Thunderray extends WildMonster {
 
     /** Round and round, below the ground. One sees the shadow. */
     private void swim(ServerLevel level) {
+        if (!Double.isNaN(dives)) {
+            dive(level);
+            return;
+        }
         LivingEntity target = getTarget();
         Vec3 middle = target != null && near(target) ? target.position().subtract(0, 1, 0) : Vec3.atBottomCenterOf(home);
         double a = Math.atan2(getZ() - middle.z, getX() - middle.x) + 0.35, r = target != null ? 6 : 9;
@@ -490,6 +548,19 @@ public class Thunderray extends WildMonster {
         setDeltaMovement(getDeltaMovement().scale(0.9).add(want.scale(0.1)));
         point(7);
         if (target == null && content <= 0 && tickCount % 20 == 0 && random.nextInt(24) == 0 && level.hasNearbyAlivePlayer(getX(), home.getY(), getZ(), 40)) breach(level);
+    }
+
+    /** Head first into the cloud it lies on, as a whale goes down: what sticks out longest is its tail. */
+    private void dive(ServerLevel level) {
+        Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
+        double down = Math.max(-0.26, getDeltaMovement().y - 0.016);
+        setDeltaMovement(ahead.x * 0.17, down, ahead.z * 0.17);
+        yBodyRot = yHeadRot = getYRot();
+        setXRot(Mth.approachDegrees(getXRot(), 56, 5));
+        if (tickCount % 2 == 0 && getY() < dives) level.sendParticles(ParticleTypes.CLOUD, getX(), dives + 0.1, getZ(), 5, 0.9, 0, 0.9, 0.03);
+        double deep = dives - getY();
+        if (deep > 0.8 && deep + down <= 0.8) playSound(ReefsLife.REGROW.get(), 1.2F, 0.6F);
+        if (deep > 3.8) dives = Double.NaN;
     }
 
     /** It used to do that when there were people waiting. Only where there is nothing but cloud and sky before it. */

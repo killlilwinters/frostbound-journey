@@ -208,6 +208,8 @@ public final class ReefsTrials {
                 t.assertTrue(pig.getHealth() < pig.getMaxHealth() && pig.getMaxHealth() - pig.getHealth() < 8, "It costs " + (pig.getMaxHealth() - pig.getHealth()));
             })
             .thenWaitUntil(() -> t.assertTrue(pig.onGround() && t.relativeVec(pig.position()).y >= 1.9, "They are not on firm ground: " + t.relativeVec(pig.position())))
+            .thenExecute(() -> t.assertFalse(it.covers(pig.position(), 0), "It has put them down where it lies itself: " + t.relativeVec(pig.position()) + ", it lies at " + t.relativeVec(it.position())))
+            .thenWaitUntil(() -> t.assertTrue(t.relativeVec(it.position()).y < -1, "It never goes down again: " + t.relativeVec(it.position())))
             .thenWaitUntil(() -> same(t, was))
             .thenSucceed();
     }
@@ -409,12 +411,20 @@ public final class ReefsTrials {
             })
             .thenWaitUntil(() -> t.assertTrue(p.getVehicle() == null, "It never sets them down"))
             .thenExecute(() -> {
-                Vec3 at = t.relativeVec(p.position());
+                Vec3 to = p.position(), goes = p.getDeltaMovement();                                                  // there is no client behind them that would do the falling
+                t.assertTrue(goes.y > 0.2, "They do not hop off: " + goes);
+                for (int k = 0; k < 40 && t.relativeVec(to).y > 2.02; k++) {
+                    to = to.add(goes);
+                    goes = new Vec3(goes.x * 0.91, (goes.y - 0.08) * 0.98, goes.z * 0.91);
+                }
+                Vec3 at = t.relativeVec(new Vec3(to.x, Math.max(to.y, t.absoluteVec(new Vec3(0, 2, 0)).y), to.z));
+                t.assertFalse(it.covers(to, 0), "It has put them down where it lies itself: " + at);
                 t.assertTrue(p.getHealth() == p.getMaxHealth(), "It stings although they have paid");
                 t.assertTrue(at.y > 1.9 && at.y < 2.1 && t.getBlockState(BlockPos.containing(at.x, 1, at.z)).isSolidRender(), "They do not stand on firm ground: " + at);
                 t.assertFalse(it.canAttack(p), "It has already forgotten");
                 CitadelTests.leave(p);
             })
+            .thenWaitUntil(() -> t.assertTrue(t.relativeVec(it.position()).y < -1, "It stays where it lies: " + t.relativeVec(it.position())))
             .thenSucceed();
     }
 
