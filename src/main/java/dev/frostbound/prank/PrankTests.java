@@ -82,7 +82,7 @@ final class PrankTests {
             this.player.setYHeadRot(yaw);
             if (goblin == null) {
                 t.assertTrue(Pranks.now(this.player).equals(FrostboundCommands.text("prank.start")), "Nobody comes");
-                goblin = t.getLevel().getEntitiesOfClass(SnowballGoblin.class, this.player.getBoundingBox().inflate(32)).getFirst();
+                goblin = t.getLevel().getEntitiesOfClass(SnowballGoblin.class, this.player.getBoundingBox().inflate(32), one -> one.pranking() && !one.shouldBeSaved()).getFirst();
             }
             this.goblin = goblin;
             t.onEachTick(this::watch);
