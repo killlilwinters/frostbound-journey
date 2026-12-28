@@ -174,6 +174,10 @@ public class SnufferBell extends Entity implements GeoEntity {
 
     /** It follows for a moment, slower than one walks, and then it stays where it is. */
     private void hover(ServerLevel level) {
+        if (Double.isNaN(ground(level, new Vec3(getX(), ground + 0.6, getZ()), this))) {                          // somebody has put a roof over their head after all
+            back(false);
+            return;
+        }
         if (gone <= FOLLOWS && !lost(level)) {
             Vec3 to = victim.position().subtract(position()).multiply(1, 0, 1);
             Vec3 next = position().add(to.length() > FASTER ? to.normalize().scale(FASTER) : to);

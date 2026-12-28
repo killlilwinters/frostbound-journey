@@ -54,6 +54,8 @@ public final class WaxwoodTrials {
         tests.register("wild_waxwood_bell_friend", () -> t -> letsGo(t, one -> one.bell().hurtServer(t.getLevel(), t.getLevel().damageSources().mobAttack(person(t, new Vec3(12.5, 2, 12.5))), 1)));
         tests.register("wild_waxwood_bell_light", () -> t -> letsGo(t, one -> placed(t, new BlockPos(9, 2, 10))));
         tests.register("wild_waxwood_bell_player", () -> WaxwoodTrials::bellPlayer);
+        tests.register("wild_waxwood_candle_gone", () -> WaxwoodTrials::candleGone);
+        tests.register("wild_waxwood_bell_roof_late", () -> WaxwoodTrials::bellRoofLate);
     }
 
     private static boolean burns(GameTestHelper t, BlockPos p) { return t.getBlockState(p).getValueOrElse(BlockStateProperties.LIT, false); }
@@ -356,6 +358,38 @@ public final class WaxwoodTrials {
                 CitadelTests.leave(player);
                 t.assertTrue(times.getFirst()[0] <= SnufferBell.HEAVES + 5, "It takes " + times.getFirst()[0]);
             })
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------- what they need is taken away
+    /** Somebody takes the candle away while he raises his pole. */
+    private static void candleGone(GameTestHelper t) {
+        TheSnuffer one = hunter(t);
+        t.setBlock(CANDLE, lit(Blocks.CANDLE));
+        t.startSequence()
+            .thenWaitUntil(() -> {
+                if (one.onGround() && !one.acts().busy() && !one.errand().busy()) one.goesToALight(t.getLevel());
+                t.assertTrue(one.acts().is(TheSnuffer.SNUFF), "He does not get there");
+            })
+            .thenExecute(() -> t.setBlock(CANDLE, Blocks.AIR))
+            .thenIdle(10)
+            .thenExecute(() -> t.assertTrue(!one.acts().is(TheSnuffer.SNUFF) && one.lights() == 0, "He puts out the air"))
+            .thenSucceed();
+    }
+
+    /** It hangs over somebody already, and they get a block over their head in time: it goes home. */
+    private static void bellRoofLate(GameTestHelper t) {
+        TheSnuffer one = hunter(t);
+        Villager victim = person(t, new Vec3(8.5, 2, 7.5));
+        one.setTarget(victim);
+        t.onEachTick(() -> t.assertFalse(SnufferBell.isHeld(victim) || victim.getHealth() < victim.getMaxHealth(), "It comes down through a roof"));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.bell() != null && one.bell().state() == SnufferBell.HOVER && one.bell().gone() > SnufferBell.FOLLOWS, "It does not hang over anybody"))
+            .thenExecute(() -> {
+                t.setBlock(new BlockPos(8, 4, 7), Blocks.SPRUCE_PLANKS);
+                one.setTarget(null);
+            })
+            .thenWaitUntil(() -> t.assertTrue(one.bell() == null && !one.hookIsEmpty() && !one.acts().busy(), "It does not come back"))
             .thenSucceed();
     }
 }

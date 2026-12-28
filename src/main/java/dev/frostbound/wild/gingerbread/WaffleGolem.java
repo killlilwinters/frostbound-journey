@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Shearable;
@@ -105,6 +106,21 @@ public class WaffleGolem extends WildAnimal implements Shearable {
         setYRot(toward.toYRot());
         yBodyRot = yHeadRot = getYRot();
         acts().start(SNIFF);
+    }
+
+    /** As long as it has to do with the spring it stands at the brim of it. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        BlockPos bank = BlockPos.containing(brim).below();
+        return super.goesOn(level, act, gone) && (act == EAT || act == GROW || act == MEND || level.getBlockState(bank).isFaceSturdy(level, bank, Direction.UP));
+    }
+
+    /** After a blow what is off takes its time to grow back. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt) growsIn = Math.max(growsIn, 200);
+        return hurt;
     }
 
     @Override

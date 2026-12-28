@@ -1,5 +1,6 @@
 package dev.frostbound.wild.chocolate;
 
+import dev.frostbound.wild.Act;
 import dev.frostbound.sweet.SweetBlocks;
 import dev.frostbound.wild.WildTests;
 import java.util.function.Consumer;
@@ -36,6 +37,9 @@ public final class ChocolateTrials {
         tests.register("wild_chocolate_unset_pickaxe", () -> ChocolateTrials::pickaxe);
         tests.register("wild_chocolate_cast_opens", () -> ChocolateTrials::opens);
         tests.register("wild_chocolate_unset_dies", () -> ChocolateTrials::dies);
+        tests.register("wild_chocolate_pig_dug_away", () -> t -> disturbed(t, TrufflePig.DIG));
+        tests.register("wild_chocolate_pig_drained", () -> t -> disturbed(t, TrufflePig.ROLL));
+        tests.register("wild_chocolate_unset_softens", () -> ChocolateTrials::softens);
     }
 
     // ------------------------------------------------------------------------------------------- the pig
@@ -310,6 +314,52 @@ public final class ChocolateTrials {
             .thenExecute(() -> one.kill(t.getLevel()))
             .thenIdle(3)
             .thenExecute(() -> t.assertTrue(!ChocolateCast.holds(pig) && t.getLevel().getEntitiesOfClass(ChocolateCast.class, pig.getBoundingBox().inflate(3)).isEmpty(), "It still stands in it"))
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------- what they need is taken away
+    /** The ground before its nose while it digs, or the river while it bathes. */
+    private static void disturbed(GameTestHelper t, Act when) {
+        river(t);
+        TrufflePig pig = t.spawn(ChocolateLife.TRUFFLE_PIG.get(), new BlockPos(8, 2, 7));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(pig.onGround(), "It hangs in the air"))
+            .thenExecute(() -> t.assertTrue(pig.perform(t.getLevel()), "It smells nothing"))
+            .thenWaitUntil(() -> t.assertTrue(pig.acts().is(when) && pig.acts().gone() > 5, "It never comes to that"))
+            .thenExecute(() -> {
+                BlockPos at = t.relativePos(pig.blockPosition());
+                for (int z = 2; z <= 12; z++) {
+                    if (when == TrufflePig.ROLL) t.setBlock(new BlockPos(11, 1, z), Blocks.STONE);
+                    else if (z != at.getZ()) t.setBlock(new BlockPos(at.getX(), 1, z), Blocks.AIR);
+                }
+            })
+            .thenIdle(10)
+            .thenExecute(() -> t.assertFalse(pig.acts().busy() || pig.lies(), "It goes on: " + pig.acts().now()))
+            .thenSucceed();
+    }
+
+    /** Somebody stays within his reach all the time. He gets soft again all the same. */
+    private static void softens(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        Pig pig = somebody(t, new Vec3(9, 2, 7.5));
+        TheUnset one = unset(t, new Vec3(7.5, 2, 7.5), pig);
+        int[] struck = {0};
+        long[] since = {0};
+        t.onEachTick(() -> {
+            if (!one.isAlive()) return;
+            pig.setHealth(40);
+            pig.setPos(one.position().add(Vec3.directionFromRotation(0, one.yBodyRot).scale(1.4)));
+            if (one.acts().is(TheUnset.SMASH) && one.acts().gone() == 22) struck[0]++;
+        });
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It hangs in the air"))
+            .thenExecute(() -> {
+                one.freeze(t.getLevel());
+                since[0] = t.getTick();
+            })
+            .thenWaitUntil(() -> t.assertTrue(struck[0] >= 2, "He does not strike"))
+            .thenWaitUntil(() -> t.assertTrue(!one.isCold(), "He stays hard as long as somebody is there"))
+            .thenExecute(() -> t.assertTrue(t.getTick() - since[0] < TheUnset.HARD + 45, "He has stayed hard for " + (t.getTick() - since[0])))      // the last blow he finishes
             .thenSucceed();
     }
 }

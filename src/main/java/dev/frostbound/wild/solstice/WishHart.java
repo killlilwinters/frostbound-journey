@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -51,7 +52,7 @@ import org.jspecify.annotations.Nullable;
  * <p>When Santa is free the light carries the letters by itself again. Then the hart goes up with nothing and comes down with the answers.
  *
  * <p>It never flies: on its way each tick says where it is in the next one, and nothing about that is saved. If anything interrupts it, it is an animal in the air again, and those of its kind sink as slowly as a feather and are never hurt by it.
- * What somebody has given it is saved with it and falls to the ground if it dies.
+ * What somebody has given it is saved with it and falls to the ground if it dies or is struck.
  *
  * <p>It does not run from whoever strikes it, and does not strike back. It looks at them, and its light goes out for a minute.
  */
@@ -70,6 +71,8 @@ public class WishHart extends WildAnimal {
     /** So many ticks lie between two answers for the same player: three days. */
     static final long PATIENCE = 72_000;
     private static final int DARK = 1200;
+    /** For so long after a blow it begins nothing of itself: five minutes. Whoever hands it a letter does not have to wait for that. */
+    private static final int LETS_BE = 6000;
     /** So far before it are its antlers when it bows to the ground. */
     private static final double BOWS = 1.6;
     private static final double SEES = 24;
@@ -133,7 +136,7 @@ public class WishHart extends WildAnimal {
     private double gone;
     private Vec3 aside = Vec3.ZERO;
     private @Nullable RisenLetter lies;
-    private int dark;
+    private int dark, struckAt = -LETS_BE;
     /** Whether Santa is free. The world knows that; only a test says it itself. */
     @Nullable Boolean free;
 
@@ -250,6 +253,32 @@ public class WishHart extends WildAnimal {
         lies = null;
     }
 
+    /** On its way round the light it needs the light. */
+    @Override public boolean goesOn(ServerLevel level, Act act, int gone) { return super.goesOn(level, act, gone) && (!climbs() || SolsticeLife.light(level, BlockPos.containing(way.foot()), 3) != null); }
+
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        super.brokenOff(level, act);
+        lose(level);
+    }
+
+    /** What it was to carry up it does not carry up now. A letter from the snow is gone with the wind; what somebody has given it falls to the ground, and they may ask again. An answer it keeps: that is for somebody. */
+    private void lose(ServerLevel level) {
+        if (letter() != FOUND && letter() != GIVEN) return;
+        letter(NOTHING);
+        Vec3 at = crown();
+        level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.PAPER), at.x, at.y, at.z, 6, 0.2, 0.1, 0.2, 0.03);
+        giveBack(level);
+        wisher = null;
+    }
+
+    private void giveBack(ServerLevel level) {
+        if (given.isEmpty()) return;
+        spawnAtLocation(level, given);
+        given = ItemStack.EMPTY;
+        if (wisher != null && level.getServer().getPlayerList().getPlayer(wisher) instanceof ServerPlayer one) one.removeData(SolsticeLife.WISHED);
+    }
+
     private boolean setOut(Way there) {
         Vec3 start = there.at(0);
         return goThen(start, start.add(there.ahead(0)), () -> {
@@ -260,7 +289,7 @@ public class WishHart extends WildAnimal {
         });
     }
 
-    @Override protected boolean inTheMood() { return !isDim() && super.inTheMood(); }
+    @Override protected boolean inTheMood() { return !isDim() && tickCount - struckAt >= LETS_BE && super.inTheMood(); }
 
     /** With a letter on its head it does not wait long before it tries again. */
     @Override protected int urge() { return asked() ? 4 : super.urge(); }
@@ -485,12 +514,15 @@ public class WishHart extends WildAnimal {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
-        if (!hurt || !isAlive() || !(source.getEntity() instanceof LivingEntity)) return hurt;
+        if (!hurt || !isAlive()) return hurt;
+        letItBe();
+        lose(level);
+        struckAt = tickCount;
+        if (!(source.getEntity() instanceof LivingEntity)) return true;
         if (!isDim()) playSound(SolsticeLife.DIM.get(), 0.9F, 1);
         dark = DARK;
         entityData.set(DIMMED, true);
         errand().forget();
-        letItBe();
         getNavigation().stop();
         if (onGround() && letter() == NOTHING) acts().start(LOOK);
         return true;
@@ -500,10 +532,7 @@ public class WishHart extends WildAnimal {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean byPlayer) {
         super.dropCustomDeathLoot(level, source, byPlayer);
-        if (given.isEmpty()) return;
-        spawnAtLocation(level, given);
-        given = ItemStack.EMPTY;
-        if (wisher != null && level.getServer().getPlayerList().getPlayer(wisher) instanceof ServerPlayer one) one.removeData(SolsticeLife.WISHED);
+        giveBack(level);
     }
 
     @Override public boolean removeWhenFarAway(double distance) { return given.isEmpty() && letter() != ANSWER && super.removeWhenFarAway(distance); }

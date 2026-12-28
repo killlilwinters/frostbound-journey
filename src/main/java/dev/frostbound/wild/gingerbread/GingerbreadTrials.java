@@ -1,5 +1,6 @@
 package dev.frostbound.wild.gingerbread;
 
+import net.minecraft.sounds.SoundSource;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.registry.ModEffects;
 import dev.frostbound.wild.Act;
@@ -35,6 +36,10 @@ public final class GingerbreadTrials {
         tests.register("wild_gingerbread_stale_stamped", () -> GingerbreadTrials::staleStamped);
         tests.register("wild_gingerbread_stale_steps_aside", () -> GingerbreadTrials::staleStepsAside);
         tests.register("wild_gingerbread_stale_dies", () -> GingerbreadTrials::staleDies);
+        tests.register("wild_gingerbread_golem_bank", () -> GingerbreadTrials::golemBank);
+        tests.register("wild_gingerbread_golem_mend", () -> GingerbreadTrials::golemMend);
+        tests.register("wild_gingerbread_stale_ledge", () -> GingerbreadTrials::staleLedge);
+        tests.register("wild_gingerbread_stale_falls", () -> GingerbreadTrials::staleFalls);
     }
 
     // ------------------------------------------------------------------------------------------- the golem
@@ -220,6 +225,75 @@ public final class GingerbreadTrials {
             .thenExecute(() -> man.kill(t.getLevel()))
             .thenIdle(3)
             .thenExecute(() -> t.assertTrue(crumbs(t, man).isEmpty(), "Its pieces go on without it"))
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------- disturbed
+    /** The brim it stands on is dug away while it dips. It is over, and what is off grows back later. */
+    private static void golemBank(GameTestHelper t) {
+        WildTests.floor(t, ModBlocks.WAFER_BLOCK.get());
+        t.setBlock(new BlockPos(11, 1, 7), ModBlocks.HOT_COCOA.get());
+        WaffleGolem golem = t.spawn(GingerbreadLife.WAFFLE_GOLEM.get(), new BlockPos(8, 2, 7));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(golem.onGround(), "It hangs in the air"))
+            .thenExecute(() -> t.assertTrue(golem.perform(t.getLevel()), "It sees no spring"))
+            .thenWaitUntil(() -> t.assertTrue(golem.acts().is(WaffleGolem.DIP) && golem.acts().gone() > 5, "It does not dip"))
+            .thenExecute(() -> t.setBlock(t.relativePos(golem.blockPosition()).below(), Blocks.AIR))
+            .thenIdle(10)
+            .thenExecute(() -> t.assertFalse(golem.acts().busy(), "It dips on in the air: " + golem.acts().now()))
+            .thenWaitUntil(() -> t.assertTrue(golem.missing() == 0 && !golem.acts().busy(), "It is never whole again"))
+            .thenSucceed();
+    }
+
+    /** Struck while a corner grows back: it does not begin again in the next moment. */
+    private static void golemMend(GameTestHelper t) {
+        WildTests.floor(t, ModBlocks.WAFER_BLOCK.get());
+        WaffleGolem golem = t.spawn(GingerbreadLife.WAFFLE_GOLEM.get(), new BlockPos(7, 2, 7));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(golem.onGround(), "It hangs in the air"))
+            .thenExecute(() -> {
+                golem.shear(t.getLevel(), SoundSource.PLAYERS, new ItemStack(Items.SHEARS));
+                golem.growsIn = 5;
+            })
+            .thenWaitUntil(() -> t.assertTrue(golem.acts().is(WaffleGolem.MEND) && golem.acts().gone() > 3, "Nothing grows back"))
+            .thenExecute(() -> golem.hurtServer(t.getLevel(), t.getLevel().damageSources().magic(), 1))
+            .thenExecuteFor(60, () -> t.assertFalse(golem.acts().busy(), "It begins again at once"))
+            .thenExecute(() -> t.assertTrue(golem.missing() != 0, "It is whole all the same"))
+            .thenSucceed();
+    }
+
+    /** It embraces somebody at the edge of a drop, and does not let go of them over it. */
+    private static void staleLedge(GameTestHelper t) {
+        for (int x = 1; x <= 8; x++) for (int z = 4; z <= 10; z++) t.setBlock(new BlockPos(x, 3, z), ModBlocks.WAFER_BLOCK.get());
+        Pig pig = somebody(t, new Vec3(7.9, 4, 7.5));
+        StaleMan man = t.spawn(GingerbreadLife.STALE_MAN.get(), new Vec3(6.5, 4, 7.5));
+        t.onEachTick(() -> t.assertTrue(t.relativeVec(pig.position()).y > 3.5, "Somebody has been pushed over the edge"));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(man.onGround() && pig.onGround(), "It hangs in the air"))
+            .thenExecute(() -> {
+                Vec3 to = pig.position().subtract(man.position());
+                float yaw = (float) Math.toDegrees(Math.atan2(to.z, to.x)) - 90;
+                man.setTarget(pig);
+                man.setYRot(yaw);
+                man.yBodyRot = man.yHeadRot = yaw;
+                man.acts().start(StaleMan.EMBRACE);
+            })
+            .thenWaitUntil(() -> t.assertTrue(pig.getHealth() < 40, "It has embraced nobody"))
+            .thenWaitUntil(() -> t.assertFalse(man.acts().is(StaleMan.EMBRACE), "It never lets go"))
+            .thenExecute(man::discard)                                                                            // what it does with its bare hands afterward is not the question here
+            .thenIdle(30)
+            .thenSucceed();
+    }
+
+    /** The ground gives way under the heap while it waits for its pieces. It gets up all the same, and does not walk about as a heap. */
+    private static void staleFalls(GameTestHelper t) {
+        WildTests.floor(t, ModBlocks.WAFER_BLOCK.get());
+        StaleMan man = man(t, somebody(t, new Vec3(9.5, 2, 7.5)));
+        t.onEachTick(() -> t.assertFalse(man.isHeap() && !man.acts().busy(), "It stays a heap"));
+        apart(t, man)
+            .thenWaitUntil(() -> t.assertTrue(man.acts().is(StaleMan.GATHER), "It does not wait for its pieces"))
+            .thenExecute(() -> man.setPos(man.position().add(0, 3.5, 0)))
+            .thenWaitUntil(() -> t.assertTrue(man.acts().is(StaleMan.RISE) && !man.isHeap(), "It never gets up"))
             .thenSucceed();
     }
 }

@@ -5,6 +5,7 @@ import dev.frostbound.wild.Act;
 import dev.frostbound.wild.Blows;
 import dev.frostbound.wild.Errand;
 import dev.frostbound.wild.WildMonster;
+import dev.frostbound.wild.glacier.Footing;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -211,6 +212,7 @@ public class StaleMan extends WildMonster {
             }
         } else if (gone == OPEN || gone == CLOSED) {
             for (LivingEntity one : held) {
+                if (!Footing.safe(level, one, one.position().subtract(position()), 5)) continue;                   // it lets go of nobody over an edge
                 one.knockback(0.3 + 0.2 * arms, getX() - one.getX(), getZ() - one.getZ(), damageSources().mobAttack(this), 1);
                 one.needsSync = true;
             }
@@ -253,6 +255,9 @@ public class StaleMan extends WildMonster {
     private void onward() { if (spot == null || !goThen(spot, null, PACE, this::gather)) gather(); }
 
     @Override protected void letItBe() { if (acts().is(RUN)) gather(); }
+
+    /** A heap can fall as deep as it likes: it has to put itself together all the same. */
+    @Override public boolean goesOn(ServerLevel level, Act act, int gone) { return act == GATHER || super.goesOn(level, act, gone); }
 
     /** Wherever it has got to. It never stands up inside anything. */
     private void gather() {

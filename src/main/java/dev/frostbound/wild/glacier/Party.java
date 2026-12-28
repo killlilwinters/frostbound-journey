@@ -10,6 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Two to five penguins at the top of a slope. The first of them keeps the time for all. Everybody walks to their place in line, and nothing begins before the last one stands there. The first looks over the edge and leaves
@@ -64,7 +65,7 @@ final class Party {
             one.party = this;
             Vec3 place = slope.at(gone[k]);
             if (one.errand().begin(place, place.add(slope.way), 0.45, 1.15, 260, () -> arrived(one), one::letItBe)) continue;
-            end();
+            end(null);
             return false;
         }
         return true;
@@ -79,7 +80,7 @@ final class Party {
     void tick(ServerLevel level, TobogganPenguin asks) {
         for (TobogganPenguin one : line) {
             if (one.isAlive() && !one.isRemoved() && one.party == this && !one.isPassenger() && !one.isLeashed()) continue;
-            end();
+            end(null);
             return;
         }
         if (asks != line.getFirst()) return;
@@ -88,7 +89,7 @@ final class Party {
             case GATHER -> {
                 for (int k = 0; k < line.size(); k++) if (!line.get(k).errand().busy()) keep(k);
                 if (there == line.size()) next(Part.TALK);
-                else if (clock > 400) end();
+                else if (clock > 400) end(null);
             }
             case TALK -> talk(level);
             case SLIDE -> {
@@ -119,7 +120,7 @@ final class Party {
                     if (clock == 1 + 7 * Math.abs(last() - 1 - k)) one.acts().start(TobogganPenguin.COMPOSE);
                     all &= !one.acts().is(TobogganPenguin.COMPOSE);
                 }
-                if (all) end();
+                if (all) end(null);
             }
         }
     }
@@ -162,7 +163,7 @@ final class Party {
         for (TobogganPenguin one : line) if (one != last && !one.acts().busy()) one.acts().start(TobogganPenguin.WAIT);
         if (clock == ENOUGH) {
             if (!slope.stands(level)) {
-                end();
+                end(null);
                 return;
             }
             last.acts().start(TobogganPenguin.SHOVE);
@@ -257,7 +258,7 @@ final class Party {
             if (one.acts().is(TobogganPenguin.PEER)) return;
             if (!one.acts().is(TobogganPenguin.SLIP)) {
                 if (!slope.stands(level)) {
-                    end();
+                    end(null);
                     return;
                 }
                 one.acts().start(TobogganPenguin.SLIP);
@@ -283,10 +284,15 @@ final class Party {
 
     boolean seen() { return seen; }
 
-    void end() {
+    /** Is the slope still what it was? Once they are all down it no longer matters. */
+    boolean holds(ServerLevel level) { return part == Part.DOWN || part == Part.COMPOSE || slope.stands(level); }
+
+    /** All of them stay where they are. Whoever has been struck goes where the blow sends it. */
+    void end(@Nullable TobogganPenguin struck) {
         for (TobogganPenguin one : line) {
             if (one.party != this) continue;
             one.party = null;
+            if (one != struck) one.setDeltaMovement(0, Math.min(0, one.getDeltaMovement().y), 0);
             if (one.errand().busy()) {
                 one.errand().forget();
                 one.getNavigation().stop();

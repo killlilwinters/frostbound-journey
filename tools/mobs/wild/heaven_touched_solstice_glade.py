@@ -652,7 +652,8 @@ SEEN = [dict(id='carried_up', title='Second Delivery', text='See the Wish Hart c
         dict(id='read_aloud', title='Dear Whoever Is Up There', text='Read a letter aloud to the Unanswered', icon='unanswered_letter')]
 TESTS = {'wild_solstice_climb': 1800, 'wild_solstice_no_light': 300, 'wild_solstice_blocked': 300, 'wild_solstice_safe': 900, 'wild_solstice_saved': 900, 'wild_solstice_gift': 1900, 'wild_solstice_gift_kept': 900, 'wild_solstice_dim': 700,
          'wild_solstice_free': 1900, 'wild_solstice_taken': 700, 'wild_solstice_dodged': 600, 'wild_solstice_beaten': 700, 'wild_solstice_reach': 900, 'wild_solstice_friend': 900, 'wild_solstice_aloud': 900, 'wild_solstice_light': 1200,
-         'wild_solstice_unloaded': 700, 'wild_solstice_left': 700, 'wild_solstice_died': 900, 'wild_solstice_elsewhere': 700, 'wild_solstice_full': 700, 'wild_solstice_two': 1200, 'wild_solstice_spared': 500, 'wild_solstice_tired': 1900, 'wild_solstice_near': 1300}
+         'wild_solstice_unloaded': 700, 'wild_solstice_left': 700, 'wild_solstice_died': 900, 'wild_solstice_elsewhere': 700, 'wild_solstice_full': 700, 'wild_solstice_two': 1200, 'wild_solstice_spared': 500, 'wild_solstice_tired': 1900, 'wild_solstice_near': 1300,
+         'wild_solstice_struck': 1500, 'wild_solstice_struck_found': 1200, 'wild_solstice_light_gone': 900, 'wild_solstice_peace': 600}
 
 
 def make():
