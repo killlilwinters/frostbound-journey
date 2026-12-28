@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -190,7 +191,12 @@ public class PaleTrain extends Entity implements GeoEntity {
     private void sweep(ServerLevel level, double far) {
         swept.entrySet().removeIf(e -> {
             LivingEntity one = e.getKey();
-            if (!one.isAlive() || one.isRemoved() || one.level() != level || one.isPassenger() || e.getValue() > LONGEST || far < 1 || one.distanceToSqr(this) > 9) {
+            boolean there = one.isAlive() && !one.isRemoved() && one.level() == level && !one.isPassenger();
+            if (there && (far < 3 || speed < SPEED * 0.8) && engine) {                                             // it brakes, and they do not: off they go, beside the rails, not under the wheels
+                off(level, one);
+                return true;
+            }
+            if (!there || e.getValue() > LONGEST || far < 1 || one.distanceToSqr(this) > 9) {
                 one.setDeltaMovement(one.getDeltaMovement().multiply(0.45, 1, 0.45));
                 one.needsSync = true;
                 return true;
@@ -204,6 +210,24 @@ public class PaleTrain extends Entity implements GeoEntity {
             one.needsSync = true;
             return false;
         });
+    }
+
+    /** Forward and to the side on which there is ground to fall on. If there is none on either they are only let go. */
+    private void off(ServerLevel level, LivingEntity one) {
+        Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
+        int first = one.position().subtract(position()).dot(ahead.yRot(Mth.HALF_PI)) >= 0 ? 1 : -1;
+        for (int side : new int[] {first, -first}) {
+            Vec3 out = ahead.yRot(side * Mth.HALF_PI);
+            boolean ground = true;
+            for (double d = 0.5; d <= 2; d += 0.5) ground &= IceTrack.ground(level, BlockPos.containing(one.position().add(out.scale(d)).add(ahead.scale(d * 0.8)))) != null;
+            if (!ground) continue;
+            one.setDeltaMovement(out.x * 0.3 + ahead.x * 0.24, 0.3, out.z * 0.3 + ahead.z * 0.24);
+            one.fallDistance = 0;
+            one.needsSync = true;
+            return;
+        }
+        one.setDeltaMovement(one.getDeltaMovement().multiply(0.2, 1, 0.2));
+        one.needsSync = true;
     }
 
     private void vanish(ServerLevel level) {

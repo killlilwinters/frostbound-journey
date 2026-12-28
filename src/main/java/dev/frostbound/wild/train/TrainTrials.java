@@ -4,6 +4,7 @@ import dev.frostbound.citadel.CitadelTests;
 import dev.frostbound.registry.ModItems;
 import dev.frostbound.survival.WarmthManager;
 import dev.frostbound.wild.WildTests;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -161,12 +162,23 @@ public final class TrainTrials {
         TheSwitchman man = man(t);
         Villager one = person(t, VICTIM.add(-1, 0, 0));
         double[] at = {0};
+        Vec3[] stood = {Vec3.ZERO};
+        List<PaleTrain> train = new ArrayList<>();
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(begins(t, man, one), "There is no room for rails"))
             .thenWaitUntil(() -> t.assertTrue(man.track() != null && man.track().holds(one) && slow(one), "The rails do not get to them: " + man.acts().now() + " " + (man.track() == null ? "" : man.track().blocks(IceTrack.OUT).stream().map(p -> t.relativePos(p).toShortString()).toList())))
             .thenWaitUntil(() -> t.assertTrue(man.acts().is(TheSwitchman.WHISTLE), "He does not whistle"))
             .thenExecute(() -> at[0] = one.position().x + one.position().z)
             .thenWaitUntil(() -> t.assertTrue(one.getHealth() < one.getMaxHealth(), "No train comes: " + man.acts().now()))
+            .thenExecute(() -> train.addAll(man.train()))
+            .thenWaitUntil(() -> t.assertTrue(train.getFirst().stands(), "It never brakes"))
+            .thenExecute(() -> stood[0] = train.getLast().position())
+            .thenIdle(6)
+            .thenExecute(() -> {
+                t.assertTrue(train.size() == 3 && train.stream().allMatch(car -> car.isAlive() && car.stands() && car.there() > 0.9F), "It is gone as soon as it stands");
+                t.assertTrue(train.getLast().position().equals(stood[0]), "The last wagon rolls on");
+                t.assertTrue(train.stream().noneMatch(car -> car.getBoundingBox().intersects(one.getBoundingBox())), "They stand inside the train");
+            })
             .thenWaitUntil(() -> nothingLeft(t, one))
             .thenIdle(10)
             .thenExecute(() -> {
