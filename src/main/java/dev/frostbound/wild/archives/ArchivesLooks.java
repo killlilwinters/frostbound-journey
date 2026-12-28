@@ -43,6 +43,11 @@ public final class ArchivesLooks {
 
         WormRenderer(EntityRendererProvider.Context context) { super(context, ArchivesLife.BOOKWORM.get(), Gait.NONE, 0.35F, false, false); }
 
+        /** How high a book of the row is, how far forward (less than 0) or back, and how much it leans: off the ground while it goes forward, on the ground while the others do. */
+        private static float up(float pos, int k) { return Math.max(0, Mth.sin(pos + k * 1.25F)) * 2.3F; }
+        private static float along(float pos, int k) { return Mth.cos(pos + k * 1.25F) * 1.1F; }
+        private static float tilt(float pos, int k) { return Mth.cos(pos + k * 1.25F) * -0.13F; }
+
         @Override
         public void addRenderData(Bookworm worm, @Nullable Void related, R state, float partialTick) {
             super.addRenderData(worm, related, state, partialTick);
@@ -54,14 +59,21 @@ public final class ArchivesLooks {
             R state = pass.renderState();
             if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
             super.adjustModelBonesForRender(pass, bones);
-            float pos = state.walkAnimationPos * 0.9F, speed = Math.min(1, state.walkAnimationSpeed * 2);
+            float pos = state.walkAnimationPos * 2, speed = Math.min(1, state.walkAnimationSpeed * 2);
+            // A wave runs through it from the back to the front. Each book hangs from its neighbor nearer to the middle, so it gets only what it does otherwise than that one
             for (int k = 0; k < ROW.length; k++) {
-                float lift = Math.max(0, Mth.sin(pos + k * 1.1F)) * 0.9F * speed;
-                bones.ifPresent(ROW[k], b -> b.setTranslateY(b.getTranslateY() + lift * 0.6F));
-                GeoRenderers.turn(bones, ROW[k], 0, Mth.sin(pos * 0.5F + k * 0.8F) * 0.1F * speed, 0);
+                int by = k < 2 ? k + 1 : k > 2 ? k - 1 : -1;
+                float lift = (up(pos, k) - (by < 0 ? 0 : up(pos, by))) * speed, step = (along(pos, k) - (by < 0 ? 0 : along(pos, by))) * speed;
+                bones.ifPresent(ROW[k], b -> {
+                    b.setTranslateY(b.getTranslateY() + lift);
+                    b.setTranslateZ(b.getTranslateZ() + step);
+                });
+                GeoRenderers.turn(bones, ROW[k], (tilt(pos, k) - (by < 0 ? 0 : tilt(pos, by))) * speed, 0, 0);
             }
-            GeoRenderers.turn(bones, "arm_r", Mth.sin(pos) * 0.5F * speed, 0, 0);
-            GeoRenderers.turn(bones, "arm_l", -Mth.sin(pos) * 0.5F * speed, 0, 0);
+            GeoRenderers.turn(bones, "head", -0.8F * tilt(pos, 0) * speed, 0, 0);
+            GeoRenderers.turn(bones, "ribbon", 0.25F * Mth.sin(pos + 5.6F) * speed, 0.2F * Mth.sin(pos * 0.5F) * speed, 0);
+            GeoRenderers.turn(bones, "arm_r", Mth.sin(pos) * 0.6F * speed, 0, 0);
+            GeoRenderers.turn(bones, "arm_l", -Mth.sin(pos) * 0.6F * speed, 0, 0);
         }
     }
 

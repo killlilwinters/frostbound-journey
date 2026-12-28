@@ -309,6 +309,34 @@
       }
     ]
   },
+  "entity.the_overdue.hopes": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.hopes",
+    "sounds": [
+      {
+        "name": "minecraft:entity.villager.ambient",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.4
+      }
+    ]
+  },
+  "entity.the_overdue.thud": {
+    "subtitle": "subtitles.frostbound.entity.the_overdue.thud",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.put",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:block.wood.fall",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 0.5
+      }
+    ]
+  },
   "entity.the_overdue.closed": {
     "subtitle": "subtitles.frostbound.entity.the_overdue.closed",
     "sounds": [

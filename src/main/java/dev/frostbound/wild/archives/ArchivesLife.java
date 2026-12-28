@@ -18,7 +18,7 @@ public final class ArchivesLife {
 
     static final DeferredHolder<SoundEvent, SoundEvent> HUM = worm("hum"), PULL = worm("pull"), OPEN = worm("open"), BITE = worm("bite"), PUT = worm("put"), HICCUP = worm("hiccup"), LETTER = worm("letter"), ADJUST = worm("adjust");
     static final DeferredHolder<SoundEvent, SoundEvent> DIP = clerk("dip"), SCRATCH = clerk("scratch"), KNEEL = clerk("kneel"), STILL = clerk("still"), RUN = clerk("run"), TICK = clerk("tick"), OBEYED = clerk("obeyed"), STAMP = clerk("stamp"),
-        FINED = clerk("fined"), BURST = clerk("burst"), BLOT = clerk("blot"), RETURNED = clerk("returned"), CLOSED = clerk("closed"), SLIDE = clerk("slide");
+        FINED = clerk("fined"), BURST = clerk("burst"), BLOT = clerk("blot"), RETURNED = clerk("returned"), CLOSED = clerk("closed"), SLIDE = clerk("slide"), HOPES = clerk("hopes"), THUD = clerk("thud");
 
     private ArchivesLife() {}
 

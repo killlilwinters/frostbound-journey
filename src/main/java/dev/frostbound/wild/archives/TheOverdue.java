@@ -5,6 +5,7 @@ import dev.frostbound.survival.WarmthManager;
 import dev.frostbound.tale.ArchiveBlocks;
 import dev.frostbound.wild.Act;
 import dev.frostbound.wild.Blows;
+import dev.frostbound.wild.Errand;
 import dev.frostbound.wild.WildMonster;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -48,11 +49,12 @@ import org.jspecify.annotations.Nullable;
  * has not done it by then is fined: a little health, a little warmth, and a debt that makes one's legs heavy until it is paid, by doing as one is told, or by a minute going by. Nobody's pockets are touched.
  *
  * <p>Friends strike a letter out of the word, and it is void for everybody. Whoever hits him hard while he writes makes him blot. And whoever gives him a book has paid for all; after the third one he closes the ledger, and that is
- * the end of his day, at last.
+ * the end of his day, at last. It is easy to find out: when he sees a book in somebody's hand he forgets everything else, stands still and holds out both his own. For five seconds. Then he has been made a fool of once more.
  */
 public class TheOverdue extends WildMonster {
     static final Act RAP = Act.still("attack.rap", 14), WRITE = Act.still("attack.write", 40), KNEEL = Act.still("attack.kneel", 52), STILL = Act.still("attack.still", 52), RUN = Act.still("attack.run", 52),
-        STAMP = Act.still("attack.stamp", 24), NOTHING = Act.still("misc.nothing", 32), BLOT = Act.still("misc.blot", 56), RETURNED = Act.still("misc.returned", 48), CLOSED = Act.still("misc.closed", 60);
+        STAMP = Act.still("attack.stamp", 24), NOTHING = Act.still("misc.nothing", 32), BLOT = Act.still("misc.blot", 56), HOPES = Act.looping("misc.hopes", 100, true),
+        RETURNED = Act.still("misc.returned", 60), CLOSED = Act.still("misc.closed", 88);
 
     enum Demand {
         KNEEL(TheOverdue.KNEEL, "kneel", 0xE9AE52, () -> ArchivesLife.KNEEL.get()), STILL(TheOverdue.STILL, "still", 0xA3DCCB, () -> ArchivesLife.STILL.get()), RUN(TheOverdue.RUN, "run", 0xE08A98, () -> ArchivesLife.RUN.get());
@@ -93,12 +95,15 @@ public class TheOverdue extends WildMonster {
     private static final int KNELT = 4, STOOD = 14, RAN_TICKS = 20;
     private static final double RAN = 2.2, MOVED = 0.05;
     private static final float ENOUGH = 5;
+    /** From how far away he sees that somebody holds a book, and how long he believes in nothing after it was not for him. */
+    private static final double SEES = 6;
+    private static final int BITTER = 240;
 
     private final Map<LivingEntity, Debt> debts = new IdentityHashMap<>();
     private final List<Asked> asked = new ArrayList<>();
     private @Nullable WrittenWord word;
     private Demand demand = Demand.KNEEL;
-    private int pleased, books;
+    private int pleased, books, bitter;
     private float suffered;
     private @Nullable Player last;
 
@@ -109,7 +114,7 @@ public class TheOverdue extends WildMonster {
             .add(Attributes.KNOCKBACK_RESISTANCE, 0.7);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {RAP, WRITE, KNEEL, STILL, RUN, STAMP, NOTHING, BLOT, RETURNED, CLOSED}; }
+    @Override protected Act[] repertoire() { return new Act[] {RAP, WRITE, KNEEL, STILL, RUN, STAMP, NOTHING, BLOT, HOPES, RETURNED, CLOSED}; }
 
     @Override
     protected void registerGoals() {
@@ -199,12 +204,14 @@ public class TheOverdue extends WildMonster {
 
     // ------------------------------------------------------------------------- what it costs
     private void fine(ServerLevel level) {
+        Vec3 stamp = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(0.55)).add(0, 1.15, 0);
         for (Asked a : asked) {
             LivingEntity one = a.who;
             if (a.done || !here(level, one) || one.isPassenger() || !Blows.victim(this, one)) continue;
             Debt debt = debts.computeIfAbsent(one, k -> new Debt());
             Blows.strike(level, this, one, 0.7 + 0.28 * debt.unpaid, position(), 0);
             level.playSound(null, one.blockPosition(), ArchivesLife.FINED.get(), SoundSource.HOSTILE, 1, 1);
+            Blows.line(level, stamp, one.getBoundingBox().getCenter(), ParticleTypes.SQUID_INK, 0.45);               // it goes from the stamp to whoever has to pay
             level.sendParticles(ParticleTypes.SQUID_INK, one.getX(), one.getY(0.7), one.getZ(), 6, 0.25, 0.3, 0.25, 0.02);
             if (!one.isAlive()) {
                 debts.remove(one);
@@ -258,11 +265,33 @@ public class TheOverdue extends WildMonster {
         boolean hurt = super.hurtServer(level, source, acts().is(BLOT) ? amount * 1.5F : amount);
         if (!hurt || !isAlive()) return hurt;
         pleased = 0;
+        if (acts().is(HOPES)) {                                                                                  // a book in one hand, and a sword in the other
+            acts().stop();
+            bitter = BITTER;
+        }
         if (acts().is(WRITE) && (suffered += amount) >= ENOUGH) blot();
         return true;
     }
 
     // ------------------------------------------------------------------------- a book comes back
+    private @Nullable Player lender() {
+        Player near = null;
+        for (Player one : level().players()) {
+            if (one.isSpectator() || !one.isAlive() || distanceToSqr(one) > SEES * SEES || !isABook(one.getMainHandItem()) && !isABook(one.getOffhandItem()) || !hasLineOfSight(one)) continue;
+            if (near == null || distanceToSqr(one) < distanceToSqr(near)) near = one;
+        }
+        return near;
+    }
+
+    private void hope() {
+        if (bitter > 0) bitter--;
+        else if (!acts().busy() && pleased <= 0 && tickCount % 5 == 0 && lender() != null) {
+            getNavigation().stop();
+            playSound(ArchivesLife.HOPES.get(), 0.8F, 1);
+            acts().start(HOPES);
+        }
+    }
+
     private static boolean isABook(ItemStack held) { return held.is(Items.BOOK) || held.is(ArchiveBlocks.STACKED_TOMES.asItem()); }
 
     @Override
@@ -279,7 +308,6 @@ public class TheOverdue extends WildMonster {
         word = null;
         pleased = 300;
         setTarget(null);
-        face(player.position());
         playSound(ArchivesLife.RETURNED.get(), 1, 1);
         acts().start(++books >= BOOKS ? CLOSED : RETURNED);
         return InteractionResult.SUCCESS;
@@ -301,10 +329,10 @@ public class TheOverdue extends WildMonster {
         if (act == RAP) {
             if (gone == 7) for (LivingEntity one : Blows.before(this, 2.4, 80)) if (hasLineOfSight(one)) Blows.strike(level, this, one, 0.8, position(), 0.4);
         } else if (act == WRITE) {
-            if (gone == 1) playSound(ArchivesLife.DIP.get(), 0.8F, 1);
-            if (gone >= 6 && gone <= 36) {
+            if (gone == 3) playSound(ArchivesLife.DIP.get(), 0.8F, 1);
+            if (gone >= 13 && gone <= 36) {
                 if (gone % 4 == 2) playSound(ArchivesLife.SCRATCH.get(), 0.8F, 0.9F + random.nextFloat() * 0.3F);
-                if (word != null) word.write((gone - 5) * 100 / 31);
+                if (word != null) word.write((gone - 12) * 100 / 24);
             }
         } else if (act == demand.act) {
             if (gone == 0) {
@@ -320,12 +348,22 @@ public class TheOverdue extends WildMonster {
             fine(level);
             if (word != null) word.go(WrittenWord.FADES);
             word = null;
-        } else if (act == RETURNED && gone == 32) {
-            playSound(ArchivesLife.STAMP.get(), 0.5F, 1.2F);
+        } else if (act == HOPES) {
+            Player one = lender();
+            if (one == null) {
+                acts().stop();                                                                                   // it has been put away again
+                bitter = BITTER / 4;
+            } else Errand.turn(this, one.position());
+        } else if (act == RETURNED) {
+            if (gone < 12 && last != null) Errand.turn(this, last.position());
+            if (gone == 25) playSound(ArchivesLife.STAMP.get(), 0.5F, 1.2F);
+            if (gone == 47) playSound(ArchivesLife.THUD.get(), 0.5F, 1.2F);
         } else if (act == CLOSED) {
-            if (gone == 11) playSound(ArchivesLife.STAMP.get(), 0.6F, 0.8F);
+            if (gone < 12 && last != null) Errand.turn(this, last.position());
+            if (gone == 15) playSound(ArchivesLife.STAMP.get(), 0.6F, 0.8F);
             if (gone == 36) playSound(ArchivesLife.CLOSED.get(), 1, 1);
-            if (gone > 36 && gone % 3 == 0) level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY(0.6), getZ(), 4, 0.35, 0.5, 0.35, 0.01);
+            for (int k = 0; k < 7; k++) if (gone == Math.round(20 * (2.5 + 0.13 * (6 - k) + 0.022 * k))) playSound(ArchivesLife.THUD.get(), 0.7F, 0.8F + 0.07F * k);
+            if (gone > 64 && gone % 2 == 0) level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY(0.35), getZ(), 3 + (gone - 64) / 3, 0.45, 0.4, 0.45, 0.02);
         }
     }
 
@@ -349,7 +387,8 @@ public class TheOverdue extends WildMonster {
             if (!all) return;
             if (word != null) word.go(WrittenWord.FADES);
             word = null;
-        } else if (act == CLOSED) close(level);
+        } else if (act == HOPES) bitter = BITTER;
+        else if (act == CLOSED) close(level);
     }
 
     @Override
@@ -359,6 +398,7 @@ public class TheOverdue extends WildMonster {
             if (getTarget() != null) setTarget(null);
         }
         super.customServerAiStep(level);
+        hope();
         if (word != null && !acts().is(WRITE) && !acts().is(demand.act) && !acts().is(STAMP)) {
             word.go(WrittenWord.FADES);
             word = null;
