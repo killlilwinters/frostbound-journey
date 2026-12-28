@@ -118,12 +118,13 @@ def geode_tortoise(kind='gold'):
     still(a, 'head', (0, none), (.55, (30, 0, 0)), (.85, (30, 0, 0)), (1.05, (30, 0, 20)), (1.4, (30, 0, 20)), (1.6, (30, 0, -18)), (1.95, (30, 0, -18)), (2.2, (24, 0, 0)))
     a.pos('neck', (0, none), (.5, (0, 0, -1.6)), (2.2, (0, 0, -1.2)))
     still(a, 'tail', (0, none), (1.3, none), (1.5, (0, 24, 0)), (1.7, (0, -24, 0)), (1.9, (0, 24, 0)), (2.2, none))
-    a = r.anim('misc.open', 2.0, 'hold_on_last_frame')                                     # it looks round first. Then the lid, slowly, for it is heavy and it is worth waiting for
-    still(a, 'neck', (0, (20, 0, 0)), (.3, (-14, 0, 0)), (.75, (-14, 0, 0)), (1.1, (4, 0, 0)), (1.6, (-22, 0, 0)), (2.0, (-20, 0, 0)))
-    a.pos('neck', (0, (0, 0, -1.2)), (.3, none), (2.0, none))
-    still(a, 'head', (0, (24, 0, 0)), (.3, (8, 34, 0)), (.5, (8, 34, 0)), (.7, (8, -34, 0)), (.85, (8, -34, 0)), (1.05, (10, 0, 0)), (1.7, (10, 0, 0)), (2.0, (6, 0, 0)))
-    still(a, 'lid', (0, none), (.95, none), (1.08, (1.5, 0, 0)), (1.2, (-9, 0, 0)), (1.32, (-7, 0, 0)), (1.75, (-72, 0, 0)), (1.86, (-66, 0, 0)), (2.0, (-68, 0, 0)))
-    a.pos('body', (0, none), (.95, none), (1.08, (0, -.9, 0)), (1.4, (0, .5, 0)), (2.0, (0, .4, 0)))
+    a = r.anim('misc.open', 2.4, 'hold_on_last_frame')                                     # it looks round first. Then the lid, slowly, for it is heavy and it is worth waiting for
+    still(a, 'neck', (0, (20, 0, 0)), (.5, (-14, 0, 0)), (1.15, (-14, 0, 0)), (1.5, (4, 0, 0)), (2.0, (-22, 0, 0)), (2.4, (-20, 0, 0)))
+    a.pos('neck', (0, (0, 0, -1.2)), (.5, none), (2.4, none))
+    still(a, 'head', (0, (24, 0, 0)), (.42, (10, 0, 0)), (.72, (8, 34, 0)), (.86, (8, 34, 0)), (1.12, (8, -34, 0)), (1.25, (8, -34, 0)), (1.48, (10, 0, 0)), (2.1, (10, 0, 0)), (2.4, (6, 0, 0)))
+    still(a, 'lid', (0, none), (1.35, none), (1.48, (1.5, 0, 0)), (1.6, (-9, 0, 0)), (1.72, (-7, 0, 0)), (2.15, (-72, 0, 0)), (2.26, (-66, 0, 0)), (2.4, (-68, 0, 0)))
+    a.pos('body', (0, none), (1.35, none), (1.48, (0, -.9, 0)), (1.8, (0, .5, 0)), (2.4, (0, .4, 0)))
+    still(a, 'tail', (0, none), (1.4, none), (1.6, (24, 0, 0)), (2.0, (-10, 0, 0)), (2.4, none))
     a = r.anim('misc.pose', 3.0, 'hold_on_last_frame')                                     # from the left. From the right. Yes
     still(a, 'root', (0, none), (.2, none), (.9, (0, 42, 0)), (1.35, (0, 42, 0)), (2.3, (0, -40, 0)), (2.65, (0, -40, 0)), (3.0, (0, -34, 0)))
     still(a, 'lid', (0, (-68, 0, 0)), (.55, (-62, 0, 0)), (.95, (-70, 0, 0)), (1.8, (-60, 0, 0)), (2.35, (-71, 0, 0)), (2.7, (-64, 0, 0)), (2.85, (-58, 0, 0)), (3.0, (-46, 0, 0)))
@@ -135,35 +136,40 @@ def geode_tortoise(kind='gold'):
         first = a.tracks[leg]['rotation']
         again = [(1.4 + .18 * (i % 2) + .18 * k, (-22 if k % 2 else 0, 0, 0)) for k in range(5)]
         a.rot(leg, *[k for k in first if k[0] < 1.3], *again, (2.4, none), (3.0, none))
-    a = r.anim('misc.clap', .9, 'hold_on_last_frame')                                      # it was heavier than it thought
-    still(a, 'root', (0, (0, -34, 0)), (.9, (0, -34, 0)))
+    a = r.anim('misc.clap', .6, 'hold_on_last_frame')                                      # it was heavier than it thought. It jumps, draws everything in while it is in the air, and what comes down is a stone on ice
+    still(a, 'root', (0, (0, -34, 0)), (.6, (0, -34, 0)))
     still(a, 'lid', (0, (-46, 0, 0)), (.16, none), (.26, (-13, 0, 0)), (.36, none), (.44, (-4, 0, 0)), (.52, none))
-    a.pos('body', (0, (0, .4, 0)), (.16, (0, -1.4, 0)), (.3, (0, 2.6, 0)), (.46, (0, -4, 0)), (.55, (0, -3.4, 0)), (.65, (0, -4, 0)), (.9, (0, -4, 0)))
+    a.pos('body', (0, (0, .4, 0)), (.16, (0, -1.4, 0)), (.3, (0, 2.6, 0)), (.46, (0, -4, 0)), (.53, (0, -3.4, 0)), (.6, (0, -4, 0)))
     TUCK = {'leg_fr': (2, 1.6, 2.4), 'leg_fl': (-2, 1.6, 2.4), 'leg_hr': (2, 1.6, -2.4), 'leg_hl': (-2, 1.6, -2.4)}
     for leg, to in TUCK.items():
-        a.pos(leg, (0, none), (.16, none), (.3, (0, 2, 0)), (.42, to), (.9, to))
-        a.scale(leg, (0, (1, 1, 1)), (.28, (1, 1, 1)), (.44, (.8, .3, .8)), (.9, (.8, .3, .8)))
+        a.pos(leg, (0, none), (.16, none), (.3, (0, 2, 0)), (.42, to), (.6, to))
+        a.scale(leg, (0, (1, 1, 1)), (.28, (1, 1, 1)), (.44, (.8, .3, .8)), (.6, (.8, .3, .8)))
     still(a, 'neck', (0, (-26, 0, 0)), (.16, (-30, 0, 0)), (.3, none))
     still(a, 'head', (0, (30, 40, 0)), (.16, (0, 0, 0)))
-    a.pos('neck', (0, none), (.18, none), (.32, (0, 0, 8.4)), (.9, (0, 0, 8.4)))
+    a.pos('neck', (0, none), (.18, none), (.32, (0, 0, 8.4)), (.6, (0, 0, 8.4)))
     still(a, 'tail', (0, none), (.2, (30, 0, 0)))
-    a.pos('tail', (0, none), (.2, none), (.34, (0, 0, -3)), (.9, (0, 0, -3)))
+    a.pos('tail', (0, none), (.2, none), (.34, (0, 0, -3)), (.6, (0, 0, -3)))
     down = {'body': (0, -4, 0), 'neck': (0, 0, 8.4), 'tail': (0, 0, -3), **TUCK}
     a = r.anim('misc.slide', 2.2, 'hold_on_last_frame')                                    # frightened, it draws everything in. On ice that has consequences
-    still(a, 'root', (0, (0, -34, 0)), (.3, none))                                            # it turns as it slides, but that is the creature itself and not its picture
+    still(a, 'root', (0, (0, -34, 0)), (.1, (-5, -34, 3)), (.3, (3, -31, -4)), (.6, (-2, -24, 2)), (1.0, (0, -12, -1)), (1.8, none))         # it rocks before it goes. What turns as it slides is the creature itself, not its picture
+    still(a, 'tail', (0, (30, 0, 0)), (2.2, (30, 0, 0)))
+    still(a, 'lid', (0, none), (.12, (-3, 0, 0)), (.24, none), (.5, (-1.5, 0, 0)), (.62, none))
     for bone, to in down.items():
         a.pos(bone, (0, to), (2.2, to))
         if bone.startswith('leg'):
             a.scale(bone, (0, (.8, .3, .8)), (2.2, (.8, .3, .8)))
-    a = r.anim('misc.peek', 2.8, 'hold_on_last_frame')                                     # where is this?
-    out = (.5, .62)
-    a.pos('neck', (0, down['neck']), (out[0], down['neck']), (out[1], (0, 0, 3.4)), (1.75, (0, 0, 3.4)), (2.0, (0, 0, 0)), (2.8, none))
-    still(a, 'head', (0, none), (.75, none), (.9, (0, 38, 0)), (1.2, (0, 38, 0)), (1.35, (0, -38, 0)), (1.65, (0, -38, 0)), (1.85, none), (2.3, (-8, 0, 0)), (2.8, none))
-    a.pos('body', (0, down['body']), (1.8, down['body']), (2.1, (0, .6, 0)), (2.3, none), (2.8, none))
-    a.pos('tail', (0, down['tail']), (1.8, down['tail']), (2.0, none), (2.8, none))
+    a = r.anim('misc.peek', 3.4, 'hold_on_last_frame')                                     # where is this? The nose first, then the eyes, and the feet when it is sure
+    a.pos('neck', (0, down['neck']), (.45, down['neck']), (.75, (0, 0, 5.6)), (1.0, (0, 0, 5.8)), (1.4, (0, 0, 3.0)), (2.3, (0, 0, 3.2)), (2.6, none), (3.4, none))
+    still(a, 'neck', (0, none), (.45, none), (.75, (4, 0, 0)), (1.4, none), (2.6, (-8, 0, 0)), (3.0, (-5, 0, 0)), (3.4, none))
+    still(a, 'head', (0, none), (.75, none), (.86, (4, 0, 0)), (.98, none), (1.4, none), (1.65, (0, 38, 0)), (1.85, (0, 38, 0)), (2.15, (0, -38, 0)), (2.35, (0, -38, 0)), (2.65, none), (3.0, (-8, 0, 0)), (3.4, none))
+    still(a, 'lid', (0, none), (.4, none), (.75, (-4, 0, 0)), (1.0, (-3, 0, 0)), (1.4, (-5, 0, 0)), (2.4, (-3, 0, 0)), (2.7, none))
+    a.pos('body', (0, down['body']), (2.35, down['body']), (2.72, (0, .6, 0)), (2.92, none), (3.4, none))
+    still(a, 'body', (0, none), (2.35, none), (2.5, (0, 0, 3)), (2.68, (0, 0, -2)), (2.9, none))
+    still(a, 'tail', (0, (30, 0, 0)), (2.4, (30, 0, 0)), (2.7, none), (2.9, (0, 20, 0)), (3.05, (0, -20, 0)), (3.2, (0, 12, 0)), (3.4, none))
+    a.pos('tail', (0, down['tail']), (2.35, down['tail']), (2.6, none), (3.4, none))
     for i, leg in enumerate(LEGS):
-        a.pos(leg, (0, TUCK[leg]), (1.7 + .05 * i, TUCK[leg]), (1.95 + .05 * i, none), (2.8, none))
-        a.scale(leg, (0, (.8, .3, .8)), (1.7 + .05 * i, (.8, .3, .8)), (1.95 + .05 * i, (1, 1, 1)), (2.8, (1, 1, 1)))
+        a.pos(leg, (0, TUCK[leg]), (2.25 + .07 * i, TUCK[leg]), (2.6 + .07 * i, none), (3.4, none))
+        a.scale(leg, (0, (.8, .3, .8)), (2.25 + .07 * i, (.8, .3, .8)), (2.6 + .07 * i, (1, 1, 1)), (3.4, (1, 1, 1)))
     return r
 
 
@@ -246,38 +252,44 @@ def prism():
 
     a.scale('heart', (0, none), (8, none))
 
-    a = r.anim('misc.focus', 1.8, 'hold_on_last_frame')                                     # the lenses leave it, the corner turns toward you, and the white in it grows
-    a.rot('orbit', (0, none), (.16, (0, -30, 0)), (.5, (0, 260, 0)), (1.8, (0, 260, 0)))
+    # From .35 on the three lenses are things of their own (Zigzag.java). They leave from the end of their arms, a block from the heart and at 120 degrees, and to there they come home at .4 of misc.gather
+    OUT, FULL = (0, 1, -7), (1, 1, 1)
+    a = r.anim('misc.focus', 1.8, 'hold_on_last_frame')                                     # it draws its lenses in, lets go of them, the corner turns toward you, and the white in it grows
+    a.rot('orbit', (0, none), (.14, (0, -24, 0)), (.35, (0, 120, 0)), (1.8, (0, 120, 0)))
     for letter in 'abc':
-        a.pos(f'facet_{letter}', (0, none), (.16, (0, 0, 3)), (.36, (0, 1, -7)), (1.8, (0, 1, -7)))
-        a.scale(f'facet_{letter}', (0, (1, 1, 1)), (.34, (1, 1, 1)), (.36, none), (1.8, none))
-    a.rot('core', (0, none), (.5, (0, -90, 0)), (.9, (0, -405, 0)), (1.8, (0, -405, 0)))
-    still(a, 'heart', (0, none), (.5, none), (.55, (.3, .3, .3)), (1.0, (.65, .65, .65)), (1.2, (.55, .55, .55)), (1.8, (.98, .98, .98)), channel='scale')
-    still(a, 'body', (0, none), (.6, (0, 2, 0)), (1.8, (0, 2.6, 2)), channel='pos')
-    still(a, 'body', (0, none), (.6, (-10, 0, 0)), (1.8, (-12, 0, 0)))
+        a.pos(f'facet_{letter}', (0, none), (.14, (0, 0, 2.4)), (.35, OUT), (1.8, OUT))
+        a.scale(f'facet_{letter}', (0, FULL), (.36, FULL), (.4, none), (1.8, none))
+    a.rot('core', (0, none), (.5, (0, -90, 0)), (1.0, (0, -405, 0)), (1.8, (0, -405, 0)))
+    still(a, 'heart', (0, none), (.4, none), (.8, (.42, .42, .42)), (1.05, (.66, .66, .66)), (1.25, (.56, .56, .56)), (1.8, (.98, .98, .98)), channel='scale')
+    still(a, 'body', (0, none), (.14, (0, -.6, .6)), (.36, (0, .6, 0)), (.75, (0, 2, 0)), (1.8, (0, 2.6, 2)), channel='pos')
+    still(a, 'body', (0, none), (.14, (6, 0, 0)), (.75, (-10, 0, 0)), (1.8, (-12, 0, 0)))
     for k in range(3):
-        still(a, f'tail_{k}', (0, none), (.7, (-7 + 3 * k, 0, 0)), (1.8, (-9 + 5 * k, 0, 0)))
+        still(a, f'tail_{k}', (0, none), (.7 + .08 * k, (-7 + 3 * k, 0, 0)), (1.8, (-9 + 5 * k, 0, 0)))
     a = r.anim('misc.burn', 1.8, 'hold_on_last_frame')
     for letter in 'abc':
-        a.scale(f'facet_{letter}', (0, none), (1.8, none))
-    a.rot('core', (0, (0, -405, 0)), (1.8, (0, -405, 0))).rot('orbit', (0, (0, 260, 0)), (1.8, (0, 260, 0)))
+        a.scale(f'facet_{letter}', (0, none), (1.8, none)).pos(f'facet_{letter}', (0, OUT), (1.8, OUT))
+    a.rot('core', (0, (0, -405, 0)), (1.8, (0, -405, 0))).rot('orbit', (0, (0, 120, 0)), (1.8, (0, 120, 0)))
     a.scale('heart', (0, (.98, .98, .98)), (.1, (1.2, 1.2, 1.2)), *[(.1 + .1 * k, (1.08 + .08 * (k % 2),) * 3) for k in range(1, 15)], (1.8, none))
     still(a, 'body', (0, (0, 2.6, 2)), (.1, (0, 2.6, 5)), (.35, (0, 2.4, 3.4)), (1.5, (0, 2.2, 3.4)), (1.8, none), channel='pos')
     still(a, 'body', (0, (-12, 0, 0)), (.1, (-22, 0, 0)), (.35, (-14, 0, 0)), (1.5, (-14, 0, 0)), (1.8, none))
     for k in range(3):
         still(a, f'tail_{k}', (0, (-9 + 5 * k, 0, 0)), (.12, (10 + 6 * k, 0, 0)), (.4, (4 + 3 * k, 0, 0)), (1.8, none))
-    a = r.anim('misc.gather', .8, 'hold_on_last_frame')
-    a.scale('heart', (0, none), (.8, none))
-    a.rot('orbit', (0, (0, 260, 0)), (.6, (0, 372, 0)), (.8, (0, 360, 0))).rot('core', (0, (0, -405, 0)), (.8, (0, -360, 0)))
+    a = r.anim('misc.gather', 1.2, 'hold_on_last_frame')                                    # and it has them again
+    a.scale('heart', (0, none), (1.2, none))
+    a.rot('orbit', (0, (0, 120, 0)), (.4, (0, 120, 0)), (1.2, (0, 360, 0))).rot('core', (0, (0, -405, 0)), (.45, (0, -412, 0)), (1.2, (0, -360, 0)))
+    still(a, 'body', (0, none), (.4, (0, .8, 0)), (.75, (0, -1.2, 0)), (1.0, (0, .4, 0)), (1.2, none), channel='pos')
     for letter in 'abc':
-        a.scale(f'facet_{letter}', (0, none), (.1, none), (.12, (1, 1, 1)), (.8, (1, 1, 1))).pos(f'facet_{letter}', (0, (0, 1, -7)), (.12, (0, 1, -7)), (.5, (0, 0, 1.4)), (.8, none))
+        a.scale(f'facet_{letter}', (0, none), (.36, none), (.4, FULL), (1.2, FULL)).pos(f'facet_{letter}', (0, OUT), (.4, OUT), (.8, (0, 0, 1)), (1.2, none))
+    for k in range(3):
+        still(a, f'tail_{k}', (0, none), (.75, (6 + 3 * k, 0, 0)), (1.0, (-3 - k, 0, 0)), (1.2, none))
     a = r.anim('misc.dazed', 3.0, 'hold_on_last_frame')                                     # its own light has come back to it
     still(a, 'body', (0, none), (.1, (0, 2, 3)), (.45, (0, -9, 0)), (.55, (0, -7.6, 0)), (.66, (0, -9, 0)), (2.3, (0, -9, 0)), (2.8, (0, 1, 0)), (3.0, none), channel='pos')
     still(a, 'body', (0, none), (.1, (-26, 0, 0)), (.45, (20, 0, 52)), (.66, (16, 0, 60)), (2.0, (16, 0, 60)), (2.15, (16, 0, 54)), (2.3, (16, 0, 62)), (2.8, none))
     still(a, 'orbit', (0, none), (.45, (0, 0, 0)), (.8, (24, 0, 0)), (2.3, (24, 0, 0)), (2.9, none))
-    for letter, turn in (('a', 40), ('b', -30), ('c', 55)):
-        still(a, f'facet_{letter}', (0, none), (.5, (turn, 0, turn / 2)), (.66, (turn * .8, 0, turn / 2)), (2.3, (turn * .8, 0, turn / 2)), (2.9, none))
-        still(a, f'facet_{letter}', (0, none), (.5, (0, 0, 2.5)), (2.3, (0, 0, 2.5)), (2.9, none), channel='pos')
+    for letter, turn in (('a', 40), ('b', -30), ('c', 55)):                                # they have fled into it, and fall out of it when it hits the ground
+        still(a, f'facet_{letter}', (0, none), (.45, (turn * 1.6, 0, turn)), (.62, (turn, 0, turn / 2)), (.74, (turn * .8, 0, turn / 2)), (2.3, (turn * .8, 0, turn / 2)), (2.9, none))
+        still(a, f'facet_{letter}', (0, (0, 0, 9)), (.4, (0, 0, 8)), (.62, (0, 0, 1.6)), (.74, (0, 0, 2.5)), (2.3, (0, 0, 2.5)), (2.9, none), channel='pos')
+        a.scale(f'facet_{letter}', (0, none), (.4, none), (.55, FULL), (3.0, FULL))
     for k in range(3):
         still(a, f'tail_{k}', (0, none), (.45, (14, 0, -12)), (2.3, (14, 0, -12)), (2.9, none))
     a.scale('heart', (0, (1, 1, 1)), (.1, (1.3, 1.3, 1.3)), (.4, none), (3.0, none))

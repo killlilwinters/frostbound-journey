@@ -60,9 +60,13 @@ public final class CrystalLooks {
         public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
             super.adjustModelBonesForRender(pass, bones);
             R state = pass.renderState();
-            float pos = state.walkAnimationPos * 1.1F, speed = Math.min(1, state.walkAnimationSpeed * 1.5F);
+            float pos = state.walkAnimationPos * 2, speed = Math.min(1, state.walkAnimationSpeed * 3.5F);
             String[] legs = {"leg_hr", "leg_fr", "leg_hl", "leg_fl"};
-            for (int k = 0; k < 4; k++) GeoRenderers.turn(bones, legs[k], Mth.cos(pos - k * Mth.HALF_PI) * 0.6F * speed, 0, 0);
+            for (int k = 0; k < 4; k++) {
+                float step = pos - k * Mth.HALF_PI, up = Math.max(0, Mth.sin(step)) * 0.9F * speed;
+                GeoRenderers.turn(bones, legs[k], Mth.cos(step) * 0.62F * speed, 0, 0);
+                bones.ifPresent(legs[k], b -> b.setTranslateY(b.getTranslateY() + up));
+            }
             GeoRenderers.turn(bones, "body", 0, 0, Mth.sin(pos) * 0.05F * speed);
             GeoRenderers.turn(bones, "neck", Mth.sin(pos * 2) * 0.08F * speed, 0, 0);
         }

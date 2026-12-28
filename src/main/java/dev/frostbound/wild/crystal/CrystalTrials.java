@@ -58,6 +58,8 @@ public final class CrystalTrials {
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(GeodeTortoise.POSE), "It never opens"))
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(GeodeTortoise.SLIDE), "The lid never falls"))
             .thenExecute(() -> from[0] = it.position())
+            .thenIdle(2)
+            .thenExecute(() -> t.assertTrue(it.position().distanceTo(from[0]) < 0.12, "It is shot off: " + it.position().distanceTo(from[0])))
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(GeodeTortoise.PEEK), "It never looks out again"))
             .thenExecute(() -> t.assertTrue(it.position().distanceTo(from[0]) > 0.4 && t.getLevel().noCollision(it), "It has slid " + it.position().distanceTo(from[0])))
             .thenWaitUntil(() -> t.assertTrue(!it.acts().busy(), "It never gets up again"))
@@ -142,7 +144,9 @@ public final class CrystalTrials {
             .thenExecute(() -> t.assertTrue(it.light().rays().size() == it.light().crystals() + 4 && victim.getHealth() == 20, "There are " + it.light().rays().size() + " rays"))
             .thenWaitUntil(() -> done(t, it))
             .thenExecute(() -> t.assertTrue(victim.getHealth() < 17 && victim.getHealth() >= 12, "It has taken " + (20 - victim.getHealth())))
-            .thenIdle(2)
+            .thenExecute(() -> t.assertTrue(all(t, PrismRay.class).isEmpty() && all(t, PrismFacet.class).stream().allMatch(f -> f.distanceTo(it) < 9), "The light stays on"))
+            .thenWaitUntil(() -> t.assertTrue(all(t, PrismFacet.class).size() == 3 && all(t, PrismFacet.class).stream().allMatch(f -> f.position().add(0, PrismFacet.MIDDLE, 0).distanceTo(it.heart()) < 1.4), "The lenses do not come home"))
+            .thenIdle(3)
             .thenExecute(() -> dark(t))
             .thenSucceed();
     }
@@ -203,7 +207,7 @@ public final class CrystalTrials {
             })
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(Prism.DAZED), "Its light does not come home"))
             .thenExecute(() -> t.assertTrue(before[0] - it.getHealth() > 5 && it.light() == null && !it.isNoGravity(), "It has cost it " + (before[0] - it.getHealth())))
-            .thenIdle(2)
+            .thenIdle(12)
             .thenExecute(() -> dark(t))
             .thenWaitUntil(() -> t.assertTrue(!it.acts().is(Prism.DAZED) && it.isNoGravity(), "It never gets up again"))
             .thenSucceed();

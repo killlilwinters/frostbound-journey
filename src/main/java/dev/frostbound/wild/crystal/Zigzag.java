@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -34,7 +35,8 @@ import org.jspecify.annotations.Nullable;
  * goes back to the Prism.
  */
 final class Zigzag {
-    static final int FLY = 11, AIM = 14;
+    /** Ticks a lens needs from its arm to its place, back to its arm, and into the ice of one that has been hit. */
+    static final int FLY = 11, HOME = 13, FLEE = 8;
     /** Degrees between two colors, and how far one of them can go. */
     private static final float FAN = 17;
     private static final double FAR = 15, SEARCH = 11, THICK = 0.22;
@@ -48,7 +50,7 @@ final class Zigzag {
     private final List<BlockPos> crystals = new ArrayList<>();
     private final Vec3 lens;
     private final PrismFacet[] facets = new PrismFacet[3];
-    private final Vec3[] starts = new Vec3[3];
+    private final Vec3[] starts = new Vec3[3], arms = new Vec3[3];
     private final List<PrismRay> white = new ArrayList<>();
     private final PrismRay[] fan = new PrismRay[3];
     private final Map<UUID, int[]> burned = new HashMap<>();
@@ -153,12 +155,18 @@ final class Zigzag {
                 PrismFacet f = facets[k] = CrystalLife.PRISM_FACET.get().create(level, EntitySpawnReason.TRIGGERED);
                 if (f == null) continue;
                 f.belongs(this, k);
-                f.setPos(prism.heart().subtract(0, 0.4, 0));
+                arms[k] = prism.arm(k);
+                f.setPos(arms[k].subtract(0, PrismFacet.MIDDLE, 0));
+                f.setYRot(prism.armYaw(k));
                 level.addFreshEntity(f);
             }
         } else if (gone > 7 && gone <= 7 + FLY) {
             double t = Math.min(1, (gone - 7) / (double) FLY), ease = 1 - (1 - t) * (1 - t);
-            for (int k = 0; k < 3; k++) if (facets[k] != null) facets[k].setPos(prism.heart().lerp(place(k, target), ease).subtract(0, 0.44, 0));
+            for (int k = 0; k < 3; k++) {
+                if (facets[k] == null) continue;
+                facets[k].setPos(arms[k].lerp(place(k, target), ease).subtract(0, PrismFacet.MIDDLE, 0));
+                facets[k].setYRot(Mth.rotLerp(0.35F, facets[k].getYRot(), yaw(color(k, target))));                    // each of them turns to where its color will go
+            }
         }
         if (gone == 7 + FLY) aim(level, target);
         if (gone > 7 + FLY && gone % 2 == 0) check(level);
@@ -171,6 +179,14 @@ final class Zigzag {
         return lens.add(new Vec3(-way.z, 0, way.x).scale((k - 1) * 0.72));
     }
 
+    /** Which way a color goes. */
+    private Vec3 color(int k, @Nullable LivingEntity target) {
+        Vec3 chest = target == null ? lens.add(prism.getForward()) : target.position().add(0, target.getBbHeight() * 0.55, 0);
+        return chest.subtract(lens).normalize().yRot((float) Math.toRadians(-(k - 1) * FAN));
+    }
+
+    private static float yaw(Vec3 way) { return (float) Math.toDegrees(Math.atan2(-way.x, way.z)); }
+
     /** From here on it stays as it is. Whoever moves now has moved in time. */
     private void aim(ServerLevel level, @Nullable LivingEntity target) {
         Vec3 from = prism.heart();
@@ -180,12 +196,11 @@ final class Zigzag {
             from = to;
         }
         white.add(ray(level, from, lens, WHITE));
-        Vec3 chest = target == null ? lens.add(prism.getForward()) : target.position().add(0, target.getBbHeight() * 0.55, 0);
         for (int k = 0; k < 3; k++) {
             starts[k] = place(k, target);
-            Vec3 way = chest.subtract(lens).normalize().yRot((float) Math.toRadians(-(k - 1) * FAN));
+            Vec3 way = color(k, target);
             fan[k] = ray(level, starts[k], clip(level, starts[k], starts[k].add(way.scale(FAR)), prism).getLocation(), COLORS[k]);
-            if (facets[k] != null) facets[k].setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
+            if (facets[k] != null) facets[k].setYRot(yaw(way));
             if (facets[k] != null && facets[k].isTurned()) back(level, k);
         }
     }
@@ -237,7 +252,7 @@ final class Zigzag {
             heat(level, fan[k], lit && gone < until, gone);
             if (lit && gone < until && facets[k] != null && facets[k].isTurned() && fan[k].position().add(fan[k].to()).distanceToSqr(prism.heart()) < 0.6) return true;
         }
-        if (gone == until) for (int k = 0; k < 3; k++) if (facets[k] != null) facets[k].setPos(prism.heart().subtract(0, 0.44, 0));
+        if (gone == until) for (int k = 0; k < 3; k++) if (facets[k] != null) facets[k].goHome(prism, HOME, false);
         return false;
     }
 
@@ -267,12 +282,20 @@ final class Zigzag {
         Blows.chill(who, 4, prism);
     }
 
-    void end() {
+    /** The light is out. The lenses find their way home by themselves, if there is a home. */
+    void end(ServerLevel level) {
         if (over) return;
         over = true;
         for (PrismRay ray : white) if (ray != null) ray.discard();
         for (PrismRay ray : fan) if (ray != null) ray.discard();
-        for (PrismFacet f : facets) if (f != null) f.discard();
+        for (PrismFacet f : facets) {
+            if (f == null || f.isRemoved()) continue;
+            if (prism.isAlive() && !prism.isRemoved()) f.goHome(prism, FLEE, true);
+            else {
+                level.sendParticles(ParticleTypes.END_ROD, f.getX(), f.getY() + PrismFacet.MIDDLE, f.getZ(), 4, 0.1, 0.2, 0.1, 0.03);
+                f.discard();
+            }
+        }
     }
 
     // for the tests
