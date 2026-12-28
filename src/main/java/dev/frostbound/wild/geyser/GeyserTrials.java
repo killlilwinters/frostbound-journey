@@ -164,7 +164,7 @@ public final class GeyserTrials {
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It hangs in the air"))
             .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It finds no vent"))
-            .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.SURF), "It does not go up"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.TURN) && Vents.phase(t.getLevel(), t.absolutePos(VENT)) < Vents.RUMBLE + Vents.BLAST - 20, "It does not go up while there is enough of the jet left"))
             .thenExecute(() -> t.setBlock(VENT, SweetBlocks.PEPPERMINT_STONE.get()))
             .thenIdle(10)
             .thenExecute(() -> t.assertTrue(one.vent() == null && !one.acts().busy(), "It rides on nothing: " + one.acts().now()))
