@@ -302,6 +302,10 @@ def toad_moves(r):
     a.wave('roof_r', (0, 0, 1), cycles=2).wave('roof_l', (0, 0, -1), cycles=2, phase=.2)
     rising(a, 4, 2)
 
+    # what the renderer does when a herb comes up in the glass. No act: only the scenes for Moblab put it on top of the others
+    for kind in herbs:
+        r.anim('glass.' + kind, 1, True).scale(kind, (0, (1.69, 2.04, 1.69)), (1, (1.69, 2.04, 1.69)))
+
     # it has seen something green. One eye first
     play('tonic.eye', 40, {
         'head': [(0, (5, 0, 0)), (.3, (8, -16, 6)), (.8, (8, -16, 6)), (1.05, (8, 16, -6)), (1.5, (8, 16, -6)), (1.75, (12, 0, 0)), (2, (12, 0, 0))],
@@ -322,7 +326,7 @@ def toad_moves(r):
     # hm
     play('tonic.consider', 50, {
         'head': [(0, (5, 0, 0)), (.4, (-4, 0, 13)), (1.1, (-4, 0, 13)), (1.4, (-4, 0, -9)), (1.9, (-4, 0, -9)), (2.1, (0, 0, 0)), (2.5, (0, 0, 0))],
-        'eye_r.pos': [(0, none), (.5, (0, -.9, 0)), (1.2, (0, -.9, 0)), (1.4, none)], 'eye_l.pos': [(0, none), (1.4, none), (1.55, (0, -.9, 0)), (1.95, (0, -.9, 0)), (2.1, (0, .5, 0))],
+        'eye_r.pos': [(0, none), (.5, (0, -.9, 0)), (1.2, (0, -.9, 0)), (1.4, none)], 'eye_l.pos': [(0, none), (1.4, none), (1.55, (0, -.9, 0)), (1.95, (0, -.9, 0)), (2.1, (0, .5, 0)), (2.5, none)],
         'body.pos': [(0, none), (2.0, none), (2.12, (0, .8, 0)), (2.25, none)]})
     # here it comes. The color goes up it, and the air stays in it
     swell = [(0, flat), (.5, (1, .7, 1)), (.7, (.95, .6, .95)), (1.2, (1.15, 1.05, 1.2)), (1.4, (1.08, .95, 1.1)), (2.0, (1.3, 1.55, 1.5)), (2.2, (1.26, 1.48, 1.44)), (2.5, (1.32, 1.72, 1.62))]
@@ -536,12 +540,12 @@ def distiller_moves(r):
     for side, sign, name in (('a', 1, 'draught.amber'), ('b', -1, 'draught.teal')):
         dram, reach = f'dram_{side}', (-150, 0, 14) if side == 'a' else (-128, -46, 0)
         play(name, 38, {
-            'torso': [(0, (6, 0, 0)), (.3, (2, 10 * sign, 5 * sign)), (.7, (2, 10 * sign, 5 * sign)), (.95, (-12, 24, 0)), (1.2, (-15, 28, 0)), (1.34, (22, -20, 0)), (1.5, (20, -16, 0)), (1.9, (6, 0, 0))],
-            'arm_r': [(0, (-16, 0, 7)), (.3, reach), (.65, reach), (.95, (-168, 0, 16)), (1.2, (-190, 0, 18)), (1.34, (-70, 0, 0)), (1.5, (-40, 0, 0)), (1.9, (-16, 0, 7))],
-            'fore_r': [(0, (-34, 0, 0)), (.3, (-46, 0, 0)), (.65, (-46, 0, 0)), (.95, (-30, 0, 0)), (1.2, (-52, 0, 0)), (1.34, (-4, 0, 0)), (1.9, (-34, 0, 0))],
-            'beak': [(0, none), (.35, (-4, 26 * sign, 0)), (.7, (-4, 26 * sign, 0)), (1.0, (-14, 0, 0)), (1.2, (-16, 0, 0)), (1.36, (14, 0, 0)), (1.9, none)], 'tip': [(0, none), (1.2, (-10, 0, 0)), (1.4, (16, 0, 0)), (1.6, (-5, 0, 0)), (1.9, none)],
-            f'{dram}.scale': [(0, gone), (.42, gone), (.5, (.6, .6, .6)), (.62, whole), (1.3, whole), (1.32, gone)], f'level_{side}.scale': [(0, whole), (.4, whole), (.65, low), (1.3, low), (1.9, (1, .9, 1))],
-            'leg_b': [(0, (9, 0, 0)), (1.2, (4, 0, 0)), (1.36, (20, 0, 0)), (1.9, (9, 0, 0))]}, drams=(dram,), cycles=2)
+            'torso': [(0, (6, 0, 0)), (.3, (2, 10 * sign, 5 * sign)), (.7, (2, 10 * sign, 5 * sign)), (.95, (-10, 22, 0)), (1.18, (-15, 28, 0)), (1.3, (6, -6, 0)), (1.44, (25, -24, 0)), (1.56, (23, -20, 0)), (1.9, (6, 0, 0))],
+            'arm_r': [(0, (-16, 0, 7)), (.3, reach), (.65, reach), (.95, (-172, 0, 16)), (1.18, (-196, 0, 18)), (1.3, (-138, 0, 8)), (1.44, (-58, 0, 0)), (1.58, (-40, 0, 0)), (1.9, (-16, 0, 7))],
+            'fore_r': [(0, (-34, 0, 0)), (.3, (-46, 0, 0)), (.65, (-46, 0, 0)), (.95, (-30, 0, 0)), (1.18, (-54, 0, 0)), (1.3, (-14, 0, 0)), (1.44, (-4, 0, 0)), (1.9, (-34, 0, 0))],
+            'beak': [(0, none), (.35, (-4, 26 * sign, 0)), (.7, (-4, 26 * sign, 0)), (1.0, (-14, 0, 0)), (1.2, (-16, 0, 0)), (1.42, (14, 0, 0)), (1.9, none)], 'tip': [(0, none), (1.2, (-10, 0, 0)), (1.46, (16, 0, 0)), (1.66, (-5, 0, 0)), (1.9, none)],
+            f'{dram}.scale': [(0, gone), (.42, gone), (.5, (.6, .6, .6)), (.62, whole), (1.299, whole), (1.3, gone)], f'level_{side}.scale': [(0, whole), (.4, whole), (.65, low), (1.3, low), (1.9, (1, .9, 1))],
+            'leg_b': [(0, (9, 0, 0)), (1.2, (4, 0, 0)), (1.42, (20, 0, 0)), (1.9, (9, 0, 0))]}, drams=(dram,), cycles=2)
     # somebody's warmth comes in by the beak. The glass fills
     play('draught.draw', 40, {
         'beak': [(0, none), (.2, (-26, 0, 0)), (1.6, (-22, 0, 0)), (2, none)], 'tip': [(0, none), (.2, (-26, 0, 0)), (1.6, (-22, 0, 0)), (2, none)], 'torso': [(0, (6, 0, 0)), (.25, (-8, 0, 0)), (1.6, (-10, 0, 0)), (2, (6, 0, 0))],
@@ -568,8 +572,9 @@ def distiller_moves(r):
         'arm_r': [(0, (-16, 0, 7)), (.2, (-60, 0, 80)), (.6, (-20, 0, 50)), *[(t + .05, (-20, 0, 46 + z)) for t, (_, _, z) in shudder], (3, (-16, 0, 7))], 'arm_l': [(0, (-16, 0, -7)), (.2, (-60, 0, -80)), (.6, (-20, 0, -50)), *[(t + .05, (-20, 0, -46 + z)) for t, (_, _, z) in shudder], (3, (-16, 0, -7))],
         'root.pos': [(0, none), (.15, (0, 2, 0)), (.35, (0, -.4, 0)), (3, none)]}, cycles=6)
     play('attack.ladle', 18, {
-        'torso': [(0, (6, 0, 0)), (.3, (-6, -24, 0)), (.44, (20, 26, 0)), (.6, (18, 24, 0)), (.9, (6, 0, 0))], 'arm_l': [(0, (-16, 0, -7)), (.3, (-124, 0, -30)), (.44, (-48, 20, 0)), (.6, (-42, 20, 0)), (.9, (-16, 0, -7))],
-        'fore_l': [(0, (-34, 0, 0)), (.3, (-54, 0, 0)), (.44, (-6, 0, 0)), (.9, (-34, 0, 0))], 'beak': [(0, none), (.3, (-12, 0, 0)), (.46, (14, 0, 0)), (.9, none)]})
+        'torso': [(0, (6, 0, 0)), (.26, (-8, -26, 0)), (.4, (16, 20, 0)), (.52, (22, 30, 0)), (.64, (20, 26, 0)), (.9, (6, 0, 0))], 'arm_l': [(0, (-16, 0, -7)), (.26, (-150, 0, -22)), (.4, (-102, 14, 0)), (.52, (-52, 20, 0)), (.64, (-44, 20, 0)), (.9, (-16, 0, -7))],
+        'fore_l': [(0, (-34, 0, 0)), (.26, (-54, 0, 0)), (.4, (-6, 0, 0)), (.55, (-4, 0, 0)), (.9, (-34, 0, 0))], 'root.pos': [(0, none), (.26, (0, 0, 1.4)), (.4, (0, 0, -6)), (.56, (0, 0, -6)), (.9, none)],
+        'leg_r': [(0, (-7, 0, 5)), (.26, (4, 0, 5)), (.4, (-30, 0, 5)), (.6, (-28, 0, 5)), (.9, (-7, 0, 5))], 'leg_b': [(0, (9, 0, 0)), (.4, (26, 0, 0)), (.6, (24, 0, 0)), (.9, (9, 0, 0))], 'beak': [(0, none), (.3, (-12, 0, 0)), (.46, (14, 0, 0)), (.9, none)]})
 
 
 # ---------------------------------------------------------------------------------------------------- a puddle
@@ -722,5 +727,5 @@ ITEMS = {'honey_drops': dict(name='Honey Drops', picture=honey_drops, desc='Coug
 WORDS = {'entity.frostbound.bog_draught': 'Draft', 'effect.frostbound.distilled': 'Distilled', 'message.frostbound.tonic_toad.full': 'It has had enough for today'}
 SEEN = [dict(id='bless_you', title='Bless You', text='Stay with a Tonic Toad until it has made up its mind about an herb', icon='hearth_sage'),
         dict(id='own_medicine', title='Its Own Medicine', text='Let a Bog Distiller stand where its two drafts meet', icon='honey_drops')]
-TESTS = {'wild_apothecary_tonic': 2600, 'wild_apothecary_tonic_no_way': 200, 'wild_apothecary_tonic_picked': 500, 'wild_apothecary_tonic_by_hand': 1200, 'wild_apothecary_draught': 1200, 'wild_apothecary_draught_aside': 700,
+TESTS = {'wild_apothecary_tonic': 2600, 'wild_apothecary_tonic_no_way': 200, 'wild_apothecary_tonic_picked': 500, 'wild_apothecary_tonic_by_hand': 1200, 'wild_apothecary_draught': 1200, 'wild_apothecary_draught_between': 100, 'wild_apothecary_draught_ladle': 200, 'wild_apothecary_draught_aside': 700,
          'wild_apothecary_draught_one': 400, 'wild_apothecary_draught_glass': 700, 'wild_apothecary_draught_front': 800, 'wild_apothecary_draught_dies': 1200, 'wild_apothecary_draught_own': 900, 'wild_apothecary_draught_edge': 200}

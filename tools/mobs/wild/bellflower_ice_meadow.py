@@ -107,13 +107,20 @@ def muff_bee():
         big.cube((2 if sx > 0 else -8, 10.4, -3), (6, 0, 8), wing, share=f'wing_{side}')
 
     def dust(f):
-        """What it has got on its nose from the flower."""
-        for a in f.all():
-            for y in range(a.shape[0]):
-                for x in range(a.shape[1]):
-                    if f.rng.random() < .6:
-                        a[y, x] = f.pick(ramp('#cfe6e0', '#e9f5ef', n=3))
-    head.bone('dust', (0, 5.5, -8)).cube((-3, 4.4, -9.4), (6, 5, 3), dust, inflate=.14)
+        """What it has got on its nose from the flower: thick on the muzzle, and thinner and thinner toward the cheeks. One sees the face through it."""
+        pale = ramp('#d3e4dc', '#e4efe7', '#eef6ee', n=4)
+        for side in f.all():
+            side[:] = 0
+        for y in range(f.h):
+            for x in range(f.w):
+                far = math.hypot((x - 2.5) / 2.6, (y - 3.4) / 2.0)
+                if far < 1.25:
+                    f.front[y, x] = (*C(f.pick(pale))[:3], int(max(60, 225 - 130 * far)))
+        for side, near in ((f.right, -1), (f.left, 0)):
+            for y in (3, 4):
+                side[y, near] = (*C(f.pick(pale))[:3], 80)
+        f.bottom[:1] = [[(*C(f.pick(pale))[:3], 150) for _ in range(f.w)]]
+    head.bone('dust', (0, 5.5, -8)).cube((-3, 3.4, -9.4), (6, 5, 3), dust, inflate=.1)
 
     # -------------------------------------------------------------------------------------------------- how it moves
     none, full = Z, (1, 1, 1)
@@ -130,6 +137,8 @@ def muff_bee():
         for side, sx in SIDES:
             keys = [(0, Z), (frm, Z)] if frm > 0 else []
             keys += [(frm + per / 2 * k, (0, 0, -sx * (wide if k % 2 else -14))) for k in range(1 if frm > 0 else 0, n + 1)]
+            if frm == 0 and to == a.length:                                             # it stops beating while it comes down, and the next clip goes on from there
+                keys = [(t, (0, 0, v[2] * min(1, (to - t) / .15))) for t, v in keys]
             if to < a.length - .05:
                 keys += [(to + .08, Z), (a.length, Z)]
             a.rot(f'wing_{side}', *keys)
@@ -171,7 +180,7 @@ def muff_bee():
         a.rot(one, (0, Z), (.3 + .07 * (k % 2), (-22, 0, 0)), (.45 + .07 * (k % 2), Z), (.6 + .07 * (k % 2), (-20, 0, 0)), (.75 + .07 * (k % 2), Z), (1.7, Z))
     a.rot('head', (0, (10, 0, 0)), (.4, (30, 14, 0)), (.8, (30, -14, 0)), (1.1, (0, 0, 0)), (1.3, (-12, 0, 0)), (1.62, (8, 0, 0)), (1.7, (8, 0, 0)))
     for side, sx in SIDES:
-        a.rot(f'wing_{side}', (0, (0, 0, -sx * 20)), (.15, Z), (1.2, Z), (1.3, (0, 0, -sx * 12)), (1.7, Z))
+        a.rot(f'wing_{side}', (0, Z), (.12, (0, 0, -sx * 14)), (.3, Z), (1.2, Z), (1.3, (0, 0, -sx * 12)), (1.7, Z))
         a.rot(f'feeler_{side}', (0, Z), (.5, (14, 0, 0)), (.9, (-6, 0, 0)), (1.3, (-16, 0, 0)), (1.7, (10, 0, 0)))
     hidden(a, 1.7)
 
@@ -189,32 +198,49 @@ def muff_bee():
         a.rot(one, (0, Z), (.9, Z), (1.3, (-14 if fore else 12, 0, 0)), (1.8, (-34 if fore else 30, 0, 0)), (2.2, (-46 if fore else 44, 0, 0)))
     for side, sx in SIDES:
         a.rot(f'feeler_{side}', (0, (10, 0, 0)), (.25, (-26, 0, 0)), (1.5, (-26, 0, 0)), (1.65, (24, 0, 0)), (1.9, (-60, 0, 0)), (2.2, (-70, 0, 0)))
-        a.rot(f'wing_{side}', (0, Z), (1.65, Z), *[(1.7 + .05 * k, (0, 0, -sx * (72 if k % 2 else -14))) for k in range(11)])   # too late
+        a.rot(f'wing_{side}', (0, Z), (1.65, Z), *[(1.7 + .05 * k, (0, 0, -sx * (72 if k % 2 else -14))) for k in range(10)], (2.2, (0, 0, -sx * 58)))   # too late
     hidden(a, 2.2)
 
-    a = r.anim('misc.roll', .7, HOLD)                                                     # over the bow
-    a.rot('root', (0, (turned(1), 0, 0)), (.2, (118, 0, 0)), (.42, (186, 0, 0)), (.55, (174, 0, 0)), (.7, (180, 0, 0)))
-    a.pos('root', (0, Z), (.3, (0, 7, 0)), (.42, (0, 11.6, 0)), (.55, (0, 12.6, 0)), (.7, (0, 11.6, 0)))
-    a.scale('body', (0, full), (.4, full), (.46, (1.14, .82, 1.08)), (.6, (.97, 1.04, 1)), (.7, full))
+    HULL = [(sx * x, y) for sx in (-1, 1) for x, y in ((5.5, 2.2), (5.5, 10.2), (4.5, 1.2), (4.5, 11.2))]            # what it is from the front: a roll of fur
+
+    def lies(turn, legs=0.0):
+        """How its root has to be moved when it has turned so far about its own length, so that it touches the ground and stays over one spot. legs is how much of them carries it."""
+        c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        low = min(x * s + y * c for x, y in HULL + ([(3, 0), (-3, 0)] if legs else []))
+        return (6.2 * s, -low, 0)
+
+    a = r.anim('misc.roll', .7, HOLD)                                                     # over the bow: it hangs there for a moment, goes, and lands on its back
+    a.rot('root', (0, (turned(1), 0, 0)), (.12, (88, 0, 0)), (.34, (142, 0, 0)), (.52, (190, 0, 0)), (.61, (174, 0, 0)), (.7, (180, 0, 0)))
+    a.pos('root', (0, Z), (.12, (0, .6, 0)), (.34, (0, 8, 0)), (.52, (0, 11.2, 0)), (.61, (0, 12.4, 0)), (.7, (0, 11.2, 0)))
+    a.scale('body', (0, full), (.5, full), (.55, (1.16, .8, 1.08)), (.64, (.97, 1.04, 1)), (.7, full))
     for k, one in enumerate(legs):
         fore = one[4] == 'f'
-        a.rot(one, (0, (-46 if fore else 44, 0, 0)), (.3, (30 if k % 2 else -30, 0, 0)), (.46, (-40, 0, 0)), (.7, (20 if k % 2 else -10, 0, 0)))
+        a.rot(one, (0, (-46 if fore else 44, 0, 0)), (.14, (-58 if fore else 50, 0, 0)), (.36, (34 if k % 2 else -34, 0, 0)), (.54, (-40, 0, 0)), (.7, (20 if k % 2 else -10, 0, 0)))
     for side, sx in SIDES:
-        a.rot(f'wing_{side}', (0, (0, 0, -sx * 58)), (.3, (0, 0, -sx * 30)), (.46, (0, 0, sx * 22)), (.7, (0, 0, sx * 10))).rot(f'feeler_{side}', (0, (-70, 0, 0)), (.46, (30, 0, 0)), (.7, Z))
-    a.rot('head', (0, (-30, 0, 0)), (.4, (30, 0, 0)), (.7, (10, 0, 0)))
-    hidden(a, .7)
+        a.rot(f'wing_{side}', (0, (0, 0, -sx * 58)), (.3, (0, 0, -sx * 40)), (.54, (0, 0, sx * 22)), (.7, (0, 0, sx * 10))).rot(f'feeler_{side}', (0, (-70, 0, 0)), (.2, (-50, 0, 0)), (.54, (96, 0, sx * 14)), (.7, (88, 0, sx * 14)))
+    a.rot('head', (0, (-30, 0, 0)), (.34, (24, 0, 0)), (.54, (34, 0, 0)), (.7, (10, 0, 0)))
+    a.scale('tongue', (0, none), (.7, none)).scale('dust', (0, none), (.1, none), (.35, full), (.7, full))             # that is where its nose has been
 
-    ON_BACK, BACK = (0, 11.6, 0), (180, 0, 0)
     a = r.anim('misc.lie', 2.6, HOLD)                                                     # on its back. Six legs, and not one of them has anything to say. Rock, and rock, and round
-    a.rot('root', (0, BACK), (.7, BACK), (.95, (180, 0, 28)), (1.2, (180, 0, -30)), (1.45, (180, 0, 40)), (1.7, (180, 0, -44)), (1.82, (180, 0, 0)), (1.95, (180, 0, 92)), (2.08, (180, 0, 188)), (2.2, (180, 0, 175)), (2.32, (180, 0, 180)), (2.6, (180, 0, 180)))
-    a.pos('root', (0, ON_BACK), (.7, ON_BACK), (.95, (0, 11.8, 0)), (1.2, ON_BACK), (1.45, (0, 11.6, 0)), (1.7, (0, 10.8, 0)), (1.82, ON_BACK), (1.95, (0, 6.4, 0)), (2.08, (0, .6, 0)), (2.32, Z), (2.6, Z))
-    for k, one in enumerate(legs):
-        a.rot(one, (0, (20 if k % 2 else -10, 0, 0)), *[(.15 + .14 * j, (34 * math.sin(j * 1.7 + k * 1.1), 0, 0)) for j in range(11)], (1.85, (20, 0, 0)), (2.05, Z), (2.6, Z))
-    a.rot('head', (0, (10, 0, 0)), (.3, (18, 0, 0)), (.5, (18, 26, 0)), (.7, (18, -20, 0)), (1.0, (10, 0, 0)), (2.0, (10, 0, 0)), (2.2, (-6, 0, 0)), (2.6, Z))
+    rocks = ((0, 0), (.55, 0), (.8, 20), (1.05, -24), (1.3, 34), (1.58, -46), (1.84, 40), (1.98, 82), (2.08, 116), (2.2, 184), (2.3, 172), (2.42, 180), (2.6, 180))
+
+    def rocked(t):
+        return riglib._sample([(u, (v, 0, 0)) for u, v in rocks], t)[0]
+    a.rot('root', *[(k * .02, (180, 0, rocked(k * .02))) for k in range(131)]).pos('root', *[(k * .02, lies(180 + rocked(k * .02), k * .02 > 2.1)) for k in range(131)])
+    for k, one in enumerate(legs):                                                        # they row, and all to the same side when it wants to go over
+        row = [(.1 + .11 * j, (36 * math.sin(j * 1.5 + k * 1.1), 0, 16 * math.sin(j * .9 + k))) for j in range(16)]
+        a.rot(one, (0, (20 if k % 2 else -10, 0, 0)), *row, (1.98, (-20 if k % 2 else 24, 0, -20)), (2.16, (14 if k % 2 else -14, 0, 0)), (2.3, Z), (2.6, Z))
+    a.rot('head', (0, (10, 0, 0)), (.25, (22, 0, 0)), (.45, (20, 26, 0)), (.7, (18, -22, 0)), (1.0, (12, 0, 0)), (1.58, (16, 0, 12)), (1.9, (20, 0, -16)), (2.2, (12, 0, 0)), (2.32, (-10, 0, 0)), (2.6, Z))
     for side, sx in SIDES:
-        a.rot(f'wing_{side}', (0, (0, 0, sx * 10)), (1.7, (0, 0, sx * 10)), (2.05, (0, 0, -sx * 40)), (2.3, Z), (2.6, Z))
-    a.scale('body', (0, full), (2.0, full), (2.1, (1.12, .82, 1.06)), (2.25, (.97, 1.04, 1)), (2.4, full), (2.6, full))
+        a.rot(f'wing_{side}', (0, (0, 0, sx * 10)), (1.84, (0, 0, sx * 10)), (2.1, (0, 0, -sx * 46)), (2.35, (0, 0, -sx * 6)), (2.6, Z))
+        a.rot(f'feeler_{side}', (0, (88, 0, sx * 14)), (.6, (80, 0, sx * 20)), (1.2, (90, 0, sx * 10)), (1.84, (86, 0, sx * 14)), (2.16, (10, 0, 0)), (2.3, (-14, 0, 0)), (2.6, Z))
+    a.scale('body', (0, full), (2.18, full), (2.25, (1.13, .82, 1.06)), (2.36, (.97, 1.04, 1)), (2.48, full), (2.6, full))
     a.scale('tongue', (0, none), (2.6, none)).scale('dust', (0, full), (2.6, full))
+    a.dense = True
+    for channels in a.tracks.values():                                                    # the others in between are eased all the same
+        for channel, keys in channels.items():
+            if len(keys) < 60 and len({v for t, v in keys}) > 1:
+                channels[channel] = [(round(k * .05, 4), riglib._sample(keys, k * .05)) for k in range(53)]
 
     ROUND = (180, 0, 180)                                                                 # it has come up the wrong way round, with its nose to the flower
     a = r.anim('misc.stare', 2.3, HOLD)                                                   # it shakes itself, looks up to where it has been, and then sees what hangs before its nose
@@ -229,8 +255,8 @@ def muff_bee():
     a = r.anim('misc.sip', 3.0, HOLD)                                                     # so that was all there was to it. It does not say thank you
     a.rot('root', (0, ROUND), (2.4, ROUND), (2.401, (0, 180, 0)), (2.52, (0, 160, 0)), (2.7, (0, 60, 0)), (2.9, (0, -8, 0)), (3.0, Z))
     a.pos('root', (0, Z), (2.45, Z), (2.6, (0, 2, 0)), (2.75, (0, .5, 0)), (2.88, (0, 1.4, 0)), (3.0, Z))
-    a.scale('tongue', (0, none), (.1, none), (.3, (1, 1, 1.05)), (2.05, (1, 1, 1.05)), (2.2, none), (3.0, none)).scale('dust', (0, full), (3.0, full))
-    a.rot('body', (0, Z), (.3, (4, 0, 0)), (2.1, (4, 0, 0)), (2.3, (-8, 0, 0)), (2.6, Z), (3.0, Z))
+    a.scale('tongue', (0, none), (.1, none), (.3, (1, 1, 1.05)), (2.05, (1, 1, 1.05)), (2.2, none), (3.0, none)).scale('dust', (0, full), (2.5, full), (2.8, none), (3.0, none))
+    a.rot('body', (0, Z), (.3, (4, 0, 0)), (2.1, (4, 0, 0)), (2.3, (-8, 0, 0)), (2.5, Z), (2.56, (0, 0, 9)), (2.63, (0, 0, -9)), (2.7, (0, 0, 7)), (2.77, (0, 0, -5)), (2.85, Z), (3.0, Z))
     a.rot('head', (0, (12, 0, 0)), *[(.35 + .15 * k, (9 if k % 2 else 15, 0, 0)) for k in range(12)], (2.2, (-14, 0, 0)), (2.6, Z), (3.0, Z))
     a.rot('tail', (0, Z), *[(.35 + .15 * k, (16 if k % 2 else -8, 0, 0)) for k in range(12)], (2.3, Z), (3.0, Z))
     a.scale('body', (0, full), *[(.35 + .15 * k, ((1.02 + .006 * k,) * 2 + (1.01,)) if k % 2 else (1 + .006 * k,) * 3) for k in range(12)], (2.2, (1.1, 1.08, 1.03)), (2.6, full), (3.0, full))
@@ -252,7 +278,7 @@ def bent_frostbell():
             bone.cube((-8, 2 * k, 0), (16, 2, 0), paint, share=f'k{k}{turn}', rot=(0, turn, 0), pivot=(0, 2 * k, 0))
     def bent(a, keys):
         for k in range(n):
-            a.rot(f's{k}', *[(t, (b * TIP / n * 1.1, 0, 0)) for t, b in keys])
+            a.rot(f's{k}', *[(t, (b * TIP * 16 / 13 / n * (.5 if k == 0 else 1), 0, 0)) for t, b in keys])        # chords of the same arc: the stalk ends 13 pixels up it, and there it has turned over by TIP
     bent(r.anim('misc.idle', 1, True), [(0, 0), (1, 0)])
     bent(r.anim('misc.sink', 2.2, HOLD), [(t / 20, b) for t, b in BEND])
     a = r.anim('misc.snap', 2.5, HOLD)
@@ -402,35 +428,53 @@ def last_dance():
             if bone not in but:
                 a.rot(bone, (0, turn), (a.length, turn))
 
-    def steps(a, bars, wide=1.0):
-        """ONE, two, three: a long step and down, then up on the toes, and up."""
+    def steps(a, bars, wide=1.0, path=None):
+        """ONE, two, three: a long step and down, then two short ones, up on the toes. The coat rises, the shoes stay on the snow."""
         rise, legs = [], {'leg_r': [], 'leg_l': []}
         for bar in range(bars):
             t = bar * TURN
-            rise += [(t, (0, -.3, 0)), (t + .35, (0, .1, 0)), (t + .7, (0, 1.2 * wide, 0)), (t + 1.2, (0, 1.5 * wide, 0))]
+            rise += [(t, (0, -.2, 0)), (t + .3, (0, -.4, 0)), (t + .7, (0, .9 * wide, 0)), (t + 1.15, (0, 1.3 * wide, 0))]
             first, second = ('leg_r', 'leg_l') if bar % 2 == 0 else ('leg_l', 'leg_r')
-            legs[first] += [(t, (-6 * wide, 0, 0)), (t + .22, (-26 * wide, 0, 0)), (t + .5, (4 * wide, 0, 0)), (t + 1.1, (6 * wide, 0, 0))]
-            legs[second] += [(t, (6 * wide, 0, 0)), (t + .22, (22 * wide, 0, 0)), (t + .6, (-10 * wide, 0, 0)), (t + 1.1, (-6 * wide, 0, 0))]
-        a.pos('root', *rise, (a.length, (0, -.3, 0)))
+            legs[first] += [(t, (-4 * wide, 0, 0)), (t + .22, (-28 * wide, 0, 0)), (t + .5, (6 * wide, 0, 0)), (t + .8, (10 * wide, 0, 0)), (t + 1.05, (-12 * wide, 0, 0)), (t + 1.3, (0, 0, 0))]
+            legs[second] += [(t, (0, 0, 0)), (t + .22, (22 * wide, 0, 0)), (t + .55, (8 * wide, 0, 0)), (t + .75, (-16 * wide, 0, 0)), (t + 1.0, (4 * wide, 0, 0)), (t + 1.3, (-2 * wide, 0, 0))]
+        a.pos('body', *rise, (a.length, rise[0][1]))
         for leg, keys in legs.items():
-            a.rot(leg, *keys, (a.length, keys[0][1]))
+            keys = keys + [(a.length, keys[0][1])]
+            a.rot(leg, *[(a.length * k / 60, riglib._sample(keys, a.length * k / 60)) for k in range(61)])
+        ground = []
+        for k in range(61):                                                               # and as low as the lower shoe wants it
+            t, low = a.length * k / 60, 99
+            for leg in legs:
+                lean = math.radians(a.tracks[leg]['rotation'][k][1][0])
+                low = min(low, *[13 - 13 * math.cos(lean) - z * math.sin(lean) for z in (-3.5, 1.5)])
+            x, z = path(t) if path else (0, 0)
+            ground.append((t, (x, -low, z)))
+        a.pos('root', *ground)
 
     a = r.anim('misc.idle', 4.0, True)                                                    # it stands there with its hand out, and nobody takes it
     hold(a, OUT, 'arm_r')
     a.wave('body', (.8, 0, .8)).wave('head', (1.2, 0, 1), phase=.2).wave('arm_r', (1.6, 0, 0), base=OUT['arm_r'], phase=.3).wave('tail_r', (1.6, 0, 0), phase=.4).wave('tail_l', (1.6, 0, 0), phase=.5)
-    a = r.anim('misc.alone', 2 * TURN, True)                                              # the last waltz, with nobody
+    a = r.anim('misc.alone', 2 * TURN, True)                                              # the last waltz, with nobody: half a turn with the long step, hardly any with the short ones, and round a small circle
     hold(a, OUT)
-    steps(a, 2, .8)
-    a.pos('body', (0, Z), (2 * TURN, Z)).rot('root', (0, Z), (TURN, (0, 180, 0)), (2 * TURN, (0, 360, 0)))
-    a.wave('body', (2, 0, 4)).wave('head', (0, -8, 3), phase=.05).wave('tail_r', (4, 0, 3), base=(16, 0, 5), cycles=2).wave('tail_l', (4, 0, 3), base=(16, 0, -5), cycles=2, phase=.3)
+
+    def round_(t):
+        bar, t = divmod(t / TURN, 1)
+        return 180 * (bar + .62 * (.5 - .5 * math.cos(math.pi * min(1, t / .36))) + .38 * (t - math.sin(4 * math.pi * t) / (4 * math.pi)))
+
+    def circle(t):
+        u = math.radians(round_(t))
+        return 5 * (math.cos(u) - 1), -5 * math.sin(u)
+    steps(a, 2, .9, circle)
+    a.rot('root', *[(TURN * k / 30, (0, round_(min(TURN * k / 30, 2 * TURN - 1e-9)) if k < 60 else 360, 0)) for k in range(61)])
+    a.wave('body', (2, 0, 4)).wave('head', (0, -8, 3), phase=.05).wave('tail_r', (6, 0, 3), base=(14, 0, 5), cycles=2, phase=-.1).wave('tail_l', (6, 0, 3), base=(14, 0, -5), cycles=2, phase=.15)
 
     a = r.anim('attack.bow', 1.5, HOLD)                                                   # heels together. Down, further than one can. And the hand
     a.rot('body', (0, Z), (.12, (-7, 0, 0)), (.55, (52, 0, 0)), (.7, (47, 0, 0)), (1.05, (47, 0, 0)), (1.3, (-4, 0, 0)), (1.5, Z))
-    a.rot('head', (0, Z), (.12, (-8, 0, 0)), (.55, (16, 0, 0)), (.86, (16, 0, 0)), (.98, (-52, 0, 0)), (1.12, (-52, 0, 0)), (1.35, Z), (1.5, Z))     # it looks up before it comes up
+    a.rot('head', (0, Z), (.12, (-8, 0, 0)), (.55, (16, 0, 0)), (.72, (18, 0, 0)), (1.0, (-46, 0, 0)), (1.12, (-48, 0, 0)), (1.42, Z), (1.5, Z))     # it looks up before it comes up
     hold(a, OUT, 'arm_r', 'fore_r')
     a.rot('arm_r', (0, OUT['arm_r']), (.2, (-40, -0, 50)), (.55, (-96, -20, 0)), (1.05, (-100, -14, 0)), (1.3, (-84, -10, 0)), (1.5, (-88, -8, 0))).rot('fore_r', (0, OUT['fore_r']), (.2, (-60, 0, 0)), (.55, (-4, 0, 0)), (1.5, Z))
     for side, sx in SIDES:
-        a.rot(f'tail_{side}', (0, Z), (.55, (-40, 0, 0)), (.75, (-50, 0, 0)), (1.05, (-46, 0, 0)), (1.35, (8, 0, 0)), (1.5, Z))
+        a.rot(f'tail_{side}', (0, (12, 0, 0)), (.55, (-40, 0, 0)), (.75, (-50, 0, 0)), (1.05, (-46, 0, 0)), (1.35, (8, 0, 0)), (1.5, Z))
     a = r.anim('attack.reach', .8, HOLD)                                                  # its feet do not move
     a.rot('body', (0, Z), (.14, (17, 0, 0)), (.8, (15, 0, 0))).rot('head', (0, Z), (.14, (-14, 0, 0)), (.8, (-12, 0, 0)))
     hold(a, OUT, 'arm_r', 'fore_r', 'hand_r')

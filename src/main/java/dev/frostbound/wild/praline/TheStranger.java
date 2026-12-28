@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -38,6 +39,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -61,7 +63,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class TheStranger extends WildMonster {
     static final Act CUFF = Act.still("attack.cuff", 16), CHALLENGE = Act.still("attack.challenge", 60), COUNT = Act.looping("attack.count", 160, true), DRAW = Act.still("attack.draw", 44), FOUL = Act.still("attack.foul", 38),
-        TIP_HAT = Act.still("misc.tip_hat", 40), BEATEN = Act.still("misc.beaten", 80), FOOLED = Act.still("misc.fooled", 60), SHUT = Act.still("misc.shut", 24), SETTLED = Act.still("misc.settled", 80);
+        TIP_HAT = Act.still("misc.tip_hat", 40), GREET = Act.still("misc.greet", 36), BEATEN = Act.still("misc.beaten", 80), FOOLED = Act.still("misc.fooled", 60), SHUT = Act.still("misc.shut", 24), SETTLED = Act.still("misc.settled", 80);
 
     /** The splinter leaves his hand so many ticks after the bell: 1.4 seconds, of which a bad line may take a fifth. */
     static final int THROW = 28;
@@ -98,7 +100,7 @@ public class TheStranger extends WildMonster {
         return now > 5000 && now < 7000 && Wild.<TheStranger>anytime().test(type, level, reason, pos, random);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {CUFF, CHALLENGE, COUNT, DRAW, FOUL, TIP_HAT, BEATEN, FOOLED, SHUT, SETTLED}; }
+    @Override protected Act[] repertoire() { return new Act[] {CUFF, CHALLENGE, COUNT, DRAW, FOUL, TIP_HAT, GREET, BEATEN, FOOLED, SHUT, SETTLED}; }
 
     @Override
     protected void registerGoals() {
@@ -223,7 +225,7 @@ public class TheStranger extends WildMonster {
             if (gone > 30 && gone % 4 == 0) level.sendParticles(DUST, getX(), getY() + 1.4 - gone * 0.014, getZ(), 5, 0.3, 0.3, 0.3, 0);
             return;
         }
-        if (act == TIP_HAT && gone == 8) playSound(PralineLife.TIP.get(), 1, 1);
+        if (act == TIP_HAT && gone == 17 || act == GREET && gone == 9) playSound(PralineLife.TIP.get(), 1, 1);
         if (act == SHUT && gone == 10) playSound(PralineLife.SHUT.get(), 1, 1);
         if (act == FOUL) {
             foul(level, gone);
@@ -316,7 +318,7 @@ public class TheStranger extends WildMonster {
     public void onActEnd(ServerLevel level, Act act) {
         if (act == CHALLENGE) acts().start(COUNT);
         else if (act == SETTLED) settled(level);
-        else if (act == FOOLED || act == COUNT) over(level, true);
+        else if (act == COUNT) over(level, true);                                                                   // after FOOLED he has put it away already
         else if (act != CUFF) over(level, false);
     }
 
@@ -329,13 +331,14 @@ public class TheStranger extends WildMonster {
     }
 
     private void leaveAlone(ServerLevel level, ServerPlayer one) {
+        boolean watch = acts().is(COUNT) || acts().is(CHALLENGE) && acts().gone() > 32;                                // it is in his hand by then
         peace.put(one.getUUID(), level.getGameTime() + PEACE);
         noonGoes();
         challenged = null;
         setTarget(null);
         setLastHurtByMob(null);
         face(one.position());
-        acts().start(TIP_HAT);
+        acts().start(watch ? TIP_HAT : GREET);
     }
 
     private void early(ServerLevel level, ServerPlayer one) {
@@ -348,9 +351,10 @@ public class TheStranger extends WildMonster {
     private void won(ServerLevel level, ServerPlayer one) {
         wins++;
         noonGoes();
-        Vec3 at = hand();
+        Vec3 at = hip(), from = one.getEyePosition().add(0, -0.35, 0);
+        Blows.line(level, from.add(at.subtract(from).normalize().scale(0.8)), at, DUST, 0.3);                       // whose arm it was that did this, and where it struck
         level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 16, 0.2, 0.2, 0.2, 0.3);
-        level.sendParticles(DUST, at.x, at.y, at.z, 14, 0.25, 0.25, 0.25, 0);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.HONEY_BLOCK.defaultBlockState()), at.x, at.y, at.z, 22, 0.12, 0.2, 0.12, 0.12);
         playSound(PralineLife.BEATEN.get(), 1.4F, 1);
         one.sendOverlayMessage(Component.translatable("message.frostbound.stranger.won"));
         Advances.grant(List.of(one), "high_noon");
@@ -459,6 +463,12 @@ public class TheStranger extends WildMonster {
     Vec3 hand() {
         Vec3 way = Vec3.directionFromRotation(0, yBodyRot);
         return position().add(way.scale(0.6)).add(-way.z * 0.35, 1.65, way.x * 0.35);
+    }
+
+    /** Where the holster is, and his hand beside it. */
+    private Vec3 hip() {
+        Vec3 way = Vec3.directionFromRotation(0, yBodyRot);
+        return position().add(way.scale(0.1)).add(-way.z * 0.4, 0.95, way.x * 0.4);
     }
 
     private void fling(ServerLevel level, Vec3 to, double times, boolean cold) {

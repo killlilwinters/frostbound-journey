@@ -33,6 +33,8 @@ public final class ApothecaryTrials {
         tests.register("wild_apothecary_tonic_picked", () -> ApothecaryTrials::picked);
         tests.register("wild_apothecary_tonic_by_hand", () -> ApothecaryTrials::byHand);
         tests.register("wild_apothecary_draught", () -> ApothecaryTrials::draught);
+        tests.register("wild_apothecary_draught_between", () -> ApothecaryTrials::between);
+        tests.register("wild_apothecary_draught_ladle", () -> ApothecaryTrials::ladle);
         tests.register("wild_apothecary_draught_aside", () -> ApothecaryTrials::aside);
         tests.register("wild_apothecary_draught_one", () -> ApothecaryTrials::one);
         tests.register("wild_apothecary_draught_glass", () -> ApothecaryTrials::glass);
@@ -71,6 +73,11 @@ public final class ApothecaryTrials {
             .thenExecute(() -> {
                 double far = toad.position().subtract(t.absoluteVec(Vec3.atBottomCenterOf(HERB))).horizontalDistance();
                 t.assertTrue(far > 0.5 && far < 1.9, "It stands " + far + " from the herb");
+            })
+            .thenWaitUntil(() -> t.assertTrue(toad.acts().is(TonicToad.LICK), "It never licks"))
+            .thenExecute(() -> {
+                double far = toad.position().subtract(t.absoluteVec(Vec3.atBottomCenterOf(HERB))).horizontalDistance();
+                t.assertTrue(Math.abs(far - TonicToad.TONGUE) < 0.15, "Its tongue does not get there: " + far);
             })
             .thenWaitUntil(() -> t.assertTrue(toad.acts().is(TonicToad.CONSIDER), "It never swallows"))
             .thenExecute(() -> t.assertTrue(toad.herb() == TonicToad.Herb.THYME && toad.step() == 0, "It has eaten something else: " + toad.herb() + ", " + toad.step()))
@@ -189,6 +196,10 @@ public final class ApothecaryTrials {
             .thenExecute(() -> t.assertTrue(guest.getHealth() == guest.getMaxHealth() && !guest.hasEffect(ModEffects.CHILLED), "One of them alone does harm"))
             .thenWaitUntil(() -> t.assertTrue(foams(t), "The second one does not touch the first"))
             .thenExecute(() -> t.assertTrue(puddles(t).size() == 2 && puddles(t).get(0).isTeal() != puddles(t).get(1).isTeal(), "They are of the same kind"))
+            .thenExecute(() -> {
+                Vec3 one = puddles(t).get(0).position().subtract(guest.position()).multiply(1, 0, 1), two = puddles(t).get(1).position().subtract(guest.position()).multiply(1, 0, 1);
+                t.assertTrue(one.length() > 0.6 && two.length() > 0.6 && one.normalize().dot(two.normalize()) < -0.5, "The guest does not stand between them: " + one + ", " + two);
+            })
             .thenIdle(BogDraught.FUSE - 6)
             .thenExecute(() -> t.assertTrue(guest.getHealth() == guest.getMaxHealth(), "It comes without a warning"))
             .thenWaitUntil(() -> t.assertTrue(it.isLaden(), "There is nothing in the glass"))
@@ -201,6 +212,48 @@ public final class ApothecaryTrials {
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(BogDistiller.DRINK), "It never drinks"))
             .thenWaitUntil(() -> t.assertTrue(!it.isLaden() && it.getHealth() >= was[0] + BogDistiller.HEALS - 0.1F, "It does it no good"))
             .thenWaitUntil(() -> t.assertFalse(guest.hasEffect(Distilled.EFFECT), "The guest never gets over it"))
+            .thenSucceed();
+    }
+
+    /** Wherever somebody stands, the two puddles touch, and there is one on either side; on a ledge both of them are on it. */
+    private static void between(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        t.startSequence()
+            .thenExecute(() -> {
+                Vec3 thrower = t.absoluteVec(new Vec3(3.5, 2, 7.5));
+                for (int k = 0; k < 200; k++) {
+                    double turn = k * 2.4, far = 0.5 + k % 9 * 0.35;
+                    Vec3 victim = t.absoluteVec(new Vec3(7.5 + Math.cos(turn) * far, 2, 7.5 + Math.sin(turn) * far));
+                    Vec3 one = BogDistiller.aim(t.getLevel(), thrower, victim, null, k % 2 == 0), two = BogDistiller.aim(t.getLevel(), thrower, victim, one, true);
+                    double apart = one.subtract(two).horizontalDistance(), off = one.lerp(two, 0.5).subtract(victim).horizontalDistance();
+                    t.assertTrue(apart >= 1 && apart <= BogDraught.TOUCH, "They do not touch: " + apart + " at " + t.relativeVec(victim));
+                    t.assertTrue(off < 0.95, "The victim is not between them: " + off + " at " + t.relativeVec(victim));
+                }
+                for (int x = 1; x <= 13; x++) for (int z = 8; z <= 13; z++) for (int y = 0; y <= 1; y++) t.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                Vec3 victim = t.absoluteVec(new Vec3(9.5, 2, 7.5)), one = BogDistiller.aim(t.getLevel(), thrower, victim, null, true), two = BogDistiller.aim(t.getLevel(), thrower, victim, one, true);
+                for (Vec3 it : List.of(one, two)) t.assertTrue(BogDraught.top(t.getLevel(), it, 0.7, 1.2) != null, "It throws over the edge: " + t.relativeVec(it));
+                t.assertTrue(one.subtract(two).horizontalDistance() <= BogDraught.TOUCH, "They do not touch on the ledge");
+            })
+            .thenSucceed();
+    }
+
+    /** The ladle hits whoever stands before it, and nobody it does not reach. */
+    private static void ladle(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        BogDistiller it = still(t, 7, 2, 7);
+        LivingEntity near = guest(t, 12, 2, 12), far = guest(t, 12, 2, 2);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.onGround() && near.onGround() && far.onGround(), "They hang in the air"))
+            .thenExecute(() -> it.acts().start(BogDistiller.LADLE))
+            .thenIdle(6)
+            .thenExecute(() -> {
+                Vec3 ahead = Vec3.directionFromRotation(0, it.yBodyRot);
+                near.setPos(it.position().add(ahead.scale(1.6)));
+                far.setPos(it.position().add(ahead.scale(2.9)));
+                for (LivingEntity one : List.of(near, far)) ((Mob) one).setTarget(it);
+            })
+            .thenWaitUntil(() -> t.assertFalse(it.acts().is(BogDistiller.LADLE), "It never ends"))
+            .thenExecute(() -> t.assertTrue(near.getHealth() < near.getMaxHealth() && far.getHealth() == far.getMaxHealth(), "It has hit the wrong one: " + near.getHealth() + ", " + far.getHealth()))
             .thenSucceed();
     }
 

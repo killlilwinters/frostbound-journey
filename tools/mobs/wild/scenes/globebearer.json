@@ -1,17 +1,192 @@
 {
- "duration": 7.6,
+ "duration": 13.4,
+ "camera": {
+  "yaw": 20,
+  "pitch": 13,
+  "zoom": 1
+ },
  "blocks": [
   {
    "block": "snow_block",
    "at": [
-    -3,
-    -1,
-    -2
+    -5.0,
+    -1.0,
+    -3.0
    ],
    "size": [
-    9,
+    13,
     1,
-    4
+    7
+   ]
+  },
+  {
+   "block": "frostbound:carved_terrace_stone",
+   "at": [
+    -5.0,
+    -2.0,
+    -3.0
+   ],
+   "size": [
+    13,
+    1,
+    7
+   ]
+  },
+  {
+   "block": "frostbound:carved_terrace_stone",
+   "at": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "size": [
+    13,
+    1,
+    1
+   ]
+  },
+  {
+   "block": "snow_block",
+   "at": [
+    -5.0,
+    1.0,
+    3.0
+   ],
+   "size": [
+    13,
+    1,
+    1
+   ]
+  },
+  {
+   "block": "frostbound:carved_terrace_stone",
+   "at": [
+    -5.0,
+    0.0,
+    2.0
+   ],
+   "size": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "block": "minecraft:lantern",
+   "at": [
+    -5.0,
+    1.0,
+    2.0
+   ],
+   "size": [
+    1,
+    1,
+    1
+   ],
+   "solid": false
+  },
+  {
+   "block": "minecraft:spruce_log",
+   "at": [
+    3.0,
+    2.0,
+    3.0
+   ],
+   "size": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "block": "minecraft:spruce_log",
+   "at": [
+    3.0,
+    3.0,
+    3.0
+   ],
+   "size": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "block": "minecraft:spruce_leaves",
+   "at": [
+    2.0,
+    4.0,
+    2.0
+   ],
+   "size": [
+    3,
+    1,
+    2
+   ]
+  },
+  {
+   "block": "minecraft:spruce_leaves",
+   "at": [
+    2.0,
+    3.0,
+    3.0
+   ],
+   "size": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "block": "minecraft:spruce_leaves",
+   "at": [
+    4.0,
+    3.0,
+    3.0
+   ],
+   "size": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "block": "minecraft:spruce_leaves",
+   "at": [
+    3.0,
+    5.0,
+    3.0
+   ],
+   "size": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "block": "snow_block",
+   "at": [
+    7.0,
+    0.0,
+    2.0
+   ],
+   "size": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "block": "frostbound:carved_terrace_stone",
+   "at": [
+    6.0,
+    0.0,
+    2.0
+   ],
+   "size": [
+    1,
+    1,
+    1
    ]
   }
  ],
@@ -19,184 +194,1699 @@
   {
    "mob": "globebearer",
    "at": [
-    -1.5,
-    0,
-    0
+    -4.6,
+    0.0,
+    0.3
    ],
    "yaw": -90,
    "keys": [
     {
      "t": 0,
+     "walk_to": [
+      -1.6,
+      0.0,
+      0.0
+     ],
+     "speed": 1.7,
+     "then": {
+      "animation": "misc.idle"
+     }
+    },
+    {
+     "t": 2.4,
+     "at": [
+      -1.6,
+      0.0,
+      0.0
+     ],
+     "yaw": -90,
      "animation": "globe.hoist"
     },
     {
-     "t": 1.6,
+     "t": 4.0,
      "animation": "globe.throw"
     },
     {
-     "t": 2.6,
+     "t": 5.0,
+     "animation": "misc.bare",
      "at": [
-      -1.5,
-      0,
-      0
-     ],
-     "animation": "misc.bare"
+      -1.6,
+      0.0,
+      0.0
+     ]
     },
     {
-     "t": 3.6,
+     "t": 5.6,
      "at": [
-      1.75,
-      0,
-      0
-     ],
-     "animation": "globe.shake"
+      -1.6,
+      0.0,
+      0.0
+     ]
     },
     {
-     "t": 6.1,
+     "t": 6.55,
+     "at": [
+      0.33,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t": 6.6,
+     "animation": "globe.shake",
+     "at": [
+      0.33,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t": 7.0,
+     "at": [
+      0.45,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t": 9.149999999999999,
      "animation": "globe.stagger",
      "at": [
-      1.75,
-      0,
-      0
+      0.45,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t": 10.2,
+     "hurt": true
+    },
+    {
+     "t": 10.749999999999998,
+     "hurt": true
+    },
+    {
+     "t": 11.249999999999998,
+     "hurt": true
+    },
+    {
+     "t": 11.649999999999999,
+     "animation": "misc.bare",
+     "at": [
+      0.45,
+      0.0,
+      0.0
      ]
     }
    ]
   },
   {
    "player": true,
+   "skin": "3f7d74",
    "at": [
-    4,
-    0,
-    0.2
-   ],
-   "yaw": 90
-  },
-  {
-   "mob": "snow_globe",
-   "start": 1.85,
-   "end": 6.1,
-   "at": [
-    -0.8,
-    1.9,
-    0
+    2.2,
+    0.0,
+    0.6
    ],
    "yaw": -90,
    "keys": [
     {
-     "t": 1.85,
-     "animation": "globe.fly",
-     "at": [
-      -0.8,
-      1.9,
-      0
-     ]
+     "t": 0,
+     "lookPitch": 10
     },
     {
-     "t": 1.9,
-     "at": [
-      -0.4,
-      2.026,
-      0
-     ]
+     "t": 0.9,
+     "yaw": -90
     },
     {
-     "t": 1.95,
-     "at": [
-      -0.0,
-      2.133,
-      0
-     ]
+     "t": 1.2,
+     "yaw": 90,
+     "lookPitch": 0,
+     "item": "minecraft:iron_sword"
     },
     {
-     "t": 2.0,
+     "t": 1.6,
      "at": [
-      0.4,
-      2.203,
-      0
-     ]
-    },
-    {
-     "t": 2.05,
-     "at": [
-      0.8,
-      2.219,
-      0
-     ]
-    },
-    {
-     "t": 2.1,
-     "at": [
-      1.2,
-      2.171,
-      0
-     ]
-    },
-    {
-     "t": 2.15,
-     "at": [
-      1.6,
-      2.05,
-      0
+      2.2,
+      0.0,
+      0.6
      ]
     },
     {
      "t": 2.2,
      "at": [
-      2.0,
-      1.854,
-      0
-     ]
-    },
-    {
-     "t": 2.25,
-     "at": [
-      2.4,
-      1.586,
-      0
-     ]
-    },
-    {
-     "t": 2.3,
-     "at": [
-      2.8,
-      1.253,
-      0
-     ]
-    },
-    {
-     "t": 2.35,
-     "at": [
-      3.2,
-      0.867,
-      0
-     ]
-    },
-    {
-     "t": 2.4,
-     "at": [
-      3.6,
-      0.443,
-      0
-     ]
-    },
-    {
-     "t": 2.45,
-     "at": [
-      4.0,
+      3.0,
       0.0,
-      0
+      0.0
+     ]
+    },
+    {
+     "t": 2.9,
+     "at": [
+      3.0,
+      0.0,
+      0.0
+     ],
+     "lookPitch": 0
+    },
+    {
+     "t": 3.4,
+     "lookPitch": -22
+    },
+    {
+     "t": 4.25,
+     "lookPitch": -28
+    },
+    {
+     "t": 4.75,
+     "lookPitch": -60,
+     "crouch": true
+    },
+    {
+     "t": 4.95,
+     "hurt": true,
+     "at": [
+      3.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t": 5.3500000000000005,
+     "crouch": false,
+     "lookPitch": 0
+    },
+    {
+     "t": 5.65,
+     "yaw": 90,
+     "lookYaw": 50
+    },
+    {
+     "t": 5.95,
+     "lookYaw": -50
+    },
+    {
+     "t": 6.25,
+     "lookYaw": 0,
+     "swing": true
+    },
+    {
+     "t": 7.1,
+     "hurt": true,
+     "throw": {
+      "velocity": [
+       -0.05,
+       0.26,
+       0.04
+      ]
+     }
+    },
+    {
+     "t": 7.8,
+     "hurt": true,
+     "throw": {
+      "velocity": [
+       0.06,
+       0.26,
+       -0.06
+      ]
+     }
+    },
+    {
+     "t": 8.5,
+     "hurt": true,
+     "throw": {
+      "velocity": [
+       -0.03,
+       0.26,
+       0.03
+      ]
+     }
+    },
+    {
+     "t": 9.03,
+     "at": [
+      3.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "t": 9.599999999999998,
+     "at": [
+      3.0,
+      0.0,
+      0.0
+     ],
+     "lookPitch": 0
+    },
+    {
+     "t": 10.049999999999999,
+     "at": [
+      2.2,
+      0.0,
+      0.1
+     ],
+     "yaw": 90,
+     "swing": true
+    },
+    {
+     "t": 11.049999999999999,
+     "at": [
+      2.2,
+      0.0,
+      0.1
+     ],
+     "swing": true
+    },
+    {
+     "t": 11.499999999999998,
+     "at": [
+      2.2,
+      0.0,
+      0.1
+     ]
+    },
+    {
+     "t": 11.95,
+     "at": [
+      2.6,
+      0.0,
+      0.1
+     ]
+    },
+    {
+     "t": 13.349999999999998,
+     "at": [
+      2.6,
+      0.0,
+      0.1
+     ]
+    }
+   ]
+  },
+  {
+   "player": true,
+   "skin": "b8862f",
+   "at": [
+    7.0,
+    0.0,
+    -1.2
+   ],
+   "yaw": -130,
+   "item": "minecraft:iron_axe",
+   "keys": [
+    {
+     "t": 0,
+     "lookYaw": 0,
+     "lookPitch": 8
+    },
+    {
+     "t": 4.05,
+     "yaw": -130
+    },
+    {
+     "t": 4.4,
+     "yaw": 90,
+     "lookPitch": -12
+    },
+    {
+     "t": 4.95,
+     "lookPitch": 0
+    },
+    {
+     "t": 5.3,
+     "at": [
+      7.0,
+      0.0,
+      -1.2
+     ],
+     "yaw": 90
+    },
+    {
+     "t": 8.15,
+     "at": [
+      5.1,
+      0.0,
+      -0.35
+     ],
+     "yaw": 80
+    },
+    {
+     "t": 8.5,
+     "at": [
+      5.1,
+      0.0,
+      -0.35
+     ],
+     "swing": true,
+     "yaw": 80
+    },
+    {
+     "t": 9.049999999999999,
+     "swing": true
+    },
+    {
+     "t": 9.499999999999998,
+     "at": [
+      5.1,
+      0.0,
+      -0.35
+     ],
+     "yaw": 80
+    },
+    {
+     "t": 10.499999999999998,
+     "at": [
+      1.9,
+      0.0,
+      1.25
+     ],
+     "yaw": 72
+    },
+    {
+     "t": 10.649999999999999,
+     "at": [
+      1.9,
+      0.0,
+      1.25
+     ],
+     "swing": true
+    },
+    {
+     "t": 11.499999999999998,
+     "at": [
+      1.9,
+      0.0,
+      1.25
+     ]
+    },
+    {
+     "t": 11.95,
+     "at": [
+      2.3,
+      0.0,
+      1.3
+     ]
+    },
+    {
+     "t": 13.349999999999998,
+     "at": [
+      2.3,
+      0.0,
+      1.3
+     ],
+     "yaw": 72
+    }
+   ]
+  },
+  {
+   "mob": "snow_globe",
+   "name": "whole",
+   "at": [
+    -0.9,
+    1.9,
+    0.0
+   ],
+   "yaw": -90,
+   "start": 4.25,
+   "end": 8.6,
+   "keys": [
+    {
+     "t": 4.25,
+     "at": [
+      -0.9,
+      1.9,
+      0.0
+     ],
+     "animation": "globe.fly"
+    },
+    {
+     "t": 4.3,
+     "at": [
+      -0.51,
+      2.187,
+      0.0
+     ]
+    },
+    {
+     "t": 4.35,
+     "at": [
+      -0.12,
+      2.45,
+      0.0
+     ]
+    },
+    {
+     "t": 4.4,
+     "at": [
+      0.27,
+      2.667,
+      0.0
+     ]
+    },
+    {
+     "t": 4.45,
+     "at": [
+      0.66,
+      2.821,
+      0.0
+     ]
+    },
+    {
+     "t": 4.5,
+     "at": [
+      1.05,
+      2.9,
+      0.0
+     ]
+    },
+    {
+     "t": 4.55,
+     "at": [
+      1.44,
+      2.901,
+      0.0
+     ]
+    },
+    {
+     "t": 4.6,
+     "at": [
+      1.83,
+      2.827,
+      0.0
+     ]
+    },
+    {
+     "t": 4.65,
+     "at": [
+      2.22,
+      2.69,
+      0.0
+     ]
+    },
+    {
+     "t": 4.7,
+     "at": [
+      2.61,
+      2.507,
+      0.0
+     ]
+    },
+    {
+     "t": 4.75,
+     "at": [
+      3.0,
+      2.3,
+      0.0
+     ]
+    },
+    {
+     "t": 4.8,
+     "at": [
+      3.0,
+      2.156,
+      0.0
+     ]
+    },
+    {
+     "t": 4.85,
+     "at": [
+      3.0,
+      1.725,
+      0.0
+     ]
+    },
+    {
+     "t": 4.9,
+     "at": [
+      3.0,
+      1.006,
+      0.0
+     ]
+    },
+    {
+     "t": 4.95,
+     "at": [
+      3.0,
+      0.0,
+      0.0
      ],
      "animation": "globe.land"
     },
     {
-     "t": 3.05,
+     "t": 5.55,
      "animation": "misc.idle"
     },
     {
-     "t": 4.1,
+     "t": 7.1,
+     "animation": "globe.shaken"
+    },
+    {
+     "t": 7.8,
+     "animation": "globe.shaken"
+    },
+    {
+     "t": 8.5,
      "animation": "globe.shaken"
     }
    ]
+  },
+  {
+   "mob": "snow_globe",
+   "name": "cracked",
+   "variant": "cracked",
+   "at": [
+    3.0,
+    0.0,
+    0.0
+   ],
+   "yaw": -90,
+   "start": 8.6,
+   "end": 9.149999999999999,
+   "keys": [
+    {
+     "t": 8.6,
+     "animation": "globe.shaken"
+    }
+   ]
+  }
+ ],
+ "particles": [
+  {
+   "at": [
+    4.35,
+    0.06,
+    0.0
+   ],
+   "velocity": [
+    0,
+    0.12,
+    0
+   ],
+   "gravity": 0,
+   "start": 2.4,
+   "end": 4.25,
+   "scale": 0.07,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    4.169,
+    0.06,
+    0.675
+   ],
+   "velocity": [
+    0,
+    0.12,
+    0
+   ],
+   "gravity": 0,
+   "start": 2.4,
+   "end": 4.25,
+   "scale": 0.07,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    3.675,
+    0.06,
+    1.169
+   ],
+   "velocity": [
+    0,
+    0.12,
+    0
+   ],
+   "gravity": 0,
+   "start": 2.4,
+   "end": 4.25,
+   "scale": 0.07,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    3.0,
+    0.06,
+    1.35
+   ],
+   "velocity": [
+    0,
+    0.12,
+    0
+   ],
+   "gravity": 0,
+   "start": 2.55,
+   "end": 4.25,
+   "scale": 0.07,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    2.325,
+    0.06,
+    1.169
+   ],
+   "velocity": [
+    0,
+    0.12,
+    0
+   ],
+   "gravity": 0,
+   "start": 2.55,
+   "end": 4.25,
+   "scale": 0.07,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    1.831,
+    0.06,
+    0.675
+   ],
+   "velocity": [
+    0,
+    0.12,
+    0
+   ],
+   "gravity": 0,
+   "start": 2.55,
+   "end": 4.25,
+   "scale": 0.07,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    1.65,
+    0.06,
+    0.0
+   ],
+   "velocity": [
+    0,
+    0.12,
+    0
+   ],
+   "gravity": 0,
+   "start": 2.7,
+   "end": 4.25,
+   "scale": 0.07,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    1.831,
+    0.06,
+    -0.675
+   ],
+   "velocity": [
+    0,
+    0.12,
+    0
+   ],
+   "gravity": 0,
+   "start": 2.7,
+   "end": 4.25,
+   "scale": 0.07,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    2.325,
+    0.06,
+    -1.169
+   ],
+   "velocity": [
+    0,
+    0.12,
+    0
+   ],
+   "gravity": 0,
+   "start": 2.7,
+   "end": 4.25,
+   "scale": 0.07,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    3.0,
+    0.06,
+    -1.35
+   ],
+   "velocity": [
+    0,
+    0.12,
+    0
+   ],
+   "gravity": 0,
+   "start": 2.85,
+   "end": 4.25,
+   "scale": 0.07,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    3.675,
+    0.06,
+    -1.169
+   ],
+   "velocity": [
+    0,
+    0.12,
+    0
+   ],
+   "gravity": 0,
+   "start": 2.85,
+   "end": 4.25,
+   "scale": 0.07,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    4.169,
+    0.06,
+    -0.675
+   ],
+   "velocity": [
+    0,
+    0.12,
+    0
+   ],
+   "gravity": 0,
+   "start": 2.85,
+   "end": 4.25,
+   "scale": 0.07,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    3.295,
+    0.542,
+    0.24
+   ],
+   "velocity": [
+    -1.409,
+    0.47,
+    -1.372
+   ],
+   "gravity": 1,
+   "start": 4.95,
+   "end": 5.31,
+   "scale": 0.127,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    3.401,
+    -0.287,
+    -0.031
+   ],
+   "velocity": [
+    1.697,
+    0.179,
+    -0.631
+   ],
+   "gravity": 1,
+   "start": 4.95,
+   "end": 5.42,
+   "scale": 0.136,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    2.779,
+    0.516,
+    0.266
+   ],
+   "velocity": [
+    1.08,
+    0.141,
+    0.089
+   ],
+   "gravity": 1,
+   "start": 4.95,
+   "end": 5.48,
+   "scale": 0.102,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    2.502,
+    0.471,
+    -0.291
+   ],
+   "velocity": [
+    -0.69,
+    0.165,
+    -0.628
+   ],
+   "gravity": 1,
+   "start": 4.95,
+   "end": 5.52,
+   "scale": 0.159,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    3.039,
+    0.278,
+    -0.295
+   ],
+   "velocity": [
+    -0.571,
+    0.479,
+    2.264
+   ],
+   "gravity": 1,
+   "start": 4.95,
+   "end": 5.46,
+   "scale": 0.166,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    2.861,
+    -0.234,
+    -0.354
+   ],
+   "velocity": [
+    0.959,
+    0.1,
+    -0.757
+   ],
+   "gravity": 1,
+   "start": 4.95,
+   "end": 5.37,
+   "scale": 0.138,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    4.203,
+    1.186,
+    0.091
+   ],
+   "velocity": [
+    1.084,
+    0.653,
+    0.023
+   ],
+   "gravity": 6,
+   "start": 8.6,
+   "end": 9.02,
+   "scale": 0.079,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    4.585,
+    1.014,
+    0.05
+   ],
+   "velocity": [
+    -0.134,
+    1.02,
+    -0.457
+   ],
+   "gravity": 6,
+   "start": 8.6,
+   "end": 8.95,
+   "scale": 0.094,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    4.005,
+    1.028,
+    -0.291
+   ],
+   "velocity": [
+    -0.658,
+    1.131,
+    0.735
+   ],
+   "gravity": 6,
+   "start": 8.6,
+   "end": 8.99,
+   "scale": 0.092,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    4.207,
+    1.213,
+    -0.085
+   ],
+   "velocity": [
+    1.214,
+    0.95,
+    -0.575
+   ],
+   "gravity": 6,
+   "start": 8.6,
+   "end": 8.97,
+   "scale": 0.092,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    4.022,
+    1.567,
+    -0.345
+   ],
+   "velocity": [
+    0.369,
+    0.511,
+    -1.207
+   ],
+   "gravity": 6,
+   "start": 8.6,
+   "end": 9.09,
+   "scale": 0.1,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    3.081,
+    0.962,
+    -0.33
+   ],
+   "velocity": [
+    -1.623,
+    0.925,
+    2.559
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.74,
+   "scale": 0.087,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    2.391,
+    0.487,
+    0.876
+   ],
+   "velocity": [
+    -1.191,
+    1.882,
+    -2.962
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.86,
+   "scale": 0.093,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    2.92,
+    1.159,
+    -0.8
+   ],
+   "velocity": [
+    -2.335,
+    2.91,
+    -1.564
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.72,
+   "scale": 0.11,
+   "color": "b9dbe8"
+  },
+  {
+   "at": [
+    3.417,
+    2.11,
+    0.235
+   ],
+   "velocity": [
+    0.66,
+    2.566,
+    -1.064
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.75,
+   "scale": 0.106,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    2.631,
+    1.216,
+    0.899
+   ],
+   "velocity": [
+    1.687,
+    2.739,
+    2.299
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 10.06,
+   "scale": 0.107,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    2.962,
+    0.924,
+    -0.173
+   ],
+   "velocity": [
+    -2.587,
+    0.842,
+    0.193
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.85,
+   "scale": 0.142,
+   "color": "b9dbe8"
+  },
+  {
+   "at": [
+    2.999,
+    1.009,
+    -0.74
+   ],
+   "velocity": [
+    2.289,
+    1.18,
+    -0.591
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.99,
+   "scale": 0.134,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    3.495,
+    1.65,
+    0.295
+   ],
+   "velocity": [
+    -1.752,
+    2.49,
+    2.082
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.84,
+   "scale": 0.123,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    3.486,
+    1.644,
+    -0.371
+   ],
+   "velocity": [
+    -0.394,
+    2.99,
+    2.01
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.94,
+   "scale": 0.115,
+   "color": "b9dbe8"
+  },
+  {
+   "at": [
+    2.551,
+    1.609,
+    -0.067
+   ],
+   "velocity": [
+    2.179,
+    2.643,
+    0.159
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.94,
+   "scale": 0.13,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    3.428,
+    1.891,
+    -0.27
+   ],
+   "velocity": [
+    -1.386,
+    2.714,
+    1.963
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 10.02,
+   "scale": 0.122,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    3.033,
+    1.353,
+    -0.601
+   ],
+   "velocity": [
+    3.068,
+    2.697,
+    -0.464
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 10.05,
+   "scale": 0.108,
+   "color": "b9dbe8"
+  },
+  {
+   "at": [
+    3.415,
+    0.709,
+    0.505
+   ],
+   "velocity": [
+    -0.926,
+    2.009,
+    -2.4
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.95,
+   "scale": 0.105,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    3.246,
+    1.697,
+    -0.85
+   ],
+   "velocity": [
+    -1.921,
+    0.878,
+    -1.89
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.87,
+   "scale": 0.12,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    3.236,
+    0.475,
+    -0.051
+   ],
+   "velocity": [
+    0.483,
+    1.056,
+    2.449
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.73,
+   "scale": 0.086,
+   "color": "b9dbe8"
+  },
+  {
+   "at": [
+    2.448,
+    0.464,
+    -0.062
+   ],
+   "velocity": [
+    -0.561,
+    1.47,
+    1.246
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.93,
+   "scale": 0.116,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    2.101,
+    1.13,
+    -0.399
+   ],
+   "velocity": [
+    0.228,
+    1.55,
+    2.974
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.75,
+   "scale": 0.132,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    3.204,
+    0.571,
+    0.081
+   ],
+   "velocity": [
+    -0.731,
+    1.36,
+    0.741
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.92,
+   "scale": 0.14,
+   "color": "b9dbe8"
+  },
+  {
+   "at": [
+    3.563,
+    1.556,
+    -0.235
+   ],
+   "velocity": [
+    0.792,
+    0.83,
+    -1.726
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.92,
+   "scale": 0.114,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    3.195,
+    1.032,
+    0.708
+   ],
+   "velocity": [
+    3.016,
+    0.451,
+    -0.831
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.75,
+   "scale": 0.114,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    3.233,
+    2.004,
+    -0.223
+   ],
+   "velocity": [
+    -0.956,
+    1.608,
+    -0.844
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.79,
+   "scale": 0.096,
+   "color": "b9dbe8"
+  },
+  {
+   "at": [
+    3.83,
+    2.045,
+    0.172
+   ],
+   "velocity": [
+    1.784,
+    1.146,
+    -0.312
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 10.06,
+   "scale": 0.11,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    3.872,
+    1.285,
+    -0.384
+   ],
+   "velocity": [
+    -1.444,
+    1.73,
+    0.848
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.75,
+   "scale": 0.118,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    3.507,
+    1.888,
+    -0.876
+   ],
+   "velocity": [
+    -1.516,
+    1.88,
+    0.562
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.81,
+   "scale": 0.139,
+   "color": "b9dbe8"
+  },
+  {
+   "at": [
+    2.582,
+    0.679,
+    0.88
+   ],
+   "velocity": [
+    0.301,
+    1.236,
+    -1.48
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.93,
+   "scale": 0.108,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    3.438,
+    0.613,
+    0.469
+   ],
+   "velocity": [
+    -1.419,
+    1.256,
+    -1.826
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.9,
+   "scale": 0.099,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    2.279,
+    1.417,
+    0.147
+   ],
+   "velocity": [
+    -3.556,
+    1.036,
+    0.514
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.58,
+   "scale": 0.077,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    2.533,
+    1.527,
+    -0.291
+   ],
+   "velocity": [
+    -4.124,
+    1.144,
+    0.207
+   ],
+   "gravity": 6,
+   "start": 9.15,
+   "end": 9.69,
+   "scale": 0.094,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    2.289,
+    1.747,
+    -0.069
+   ],
+   "velocity": [
+    -3.554,
+    0.922,
+    -0.574
+   ],
+   "gravity": 6,
+   "start": 9.17,
+   "end": 9.82,
+   "scale": 0.074,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    2.04,
+    1.702,
+    0.117
+   ],
+   "velocity": [
+    -3.603,
+    0.945,
+    0.675
+   ],
+   "gravity": 6,
+   "start": 9.17,
+   "end": 9.67,
+   "scale": 0.105,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    2.287,
+    1.529,
+    -0.001
+   ],
+   "velocity": [
+    -3.129,
+    0.887,
+    -0.17
+   ],
+   "gravity": 6,
+   "start": 9.19,
+   "end": 9.65,
+   "scale": 0.095,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    2.138,
+    1.692,
+    0.175
+   ],
+   "velocity": [
+    -3.295,
+    1.078,
+    -0.258
+   ],
+   "gravity": 6,
+   "start": 9.19,
+   "end": 9.62,
+   "scale": 0.102,
+   "color": "f4faff"
+  },
+  {
+   "at": [
+    2.421,
+    1.229,
+    0.205
+   ],
+   "velocity": [
+    -2.608,
+    0.822,
+    -0.107
+   ],
+   "gravity": 6,
+   "start": 9.21,
+   "end": 9.8,
+   "scale": 0.114,
+   "color": "d6ecf4"
+  },
+  {
+   "at": [
+    2.175,
+    1.751,
+    -0.21
+   ],
+   "velocity": [
+    -3.474,
+    1.048,
+    -0.307
+   ],
+   "gravity": 6,
+   "start": 9.21,
+   "end": 9.74,
+   "scale": 0.072,
+   "color": "f4faff"
+  }
+ ],
+ "sounds": [
+  {
+   "t": 2.4,
+   "sound": "frostbound:entity.globebearer.hoist",
+   "pitch": 1,
+   "volume": 1.2
+  },
+  {
+   "t": 4.25,
+   "sound": "frostbound:entity.globebearer.throw",
+   "pitch": 1,
+   "volume": 1.2
+  },
+  {
+   "t": 4.95,
+   "sound": "frostbound:entity.snow_globe.land",
+   "pitch": 1,
+   "volume": 1.4
+  },
+  {
+   "t": 4.95,
+   "sound": "minecraft:entity.player.hurt",
+   "pitch": 1,
+   "volume": 0.7
+  },
+  {
+   "t": 7.1,
+   "sound": "frostbound:entity.globebearer.shake",
+   "pitch": 0.95,
+   "volume": 1.3
+  },
+  {
+   "t": 7.1,
+   "sound": "minecraft:entity.player.hurt",
+   "pitch": 1,
+   "volume": 0.6
+  },
+  {
+   "t": 7.8,
+   "sound": "frostbound:entity.globebearer.shake",
+   "pitch": 1.05,
+   "volume": 1.3
+  },
+  {
+   "t": 7.8,
+   "sound": "minecraft:entity.player.hurt",
+   "pitch": 1,
+   "volume": 0.6
+  },
+  {
+   "t": 8.5,
+   "sound": "frostbound:entity.globebearer.shake",
+   "pitch": 0.9,
+   "volume": 1.3
+  },
+  {
+   "t": 8.5,
+   "sound": "minecraft:entity.player.hurt",
+   "pitch": 1,
+   "volume": 0.6
+  },
+  {
+   "t": 8.6,
+   "sound": "frostbound:entity.snow_globe.crack",
+   "pitch": 1.1,
+   "volume": 1
+  },
+  {
+   "t": 9.15,
+   "sound": "frostbound:entity.snow_globe.crack",
+   "pitch": 1.4,
+   "volume": 1
+  },
+  {
+   "t": 9.15,
+   "sound": "frostbound:entity.snow_globe.shatter",
+   "pitch": 0.9,
+   "volume": 1.4
+  },
+  {
+   "t": 10.2,
+   "sound": "frostbound:entity.globebearer.hurt",
+   "pitch": 1,
+   "volume": 1
+  },
+  {
+   "t": 10.2,
+   "sound": "minecraft:entity.player.attack.crit",
+   "pitch": 1,
+   "volume": 1
+  },
+  {
+   "t": 10.75,
+   "sound": "frostbound:entity.globebearer.hurt",
+   "pitch": 1,
+   "volume": 1
+  },
+  {
+   "t": 10.75,
+   "sound": "minecraft:entity.player.attack.crit",
+   "pitch": 1,
+   "volume": 1
+  },
+  {
+   "t": 11.25,
+   "sound": "frostbound:entity.globebearer.hurt",
+   "pitch": 1,
+   "volume": 1
+  },
+  {
+   "t": 11.25,
+   "sound": "minecraft:entity.player.attack.crit",
+   "pitch": 1,
+   "volume": 1
+  },
+  {
+   "t": 0.2,
+   "sound": "frostbound:entity.globebearer.step",
+   "pitch": 0.9,
+   "volume": 0.5
+  },
+  {
+   "t": 0.56,
+   "sound": "frostbound:entity.globebearer.step",
+   "pitch": 0.9,
+   "volume": 0.5
+  },
+  {
+   "t": 0.92,
+   "sound": "frostbound:entity.globebearer.step",
+   "pitch": 0.9,
+   "volume": 0.5
+  },
+  {
+   "t": 1.28,
+   "sound": "frostbound:entity.globebearer.step",
+   "pitch": 0.9,
+   "volume": 0.5
+  },
+  {
+   "t": 1.64,
+   "sound": "frostbound:entity.globebearer.step",
+   "pitch": 0.9,
+   "volume": 0.5
   }
  ]
 }

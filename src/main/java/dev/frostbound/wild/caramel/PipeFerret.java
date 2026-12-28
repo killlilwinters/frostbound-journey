@@ -42,14 +42,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * It used to be sent through the pipes with a cord on its harness. It opens a hatch, gets in as far as its hips, and there it sticks. Another one takes it by the tail and pulls, three times, and then they both lie on their backs
- * behind it. The second time it takes a run, and it is gone; one can see it in the glass; and somewhere else a hatch flies open, and there it is, with everything on it that was in the pipe.
+ * behind it, one behind the other, all legs in the air. The second time it takes a run, and it is gone; one can see it in the glass; and somewhere else a hatch flies open, and there it is, with everything on it that was in the pipe.
  *
  * <p>It only goes where the pipes really hang together, from one opening it has walked to, to another one it could have walked to as well ({@link PipeWays}). While it is in there the server moves it from block to block. If the pipe
  * is broken before its nose it turns round. In a save it always stands before the hatch by which it went in, never in a block.
  */
 public class PipeFerret extends WildAnimal {
-    static final Act SNIFF = Act.still("pipe.sniff", 40), SQUEEZE = Act.still("pipe.squeeze", 50), STUCK = Act.looping("pipe.stuck", 40, true), TUGGED = Act.still("pipe.tugged", 54), PULL = Act.still("pipe.pull", 54), TUMBLE = Act.still("pipe.tumble", 30),
-        OVER = Act.still("pipe.tumble_over", 30), SHAKE = Act.still("pipe.shake", 40), DIVE = Act.still("pipe.dive", 16), RUN = Act.looping("pipe.run", 600, true), OUT = Act.still("pipe.out", 28), WAIT = Act.looping("misc.idle", 200, true),
+    static final Act SNIFF = Act.still("pipe.sniff", 40), SQUEEZE = Act.still("pipe.squeeze", 50), STUCK = Act.looping("pipe.stuck", 40, true), TUGGED = Act.still("pipe.tugged", 54), PULL = Act.still("pipe.pull", 54), TUMBLE = Act.still("pipe.tumble", 46),
+        OVER = Act.still("pipe.tumble_over", 52), SHAKE = Act.still("pipe.shake", 40), DIVE = Act.still("pipe.dive", 16), RUN = Act.looping("pipe.run", 600, true), OUT = Act.still("pipe.out", 28), WAIT = Act.looping("misc.idle", 200, true),
         LICK = Act.still("pipe.lick", 60), LICKED = Act.still("pipe.licked", 60), EXHALE = Act.still("pipe.exhale", 40);
     /** What is on it, times two, and one more if there is still all of it. 0 is nothing. */
     private static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(PipeFerret.class, EntityDataSerializers.INT);
@@ -93,6 +93,8 @@ public class PipeFerret extends WildAnimal {
     private void cover(int stuff, int much) { entityData.set(COAT, much == 0 ? 0 : (stuff + 1) * 2 + much - 1); }
     /** Does it go in by a pipe of glass? Then one sees the front half of it as well. */
     boolean byGlass() { return entityData.get(GLASS); }
+    /** The last step to its place, already in the act: for that it still needs its legs. */
+    boolean shuffles() { return (acts().is(SNIFF) || acts().is(PULL) || acts().is(DIVE)) && acts().gone() < 7; }
     public boolean inPipe() { return acts().is(RUN); }
     PipeWays.@Nullable Way way() { return way; }
     @Nullable PipeFerret other() { return other; }
@@ -147,6 +149,18 @@ public class PipeFerret extends WildAnimal {
         acts().start(SNIFF);
     }
 
+    /** How far back the other one stands to get hold of the tail: it is nearly two blocks long itself. */
+    private static final double GRIP = 1.2;
+
+    /** From the ground before the hatch so many steps straight back. */
+    private static Vec3 behind(PipeWays.Hatch in, double steps) { return in.spot().add(in.side().getStepX() * steps, 0, in.side().getStepZ() * steps); }
+
+    /** With room for it the one from the pipe lands a step back and the other one two more, so that neither lies on the other; on a narrow ledge both of them a step nearer. */
+    private double lands(ServerLevel level, PipeWays.Hatch in, boolean puller) {
+        boolean wide = PipeWays.firm(level, in.back(1)) && PipeWays.firm(level, in.back(2)) && PipeWays.firm(level, in.back(3));
+        return (wide ? 1 : 0) + (puller ? 2 : 0);
+    }
+
     /** Two steps back from the hatch there has to be ground too, for two of them to fall on. */
     private boolean roomBehind(ServerLevel level) { return way != null && PipeWays.firm(level, way.in().back(1)) && PipeWays.firm(level, way.in().back(2)); }
 
@@ -184,13 +198,16 @@ public class PipeFerret extends WildAnimal {
             if (other == null || other.way == null) return;
             Direction side = other.way.in().side();
             look(side.getOpposite());
-            slide(from, Vec3.atBottomCenterOf(other.way.in().back(1)), t / 6F);
+            slide(from, behind(other.way.in(), GRIP), t / 6F);
             if (t == 7 || t == 21 || t == 36) playSound(CaramelLife.TUG.get(), 0.7F, 0.9F + t * 0.008F);
             return;
         }
         if (act == OVER) {
-            if (other != null && other.way != null) slide(from, Vec3.atBottomCenterOf(other.way.in().back(2)), t / 13F);
-            if (t == 13) playSound(CaramelLife.THUMP.get(), 0.7F, 0.85F);
+            if (other != null && other.way != null) fly(from, behind(other.way.in(), lands(level, other.way.in(), true)), t / 18F);
+            if (t == 18) {
+                playSound(CaramelLife.THUMP.get(), 0.7F, 0.85F);
+                level.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.1, getZ(), 6, 0.3, 0.05, 0.3, 0.02);
+            }
             return;
         }
         if (act == LICK || act == LICKED) {
@@ -218,7 +235,7 @@ public class PipeFerret extends WildAnimal {
             if (t > 24 && t < 36 && t % 3 == 0) playSound(CaramelLife.KICK.get(), 0.4F, 1);
         } else if (act == TUGGED && t == 47) playSound(CaramelLife.POP.get(), 1, 1);
         else if (act == TUMBLE) {
-            slide(from, roomBehind(level) ? Vec3.atBottomCenterOf(in.back(1)) : in.spot(), t / 13F);
+            fly(from, behind(in, lands(level, in, false)), t / 13F);
             if (t == 13) {
                 playSound(CaramelLife.THUMP.get(), 0.8F, 1);
                 level.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.1, getZ(), 6, 0.3, 0.05, 0.3, 0.02);
@@ -441,6 +458,12 @@ public class PipeFerret extends WildAnimal {
 
     private void slide(@Nullable Vec3 a, Vec3 b, float t) {
         held = a == null || t >= 1 ? b : a.lerp(b, Mth.smoothstep(Math.max(0, t)));
+        setPos(held);
+    }
+
+    /** Through the air: fast at first, and with what is left it slides a little. */
+    private void fly(@Nullable Vec3 a, Vec3 b, float t) {
+        held = a == null || t >= 1 ? b : a.lerp(b, 1 - (1 - Math.max(0, t)) * (1 - Math.max(0, t) * 0.6));
         setPos(held);
     }
 

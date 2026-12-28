@@ -36,9 +36,9 @@ import org.jspecify.annotations.Nullable;
 public class FrozenJack extends WildMonster {
     /** One beat of the great clock, in ticks. */
     static final int BEAT = 12;
-    static final Act HOURS = Act.still("attack.hours", 9 * BEAT), HEAVE = Act.still("attack.heave", 4 * BEAT), BLOW = Act.still("attack.blow", 2 * BEAT);
+    static final Act HOURS = Act.still("attack.hours", 9 * BEAT), HEAVE = Act.still("attack.heave", 5 * BEAT), BLOW = Act.still("attack.blow", 2 * BEAT);
     static final int FAR = 9;
-    private static final int RAYS = 32, MOVES = 5;
+    private static final int RAYS = 32, MOVES = 5, LOOSE = 3 * BEAT + 6;
     private static final double FAST = 0.45, HIGH = 0.45;
     /** So much pain while he counts, and he has to begin again. */
     private static final float OUT_OF_TIME = 8;
@@ -90,8 +90,6 @@ public class FrozenJack extends WildMonster {
         long time = level.getGameTime();
         if (Math.floorMod(time, BEAT) == 0) {
             if (due != null && !acts().busy()) {
-                LivingEntity target = getTarget();
-                if (target != null) face(target);
                 pain = 0;
                 acts().start(due);
                 due = null;
@@ -106,8 +104,12 @@ public class FrozenJack extends WildMonster {
         for (Iterator<Ring> it = rings.iterator(); it.hasNext(); ) if (!run(level, it.next())) it.remove();
     }
 
-    private void face(LivingEntity target) {
-        float yaw = (float) (Mth.atan2(target.getZ() - getZ(), target.getX() - getX()) * Mth.RAD_TO_DEG) - 90;
+    /** On the first beat of what he does he turns to whom it is meant for: with a jerk, as with everything, but one can see him turn. */
+    private void face() {
+        LivingEntity target = getTarget();
+        if (target == null) return;
+        float yaw = (float) (Mth.atan2(target.getZ() - getZ(), target.getX() - getX()) * Mth.RAD_TO_DEG) - 90, off = Mth.wrapDegrees(yaw - yBodyRot);
+        yaw = yBodyRot + Math.clamp(off * 0.5F, -36F, 36F);
         setYRot(yaw);
         yBodyRot = yHeadRot = yaw;
     }
@@ -125,6 +127,7 @@ public class FrozenJack extends WildMonster {
 
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
+        if (act != HEAVE && gone < BEAT - 2) face();
         if (act == HOURS) {
             int beat = gone / BEAT;
             if (gone % BEAT == 1 && beat % 3 != 2 || gone % 3 == 0 && beat % 3 == 1) {                               // what is about to happen starts here, and this is how far it will get
@@ -132,10 +135,11 @@ public class FrozenJack extends WildMonster {
                 Blows.ring(level, at.add(0, 0.05, 0), 0.8 + beat % 3 * 0.5, ParticleTypes.SNOWFLAKE, 10);
             }
             if (gone % BEAT == 0 && beat % 3 == 2) strike(level);
-        } else if (act == HEAVE && (gone == 2 * BEAT || gone == 3 * BEAT)) {
+        } else if (act == HEAVE && (gone == BEAT || gone == 2 * BEAT || gone == 3 * BEAT || gone == LOOSE)) {                    // he pulls, he pulls harder, he pulls with all he has, and there it comes
             Vec3 at = head();
-            playSound(ClockworkLife.STUCK.get(), 1.0F, gone == 2 * BEAT ? 0.8F : 1.1F);
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()), at.x, at.y + 0.2, at.z, 12, 0.3, 0.1, 0.3, 0.05);
+            boolean loose = gone == LOOSE;
+            playSound(ClockworkLife.STUCK.get(), loose ? 1.2F : 0.8F, loose ? 1.2F : 0.6F + 0.12F * gone / BEAT);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()), at.x, at.y + 0.2, at.z, loose ? 30 : 4 * gone / BEAT, 0.3, 0.1, 0.3, loose ? 0.15 : 0.05);
         } else if (act == BLOW && gone == BEAT) {
             for (LivingEntity one : Blows.before(this, 3.2, 110)) if (hasLineOfSight(one)) Blows.strike(level, this, one, 1, position(), 0.9);
         }

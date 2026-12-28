@@ -1,4 +1,7 @@
 """clockwork_frostwood_gorge: the creatures of this land. What each entry means stands in tools/mobs/wildkit.py."""
+import math
+
+from keys import WAYS, pos, rot, solve, spot
 from wildkit import *
 
 LAND = 'clockwork_frostwood_gorge'
@@ -103,10 +106,10 @@ def wind_up_hare():
     a = r.anim('misc.idle', long, True)
     a.wave('head', (2, 0, 0)).wave('body', (1, 0, 0), phase=.1).wave('ear_l', (0, 0, 4), cycles=2, phase=.2).wave('ear_r', (0, 0, 4), phase=.6).wave('tail', (0, 5, 0), cycles=2)
     a.rot('key', (0, (0, 0, 0)), (long, (0, 0, 360)))
-    for side, sx in SIDES:
-        a.rot(f'cog_{side}', (0, (0, 0, 0)), (long, (360, 0, 0)))
+    # (the cogs in its hips turn with its legs, and with nothing else)
 
-    # Three hops, each slower than the one before, and the third is never finished: it stands on the toes of one foot with everything else in the air
+    # Three hops, each slower than the one before, and the third is never finished: it stands on the toes of one foot with everything else in the air. What lifts it off the snow is a real jump (see
+    # WindUpHare.hop): off on tick 2, down on tick 9, and the second time off on 16 and down on 21. Here are only its limbs
     HANG = {'body': (-20, 0, 0), 'head': (12, 0, 0), 'leg_fr': (-66, 0, 0), 'leg_fl': (-48, 0, 0), 'leg_hr': (58, 0, 0), 'foot_r': (34, 0, 0), 'leg_hl': (10, 0, 0), 'foot_l': (34, 0, 0),
             'ear_r': (-8, 0, 0), 'ear_l': (-14, 0, 0), 'ear_tip_l': (0, 0, 0), 'ear_tip_r': (0, 0, 0)}
     UP = (0, 3.4, 0)
@@ -115,16 +118,20 @@ def wind_up_hare():
             'ear_r': (14, 0, 0), 'ear_l': (14, 0, 0)}
     LEAP = {'body': (-16, 0, 0), 'head': (10, 0, 0), 'leg_fr': (-46, 0, 0), 'leg_fl': (-40, 0, 0), 'leg_hr': (52, 0, 0), 'leg_hl': (46, 0, 0), 'foot_r': (24, 0, 0), 'foot_l': (24, 0, 0),
             'ear_r': (-34, 0, 0), 'ear_l': (-34, 0, 0)}
-    a = r.anim('misc.rundown', 3.0, 'hold_on_last_frame')
-    for bone in sorted(set(HANG) | set(TUCK)):
-        t, l, h = (d.get(bone, Z) for d in (TUCK, LEAP, HANG))
-        soft = tuple(v * .7 for v in l)
-        a.rot(bone, (0, Z), (.12, t), (.3, l), (.5, tuple(v * .8 for v in t)), (.6, Z), (.8, t), (1.1, soft), (1.42, tuple(v * .7 for v in t)), (1.56, Z), (1.8, tuple(v * .8 for v in t)),
-              (2.5, tuple(v * .92 for v in h)), (3.0, h))
-    a.pos('root', (0, Z), (.12, Z), (.3, (0, 5.5, 0)), (.5, Z), (.8, Z), (1.1, (0, 3.6, 0)), (1.42, Z), (1.8, Z), (2.5, (0, 3.1, 0)), (3.0, UP))
-    a.rot('key', (0, Z), (.6, (0, 0, 540)), (1.5, (0, 0, 900)), (2.4, (0, 0, 1050)), (2.8, (0, 0, 1086)), (2.86, (0, 0, 1076)), (3.0, (0, 0, 1080)))
+
+    def through(a, *steps):
+        """(time, pose, how much of it, how it is got to): all of its limbs together, the ears a little late."""
+        for bone in sorted(set(HANG) | set(TUCK)):
+            late = .05 if bone.startswith('ear') else 0
+            rot(a, bone, *[(min(t + (late if 0 < t < a.length else 0), a.length), tuple(v * much for v in pose_.get(bone, Z)), *how) for t, pose_, much, *how in steps])
+        return a
+    a = through(r.anim('misc.rundown', 3.0, 'hold_on_last_frame'), (0, {}, 1), (.1, TUCK, 1.1), (.19, LEAP, 1.1, 'stop'), (.3, LEAP, .7), (.43, TUCK, -.3), (.53, TUCK, 1.1, 'stop'), (.66, {}, 1),
+                (.8, TUCK, 1), (.89, LEAP, .75, 'stop'), (1.03, TUCK, -.2), (1.17, TUCK, 1.3, 'stop'), (1.5, {}, 1), (1.6, {}, 1), (1.92, TUCK, 1), (2.25, HANG, .55), (2.33, HANG, .5), (2.62, HANG, .86), (2.68, HANG, .82), (2.88, HANG, 1.03), (3.0, HANG, 1))
+    pos(a, 'root', (0, Z), (1.92, Z), (2.25, (0, 1.7, 0)), (2.33, (0, 1.6, 0)), (2.62, (0, 2.9, 0)), (2.68, (0, 2.8, 0)), (2.88, (0, 3.5, 0)), (3.0, UP))
+    pos(a, 'body', (0, Z), (.1, (0, -.5, 0)), (.19, Z), (.43, Z), (.53, (0, -.6, 0)), (.66, Z), (.8, (0, -.5, 0)), (.89, Z), (1.03, Z), (1.17, (0, -.8, 0)), (1.5, Z), (1.6, Z), (1.92, (0, -.5, 0)), (2.25, Z), (3.0, Z))
+    rot(a, 'key', (0, Z), (.6, (0, 0, 540), 'even'), (1.5, (0, 0, 900), 'stop'), (2.33, (0, 0, 1010)), (2.8, (0, 0, 1086), 'stop'), (2.86, (0, 0, 1076)), (3.0, (0, 0, 1080)))
     for side, sx in SIDES:
-        a.rot(f'cog_{side}', (0, Z), (.6, (270, 0, 0)), (1.5, (420, 0, 0)), (2.5, (450, 0, 0)), (3.0, (450, 0, 0)))
+        rot(a, f'cog_{side}', (0, Z), (.1, Z), (.45, (150, 0, 0), 'stop'), (.8, (170, 0, 0)), (1.05, (260, 0, 0), 'stop'), (1.92, (280, 0, 0)), (2.88, (362, 0, 0)), (3.0, (360, 0, 0)))
 
     def held(a, end, pose, up=None):
         for bone, turn in pose.items():
@@ -190,20 +197,38 @@ def wind_up_hare():
     for side, sx in SIDES:
         a.rot(f'ear_{side}', (0, Z), *[(t + .2, (-6 + 7 * i, 0, 0)) for i, t in enumerate(TURNS)], (WIND, (20, 0, 0)))
 
-    a = r.anim('misc.spring', 1.4, 'hold_on_last_frame')                                   # a hop with four turns behind it
-    for bone in sorted(set(HANG) | set(TUCK)):
-        t, l, h = (d.get(bone, Z) for d in (TUCK, LEAP, HANG))
-        a.rot(bone, (0, h), (.16, tuple(v * 1.6 for v in t)), (.4, tuple(v * 1.25 for v in l)), (.62, tuple(v * .4 for v in l)), (.84, tuple(v * 1.5 for v in t)), (1.0, tuple(v * -.25 for v in t)), (1.2, Z), (1.4, Z))
-    a.pos('root', (0, UP), (.16, (0, -.4, 0)), (.42, (0, 14, 0)), (.55, (0, 13, 0)), (.84, Z), (1.4, Z))
-    a.rot('root', (0, Z), (1.0, Z), (1.06, (0, 5, 0)), (1.12, (0, -5, 0)), (1.18, (0, 4, 0)), (1.26, Z), (1.4, Z))                      # shakes itself
-    a.rot('key', (0, Z), (.84, (0, 0, 900)), (1.4, (0, 0, 1080)))
+    # A hop with four turns behind it. The jump itself is a real one again: off on tick 3, and down on tick 13
+    WOKEN = {**HANG, 'head': (-10, 0, 0), 'ear_r': (18, 0, 0), 'ear_l': (18, 0, 0)}
+    a = through(r.anim('misc.spring', 1.4, 'hold_on_last_frame'), (0, WOKEN, 1), (.14, TUCK, 1.6), (.24, LEAP, 1.3, 'stop'), (.42, LEAP, .8), (.6, TUCK, -.4), (.72, TUCK, 1.6, 'stop'), (.88, TUCK, -.25), (1.0, {}, 1), (1.4, {}, 1))
+    pos(a, 'root', (0, UP), (.12, Z), (1.4, Z))
+    pos(a, 'body', (0, Z), (.14, (0, -.8, 0)), (.24, Z), (.6, Z), (.72, (0, -.9, 0)), (.88, Z), (1.4, Z))
+
+    def shakes(a, t, more=()):
+        rot(a, 'root', (0, Z), *more, (t, Z), (t + .06, (0, 6, 0)), (t + .13, (0, -6, 0)), (t + .2, (0, 5, 0)), (t + .27, (0, -3, 0)), (t + .34, Z), (a.length, Z))
+        rot(a, 'tail', (0, Z), (t + .04, Z), (t + .1, (0, 16, 0)), (t + .17, (0, -16, 0)), (t + .24, (0, 12, 0)), (t + .32, Z), (a.length, Z))
+    shakes(a, 1.0)
+    rot(a, 'key', (0, Z), (.84, (0, 0, 900), 'stop'), (1.4, (0, 0, 1080)))
+
+    def glad(name, long, off, down, wait=0):
+        """The same for one that has been sitting up: down on all fours first. And in the air it throws its hind legs to one side, as hares do that are glad."""
+        sat = {**{k: v for k, v in SIT.items() if k != 'tail'}, 'ear_r': (12, 0, 0), 'ear_l': (12, 0, 0)}
+        nod = [(.12, {**sat, 'head': (58, 0, 0)}, 1), (.24, {**sat, 'head': (42, 0, 0)}, 1), (wait, sat, 1)] if wait else []
+        a = through(r.anim(name, long, 'hold_on_last_frame'), (0, sat, 1), *nod, (off - .02, TUCK, 1.5), (off + .09, LEAP, 1.2, 'stop'), (down - .16, LEAP, .7), (down - .04, TUCK, -.4), (down + .08, TUCK, 1.4, 'stop'), (down + .25, TUCK, -.2),
+                    (down + .36, {}, 1), (long, {}, 1))
+        pos(a, 'body', (0, LOW), (wait, LOW), (off - .02, (0, -.8, 0)), (off + .09, Z), (down - .04, Z), (down + .08, (0, -.9, 0)), (down + .25, Z), (long, Z))
+        way = 1 if wait else -1
+        shakes(a, down + .32, ((off, Z), ((off + down) / 2, (0, way * 26, way * 14)), (down, Z)))
+        rot(a, 'key', (0, Z), (off, Z), (down + .2, (0, 0, 900), 'stop'), (long, (0, 0, 1080)))
+    glad('misc.bound', 1.5, .3, .75)
+    glad('misc.cheer', 1.9, .65, 1.05, .4)
     a = r.anim('misc.look', 2.0, 'hold_on_last_frame')                                     # and who was that
-    a.rot('body', (0, Z), (.3, (-44, 0, 0)), (1.8, (-44, 0, 0)), (2.0, Z))
-    a.rot('head', (0, Z), (.3, (38, 0, 0)), (.5, (36, 52, 0)), (.85, (36, 52, 0)), (1.05, (36, -60, 0)), (1.35, (36, -60, 0)), (1.45, (28, -74, 0)), (1.8, (28, -74, 0)), (2.0, Z))
+    a.rot('body', (0, Z), (.08, (3, 0, 0)), (.34, (-47, 0, 0)), (.44, (-44, 0, 0)), (1.42, (-44, 0, 0)), (1.86, (3, 0, 0)), (2.0, Z))
+    a.rot('head', (0, Z), (.34, (38, 0, 0)), (.52, (36, 52, 0)), (.8, (36, 52, 0)), (1.0, (36, -60, 0)), (1.18, (36, -60, 0)), (1.27, (28, -74, 0)), (1.46, (28, -74, 0)), (1.86, (-2, -8, 0)), (2.0, Z))
+    a.rot('tail', (0, Z), (.34, (26, 0, 0)), (1.42, (26, 0, 0)), (1.86, Z), (2.0, Z))
     for side, sx in SIDES:
-        a.rot(f'leg_f{side}', (0, Z), (.3, (18, 0, 0)), (1.8, (18, 0, 0)), (2.0, Z))
-        a.rot(f'ear_{side}', (0, Z), (.3, (-10, 0, 0)), (1.36, (-6, 0, 0)), (1.46, (24, 0, 0)), (1.8, (20, 0, 0)), (2.0, Z))
-    a.rot('key', (0, Z), (2.0, (0, 0, 180)))
+        a.rot(f'leg_f{side}', (0, Z), (.34, (18 + sx * 4, 0, 0)), (1.42, (18 - sx * 3, 0, 0)), (1.8, (-6, 0, 0)), (1.9, Z), (2.0, Z))
+        a.rot(f'ear_{side}', (0, Z), (.3, (12, 0, 0)), (.42, (-14, 0, 0)), (1.18, (-6, 0, 0)), (1.27, (24, 0, 0)), (1.5, (20, 0, 0)), (1.9, (-8, 0, 0)), (2.0, Z))
+    a.rot('key', (0, Z), (2.0, (0, 0, 360)))
     return r
 
 
@@ -253,8 +278,9 @@ def frozen_jack():
     for side, sx in (('r', -1), ('l', 1)):
         leg = root.bone(f'leg_{side}', (sx * 2.3, 13, .5))
         leg.cube((sx * 2.3 - 1.5, 2, -1), (3, 11, 3), lambda f: ice(235)(f) or f.rows(0, 4, COPPER[1:4], jitter=2), mirror=sx > 0, share='leg')
-        leg.cube((sx * 2.3 - 2, 0, -3), (4, 2, 6), sheet, mirror=sx > 0, share='shoe')
-        leg.cube((sx * 2.3 - 1, .2, -5), (2, 1, 2), sheet, mirror=sx > 0, share='toe')
+        foot = leg.bone(f'foot_{side}', (sx * 2.3, 2, .5))
+        foot.cube((sx * 2.3 - 2, 0, -3), (4, 2, 6), sheet, mirror=sx > 0, share='shoe')
+        foot.cube((sx * 2.3 - 1, .2, -5), (2, 1, 2), sheet, mirror=sx > 0, share='toe')
 
     body = root.bone('body', (0, 13, .5))
     skirt = body.bone('skirt', (0, 18, .5))
@@ -355,51 +381,102 @@ def frozen_jack():
 
     Z = (0, 0, 0)
     beat = BEAT
-    a = r.anim('misc.idle', 4 * beat, True)
-    a.wave('pendulum', (0, 0, 15), cycles=2, phase=.25)
-    a.wave('chest', (.8, 0, 0))
+    a = r.anim('misc.idle', 4 * beat, True)                                               # the pendulum is not in here nor anywhere else: it goes by the great clock, and the renderer swings it
+    a.wave('chest', (.9, 0, 0)).wave('head', (.8, 0, 0), phase=.8).wave('arms', (.8, 0, 0), phase=.15).wave('skirt', (.7, 0, 0), phase=.6)
 
-    # everything he does he does between two beats: a jerk, then he holds
-    def ticks(a, bone, keys, end, snap=.13):
-        """keys: (beat, pose). He arrives on the beat plus a jerk, runs over by a tenth, and holds until the next one."""
-        out, last = [(0, keys[0][1])], keys[0][1]
-        for at, to in keys[1:]:
-            t = at * beat
-            over = tuple(b + (b - c) * .1 for b, c in zip(to, last))
-            out += [(t, last), (t + snap, over), (t + snap + .08, to)]
-            last = to
-        a.rot(bone, *[k for k in out if k[0] < end], (end, last))
+    # Both soles stay where they are on the snow, whatever the hips do; the leg that gets too short for it goes up on its toe.
+    ANKLE, SHIN, TOE, HIP = 2, 11, 5.5, .5
 
-    REST, HALF, HIGH, DOWN = Z, (-36, 30, 0), (-74, 30, 0), (16, 30, 0)
-    hr, hh, hu, hd = Z, (48, 0, 0), (70, 0, 0), (66, 0, 0)
+    def stands(hip, right, left):
+        """How far the hips have gone forward, and where the two feet stand: pose of root, legs and feet."""
+        def reach(foot): return SHIN ** 2 - (hip - foot) ** 2
+        high = max(math.sqrt(reach(f)) for f in (right, left))
+        pose = {'root': (0, 0, 0, 0, high - SHIN, -hip)}
+        for side, foot in (('r', right), ('l', left)):
+            def off(v):
+                leg, sole = (math.radians(q) for q in v)
+                y = high + ANKLE - SHIN * math.cos(leg)
+                z = hip + SHIN * math.sin(leg)
+                return (y - TOE * math.sin(sole) - ANKLE * math.cos(sole), z + TOE * math.cos(sole) - ANKLE * math.sin(sole) - foot - TOE)
+            leg, sole = solve(off, (math.degrees(math.asin((foot - hip) / SHIN)), 2))
+            pose[f'leg_{side}'] = (-leg, 0, 0)
+            pose[f'foot_{side}'] = (leg + sole, 0, 0)
+        return pose
 
-    def swings(a, hits, end):
-        """On the beats before a hit he lifts, once and once more. The blow lands exactly on its beat."""
-        for bone, rest, half, high, down in (('arms', REST, HALF, HIGH, DOWN), ('hammer', hr, hh, hu, hd), ('body', Z, (-4, 0, 0), (-12, 0, 0), (32, 0, 0)), ('head', Z, (2, 0, 0), (-6, 0, 0), (-16, 0, 0)),
-                                             ('leg_r', Z, Z, (-3, 0, 0), (-10, 0, 0)), ('skirt', Z, Z, (6, 0, 0), (-14, 0, 0))):
-            out, last = [(0, rest)], rest
-            for hit in hits:
-                t = hit * beat
-                for at, to in ((t - 2 * beat, half), (t - beat, high)):
-                    over = tuple(b + (b - c) * .1 for b, c in zip(to, last))
-                    if at > 0:
-                        out.append((at, last))
-                    out += [(at + .13, over), (at + .22, to)]
-                    last = to
-                out += [(t - .13, tuple(v * 1.06 for v in high)), (t, down), (t + .07, tuple(d + (h - d) * .05 for d, h in zip(down, high))), (t + .15, down)]
-                last = down
-            a.rot(bone, *out, (end, last))
+    def pose(hip=0, right=0, left=0, body=0, chest=0, head=0, arms=Z, hammer=0, skirt=0, turn=0):
+        return {**stands(hip, right, left), 'body': (body, 0, 0), 'chest': (chest, turn, 0), 'head': (head, -turn * .6, 0), 'arms': arms, 'hammer': (hammer, 0, 0), 'skirt': (skirt, 0, 0)}
+
+    IRON_AT, STRUCK = (0, 19, -23), (5.75, -26.6)                                         # the middle of the hammer's head, and where that is when it lies on the snow
+
+    FEET = dict(right=5.5, left=-2)
+
+    def planted(hip, body, chest, head, skirt, shake=0):
+        """The same, with the hammer where it has struck: his arms do what they have to."""
+        def so(arms, hammer): return pose(**FEET, hip=hip, body=body, chest=chest, head=head + shake, skirt=skirt, turn=shake, arms=(arms, 30, 0), hammer=hammer)
+
+        def off(v):
+            p = spot(r, so(*v), 'hammer', IRON_AT)
+            return p[1] - STRUCK[0], p[2] - STRUCK[1]
+        return so(*solve(off, (16, 66)))
+
+    def drags(from_, *keys):
+        """From one such pose to the next, (time, numbers of planted, how), in small steps, so that the hammer does not stir on the way either."""
+        out = []
+        for t, to, *how in keys:
+            t0, was = from_
+            for i in range(1, 5):
+                f = i / 4
+                g = WAYS[how[0] if how else 'soft'](f)
+                out.append((t0 + (t - t0) * f, planted(*(p + (q - p) * g for p, q in zip(was, to))), 'even'))
+            from_ = (t, to)
+        return out
+
+    def play(a, keys):
+        """keys: (time, pose, how it is got to). Head and coat come a little late, as all that hangs does."""
+        for bone in keys[0][1]:
+            late = {'skirt': .06, 'head': .03}.get(bone, 0)
+            for n, write_ in ((0, rot), (3, pos)):
+                row = [(min(k[0] + (late if 0 < k[0] < a.length else 0), a.length), (tuple(k[1][bone]) + (0,) * 6)[n:n + 3], *k[2:]) for k in keys]
+                if any(any(v) for _, v, *_ in row):
+                    write_(a, bone, *row)
+        return a
+
+    # Tick, up; tick, higher; and on the third beat it comes down. Between two beats he stands. The blow lands exactly on its beat
+    REST = pose()
+    HALF, HALF_OVER = (pose(**FEET, hip=1, body=-2 * k, chest=-4 * k, head=3, arms=(-36 * k, 30, 0), hammer=48 * k, skirt=2) for k in (1, 1.12))
+    HIGH, HIGHEST = pose(**FEET, hip=.9, body=-5, chest=-8, head=-3, arms=(-74, 30, 0), hammer=70, skirt=5), pose(**FEET, hip=.5, body=-9, chest=-13, head=2, arms=(-82, 30, 0), hammer=76, skirt=8)
+    LANDS, DOWN, DEEP = (2.6, 11, 13, -4, 4), (3.4, 19, 17, -14, -14), (3.9, 23, 20, 2, -24)
     a = r.anim('attack.hours', 9 * beat, 'hold_on_last_frame')
-    swings(a, (2, 5, 8), 9 * beat)
-    a = r.anim('attack.heave', 4 * beat, 'hold_on_last_frame')                             # and then it has frozen to the ground
-    lift = [(0, 0), (1, 0), (2, .12), (2.35, 0), (3, .2), (3.2, 1)]
-    for bone, frm in (('arms', DOWN), ('hammer', hd), ('body', (32, 0, 0)), ('head', (-16, 0, 0)), ('leg_r', (-10, 0, 0)), ('skirt', (-14, 0, 0))):
-        a.rot(bone, *[(b * beat, tuple(v * (1 - k) for v in frm)) for b, k in lift], (3.5 * beat, tuple(v * -.08 for v in frm)), (4 * beat, Z))
-    a.pos('body', (0, Z), (1.8 * beat, Z), (2 * beat, (0, .8, .6)), (2.3 * beat, Z), (2.8 * beat, Z), (3 * beat, (0, 1.4, 1)), (3.3 * beat, (0, 0, 1.5)), (4 * beat, Z))
+    keys = [(0, REST)]
+    for hit in (2, 5, 8):
+        t = hit * beat
+        if hit > 2:
+            keys += [(t - 2 * beat, planted(*DOWN)), *drags((t - 2 * beat, DOWN), (t - 2 * beat + .1, DEEP))]                       # into the knees, and up with it
+        keys += [(t - 2 * beat + .36, HALF_OVER), (t - 2 * beat + .47, HALF), (t - beat, HALF), (t - beat + .28, HIGH), (t - .3, HIGH), (t - .19, HIGHEST), (t, planted(*LANDS), 'fall'),
+                 *drags((t, LANDS), (t + .1, DEEP, 'stop'), (t + .32, DOWN))]
+    play(a, [*keys, (9 * beat, planted(*DOWN))])
+
+    # and then it has frozen to the ground. Three times he pulls, each time with more of himself, and the hammer does not stir. Then it does
+    ONE, TWO, THREE = (2.4, 13, 10, -2, -4), (1.3, 10, 5, 6, 4), (.5, 8, 1, 12, 10)
+
+    def shakes(t, k, by): return [(t + .05 * i, planted(*k, by if i % 2 else -by)) for i in range(1, 4)]
+    a = r.anim('attack.heave', 5 * beat, 'hold_on_last_frame')
+    t1, t2, t3 = beat, 2 * beat, 3 * beat
+    keys = [(0, planted(*DOWN)), *drags((0, DOWN), (.36, DOWN), (t1, DEEP), (t1 + .14, ONE, 'stop'), (t1 + .3, ONE), (t2 - .2, DOWN), (t2, DEEP), (t2 + .16, TWO, 'stop')), *shakes(t2 + .16, TWO, 1.2),
+            *drags((t2 + .31, TWO), (t3 - .12, DOWN), (t3, DEEP), (t3 + .16, THREE, 'stop')), *shakes(t3 + .16, THREE, 1.8)]
+    BACK = dict(right=-1, left=-5)
+    keys += [(t3 + .5, pose(right=2, left=-4.5, hip=-2, body=-13, chest=-15, head=16, arms=(-34, 2, 0), hammer=18, skirt=18), 'stop'),
+             (t3 + .74, pose(**BACK, hip=-3.4, body=-6, chest=-9, head=8, arms=(-24, -4, 0), hammer=8, skirt=-8)),
+             (t3 + .95, pose(**BACK, hip=-2.8, body=5, chest=3, head=-6, arms=(5, 0, 0), hammer=6, skirt=-3)), (t3 + 1.05, pose(right=-.5, left=-2, hip=-1.2, body=1, head=-2, arms=(-2, 0, 0), hammer=-2)),
+             (5 * beat, REST)]
+    play(a, keys)
+
     a = r.anim('attack.blow', 2 * beat, 'hold_on_last_frame')                              # the haft across somebody's chest
-    ticks(a, 'arms', [(0, Z), (.04, (-30, 40, 0)), (.84, (-14, -46, 0)), (1.6, Z)], 2 * beat)
-    ticks(a, 'chest', [(0, Z), (.04, (0, 24, 0)), (.84, (8, -30, 0)), (1.6, Z)], 2 * beat)
-    ticks(a, 'hammer', [(0, Z), (.04, (10, 0, 0)), (.84, (40, 0, 0)), (1.6, Z)], 2 * beat)
+    ACROSS = dict(right=3.5, left=-2)
+    AIM = pose(**ACROSS, hip=.6, body=-4, chest=-2, turn=30, arms=(-32, 40, 0), hammer=10, skirt=4)
+    play(a, [(0, REST), (.3, AIM, 'stop'), (.4, pose(**ACROSS, hip=.3, body=-6, chest=-4, turn=36, arms=(-36, 46, 0), hammer=8, skirt=6)),
+             (beat, pose(**ACROSS, hip=2.6, body=8, chest=6, turn=-26, arms=(-14, -40, 0), hammer=40, skirt=-8), 'fall'), (.74, pose(**ACROSS, hip=3, body=10, chest=8, turn=-40, arms=(-8, -52, 0), hammer=46, skirt=-14), 'stop'),
+             (.95, pose(**ACROSS, hip=1.4, body=5, chest=4, turn=-22, arms=(-6, -26, 0), hammer=26, skirt=4)), (2 * beat, REST)])
     return r
 
 

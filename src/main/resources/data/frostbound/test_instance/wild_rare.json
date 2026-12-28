@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild",
+  "function": "frostbound:wild_rare",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 600,
+  "setup_ticks": 1,
+  "required": true
+}

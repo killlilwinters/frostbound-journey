@@ -184,7 +184,13 @@ public final class BellflowerTrials {
         LastDance dance = guest(t);
         Villager one = person(t, new Vec3(8.5, 2, 7.5));
         int[] held = {0};
-        double[] round = {0, 0, 0};
+        double[] round = {0, 0, 0}, last = {0, 0}, worst = {0, 0};
+        Vec3[] was = {null};
+        t.onEachTick(() -> {
+            Vec3 now = one.position();
+            if (was[0] != null) worst[0] = Math.max(worst[0], now.subtract(was[0]).horizontalDistance());
+            was[0] = now;
+        });
         dance.setTarget(one);
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(dance.acts().is(LastDance.BOW), "It does not ask"))
@@ -195,7 +201,10 @@ public final class BellflowerTrials {
                 Vec3 off = one.position().subtract(dance.position());
                 double yaw = Math.toDegrees(Math.atan2(off.z, off.x));
                 if (held[0] > 2 && one.isPassenger()) {
-                    round[0] += Math.abs(net.minecraft.util.Mth.wrapDegrees(yaw - round[1]));
+                    double by = net.minecraft.util.Mth.wrapDegrees(yaw - round[1]);
+                    round[0] += Math.abs(by);
+                    if (held[0] > 3) worst[1] = Math.max(worst[1], Math.abs(by - last[0]));
+                    last[0] = by;
                     round[2] = Math.max(round[2], Math.abs(off.horizontalDistance() - LastDance.ARM));
                 }
                 round[1] = yaw;
@@ -206,6 +215,8 @@ public final class BellflowerTrials {
                 t.assertTrue(held[0] > 80 && held[0] < 100, "It has held them for " + held[0] + " ticks, or led them into a wall");
                 t.assertTrue(round[0] > 500 && round[0] < 720 && round[2] < 0.1, "It has led them round by " + round[0] + " degrees, " + round[2] + " off");
                 t.assertTrue(one.getHealth() < one.getMaxHealth() && one.getHealth() >= one.getMaxHealth() - 8, "They have " + one.getHealth() + " left");
+                t.assertTrue(worst[0] < 0.3, "They are torn along, by " + worst[0] + " blocks in a tick");
+                t.assertTrue(worst[1] < 5, "It turns about at one go, by " + worst[1] + " degrees");
             })
             .thenIdle(10)
             .thenExecute(() -> t.assertTrue(one.onGround() && dance.acts().is(LastDance.THANK), "It does not say thank you: " + dance.acts().now()))

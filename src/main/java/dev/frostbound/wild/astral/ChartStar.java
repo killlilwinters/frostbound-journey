@@ -26,17 +26,20 @@ import org.jspecify.annotations.Nullable;
 
 /** One of the five that the Starless has hung round somebody ({@link Constellation}), and the line from it to the next one. It is only ice: strike it hard enough and it is out. */
 public class ChartStar extends Entity implements GeoEntity {
-    enum Line { OPEN, DRAWN, WHOLE }
+    enum Line { OPEN, DRAWN, WHOLE, SHUT }
 
     private static final EntityDataAccessor<Vector3fc> NEXT = SynchedEntityData.defineId(ChartStar.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Integer> LINE = SynchedEntityData.defineId(ChartStar.class, EntityDataSerializers.INT);
-    private static final RawAnimation OPEN = RawAnimation.begin().thenLoop("misc.idle"), DRAWN = RawAnimation.begin().thenPlayAndHold("misc.join"), WHOLE = RawAnimation.begin().thenLoop("misc.joined");
+    private static final RawAnimation OPEN = RawAnimation.begin().thenLoop("misc.idle"), DRAWN = RawAnimation.begin().thenPlayAndHold("misc.join"), WHOLE = RawAnimation.begin().thenLoop("misc.joined"), SHUT = RawAnimation.begin().thenPlayAndHold("misc.shut");
     private static final float TOUGH = 8;
     private static final int LONGEST = 260;
+    /** How long one still sees the finished picture, in ticks: as long as misc.shut. */
+    static final int SHUTS = 14;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable Constellation of;
     private float left = TOUGH;
+    private int shut;
 
     public ChartStar(EntityType<? extends ChartStar> type, Level level) {
         super(type, level);
@@ -65,20 +68,26 @@ public class ChartStar extends Entity implements GeoEntity {
 
     void line(Line line) { entityData.set(LINE, line.ordinal()); }
 
-    Line line() { return Line.values()[Math.clamp(entityData.get(LINE), 0, 2)]; }
+    Line line() { return Line.values()[Math.clamp(entityData.get(LINE), 0, 3)]; }
+
+    /** The picture is finished. It flares up once, and then there is nothing left of it. */
+    void shut() { line(Line.SHUT); }
 
     @Override
     public void tick() {
         super.tick();
-        if (level() instanceof ServerLevel && (of == null || of.isOver() || tickCount > LONGEST)) discard();
+        if (!(level() instanceof ServerLevel)) return;
+        if (line() == Line.SHUT) {
+            if (++shut >= SHUTS) discard();
+        } else if (of == null || of.isOver() || tickCount > LONGEST) discard();
     }
 
-    @Override public boolean isPickable() { return !isRemoved(); }
+    @Override public boolean isPickable() { return !isRemoved() && line() != Line.SHUT; }
 
     /** A good sword needs two blows, an arrow at full draw one or two, and a snowball does something as well. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (isRemoved() || of == null || source.getEntity() == null || source.getEntity() instanceof TheStarless) return false;
+        if (isRemoved() || of == null || of.isOver() || source.getEntity() == null || source.getEntity() instanceof TheStarless) return false;
         left -= Math.max(2, amount);
         chips(level, left > 0 ? 6 : 22);
         playSound(left > 0 ? AstralLife.CRACK.get() : AstralLife.OUT.get(), 1.0F, 1);
@@ -98,6 +107,7 @@ public class ChartStar extends Entity implements GeoEntity {
             case OPEN -> OPEN;
             case DRAWN -> DRAWN;
             case WHOLE -> WHOLE;
+            case SHUT -> SHUT;
         })));
     }
 

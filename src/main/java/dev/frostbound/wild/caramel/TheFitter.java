@@ -13,6 +13,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,6 +47,15 @@ public class TheFitter extends WildMonster {
     static final double REACH = 5;
     private static final float RISES = 0.5F, BLOW = 9;
     private static final double BEHIND = -0.35;
+    /** How far the head of the wrench gets when it comes down, from the middle of the suit. */
+    static final double WRENCH = 2.2;
+    /** How far it is driven in each tick of the jet, in blocks: it gathers way, and it loses it again. 4.6 altogether. */
+    private static final double[] DRIVEN = {0.1, 0.24, 0.38, 0.48, 0.54, 0.56, 0.54, 0.48, 0.4, 0.32, 0.24, 0.16, 0.1, 0.06};
+
+    /** On the client only: the needle goes after the pressure and does not jump. */
+    private float needle, needleBefore;
+    /** With how much the valve was opened. */
+    private float opened;
 
     public TheFitter(EntityType<? extends TheFitter> type, Level level) { super(type, level); }
 
@@ -63,6 +73,7 @@ public class TheFitter extends WildMonster {
 
     /** 0 to 100, as one can read it on its chest. */
     public float pressure() { return entityData.get(PRESSURE); }
+    public float needle(float partial) { return Mth.lerp(partial, needleBefore, needle); }
     void setPressure(float now) { entityData.set(PRESSURE, Math.clamp(now, 0, ALL)); }
 
     @Override
@@ -82,6 +93,14 @@ public class TheFitter extends WildMonster {
     /** The gauge is what says when. */
     @Override protected int rest() { return 20; }
     @Override protected boolean ready(LivingEntity target) { return pressure() >= ALL && onGround() && distanceToSqr(target) < 4 * 4 && Math.abs(target.getY() - getY()) < 2.5; }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide()) return;
+        needleBefore = needle;
+        needle += (pressure() - needle) * 0.6F;
+    }
 
     @Override
     public boolean perform(ServerLevel level) {
@@ -112,20 +131,23 @@ public class TheFitter extends WildMonster {
     public void onAct(ServerLevel level, Act act, int gone) {
         if (act == SWING) {
             if (gone == 9) playSound(CaramelLife.SWING.get(), 0.9F, 1);
-            if (gone == 11) for (LivingEntity victim : Blows.before(this, 2.7, 90)) if (hasLineOfSight(victim)) Blows.strike(level, this, victim, 1, position(), 0.4);
+            if (gone == 11) for (LivingEntity victim : Blows.before(this, WRENCH, 90)) if (hasLineOfSight(victim)) Blows.strike(level, this, victim, 1, position(), 0.4);
         } else if (act == STRAIN) {
             setPressure(ALL);
             if (gone == 0 || gone == 14 || gone == 27) playSound(CaramelLife.STRAIN.get(), 1.1F, 0.9F + gone * 0.01F);
             if (gone % 8 == 0) playSound(CaramelLife.WHISTLE.get(), 1, 1.2F + gone * 0.012F);
             if (gone % 4 == 0) Blows.ring(level, position(), REACH, ParticleTypes.CLOUD, 34);
             if (gone % 3 == 0) level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 1.4, getZ(), 2, 0.4, 0.4, 0.4, 0.02 + gone * 0.002);
-        } else if (act == BURST && gone == 1) {
-            burst(level);
+        } else if (act == BURST) {
+            if (gone == 1) burst(level);
+            setPressure(ALL - gone * 10);
         } else if (act == DRAINED && gone == 27) playSound(CaramelLife.FILL.get(), 0.8F, 1);
         else if (act == JET) {
             Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot), back = back();
             if (gone < 12) level.sendParticles(ParticleTypes.CLOUD, back.x - ahead.x * 0.4, back.y, back.z - ahead.z * 0.4, 6, 0.12, 0.12, 0.12, 0.12);
-            if (gone < 11 && footing(level, position().add(ahead.scale(1.3)), 1.2) && footing(level, position().add(ahead.scale(0.7)), 1.2)) setDeltaMovement(ahead.x * 0.42, Math.min(getDeltaMovement().y, 0.1), ahead.z * 0.42);
+            setPressure(opened * (1 - gone / 13F));
+            double on = gone < DRIVEN.length ? DRIVEN[gone] : 0;
+            if (on > 0 && footing(level, position().add(ahead.scale(1.3)), 1.2) && footing(level, position().add(ahead.scale(0.7)), 1.2)) setDeltaMovement(ahead.x * on, Math.min(getDeltaMovement().y, 0.1), ahead.z * on);
             else setDeltaMovement(0, getDeltaMovement().y, 0);                                                                 // it does not go over the edge either
             if (gone == 14) playSound(CaramelLife.FALL.get(), 1.2F, 1);
         } else if (act == TIPPED && gone == 0) level.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.2, getZ(), 12, 0.6, 0.05, 0.6, 0.03);
@@ -140,7 +162,6 @@ public class TheFitter extends WildMonster {
     }
 
     private void burst(ServerLevel level) {
-        setPressure(0);
         playSound(CaramelLife.BURST.get(), 1.6F, 1);
         for (int k = 0; k < 60; k++) {
             double a = Math.PI * 2 * k / 60, fast = 0.35 + random.nextDouble() * 0.25;
@@ -199,7 +220,7 @@ public class TheFitter extends WildMonster {
     }
 
     private void open(ServerLevel level) {
-        float was = pressure();
+        float was = opened = pressure();
         playSound(CaramelLife.VALVE.get(), 1.4F, 1);
         acts().start(JET);
         if (was >= RED) for (ServerPlayer one : level.players()) if (one.distanceToSqr(this) < 16 * 16 && !one.isSpectator()) Advances.grant(List.of(one), "off_steam");

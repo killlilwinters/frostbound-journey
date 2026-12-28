@@ -68,7 +68,7 @@ public final class AstralLooks {
     }
 
     private static final class StarlessRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderers.Walker<TheStarless, R> {
-        StarlessRenderer(EntityRendererProvider.Context context) { super(context, AstralLife.THE_STARLESS.get(), Gait.NONE, 0.45F, false, false); }
+        StarlessRenderer(EntityRendererProvider.Context context) { super(context, AstralLife.THE_STARLESS.get(), Gait.NONE, 0.45F, true, false); }
 
         @Override public @Nullable RenderType getRenderType(R state, Identifier texture) { return state.isInvisible ? super.getRenderType(state, texture) : RenderTypes.entityTranslucent(texture); }
 

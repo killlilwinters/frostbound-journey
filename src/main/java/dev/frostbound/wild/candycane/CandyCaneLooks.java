@@ -47,12 +47,12 @@ public final class CandyCaneLooks {
         }
     }
 
-    /** The rope is as long as the way to his hand, and goes up to it. */
+    /** The rope is as long as the way to his hand, and goes up to it. When there is no rope left he has the shaft in his hands, and the end of it is raised to them while the hook still drags. */
     private static final class CrookRenderer<R extends EntityRenderState & GeoRenderState> extends GeoEntityRenderer<FlungCrook, R> {
         private static final DataTicket<Float> ROPE = DataTicket.create("frostbound_crook_rope", Float.class), RISE = DataTicket.create("frostbound_crook_rise", Float.class),
-            SHAKE = DataTicket.create("frostbound_crook_shake", Float.class);
+            SHAKE = DataTicket.create("frostbound_crook_shake", Float.class), TILT = DataTicket.create("frostbound_crook_tilt", Float.class);
         /** Where the crook ends and the rope begins, in blocks behind the middle, and how high that is. */
-        private static final float END = 31 / 16F, HIGH = 2 / 16F;
+        private static final float END = 31 / 16F, HIGH = 2 / 16F, TIP = 12 / 16F, LONG = END + TIP;
 
         CrookRenderer(EntityRendererProvider.Context context) { super(context, CandyCaneLife.FLUNG_CROOK.get()); }
 
@@ -65,7 +65,10 @@ public final class CandyCaneLooks {
             super.addRenderData(crook, related, state, partialTick);
             Crookback shepherd = crook.shepherd();
             Vec3 to = shepherd == null ? Vec3.ZERO : shepherd.hand(partialTick).subtract(crook.getPosition(partialTick));
-            double flat = to.horizontalDistance() - END, up = to.y - HIGH;
+            double far = to.horizontalDistance(), up = to.y - HIGH, tilt = Math.clamp(1 - (far - END) / 1.2, 0, 1) * Mth.atan2(up, far + TIP);
+            double flat = far - END + LONG * (1 - Math.cos(tilt));
+            up -= LONG * Math.sin(tilt);
+            state.addGeckolibData(TILT, shepherd == null ? 0F : (float) tilt);
             state.addGeckolibData(ROPE, flat <= 0.1 ? 0F : (float) Math.sqrt(flat * flat + up * up));
             state.addGeckolibData(RISE, (float) Mth.atan2(up, Math.max(0.1, flat)));
             state.addGeckolibData(SHAKE, crook.tugs() == 0 ? 0F : Mth.sin((crook.tickCount + partialTick) * 2.4F) * 0.04F);
@@ -78,11 +81,14 @@ public final class CandyCaneLooks {
             GeoRenderers.show(bones, "rope", rope != null && rope > 0);
             if (rope != null && rope > 0) bones.ifPresent("rope", b -> b.setScale(1, 1, rope));
             if (rise != null) GeoRenderers.turn(bones, "rope", rise, 0, 0);
-            if (shake != null) GeoRenderers.turn(bones, "crook", 0, shake, 0);
+            Float tilt = pass.renderState().getGeckolibData(TILT);
+            if (tilt == null || shake == null) return;
+            GeoRenderers.turn(bones, "crook", tilt, shake, 0);
+            bones.ifPresent("rope", b -> b.setTranslateY(LONG * 16 * Mth.sin(tilt)).setTranslateZ(LONG * -16 * (1 - Mth.cos(tilt))));
         }
     }
 
-    /** It lifts its feet out of the snow when it walks, and nods with every step. */
+    /** It lifts its feet out of the snow when it walks, bends its legs backward as birds do, sets every foot down flat, and nods with every step. */
     private static final class CraneRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderers.Walker<CaneCrane, R> {
         CraneRenderer(EntityRendererProvider.Context context) { super(context, CandyCaneLife.CANE_CRANE.get(), Gait.NONE, 0.35F, false, false); }
 
@@ -93,10 +99,13 @@ public final class CandyCaneLooks {
             float pos = state.walkAnimationPos * 0.8F, speed = Math.min(1, state.walkAnimationSpeed);
             for (int side = 0; side < 2; side++) {
                 float phase = pos + side * Mth.PI;
-                GeoRenderers.turn(bones, side == 0 ? "leg_r" : "leg_l", Mth.cos(phase) * 0.7F * speed, 0, 0);
-                GeoRenderers.turn(bones, side == 0 ? "shin_r" : "shin_l", Math.max(0, Mth.sin(phase)) * 0.9F * speed, 0, 0);
+                float swing = Mth.cos(phase) * 0.62F * speed, lift = Math.max(0, Mth.sin(phase)) * speed;
+                GeoRenderers.turn(bones, side == 0 ? "leg_r" : "leg_l", swing + lift * 0.5F, 0, 0);
+                GeoRenderers.turn(bones, side == 0 ? "shin_r" : "shin_l", lift * -1.15F, 0, 0);
+                GeoRenderers.turn(bones, side == 0 ? "foot_r" : "foot_l", lift * 0.95F - swing, 0, 0);
             }
             GeoRenderers.turn(bones, "neck", Mth.sin(pos * 2) * 0.12F * speed, 0, 0);
+            GeoRenderers.turn(bones, "head", Mth.sin(pos * 2) * -0.12F * speed, 0, 0);                             // the body goes on, the eyes stay level
         }
     }
 }

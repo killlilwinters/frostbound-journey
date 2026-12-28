@@ -30,6 +30,9 @@ public final class SnowglobeLooks {
 
     private SnowglobeLooks() {}
 
+    /** A whole creature goes up or down a little, in pixels: whoever takes a long step is lower than somebody who stands. */
+    private static void lift(BoneSnapshots bones, float pixels) { bones.ifPresent("root", b -> b.setTranslateY(b.getTranslateY() + pixels)); }
+
     public static void register(DependentDeferredRegister.EntityRenderers renderers) {
         renderers.registerRenderer(SnowglobeLife.SNOW_MACAQUE, MacaqueRenderer::new);
         renderers.registerRenderer(SnowglobeLife.GLOBEBEARER, BearerRenderer::new);
@@ -68,9 +71,10 @@ public final class SnowglobeLooks {
             if (towel != null && towel >= 0) GeoRenderers.show(bones, "towel", towel == 1);
             if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
             super.adjustModelBonesForRender(pass, bones);
-            float pos = state.walkAnimationPos * 0.9F, speed = Math.min(1, state.walkAnimationSpeed);
-            GeoRenderers.turn(bones, "leg_r", Mth.cos(pos) * 1.1F * speed, 0, 0);
-            GeoRenderers.turn(bones, "leg_l", -Mth.cos(pos) * 1.1F * speed, 0, 0);
+            float pos = state.walkAnimationPos * 1.4F, speed = Math.min(1, state.walkAnimationSpeed);
+            lift(bones, -Math.abs(Mth.cos(pos)) * 0.7F * speed);
+            GeoRenderers.turn(bones, "leg_r", Mth.cos(pos) * 1.3F * speed, 0, 0);
+            GeoRenderers.turn(bones, "leg_l", -Mth.cos(pos) * 1.3F * speed, 0, 0);
             GeoRenderers.turn(bones, "arm_r", -Mth.cos(pos) * 0.8F * speed, 0, 0);
             GeoRenderers.turn(bones, "arm_l", Mth.cos(pos) * 0.8F * speed, 0, 0);
             GeoRenderers.turn(bones, "body", 0.14F * speed, 0, Mth.sin(pos) * 0.08F * speed);
@@ -94,7 +98,8 @@ public final class SnowglobeLooks {
             R state = pass.renderState();
             if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
             super.adjustModelBonesForRender(pass, bones);
-            float pos = state.walkAnimationPos * 0.75F, speed = Math.min(1, state.walkAnimationSpeed * 1.4F);
+            float pos = state.walkAnimationPos, speed = Math.min(1, state.walkAnimationSpeed * 1.4F);
+            lift(bones, -Math.abs(Mth.cos(pos)) * 1.4F * speed);
             GeoRenderers.turn(bones, "leg_r", Mth.cos(pos) * 0.75F * speed, 0, 0);
             GeoRenderers.turn(bones, "leg_l", -Mth.cos(pos) * 0.75F * speed, 0, 0);
             GeoRenderers.turn(bones, "torso", 0, 0, Mth.sin(pos) * 0.07F * speed);

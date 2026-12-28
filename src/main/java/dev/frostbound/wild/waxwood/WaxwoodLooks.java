@@ -65,11 +65,12 @@ public final class WaxwoodLooks {
         public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
             R state = pass.renderState();
             GeoRenderers.show(bones, "fire", !Boolean.FALSE.equals(state.getGeckolibData(LIT)));
-            if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
-            super.adjustModelBonesForRender(pass, bones);
+            boolean busy = Boolean.TRUE.equals(state.getGeckolibData(BUSY));
+            if (!busy) super.adjustModelBonesForRender(pass, bones);
             float pos = state.walkAnimationPos * 1.6F, speed = Math.min(1, state.walkAnimationSpeed * 1.4F), step = Mth.cos(pos) * 0.8F * speed;
             GeoRenderers.turn(bones, "leg_r", step, 0, 0);
             GeoRenderers.turn(bones, "leg_l", -step, 0, 0);
+            if (busy) return;                                                                                      // the last hand's breadth to the candle belongs to the scene, and it is walked as well
             GeoRenderers.turn(bones, "arm_r", -step, 0, 0);
             GeoRenderers.turn(bones, "arm_l", step, 0, 0);
             GeoRenderers.turn(bones, "body", 0, Mth.sin(pos) * 0.06F * speed, 0);
@@ -99,12 +100,13 @@ public final class WaxwoodLooks {
             Integer lights = state.getGeckolibData(LIGHTS);
             for (int k = 0; k < TheSnuffer.MOST; k++) GeoRenderers.show(bones, "flame_" + k, lights != null && k < lights);
             GeoRenderers.show(bones, "bell", !Boolean.TRUE.equals(state.getGeckolibData(HOOK)));
-            if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
-            super.adjustModelBonesForRender(pass, bones);
+            boolean busy = Boolean.TRUE.equals(state.getGeckolibData(BUSY));
+            if (!busy) super.adjustModelBonesForRender(pass, bones);
             float pos = state.walkAnimationPos * 0.6F, speed = Math.min(1, state.walkAnimationSpeed * 1.3F), step = Mth.cos(pos), swing = Mth.sin(state.ageInTicks * 0.05F);
             GeoRenderers.turn(bones, "leg_r", step * 0.6F * speed, 0, 0);
             GeoRenderers.turn(bones, "leg_l", -step * 0.6F * speed, 0, 0);
             GeoRenderers.turn(bones, "skirt", 0.05F * speed, 0, step * 0.03F * speed);
+            if (busy) return;                                                                                      // a step nearer to the light, a step back from whoever stands too near: with his feet, too
             GeoRenderers.turn(bones, "body", 0.05F * speed, 0, step * 0.035F * speed);
             GeoRenderers.turn(bones, "arm_r", -step * 0.16F * speed, 0, 0);
             GeoRenderers.turn(bones, "pole", step * 0.16F * speed, 0, 0);
@@ -127,8 +129,8 @@ public final class WaxwoodLooks {
         @Override
         public void addRenderData(SnufferBell bell, @Nullable Void related, R state, float partialTick) {
             super.addRenderData(bell, related, state, partialTick);
-            float t = Math.clamp((bell.gone() + partialTick) / SnufferBell.FLIGHT, 0F, 1F);
-            state.addGeckolibData(SIZE, bell.state() == SnufferBell.FLY ? Mth.lerp(t * t, LEAVES, 1) : bell.state() == SnufferBell.BACK ? Mth.lerp(t, 1, ARRIVES) : 1);
+            float t = Math.clamp((bell.gone() + partialTick) / (bell.state() == SnufferBell.BACK ? SnufferBell.RETURN : SnufferBell.FLIGHT), 0F, 1F);
+            state.addGeckolibData(SIZE, bell.state() == SnufferBell.FLY ? Mth.lerp(t * t, LEAVES, 1) : bell.state() == SnufferBell.BACK ? Mth.lerp(SnufferBell.eased(t), 1, ARRIVES) : 1);
             Minecraft mc = Minecraft.getInstance();
             state.addGeckolibData(INSIDE, mc.player != null && mc.getCameraEntity() == mc.player && mc.options.getCameraType().isFirstPerson() && SnufferBell.over(mc.player) == bell);
         }

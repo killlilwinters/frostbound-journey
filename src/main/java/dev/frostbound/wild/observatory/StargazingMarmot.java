@@ -37,8 +37,8 @@ import org.jspecify.annotations.Nullable;
  * So when it does it again one of them whistles, and there is nobody left but the one who has been looking the longest.
  */
 public class StargazingMarmot extends WildAnimal {
-    static final Act SIT = Act.still("misc.sit", 20), WAIT = Act.looping("misc.wait", 300, true), GAZE = Act.still("misc.gaze", 170), HOLD = Act.looping("misc.hold", 200, true), WHERE = Act.still("misc.where", 44),
-        ALONE = Act.still("misc.alone", 40), WHISTLE = Act.still("misc.whistle", 26), STARTLE = Act.still("misc.startle", 14), DIVE = Act.still("misc.dive", 16), UNDER = Act.looping("misc.under", 90, true), UP = Act.still("misc.up", 52);
+    static final Act SIT = Act.still("misc.sit", 20), WAIT = Act.looping("misc.wait", 300, true), GAZE = Act.still("misc.gaze", 170), HOLD = Act.looping("misc.hold", 200, true), WHERE = Act.still("misc.where", 52),
+        ALONE = Act.still("misc.alone", 44), WHISTLE = Act.still("misc.whistle", 26), STARTLE = Act.still("misc.startle", 14), DIVE = Act.still("misc.dive", 16), UNDER = Act.looping("misc.under", 90, true), UP = Act.still("misc.up", 52);
     private static final int MOST = 5, LATE = 12;
     private static final double APART = 0.85, TOO_CLOSE = 3.4;
 
@@ -55,7 +55,7 @@ public class StargazingMarmot extends WildAnimal {
     @Override public boolean isFood(ItemStack stack) { return stack.is(Items.CARROT) || stack.is(Items.DANDELION) || stack.is(Items.WHEAT); }
 
     /** They are many, and each of them would like to. */
-    @Override protected int urge() { return 160; }
+    @Override protected int urge() { return 300; }
 
     @Override protected boolean inTheMood() { return super.inTheMood() && level().isDarkOutside() && !level().isRaining() && row == null; }
 

@@ -70,6 +70,8 @@ public class Coverlet extends WildMonster {
     static final double HALF = 1.5, CORNER = 0.7;
     /** The tick of a throw in which everybody leaves the cloth. They come down again in the same tick of the next one. */
     static final int LAUNCH = 6;
+    /** The tick in which the roll reaches the middle. */
+    private static final int TIPS = 11;
     /** How much room there has to be above it. */
     private static final int ROOM = 3;
     private static final double GRAVITY = 0.08, DRAG = 0.98;
@@ -252,14 +254,17 @@ public class Coverlet extends WildMonster {
             else if (gone == LAUNCH) launch(level, act);
         } else if (act == FOLD) {
             if (gone >= 4 && gone <= 9 && partner() == null) {
-                LivingEntity one = upon(1.3).stream().filter(Coverlet::foldable).min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+                LivingEntity one = upon(gone < 8 ? 0.45 : 1.3).stream().filter(Coverlet::foldable).min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
                 if (one != null) seize(level, one);
                 else if (gone == 9) fail(level);
             }
         } else if (act == HELD) hold(level, gone);
         else if (act == OPEN && gone == 6) release();
         else if (act == LIMP && gone == 38) playSound(PatchworkLife.SPREAD.get(), 0.7F, 1.4F);
-        else if (act == ROLL_UP && gone == 1) playSound(PatchworkLife.SPREAD.get(), 1, 1.2F);
+        else if (act == ROLL_UP) {
+            if (gone == 1) playSound(PatchworkLife.SPREAD.get(), 1, 1.2F);
+            if (gone == TIPS) tip(level);
+        }
         else if (act == BUMP && gone == 7) {
             playSound(PatchworkLife.BUMP.get(), 1, 0.9F);
             for (LivingEntity one : Blows.before(this, 2, 110)) if (hasLineOfSight(one)) Blows.strike(level, this, one, 1, position(), 0.5);
@@ -346,10 +351,25 @@ public class Coverlet extends WildMonster {
             if (partner() == null) fail(level);
             else acts().start(HELD);
         } else if (act == HELD) acts().start(OPEN);
-        else if (act == OPEN || act == LIMP) {
+        else if (act == OPEN) {                                                                                    // that was all it had in it
+            release();
+            acts().start(LIMP);
+            playSound(PatchworkLife.LIMP.get(), 1, 0.8F);
+        } else if (act == LIMP) {
             release();
             acts().start(ROLL_UP);
         } else if (act == ROLL_UP) rise();
+    }
+
+    /** Whoever still stands on it when it rolls itself up gets the roll against their heels and is off it, over the near hem. */
+    private void tip(ServerLevel level) {
+        Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
+        for (LivingEntity one : upon(0.6)) {
+            one.setDeltaMovement(ahead.x * 0.32, 0.3, ahead.z * 0.32);
+            one.setOnGround(false);
+            one.needsSync = true;
+            Falls.spare(level, one);
+        }
     }
 
     /** Nobody in it. */

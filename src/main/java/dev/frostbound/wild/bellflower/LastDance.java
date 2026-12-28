@@ -51,8 +51,8 @@ public class LastDance extends WildMonster {
     /** At arm's length. */
     static final double ARM = 1.05;
     /** By how many degrees it turns in a tick, how far it asks somebody, how fast it comes. */
-    private static final float ROUND = 7;
-    private static final double FAR = 8, GLIDE = 0.62;
+    private static final float ROUND = 7.7F;
+    private static final double FAR = 8, GLIDE = 0.55;
     /** So many beats against the turn, or so many blows of whoever it holds. */
     static final int AGAINST = 4, BLOWS = 3;
     /** Its waltz, three notes to the turn, in half tones above the lowest one of a note block. */
@@ -63,6 +63,8 @@ public class LastDance extends WildMonster {
     /** Has it asked anybody yet, or is there no floor here to ask for? */
     private boolean asked;
     private boolean opening;
+    /** How far whoever it leads has walked, as the game counts steps. */
+    private float steps, stride;
     /** Where it looks while it leads, now and a tick ago. Only for the one who watches. */
     private float led, ledBefore;
     private int carried = -1;
@@ -186,10 +188,14 @@ public class LastDance extends WildMonster {
     /** In a straight line, over level ground, with one hand out. A wall is the end of it, and so is an edge. */
     private void reach(ServerLevel level, int gone) {
         if (gone == 0) playSound(BellflowerLife.GLIDE.get(), 0.9F, 1);
-        Vec3 way = Vec3.directionFromRotation(0, yBodyRot), next = position().add(way.scale(GLIDE));
+        double fast = GLIDE * Math.min(1, (gone + 1) / 3.0);
+        Vec3 way = Vec3.directionFromRotation(0, yBodyRot), next = position().add(way.scale(fast));
         LivingEntity one = Blows.around(this, position().add(way.scale(0.9)), 0.55, 1.8).stream().filter(LastDance::leads).filter(this::hasLineOfSight).min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
-        if (one != null) {
-            seize(level, one);
+        if (one != null) {                                                                                         // it comes as near as its arm is long, and only then does it take hold: nobody is torn toward it
+            Vec3 off = one.position().subtract(position()).multiply(1, 0, 1), before = position();
+            double over = off.length() - ARM;
+            if (over > 0.02) move(MoverType.SELF, off.normalize().scale(Math.min(over, fast)).add(0, -0.1, 0));
+            if (over <= fast || position().subtract(before).horizontalDistanceSqr() < 1.0E-3) seize(level, one);
             return;
         }
         boolean past = aim.subtract(position()).dot(way) < -0.3;
@@ -199,8 +205,8 @@ public class LastDance extends WildMonster {
             return;
         }
         Vec3 was = position();
-        move(MoverType.SELF, way.scale(GLIDE).add(0, -0.1, 0));
-        if (position().subtract(was).horizontalDistanceSqr() < 0.04) acts().start(MISS);
+        move(MoverType.SELF, way.scale(fast).add(0, -0.1, 0));
+        if (position().subtract(was).horizontalDistanceSqr() < fast * fast * 0.1) acts().start(MISS);
         level.sendParticles(ParticleTypes.SNOWFLAKE, was.x, was.y + 0.1, was.z, 3, 0.25, 0.05, 0.25, 0.01);
     }
 
@@ -227,6 +233,18 @@ public class LastDance extends WildMonster {
         return true;
     }
 
+    /**
+     * How fast it leads in this tick of the dance, 1 being {@link #ROUND}. The first step of three is the long one. It sets out softly, comes to rest before it goes the other way round, and again at the end: no two people
+     * turn about in the twentieth part of a second.
+     */
+    static float pace(int gone) {
+        int in = gone % TURN, bar = gone / TURN;
+        float pace = 1 + 0.45F * Mth.cos(Mth.TWO_PI * in / TURN);
+        if (bar != 1) pace *= Math.min(1, (in + 1) / 6F);
+        if (bar != 0) pace *= Math.min(1, (TURN - 1 - in) / 8F);
+        return pace;
+    }
+
     private void lead(ServerLevel level, int gone) {
         LivingEntity one = partner();
         if (one == null || !one.isAlive()) {
@@ -235,7 +253,7 @@ public class LastDance extends WildMonster {
         }
         int beat = gone / BEAT, bar = gone / TURN;
         int way = bar == 2 ? -round : round;
-        float next = led + way * ROUND * (1 + 0.45F * Mth.cos(Mth.TWO_PI * (gone % TURN) / TURN)) * (1 - 0.18F * against);     // the first step of three is the long one; and whoever pulls makes it heavy going
+        float next = led + way * ROUND * pace(gone) * (1 - 0.18F * against);                      // whoever pulls makes it heavy going
         if (!step(level, position(), next, one)) {
             letGo(true);
             return;
@@ -356,6 +374,7 @@ public class LastDance extends WildMonster {
         if (!acts().is(WALTZ) || !isVehicle()) {
             led = ledBefore = getYRot();
             carried = -1;
+            steps = stride = 0;
             return;
         }
         float to = entityData.get(LED);
@@ -386,10 +405,21 @@ public class LastDance extends WildMonster {
             float by = (led - ledBefore) * (passenger instanceof Player ? whirl : 1);
             passenger.setYRot(passenger.getYRot() + by);
             passenger.setYHeadRot(passenger.getYHeadRot() + by);
+            if (passenger instanceof LivingEntity one) walks(one, Math.abs(led - ledBefore) * Mth.DEG_TO_RAD * (float) ARM);
         } else if (!(passenger instanceof Player)) {
             passenger.setYRot(led + 180);
             passenger.setYHeadRot(led + 180);
         }
+    }
+
+    /** For the game whoever is carried does not walk, and it stops their legs every tick. Whoever is led does: so here they are told how far they have come, with what they had before that to go on from. */
+    private void walks(LivingEntity one, float far) {
+        stride += (Math.min(1, far * 4) - stride) * 0.4F;
+        steps += stride;
+        one.walkAnimation.stop();
+        one.walkAnimation.update(steps - 2 * stride, 1, 1);
+        one.walkAnimation.update(stride, 1, 1);
+        one.walkAnimation.update(stride, 1, 1);
     }
 
     @Override public boolean shouldRiderSit() { return false; }

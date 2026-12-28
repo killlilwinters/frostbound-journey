@@ -75,7 +75,7 @@ public final class ClockworkLooks {
 
     /** Everything about him goes by the great clock: the pendulum is at its turning point on the beat, and on the beat he puts one foot before the other. */
     private static final class JackRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderers.Walker<FrozenJack, R> {
-        private static final float SWING = 16 * Mth.DEG_TO_RAD, STEP = 0.5F;
+        private static final float SWING = 16 * Mth.DEG_TO_RAD, STEP = 0.7F;
 
         JackRenderer(EntityRendererProvider.Context context) { super(context, ClockworkLife.FROZEN_JACK.get(), Gait.NONE, 0.5F, true, false); }
 
@@ -101,6 +101,9 @@ public final class ClockworkLooks {
             float leg = Mth.lerp(how * how * (3 - 2 * how), -side, side) * STEP * stride;
             GeoRenderers.turn(bones, "leg_r", leg, 0, 0);
             GeoRenderers.turn(bones, "leg_l", -leg, 0, 0);
+            GeoRenderers.turn(bones, "foot_r", -leg, 0, 0);                                                                   // the soles stay flat, and with his legs apart he is less tall
+            GeoRenderers.turn(bones, "foot_l", leg, 0, 0);
+            bones.ifPresent("root", b -> b.setTranslateY(b.getTranslateY() - leg * leg * 5.3F));
             GeoRenderers.turn(bones, "chest", 0, leg * 0.16F, leg * 0.1F);
             GeoRenderers.turn(bones, "arms", 0, -leg * 0.1F, 0);
         }
