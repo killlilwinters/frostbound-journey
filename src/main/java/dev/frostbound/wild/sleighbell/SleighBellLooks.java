@@ -23,7 +23,8 @@ import org.jspecify.annotations.Nullable;
 
 /** How they are drawn. Only ever loaded on a client. */
 public final class SleighBellLooks {
-    private static final DataTicket<Boolean> BUSY = DataTicket.create("frostbound_mail_busy", Boolean.class), TAUT = DataTicket.create("frostbound_trace_taut", Boolean.class);
+    private static final DataTicket<Boolean> BUSY = DataTicket.create("frostbound_mail_busy", Boolean.class);
+    private static final DataTicket<Float> TAUT = DataTicket.create("frostbound_trace_taut", Float.class);
     private static final DataTicket<Vec3> TRACE = DataTicket.create("frostbound_trace_end", Vec3.class);
 
     private SleighBellLooks() {}
@@ -40,7 +41,7 @@ public final class SleighBellLooks {
         @Override
         public void addRenderData(PostalOwl owl, @Nullable Void related, R state, float partialTick) {
             super.addRenderData(owl, related, state, partialTick);
-            state.addGeckolibData(BUSY, owl.acts().busy());
+            state.addGeckolibData(BUSY, owl.acts().busy() || !owl.onGround());                                 // and nobody walks in the air
             if (owl.acts().busy()) state.xRot = state.yRot = 0;                                                    // it has eyes for nothing but the letter
         }
 
@@ -62,7 +63,7 @@ public final class SleighBellLooks {
         /** The ring on the harness: how high it is, and how far from the middle. */
         private static final double RING = 0.64, OUT = 0.24;
 
-        HoundRenderer(EntityRendererProvider.Context context) { super(context, SleighBellLife.TRACE_HOUND.get(), Gait.QUADRUPED, 0.35F, false, false); }
+        HoundRenderer(EntityRendererProvider.Context context) { super(context, SleighBellLife.TRACE_HOUND.get(), Gait.NONE, 0.35F, false, false); }
 
         @Override protected AABB getBoundingBoxForCulling(TraceHound hound, float partialTick) { return super.getBoundingBoxForCulling(hound, partialTick).inflate(3.5, 0.5, 3.5); }
 
@@ -73,14 +74,19 @@ public final class SleighBellLooks {
             super.addRenderData(hound, related, state, partialTick);
             TraceHound other = hound.partner();
             state.addGeckolibData(TRACE, other == null ? null : other.getPosition(partialTick).subtract(hound.getPosition(partialTick)));
-            state.addGeckolibData(TAUT, hound.acts().is(TraceHound.RUN) || hound.acts().is(TraceHound.BRACE));
+            state.addGeckolibData(TAUT, hound.taut(partialTick));
+            if (hound.acts().is(TraceHound.RUN) || hound.acts().is(TraceHound.HALT)) state.walkAnimationSpeed = 0;           // a gallop is an animation of its own, and nobody trots in the middle of it
         }
 
         @Override
         public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
             super.adjustModelBonesForRender(pass, bones);
             R state = pass.renderState();
-            float pos = state.walkAnimationPos * 0.6662F, speed = Math.min(1, state.walkAnimationSpeed);
+            float pos = state.walkAnimationPos * 0.8F, speed = Math.min(1, state.walkAnimationSpeed), legs = Mth.cos(pos) * 1.05F * speed;
+            for (String leg : new String[] {"leg_hr", "leg_fl"}) GeoRenderers.turn(bones, leg, legs, 0, 0);
+            for (String leg : new String[] {"leg_hl", "leg_fr"}) GeoRenderers.turn(bones, leg, -legs, 0, 0);
+            float bob = Math.abs(Mth.sin(pos)) * 0.7F * speed;
+            bones.ifPresent("root", b -> b.setTranslateY(b.getTranslateY() + bob));
             for (int k = 0; k < 4; k++) GeoRenderers.turn(bones, new String[] {"shin_hr", "shin_hl", "shin_fl", "shin_fr"}[k], Math.max(0, Mth.sin(pos + (k % 2) * Mth.PI)) * 0.9F * speed, 0, 0);
         }
 
@@ -97,7 +103,9 @@ public final class SleighBellLooks {
                 return;
             }
             Vec3 from = side.scale(other.dot(side) >= 0 ? OUT : -OUT).add(0, RING, 0), to = other.add(other.multiply(-1, 0, -1).normalize().scale(OUT)).add(0, RING, 0);
-            double apart = to.subtract(from).length(), sag = Boolean.TRUE.equals(state.getGeckolibData(TAUT)) ? 0.06 : Math.min(RING - 0.03 + Math.abs(other.y) / 2, Cord.sag(TraceHound.ROPE, apart));
+            double apart = to.subtract(from).length(), loose = Math.min(RING - 0.03 + Math.abs(other.y) / 2, Cord.sag(TraceHound.ROPE, apart));
+            Float taut = state.getGeckolibData(TAUT);
+            double sag = Mth.lerp(taut == null ? 0 : taut, loose, 0.06);
             Cord.draw(pose, nodes, LEATHER, from, to, sag, Vec3.ZERO, 0.5F, 0.045F, false, state.lightCoords);
         }
     }

@@ -48,8 +48,8 @@ import org.jspecify.annotations.Nullable;
  * <p>Unless it looks at the address while it puts the letter away, and it is that of the one who has been watching all this time. Then there is nothing for it but to deliver it, and to look at the sky. In the letter is a map.
  */
 public class PostalOwl extends WildAnimal {
-    static final Act WATCH = Act.still("misc.watch", 64), OPEN = Act.still("misc.open", 36), READ = Act.still("misc.read", 68), SHOCK = Act.still("misc.shock", 36), SEAL = Act.still("misc.seal", 56),
-        ADDRESS = Act.still("misc.address", 60), DELIVER = Act.still("misc.deliver", 66);
+    static final Act RISE = Act.moving("misc.rise", 10), ALIGHT = Act.still("misc.alight", 16), WATCH = Act.still("misc.watch", 64), OPEN = Act.still("misc.open", 46), READ = Act.still("misc.read", 68), SHOCK = Act.still("misc.shock", 36), SEAL = Act.still("misc.seal", 64),
+        ADDRESS = Act.still("misc.address", 74), DELIVER = Act.still("misc.deliver", 74);
     private static final RawAnimation FLY = RawAnimation.begin().thenLoop("misc.fly");
     /** Somebody this near can read along. Whoever sneaks gets nearer. */
     private static final double NOSY = 2.4, QUIET = 1.4;
@@ -57,7 +57,7 @@ public class PostalOwl extends WildAnimal {
     /** One letter in so many is for whoever is looking; and one owl has no more than one of those a day. */
     private static final int YOURS = 4, DAY = 24000;
     /** When it lets go of it, how far from somebody it sits down for that, and how often it flies after them. */
-    private static final int HANDED = 35, AFTER = 4;
+    private static final int HANDED = 43, AFTER = 4;
     private static final double BEFORE = 2.2;
     private static final ResourceKey<LootTable> POST = ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id("owl_post"));
 
@@ -66,6 +66,12 @@ public class PostalOwl extends WildAnimal {
     private ItemStack post = ItemStack.EMPTY;
     private @Nullable Player to;
     private int tries;
+    /** What it does when it has sat down, or null. */
+    private @Nullable Act then;
+    /** Who has read along. */
+    private @Nullable Player caught;
+    private boolean stood;
+    private int rose = -100;
     long nextPost;
 
     public PostalOwl(EntityType<? extends PostalOwl> type, Level level) {
@@ -78,7 +84,7 @@ public class PostalOwl extends WildAnimal {
         return createAnimalAttributes().add(Attributes.MAX_HEALTH, 8).add(Attributes.FLYING_SPEED, 0.5).add(Attributes.MOVEMENT_SPEED, 0.2).add(Attributes.FOLLOW_RANGE, 48);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {WATCH, OPEN, READ, SHOCK, SEAL, ADDRESS, DELIVER}; }
+    @Override protected Act[] repertoire() { return new Act[] {RISE, ALIGHT, WATCH, OPEN, READ, SHOCK, SEAL, ADDRESS, DELIVER}; }
 
     @Override
     protected void registerGoals() {
@@ -123,29 +129,31 @@ public class PostalOwl extends WildAnimal {
         for (int k = 0; k < Math.min(6, seats.size()); k++) {
             Vec3 at = Vec3.atBottomCenterOf(seats.get(k).at), aside = near.position().subtract(at).yRot((random.nextBoolean() ? 1 : -1) * 0.7F);            // so that one sees the letter from the side, and the face
             if (goThen(at, at.add(aside), () -> {
-                seat = at;
-                acts().start(WATCH);
+                caught = null;
+                alight(at, WATCH);
             })) return true;
         }
         return false;
     }
 
-    private boolean watched(ServerLevel level) {
-        for (Player one : level.players()) if (!one.isSpectator() && one.distanceToSqr(this) < (one.isShiftKeyDown() ? QUIET * QUIET : NOSY * NOSY)) return true;
-        return false;
+    private @Nullable Player watched(ServerLevel level) {
+        for (Player one : level.players()) if (!one.isSpectator() && one.distanceToSqr(this) < (one.isShiftKeyDown() ? QUIET * QUIET : NOSY * NOSY)) return one;
+        return null;
     }
 
     // ------------------------------------------------------------------------- the play
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
-        if (act == WATCH) {
-            if (gone < 8) setDeltaMovement(seat.subtract(position()).scale(0.35));                                 // it alights
+        if (act == ALIGHT) {
+            if (gone < 10) setDeltaMovement(seat.subtract(position()).scale(0.3));
         } else if (act == OPEN) {
-            if (gone == 22 || gone == 27) playSound(SleighBellLife.OPEN.get(), 0.8F, gone == 22 ? 1 : 1.2F);
+            if (gone == 13) playSound(SleighBellLife.LINE.get(), 0.6F, 0.8F);
+            if (gone == 25 || gone == 31) playSound(SleighBellLife.OPEN.get(), 0.8F, gone == 25 ? 1 : 1.2F);
         } else if (act == READ) {
             if (gone == 18 || gone == 34 || gone == 46 || gone == 55) playSound(SleighBellLife.LINE.get(), 0.6F, 0.9F + gone * 0.006F);
-            if (gone > 8 && watched(level)) acts().start(SHOCK);
+            if (gone > 8 && (caught = watched(level)) != null) acts().start(SHOCK);
         } else if (act == SHOCK) {
+            turn(caught, 12, gone);                                                                                // it looks up, and there is somebody
             if (gone != 1) return;
             playSound(SleighBellLife.SHOCK.get(), 0.9F, 1);
             level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.FEATHER), getX(), getY() + 0.6, getZ(), 8, 0.25, 0.25, 0.25, 0.04);
@@ -154,27 +162,29 @@ public class PostalOwl extends WildAnimal {
             playSound(SleighBellLife.STAMP.get(), 0.6F, 0.9F + (gone - 16) * 0.02F);
             level.sendParticles(ParticleTypes.SNOWFLAKE, getX() + getForward().x * 0.4, getY() + 0.1, getZ() + getForward().z * 0.4, 4, 0.15, 0.05, 0.15, 0.02);
         } else if (act == ADDRESS) {
-            turn(12, gone);
-            if (gone == 9 || gone == 53) playSound(SleighBellLife.LINE.get(), 0.6F, 0.8F);
-            if (gone == 42) playSound(SleighBellLife.YOURS.get(), 0.8F, 1);
+            turn(to, 12, gone);
+            if (gone == 13 || gone == 63) playSound(SleighBellLife.LINE.get(), 0.6F, 0.8F);
+            if (gone == 49) playSound(SleighBellLife.YOURS.get(), 0.8F, 1);
         } else if (act == DELIVER) {
-            turn(HANDED, gone);
-            if (gone == 9) playSound(SleighBellLife.LINE.get(), 0.6F, 0.8F);
+            turn(to, HANDED, gone);
+            if (gone == 13) playSound(SleighBellLife.LINE.get(), 0.6F, 0.8F);
             if (gone == HANDED) handOver(level);
         }
     }
 
     /** It looks at whoever this is about, for as long as it can bear to. */
-    private void turn(int until, int gone) {
-        if (to == null || gone > until) return;
-        float yaw = Mth.approachDegrees(getYRot(), (float) (Mth.atan2(to.getZ() - getZ(), to.getX() - getX()) * Mth.RAD_TO_DEG) - 90, 14);
+    private void turn(@Nullable Player who, int until, int gone) {
+        if (who == null || gone > until) return;
+        float yaw = Mth.approachDegrees(getYRot(), (float) (Mth.atan2(who.getZ() - getZ(), who.getX() - getX()) * Mth.RAD_TO_DEG) - 90, 14);
         setYRot(yaw);
         yBodyRot = yHeadRot = yaw;
     }
 
     @Override
     public void onActEnd(ServerLevel level, Act act) {
-        if (act == WATCH) {
+        if (act == ALIGHT) {
+            if (then != null) acts().start(then);
+        } else if (act == WATCH) {
             if (onGround()) acts().start(OPEN);                                                                   // somebody has taken its seat away
         } else if (act == OPEN) acts().start(READ);
         else if (act == READ) acts().start(SHOCK);
@@ -216,7 +226,7 @@ public class PostalOwl extends WildAnimal {
             BlockPos p = Footing.near(level, BlockPos.containing(at.x, at.y + 0.5, at.z), 2, 3, 2);
             if (p == null || !Footing.clear(level, to.getEyePosition(), Vec3.atBottomCenterOf(p).add(0, 0.5, 0), to)) continue;
             if (goThen(Vec3.atBottomCenterOf(p), to.position(), () -> {
-                if (to != null && distanceTo(to) < BEFORE + 1.6) acts().start(DELIVER);
+                if (to != null && distanceTo(to) < BEFORE + 1.6) alight(Vec3.atBottomCenterOf(p), DELIVER);
                 else bring(level);
             })) return;
         }
@@ -238,6 +248,24 @@ public class PostalOwl extends WildAnimal {
         }
     }
 
+    /** It brakes with its wings, sits down and folds them. Only then comes whatever it has come for. */
+    private void alight(Vec3 at, @Nullable Act next) {
+        seat = at;
+        then = next;
+        acts().start(ALIGHT);
+    }
+
+    /** Off the ground: that takes a crouch and a first stroke. */
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (stood && !onGround() && !acts().busy() && !getNavigation().isDone() && tickCount - rose > 30) {
+            rose = tickCount;
+            acts().start(RISE);
+        }
+        stood = onGround();
+    }
+
     /** Nothing has happened here. */
     private void away(ServerLevel level) {
         Player near = level.getNearestPlayer(this, AUDIENCE);
@@ -245,7 +273,7 @@ public class PostalOwl extends WildAnimal {
         for (int k = 0; k < 10; k++) {
             Vec3 way = from.yRot((random.nextFloat() - 0.5F) * 2.4F).scale(8 + random.nextInt(6));
             BlockPos p = Footing.near(level, BlockPos.containing(position().add(way.x, 3, way.z)), 4, 7, 2);
-            if (p != null && errand().begin(Vec3.atBottomCenterOf(p), null, 0.8, 1.4, 160, () -> {}, () -> {})) return;
+            if (p != null && errand().begin(Vec3.atBottomCenterOf(p), null, 0.8, 1.4, 160, () -> alight(Vec3.atBottomCenterOf(p), null), () -> {})) return;
         }
     }
 

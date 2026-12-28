@@ -19,6 +19,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -45,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * <p>One of the two thinks for both: the one whose number is smaller. If one of them dies, the other howls, drags the loose end along, and looks for somebody else who has lost theirs.
  */
 public class TraceHound extends WildMonster {
-    static final Act BITE = Act.moving("attack.bite", 10), WAIT = Act.looping("misc.idle", 110, true), BRACE = Act.still("attack.brace", 28), RUN = Act.looping("attack.run", 40, true), STUNNED = Act.still("attack.stunned", 60),
+    static final Act BITE = Act.moving("attack.bite", 10), WAIT = Act.looping("misc.idle", 110, true), BRACE = Act.still("attack.brace", 28), RUN = Act.looping("attack.run", 40, true), HALT = Act.still("attack.halt", 18), STUNNED = Act.still("attack.stunned", 60),
         HOWL = Act.still("attack.howl", 40);
     private static final EntityDataAccessor<Integer> PARTNER = SynchedEntityData.defineId(TraceHound.class, EntityDataSerializers.INT), TRIPPED = SynchedEntityData.defineId(TraceHound.class, EntityDataSerializers.INT);
     /** How long the rope is, how high it runs above the ground, and how far each of them keeps from the line in the middle. */
@@ -65,6 +66,8 @@ public class TraceHound extends WildMonster {
     /** What each one knows for itself. */
     private Vec3 start = Vec3.ZERO, before = Vec3.ZERO;
     private int blocked;
+    /** How tight the rope is, from 0 to 1, now and a tick ago. Only for those who look at it. */
+    private float taut, tautBefore;
 
     public TraceHound(EntityType<? extends TraceHound> type, Level level) { super(type, level); }
 
@@ -72,7 +75,7 @@ public class TraceHound extends WildMonster {
         return createMonsterAttributes().add(Attributes.MAX_HEALTH, 14).add(Attributes.ATTACK_DAMAGE, 3.5).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.STEP_HEIGHT, 1).add(Attributes.SAFE_FALL_DISTANCE, 8).add(Attributes.FOLLOW_RANGE, 24);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {BITE, WAIT, BRACE, RUN, STUNNED, HOWL}; }
+    @Override protected Act[] repertoire() { return new Act[] {BITE, WAIT, BRACE, RUN, HALT, STUNNED, HOWL}; }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
@@ -263,6 +266,7 @@ public class TraceHound extends WildMonster {
     public void onAct(ServerLevel level, Act act, int gone) {
         if (act == BRACE) brace(level, gone);
         else if (act == RUN) run(level, gone);
+        else if (act == HALT) halt(level, gone);
         else if (act == WAIT) {
             if (gone > 2 && (partner() == null || !partner().errand().busy() && !partner().acts().is(WAIT))) acts().stop();
         } else if (act == STUNNED) {
@@ -311,9 +315,10 @@ public class TraceHound extends WildMonster {
             } else way = other.way;
         }
         face(way);
-        blocked = gone > 2 && position().subtract(before).multiply(1, 0, 1).length() < SPEED * 0.35 ? blocked + 1 : 0;
+        blocked = gone > 4 && position().subtract(before).multiply(1, 0, 1).length() < SPEED * 0.35 ? blocked + 1 : 0;
         before = position();
-        setDeltaMovement(way.x * SPEED, getDeltaMovement().y, way.z * SPEED);
+        double fast = SPEED * Math.min(1, (gone + 1) / 5.0);                                                        // they have to get going, and they have a rope to pull
+        setDeltaMovement(way.x * fast, getDeltaMovement().y, way.z * fast);
         if (gone % 2 == 0) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(getOnPos())), getX(), getY() + 0.1, getZ(), 3, 0.2, 0.05, 0.2, 0.05);
         if (!leads()) return;
         Vec3 a = rope(), b = other.rope();
@@ -324,9 +329,31 @@ public class TraceHound extends WildMonster {
         for (LivingEntity one : Blows.around(this, a.lerp(b, 0.5).subtract(0, HIGH, 0), a.distanceTo(b) / 2 + 1, 1.5)) if (!down.contains(one) && !one.isPassenger() && one != other && caught(one, a, b)) trip(level, one);
         for (LivingEntity one : down) drag(level, one);
         if (position().subtract(start).multiply(1, 0, 1).length() > FAR || cliff(level) || other.cliff(level)) {
-            acts().stop();
-            other.acts().stop();
+            acts().start(HALT);
+            other.acts().start(HALT);
         }
+    }
+
+    /** Nobody stops at once at such a speed: they brace all four legs and slide. But not over an edge. */
+    private void halt(ServerLevel level, int gone) {
+        if (gone == 0 && way == Vec3.ZERO) way = getForward();
+        double fast = cliff(level) ? 0 : gone < 9 ? SPEED * Math.pow(0.7, gone + 1) : 0;
+        setDeltaMovement(way.x * fast, getDeltaMovement().y, way.z * fast);
+        if (gone < 7) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(getOnPos())), getX() + way.x * 0.4, getY() + 0.1, getZ() + way.z * 0.4, 5, 0.2, 0.05, 0.2, 0.05);
+    }
+
+    private boolean strains() { return acts().is(RUN) || acts().is(BRACE) && acts().gone() > 3 || acts().is(HALT) && acts().gone() < 6; }
+
+    float taut(float partialTick) {
+        float t = Mth.lerp(partialTick, tautBefore, taut);
+        return t * t * (3 - 2 * t);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        tautBefore = taut;
+        taut = Math.clamp(taut + (strains() ? 0.15F : -0.09F), 0, 1);                                              // a rope is not tight all at once, and does not drop all at once
     }
 
     Vec3 rope() { return position().add(0, HIGH, 0); }
