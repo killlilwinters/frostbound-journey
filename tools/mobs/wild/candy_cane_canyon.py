@@ -53,7 +53,9 @@ def cane_crane():
         leg.cube((sx * 1.5 - .5, 6, .5), (1, 6, 1), striped, share='thigh')
         shin = leg.bone(f'shin_{side}', (sx * 1.5, 6, 1))
         shin.cube((sx * 1.5 - .5, 0, .5), (1, 6, 1), lambda f: striped(f, 2), share='shin', inflate=-.04)
-        shin.cube((sx * 1.5 - 1.5, 0, -1.5), (3, 1, 3), lambda f: f.material(RED[:3], grain=.6).stamp('top', 0, 1, ['-.-', '-.-'], {}).stamp('bottom', 0, 1, ['-.-', '-.-'], {}), share='foot', inflate=-.08)
+        foot = shin.bone(f'foot_{side}', (sx * 1.5, 1, 1))                                # three toes: two short ones and a long one in the middle
+        foot.cube((sx * 1.5 - 1.5, 0, -.5), (3, 1, 2), lambda f: f.material(RED[:3], grain=.6), share='foot', inflate=-.08)
+        foot.cube((sx * 1.5 - .5, 0, -2.5), (1, 1, 2), lambda f: f.material(RED[:3], grain=.6), share='toe', inflate=-.1)
 
     neck = body.bone('neck', (0, 15.5, -4), (10, 0, 0))
     neck.cube((-1, 14.5, -5.5), (2, 9, 2), plumage)
@@ -77,47 +79,145 @@ def cane_crane():
     head.cube((-.5, 22.6, -12), (1, 1, 5), beak)
     head.cube((-.5, 20.6, -12), (1, 2, 1), lambda f: f.material(RED[1:3], grain=.4), inflate=-.02)
 
+    moves_of_the_crane(r)
+    return r
+
+
+def along(*keys):
+    """A line through (second, value) that starts and stops softly at each of them."""
+    def at(t):
+        if t <= keys[0][0]:
+            return keys[0][1]
+        for (t0, u), (t1, v) in zip(keys, keys[1:]):
+            if t <= t1:
+                return u + (v - u) * (.5 - .5 * np.cos(np.pi * (t - t0) / (t1 - t0)))
+        return keys[-1][1]
+    return at
+
+
+THIGH, SHANK = 5.5, 5.0                                                                   # from the hip to the joint, and from there to the ankle
+
+
+def leg_to(dy, dz, foot=0, bend=1):
+    """How a leg stands whose hip has moved by so much and whose foot by so much: (thigh, shank, foot, how much longer it has become). A bird bends that joint backward (bend 1);
+    only to get up from its tail does it draw its feet in the other way."""
+    dz = dz - foot
+    far = float(np.hypot(THIGH + SHANK + dy, dz))
+    line, longer = float(np.degrees(np.arctan2(-dz, THIGH + SHANK + dy))), max(1, far / (THIGH + SHANK))
+    d = min(far, THIGH + SHANK - .001)
+    above = float(np.degrees(np.arccos((THIGH ** 2 + d ** 2 - SHANK ** 2) / (2 * THIGH * d))))
+    below = float(np.degrees(np.arccos((SHANK ** 2 + d ** 2 - THIGH ** 2) / (2 * SHANK * d))))
+    return line + above * bend, (-above - below) * bend, below * bend - line, longer
+
+
+UP_LEG = (34, -98, 40)                                                                    # the leg it has no use for: thigh, shank, foot
+
+
+def moves_of_the_crane(r):
+    """Legs that stand are reckoned from where the body is (leg_to), twenty times a second, so that the foot stays where it is, whatever the crane does over it."""
+    FLAT = (0, 0, 0)
+
+    def act(name, long):
+        a = r.anim(name, long, 'hold_on_last_frame')
+        a.dense = True
+        return a, [round(k * .05, 3) for k in range(int(round(long * 20)) + 1)]
+
+    def put(a, times, bone, channel, how):
+        getattr(a, channel)(bone, *[(t, how(t)) for t in times])
+
+    def leg(a, times, side, how):
+        """how: second -> (thigh, shank, foot, longer)"""
+        for k, bone in enumerate(('leg', 'shin', 'foot')):
+            put(a, times, f'{bone}_{side}', 'rot', lambda t, k=k: (how(t)[k], 0, 0))
+        put(a, times, f'leg_{side}', 'scale', lambda t: (1, how(t)[3], 1))
+
+    def body(a, times, dy, dz, nod, sway=lambda t: 0):
+        put(a, times, 'body', 'pos', lambda t: (0, dy(t), dz(t)))
+        put(a, times, 'body', 'rot', lambda t: (nod(t), 0, sway(t)))
+        for side in 'rl':
+            put(a, times, f'leg_{side}', 'pos', lambda t: (0, dy(t), dz(t)))
+
+    def wings(a, times, open_):
+        put(a, times, 'wing_l', 'rot', lambda t: (0, 0, -open_(t)))                       # what hangs at +x opens outward with -z
+        put(a, times, 'wing_r', 'rot', lambda t: (0, 0, open_(t)))
+
+    def raised(t, how=lambda t: 1, kick=lambda t: 0):
+        h = how(t)
+        return UP_LEG[0] * h + kick(t), UP_LEG[1] * h - kick(t) * .6, UP_LEG[2] * h, 1
+
     a = r.anim('misc.idle', 4.0, True)
     a.wave('neck', (2, 0, 0)).wave('head', (-2, 0, 0), phase=.05).wave('tail', (3, 0, 0), cycles=2, phase=.3)
-    a.rot('wing_r', (0, (0, 0, 0)), (4, (0, 0, 0)))
-    folded = {'leg_l': (-38, 0, 0), 'shin_l': (96, 0, 0)}
-    a = r.anim('misc.stand', 2.0, 'hold_on_last_frame')                                   # one leg up, as cranes do, very pleased with itself
-    for bone, turn in folded.items():
-        a.rot(bone, (0, (0, 0, 0)), (.6, turn), (2, turn))
-    a.rot('neck', (0, (0, 0, 0)), (.8, (-8, 0, 0)), (2, (-8, 0, 0))).rot('head', (0, (0, 0, 0)), (.8, (4, 0, 0)), (1.4, (4, 26, 0)), (2, (4, 0, 0)))
-    a = r.anim('misc.tug', 3.0, 'hold_on_last_frame')                                     # the foot has frozen to the syrup. Three times it pulls, each time harder
-    for bone, turn in folded.items():
-        a.rot(bone, (0, turn), (3, turn))
-    pulls = [(.3, .8), (1.1, 1.3), (1.9, 2.0)]
-    lift, stretch, flap, bow = [(0, (0, 0, 0))], [(0, (1, 1, 1))], [(0, (0, 0, 0))], [(0, (-8, 0, 0))]
-    for at, how in pulls:
-        lift += [(at, (0, 0, 0)), (at + .35, (0, how, 0)), (at + .6, (0, 0, 0))]
-        stretch += [(at, (1, 1, 1)), (at + .35, (1, 1 + how / 11.5, 1)), (at + .6, (1, 1, 1))]   # the foot stays where it is, so the leg gets longer
-        flap += [(at, (0, 0, 0)), (at + .15, (0, 0, -70 * how / 2)), (at + .3, (0, 0, -10)), (at + .45, (0, 0, -70 * how / 2)), (at + .6, (0, 0, 0))]    # what hangs at +x opens outward with -z
-        bow += [(at, (-8, 0, 0)), (at + .35, (-26, 0, 0)), (at + .6, (14, 0, 0))]
-    for bone in ('body', 'leg_r', 'leg_l'):
-        a.pos(bone, *lift, (3, (0, 0, 0)))
-    a.scale('leg_r', *stretch, (3, (1, 1, 1))).rot('neck', *bow, (3, (30, 0, 0)))
-    a.rot('head', (0, (4, 0, 0)), (2.5, (4, 0, 0)), (3, (24, 0, 0)))                      # and then it looks at the foot
-    a.rot('wing_l', *flap, (3, (0, 0, 0))).rot('wing_r', *[(t, (x, y, -z)) for t, (x, y, z) in flap], (3, (0, 0, 0)))
-    a = r.anim('misc.plop', 1.0, 'hold_on_last_frame')                                    # it comes off, and the crane sits down
-    for bone, turn in folded.items():
-        a.rot(bone, (0, turn), (.35, (-86, 0, 0) if bone == 'leg_l' else (8, 0, 0)), (1, (-86, 0, 0) if bone == 'leg_l' else (8, 0, 0)))
-    a.rot('leg_r', (0, (0, 0, 0)), (.15, (-40, 0, 0)), (.35, (-86, 0, 0)), (1, (-86, 0, 0)))
-    for bone in ('leg_r', 'leg_l'):
-        a.pos(bone, (0, (0, 0, 0)), (.15, (0, 2, 1)), (.4, (0, -10, 1)), (1, (0, -10, 1)))
-    a.pos('body', (0, (0, 0, 0)), (.15, (0, 3, 1)), (.4, (0, -11, 2)), (.5, (0, -10, 2)), (1, (0, -11, 2)))
-    a.rot('body', (0, (0, 0, 0)), (.4, (-14, 0, 0)), (1, (-14, 0, 0)))
-    a.rot('wing_l', (0, (0, 0, 0)), (.2, (0, 0, -95)), (.5, (0, 0, -60)), (1, (0, 0, 0))).rot('wing_r', (0, (0, 0, 0)), (.2, (0, 0, 95)), (.5, (0, 0, 60)), (1, (0, 0, 0)))
-    a.rot('neck', (0, (30, 0, 0)), (.3, (-30, 0, 0)), (.7, (0, 0, 0)), (1, (0, 0, 0)))
-    a = r.anim('misc.look', 2.5, 'hold_on_last_frame')                                    # has anybody seen that?
-    for bone in ('leg_r', 'leg_l'):
-        a.rot(bone, (0, (-86, 0, 0)), (1.9, (-86, 0, 0)), (2.5, (0, 0, 0)))
-        a.pos(bone, (0, (0, -10, 1)), (1.9, (0, -10, 1)), (2.5, (0, 0, 0)))
-    a.pos('body', (0, (0, -11, 2)), (1.9, (0, -11, 2)), (2.5, (0, 0, 0))).rot('body', (0, (-14, 0, 0)), (1.9, (-14, 0, 0)), (2.5, (0, 0, 0)))
-    a.rot('head', (0, (0, 0, 0)), (.25, (0, 60, 0)), (.75, (0, 60, 0)), (1.05, (0, -60, 0)), (1.6, (0, -60, 0)), (1.9, (-6, 0, 0)), (2.5, (0, 0, 0)))
-    a.rot('neck', (0, (0, 0, 0)), (1.6, (0, 0, 0)), (2.0, (-12, 0, 0)), (2.5, (0, 0, 0)))
-    return r
+
+    # one leg up, as cranes do, very pleased with itself. It looks to the left, it looks to the right, it draws in its neck
+    a, times = act('misc.stand', 2.0)
+    up = along((.35, 0), (.85, 1))
+    leg(a, times, 'l', lambda t: raised(t, up))
+    leg(a, times, 'r', lambda t: (*FLAT, 1))
+    a.rot('tail', (0, (0, 0, 0)), (.7, (0, 0, 0)), (.8, (4, 0, 14)), (.9, (4, 0, -14)), (1.0, (4, 0, 10)), (1.1, (0, 0, 0)), (2, (0, 0, 0)))
+    nod, turn = along((.4, 0), (.9, -9), (1.5, -9), (2, -4)), along((.7, 0), (.95, 28), (1.25, 28), (1.55, -20), (1.75, -20), (2, 0))
+    put(a, times, 'neck', 'rot', lambda t: (nod(t), 0, 0))
+    put(a, times, 'head', 'rot', lambda t: (-nod(t) * .6 - 2.4, turn(t), 0) if t > .4 else (0, 0, 0))
+
+    # the foot has frozen to the syrup. Three times it pulls: a little; with its wings; with everything it has. In between it looks at the foot
+    a, times = act('misc.tug', 4.2)
+    dy = along((0, 0), (.2, 0), (.4, -1.8), (.58, .55), (.86, .5), (1.0, -.7), (1.12, 0), (1.3, 0), (1.5, -3.2), (1.7, .9), (2.1, .8), (2.24, -1.3), (2.4, 0), (2.5, 0), (2.7, -4.6), (2.92, 1.2), (4.2, 1.7))
+    dz = along((.4, 0), (.58, .8), (.86, .8), (1.0, 0), (1.5, -.4), (1.7, 1.6), (2.1, 1.5), (2.24, 0), (2.7, -.8), (2.92, 2.2), (3.5, 1.6), (4.2, 2.4))
+    nod = along((.2, 0), (.4, 7), (.58, -10), (.86, -8), (1.0, 4), (1.12, 0), (1.3, 0), (1.5, 12), (1.7, -18), (2.1, -15), (2.24, 6), (2.4, 0), (2.5, 0), (2.7, 17), (2.92, -26), (3.5, -19), (4.2, -27))
+    hard = along((.4, 0), (.58, .35), (.86, .35), (1.0, 0), (1.5, 0), (1.7, .7), (2.1, .7), (2.24, 0), (2.7, 0), (2.92, 1), (4.2, 1.5))
+    sway = lambda t: hard(t) * 2.6 * np.sin(t * 38)                                          # it trembles as long as it pulls
+    fan = along((.4, 0), (.55, 26), (.86, 22), (1.0, 0), (1.5, 12), (1.62, 66), (2.1, 60), (2.24, 8), (2.4, 0), (2.6, 0), (2.7, 24), (2.82, 86), (4.1, 86), (4.2, 80))
+    beat = along((1.6, 0), (1.7, 16), (2.05, 16), (2.2, 0), (2.8, 0), (2.95, 38), (4.1, 38), (4.2, 20))
+    wings(a, times, lambda t: max(0, fan(t) - beat(t) * (.5 - .5 * np.cos(t * 2 * np.pi / .24))))
+    body(a, times, dy, dz, nod, sway)
+    leg(a, times, 'r', lambda t: leg_to(dy(t), dz(t)))
+    leg(a, times, 'l', lambda t: raised(t, kick=lambda t: hard(t) * 13 * np.sin(t * 17)))
+    bow = along((0, -4), (.4, 8), (.6, -14), (.86, -10), (1.02, 30), (1.32, 30), (1.5, 12), (1.72, -20), (2.1, -14), (2.26, 36), (2.52, 36), (2.7, 14), (2.94, -26), (3.5, -12), (4.2, -28))
+    put(a, times, 'neck', 'rot', lambda t: (bow(t), 0, -sway(t)))
+    down = along((0, 0), (.86, 0), (1.02, 34), (1.32, 34), (1.5, 0), (2.1, 0), (2.26, 40), (2.52, 40), (2.7, 0), (4.2, 0))
+    tilt = along((1.02, 0), (1.12, 14), (1.3, 14), (1.4, 0), (2.26, 0), (2.34, -18), (2.5, -18), (2.62, 0))
+    put(a, times, 'head', 'rot', lambda t: (down(t), 0, tilt(t)))
+    put(a, times, 'tail', 'rot', lambda t: (-nod(t) * .9, 0, hard(t) * 9 * np.sin(t * 31)))
+
+    # it comes off, and all that pulling has nowhere to go
+    a, times = act('misc.plop', 1.0)
+    dy = along((0, 1.7), (.14, 6), (.2, 6), (.4, -10.6), (.52, -8.4), (.64, -10.6), (.72, -10.2), (.8, -10.6))
+    dz = along((0, 2.4), (.4, 3.4), (1, 3.4))
+    nod = along((0, -27), (.18, -34), (.4, -12), (.52, -20), (.66, -11), (1, -12))
+    body(a, times, dy, dz, nod)
+    kick = along((0, 0), (.1, .1), (.38, 1.12), (.52, .9), (.66, 1))
+    free = leg_to(1.7, 2.4)
+    SITS = {'r': (-80, -4, 0), 'l': (-86, -2, 0)}
+    leg(a, times, 'r', lambda t: (*[free[k] + (SITS['r'][k] - free[k]) * kick(t) for k in range(3)], free[3] + (1 - free[3]) * min(1, t / .1)))
+    late = along((.08, 0), (.42, 1.08), (.56, .92), (.72, 1))
+    leg(a, times, 'l', lambda t: (*[UP_LEG[k] + (SITS['l'][k] - UP_LEG[k]) * late(t) for k in range(3)], 1))
+    wings(a, times, along((0, 80), (.2, 112), (.42, 74), (.56, 34), (.7, 40), (1, 0)))
+    whip = along((0, -28), (.2, -34), (.44, 34), (.62, -8), (.78, 5), (1, 0))
+    put(a, times, 'neck', 'rot', lambda t: (whip(t), 0, 0))
+    put(a, times, 'head', 'rot', lambda t: (along((.2, 0), (.46, 16), (.66, -8), (1, 6))(t), 0, 0))
+    put(a, times, 'tail', 'rot', lambda t: (along((0, 24), (.4, 40), (.6, 30), (1, 34))(t), 0, 0))
+
+    # has anybody seen that? Then it gets up, shakes its feathers and was never here
+    a, times = act('misc.look', 3.2)
+    rise = along((1.75, 0), (2.4, 1))
+    dy, dz = (lambda t: -10.6 * (1 - rise(t))), (lambda t: 3.4 * (1 - rise(t)))
+    shake = along((2.45, 0), (2.55, 1), (2.8, .8), (2.95, 0))
+    nod = along((1.6, -12), (1.95, 14), (2.4, 0), (2.5, -4), (2.95, 0))
+    body(a, times, dy, dz, nod, lambda t: shake(t) * 9 * np.sin(t * 40))
+    draws, flat = along((1.5, -7.1), (2.1, 0)), along((1.5, 0), (1.8, 1))
+
+    def gets_up(side):
+        def how(t):
+            stands, much = leg_to(dy(t), dz(t), draws(t), -1), flat(t)
+            return (*[SITS[side][k] + (stands[k] - SITS[side][k]) * much for k in range(3)], 1)
+        return how
+    for side in 'rl':
+        leg(a, times, side, gets_up(side))
+    wings(a, times, lambda t: along((1.6, 0), (1.95, 42), (2.4, 10), (2.5, 30), (2.9, 22), (3.05, 0))(t) + shake(t) * 14 * np.sin(t * 40))
+    turn = along((.1, 0), (.32, 64), (.85, 64), (1.05, -62), (1.55, -62), (1.8, 0), (2.9, 0))
+    stretch = along((.2, 0), (.4, -10), (1.55, -10), (1.95, 24), (2.4, -6), (2.95, -10), (3.2, 0))
+    put(a, times, 'neck', 'rot', lambda t: (stretch(t), 0, shake(t) * -7 * np.sin(t * 40 - .8)))
+    put(a, times, 'head', 'rot', lambda t: (along((0, 6), (.3, 8), (1.6, 8), (1.95, -14), (2.5, 0), (2.95, -6), (3.2, 0))(t), turn(t), 0))
+    put(a, times, 'tail', 'rot', lambda t: (along((0, 34), (1.6, 34), (2.3, 0))(t), 0, shake(t) * 22 * np.sin(t * 40 - 1.4)))
 
 
 # ------------------------------------------------------------------------------------------------------- crookback
@@ -301,6 +401,40 @@ def giant_crook(bone, x, y, z):
         bone.cube((x - .5, y + 42.2 - long, z + dz - .5), (1, long, 1), icicle, share=f'hang_{long}', inflate=-.1)
 
 
+def turned(r, bone, pose):
+    """How a bone is turned altogether, with everything it hangs on, as a matrix. riglib's own signs."""
+    b, m = r.by_name[bone], np.eye(3)
+    while b is not None:
+        p = pose.get(b.name, (0, 0, 0))
+        m = riglib._around((0, 0, 0), [b.rot[k] + p[k] for k in range(3)])[:3, :3] @ m
+        b = r.by_name[b.parent] if b.parent else None
+    return m
+
+
+def carry(r, a, how):
+    """Holds the crook the way it is wanted, whatever the arm does. how: second -> (rise, roll, round): 90 is upright and 0 flat with its end to the front, rolled over to his right by so many
+    degrees, turned round by so many. All tracks of this act are drawn as lines through twenty points a second."""
+    times = [round(k * .05, 3) for k in range(int(round(a.length * 20)) + 1)]
+    poses, rest, last, keys = [a.pose(t) for t in times], r.by_name['crook'].rot, None, []
+    for t, pose in zip(times, poses):
+        rise, roll, turn = how(t)
+        one = lambda *w: riglib._around((0, 0, 0), w)[:3, :3]
+        m = turned(r, 'arm_r', pose).T @ one(0, turn, 0) @ one(0, 0, roll) @ one(90 - rise, 0, 0)
+        x, y, z = -np.degrees(np.arctan2(m[2, 1], m[2, 2])), np.degrees(np.arcsin(np.clip(-m[2, 0], -1, 1))), -np.degrees(np.arctan2(m[1, 0], m[0, 0]))
+        ways = [np.array(w) - rest for w in ((x, y, z), (x + 180, 180 - y, z + 180))]
+        if last is None:
+            last = np.zeros(3)
+        ways = [w - 360 * np.round((w - last) / 360) for w in ways]
+        last = min(ways, key=lambda w: np.abs(w - last).sum())
+        keys.append((t, tuple(last)))
+    for bone, tracks in a.tracks.items():
+        for channel, off in (('rotation', 0), ('position', 3)):
+            if channel in tracks:
+                tracks[channel] = [(t, tuple(p[bone][off:off + 3])) for t, p in zip(times, poses)]
+    a.dense = True
+    return a.rot('crook', *keys)
+
+
 def moves_of_the_shepherd(r):
     """Everything is added to how he stands: back bent by STOOP, the right arm held out, the crook upright."""
     def act(name, long, loop='hold_on_last_frame', armed=True):
@@ -315,40 +449,51 @@ def moves_of_the_shepherd(r):
     a.rot('back', (0, NONE), (.14, (-8, 12, 0)), (.24, (12, -14, 0)), (.5, NONE))
     a.rot('arm_r', (0, NONE), (.14, (26, 0, 0)), (.24, (-34, 0, 0)), (.5, NONE)).rot('crook', (0, NONE), (.14, (-50, 0, 0)), (.24, (-34, 0, 0)), (.5, NONE))
 
-    # he straightens up as far as he can. The crook goes round over his head, slowly and then not slowly, and then it is gone
+    # he straightens up as far as he can. The crook goes round over his head, slowly and then not slowly. He draws it back over his shoulder, and then it is gone
     a = act('attack.throw', 1.7)
-    a.rot('back', (0, NONE), (.3, (-22, 0, 0)), (1.12, (-27, 0, 0)), (1.24, (-30, 0, 0)), (1.36, (13, 0, 0)), (1.5, (15, 0, 0)), (1.7, (4, 0, 0)))
-    a.rot('head', (0, NONE), (.3, (16, 0, 0)), (1.24, (20, 0, 0)), (1.36, (-12, 0, 0)), (1.7, (-4, 0, 0)))
-    a.rot('body', (0, NONE), (.3, (0, 10, 0)), (.6, (0, -6, 0)), (.9, (0, 10, 0)), (1.2, (0, 18, 0)), (1.36, (0, -14, 0)), (1.7, NONE))
-    a.rot('arm_r', (0, NONE), (.32, (-112, 0, 0)), (.6, (-106, 0, 8)), (.85, (-112, 0, -4)), (1.05, (-106, 0, 8)), (1.22, (-128, 0, 0)), (1.34, (-18, 0, 0)), (1.5, (6, 0, 0)), (1.7, (-6, 0, 0)))
-    a.rot('arm_l', (0, NONE), (.32, (-30, 0, -14)), (1.22, (-52, 0, -10)), (1.36, (40, 0, -20)), (1.7, (-10, 0, 0)))
-    a.rot('crook', (0, NONE), (.32, (45, 0, 0)), (.75, (45, 230, 0)), (1.0, (45, 520, 0)), (1.22, (45, 720, 0)), (1.29, (45, 720, 0)), (1.7, (45, 720, 0)))
-    a.scale('crook', (0, WHOLE), (1.29, WHOLE), (1.3, NONE), (1.7, NONE)).wave('beard', (9, 0, 4), cycles=3, steps=6)
+    a.rot('back', (0, NONE), (.3, (-22, 0, 0)), (.95, (-27, 0, 0)), (1.12, (-34, 0, 0)), (1.3, (6, 0, 0)), (1.42, (15, 0, 0)), (1.55, (13, 0, 0)), (1.7, (-10, 0, 0)))
+    a.rot('head', (0, NONE), (.3, (16, 0, 0)), (1.12, (24, 0, 0)), (1.3, (-6, 0, 0)), (1.42, (-14, 0, 0)), (1.7, (4, 0, 0)))
+    a.rot('body', (0, NONE), (.3, (0, 10, 0)), (.55, (0, -6, 0)), (.75, (0, 8, 0)), (.92, (0, -6, 0)), (1.12, (0, 26, 0)), (1.3, (0, -4, 0)), (1.42, (0, -16, 0)), (1.7, NONE))
+    a.rot('arm_r', (0, NONE), (.32, (-112, 0, 0)), (.55, (-106, 0, 8)), (.75, (-112, 0, -4)), (.95, (-108, 0, 6)), (1.12, (-140, 0, 0)), (1.3, (-34, 0, 0)), (1.42, (4, 0, 0)), (1.55, (6, -16, 0)), (1.7, (8, -32, 0)))
+    a.rot('arm_l', (0, NONE), (.32, (-30, 0, -14)), (.95, (-46, 0, -12)), (1.12, (-72, 0, -8)), (1.3, (10, 0, -16)), (1.42, (36, 0, -20)), (1.7, (-34, 32, 0)))
+    a.rot('leg_l', (0, NONE), (.95, NONE), (1.12, (12, 0, 0)), (1.3, (-16, 0, 0)), (1.55, (-14, 0, 0)), (1.7, NONE)).rot('leg_r', (0, NONE), (1.12, NONE), (1.3, (14, 0, 0)), (1.55, (12, 0, 0)), (1.7, NONE))
+    a.scale('crook', (0, WHOLE), (1.299, WHOLE), (1.3, NONE), (1.7, NONE)).wave('beard', (9, 0, 4), cycles=3, steps=6)
+    rise, roll = along((0, 90), (.34, 8), (1.0, 14), (1.14, 10), (1.28, 0)), along((0, 0), (.3, 90))
+    carry(r, a, lambda t: (rise(t), roll(t), 720 * min(1, max(0, (t - .28) / .74)) ** 1.5))
 
     # hand over hand. There is no hurry: nobody has ever got away from him, they were trees
     a = act('misc.haul', 1.2, True, armed=False)
     a.wave('back', (7, 0, 0), base=(-12, 0, 0), cycles=2, steps=8).wave('body', (0, 7, 0), phase=.1).wave('head', (-5, 0, 0), base=(4, 0, 0), cycles=2, phase=.05, steps=8)
-    a.wave('arm_r', (27, 0, 0), base=(8, 0, 0), phase=0).wave('arm_l', (27, 0, 0), base=(-34, 0, 0), phase=.5).wave('beard', (6, 0, 3), cycles=2, steps=8)
+    a.wave('arm_r', (27, 0, 0), base=(8, -32, 0), phase=0).wave('arm_l', (27, 0, 0), base=(-34, 32, 0), phase=.5).wave('beard', (6, 0, 3), cycles=2, steps=8)
 
     # it is stuck, and he has only the end of the rope. Three times; at the third it comes, and he goes the other way
     a = act('misc.stuck', 3.6, armed=False)
-    lean, arms, other = [(0, (4, 0, 0))], [(0, (-6, 0, 0))], [(0, (-10, 0, 0))]
+    lean, arms, other = [(0, (4, 0, 0))], [(0, (-6, -32, 0))], [(0, (-10, 32, 0))]
     for t, how in ((.5, .7), (1.3, 1), (2.2, 1.5)):
         lean += [(t, (8, 0, 0)), (t + .22, (-15 * how, 0, 0)), (t + .4, (-13 * how, 0, 0)), (t + .55, (6, 0, 0))]
-        arms += [(t, (-18, 0, 0)), (t + .22, (24 * how, 0, 0)), (t + .4, (22 * how, 0, 0)), (t + .55, (-14, 0, 0))]
-        other += [(t, (-40, 0, 0)), (t + .22, (2 * how, 0, 0)), (t + .4, (0, 0, 0)), (t + .55, (-36, 0, 0))]
+        arms += [(t, (-18, -32, 0)), (t + .22, (24 * how, -32, 0)), (t + .4, (22 * how, -32, 0)), (t + .55, (-14, -32, 0))]
+        other += [(t, (-40, 32, 0)), (t + .22, (2 * how, 32, 0)), (t + .4, (0, 32, 0)), (t + .55, (-36, 32, 0))]
     lean[-1], arms[-1], other[-1] = (2.7, (-34, 0, 0)), (2.7, (52, 0, 10)), (2.7, (30, 0, -26))
     a.rot('back', *lean, (2.95, (-30, 0, 0)), (3.3, (4, 0, 0)), (3.6, NONE)).rot('arm_r', *arms, (3.0, (46, 0, 8)), (3.6, NONE)).rot('arm_l', *other, (3.0, (24, 0, -20)), (3.6, NONE))
     a.rot('body', (0, NONE), (2.6, NONE), (2.76, (-13, 0, 0)), (2.95, (-10, 0, 0)), (3.3, NONE), (3.6, NONE)).pos('body', (0, NONE), (2.6, NONE), (2.8, (0, -1, 2.5)), (3.3, NONE), (3.6, NONE))
     a.rot('leg_r', (0, NONE), (2.6, NONE), (2.76, (22, 0, 0)), (3.3, NONE), (3.6, NONE))
     a.rot('head', (0, NONE), (1.0, (-10, 0, 0)), (1.3, NONE), (1.9, (-10, 0, 0)), (2.2, NONE), (2.7, (22, 0, 0)), (3.6, NONE))
 
+    # it comes flying back, end first, and he has it again: his arm goes with it, and then he stands it up where it belongs
+    a = act('misc.catch', .8)
+    a.rot('back', (0, (-14, 0, 0)), (.14, (-26, 0, 0)), (.4, (6, 0, 0)), (.6, (-2, 0, 0)), (.8, NONE)).rot('body', (0, NONE), (.14, (0, 16, 0)), (.4, (0, -4, 0)), (.8, NONE))
+    a.rot('head', (0, (8, 0, 0)), (.14, (14, 0, 0)), (.45, (-6, 0, 0)), (.8, NONE))
+    a.rot('arm_r', (0, (4, -6, 0)), (.14, (30, -6, 0)), (.42, (-14, 0, 0)), (.56, (6, 0, 0)), (.8, NONE)).rot('arm_l', (0, (-30, 0, 0)), (.14, (14, 0, -18)), (.5, (-8, 0, 0)), (.8, NONE))
+    rise, roll = along((0, 0), (.14, 6), (.46, 97), (.58, 86), (.8, 90)), along((.1, 90), (.42, 0))
+    carry(r, a, lambda t: (rise(t), roll(t), 0))
+
     # what he has fetched he taps on the head, as he did with every tree: that one is counted
     a = act('attack.count', .9)
-    a.rot('back', (0, NONE), (.36, (-26, 0, 0)), (.42, (-26, 0, 0)), (.54, (12, 0, 0)), (.66, (11, 0, 0)), (.9, NONE))
-    a.rot('arm_r', (0, NONE), (.36, (-74, 0, 0)), (.42, (-78, 0, 0)), (.54, (-14, 0, 0)), (.66, (-12, 0, 0)), (.9, NONE))
-    a.rot('arm_l', (0, NONE), (.36, (-96, 0, 0)), (.42, (-100, 0, 0)), (.54, (-38, 0, 0)), (.9, NONE))
-    a.rot('crook', (0, NONE), (.36, (16, 0, 0)), (.42, (12, 0, 0)), (.54, (86, 0, 0)), (.66, (84, 0, 0)), (.9, NONE))
+    a.rot('back', (0, (-12, 0, 0)), (.32, (-28, 0, 0)), (.42, (-30, 0, 0)), (.54, (12, 0, 0)), (.66, (10, 0, 0)), (.9, NONE)).rot('head', (0, (4, 0, 0)), (.36, (18, 0, 0)), (.54, (-8, 0, 0)), (.9, NONE))
+    a.rot('arm_r', (0, (8, -6, 0)), (.34, (-84, 0, 0)), (.42, (-92, 0, 0)), (.54, (-14, 0, 0)), (.66, (-20, 0, 0)), (.9, NONE))
+    a.rot('arm_l', (0, (-34, 32, 0)), (.36, (-60, 0, -10)), (.42, (-62, 0, -10)), (.54, (6, 0, -16)), (.9, NONE))
+    rise, roll = along((0, -50), (.1, -40), (.34, 104), (.42, 112), (.52, 2), (.6, 12), (.9, 90)), along((.05, 90), (.3, 0))
+    carry(r, a, lambda t: (rise(t), roll(t), 0))
 
 
 def hold(a, bone, size):
@@ -360,7 +505,7 @@ def flung_crook():
     """On its way, flat over the ground with the hook ahead, and the rope behind it as long as it has to be."""
     r = Rig('flung_crook', 128, seed=739, visible=(5, 1))
     root = r.bone('root')
-    flat = root.bone('crook', (0, 2, 0))
+    flat = root.bone('crook', (0, 2, -12))
     flat.cube((-1, 1, -10), (2, 2, 21), flat_cane(), share='shaft_a')
     flat.cube((-1, 1, 11), (2, 2, 21), flat_cane(21), share='shaft_b')
     flat.cube((-10, 1, -12), (11, 2, 2), old_cane(), share='bow')
@@ -369,12 +514,14 @@ def flung_crook():
     flat.cube((-1.5, .5, 1), (3, 3, 6), lambda f: pale_ice(f, True), share='collar')
     rope = root.bone('rope', (0, 2, 31))                                                    # one block of it. It is drawn as long as the way to his hands is
     rope.cube((-.5, 1.5, 31), (1, 1, 16), lambda f: f.material(FLEECE[3:], grain=.9, fall=.5), inflate=-.1)
-    a = r.anim('misc.idle', 1.0, True)
-    a.rot('root', (0, NONE), (1, NONE))
+    a = r.anim('misc.idle', 1.0, True)                                                      # only for the films: in the game the rope is measured out by the renderer, here a strip stands for it
+    hold(a.rot('root', (0, NONE), (1, NONE)), 'rope', NONE)
     return r
 
 
 THINGS = {'flung_crook': flung_crook}
+
+
 def youngest():
     """What he had under his coat. It is a sprout like any other, and it still grows."""
     key, pool = 'item.frostbound.the_youngest', drop('candy_cane_sprout', 1, 1, chance=.08)

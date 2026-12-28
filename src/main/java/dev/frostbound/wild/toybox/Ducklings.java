@@ -49,7 +49,7 @@ final class Ducklings {
         double dx = at.x - duck.xo, dz = at.z - duck.zo;
         float moved = (float) Math.sqrt(dx * dx + dz * dz);
         rolledBefore = rolled;
-        if (!duck.acts().is(PullAlongDuck.BRAKE)) rolled += Math.min(1, moved);
+        rolled += Math.min(1, moved);                                                                              // also while she brakes: no wheel stands still as long as its duck does not
         busy += ((moved > 0.01F ? 1 : 0) - busy) * 0.3F;
     }
 

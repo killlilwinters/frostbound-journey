@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -33,11 +34,14 @@ public abstract class WildMonster extends Monster implements Performer {
     private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(WildMonster.class, EntityDataSerializers.INT);
     protected static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle");
 
+    /** A shorter rest than this is a step of its attack and none. */
+    private static final int LONG = 80;
+
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private final Acts acts = new Acts(this, ACT, repertoire());
     /** Made while the object is: it must not get a value here. */
     private Errand errand;
-    private int restLeft = 40;
+    private int restLeft = 20 + random.nextInt(180);
 
     protected WildMonster(EntityType<? extends WildMonster> type, Level level) {
         super(type, level);
@@ -47,7 +51,7 @@ public abstract class WildMonster extends Monster implements Performer {
     /** Every act it knows, always in the same order. */
     protected abstract Act[] repertoire();
 
-    /** How long it needs between two of its special attacks, in ticks. */
+    /** How long it needs between two of its special attacks, in ticks. Twice as long for those who can strike with their bare hands as well: they do that most of the time, and the special one stays special. */
     protected int rest() { return 140 + random.nextInt(60); }
 
     /** Is this the moment? Not too close, not too far, and in sight. */
@@ -82,8 +86,13 @@ public abstract class WildMonster extends Monster implements Performer {
 
     public final Errand errand() { return errand; }
 
-    /** It did not get there. */
+    /** It did not get there, or something its attack takes is gone. */
     protected void letItBe() {}
+
+    /** Whoever stands still for an attack needs something to stand on. What else it takes is for each one to add. */
+    @Override public boolean goesOn(ServerLevel level, Act act, int gone) { return !act.still() || isNoGravity() || fallDistance < 1.5; }
+
+    @Override public void brokenOff(ServerLevel level, Act act) { letItBe(); }
 
     @Override
     public void tick() {
@@ -98,7 +107,10 @@ public abstract class WildMonster extends Monster implements Performer {
         if (acts.busy() || errand.busy()) return;
         LivingEntity target = getTarget();
         if (restLeft > 0) restLeft--;
-        else if (target != null && target.isAlive() && ready(target) && perform(level)) restLeft = rest();
+        else if (target != null && target.isAlive() && ready(target) && perform(level)) {
+            int rest = rest();
+            restLeft = rest >= LONG && goalSelector.getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof MeleeAttackGoal) ? rest * 2 : rest;
+        }
     }
 
     @Override public boolean canFreeze() { return false; }

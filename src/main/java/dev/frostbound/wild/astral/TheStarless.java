@@ -2,6 +2,7 @@ package dev.frostbound.wild.astral;
 
 import dev.frostbound.wild.Act;
 import dev.frostbound.wild.Blows;
+import dev.frostbound.wild.Errand;
 import dev.frostbound.wild.WildMonster;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -84,12 +85,11 @@ public class TheStarless extends WildMonster {
         LivingEntity target = getTarget();
         if (act == PLOT) {
             if (gone < SETTLED && target != null && target.isAlive() && target.distanceToSqr(this) < 196) middle = target.position();
-            face(middle);
+            Errand.turn(this, middle);
             if (gone % 4 == 0 && gone < THROW) Blows.ring(level, middle, Constellation.RADIUS, ParticleTypes.SNOWFLAKE, 28);
             if (gone == THROW) {
-                Vec3 hand = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(0.6)).add(0, 2.1, 0);
                 picture = Constellation.find(level, this, middle, away(middle));
-                if (picture == null || !picture.take(level, hand)) {
+                if (picture == null || !picture.take(level, hand())) {
                     put(level);
                     acts().stop();
                     return;
@@ -97,7 +97,7 @@ public class TheStarless extends WildMonster {
             }
             if (picture != null) picture.tick(level);
         } else if (act == JOIN && picture != null) {
-            face(picture.middle());
+            Errand.turn(this, picture.middle());
             picture.tick(level);
             if (picture != null) picture.draw(level, gone);
         } else if (act == CLOSE && gone <= 4 && picture != null) {
@@ -116,11 +116,8 @@ public class TheStarless extends WildMonster {
         else if (act == JOIN && picture != null) acts().start(CLOSE);
     }
 
-    private void face(Vec3 to) {
-        float yaw = (float) Math.toDegrees(Math.atan2(to.z - getZ(), to.x - getX())) - 90;
-        setYRot(yaw);
-        yBodyRot = yHeadRot = yaw;
-    }
+    /** Where its left hand is in misc.plot when it lets go of them. */
+    private Vec3 hand() { return position().add(Vec3.directionFromRotation(0, yBodyRot).scale(0.4)).add(Vec3.directionFromRotation(0, yBodyRot - 90).scale(0.27)).add(0, 2.7, 0); }
 
     /** Something is wrong with it, and now it has to look for what it is. */
     void mistake(ServerLevel level) {

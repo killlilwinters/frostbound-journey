@@ -49,7 +49,8 @@ import org.jspecify.annotations.Nullable;
  * <p>Nothing of this changes a block. The crack, the teeth of ice and the pieces are entities that are never saved, and go with it.
  */
 public class Serac extends WildMonster {
-    static final Act NOD = Act.moving("attack.nod", 16), TOPPLE = Act.still("attack.topple", 40), HEAVE = Act.still("attack.heave", 16), ALONE = Act.looping("misc.alone", 260, true), STACK = Act.still("misc.stack", 10);
+    static final Act NOD = Act.moving("attack.nod", 16), TOPPLE = Act.still("attack.topple", 40), HEAVE = Act.still("attack.heave", 26), ALONE = Act.looping("misc.alone", 260, true), STACK = Act.still("misc.stack", 14),
+        STRUCK = Act.still("misc.struck", 18);
     /** How tall the pieces are, in sixteenths; HEIGHTS in tools/mobs/wild/aurora_glacier.py. The point at the top is not counted, except when it falls. */
     static final int[] TALL = {14, 13, 12, 10};
     static final int ALL = 0b1110, PIECES = 3;
@@ -74,7 +75,7 @@ public class Serac extends WildMonster {
             .add(Attributes.KNOCKBACK_RESISTANCE, 1);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {NOD, TOPPLE, HEAVE, ALONE, STACK}; }
+    @Override protected Act[] repertoire() { return new Act[] {NOD, TOPPLE, HEAVE, ALONE, STACK, STRUCK}; }
 
     /** As long as it has no one to go after it does not stir. That is the point of it. */
     @Override
@@ -216,7 +217,7 @@ public class Serac extends WildMonster {
     @Override
     public void onActEnd(ServerLevel level, Act act) {
         if (act == TOPPLE) shatter(level);
-        else if (act == HEAVE || act == STACK && !loose.isEmpty()) acts().start(ALONE);
+        else if (act == HEAVE || (act == STACK || act == STRUCK) && !loose.isEmpty()) acts().start(ALONE);
         else if (act == ALONE) for (Growler one : List.copyOf(loose)) one.melt();                                  // whoever has not come back by now is not coming
     }
 
@@ -267,7 +268,7 @@ public class Serac extends WildMonster {
 
     /** Is it this one's turn? What belongs below has to be there first, if it is still coming. */
     boolean waitsFor(int piece) {
-        if (acts().is(HEAVE) || acts().is(STACK)) return false;
+        if (acts().is(HEAVE) || acts().is(STACK) || acts().is(STRUCK)) return false;
         for (Growler one : loose) if (!one.isRemoved() && one.piece() < piece) return false;
         return true;
     }
@@ -290,6 +291,7 @@ public class Serac extends WildMonster {
     void lost(ServerLevel level, Growler one, @Nullable DamageSource by, boolean ownGoal) {
         loose.remove(one);
         if (by != null && isAlive()) super.hurtServer(level, by, ownGoal ? LOSS + OWN_GOAL : LOSS);
+        if (ownGoal && isAlive() && !acts().is(TOPPLE)) acts().start(STRUCK);
     }
 
     // ------------------------------------------------------------------------- the rest of it

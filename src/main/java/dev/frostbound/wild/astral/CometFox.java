@@ -4,6 +4,7 @@ import com.geckolib.animation.RawAnimation;
 import dev.frostbound.citadel.Advances;
 import dev.frostbound.registry.ModBlocks;
 import dev.frostbound.wild.Act;
+import dev.frostbound.wild.Errand;
 import dev.frostbound.wild.WildAnimal;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -157,7 +158,6 @@ public class CometFox extends WildAnimal {
         goal = to;
         start = from;
         getNavigation().stop();
-        face(to);
         acts().start(GLIMPSE);
         playSound(AstralLife.STAR.get(), 2.0F, 1);
     }
@@ -171,12 +171,16 @@ public class CometFox extends WildAnimal {
     // ------------------------------------------------------------------------- the scene
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
-        if (act == STALK && (gone >= 6 && gone < 16 || gone >= 29 && gone < 36)) {                                  // two steps, stop, one step
+        if (act == GLIMPSE && gone > 3) Errand.turn(this, goal);                                                    // first the ears, then the nose, then the rest of it
+        else if (act == LAY && gone < 9) {
+            Player who = level.getNearestPlayer(this, 14);
+            if (who != null) Errand.turn(this, who.position());
+        } else if (act == STALK && (gone >= 6 && gone < 20 || gone >= 29 && gone < 37)) {                           // four steps, stop, two steps: misc.stalk moves its feet just as far
             Vec3 left = goal.subtract(position()).multiply(1, 0, 1);
             if (left.length() > JUMP) {
                 setDeltaMovement(0, getDeltaMovement().y, 0);
-                move(MoverType.SELF, left.normalize().scale(Math.min(0.055, left.length() - JUMP)));
-                if (gone % 7 == 0) level.getBlockState(getOnPos()).playStepSound(level, getOnPos(), this, 0.08F, 1.3F);
+                move(MoverType.SELF, left.normalize().scale(Math.min(0.04, left.length() - JUMP)));
+                if (gone % 4 == 1) level.getBlockState(getOnPos()).playStepSound(level, getOnPos(), this, 0.08F, 1.3F);
             }
         } else if (act == POUNCE) pounce(level, gone);
         else if (act == STUCK) {
@@ -224,7 +228,7 @@ public class CometFox extends WildAnimal {
     @Override
     public void onActEnd(ServerLevel level, Act act) {
         if (act == GLIMPSE) {
-            if (star == null || star.isRemoved() || !goThen(start, goal, () -> acts().start(STALK))) letItBe();
+            if (star == null || star.isRemoved() || !errand().begin(start, goal, 0.4, 1.1, 200, () -> acts().start(STALK), this::letItBe)) letItBe();
         } else if (act == STALK) acts().start(WIGGLE);
         else if (act == WIGGLE) {
             face(goal);

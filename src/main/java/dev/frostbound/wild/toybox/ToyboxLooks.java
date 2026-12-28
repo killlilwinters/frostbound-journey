@@ -48,7 +48,7 @@ public final class ToyboxLooks {
         public void addRenderData(PullAlongDuck duck, @Nullable Void related, R state, float partialTick) {
             super.addRenderData(duck, related, state, partialTick);
             state.addGeckolibData(ROLLED, duck.row.rolled(partialTick));
-            state.addGeckolibData(FLAPS, duck.acts().still() ? 0 : duck.row.busy());
+            state.addGeckolibData(FLAPS, duck.row.busy());
             if (!duck.row.known()) return;
             float yaw = Mth.rotLerp(partialTick, duck.yBodyRotO, duck.yBodyRot);
             Vec3 ahead = Vec3.directionFromRotation(0, yaw), right = Vec3.directionFromRotation(0, yaw + 90), at = duck.getPosition(partialTick), leader = at;
@@ -120,7 +120,7 @@ public final class ToyboxLooks {
             state.addGeckolibData(CRANK, jack.crank(partialTick));
             state.addGeckolibData(JOLT, jack.acts().is(DriftJack.SHUT) ? jack.jolt() : 0);
             state.addGeckolibData(SPRUNG, springs ? (float) (jack.sprung() / DriftJack.REACH) : 1);
-            state.addGeckolibData(TILT, springs && jack.acts().gone() < 12 ? jack.tilt() : 0);
+            state.addGeckolibData(TILT, springs ? jack.tilt() * Math.clamp((17 - jack.acts().gone() - partialTick) / 5, 0F, 1F) : 0F);
         }
 
         @Override

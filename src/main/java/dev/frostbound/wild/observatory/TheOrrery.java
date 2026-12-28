@@ -48,6 +48,8 @@ public class TheOrrery extends WildMonster {
     /** Shot into the rings before this tick, an arrow is too fast for them. */
     private static final int EARLY = 22;
     private static final double FASTEST = 0.7;
+    /** Until this tick whoever is caught is dragged over the snow, and after it they have no ground under their feet any more. */
+    private static final int SWEPT = 44;
     /** Who has been let go of lately, and until when no fall hurts them. */
     private static final Map<UUID, Long> CAUGHT = new HashMap<>();
 
@@ -182,7 +184,9 @@ public class TheOrrery extends WildMonster {
             boolean item = e instanceof ItemEntity, holds = e.isCrouching() && e.onGround();
             double want = Math.clamp(r, item ? 1.7 : 2.4, item ? 3.6 : 4.2), fast = Math.min(speed, 0.2 * r), grip = holds ? 0.12 : pull * pull;
             Vec3 way = round.scale(fast).add(out.scale(Math.clamp((want - r) * 0.12, -0.12, 0.12)));
-            double ground = floor(level, e.getX() + way.x * 2, e.getZ() + way.z * 2, e.getY(), 2, 2), high = (Double.isNaN(ground) ? getY() : ground) + (item ? 0.5 : 0.35) + 0.2 * Math.sin(gone * 0.3 + e.getId());
+            double ground = floor(level, e.getX() + way.x * 2, e.getZ() + way.z * 2, e.getY(), 2, 2), swept = Math.clamp((gone - SWEPT) / 18.0, 0, 1);
+            double high = (Double.isNaN(ground) ? getY() : ground) + (item ? 0.5 + 0.2 * Math.sin(gone * 0.3 + e.getId()) : 0.55 * swept + 0.06 * swept * Math.sin(gone * 0.5 + e.getId()));
+            if (!item && !holds && swept == 0 && gone > 8 && gone % 2 == 0) kick(level, e);
             way = way.add(0, holds ? -0.05 : Math.clamp((high - e.getY()) * 0.25, -0.2, 0.3), 0);
             if (!item) {
                 h.stuck = pull >= 1 && !holds && e.position().subtract(h.last).horizontalDistance() < fast * 0.25 ? h.stuck + 1 : 0;      // against a wall, or holding on to something: then it lets go
@@ -197,6 +201,12 @@ public class TheOrrery extends WildMonster {
             e.setDeltaMovement(now.scale(1 - grip).add(way.scale(grip)));
             e.needsSync = true;
         }
+    }
+
+    /** Their heels plow the snow. */
+    private static void kick(ServerLevel level, Entity who) {
+        BlockState under = level.getBlockState(who.getOnPos());
+        if (!under.isAir()) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, under), who.getX(), who.getY() + 0.1, who.getZ(), 3, 0.15, 0.02, 0.15, 0.05);
     }
 
     /** It cannot hold them any longer. But nobody goes over the edge: where there is no ground to come down on they are only dropped, toward the middle. */

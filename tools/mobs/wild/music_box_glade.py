@@ -12,6 +12,51 @@ ON, OFF = (1, 1, 1), (.001, .001, .001)
 SIDES = (('r', -1), ('l', 1))
 
 
+# ------------------------------------------------------------------------------------------------------ what goes from hand to hand
+def frame(r, pose, bone):
+    """Where a bone is, with everything it hangs from, as a matrix. pose is what Anim.pose gives."""
+    b = r.by_name[bone]
+    p = pose.get(bone, (0,) * 6)
+    return (frame(r, pose, b.parent) if b.parent else np.eye(4)) @ riglib._trans(p[3:]) @ riglib._around(b.pivot, [b.rot[i] + p[i] for i in range(3)])
+
+
+def put(r, pose, bone, want, near=Z):
+    """How a bone has to be moved and turned to be where the matrix says: (rotation, position). Of all the angles that mean the same it takes those next to the last ones."""
+    b = r.by_name[bone]
+    m = np.linalg.inv(frame(r, pose, b.parent)) @ want
+    y = math.asin(max(-1, min(1, -m[2, 0])))
+    x, z = math.atan2(-m[2, 1], m[2, 2]), math.atan2(-m[1, 0], m[0, 0])
+    best = None
+    for one in ((x, y, z), (x + math.pi, math.pi - y, z + math.pi)):
+        turn = [math.degrees(v) - b.rot[i] for i, v in enumerate(one)]
+        turn = tuple(v - 360 * round((v - near[i]) / 360) for i, v in enumerate(turn))
+        off = sum(abs(v - near[i]) for i, v in enumerate(turn))
+        if best is None or off < best[0]:
+            best = off, turn
+    pivot = np.array(b.pivot, float)
+    return best[1], tuple(m[:3, 3] - pivot + m[:3, :3] @ pivot)
+
+
+def fine(a, step=.05):
+    """Writes every track down in small steps, eased as before, so that others can be made to follow it exactly."""
+    n = round(a.length / step)
+    for tracks in a.tracks.values():
+        for channel, keys in tracks.items():
+            if channel != 'scale' and len(set(v for t, v in keys)) > 1:
+                tracks[channel] = [(round(a.length * k / n, 4), riglib._sample(keys, a.length * k / n)) for k in range(n + 1)]
+    a.dense = True
+    return [round(a.length * k / n, 4) for k in range(n + 1)]
+
+
+def soft(t):
+    t = max(0, min(1, t))
+    return t * t * (3 - 2 * t)
+
+
+def between(p, q, t):
+    return tuple(a + (b - a) * t for a, b in zip(p, q))
+
+
 # ------------------------------------------------------------------------------------------------------ fiddle cricket
 GEAR = ('fiddle', 'bow', 'fiddle_back', 'triangle', 'beater', 'triangle_back')
 
@@ -124,7 +169,9 @@ def fiddle_cricket():
     CHIN = {'arm_l': (-35, -24, -31), 'fore_l': (-96, 18, 0), 'arm_r': (-72, 2, 34), 'fore_r': (-75, -6, 0), 'head': (6, 0, -14)}
     STROKE = {'out': ((-76, 10, 19), (-57, -9, 0), (0, 0, -1.6)), 'mid': (CHIN['arm_r'], CHIN['fore_r'], Z), 'in': ((-78, -15, 32), (-80, -3, 0), (0, 0, 1.6)), 'off': ((-84, 6, 30), (-68, -2, 0), Z)}
     HANG = {'arm_l': (-14, 0, -8), 'fore_l': (-34, 0, 0), 'arm_r': (-14, 0, 8), 'fore_r': (-34, 0, 0)}
-    HIGH = {'arm_l': (-88, 0, -10), 'fore_l': (0, 0, 0), 'triangle': (88, 0, 0), 'arm_r': (-40, 16, 0), 'fore_r': (-50, 0, 0), 'beater': (60, 0, 0)}
+    HIGH = {'arm_l': (-122, -16, 21), 'fore_l': (-44, 0, 0), 'arm_r': (-26, -33, 18), 'fore_r': (-60, 0, 0), 'beater': (0, -29, 0)}      # beside its head, where everybody can see it
+    HIT = {'arm_r': (-51, -29, 29), 'fore_r': (-81, 0, 0), 'beater': (29, -59, 0)}        # the beater ends at the lower corner of the triangle
+    BACK = {'arm_r': (-4, -24, 31), 'fore_r': (-57, 0, 0), 'beater': (-20, -24, 0)}
 
     def gear(a, *shown):
         """What it has in its hands and on its back."""
@@ -147,6 +194,46 @@ def fiddle_cricket():
         for bone, k in (('arm_r', 0), ('fore_r', 1)):
             a.rot(bone, *[(t, STROKE[w][k]) for t, w in keys])
         a.pos('stick', *[(t, STROKE[w][2]) for t, w in keys]).pos('bow', *[(t, (0, 1.3, 0) if w == 'off' else Z) for t, w in keys])
+
+    def follows(a, what, hand, back, ref, home, away):
+        """From one second on (home) the hand has it from its place on the back, at ref it is where it is played. For the way there (home < ref) and for the way back."""
+        steps = fine(a)
+        at = a.pose(ref)
+        held = np.linalg.inv(frame(r, at, hand)) @ frame(r, {**at, what: (0,) * 6}, what)
+        turn, keys = Z, []
+        for t in sorted(steps, key=lambda t: abs(t - ref)):                               # from where it is played outward, so that no angle jumps
+            if not min(home, ref) <= t <= max(home, ref):
+                continue
+            pose = a.pose(t)
+            turn, pos = put(r, pose, what, frame(r, pose, hand) @ held, turn)
+            if back:
+                there = put(r, pose, what, frame(r, pose, back) @ away, turn)
+                share = soft(abs(t - ref) / abs(home - ref) * 1.25 - .25)
+                turn, pos = between(turn, there[0], share), between(pos, there[1], share)
+            keys.append((t, turn, pos))
+        old = a.tracks[what].get('position', [])
+        a.rot(what, *[(t, v) for t, v, p in keys]).pos(what, *[(t, p) for t, v, p in keys], *[k for k in old if not min(home, ref) <= k[0] <= max(home, ref)])
+
+    def hangs(a, swing=lambda t: 0, home=None, until=None):
+        """The triangle hangs straight down from the hand whatever the arm does, and swings by so many degrees. From home on it comes from the back, or is put there, and until says when it is free."""
+        steps = fine(a) if home is not None or not a.loop is True else [a.length * k / 24 for k in range(25)]
+        turn, rots, poses = (90, 0, 0), [], []
+        for t in sorted(steps, key=lambda t: abs(t - (until or 0))):
+            pose = a.pose(t)
+            hand = frame(r, pose, 'fore_l') @ np.array([*r.by_name['triangle'].pivot, 1])
+            pivot = r.by_name['triangle'].pivot
+            turn, pos = put(r, pose, 'triangle', riglib._trans(hand[:3] - np.array(pivot)) @ riglib._around(pivot, (0, 0, swing(t))), turn)
+            if home is not None and min(home, until) <= t <= max(home, until):
+                there = put(r, pose, 'triangle', frame(r, pose, 'triangle_back') @ BEHIND['triangle'], turn)
+                share = soft(abs(t - until) / abs(home - until))
+                turn, pos = between(turn, there[0], share), between(pos, there[1], share)
+            elif home is not None and (t < home < until or t > home > until):
+                continue
+            rots.append((t, turn))
+            poses.append((t, pos))
+        a.rot('triangle', *rots).pos('triangle', *poses)
+
+    BEHIND = {'fiddle': riglib._trans((-1.4, 0, 10.6)), 'triangle': riglib._trans((-2.9, 6.6, 5.1))}                 # from the same thing in the hand to the one on the back, as they are painted
 
     def feelers(a, amp=5, cycles=1):
         for k, (side, sx) in enumerate(SIDES):
@@ -173,11 +260,14 @@ def fiddle_cricket():
         a.rot('head', (0, Z), (.3, (0, 34, 0)), (.8, (0, 34, 0)), (1.1, (0, -34, 0)), (1.7, (0, -34, 0)), (2.0, Z)).wave('leg_r', (0, 0, 0))
     a = r.anim('misc.tune', 2.0, HOLD)                                                    # out with it, under the chin, and two scrapes that hurt
     swap(a, .3, ('fiddle_back',), PLAYS)
-    a.rot('arm_l', (0, HANG['arm_l']), (.25, (60, 0, -20)), (.55, CHIN['arm_l']), (2, CHIN['arm_l'])).rot('fore_l', (0, HANG['fore_l']), (.25, (-70, 0, 0)), (.55, CHIN['fore_l']), (2, CHIN['fore_l']))
+    a.scale('bow', (0, OFF), (.3, OFF), (.45, ON), (2, ON))
+    a.rot('arm_l', (0, HANG['arm_l']), (.28, (60, 0, -20)), (.6, CHIN['arm_l']), (2, CHIN['arm_l'])).rot('fore_l', (0, HANG['fore_l']), (.28, (-70, 0, 0)), (.6, CHIN['fore_l']), (2, CHIN['fore_l']))
     bowing(a, (.6, 'mid'), (.9, 'out'), (1.2, 'in'), (1.45, 'out'), (1.7, 'mid'), (2, 'mid'))
     for bone, back in (('arm_r', (60, 0, 20)), ('fore_r', (-60, 0, 0))):
-        a.rot(bone, (0, HANG[bone]), (.25, back), *a.tracks[bone]['rotation'])
-    a.rot('head', (0, Z), (.3, (10, -20, 0)), (.6, CHIN['head']), (1.0, (6, 0, -20)), (1.8, CHIN['head']), (1.9, (-8, 0, -14)), (2, CHIN['head'])).rot('body', (0, Z), (.3, (10, 0, 0)), (.6, Z), (1.8, Z), (1.88, (-8, 0, 0)), (2, Z))
+        a.rot(bone, (0, HANG[bone]), (.28, back), *a.tracks[bone]['rotation'])
+    a.rot('head', (0, Z), (.3, (10, -20, 0)), (.65, CHIN['head']), (1.0, (6, 0, -20)), (1.8, CHIN['head']), (1.9, (-8, 0, -14)), (2, CHIN['head'])).rot('body', (0, Z), (.3, (10, 0, 0)), (.6, Z), (1.8, Z), (1.88, (-8, 0, 0)), (2, Z))
+    follows(a, 'fiddle', 'fore_l', 'fiddle_back', .6, .3, BEHIND['fiddle'])
+    follows(a, 'bow', 'fore_r', None, .6, .3, None)
     a = r.anim('misc.play', 2.4, True)                                                    # two bars of three
     gear(a, *PLAYS)
     hold(a, CHIN, 'arm_r', 'fore_r', 'head')
@@ -185,13 +275,27 @@ def fiddle_cricket():
     a.wave('body', (2, 0, 7)).wave('head', (2, 0, 5), base=CHIN['head'], phase=.1)
     a.pos('root', *[p for k in range(6) for p in ((k * .4, (0, 0, 0)), (k * .4 + .2, (0, .5 if k % 3 else .9, 0)))], (2.4, Z))
     feelers(a, 9, 2)
+    a = r.anim('misc.play_second', 2.4, True)                                             # not on one. On two, and on three: short, and off the strings again
+    gear(a, *PLAYS)
+    hold(a, CHIN, 'arm_r', 'fore_r', 'head')
+    bowing(a, *[(bar * 1.2 + t, w) for bar in range(2) for t, w in ((0, 'off'), (.3, 'off'), (.4, 'mid'), (.52, 'in'), (.66, 'off'), (.8, 'mid'), (.92, 'in'), (1.08, 'off'))], (2.4, 'off'))
+    a.wave('body', (1.5, 5, 3), phase=.5).wave('head', (3, 0, 3), base=CHIN['head'], cycles=2, phase=.4)
+    a.pos('root', *[p for bar in range(2) for p in ((bar * 1.2, Z), (bar * 1.2 + .38, Z), (bar * 1.2 + .5, (0, .7, 0)), (bar * 1.2 + .68, Z), (bar * 1.2 + .78, Z), (bar * 1.2 + .9, (0, .7, 0)), (bar * 1.2 + 1.08, Z))], (2.4, Z))
+    feelers(a, 7, 4)
+    a = r.anim('misc.play_bass', 2.4, True)                                               # one, and as long as the bow is
+    gear(a, *PLAYS)
+    hold(a, CHIN, 'arm_r', 'fore_r', 'head', 'body')
+    bowing(a, *[(bar * 1.2 + t, w) for bar in range(2) for t, w in ((0, 'in'), (.4, 'mid'), (.8, 'out'), (.95, 'off'), (1.1, 'off'))], (2.4, 'in'))
+    a.rot('body', *[(bar * 1.2 + t, v) for bar in range(2) for t, v in ((0, (9, 0, 0)), (.3, (5, 0, 5 - 10 * bar)), (.8, (-3, 0, 6 - 12 * bar)), (1.08, (-4, 0, 0)))], (2.4, (9, 0, 0)))
+    a.rot('head', *[(bar * 1.2 + t, v) for bar in range(2) for t, v in ((0, (14, 0, -14)), (.8, (-2, 0, -18)), (1.08, (-3, 0, -14)))], (2.4, (14, 0, -14)))
+    feelers(a, 12, 1)
     a = r.anim('misc.look', 3.8, HOLD)                                                    # the bow comes off the strings. Well?
     gear(a, *PLAYS)
     hold(a, CHIN, 'arm_r', 'fore_r', 'head')
     bowing(a, (0, 'in'), (.3, 'in'), (.6, 'off'), (3.8, 'off'))
-    a.rot('body', (0, Z), (.5, Z), (.9, (12, 0, 0)), (2, (14, 0, 0)), (3.8, (14, 0, 0))).rot('head', (0, CHIN['head']), (.5, Z), (.9, (4, 0, 8)), (1.5, (4, 0, 8)), (1.7, (8, 0, -6)), (2.2, (8, 0, -6)), (2.5, (4, 0, 8)), (3.8, (4, 0, 8)))
+    a.rot('body', (0, Z), (.5, Z), (.9, (12, 0, 0)), (2, (14, 0, 0)), (2.7, (12.4, 0, 1)), (3.3, (14.6, 0, 0)), (3.8, (14, 0, 0))).rot('head', (0, CHIN['head']), (.5, Z), (.9, (4, 0, 8)), (1.5, (4, 0, 8)), (1.7, (8, 0, -6)), (2.2, (8, 0, -6)), (2.5, (4, 0, 8)), (3.8, (4, 0, 8)))
     for side, sx in SIDES:
-        a.rot(f'feeler_{side}', (0, Z), (.6, (34, 0, 0)), (3.8, (38, 0, 0)))
+        a.rot(f'feeler_{side}', (0, Z), (.6 + .06 * sx, (34, 0, 0)), (1.6 + .2 * sx, (36, 0, 0)), (1.72 + .2 * sx, (20, 0, sx * 10)), (1.9 + .2 * sx, (37, 0, 0)), (2.9 - .25 * sx, (37, 0, 0)), (3.0 - .25 * sx, (24, 0, sx * 8)), (3.2 - .25 * sx, (38, 0, 0)), (3.8, (38, 0, 0)))
     a = r.anim('misc.last', 1.2, HOLD)                                                    # and once more, with relief
     gear(a, *PLAYS)
     hold(a, CHIN, 'arm_r', 'fore_r', 'head')
@@ -205,6 +309,9 @@ def fiddle_cricket():
     for bone, back in (('arm_r', (60, 0, 20)), ('fore_r', (-60, 0, 0))):
         a.rot(bone, *a.tracks[bone]['rotation'][:2], (1.95, back), (2.4, HANG[bone]))
     a.rot('arm_l', (0, CHIN['arm_l']), (1.6, CHIN['arm_l']), (1.95, (60, 0, -20)), (2.4, HANG['arm_l'])).rot('fore_l', (0, CHIN['fore_l']), (1.6, CHIN['fore_l']), (1.95, (-70, 0, 0)), (2.4, HANG['fore_l']))
+    a.scale('bow', (0, ON), (1.8, ON), (1.95, OFF), (2.4, OFF))
+    follows(a, 'fiddle', 'fore_l', 'fiddle_back', 1.6, 1.95, BEHIND['fiddle'])
+    follows(a, 'bow', 'fore_r', None, 1.6, 1.95, None)
     a = r.anim('misc.hush', 2.0, True)                                                    # not a sound. Only the feelers
     gear(a, *PLAYS)
     hold(a, {**CHIN, 'body': (16, 0, 0), 'head': (-18, 0, 0)})
@@ -213,49 +320,66 @@ def fiddle_cricket():
 
     a = r.anim('misc.tune_late', 2.0, HOLD)
     swap(a, .3, ('triangle_back',), WAITS)
+    a.scale('beater', (0, OFF), (.3, OFF), (.45, ON), (2, ON))
     for bone, sx in (('arm_l', -1), ('arm_r', 1)):
-        a.rot(bone, (0, HANG[bone]), (.25, (60, 0, sx * 20)), (.65, HIGH[bone]), (2, HIGH[bone]))
-    a.rot('fore_l', (0, HANG['fore_l']), (.65, Z), (2, Z)).rot('fore_r', (0, HANG['fore_r']), (.65, HIGH['fore_r']), (2, HIGH['fore_r'])).rot('triangle', (0, (88, 0, 0)), (.7, (88, 0, 30)), (.95, (88, 0, -20)), (1.2, (88, 0, 10)), (1.5, HIGH['triangle']), (2, HIGH['triangle']))
-    a.rot('beater', (0, HIGH['beater']), (2, HIGH['beater'])).rot('head', (0, Z), (.3, (10, 20, 0)), (.65, (-4, 0, 0)), (2, Z))
+        a.rot(bone, (0, HANG[bone]), (.28, (60, 0, sx * 20)), (.7, HIGH[bone]), (2, HIGH[bone]))
+        fore = bone.replace('arm', 'fore')
+        a.rot(fore, (0, HANG[fore]), (.28, (-65, 0, 0)), (.7, HIGH[fore]), (2, HIGH[fore]))
+    a.rot('beater', (0, HIGH['beater']), (2, HIGH['beater'])).rot('head', (0, Z), (.3, (10, 20, 0)), (.65, (-10, -16, 0)), (1.3, (-10, -16, 0)), (1.6, Z), (2, Z))       # is it hanging straight?
+    hangs(a, lambda t: 26 * math.exp(-1.6 * max(0, t - .6)) * math.sin(9 * max(0, t - .6)), .3, .7)
     a = r.anim('misc.count', 2.4, True)                                                   # one two three, two two three
     gear(a, *WAITS)
     hold(a, HIGH, 'fore_r')
-    a.rot('fore_r', *[p for k in range(6) for p in ((k * .4, (-50, 0, 0)), (k * .4 + .12, (-62 if k % 3 else -76, 0, 0)))], (2.4, (-50, 0, 0)))
+    a.rot('fore_r', *[p for k in range(6) for p in ((k * .4, (-54, 0, 0)), (k * .4 + .12, (-64 if k % 3 else -74, 0, 0)))], (2.4, (-54, 0, 0)))
     a.rot('head', *[p for k in range(6) for p in ((k * .4, Z), (k * .4 + .12, (8 if k % 3 else 14, 0, 0)))], (2.4, Z))
+    hangs(a, lambda t: 3 * math.sin(2 * math.pi * t / 1.2))
     feelers(a, 5, 2)
     a = r.anim('misc.dream', 2.4, True)                                                   # four two three. Look, a snowflake
     gear(a, *WAITS)
-    hold(a, {'arm_l': (-44, 0, -10), 'fore_l': (-8, 0, 0), 'triangle': (52, 0, 6), 'arm_r': (-10, 0, 8), 'fore_r': (-20, 0, 0), 'beater': (60, 0, 0)})
+    DREAMS = {'arm_l': (-52, 0, -10), 'fore_l': (-28, 0, 0), 'arm_r': (-10, 0, 8), 'fore_r': (-20, 0, 0), 'beater': (30, 0, 0)}
+    hold(a, DREAMS)
     a.wave('body', (2, 0, 5), base=(-4, 0, 0)).wave('head', (4, 8, 6), base=(-26, -24, 10), phase=.1)
+    hangs(a, lambda t: 7 * math.sin(2 * math.pi * t / 2.4 + 1))
     for side, sx in SIDES:
         a.rot(f'feeler_{side}', (0, (-20, 0, sx * 20)), (1.2, (-26, 0, sx * 26)), (2.4, (-20, 0, sx * 20)))
     a = r.anim('misc.start', .8, HOLD)                                                    # everybody is looking at it
     gear(a, *WAITS)
-    a.rot('head', (0, (-26, -24, 10)), (.15, (-26, -24, 10)), (.25, (6, 0, 0)), (.38, (6, 40, 0)), (.55, (6, -34, 0)), (.72, (0, 0, 0)), (.8, Z)).pos('root', (0, Z), (.18, Z), (.26, (0, 2.6, 0)), (.38, Z), (.8, Z))
-    a.rot('arm_l', (0, (-44, 0, -10)), (.2, (-44, 0, -10)), (.3, (-110, 0, -20)), (.6, HIGH['arm_l']), (.8, HIGH['arm_l'])).rot('fore_l', (0, (-8, 0, 0)), (.4, Z), (.8, Z)).rot('triangle', (0, (52, 0, 6)), (.3, (110, 0, -20)), (.6, HIGH['triangle']), (.8, HIGH['triangle']))
-    a.rot('arm_r', (0, (-10, 0, 8)), (.3, (-60, 0, 30)), (.6, HIGH['arm_r']), (.8, HIGH['arm_r'])).rot('fore_r', (0, (-20, 0, 0)), (.6, (-30, 0, 0)), (.8, (-20, 0, 0))).rot('beater', (0, HIGH['beater']), (.8, HIGH['beater']))
+    a.rot('head', (0, (-26, -24, 10)), (.12, (-26, -24, 10)), (.22, (6, 0, 0)), (.38, (6, 40, 0)), (.55, (6, -34, 0)), (.72, (0, 0, 0)), (.8, Z)).pos('root', (0, Z), (.1, (0, -.6, 0)), (.24, (0, 3.2, 0)), (.38, Z), (.8, Z))
+    for bone, up in (('arm_l', (-150, -6, -14)), ('fore_l', (-10, 0, 0)), ('arm_r', (-60, 0, 34)), ('fore_r', (-30, 0, 0)), ('beater', (0, 0, 0))):
+        a.rot(bone, (0, DREAMS[bone]), (.12, DREAMS[bone]), (.28, up), (.6, HIGH[bone]), (.8, HIGH[bone]))
+    hangs(a, lambda t: 7 * math.sin(1) * (1 - soft(t / .2)) + 40 * math.exp(-4 * max(0, t - .2)) * math.sin(14 * max(0, t - .2)))
     for side, sx in SIDES:
-        a.rot(f'feeler_{side}', (0, (-20, 0, sx * 20)), (.18, (-20, 0, sx * 20)), (.26, (0, 0, -sx * 14)), (.8, Z))
+        a.rot(f'feeler_{side}', (0, (-20, 0, sx * 20)), (.14, (-20, 0, sx * 20)), (.24, (0, 0, -sx * 14)), (.8, Z))
     a = r.anim('misc.ting', 1.6, HOLD)                                                    # ting
     gear(a, *WAITS)
-    hold(a, {'arm_r': HIGH['arm_r'], 'beater': HIGH['beater'], 'arm_l': HIGH['arm_l'], 'fore_l': Z})
-    a.rot('fore_r', (0, (-20, 0, 0)), (.3, (-10, 0, 0)), (.4, (-84, 0, 0)), (.5, (-50, 0, 0)), (1.6, (-50, 0, 0)))
-    a.rot('triangle', (0, HIGH['triangle']), (.4, HIGH['triangle']), (.48, (88, 0, 24)), (.64, (88, 0, -18)), (.8, (88, 0, 12)), (1.0, (88, 0, -7)), (1.2, HIGH['triangle']), (1.6, HIGH['triangle']))
-    a.rot('head', (0, Z), (.3, (-6, 0, 0)), (.4, (12, 0, 0)), (.55, Z), (.9, Z), (1.05, (-22, 0, 0)), (1.6, (-24, 0, 0))).rot('body', (0, Z), (.4, (6, 0, 0)), (.55, Z), (.9, Z), (1.05, (-10, 0, 0)), (1.6, (-10, 0, 0)))     # and very proud of it
+    hold(a, HIGH, 'arm_r', 'fore_r', 'beater')
+    for bone in ('arm_r', 'fore_r', 'beater'):
+        a.rot(bone, (0, HIGH[bone]), (.28, BACK[bone]), (.4, HIT[bone]), (.56, between(HIT[bone], BACK[bone], .7)), (.85, HIGH[bone]), (1.6, HIGH[bone]))
+    a.rot('head', (0, Z), (.28, (-8, 10, 0)), (.4, (12, 6, 0)), (.55, (0, 6, 0)), (.9, (0, 6, 0)), (1.05, (-22, 0, 0)), (1.6, (-24, 0, 0))).rot('body', (0, Z), (.28, (-4, 6, 0)), (.4, (6, -6, 0)), (.55, Z), (.9, Z), (1.05, (-10, 0, 0)), (1.6, (-10, 0, 0)))     # and very proud of it
+    hangs(a, lambda t: 34 * math.exp(-1.7 * max(0, t - .4)) * math.sin(11 * max(0, t - .4)))
+    left = 34 * math.exp(-1.7 * 1.2)
+    for side, sx in SIDES:
+        a.rot(f'feeler_{side}', (0, Z), (.4, (-10, 0, 0)), (.5, (24, 0, sx * 8)), (.8, Z), (1.05, (-14, 0, sx * 6)), (1.6, (-10, 0, sx * 6)))
     a = r.anim('misc.proud', 1.2, HOLD)
     gear(a, *WAITS)
     hold(a, HIGH, 'arm_r')
-    a.rot('head', (0, (-24, 0, 0)), (1.2, (-24, 0, 0))).rot('body', (0, (-10, 0, 0)), (1.2, (-10, 0, 0))).rot('arm_r', (0, HIGH['arm_r']), (.4, (-20, 0, 16)), (1.2, (-20, 0, 16)))
+    a.rot('head', (0, (-24, 0, 0)), (.35, (-28, 12, 0)), (.75, (-28, -12, 0)), (1.2, (-24, 0, 0))).rot('body', (0, (-10, 0, 0)), (.5, (-13, 0, 0)), (1.2, (-10, 0, 0))).rot('arm_r', (0, HIGH['arm_r']), (.4, (-10, 0, 26)), (1.2, (-10, 0, 26)))
+    hangs(a, lambda t: left * math.exp(-1.7 * t) * math.sin(11 * (t + 1.2)))
+    for side, sx in SIDES:
+        a.rot(f'feeler_{side}', (0, (-10, 0, sx * 6)), (.5, (4, 0, sx * 10)), (1.2, (-10, 0, sx * 6)))
     a = r.anim('misc.bow_late', 3.6, HOLD)                                                # oh. Now?
     swap(a, 3.2, WAITS, ('triangle_back',))
+    a.scale('beater', (0, ON), (3.05, ON), (3.2, OFF), (3.6, OFF))
     a.rot('body', (0, (-10, 0, 0)), (.9, (-10, 0, 0)), (1.1, Z), *[(t + 1.4, v) for t, v in bend[1:]], (3.6, Z))
     a.rot('head', (0, (-24, 0, 0)), (.8, (-24, 0, 0)), (1.0, (0, 30, 0)), (1.35, (0, -30, 0)), (1.6, Z), (2.0, (14, 0, 0)), (2.55, (14, 0, 0)), (2.9, Z), (3.6, Z))
-    a.rot('arm_l', (0, HIGH['arm_l']), (1.6, HIGH['arm_l']), (2.0, (-20, 0, -40)), (2.6, (-20, 0, -40)), (3.2, (60, 0, -20)), (3.6, HANG['arm_l'])).rot('fore_l', (0, Z), (2.6, Z), (3.2, (-70, 0, 0)), (3.6, HANG['fore_l'])).rot('triangle', (0, HIGH['triangle']), (2.0, (40, 0, 0)), (3.6, (40, 0, 0)))
-    a.rot('arm_r', (0, (-20, 0, 16)), (1.6, (-20, 0, 16)), (2.0, (-30, 60, 0)), (2.6, (-30, 60, 0)), (3.2, (60, 0, 20)), (3.6, HANG['arm_r'])).rot('fore_r', (0, HIGH['fore_r']), (3.2, (-60, 0, 0)), (3.6, HANG['fore_r'])).rot('beater', (0, HIGH['beater']), (3.6, HIGH['beater']))
+    a.rot('arm_l', (0, HIGH['arm_l']), (1.6, HIGH['arm_l']), (2.0, (-24, 0, -84)), (2.6, (-24, 0, -84)), (3.2, (60, 0, -20)), (3.6, HANG['arm_l'])).rot('fore_l', (0, HIGH['fore_l']), (2.0, (-10, 0, 0)), (2.6, (-10, 0, 0)), (3.2, (-65, 0, 0)), (3.6, HANG['fore_l']))
+    a.rot('arm_r', (0, (-10, 0, 26)), (1.6, (-10, 0, 26)), (2.0, (-30, 60, 0)), (2.6, (-30, 60, 0)), (3.2, (60, 0, 20)), (3.6, HANG['arm_r'])).rot('fore_r', (0, HIGH['fore_r']), (3.2, (-65, 0, 0)), (3.6, HANG['fore_r'])).rot('beater', (0, HIGH['beater']), (3.6, HIGH['beater']))
+    hangs(a, lambda t: 14 * math.exp(-2 * max(0, t - 1.9)) * math.sin(9 * max(0, t - 1.9)), 3.2, 2.75)
     a = r.anim('misc.hush_late', 2.0, True)
     gear(a, *WAITS)
-    hold(a, {**HIGH, 'arm_l': (-60, 0, 10), 'triangle': (60, 0, 0), 'body': (16, 0, 0), 'head': (-18, 0, 0)})
+    hold(a, {**HIGH, 'arm_l': (-100, 0, 10), 'body': (16, 0, 0), 'head': (-18, 0, 0)})
     a.pos('root', (0, (0, -.5, 0)), (2, (0, -.5, 0)))
+    hangs(a)
     feelers(a, 14, 3)
     return r
 
@@ -432,23 +556,25 @@ def frozen_prima():
     a = r.anim('misc.unwound', 4.0, True)
     hold(a, LIMP)
     a.wave('body', (1, 0, .6), base=SLUMP).wave('head', (1.4, 0, 1), base=NOD, phase=.2)
-    a = r.anim('attack.start', 1.2, HOLD)                                                 # three jerks: up, up, and the spring lets go
-    go(a, (0, LOW), (.18, LOW), (.24, part(LOW, RING, .4)), (.5, part(LOW, RING, .4)), (.56, part(LOW, RING, .75)), (.82, part(LOW, RING, .75)), (.9, RING), (1.05, RING), (1.2, WIDE))
-    a.rot('figure', (0, Z), (.2, Z), (.26, (0, -14, 0)), (.5, (0, -14, 0)), (.56, (0, -30, 0)), (.82, (0, -30, 0)), (.9, (0, -48, 0)), (1.05, (0, -48, 0)), (1.2, Z))
-    a.rot('body', (0, Z), (.9, (-6, 0, 0)), (1.2, Z)).rot('head', (0, Z), (.24, (0, 14, 0)), (.56, (0, 30, 0)), (.9, (0, 46, 0)), (1.2, Z)).rot('key', (0, Z), (1.05, Z), (1.2, (0, 0, -60)))
-    a = r.anim('attack.spin', 1.0, True)                                                  # arms out: this is how far she gets
-    hold(a, WIDE)
-    a.rot('figure', (0, Z), (.25, (0, 180, 0)), (.5, (0, 360, 0)), (.75, (0, 540, 0)), (1.0, (0, 720, 0))).rot('key', (0, Z), (.5, (0, 0, -360)), (1.0, (0, 0, -720)))
-    a.wave('body', (3, 0, 3)).wave('head', (0, 0, 2), base=(-4, 0, 0))
-    a = r.anim('attack.slow', 1.5, HOLD)                                                  # the tune gets lower, and so do her arms
-    turns = [(k * .05, (0, 720 * (1 - (1 - k / 30) ** 1.5), 0)) for k in range(31)]
-    a.rot('figure', *turns).rot('key', *[(t, (0, 0, -v[1])) for t, v in turns])
-    go(a, *[(k * .15, part(WIDE, LOW, (k / 10) ** 1.6)) for k in range(11)])
-    a.rot('body', (0, Z), (1.5, (6, 0, 0))).rot('head', (0, (-4, 0, 0)), (1.5, (8, 0, 4)))
+    a = r.anim('attack.start', 1.2, HOLD)                                                 # three jerks against the spring, each a little farther, and there it is held, trembling, until it lets go
+    go(a, (0, LOW), (.18, LOW), (.24, part(LOW, RING, .4)), (.5, part(LOW, RING, .4)), (.56, part(LOW, RING, .75)), (.82, part(LOW, RING, .75)), (.9, RING), (1.2, RING))
+    a.rot('figure', (0, Z), (.2, Z), (.26, (0, -14, 0)), (.5, (0, -14, 0)), (.56, (0, -30, 0)), (.82, (0, -30, 0)), (.9, (0, -48, 0)), *[(.95 + .05 * k, (0, -50 - k + (1.5 if k % 2 else -1.5), 0)) for k in range(6)])
+    a.rot('body', (0, Z), (.9, (-6, 0, 0)), (1.2, (-8, 0, 0))).rot('head', (0, Z), (.24, (0, 14, 0)), (.56, (0, 30, 0)), (.9, (0, 46, 0)), (1.2, (0, 48, 0)))
+    a.rot('key', (0, Z), (.18, Z), (.26, (0, 0, 24)), (.5, (0, 0, 20)), (.58, (0, 0, 46)), (.82, (0, 0, 42)), (.92, (0, 0, 66)), (1.2, (0, 0, 60)))
+    a = r.anim('attack.spin', 6.5, HOLD)                                                  # arms out: this is how far she gets. After five seconds the tune gets lower, and so do her arms
+    n = 130
+    turns = [720 * k / 20 if k <= 100 else 3600 + 720 * (1 - (1 - (k - 100) / 30) ** 1.5) for k in range(n + 1)]
+    late = [max(0, (k - 100) / 30) for k in range(n + 1)]
+    a.rot('figure', *[(k / 20, (0, v, 0)) for k, v in enumerate(turns)]).rot('key', *[(k / 20, (0, 0, -v)) for k, v in enumerate(turns)])
+    go(a, *[(k / 20, part(WIDE, LOW, late[k] ** 1.6) if k > 7 else part(RING, WIDE, (k / 7) ** 2 * (3 - 2 * k / 7))) for k in range(n + 1)])               # the turning opens her arm, she does not throw it out
+    leans = [(3 * math.sin(math.pi * k / 10), 3 * math.sin(math.pi * k / 10 + .6)) for k in range(n + 1)]                    # like a top: a little at first, and more when it gets slower
+    a.rot('body', *[(k / 20, (u * (1 - late[k]) + 6 * late[k], 0, v * (1 - late[k]))) for k, (u, v) in enumerate(leans)])
+    a.rot('head', *[(k / 20, (-4 + 12 * late[k], 0, 2 * math.sin(math.pi * k / 10) * (1 - late[k]) + 4 * late[k])) for k in range(n + 1)])
+    a.rot('root', *[(k / 20, (2.2 * w * math.sin(k * .55), 0, 2.2 * w * math.cos(k * .55))) for k in range(n + 1) for w in (math.sin(math.pi * late[k]) if late[k] < 1 else 0,)])
     a.dense = True
     a = r.anim('attack.down', 3.5, HOLD)                                                  # and then there is nothing left in her
-    go(a, (0, LOW), (.12, LOW), (.4, part(LOW, LIMP, 1.35)), (.6, part(LOW, LIMP, .85)), (.8, LIMP), (3.5, LIMP))
-    a.rot('body', (0, (6, 0, 0)), (.12, (6, 0, 0)), (.4, (38, 0, 8)), (.6, (26, 0, 5)), (.8, SLUMP), (2.2, (31, 0, 6)), (3.5, SLUMP)).rot('head', (0, (8, 0, 4)), (.2, (0, 0, 0)), (.5, (46, 0, 14)), (.7, (28, 0, 10)), (.9, NOD), (3.5, NOD))
+    go(a, (0, LOW), (.12, LOW), (.4, part(LOW, LIMP, 1.35)), (.6, part(LOW, LIMP, .85)), (.8, LIMP), *[(.8 + .35 * k, {b: (v[0] + 9 * math.exp(-.45 * k) * (-1) ** k * (1 if b[-1] == 'r' else .7) * (b[:3] == 'arm'), v[1], v[2]) for b, v in LIMP.items()}) for k in range(1, 7)], (3.5, LIMP))
+    a.rot('body', (0, (6, 0, 0)), (.12, (6, 0, 0)), (.4, (38, 0, 8)), (.6, (26, 0, 5)), (.8, SLUMP), (1.6, (32, 0, 6.5)), (1.68, (34, 0, 7)), (2.3, (31, 0, 5.5)), (3.0, (31.5, 0, 6.4)), (3.5, SLUMP)).rot('head', (0, (8, 0, 4)), (.2, (0, 0, 0)), (.5, (46, 0, 14)), (.7, (28, 0, 10)), (.9, NOD), (1.62, NOD), (1.75, (43, 0, 14)), (2.0, (37, 0, 12)), (3.0, (35, 0, 11)), (3.5, NOD))
     a.rot('key', (0, Z), (.3, (0, 0, -30)), (.5, (0, 0, 8)), (.7, Z), (3.5, Z))
     clicks = (.4, .9, 1.4, 1.9)
     a = r.anim('attack.wind', 2.2, HOLD)                                                  # nobody turns the key. It turns
@@ -465,7 +591,7 @@ def frozen_prima():
     a = r.anim('attack.rattle', 2.5, HOLD)                                                # something in there has slipped, and the key runs back
     a.rot('key', *[(k * .05, (0, 0, -1440 * (1 - (1 - min(1, k / 26)) ** 2))) for k in range(51)])
     shake = [(k * .05, (3 * (-1) ** k * max(0, 1 - k / 26), 0, 7 * (-1) ** k * max(0, 1 - k / 26))) for k in range(51)]
-    a.rot('body', *[(t, (18 + v[0] + 12 * min(1, t / 1.3), 0, v[2] + 6 * min(1, t / 1.3))) for t, v in shake]).rot('head', *[(t, (NOD[0] * min(1, t / 1.0) - v[0] * 2, 0, NOD[2] * min(1, t / 1.0) - v[2] * 1.5)) for t, v in shake])
+    a.rot('body', *[(t, (18 + v[0] + 12 * min(1, t / 1.3), 0, v[2] + 6 * min(1, t / 1.3))) for t, v in shake]).rot('head', *[(t, (NOD[0] * (.5 + .5 * min(1, t)) - v[0] * 2, 0, NOD[2] * (.5 + .5 * min(1, t)) - v[2] * 1.5)) for t, v in shake])
     go(a, *[(t, {k: (LIMP[k][0] + v[0] * 4, 0, LIMP[k][2] + v[2] * 2) for k in LIMP}) for t, v in shake])
     a.dense = True
     a = r.anim('attack.chop', .7, HOLD)                                                   # half a turn with one arm out

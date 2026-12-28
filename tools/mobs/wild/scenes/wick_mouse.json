@@ -1,18 +1,50 @@
 {
-  "duration": 26,
+  "duration": 23.05,
+  "camera": {"yaw": 28, "pitch": 14, "zoom": 1.08},
   "blocks": [
-    {"block": "snow_block", "at": [-4, -1, -3], "size": [9, 1, 6]},
-    {"block": "frostbound:beeswax_pillar_block", "at": [-1, 0, -1], "size": [1, 2, 3]},
-    {"block": "candle_one_candle", "at": [2, 0, 0], "solid": false}
-  ],
-  "particles": [
-    {"at": [2.5, 0.5, 0.5], "color": "f2b04c", "scale": 0.11, "start": 9.05, "end": 26},
-    {"at": [2.5, 0.59, 0.5], "color": "fbe3a0", "scale": 0.07, "start": 9.05, "end": 26}
+    {"block": "snow_block", "at": [-5, -1, -1], "size": [9, 1, 5], "solid": false}, {"block": "frostbound:beeswax_pillar_block", "at": [0, 0, 1], "size": [1, 2, 2]},
+    {"block": "frostbound:beeswax_pillar_block", "at": [-4, 0, 2], "size": [1, 4, 1]}, {"block": "frostbound:golden_wax_block", "at": [-3, 0, 3], "size": [2, 1, 1]},
+    {"block": "frostbound:golden_wax_slab", "at": [-1, 0, 2], "solid": false}, {"block": "candle_one_candle", "at": [-3, 0, 0], "solid": false}
   ],
   "actors": [
-    {"mob": "wick_mouse", "at": [-3.5, 0, 0.5], "yaw": -90, "animation": "misc.idle", "keys": [
-      {"t": 0, "walk_to": [1.6, 0, 0.5], "speed": 1.8, "then": {"yaw": -90, "animation": "misc.sniff"}, "patience": 8, "otherwise": {"animation": "misc.own"}},
-      {"t": 6.8, "animation": "misc.light"}, {"t": 10.2, "animation": "misc.warm"}, {"t": 13.8, "animation": "misc.notice"}, {"t": 15.6, "animation": "misc.blow"}, {"t": 19.2, "animation": "misc.content"}, {"t": 22.2, "animation": "misc.idle"}
-    ]}
+    {"mob": "wick_mouse", "at": [2.6, 0, 1.75], "yaw": 80, "animation": "misc.idle", "keys": [
+      {"t": 0, "walk_to": [-1.6, 0, 0.5], "speed": 2.1, "then": {"yaw": 90, "animation": "misc.sniff"}}, {"t": 4.65, "animation": "misc.light"}, {"t": 8.45, "animation": "misc.warm"},
+      {"t": 12.05, "animation": "misc.notice"}, {"t": 14.45, "animation": "misc.blow"}, {"t": 18.95, "animation": "misc.content"}, {"t": 21.95, "animation": "tail.out+misc.idle"}]}
+  ],
+  "particles": [
+    {"start": 6.476, "end": 7.425, "at": [-1.385, 0.62, 0.457], "velocity": [0.004, 0.441, -0.053], "color": "6e6863", "scale": 0.066},
+    {"start": 6.457, "end": 7.559, "at": [-1.426, 0.62, 0.505], "velocity": [-0.053, 0.491, 0.054], "color": "6e6863", "scale": 0.079},
+    {"start": 6.526, "end": 7.639, "at": [-1.41, 0.62, 0.548], "velocity": [-0.054, 0.565, -0.025], "color": "4a4542", "scale": 0.076},
+    {"start": 12.496, "end": 13.63, "at": [-1.462, 0.72, 0.46], "velocity": [0.009, 0.397, -0.048], "color": "6e6863", "scale": 0.062},
+    {"start": 12.755, "end": 13.753, "at": [-1.462, 0.72, 0.493], "velocity": [-0.022, 0.496, -0.006], "color": "5d5753", "scale": 0.067},
+    {"start": 13.064, "end": 14.34, "at": [-1.522, 0.72, 0.48], "velocity": [-0.001, 0.436, -0.006], "color": "6e6863", "scale": 0.089},
+    {"start": 13.359, "end": 14.459, "at": [-1.454, 0.72, 0.465], "velocity": [-0.001, 0.36, 0.02], "color": "6e6863", "scale": 0.077},
+    {"start": 16.72, "end": 17.707, "at": [-1.805, 0.35, 0.12], "velocity": [0.01, 0.464, 0.041], "color": "5d5753", "scale": 0.074},
+    {"start": 16.703, "end": 17.58, "at": [-1.805, 0.35, 0.125], "velocity": [0.059, 0.555, -0.026], "color": "5d5753", "scale": 0.087},
+    {"start": 17.178, "end": 18.52, "at": [-1.839, 0.35, 0.121], "velocity": [-0.001, 0.405, -0.026], "color": "6e6863", "scale": 0.067},
+    {"start": 17.181, "end": 18.486, "at": [-1.867, 0.35, 0.105], "velocity": [0.006, 0.571, 0.038], "color": "6e6863", "scale": 0.068},
+    {"start": 17.783, "end": 19.153, "at": [-1.812, 0.4, 0.113], "velocity": [-0.042, 0.394, -0.032], "color": "4a4542", "scale": 0.091},
+    {"start": 17.816, "end": 19.039, "at": [-1.872, 0.4, 0.032], "velocity": [0.004, 0.502, -0.022], "color": "4a4542", "scale": 0.121},
+    {"start": 17.791, "end": 19.321, "at": [-1.832, 0.4, 0.022], "velocity": [0.048, 0.545, 0.045], "color": "6e6863", "scale": 0.108},
+    {"start": 7.25, "end": 7.77, "at": [-2.571, 0.6, 0.524], "velocity": [-0.219, 0.327, -0.146], "color": "f2b04c", "scale": 0.05},
+    {"start": 7.25, "end": 7.699, "at": [-2.529, 0.6, 0.419], "velocity": [-0.25, 0.361, -0.199], "color": "f2b04c", "scale": 0.05},
+    {"start": 7.25, "end": 7.759, "at": [-2.585, 0.6, 0.567], "velocity": [0.057, 0.359, -0.124], "color": "f2b04c", "scale": 0.05},
+    {"start": 7.25, "end": 7.754, "at": [-2.524, 0.6, 0.432], "velocity": [0.174, 0.697, -0.017], "color": "f2b04c", "scale": 0.05},
+    {"start": 7.25, "end": 7.795, "at": [-2.575, 0.6, 0.428], "velocity": [-0.079, 0.406, 0.164], "color": "f2b04c", "scale": 0.05},
+    {"start": 7.25, "end": 7.698, "at": [-2.586, 0.6, 0.581], "velocity": [0.014, 0.359, 0.022], "color": "f2b04c", "scale": 0.05},
+    {"at": [-2.5, 0.5, 0.5], "color": "f2b04c", "scale": 0.11, "start": 7.25, "end": 23.05}, {"at": [-2.5, 0.59, 0.5], "color": "fbe3a0", "scale": 0.07, "start": 7.25, "end": 23.05}
+  ],
+  "sounds": [
+    {"t": 2.65, "sound": "frostbound:entity.wick_mouse.sniff", "volume": 0.5, "pitch": 1.04}, {"t": 3.25, "sound": "frostbound:entity.wick_mouse.sniff", "volume": 0.5, "pitch": 1.16},
+    {"t": 3.5, "sound": "frostbound:entity.wick_mouse.sniff", "volume": 0.5, "pitch": 1.21}, {"t": 3.75, "sound": "frostbound:entity.wick_mouse.sniff", "volume": 0.5, "pitch": 1.26},
+    {"t": 6.05, "sound": "frostbound:entity.wick_mouse.miss", "volume": 0.6, "pitch": 1}, {"t": 6.45, "sound": "frostbound:entity.wick_mouse.singe", "volume": 0.5, "pitch": 1.4},
+    {"t": 7.25, "sound": "frostbound:entity.wick_mouse.light", "volume": 0.8, "pitch": 1}, {"t": 9.45, "sound": "frostbound:entity.wick_mouse.warm", "volume": 0.35, "pitch": 1},
+    {"t": 10.95, "sound": "frostbound:entity.wick_mouse.warm", "volume": 0.35, "pitch": 1}, {"t": 12.75, "sound": "frostbound:entity.wick_mouse.sniff", "volume": 0.6, "pitch": 1.2},
+    {"t": 13.0, "sound": "frostbound:entity.wick_mouse.sniff", "volume": 0.6, "pitch": 1.2}, {"t": 13.95, "sound": "frostbound:entity.wick_mouse.singe", "volume": 0.5, "pitch": 1.4},
+    {"t": 14.55, "sound": "frostbound:entity.wick_mouse.chase", "volume": 0.3, "pitch": 1}, {"t": 14.85, "sound": "frostbound:entity.wick_mouse.chase", "volume": 0.3, "pitch": 1},
+    {"t": 15.15, "sound": "frostbound:entity.wick_mouse.chase", "volume": 0.3, "pitch": 1}, {"t": 15.45, "sound": "frostbound:entity.wick_mouse.chase", "volume": 0.3, "pitch": 1},
+    {"t": 15.75, "sound": "frostbound:entity.wick_mouse.chase", "volume": 0.3, "pitch": 1}, {"t": 16.65, "sound": "frostbound:entity.wick_mouse.puff", "volume": 0.5, "pitch": 1.3},
+    {"t": 17.15, "sound": "frostbound:entity.wick_mouse.puff", "volume": 0.5, "pitch": 1.1}, {"t": 17.6, "sound": "frostbound:entity.wick_mouse.puff", "volume": 0.8, "pitch": 0.9},
+    {"t": 17.75, "sound": "frostbound:entity.wick_mouse.out", "volume": 0.8, "pitch": 1}
   ]
 }
