@@ -37,6 +37,7 @@ public final class ArchivesTrials {
         tests.register("wild_archives_blot", () -> ArchivesTrials::blot);
         tests.register("wild_archives_wall", () -> ArchivesTrials::wall);
         tests.register("wild_archives_book", () -> ArchivesTrials::book);
+        tests.register("wild_archives_hopes", () -> ArchivesTrials::hopes);
         tests.register("wild_archives_dies", () -> t -> letsGo(t, one -> one.kill(t.getLevel())));
         tests.register("wild_archives_unloaded", () -> t -> letsGo(t, one -> one.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK)));
     }
@@ -69,7 +70,7 @@ public final class ArchivesTrials {
             })
             .thenWaitUntil(() -> t.assertTrue(worm.acts().is(Bookworm.READ) && worm.word() != null && worm.word().there() == 100, "It has nothing to say: " + worm.acts().now()))
             .thenExecute(() -> t.assertTrue(writing(t).size() == 1 && !writing(t).getFirst().isPickable(), "There are " + writing(t).size() + " words"))
-            .thenWaitUntil(() -> t.assertTrue(!worm.acts().busy() && writing(t).isEmpty(), "It never ends"))
+            .thenWaitUntil(() -> t.assertTrue(!worm.acts().is(Bookworm.READ) && writing(t).isEmpty(), "It never ends"))          // it may have gone for the next book already
             .thenExecute(() -> {
                 var it = t.getLevel().getServer().getAdvancements().get(Frostbound.id("story/loose_letters"));
                 boolean seen = it != null && watcher.getAdvancements().getOrStartProgress(it).isDone();
@@ -262,6 +263,37 @@ public final class ArchivesTrials {
                 int left = a.getItemInHand(InteractionHand.MAIN_HAND).getCount();
                 CitadelTests.leave(a);
                 t.assertTrue(given[0] == TheOverdue.BOOKS && left == 5 - given[0], "He has taken " + (5 - left) + " and wanted " + given[0]);
+            })
+            .thenSucceed();
+    }
+
+    /** Somebody holds a book, and he does nothing but wait for it. It is put away, and he does not. It is there again, somebody hits him, and that was that. */
+    private static void hopes(GameTestHelper t) {
+        TheOverdue clerk = office(t);
+        ServerPlayer a = CitadelTests.fighter(t, t.absoluteVec(new Vec3(7.5, 2, 7.5)));
+        t.startSequence()
+            .thenIdle(15)
+            .thenExecute(() -> {
+                t.assertFalse(clerk.acts().busy(), "He hopes for nothing");
+                a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOOK));
+            })
+            .thenWaitUntil(() -> t.assertTrue(clerk.acts().is(TheOverdue.HOPES), "He does not see it"))
+            .thenIdle(20)
+            .thenExecute(() -> {
+                t.assertTrue(clerk.acts().is(TheOverdue.HOPES), "He does not wait");
+                a.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            })
+            .thenIdle(2)
+            .thenExecute(() -> {
+                t.assertFalse(clerk.acts().busy(), "He does not see that it is gone");
+                a.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOOK));
+            })
+            .thenWaitUntil(() -> t.assertTrue(clerk.acts().is(TheOverdue.HOPES), "He has given up hope"))
+            .thenExecute(() -> clerk.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 1))
+            .thenIdle(20)
+            .thenExecute(() -> {
+                CitadelTests.leave(a);
+                t.assertFalse(clerk.acts().busy(), "He lets them do as they like with him");
             })
             .thenSucceed();
     }

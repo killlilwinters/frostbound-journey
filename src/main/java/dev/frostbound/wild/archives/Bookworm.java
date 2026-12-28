@@ -3,6 +3,7 @@ package dev.frostbound.wild.archives;
 import dev.frostbound.citadel.Advances;
 import dev.frostbound.tale.ArchiveBlocks;
 import dev.frostbound.wild.Act;
+import dev.frostbound.wild.Errand;
 import dev.frostbound.wild.WildAnimal;
 import dev.frostbound.wild.tinsel.Footing;
 import java.util.List;
@@ -25,7 +26,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -37,18 +37,20 @@ import org.jspecify.annotations.Nullable;
  * <p>The book is its own affair: the shelf is as full afterward as it was before.
  */
 public class Bookworm extends WildAnimal {
-    static final Act BROWSE = Act.still("misc.browse", 48), TAKE = Act.still("misc.take", 28), EAT = Act.still("misc.eat", 72), PUT_BACK = Act.still("misc.put_back", 40), HICCUP = Act.still("misc.hiccup", 64), READ = Act.still("misc.read", 60);
+    static final Act BROWSE = Act.still("misc.browse", 48), TAKE = Act.still("misc.take", 48), EAT = Act.still("misc.eat", 72), PUT_BACK = Act.still("misc.put_back", 52), HICCUP = Act.still("misc.hiccup", 64), READ = Act.still("misc.read", 60);
     static final int WORDS = 6, PAGES = 6;
     private static final int REACH = 9;
-    /** How far from the middle of the shelf it stands, so that there is room for the book between them. */
+    /** How far from the middle of the shelf it stands, so that there is room for the book between them. The animation counts on it: the hole that the book leaves is as far away as that. */
     private static final double OFF = 1.8;
 
     private @Nullable BlockPos shelf;
+    /** Where exactly it stands for that. */
+    private Vec3 spot = Vec3.ZERO;
     private @Nullable WrittenWord word;
 
     public Bookworm(EntityType<? extends Bookworm> type, Level level) { super(type, level); }
 
-    static AttributeSupplier.Builder traits() { return createAnimalAttributes().add(Attributes.MAX_HEALTH, 8).add(Attributes.MOVEMENT_SPEED, 0.2).add(Attributes.STEP_HEIGHT, 1); }
+    static AttributeSupplier.Builder traits() { return createAnimalAttributes().add(Attributes.MAX_HEALTH, 8).add(Attributes.MOVEMENT_SPEED, 0.18).add(Attributes.STEP_HEIGHT, 1); }
 
     @Override protected Act[] repertoire() { return new Act[] {BROWSE, TAKE, EAT, PUT_BACK, HICCUP, READ}; }
 
@@ -57,9 +59,8 @@ public class Bookworm extends WildAnimal {
     @Nullable WrittenWord word() { return word; }
 
     // ------------------------------------------------------------------------- where to
-    static boolean hasBooks(BlockState state) {
-        return state.is(ArchiveBlocks.FROSTED_BOOKSHELF.get()) || state.is(ArchiveBlocks.MOSSY_ARCHIVE_BOOKSHELF.get()) || state.is(Blocks.BOOKSHELF) || state.is(Blocks.LECTERN) && state.getValue(LecternBlock.HAS_BOOK);
-    }
+    /** Full shelves only. On a lectern one would see that the book is still lying there while it eats it. */
+    static boolean hasBooks(BlockState state) { return state.is(ArchiveBlocks.FROSTED_BOOKSHELF.get()) || state.is(ArchiveBlocks.MOSSY_ARCHIVE_BOOKSHELF.get()) || state.is(Blocks.BOOKSHELF); }
 
     @Override
     public boolean perform(ServerLevel level) {
@@ -70,16 +71,17 @@ public class Bookworm extends WildAnimal {
             BlockPos it = p.immutable();
             for (Direction d : Direction.Plane.HORIZONTAL.shuffledCopy(random)) {
                 if (!Footing.stands(level, it.relative(d), 2) || !Footing.stands(level, it.relative(d, 2), 2)) continue;
-                Vec3 middle = Vec3.atBottomCenterOf(it);
-                if (goThen(middle.add(d.getStepX() * OFF, 0, d.getStepZ() * OFF), middle, () -> begin(it))) return true;
+                Vec3 middle = Vec3.atBottomCenterOf(it), at = middle.add(d.getStepX() * OFF, 0, d.getStepZ() * OFF);
+                if (errand().begin(at, middle, 0.4, 1.1, 200, () -> begin(it, at), this::letItBe)) return true;
                 if (++tried == 4) return false;
             }
         }
         return false;
     }
 
-    private void begin(BlockPos it) {
+    private void begin(BlockPos it, Vec3 at) {
         shelf = it;
+        spot = at;
         acts().start(BROWSE);
     }
 
@@ -88,26 +90,28 @@ public class Bookworm extends WildAnimal {
 
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
-        if (shelf != null && gone == 0 && act != READ) {
+        if (shelf != null && gone == 0 && act != READ && act != BROWSE) {
             Vec3 to = Vec3.atBottomCenterOf(shelf);
             float yaw = (float) (Mth.atan2(to.z - getZ(), to.x - getX()) * Mth.RAD_TO_DEG) - 90;
             setYRot(yaw);
             yBodyRot = yHeadRot = yaw;
         }
-        if ((act == BROWSE || act == TAKE || act == PUT_BACK && gone < 20) && (shelf == null || !hasBooks(level.getBlockState(shelf)))) {
+        if ((act == BROWSE || act == TAKE || act == PUT_BACK && gone < 29) && (shelf == null || !hasBooks(level.getBlockState(shelf)))) {
             acts().stop();                                                                                         // somebody has taken the whole shelf away
             return;
         }
         if (act == BROWSE) {
             if (gone < 14 && shelf != null) {
-                Vec3 off = position().subtract(Vec3.atBottomCenterOf(shelf)).multiply(1, 0, 1);
-                move(MoverType.SELF, off.normalize().scale(Math.clamp(OFF - off.length(), -0.06, 0.06)));
+                Vec3 off = spot.subtract(position()).multiply(1, 0, 1);                                       // the last few steps, exactly to where it has to stand
+                if (off.lengthSqr() > 1.0E-6) move(MoverType.SELF, off.scale(Math.min(1, 0.04 / off.length())));
+                Errand.turn(this, Vec3.atBottomCenterOf(shelf));
             }
             if (gone == 16 || gone == 30) playSound(ArchivesLife.HUM.get(), 0.5F, gone == 16 ? 0.95F : 1.05F);
             if (gone == 40) playSound(ArchivesLife.ADJUST.get(), 0.5F, 1);
         } else if (act == TAKE) {
-            if (gone == 2) playSound(ArchivesLife.PULL.get(), 0.9F, 1);
-            if (gone == 19) playSound(ArchivesLife.OPEN.get(), 0.9F, 1);
+            if (gone == 13) playSound(ArchivesLife.PULL.get(), 0.9F, 1);
+            if (gone == 30) playSound(ArchivesLife.PUT.get(), 0.6F, 0.7F);
+            if (gone == 36) playSound(ArchivesLife.OPEN.get(), 0.9F, 1);
         } else if (act == EAT) {
             if (gone >= 7 && (gone - 7) * 10 % 76 < 10 && gone < 62) {
                 playSound(ArchivesLife.BITE.get(), 0.7F, 0.9F + random.nextFloat() * 0.2F);
@@ -115,13 +119,14 @@ public class Bookworm extends WildAnimal {
                 level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.PAPER), at.x, at.y, at.z, 4, 0.12, 0.06, 0.12, 0.03);
             }
         } else if (act == PUT_BACK) {
-            if (gone == 19) playSound(ArchivesLife.PUT.get(), 0.9F, 1);
+            if (gone == 6) playSound(ArchivesLife.OPEN.get(), 0.7F, 0.8F);
+            if (gone == 28) playSound(ArchivesLife.PUT.get(), 0.9F, 1);
         } else if (act == HICCUP) {
             int which = gone == 11 ? 1 : gone == 29 ? 2 : gone == 49 ? 3 : 0;
             if (which > 0) hiccup(level, which);
         } else if (act == READ) {
             if (gone == 11) playSound(ArchivesLife.ADJUST.get(), 0.5F, 1.1F);
-            if (gone == 44) playSound(ArchivesLife.HUM.get(), 0.6F, 1.2F);
+            if (gone == 47) playSound(ArchivesLife.HUM.get(), 0.6F, 1.2F);
             if (gone == 50) seen(level);
         }
     }

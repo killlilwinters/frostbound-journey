@@ -75,13 +75,15 @@ public final class FjordLooks {
         public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
             super.adjustModelBonesForRender(pass, bones);
             R state = pass.renderState();
-            float pos = state.walkAnimationPos * 1.1F, speed = Math.min(1, state.walkAnimationSpeed * 2.5F), heave = Mth.sin(pos) * speed;
-            GeoRenderers.turn(bones, "chest", -0.2F * heave - 0.05F * speed, 0, 0);
-            GeoRenderers.turn(bones, "head", 0.14F * heave, 0, 0);
-            GeoRenderers.turn(bones, "rear", 0.14F * Mth.sin(pos - 1.2F) * speed - 0.08F * speed, 0, 0);
-            GeoRenderers.turn(bones, "tail", 0.2F * Mth.sin(pos - 2) * speed, 0, 0);
-            GeoRenderers.turn(bones, "arm_r", 0.35F * heave, 0.3F * Mth.cos(pos) * speed, 0);
-            GeoRenderers.turn(bones, "arm_l", 0.35F * heave, -0.3F * Mth.cos(pos) * speed, 0);
+            float pos = state.walkAnimationPos * 1.4F, speed = Math.min(1, state.walkAnimationSpeed * 2.5F), heave = Mth.sin(pos) * speed, hump = Math.max(0, Mth.sin(pos - 0.9F)) * speed;
+            bones.ifPresent("body", b -> b.setTranslateY(b.getTranslateY() + 1.7F * hump));                       // the belly comes off the ground, and down it flops
+            GeoRenderers.turn(bones, "body", 0.1F * Mth.sin(pos - 1.1F) * speed, 0, 0.03F * Mth.sin(pos * 0.5F) * speed);
+            GeoRenderers.turn(bones, "chest", -0.3F * heave - 0.05F * speed, 0, 0);
+            GeoRenderers.turn(bones, "head", 0.2F * heave, 0, 0);
+            GeoRenderers.turn(bones, "rear", 0.24F * Mth.sin(pos - 1.7F) * speed - 0.08F * speed, 0, 0);
+            GeoRenderers.turn(bones, "tail", 0.32F * Mth.sin(pos - 2.4F) * speed, 0, 0);
+            GeoRenderers.turn(bones, "arm_r", 0.3F * heave, 0.7F * Mth.cos(pos) * speed, 0);
+            GeoRenderers.turn(bones, "arm_l", 0.3F * heave, -0.7F * Mth.cos(pos) * speed, 0);
         }
     }
 

@@ -133,12 +133,15 @@ def bosun_seal():
         arm = chest.bone(f'arm_{side}', (sx * 4, 2.6, -4.6), (24, sx * 18, sx * 43))
         arm.cube((-10.4 if sx < 0 else 3.4, 1.8, -6.6), (7, 1, 4), lambda f: (f.material(FUR[:5], grain=.6, fall=.3), f.top.__setitem__((slice(1, 4, 2), 0), C(WET[2]))), mirror=sx > 0, share='flipper')
     ball(root.bone('thrown', (0, 2.5, -20)), 0, 2.5, -20)
+    shards = root.bone('shards', BREAKS)                                                  # what is left of it
+    for k, (w, h, d) in enumerate(SHARDS):
+        shards.bone(f'shard_{k}', BREAKS).cube((BREAKS[0] - w / 2, BREAKS[1] - h / 2, BREAKS[2] - d / 2), (w, h, d), lambda f: (f.material(GLASS[1:6], grain=.7, fall=.4), f.alpha(226)), inflate=-.22)
     moves_of_the_seal(r)
     return r
 
 
-def place_of(r, pose, bone, point):
-    """Where a point of a bone is when the body stands like this: so the float in the air begins and ends on the nose."""
+def stands(r, pose, bone):
+    """Where a bone is, and how it is turned, when the body stands like this."""
     m = np.eye(4)
     chain, b = [], r.by_name[bone]
     while b:
@@ -147,9 +150,40 @@ def place_of(r, pose, bone, point):
     for b in reversed(chain):
         p = pose.get(b.name, NONE)
         m = m @ riglib._around(b.pivot, [b.rot[i] + p[i] for i in range(3)])
-    return (m @ np.array([*point, 1]))[:3]
+    return m
 
 
+def place_of(r, pose, bone, point):
+    """Where a point of a bone is then: so the float in the air begins and ends on the nose."""
+    return (stands(r, pose, bone) @ np.array([*point, 1]))[:3]
+
+
+def turn_of(m):
+    """The three angles that make this turn, as riglib counts them."""
+    return tuple(float(np.degrees(v)) for v in (-np.arctan2(m[2, 1], m[2, 2]), -np.arcsin(np.clip(m[2, 0], -1, 1)), -np.arctan2(m[1, 0], m[0, 0])))
+
+
+def flight(t0, at, t1, to, high, n=8):
+    """Thrown from one place to another: so many keys, and in the middle it is so much higher than the straight line."""
+    keys = []
+    for k in range(n + 1):
+        u = k / n
+        keys.append((t0 + (t1 - t0) * u, tuple(at[i] + (to[i] - at[i]) * u + (4 * high * u * (1 - u) if i == 1 else 0) for i in range(3))))
+    return keys
+
+
+def fine(a, step=.05):
+    """Eased as before, but written down in small steps: what flies would stutter if every short piece of its way were eased."""
+    for channels in a.tracks.values():
+        for what, keys in channels.items():
+            times = sorted({t for t, _ in keys} | ({round(k * step, 4) for k in range(int(a.length / step) + 1)} if len(keys) < a.length / step * .8 else set()))
+            channels[what] = [(t, riglib._sample(keys, t)) for t in times]
+    a.dense = True
+    return a
+
+
+BREAKS, SHARDS = (7, .4, -11), ((2, 1, 2), (1, 1, 2), (2, 1, 1), (1, 1, 1), (1, 1, 2), (1, 1, 1), (2, 1, 1))     # where the float falls down, and into how many pieces
+LIE = ((3.5, 0, -2.5), (-3, 0, -4), (5.5, 0, 2), (-1.5, 0, 3.5), (1, 0, -6.5), (8, 0, -3), (-5, 0, .5))           # how far from there each of them comes to rest
 UP = dict(chest=(-22, 0, 0), head=(-52, 0, 0))                                            # nose to the sky
 MIDDLE = (NOSE[0], NOSE[1], NOSE[2] - 2.2)
 
@@ -167,63 +201,112 @@ MOUTH = (0, -2.4, -3.1)                                                         
 
 
 def moves_of_the_seal(r):
-    def act(name, long, loop=HOLD, held=NONE, thrown=NONE):
-        a = r.anim(name, long, loop)
-        return always(always(a, 'float', held), 'thrown', thrown)
+    def bare(a, *but):
+        """What there is not, in this one: no float on its nose, none in the air, no shards."""
+        for bone in ('float', 'thrown', 'shards'):
+            if bone not in but:
+                always(a, bone, NONE)
+        return a
 
-    def off(pose):
-        """How far 'thrown' has to be moved to be where the nose holds the float in this pose."""
-        x, y, z = place_of(r, pose, 'head', MIDDLE)
-        return float(x), float(y - 2.5), float(z + 20)
+    def act(name, long, loop=HOLD, held=NONE):
+        return always(bare(r.anim(name, long, loop), 'float'), 'float', held)
+
+    def off(at):
+        """How far 'thrown' has to be moved to be there."""
+        return float(at[0]), float(at[1] - 2.5), float(at[2] + 20)
+
+    def on_nose(pose):
+        """Where the float is in this pose, and how it is turned."""
+        return off(place_of(r, pose, 'float', MIDDLE)), turn_of(stands(r, pose, 'float'))
+
+    def swap(a, *keys):
+        """(time, which of the two floats one sees). For one thousandth of a second it is both, in the same place: so there is never none."""
+        for bone in ('float', 'thrown'):
+            ks = []
+            for k, (t, what) in enumerate(keys):
+                now = WHOLE if what == bone else NONE
+                if k and ks[-1][1] != now:
+                    ks += [(t - .001, NONE), (t, WHOLE)] if now is WHOLE else [(t, WHOLE), (t + .001, NONE)]
+                elif not k:
+                    ks.append((t, now))
+            a.scale(bone, *ks, (a.length, ks[-1][1]))
+
+    def shards(a, since=0.0, sink=None):
+        """They fly from where it broke to where they lie; or they lie there already."""
+        a.scale('shards', *([(0, NONE), (since - .001, NONE), (since, WHOLE)] if since else [(0, WHOLE)]), (a.length, WHOLE))
+        if sink:
+            a.pos('shards', (0, NONE), (sink[0], NONE), (sink[1], (0, -1.6, 0)), (a.length, (0, -1.6, 0)))
+        for k, lie in enumerate(LIE):
+            turn = (0, 47 * k % 180, 0)
+            if not since:
+                a.pos(f'shard_{k}', (0, lie), (a.length, lie)).rot(f'shard_{k}', (0, turn), (a.length, turn))
+                continue
+            t1, t2 = since + .2 + .02 * (k % 4), since + .32 + .03 * (k % 3)
+            near = tuple(v * .75 for v in lie)
+            a.pos(f'shard_{k}', (0, NONE), *flight(since, (0, 1.2, 0), t1, near, 3 + k * 1.7 % 4, 6), *flight(t1, near, t2, lie, .8, 4)[1:], (a.length, lie))
+            a.rot(f'shard_{k}', (0, NONE), (since, NONE), (t1, (180, turn[1], 90 * (k % 2))), (t2, (360, turn[1], 180 * (k % 2))), (a.length, (360, turn[1], 180 * (k % 2))))
 
     a = act('misc.idle', 4.0, True)
     a.wave('body', (.8, 0, 0)).wave('chest', (1.6, 0, 0), phase=.05).wave('head', (-2, 0, 0), phase=.12).wave('tail', (2, 5, 0), cycles=2).wave('pipe', (4, 0, 0), phase=.2)
     a = act('misc.watch', 3.0, True)                                                      # in the stalls
     a.wave('chest', (2, 0, 0), base=(-8, 0, 0)).wave('tail', (0, 8, 0), cycles=2).wave('pipe', (5, 0, 0), phase=.2)
 
-    a = act('misc.pipe', 2.0)                                                             # all hands on deck
-    a.rot('chest', (0, NONE), (.3, (6, 0, 0)), (.7, (-20, 0, 0)), (1.7, (-23, 0, 0)), (2, NONE)).rot('head', (0, NONE), (.3, (34, 0, 0)), (.55, (38, 0, 0)), (.8, (20, 0, 0)), (1.2, (14, 0, 0)), (1.3, (22, 0, 0)), (1.7, (12, 0, 0)), (2, NONE))
-    a.rot('pipe', (0, NONE), (.4, (-58, 0, 0)), (1.75, (-58, 0, 0)), (2, NONE)).pos('pipe', (0, NONE), (.4, MOUTH), (1.75, MOUTH), (2, NONE))
-    a.scale('chest', (0, WHOLE), (.6, (1.06, 1.03, 1.03)), (1.7, (.97, 1, 1)), (2, WHOLE))
+    a = act('misc.pipe', 1.7)                                                             # all hands on deck
+    a.rot('chest', (0, NONE), (.28, (6, 0, 0)), (.6, (-20, 0, 0)), (1.0, (-17, 0, 0)), (1.35, (-24, 0, 0)), (1.7, NONE)).rot('head', (0, NONE), (.28, (34, 0, 0)), (.46, (38, 0, 0)), (.7, (18, 0, 0)), (.95, (22, 0, 0)), (1.12, (9, 0, 0)), (1.4, (14, 0, 0)), (1.7, NONE))
+    a.rot('pipe', (0, NONE), (.36, (-58, 0, 0)), (1.42, (-58, 0, 0)), (1.7, NONE)).pos('pipe', (0, NONE), (.36, MOUTH), (1.42, MOUTH), (1.7, NONE))
+    a.scale('chest', (0, WHOLE), (.5, (1.08, 1.04, 1.03)), (.95, (.99, 1, 1)), (1.1, (1.05, 1.02, 1.02)), (1.42, (.97, 1, 1)), (1.7, WHOLE)).wave('tail', (4, 6, 0), cycles=1)
 
-    # under the snow, where it has hidden it from the others. They all know where
-    a = r.anim('misc.fetch', 2.6, HOLD)
-    always(a, 'thrown', NONE)
-    a.rot('chest', (0, NONE), (.3, NONE), (.6, (30, 0, 0)), (1.5, (32, 0, 0)), (2.1, UP['chest']), (2.6, UP['chest']))
-    a.rot('head', (0, (0, 40, 0)), (.15, (0, -40, 0)), (.3, NONE), (.6, (16, 0, 0)), (.75, (16, 16, 0)), (.9, (18, -16, 0)), (1.05, (16, 16, 0)), (1.2, (18, -12, 0)), (1.5, (12, 0, 0)), (2.1, UP['head']), (2.6, UP['head']))
-    both(a, (0, NONE, NONE), (.35, NONE, NONE), (.6, (0, 0, 24), NONE), (1.5, (0, 0, 26), NONE), (2.0, NONE, NONE), (2.6, NONE, NONE))
-    a.scale('float', (0, NONE), (1.3, NONE), (1.31, (.5, .5, .5)), (1.5, WHOLE), (2.6, WHOLE)).rot('tail', (0, NONE), (.7, (0, 20, 0)), (.9, (0, -20, 0)), (1.1, (0, 20, 0)), (1.3, (0, -20, 0)), (1.6, NONE), (2.6, NONE))
+    # A look to the left, a look to the right: nobody is to know where it has hidden it. They all know. Then its nose goes into the snow, the float comes up, and with one flick it is where it belongs
+    a = bare(r.anim('misc.fetch', 3.0, HOLD), 'float', 'thrown')
+    (nx, ny, nz), (na, nb, nc) = on_nose(UP)
+    a.rot('chest', (0, NONE), (.3, (-5, 0, 3)), (.55, (-5, 0, 3)), (.85, (-5, 0, -3)), (1.05, (-5, 0, -3)), (1.35, (32, 0, 0)), (2.0, (35, 0, 0)), (2.15, (26, 0, 0)), (2.42, (-26, 0, 0)), (2.6, UP['chest']), (2.72, (-13, 0, 0)), (3.0, UP['chest']))
+    a.rot('head', (0, NONE), (.3, (2, 40, 0)), (.55, (2, 40, 0)), (.85, (2, -40, 0)), (1.05, (2, -40, 0)), (1.35, (18, 0, 0)), *[(1.45 + .1 * k, (19 + k % 2 * 3, (13 if k % 2 else -13) * (1 - .1 * k), 0)) for k in range(5)], (2.0, (2, 0, 0)), (2.15, (-12, 0, 0)), (2.42, (-56, 0, 0)), (2.6, UP['head']), (2.72, (-60, 0, 0)), (3.0, UP['head']))
+    both(a, (0, NONE, NONE), (1.05, NONE, NONE), (1.35, (0, 0, 24), NONE), (2.05, (0, 0, 27), NONE), (2.45, (0, 0, -8), NONE), (2.7, (0, 0, 10), NONE), (3.0, NONE, NONE))
+    a.rot('tail', (0, NONE), (.3, (0, -10, 0)), (.55, (0, -10, 0)), (.85, (0, 10, 0)), (1.05, (0, 10, 0)), *[(1.3 + .13 * k, (6, 22 if k % 2 else -22, 0)) for k in range(6)], (2.2, (10, 0, 0)), (2.6, (-4, 0, 0)), (3.0, NONE))
+    lies = off((0, 2.3, -18))
+    a.pos('thrown', (0, off((0, -4.5, -17))), (1.45, off((0, -4.5, -17))), (1.7, off((0, -1.6, -17.4))), (1.8, off((0, -2.2, -17.4))), (2.0, off((0, 2.0, -18))), *flight(2.12, lies, 2.6, (nx, ny, nz), 11), (3.0, (nx, ny, nz)))
+    a.rot('thrown', (0, (0, 0, 30)), (1.45, (0, 0, 30)), (1.7, (-20, 0, 10)), (1.8, (-10, 0, 14)), (2.12, (-40, 0, 0)), (2.6, (na - 360, nb, nc)), (3.0, (na - 360, nb, nc)))
+    a.scale('thrown', (0, NONE), (1.3, NONE), (1.301, WHOLE), (2.601, WHOLE), (2.602, NONE), (3.0, NONE)).scale('float', (0, NONE), (2.599, NONE), (2.6, WHOLE), (3.0, WHOLE))
+    fine(a)
 
-    a = act('misc.balance', 3.0, held=WHOLE)                                              # it is never still for a moment; that is what makes it look so easy
-    a.rot('chest', (0, UP['chest']), (.6, (-22, 0, 9)), (1.4, (-24, 0, -10)), (2.2, (-20, 0, 7)), (3, UP['chest'])).rot('head', (0, UP['head']), (.6, (-52, 0, -12)), (1.4, (-50, 0, 13)), (2.2, (-54, 0, -9)), (3, UP['head']))
-    a.wave('float', (0, 0, 14), cycles=2, steps=8).rot('arm_r', (0, NONE), (.6, (0, 0, 18)), (1.4, NONE), (2.2, (0, 0, 14)), (3, NONE)).rot('arm_l', (0, NONE), (.6, NONE), (1.4, (0, 0, -18)), (2.2, NONE), (3, NONE)).wave('tail', (0, 12, 0), cycles=2)
+    a = act('misc.balance', 2.2, held=WHOLE)                                              # it is never still for a moment; that is what makes it look so easy
+    a.rot('chest', (0, UP['chest']), (.45, (-22, 0, 9)), (1.05, (-24, 0, -10)), (1.65, (-20, 0, 7)), (2.2, UP['chest'])).rot('head', (0, UP['head']), (.45, (-52, 0, -12)), (1.05, (-50, 0, 13)), (1.65, (-54, 0, -9)), (2.2, UP['head']))
+    a.wave('float', (0, 0, 14), cycles=2, steps=8).rot('arm_r', (0, NONE), (.45, (0, 0, 18)), (1.05, NONE), (1.65, (0, 0, 14)), (2.2, NONE)).rot('arm_l', (0, NONE), (.45, NONE), (1.05, (0, 0, -18)), (1.65, NONE), (2.2, NONE)).wave('tail', (0, 12, 0), cycles=2)
 
-    low, x, y, z = dict(chest=(6, 0, 0), head=(-60, 0, 0)), *off(UP)
-    lx, ly, lz = off(low)
-    a = r.anim('misc.toss', 2.2, HOLD)                                                    # up, once round, and there it is again
-    a.scale('float', (0, WHOLE), (.5, WHOLE), (.51, NONE), (1.6, NONE), (1.61, WHOLE), (2.2, WHOLE)).scale('thrown', (0, NONE), (.5, NONE), (.51, WHOLE), (1.6, WHOLE), (1.61, NONE), (2.2, NONE))
-    a.rot('chest', (0, UP['chest']), (.35, low['chest']), (.5, UP['chest']), (.7, (-30, 0, 0)), (1.6, UP['chest']), (1.75, (-10, 0, 0)), (2.2, UP['chest'])).rot('head', (0, UP['head']), (.35, low['head']), (.5, UP['head']), (.7, (-50, 0, 0)), (1.6, UP['head']), (1.75, (-60, 0, 0)), (2.2, UP['head']))
-    a.pos('thrown', (0, (x, y, z)), (.5, (x, y, z)), (.7, (x, y + 21, z)), (.9, (x, y + 33, z)), (1.05, (x, y + 36, z)), (1.2, (x, y + 33, z)), (1.4, (x, y + 21, z)), (1.6, (x, y, z)), (2.2, (x, y, z)))
-    a.rot('thrown', (0, NONE), (.5, NONE), (1.6, (720, 0, 0)), (2.2, (720, 0, 0)))
-    a.rot('arm_r', (0, NONE), (.35, NONE), (.55, (0, 0, 40)), (1.5, (0, 0, 30)), (1.75, NONE), (2.2, NONE)).rot('arm_l', (0, NONE), (.35, NONE), (.55, (0, 0, -40)), (1.5, (0, 0, -30)), (1.75, NONE), (2.2, NONE))
+    low = dict(chest=(6, 0, 0), head=(-60, 0, 0))
+    a = bare(r.anim('misc.toss', 2.2, HOLD), 'float', 'thrown')                           # up, twice round, and there it is again
+    swap(a, (0, 'float'), (.5, 'thrown'), (1.6, 'float'))
+    a.rot('chest', (0, UP['chest']), (.35, low['chest']), (.5, UP['chest']), (.7, (-30, 0, 0)), (1.3, (-26, 0, 0)), (1.6, UP['chest']), (1.75, (-10, 0, 0)), (1.98, (-25, 0, 0)), (2.2, UP['chest']))
+    a.rot('head', (0, UP['head']), (.35, low['head']), (.5, UP['head']), (.7, (-50, 0, 0)), (1.05, (-54, 0, 0)), (1.6, UP['head']), (1.75, (-60, 0, 0)), (1.98, (-50, 0, 0)), (2.2, UP['head']))
+    a.pos('thrown', (0, (nx, ny, nz)), *flight(.5, (nx, ny, nz), 1.6, (nx, ny, nz), 36, 22), (2.2, (nx, ny, nz))).rot('thrown', (0, (na, nb, nc)), (.5, (na, nb, nc)), (1.6, (na + 720, nb, nc)), (2.2, (na + 720, nb, nc)))
+    a.rot('arm_r', (0, NONE), (.35, (0, 0, -8)), (.55, (0, 0, 40)), (1.5, (0, 0, 30)), (1.75, (0, 0, -6)), (2.2, NONE)).rot('arm_l', (0, NONE), (.35, (0, 0, 8)), (.55, (0, 0, -40)), (1.5, (0, 0, -30)), (1.75, (0, 0, 6)), (2.2, NONE))
+    a.rot('tail', (0, NONE), (.35, (8, 0, 0)), (.55, (-6, 0, 0)), (1.1, (0, 14, 0)), (1.6, NONE), (1.75, (8, 0, 0)), (2.2, NONE))
+    fine(a)
 
     # a little too far to the left. A little too far to the right. And then
     slip = dict(chest=(-14, 0, 14), head=(-38, 0, 22))
-    sx, sy, sz = off(slip)
-    a = r.anim('misc.fumble', 2.6, HOLD)
-    a.scale('float', (0, WHOLE), (1.7, WHOLE), (1.71, NONE), (2.6, NONE)).scale('thrown', (0, NONE), (1.7, NONE), (1.71, WHOLE), (2.1, WHOLE), (2.11, NONE), (2.6, NONE))
-    a.rot('chest', (0, UP['chest']), (.4, (-22, 0, -16)), (.75, (-26, 0, 17)), (1.05, (-24, 0, -18)), (1.35, (-28, 0, 8)), (1.7, slip['chest']), (1.95, (4, 0, 10)), (2.1, (10, 0, 0)), (2.6, (4, 0, 0)))
-    a.rot('head', (0, UP['head']), (.4, (-52, 0, -14)), (.75, (-50, 0, 16)), (1.05, (-46, 0, -20)), (1.35, (-50, 0, 10)), (1.7, slip['head']), (1.95, (8, 0, 8)), (2.1, (22, 0, 0)), (2.6, (24, 0, 0)))
+    a = bare(r.anim('misc.fumble', 2.6, HOLD), 'float', 'thrown', 'shards')
+    (sx, sy, sz), (sa, sb, sc) = on_nose(dict(slip, float=(0, 0, -80)))
+    a.scale('float', (0, WHOLE), (1.7, WHOLE), (1.701, NONE), (2.6, NONE)).scale('thrown', (0, NONE), (1.699, NONE), (1.7, WHOLE), (2.15, WHOLE), (2.151, NONE), (2.6, NONE))
+    a.rot('chest', (0, UP['chest']), (.4, (-22, 0, -16)), (.75, (-26, 0, 17)), (1.05, (-24, 0, -18)), (1.35, (-28, 0, 8)), (1.7, slip['chest']), (1.95, (4, 0, 12)), (2.15, (12, 0, 6)), (2.25, (4, 0, 5)), (2.6, (4, 0, 0)))
+    a.rot('head', (0, UP['head']), (.4, (-52, 0, -14)), (.75, (-50, 0, 16)), (1.05, (-46, 0, -20)), (1.35, (-50, 0, 10)), (1.7, slip['head']), (1.95, (4, -10, 10)), (2.15, (20, -22, 4)), (2.24, (8, -20, 0)), (2.6, (24, -20, 0)))
     a.rot('float', (0, NONE), (.4, (0, 0, 40)), (.75, (0, 0, -44)), (1.05, (0, 0, 60)), (1.35, (0, 0, -30)), (1.7, (0, 0, -80)), (2.6, (0, 0, -80)))
-    a.pos('thrown', (0, (sx, sy, sz)), (1.7, (sx, sy, sz)), (1.9, (sx * 1.2, sy * .6, sz - 2)), (2.1, (sx * 1.3, 0, sz - 3)), (2.6, (sx * 1.3, 0, sz - 3))).rot('thrown', (0, NONE), (1.7, NONE), (2.1, (-120, 0, 0)), (2.6, (-120, 0, 0)))
+    a.pos('thrown', (0, (sx, sy, sz)), *flight(1.7, (sx, sy, sz), 2.15, off((BREAKS[0], 2, BREAKS[2])), 2.5), (2.6, off((BREAKS[0], 2, BREAKS[2])))).rot('thrown', (0, (sa, sb, sc)), (1.7, (sa, sb, sc)), (2.15, (sa - 100, sb, sc - 40)), (2.6, (sa - 100, sb, sc - 40)))
     a.rot('arm_r', (0, NONE), (.4, (0, 0, 40)), (.75, NONE), (1.05, (0, 0, 44)), (1.35, NONE), (1.8, (0, -50, 20)), (2.1, NONE), (2.6, NONE)).rot('arm_l', (0, NONE), (.4, NONE), (.75, (0, 0, -40)), (1.05, NONE), (1.35, (0, 0, -40)), (1.8, (0, 50, -20)), (2.1, NONE), (2.6, NONE))
+    a.rot('tail', (0, NONE), (.4, (0, 24, 0)), (.75, (0, -24, 0)), (1.05, (0, 28, 0)), (1.35, (0, -18, 0)), (1.7, (12, 0, 0)), (2.15, (12, 0, 0)), (2.25, (-6, 0, 0)), (2.6, NONE))
+    shards(a, 2.15)
+    fine(a)
 
-    a = act('misc.silence', 2.4, True)                                                    # it looks at what is left of it, and does not move
-    a.rot('chest', (0, (4, 0, 0)), (2.4, (4, 0, 0))).rot('head', (0, (24, 0, 0)), (2.4, (24, 0, 0)))
+    a = bare(r.anim('misc.silence', 2.5, True), 'shards')                                 # it looks at what is left of it, from one piece to the next. One hears it breathe
+    shards(a)
+    a.rot('chest', (0, (4, 0, 0)), (.6, (1, 0, 0)), (1.25, (6, 0, 0)), (1.85, (2, 0, 0)), (2.5, (4, 0, 0))).rot('head', (0, (24, -20, 0)), (.5, (24, -20, 0)), (.8, (27, -30, 0)), (1.3, (27, -30, 0)), (1.7, (28, -8, 0)), (2.15, (28, -8, 0)), (2.5, (24, -20, 0)))
+    a.scale('chest', (0, WHOLE), (.6, (1.04, 1.03, 1)), (1.25, WHOLE), (1.85, (1.04, 1.03, 1)), (2.5, WHOLE)).rot('tail', (0, NONE), (1.25, (4, 0, 0)), (2.5, NONE))
 
-    a = act('misc.shame', 3.4)                                                            # and then it is not here
-    a.rot('chest', (0, (4, 0, 0)), (.5, (4, 0, 0)), (1.1, (24, 0, 0)), (2.8, (25, 0, 0)), (3.4, NONE)).rot('head', (0, (24, 0, 0)), (.5, (24, 0, 0)), (1.1, (8, 0, 0)), (1.9, (8, 0, 0)), (2.1, (0, 0, 14)), (2.5, (0, 0, 14)), (2.7, (8, 0, 0)), (3.4, NONE))
-    both(a, (0, NONE, NONE), (.7, (0, 0, 20), NONE), (1.2, *HIDE), (1.9, *HIDE), (2.1, *PEEP), (2.5, *PEEP), (2.7, *HIDE), (3.0, *HIDE), (3.4, NONE, NONE))
+    a = bare(r.anim('misc.shame', 2.8, HOLD), 'shards')                                   # and then it is not here. Nor are the pieces, when it looks again: the snow keeps them
+    shards(a, sink=(1.0, 2.3))
+    a.rot('chest', (0, (4, 0, 0)), (.35, (0, 0, 0)), (.85, (24, 0, 0)), (1.2, (22, 0, 0)), (2.3, (25, 0, 0)), (2.8, NONE)).rot('head', (0, (24, -20, 0)), (.35, (18, 0, 0)), (.85, (8, 0, 0)), (1.5, (8, 0, 0)), (1.68, (0, 0, 14)), (2.05, (0, 0, 14)), (2.2, (8, 0, 0)), (2.8, NONE))
+    both(a, (0, NONE, NONE), (.5, (0, 0, 20), NONE), (.95, *HIDE), (1.5, *HIDE), (1.68, *PEEP), (2.05, *PEEP), (2.2, *HIDE), (2.45, *HIDE), (2.8, NONE, NONE))
+    a.rot('tail', (0, NONE), (.9, (10, 0, 0)), (1.6, (10, 8, 0)), (2.2, (10, -6, 0)), (2.8, NONE))
 
     a = act('misc.clap', 2.0)                                                             # flat and loud, as wet flippers are
     keys = [(0, NONE, NONE), (.25, *OPEN)]
@@ -235,10 +318,24 @@ def moves_of_the_seal(r):
     both(a, (0, NONE, NONE), (.25, *OPEN), (.42, *SHUT), (.6, *SHUT), (.75, *OPEN), (1, NONE, NONE))
     a.rot('chest', (0, (-8, 0, 0)), (.25, (-30, 0, 0)), (.75, (-30, 0, 0)), (1, (-8, 0, 0)))
 
-    a = r.anim('misc.bow', 2.0, HOLD)                                                     # it lets the float roll off its nose and does not even look where to
-    always(a, 'thrown', NONE).scale('float', (0, WHOLE), (.7, WHOLE), (.75, NONE), (2, NONE))
-    a.rot('chest', (0, UP['chest']), (.3, (-26, 0, 0)), (.7, (26, 0, 0)), (1.3, (26, 0, 0)), (1.8, NONE), (2, NONE)).rot('head', (0, UP['head']), (.3, UP['head']), (.7, (12, 0, 0)), (1.3, (12, 0, 0)), (1.8, NONE), (2, NONE))
-    a.rot('arm_r', (0, NONE), (.7, (0, 0, 46)), (1.3, (0, 0, 46)), (1.8, NONE), (2, NONE)).rot('arm_l', (0, NONE), (.7, (0, 40, 0)), (1.3, (0, 40, 0)), (1.8, NONE), (2, NONE))
+    # Its head goes down, the float rolls off its nose and it does not even look where to. Its own goes back under the snow, for the next time; one that was lent rolls to the front, where somebody can pick it up
+    for name, keeps in (('misc.bow', True), ('misc.give', False)):
+        a = bare(r.anim(name, 2.4, HOLD), 'float', 'thrown')
+        swap(a, (0, 'float'), (.5, 'thrown'))
+        tilt = dict(chest=(-16, 0, 0), head=(-44, 0, 0))
+        (bx, by, bz), (ba, bb, bc) = on_nose(tilt)
+        down = off((0, 2.5, -22))
+        a.pos('thrown', (0, (bx, by, bz)), *flight(.5, (bx, by, bz), .85, down, 3), *((*flight(.85, down, 1.05, off((0, 2.5, -19)), 1.6, 4)[1:], (1.2, off((0, 2.3, -18.5))), (1.4, off((0, .5, -18))), (1.5, off((0, .2, -18))), (1.75, off((0, -4.5, -17.5))), (2.4, off((0, -4.5, -17.5))))
+              if keeps else (*flight(.85, down, 1.08, off((0, 2.5, -26)), 2.6, 5)[1:], *flight(1.08, off((0, 2.5, -26)), 1.24, off((0, 2.5, -28.6)), 1, 4)[1:], (1.4, off((0, 2.5, -30))), (2.4, off((0, 2.5, -30))))))
+        a.rot('thrown', (0, (ba, bb, bc)), (.5, (ba, bb, bc)), (.85, (ba - 130, bb, bc)), *(((1.2, (ba - 60, bb, bc)), (2.4, (ba - 60, bb, bc))) if keeps else ((1.4, (ba - 330, bb, bc)), (2.4, (ba - 330, bb, bc)))))
+        if not keeps:
+            a.scale('thrown', (0, NONE), (.499, NONE), (.5, WHOLE), (1.4, WHOLE), (1.401, NONE), (2.4, NONE))
+        press = ((1.15, (32, 0, 0)), (1.4, (35, 0, 0)), (1.5, (31, 0, 0)), (1.75, (37, 0, 0))) if keeps else ((1.2, (28, 0, 0)), (1.6, (29, 0, 0)))
+        a.rot('chest', (0, UP['chest']), (.3, (-28, 0, 0)), (.5, tilt['chest']), (.85, (27, 0, 0)), *press, (2.1, (-12, 0, 0)), (2.4, NONE))
+        a.rot('head', (0, UP['head']), (.3, UP['head']), (.5, tilt['head']), (.85, (10, 0, 0)), (1.2, (16, 0, 0)), (1.75, (14, 0, 0) if keeps else (6, 0, 0)), (2.1, (-14, 0, 0)), (2.4, NONE))
+        a.rot('arm_r', (0, NONE), (.4, (0, 0, -8)), (.85, (0, 0, 46)), (1.6, (0, 0, 46)), (2.1, (0, 0, 6)), (2.4, NONE)).rot('arm_l', (0, NONE), (.4, NONE), (.85, (0, 40, 0)), (1.6, (0, 40, 0)), (2.1, NONE), (2.4, NONE))
+        a.rot('tail', (0, NONE), (.85, (12, 0, 0)), (1.6, (12, 10, 0)), (2.1, (-4, 0, 0)), (2.4, NONE))
+        fine(a)
 
 
 # -------------------------------------------------------------------------------------------------- the figurehead
@@ -443,10 +540,14 @@ def moves_of_the_figurehead(r):
     a.rot('figure', (0, (-11, 0, 0)), (.8, (-16, 0, 0)), (.98, (10, 0, 0)), (1.5, (6, 0, 0))).rot('head', (0, (-24, 0, 0)), (.8, (-30, 0, 0)), (1.0, (12, 0, 0)), (1.5, (14, 0, 0))).rot('locks', (0, (10, 0, 0)), (.8, (24, 0, 0)), (1.05, (-14, 0, 0)), (1.5, NONE))
     a.rot('wing_r', (0, (0, 30, 0)), (.8, (0, 40, 0)), (.98, (0, -6, 0)), (1.5, NONE)).rot('wing_l', (0, (0, -30, 0)), (.8, (0, -40, 0)), (.98, (0, 6, 0)), (1.5, NONE))
 
-    # aground. She heels over and cannot get off
+    # aground. She goes right over on her side, tries to get up, slides back, and the second time there is a little water under her again
     a = r.anim('misc.aground', 3.4, HOLD)
-    a.rot('hull', (0, (6, 0, 13)), (.5, (6, 0, 15)), (.75, (3, 0, 9)), (1.0, (6, 0, 15)), (1.6, (6, 0, 15)), (1.85, (2, 0, 7)), (2.1, (6, 0, 14)), (2.7, (6, 0, 14)), (2.95, (-6, 0, -5)), (3.2, (0, 0, 2)), (3.4, NONE)).pos('hull', (0, (0, .6, 0)), (2.7, (0, .6, 0)), (3.2, NONE), (3.4, NONE))
-    a.rot('figure', (0, (6, 0, 0)), (2.7, (7, 0, 0)), (3.4, NONE)).rot('head', (0, (14, 0, 0)), (1.2, (18, -8, 0)), (2.4, (18, 8, 0)), (3.4, NONE)).rot('wing_r', (0, NONE), (.75, (0, 8, 0)), (1.0, NONE), (1.85, (0, 10, 0)), (2.1, NONE), (3.4, NONE)).rot('wing_l', (0, NONE), (.75, (0, -8, 0)), (1.0, NONE), (1.85, (0, -10, 0)), (2.1, NONE), (3.4, NONE))
+    a.rot('hull', (0, (6, 0, 13)), (.32, (8, 0, 36)), (.44, (7, 0, 29)), (.56, (7, 0, 34)), (.95, (7, 0, 33)), (1.3, (3, 0, 17)), (1.5, (7, 0, 35)), (1.6, (7, 0, 31)), (1.7, (7, 0, 34)), (2.15, (6, 0, 33)), (2.5, (2, 0, 14)), (2.62, (2, 0, 16)), (2.9, (-4, 0, -9)), (3.12, (0, 0, 4)), (3.4, NONE))
+    a.pos('hull', (0, (0, .6, 0)), (.32, (0, 2.4, 0)), (.95, (0, 2.4, 0)), (1.3, (0, 1.4, 0)), (1.5, (0, 2.4, 0)), (2.15, (0, 2.4, 0)), (2.5, (0, 1.2, 0)), (2.9, (0, .8, 0)), (3.12, NONE), (3.4, NONE))
+    a.rot('figure', (0, (6, 0, 0)), (.32, (6, 0, -6)), (.48, (10, 0, 5)), (1.0, (9, 0, 4)), (1.35, (2, 0, -5)), (1.55, (11, 0, 5)), (2.15, (9, 0, 4)), (2.55, (0, 0, -5)), (3.0, (2, 0, 3)), (3.4, NONE))
+    a.rot('head', (0, (14, 0, 0)), (.36, (4, 0, -10)), (.54, (22, 0, 8)), (1.0, (20, -6, 6)), (1.35, (2, 0, -8)), (1.6, (23, 0, 8)), (2.15, (18, 8, 6)), (2.6, (-2, 0, -8)), (3.05, (6, 0, 4)), (3.4, NONE))
+    a.rot('wing_r', (0, NONE), (.36, (0, -9, 0)), (.55, (0, 8, 0)), (1.0, NONE), (1.55, (0, 10, 0)), (1.8, NONE), (3.4, NONE)).rot('wing_l', (0, NONE), (.36, (0, 9, 0)), (.55, (0, -8, 0)), (1.0, NONE), (1.55, (0, -10, 0)), (1.8, NONE), (3.4, NONE))
+    a.rot('locks', (0, NONE), (.36, (-6, 0, -10)), (.6, (4, 0, 12)), (1.3, (0, 0, -4)), (1.6, (4, 0, 12)), (2.2, (0, 0, 9)), (3.0, (0, 0, -5)), (3.4, NONE))
 
 
 # ---------------------------------------------------------------------------------------------------- the breaker
@@ -570,7 +671,7 @@ CREATURES = {
 ITEMS = {'glass_float': dict(name='Glass Float', picture=glass_float, desc='Bosun Seals know what to do with it')}
 WORDS = {'entity.frostbound.breaker': 'Breaker', 'item.frostbound.nameboard': 'Nameboard of the Constance', 'item.frostbound.nameboard.lore': 'She was to bring them home'}
 SEEN = dict(id='slow_clap', title='Slow Clap', text='Be there when a Bosun Seal performs with a glass float', icon='glass_float')
-TESTS = {'wild_fjord_show': 1500, 'wild_fjord_show_falls': 1500, 'wild_fjord_show_alone': 200, 'wild_fjord_show_no_way': 200, 'wild_fjord_show_broken_off': 600, 'wild_fjord_ticket': 700,
+TESTS = {'wild_fjord_show': 1500, 'wild_fjord_show_falls': 1500, 'wild_fjord_show_alone': 200, 'wild_fjord_show_no_way': 200, 'wild_fjord_show_broken_off': 600, 'wild_fjord_ticket': 700, 'wild_fjord_seats': 200, 'wild_fjord_snow': 200,
          'wild_fjord_song_sweeps': 700, 'wild_fjord_song_holds': 700, 'wild_fjord_song_wall': 700, 'wild_fjord_song_edge': 700, 'wild_fjord_song_broken_off': 500, 'wild_fjord_song_dies': 500}
 
 

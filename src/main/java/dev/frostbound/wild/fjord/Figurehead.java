@@ -122,6 +122,7 @@ public class Figurehead extends WildMonster {
             }
             if (gone % 6 == 0) Blows.ring(level, position(), DECK, ParticleTypes.SPLASH, 48);
             for (int k = 0; k < HEELS.length; k++) {
+                if (gone >= HEELS[k][0] - 3 && gone < HEELS[k][1]) sweep(level, side(HEELS[k][2]), FAST[k]);
                 if (gone >= HEELS[k][0] && gone < HEELS[k][1]) slide(level, side(HEELS[k][2]).scale(FAST[k]));
                 if (gone == HEELS[k][1]) halt();
             }
@@ -136,9 +137,9 @@ public class Figurehead extends WildMonster {
                 playSound(FjordLife.WAVE.get(), 2, 1);
                 sea = Breaker.launch(level, this, position().add(ahead().scale(0.9)), ahead());
             }
-        } else if (act == AGROUND && (gone == 0 || gone == 14 || gone == 36)) {
-            playSound(FjordLife.AGROUND.get(), 1, gone == 0 ? 1 : 1.2F);
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()), getX(), getY() + 0.1, getZ(), 12, 0.5, 0.1, 0.5, 0.05);
+        } else if (act == AGROUND && (gone == 5 || gone == 29 || gone == 44)) {
+            playSound(FjordLife.AGROUND.get(), 1, gone == 5 ? 1 : 1.2F);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()), getX() + side(1).x * 0.5, getY() + 0.1, getZ() + side(1).z * 0.5, 20, 0.4, 0.1, 0.4, 0.05);
         }
     }
 
@@ -155,6 +156,18 @@ public class Figurehead extends WildMonster {
     private Vec3 side(int which) {
         Vec3 ahead = ahead();
         return new Vec3(ahead.z, 0, -ahead.x).scale(which);
+    }
+
+    /** The water that has come over the rail runs down across the deck, as fast as whoever has no hold: one sees which way it heels, and what it is that takes them along. */
+    private void sweep(ServerLevel level, Vec3 way, double fast) {
+        for (int k = 0; k < 26; k++) {
+            double far = DECK * Math.sqrt(random.nextDouble()), a = random.nextDouble() * Math.PI * 2;
+            Vec3 at = position().add(Math.cos(a) * far, 0, Math.sin(a) * far);
+            double y = Footing.ground(level, at.x, getY(), at.z, 1, 1);
+            if (Double.isNaN(y)) continue;
+            level.sendParticles(k % 3 == 0 ? ParticleTypes.CLOUD : ParticleTypes.SNOWFLAKE, at.x, y + 0.08, at.z, 0, way.x, 0.03, way.z, fast);
+            if (k % 3 == 0) level.sendParticles(ParticleTypes.SPLASH, at.x, y + 0.1, at.z, 2, 0.2, 0, 0.2, 0.1);
+        }
     }
 
     /** Whoever stands on the deck and has no hold goes where it goes; but not over an edge and not into the water. Whoever is in the air at that moment feels nothing of it. */

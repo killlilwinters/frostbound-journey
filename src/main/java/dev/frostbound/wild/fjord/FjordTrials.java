@@ -38,6 +38,8 @@ public final class FjordTrials {
         tests.register("wild_fjord_show_no_way", () -> FjordTrials::noWay);
         tests.register("wild_fjord_show_broken_off", () -> FjordTrials::brokenOff);
         tests.register("wild_fjord_ticket", () -> FjordTrials::ticket);
+        tests.register("wild_fjord_seats", () -> FjordTrials::seats);
+        tests.register("wild_fjord_snow", () -> FjordTrials::snow);
         tests.register("wild_fjord_song_sweeps", () -> FjordTrials::sweeps);
         tests.register("wild_fjord_song_holds", () -> FjordTrials::holds);
         tests.register("wild_fjord_song_wall", () -> FjordTrials::wall);
@@ -109,6 +111,38 @@ public final class FjordTrials {
         WildTests.floor(t, Blocks.PACKED_ICE);
         for (int z = 1; z < 14; z++) for (int y = 2; y <= 5; y++) t.setBlock(new BlockPos(10, y, z), Blocks.STONE);
         never(t, seals(t, 5, 7, 12, 7).getFirst());
+    }
+
+    /** Wherever they come from, no two of them have to cross on the way to their seats. */
+    private static void seats(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        List<BosunSeal> all = seals(t, 4, 7, 9, 3, 11, 7, 11, 12, 6, 12);
+        BosunSeal bosun = all.getFirst();
+        t.startSequence()
+            .thenWaitUntil(() -> pipes(t, bosun))
+            .thenExecute(() -> {
+                List<BosunSeal> crowd = bosun.show.crowd;
+                t.assertTrue(crowd.size() == 4 && new java.util.HashSet<>(crowd).size() == 4, "Somebody has no seat, or two");
+                for (int a = 0; a < crowd.size(); a++) for (int b = 0; b < a; b++) {
+                    Vec3 p = crowd.get(a).position(), q = bosun.show.seat(a), u = crowd.get(b).position(), v = bosun.show.seat(b);
+                    t.assertFalse(side(p, q, u) * side(p, q, v) < 0 && side(u, v, p) * side(u, v, q) < 0, "Two of them cross");
+                }
+            })
+            .thenSucceed();
+    }
+
+    /** On which side of the line from a to b? */
+    private static double side(Vec3 a, Vec3 b, Vec3 c) { return (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x); }
+
+    /** Half of it is ice and half of it snow: it hides nothing in the ice. */
+    private static void snow(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        for (int x = 1; x <= 6; x++) for (int z = 1; z <= 13; z++) t.setBlock(new BlockPos(x, 1, z), Blocks.SNOW_BLOCK);
+        BosunSeal bosun = seals(t, 10, 7, 12, 7, 12, 9).getFirst();
+        t.startSequence()
+            .thenWaitUntil(() -> pipes(t, bosun))
+            .thenExecute(() -> t.assertTrue(t.getLevel().getBlockState(BlockPos.containing(bosun.show.stage.add(bosun.show.front.scale(1.1)).add(0, -0.5, 0))).is(Blocks.SNOW_BLOCK), "It digs in the ice"))
+            .thenSucceed();
     }
 
     private static Player withFloat(GameTestHelper t) {
