@@ -2,6 +2,7 @@ package dev.frostbound.wild.waxwood;
 
 import dev.frostbound.wild.Act;
 import dev.frostbound.wild.Blows;
+import dev.frostbound.wild.Errand;
 import dev.frostbound.wild.WildMonster;
 import dev.frostbound.wild.tinsel.Footing;
 import net.minecraft.core.BlockPos;
@@ -28,13 +29,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * It was his round, every evening at ten: all of them out, except the nine for the harbor. He is still on it, and has forgotten the nine. Each light that he puts out burns on in his lamp, and he grows with it; and then he
- * takes the cone off its hook and claps it over somebody, as if they were a candle too.
+ * takes the cone off its hook and claps it over somebody, as if they were a candle too. For as long as it stands there he leans toward it with his whole weight, and points the pole at it, and what comes out of the wick of
+ * a candle that has been put out runs from the one to the other.
  *
  * <p>What he has taken can be had back. Every light that is lit again, and every new one before his nose, makes him smaller, hurts him and spoils whatever he is about. What nobody lights again comes back by itself:
  * {@link Snuffed} keeps the list.
  */
 public class TheSnuffer extends WildMonster {
-    static final Act SWEEP = Act.still("attack.sweep", 16), SNUFF = Act.still("attack.snuff", 34), FLING = Act.still("attack.fling", 20), PRESS = Act.looping("attack.press", 160, true), FETCH = Act.still("attack.fetch", 14),
+    static final Act SWEEP = Act.still("attack.sweep", 16), SNUFF = Act.still("attack.snuff", 38), FLING = Act.still("attack.fling", 20), PRESS = Act.looping("attack.press", 160, true), FETCH = Act.still("attack.fetch", 20),
         MISSED = Act.still("misc.missed", 44), RECOIL = Act.still("misc.recoil", 28);
     /** So many lights fit into his lamp. */
     static final int MOST = 5;
@@ -167,9 +169,12 @@ public class TheSnuffer extends WildMonster {
     // ------------------------------------------------------------------------- the bell
     /** Where it leaves the hook, and where it comes back to it: he holds the pole out for it. */
     Vec3 hook(boolean leaves) {
-        Vec3 out = Vec3.directionFromRotation(0, yBodyRot).scale(leaves ? 2.4 : 1.3).add(Vec3.directionFromRotation(0, yBodyRot + 90).scale(0.35));
-        return position().add(out.add(0, leaves ? 1.85 : 2.8, 0).scale(getScale()));
+        Vec3 out = Vec3.directionFromRotation(0, yBodyRot).scale(leaves ? 2.45 : 0.92).add(Vec3.directionFromRotation(0, yBodyRot + 90).scale(0.35));
+        return position().add(out.add(0, leaves ? 1.35 : 2.88, 0).scale(getScale()));
     }
+
+    /** The end of the pole while he holds it out toward the bell. */
+    private Vec3 tip() { return position().add(Vec3.directionFromRotation(0, yBodyRot).scale(2.35).add(Vec3.directionFromRotation(0, yBodyRot + 90).scale(0.5)).add(0, 1.6, 0).scale(getScale())); }
 
     @Override
     protected boolean ready(LivingEntity target) {
@@ -233,7 +238,7 @@ public class TheSnuffer extends WildMonster {
                 move(MoverType.SELF, off.normalize().scale(Math.clamp(wrong, -0.12, 0.12)));
             }
             if (gone == 2) playSound(WaxwoodLife.RAISE.get(), 0.7F, 1);
-            if (gone == 14) take(level);
+            if (gone == 18) take(level);
         } else if (act == FLING) {
             LivingEntity target = getTarget();
             if (target != null && gone < 15) {
@@ -242,6 +247,13 @@ public class TheSnuffer extends WildMonster {
             }
             if (gone == 0) playSound(WaxwoodLife.RAISE.get(), 1.2F, 0.8F);
             if (gone == 15) fling(level);
+        } else if (act == PRESS && bell != null) {
+            Errand.turn(this, bell.position());
+            if (gone % 2 == 0 && (bell.state() == SnufferBell.SHUT || bell.state() == SnufferBell.LIFTED)) {
+                Vec3 from = tip(), way = bell.position().add(0, 2.4, 0).subtract(from);
+                Vec3 at = from.add(way.scale((gone / 2 % 9 + random.nextDouble()) / 9));
+                level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 0, way.x, way.y, way.z, 0.02);
+            }
         }
     }
 

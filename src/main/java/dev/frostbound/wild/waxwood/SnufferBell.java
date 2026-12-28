@@ -49,15 +49,15 @@ import org.jspecify.annotations.Nullable;
 public class SnufferBell extends Entity implements GeoEntity {
     static final int FLY = 0, HOVER = 1, FALL = 2, SHUT = 3, LIFTED = 4, BACK = 5;
     /** How long each part takes, and for how long it holds somebody at most. */
-    static final int FLIGHT = 8, HANGS = 16, FOLLOWS = 8, FALLS = 5, HOLDS = 80, EMPTY = 60;
+    static final int FLIGHT = 9, RETURN = 12, HANGS = 16, FOLLOWS = 8, FALLS = 5, HOLDS = 80, EMPTY = 60;
     static final int KNOCKS = 5, HEAVES = 20;
     /** How high it hangs, how much room that takes, and how far from its middle one is caught. */
     static final double HIGH = 2.3, ROOM = 3.4, WIDE = 0.75;
     private static final double FASTER = 0.22;
     private static final Identifier UNDER = Frostbound.id("under_the_bell");
-    private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(SnufferBell.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(SnufferBell.class, EntityDataSerializers.INT), KNOCKED = SynchedEntityData.defineId(SnufferBell.class, EntityDataSerializers.INT);
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("misc.idle"), FALLING = RawAnimation.begin().thenLoop("misc.fall"), DOWN = RawAnimation.begin().thenPlayAndHold("misc.shut"),
-        TILTED = RawAnimation.begin().thenLoop("misc.lifted");
+        TILTED = RawAnimation.begin().thenPlayAndHold("misc.lifted"), JUMPS = RawAnimation.begin().thenPlayAndHold("misc.knock");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private final List<LivingEntity> held = new ArrayList<>();
@@ -65,7 +65,7 @@ public class SnufferBell extends Entity implements GeoEntity {
     private @Nullable LivingEntity victim;
     private Vec3 from = Vec3.ZERO;
     private double ground;
-    private int gone, downFor, knocks, heaves;
+    private int gone, downFor, heaves, shown;
     private int seen = -1;
 
     public SnufferBell(EntityType<? extends SnufferBell> type, Level level) { super(type, level); }
@@ -79,7 +79,11 @@ public class SnufferBell extends Entity implements GeoEntity {
         setYRot(owner.getYRot());
     }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(STATE, FLY); }
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder data) {
+        data.define(STATE, FLY);
+        data.define(KNOCKED, 0);
+    }
 
     int state() { return entityData.get(STATE); }
     List<LivingEntity> held() { return held; }
@@ -137,9 +141,9 @@ public class SnufferBell extends Entity implements GeoEntity {
             }
             case SHUT, LIFTED -> press(level);
             default -> {
-                Vec3 home = owner.hook(false);
-                setPos(from.lerp(home, Math.min(1, gone / (double) FLIGHT)).add(0, 0.8 * Math.sin(Math.PI * Math.min(1, gone / (double) FLIGHT)), 0));
-                if (gone >= FLIGHT) {
+                double t = eased(Math.min(1, gone / (float) RETURN));                                              // up from the ground, over in a bow, and gently onto the hook
+                setPos(from.lerp(owner.hook(false), t).add(0, 0.8 * Math.sin(Math.PI * t), 0));
+                if (gone >= RETURN) {
                     TheSnuffer to = owner;
                     discard();
                     to.fetched();
@@ -147,6 +151,9 @@ public class SnufferBell extends Entity implements GeoEntity {
             }
         }
     }
+
+    /** Slow at both ends. */
+    static float eased(float t) { return t * t * (3 - 2 * t); }
 
     private boolean lost(ServerLevel level) { return victim == null || !victim.isAlive() || victim.isRemoved() || victim.level() != level || victim.distanceToSqr(this) > 144; }
 
@@ -157,6 +164,7 @@ public class SnufferBell extends Entity implements GeoEntity {
             return;
         }
         double t = Math.min(1, gone / (double) FLIGHT);
+        t = t * (1.8 - 0.8 * t);                                                                                   // flung with all his strength, and slower when it is there
         setPos(from.lerp(new Vec3(victim.getX(), y + HIGH, victim.getZ()), t).add(0, 0.9 * Math.sin(Math.PI * t), 0));
         if (gone < FLIGHT) return;
         ground = y;
@@ -259,9 +267,11 @@ public class SnufferBell extends Entity implements GeoEntity {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (held.isEmpty() || source.getEntity() instanceof LivingEntity one && Blows.ownSide(one)) return false;
-        playSound(WaxwoodLife.KNOCK.get(), 1, 0.8F + 0.1F * knocks);
+        int knocks = entityData.get(KNOCKED) + 1;
+        entityData.set(KNOCKED, knocks);
+        playSound(WaxwoodLife.KNOCK.get(), 1, 0.7F + 0.1F * knocks);
         level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 1.2, getZ(), 6, 0.6, 0.5, 0.6, 0.05);
-        if (!(source.getEntity() instanceof LivingEntity one) || !held.contains(one) || ++knocks >= KNOCKS) back(true);
+        if (!(source.getEntity() instanceof LivingEntity one) || !held.contains(one) || knocks >= KNOCKS) back(true);
         return true;
     }
 
@@ -282,12 +292,19 @@ public class SnufferBell extends Entity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<SnufferBell>("bell", 0, test -> test.setAndContinue(switch (state()) {
-            case SHUT -> DOWN;
-            case LIFTED -> TILTED;
-            case FALL, FLY -> FALLING;
-            default -> IDLE;
-        })));
+        controllers.add(new AnimationController<SnufferBell>("bell", 0, test -> {
+            int knocks = entityData.get(KNOCKED);
+            if (knocks != shown) {                                                                                 // every knock makes it jump again
+                shown = knocks;
+                if (test.isCurrentAnimation(JUMPS)) test.controller().setTimelineTime(0);
+            }
+            return test.setAndContinue(switch (state()) {
+                case SHUT -> knocks > 0 ? JUMPS : DOWN;
+                case LIFTED -> TILTED;
+                case FALL, FLY -> FALLING;
+                default -> IDLE;
+            });
+        }));
     }
 
     @Override public AnimatableInstanceCache getAnimatableInstanceCache() { return geoCache; }

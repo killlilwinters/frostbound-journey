@@ -645,9 +645,13 @@ def _(g): quadruped(g)
 
 
 # Which clips leave the gait running: all of them but the acts it stands still for; those who drop it for every act they have say so here.
-EVERY_ACT = {'bookworm', 'muff_bee', 'truffle_pig', 'mallow_bear', 'fiddle_cricket', 'frozen_prima', 'postal_owl', 'lantern_squirrel', 'keg_dog', 'wick_mouse', 'coverlet', 'wish_hart'}
+EVERY_ACT = {'bookworm', 'muff_bee', 'truffle_pig', 'mallow_bear', 'fiddle_cricket', 'frozen_prima', 'postal_owl', 'lantern_squirrel', 'keg_dog', 'coverlet', 'wish_hart'}
 ALWAYS = {'crookback', 'cane_crane', 'the_starless', 'geode_tortoise', 'prism', 'bosun_seal', 'the_figurehead', 'serac', 'tall_tale', 'the_orrery', 'sugar_glider', 'carder', 'bauble_hermit', 'patchwork_lamb', 'hollow_caroler',
           'trace_hound', 'parcel_goose', 'jackalope', 'the_stranger', 'the_unset', 'waffle_golem', 'stale_man', 'the_unanswered', 'rimecracker'}
+# And those whose feet move in some of the acts they stand for: they are shifted about in them. Named are the clips that have the legs to themselves.
+OFF_ITS_FEET = {'toboggan_penguin': {'misc.' + w for w in ('flop', 'slide', 'rise', 'slip', 'slide_back', 'rise_back', 'bowled')}}
+# And acts one stands still for but begins with a step.
+WITH_A_STEP = {'misc.sniff', 'attack.snuff', 'attack.fling'}
 ACT = re.compile(r'Act\.(still|moving|looping)\("([^"]+)",[^;]*?(true|false)?\)')
 
 
@@ -668,10 +672,11 @@ def main():
             if bone not in bones: print(mob, 'has no bone', bone)
         row = {'bones': {bone: {what: [v.s if isinstance(v, X) else v for v in values] for what, values in kinds.items()} for bone, kinds in g.bones.items()}}
         if fast: row['speed'] = round(float(fast.group(1)) ** 2 * 43.2, 2)            # what the game makes of it on plain ground, in blocks a second
-        if mob not in ALWAYS and g.bones:
+        if mob in OFF_ITS_FEET: row['clips'] = [c for c in clips if c not in OFF_ITS_FEET[mob]]
+        elif mob not in ALWAYS and g.bones:
             acts = {}
             for m in ACT.finditer(text): acts[m.group(2)] = m.group(1) == 'still' or m.group(3) == 'true'
-            row['clips'] = [c for c in clips if c not in acts or mob not in EVERY_ACT and not acts[c]]
+            row['clips'] = [c for c in clips if c not in acts or mob not in EVERY_ACT and not acts[c] or mob in ('wick_mouse', 'the_snuffer') and c in WITH_A_STEP]
         out[mob] = row
     longest = max(len(s) for r in out.values() for b in r['bones'].values() for v in b.values() for s in v if isinstance(s, str))
     path = ROOT / 'tools/mobs/wild/gaits.json'
