@@ -132,6 +132,16 @@ public class GeodeTortoise extends WildAnimal {
         return 7;
     }
 
+    /** As long as it looks at itself and shows itself there has to be ice to do it in. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        if (act != GAZE && act != OPEN && act != POSE) return true;
+        BlockPos under = BlockPos.containing(getX(), getY() - 0.5, getZ());
+        for (BlockPos p : BlockPos.betweenClosed(under.offset(-1, 0, -1), under.offset(1, 0, 1))) if (stage(level, p)) return true;
+        return false;
+    }
+
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         if (act == OPEN) {

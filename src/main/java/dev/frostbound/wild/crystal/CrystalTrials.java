@@ -26,6 +26,8 @@ public final class CrystalTrials {
     public static void register(DeferredRegister<Consumer<GameTestHelper>> tests) {
         tests.register("wild_crystal_mirror", () -> CrystalTrials::mirror);
         tests.register("wild_crystal_mirror_no_way", () -> CrystalTrials::mirrorNoWay);
+        tests.register("wild_crystal_mirror_gone", () -> CrystalTrials::mirrorGone);
+        tests.register("wild_crystal_light_nobody", () -> CrystalTrials::lightNobody);
         tests.register("wild_crystal_robbed", () -> CrystalTrials::robbed);
         tests.register("wild_crystal_light_hits", () -> CrystalTrials::lightHits);
         tests.register("wild_crystal_light_between", () -> CrystalTrials::lightBetween);
@@ -76,6 +78,21 @@ public final class CrystalTrials {
             .thenExecute(() -> t.assertFalse(it.perform(t.getLevel()), "It thinks it can walk through glass"))
             .thenIdle(40)
             .thenExecute(() -> t.assertFalse(it.acts().busy() || it.errand().busy(), "It plays its scene all the same"))
+            .thenSucceed();
+    }
+
+    /** The ice is broken away in the middle of it. */
+    private static void mirrorGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.STONE);
+        ice(t, 5, 9, 5, 9);
+        GeodeTortoise it = t.spawn(CrystalLife.GEODE_TORTOISE.get(), new BlockPos(7, 2, 7));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.onGround(), "It hangs in the air"))
+            .thenExecute(() -> t.assertTrue(it.perform(t.getLevel()), "It does not want to"))
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(GeodeTortoise.POSE), "It never opens"))
+            .thenExecute(() -> { for (int x = 5; x <= 9; x++) for (int z = 5; z <= 9; z++) t.setBlock(new BlockPos(x, 1, z), Blocks.STONE); })
+            .thenIdle(10)
+            .thenExecute(() -> t.assertFalse(it.acts().busy(), "It looks at itself in stone"))
             .thenSucceed();
     }
 
@@ -184,10 +201,31 @@ public final class CrystalTrials {
             .thenWaitUntil(() -> begin(t, it, victim, 1))
             .thenWaitUntil(() -> aimed(t, it))
             .thenExecute(() -> t.getLevel().destroyBlock(it.light().way().getFirst(), false))
-            .thenIdle(3)
-            .thenExecute(() -> t.assertTrue(it.light().isBroken() && it.light().cutAt() == 0 && it.light().rays().size() == 1, "It does not miss its crystal"))
-            .thenWaitUntil(() -> done(t, it))
+            .thenWaitUntil(() -> t.assertTrue(it.light() != null && it.light().isBroken() && it.light().cutAt() == 0 && it.light().rays().size() == 1, "It does not miss its crystal"))
+            .thenIdle(8)
+            .thenExecute(() -> {
+                done(t, it);
+                t.assertTrue(it.acts().is(Prism.GATHER) && all(t, PrismRay.class).isEmpty(), "It goes on without a crystal");
+            })
+            .thenIdle(10)
+            .thenExecute(() -> dark(t))
             .thenExecute(() -> t.assertTrue(victim.getHealth() == 20, "It burns without a crystal: " + (20 - victim.getHealth())))
+            .thenSucceed();
+    }
+
+    /** Whoever it was meant for is gone. */
+    private static void lightNobody(GameTestHelper t) {
+        WildTests.floor(t, Blocks.STONE);
+        LivingEntity victim = victim(t);
+        Prism it = prism(t);
+        t.startSequence()
+            .thenWaitUntil(() -> begin(t, it, victim, 0))
+            .thenWaitUntil(() -> aimed(t, it))
+            .thenExecute(victim::discard)
+            .thenIdle(10)
+            .thenExecute(() -> done(t, it))
+            .thenIdle(10)
+            .thenExecute(() -> dark(t))
             .thenSucceed();
     }
 

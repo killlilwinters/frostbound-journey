@@ -353,7 +353,8 @@ def lens():
 ITEMS = {'chandelier_lens': dict(name='Chandelier Lens', picture=lens, desc='It still looks for the light it used to break')}
 WORDS = {'entity.frostbound.prism_facet': 'Lens', 'entity.frostbound.prism_ray': 'Light'}
 SEEN = dict(id='inner_values', title='Inner Values', text='Be there when a Geode Tortoise opens up in front of the mirror', icon='gold_solstice_shard')
-TESTS = {'wild_crystal_mirror': 1200, 'wild_crystal_mirror_no_way': 200, 'wild_crystal_robbed': 700, 'wild_crystal_light_hits': 300, 'wild_crystal_light_between': 300, 'wild_crystal_light_cut': 300, 'wild_crystal_light_turned': 300,
+TESTS = {'wild_crystal_mirror_gone': 900, 'wild_crystal_light_nobody': 300,
+         'wild_crystal_mirror': 1200, 'wild_crystal_mirror_no_way': 200, 'wild_crystal_robbed': 700, 'wild_crystal_light_hits': 300, 'wild_crystal_light_between': 300, 'wild_crystal_light_cut': 300, 'wild_crystal_light_turned': 300,
          'wild_crystal_light_dies': 300}
 
 

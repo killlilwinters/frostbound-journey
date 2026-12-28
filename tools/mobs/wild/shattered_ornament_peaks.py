@@ -536,7 +536,8 @@ ITEMS = {
 }
 WORDS = {'entity.frostbound.hermit_bauble': 'Empty Bauble'}
 SEEN = dict(id='fair_exchange', title='Fair Exchange', text='Watch two Bauble Hermits swap their baubles, and both of them look back', icon='gold_ornament_glass')
-TESTS = {'wild_ornament_swap': 1500, 'wild_ornament_swap_no_way': 200, 'wild_ornament_swap_broken_off': 1500, 'wild_ornament_ring_hits': 400, 'wild_ornament_ring_way_out': 400, 'wild_ornament_ring_found_out': 700}
+TESTS = {'wild_ornament_swap_bauble_gone': 1500, 'wild_ornament_swap_place_gone': 900, 'wild_ornament_ring_nobody': 400, 'wild_ornament_ring_floor_gone': 400,
+         'wild_ornament_swap': 1500, 'wild_ornament_swap_no_way': 200, 'wild_ornament_swap_broken_off': 1500, 'wild_ornament_ring_hits': 400, 'wild_ornament_ring_way_out': 400, 'wild_ornament_ring_found_out': 700}
 
 
 def make():

@@ -148,6 +148,12 @@ public class BaubleHermit extends WildAnimal {
         if (swap != null) swap.end();
     }
 
+    /** A level place for two, and the bauble it is after: somebody may have broken it. Then it is over for both, and whoever has nothing on looks for another one. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        return super.goesOn(level, act, gone) && (act != IN || wanted == null || !wanted.isRemoved()) && (swap == null || swap.stands(level));
+    }
+
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
@@ -167,6 +173,7 @@ public class BaubleHermit extends WildAnimal {
         private static final int CROSS = 6, DRESS = 7, PART = 9;
 
         private final BaubleHermit[] both;
+        private final BlockPos place;
         private final Vec3[] spots = new Vec3[2], beside = new Vec3[2], before = new Vec3[2];
         private final float[] yaws = new float[2];
         private final HermitBauble[] left = new HermitBauble[2];
@@ -175,6 +182,7 @@ public class BaubleHermit extends WildAnimal {
 
         Swap(BaubleHermit one, BaubleHermit other, Vec3 middle, Direction way) {
             both = new BaubleHermit[] {one, other};
+            place = BlockPos.containing(middle);
             for (int k = 0; k < 2; k++) {
                 Direction to = k == 0 ? way : way.getOpposite();
                 spots[k] = middle.relative(to, -APART);
@@ -200,6 +208,12 @@ public class BaubleHermit extends WildAnimal {
             return true;
         }
 
+        /** Is their place still as it was, and is there still a bauble for whoever has nothing on? */
+        boolean stands(ServerLevel level) {
+            for (int k = 0; k < 2; k++) if (left[k] != null && left[k].isRemoved() && both[1 - k].isBare()) return false;
+            return part >= PART || level(level, place);
+        }
+
         void tick(ServerLevel level, BaubleHermit asks) {
             for (BaubleHermit h : both) {
                 if (h.isAlive() && !h.isRemoved() && h.swap == this) continue;
@@ -209,6 +223,10 @@ public class BaubleHermit extends WildAnimal {
             if (asks != both[0]) return;
             clock++;
             Act[] now = part < 0 ? null : PARTS[part];
+            if (part == CROSS && !stands(level)) {
+                end();
+                return;
+            }
             if (now == null) {
                 for (int k = 0; k < 2; k++) if (here[k]) wait(k);
                 if (here[0] && here[1]) next(level);

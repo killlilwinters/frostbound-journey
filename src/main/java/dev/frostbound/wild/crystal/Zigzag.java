@@ -57,6 +57,7 @@ final class Zigzag {
     private @Nullable Entity turner;
     private boolean over, broken;
     private int cut = -1;
+    private long since;
 
     private Zigzag(Prism prism, Vec3 lens, List<BlockPos> crystals) {
         this.prism = prism;
@@ -65,6 +66,9 @@ final class Zigzag {
     }
 
     boolean isOver() { return over; }
+
+    /** Has it been going astray for long enough to be seen? */
+    boolean isLost(ServerLevel level) { return broken && level.getGameTime() - since >= 3; }
 
     int crystals() { return crystals.size(); }
 
@@ -219,6 +223,7 @@ final class Zigzag {
         for (int k = 0; k < crystals.size(); k++) {
             if (crystal(level.getBlockState(crystals.get(k)))) continue;
             broken = true;
+            since = level.getGameTime();
             cut = k;
             PrismRay last = white.get(k);
             if (last != null) last.end(clip(level, last.position(), last.position().add(last.to().normalize().scale(FAR * 1.5)), prism).getLocation());

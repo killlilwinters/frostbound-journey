@@ -113,6 +113,25 @@ public class TheShattered extends WildMonster {
         } else if (ring != null) ring.tick(level, act, gone);
     }
 
+    /** There has to be somebody it is meant for: in the ring, or at least near it. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        if (act == SPLIT) return near(position(), 14);
+        return ring == null || act == CLOSE || ring.holds() || near(middle, MirrorRing.RADIUS + 2.5);
+    }
+
+    private boolean near(Vec3 at, double far) {
+        LivingEntity target = getTarget();
+        return target != null && target.isAlive() && target.level() == level() && target.distanceToSqr(at) < far * far;
+    }
+
+    /** Nobody is left to play this with: it is one again. */
+    @Override
+    protected void letItBe() {
+        if (ring != null && !isImage() && level() instanceof ServerLevel level) ring.dissolve(level);
+    }
+
     @Override
     public void onActEnd(ServerLevel level, Act act) {
         if (act == SPLIT) {

@@ -62,6 +62,9 @@ final class MirrorRing {
 
     TheShattered real() { return real; }
 
+    /** Is anybody in it? */
+    boolean holds() { return !inside.isEmpty(); }
+
     // ------------------------------------------------------------------------- where they stand
     /** Those of the five places that are free: ground under it, room for it, and nothing between it and the middle. */
     static List<Vec3> places(ServerLevel level, TheShattered one, Vec3 middle, double turned) {
@@ -126,6 +129,7 @@ final class MirrorRing {
 
     void tick(ServerLevel level, Act act, int gone) {
         if (over) return;
+        if (gone % 4 == 0) firm(level);
         if (act == TheShattered.RISE) {
             if (gone == HIDDEN) for (TheShattered one : all) if (one != null) one.setInvisible(false);
         } else if (act != TheShattered.CLOSE) {
@@ -147,6 +151,15 @@ final class MirrorRing {
             if (gone == STRIKE) strike(level);
         }
         mirrors(level);
+    }
+
+    /** A picture hangs on nothing. Where its floor is gone, or something is put before it, it breaks, and there is a way out. */
+    private void firm(ServerLevel level) {
+        for (int k = 0; k < COUNT; k++) {
+            TheShattered one = all[k];
+            if (one == null || one == real || place(level, real, middle, turned + Math.PI * 2 * k / COUNT) != null) continue;
+            shatter(level, one);
+        }
     }
 
     /** Round they go. What stands in a mirror moves the other way in it, and so its feet do as well. */
@@ -191,14 +204,18 @@ final class MirrorRing {
                 continue;
             }
             double far = flat(p.position());
+            if (Math.abs(p.getY() - middle.y) > 3) {
+                inside.remove(id);                                                                                  // over it, or under it
+                continue;
+            }
             if (far < RADIUS + 0.35) continue;
             Vec3 out = p.position().subtract(middle).multiply(1, 0, 1).normalize();
             int near = Math.floorMod(Math.round((float) ((Math.atan2(out.z, out.x) - turned) / (Math.PI * 2) * COUNT)), COUNT);
             Vec3 in = middle.subtract(out.scale(RADIUS - 0.7));
             Vec3 to = new Vec3(in.x, p.getY(), in.z);
             AABB there = p.getBoundingBox().move(to.subtract(p.position()));
-            if (far > RADIUS + 2.5 || Math.abs(p.getY() - middle.y) > 3 || all[near] == null || !level.noCollision(p, there)) {
-                inside.remove(id);                                                                                  // out, over it, or through where one was broken
+            if (far > RADIUS + 2.5 || all[near] == null || !level.noCollision(p, there)) {
+                inside.remove(id);                                                                                  // out, or through where one was broken
                 continue;
             }
             cloud(level, p.position().add(0, 0.4, 0), 8);
@@ -210,11 +227,15 @@ final class MirrorRing {
 
     /** One that was only glass. It cuts whoever has struck it with their own hand. */
     void burst(ServerLevel level, TheShattered image, Entity by) {
+        shatter(level, image);
+        if (by instanceof LivingEntity one && one.distanceToSqr(image) < 12 && Blows.victim(real, one)) wound(level, one, CUT);
+    }
+
+    private void shatter(ServerLevel level, TheShattered image) {
         for (int k = 0; k < COUNT; k++) if (all[k] == image) all[k] = null;
         cloud(level, image.position(), 34);
         image.playSound(OrnamentLife.SHATTER.get(), 1.0F, 1.3F);
         image.discard();
-        if (by instanceof LivingEntity one && one.distanceToSqr(image) < 12 && Blows.victim(real, one)) wound(level, one, CUT);
     }
 
     private void wound(ServerLevel level, LivingEntity who, double much) {

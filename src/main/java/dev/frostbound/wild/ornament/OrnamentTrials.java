@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -21,6 +22,10 @@ public final class OrnamentTrials {
         tests.register("wild_ornament_swap", () -> OrnamentTrials::swap);
         tests.register("wild_ornament_swap_no_way", () -> OrnamentTrials::swapNoWay);
         tests.register("wild_ornament_swap_broken_off", () -> OrnamentTrials::swapBrokenOff);
+        tests.register("wild_ornament_swap_bauble_gone", () -> OrnamentTrials::swapBaubleGone);
+        tests.register("wild_ornament_swap_place_gone", () -> OrnamentTrials::swapPlaceGone);
+        tests.register("wild_ornament_ring_nobody", () -> OrnamentTrials::ringNobody);
+        tests.register("wild_ornament_ring_floor_gone", () -> OrnamentTrials::ringFloorGone);
         tests.register("wild_ornament_ring_hits", () -> OrnamentTrials::ringHits);
         tests.register("wild_ornament_ring_way_out", () -> OrnamentTrials::ringWayOut);
         tests.register("wild_ornament_ring_found_out", () -> OrnamentTrials::ringFoundOut);
@@ -93,6 +98,34 @@ public final class OrnamentTrials {
             .thenSucceed();
     }
 
+    /** Somebody breaks one of the two baubles while nobody is in it. That is no swap any more, and in the end both have something on again. */
+    private static void swapBaubleGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        BaubleHermit one = hermit(t, 5, Bauble.GREEN), other = hermit(t, 9, Bauble.PINK);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround() && other.onGround(), "They hang in the air"))
+            .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "They do not find each other"))
+            .thenWaitUntil(() -> t.assertTrue(one.isBare() && other.isBare() && one.acts().is(BaubleHermit.BASHFUL), "They do not get out"))
+            .thenExecute(() -> all(t, HermitBauble.class).getFirst().hurtServer(t.getLevel(), t.getLevel().damageSources().playerAttack(t.makeMockPlayer(GameType.SURVIVAL)), 1))
+            .thenIdle(10)
+            .thenExecute(() -> t.assertFalse(one.swapping() || other.swapping() || one.acts().is(BaubleHermit.BASHFUL) || other.acts().is(BaubleHermit.BASHFUL), "They swap what is not there"))
+            .thenWaitUntil(() -> t.assertTrue(!one.isBare() && !other.isBare() && all(t, HermitBauble.class).isEmpty(), "Somebody still has nothing on"))
+            .thenSucceed();
+    }
+
+    private static void swapPlaceGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        BaubleHermit one = hermit(t, 5, Bauble.GREEN), other = hermit(t, 9, Bauble.PINK);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround() && other.onGround(), "They hang in the air"))
+            .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "They do not find each other"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(BaubleHermit.TAP), "They do not begin"))
+            .thenExecute(() -> t.getLevel().destroyBlock(one.getOnPos(), false))
+            .thenIdle(10)
+            .thenExecute(() -> t.assertFalse(one.swapping() || other.swapping() || one.acts().busy() || other.acts().busy(), "They go on over a hole"))
+            .thenSucceed();
+    }
+
     // ------------------------------------------------------------------------- the ring
     private static ServerPlayer player(GameTestHelper t) {
         ServerPlayer p = CitadelTests.fighter(t, t.absoluteVec(new Vec3(7.5, 2, 7.5)));
@@ -154,6 +187,41 @@ public final class OrnamentTrials {
             .thenWaitUntil(() -> t.assertTrue(it.ring() == null, "The ring stays for ever"))
             .thenExecute(() -> {
                 t.assertTrue(p.getHealth() == 20, "Not even at the edge is one safe: " + (20 - p.getHealth()));
+                CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
+
+    /** Whoever it was meant for is far away. */
+    private static void ringNobody(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        ServerPlayer p = player(t);
+        TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
+        t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
+            .thenWaitUntil(() -> t.assertTrue(it.circles() && it.acts().gone() > 8, "No ring"))
+            .thenExecute(() -> p.setPos(t.absoluteVec(new Vec3(7.5, 2, 7.5)).add(0, 12, 0)))
+            .thenIdle(10)
+            .thenExecute(() -> {
+                t.assertTrue(it.ring() == null && !it.circles() && images(t).isEmpty() && !it.isInvisible(), "It goes round nobody");
+                CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
+
+    /** No picture hangs over a hole, and where it was there is a way out. */
+    private static void ringFloorGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        ServerPlayer p = player(t);
+        TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
+        t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
+            .thenWaitUntil(() -> t.assertTrue(it.circles() && it.acts().gone() > 8, "No ring"))
+            .thenExecute(() -> {
+                BlockPos under = images(t).getFirst().getOnPos();
+                for (BlockPos q : BlockPos.betweenClosed(under.offset(-1, -3, -1), under.offset(1, 0, 1))) t.getLevel().setBlockAndUpdate(q, Blocks.AIR.defaultBlockState());
+            })
+            .thenIdle(10)
+            .thenExecute(() -> {
+                t.assertTrue(images(t).size() < 4 && images(t).stream().noneMatch(i -> t.getLevel().noCollision(i, i.getBoundingBox().move(0, -0.2, 0))), "A picture hangs in the air");
                 CitadelTests.leave(p);
             })
             .thenSucceed();

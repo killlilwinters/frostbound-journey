@@ -98,6 +98,22 @@ public class Prism extends WildMonster {
         return true;
     }
 
+    /** Somebody to send its light to, and every crystal on the way. Broken, the light goes astray for a moment, and then it goes out. While it is dazed it may fall as far as it likes. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (act == DAZED) return true;
+        if (act != FOCUS && act != BURN) return super.goesOn(level, act, gone);
+        LivingEntity target = getTarget();
+        return light != null && !light.isLost(level) && target != null && target.isAlive() && target.level() == level;
+    }
+
+    /** Its lenses are still out there: it takes them back. */
+    @Override
+    public void brokenOff(ServerLevel level, Act act) {
+        put(level);
+        if (act == FOCUS || act == BURN) acts().start(GATHER);
+    }
+
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         LivingEntity target = getTarget();
