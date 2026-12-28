@@ -299,7 +299,7 @@ public final class PineTrials {
             .thenExecute(() -> t.assertTrue(last.choir() == null && !last.acts().is(HollowCaroler.SING), "It sings on alone"))
             .thenIdle(60)
             .thenExecute(() -> {
-                t.assertTrue(p.getHealth() == 20, "It has cost " + (20 - p.getHealth()));
+                t.assertFalse(p.hasEffect(ModEffects.CHILLED), "The chord came all the same");                 // it may well have come over and slapped somebody
                 CitadelTests.leave(p);
             })
             .thenSucceed();

@@ -425,14 +425,14 @@ public final class TundraTrials {
     /** The ground goes from under it while it swings the sack onto its back. Whoever is inside does not fall with it. */
     private static void falls(GameTestHelper t) {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
-        for (int x = 1; x <= 9; x++) for (int z = 4; z <= 10; z++) for (int y = 2; y <= 4; y++) t.setBlock(new BlockPos(x, y, z), Blocks.SNOW_BLOCK);
-        ServerPlayer p = player(t, new Vec3(6.5, 5, 7.5));
-        Sackbearer it = bearer(t, new Vec3(3.5, 5, 7.5));
+        for (int x = 1; x <= 9; x++) for (int z = 4; z <= 10; z++) for (int y = 2; y <= 3; y++) t.setBlock(new BlockPos(x, y, z), Blocks.SNOW_BLOCK);
+        ServerPlayer p = player(t, new Vec3(6.5, 4, 7.5));
+        Sackbearer it = bearer(t, new Vec3(3.5, 4, 7.5));
         catches(t, it, p)
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(Sackbearer.SLING), "It does not shoulder it"))
             .thenExecute(() -> {
                 BlockPos at = it.blockPosition();
-                for (BlockPos b : BlockPos.betweenClosed(at.offset(-1, -3, -1), at.offset(1, -1, 1))) t.getLevel().removeBlock(b, false);
+                for (BlockPos b : BlockPos.betweenClosed(at.offset(-1, -2, -1), at.offset(1, -1, 1))) t.getLevel().removeBlock(b, false);
             })
             .thenIdle(12)
             .thenExecute(() -> {
