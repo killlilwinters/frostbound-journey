@@ -90,7 +90,7 @@
    {"t": 13.528, "yaw": 130.486, "lookPitch": 18},
    {"t": 14.392, "lookPitch": 26, "crouch": true},
    {"t": 15.272, "at": [1.55, 0, -1.25], "lookPitch": 26, "crouch": true},
-   {"t": 15.392, "use": "block", "crouch": false, "lookPitch": -10},
+   {"t": 15.392, "crouch": false, "lookPitch": -10},
    {"t": 15.612, "at": [2.3, 0, -1.95]},
    {"t": 16.292, "use": "none", "lookPitch": 10},
    {"t": 17.792, "lookPitch": 16},
