@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "frostbound:hollow_caroler",
-      "weight": 36,
+      "weight": 48,
       "count": 1
     }
   ]

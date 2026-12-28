@@ -625,7 +625,7 @@ CREATURES = {
         sounds={'hoist': ('Something heavy is lifted', loan('entity.iron_golem.repair', .5, .6), loan('block.wooden_trapdoor.open', .9, .6)), 'throw': ('Globebearer lets go of it', loan('entity.snow_golem.shoot', 1, .5)), 'shake': ('A snow globe is shaken', loan('block.powder_snow.fall', 1, .7), loan('block.glass.step', 1, .6)),
                 'grow': ('Water freezes to glass', loan('block.glass.place', .8, .6), loan('block.amethyst_block.chime', .8, .6)), 'step': ('Straw boots tread', loan('block.grass.step', .7, .7))},
         loot=[drop('minecraft:snowball', 1, 4), drop('minecraft:glass', 0, 1), drop('porters_globe', 1, 1, chance=.08)],
-        spawns=(50, 1, 1), fear=8, tags=['minecraft:undead', 'frostbound:frost_legion'],
+        spawns=(100, 1, 1), fear=8, tags=['minecraft:undead', 'frostbound:frost_legion'],
         egg=('#94866b', [('#7c6f57', 7), ('#aa9d82', 4)], ([
             '................', '......gggg......', '....ggwwgggg....', '....gwgggggg....', '...gggggsgggg...', '...ggsggggggg...', '...ggggggsggg...', '...gsggwwggsg...', '....ggwwwwgg....', '....wwwwwwww....',
             '....bbbbbbbb....', '...dddddddddd...', '...dddddddddd...', '................', '................', '................'], dict(g=PANE[2], w=SNOW[4], s=SNOW[3], b=BRASS[3], d=WOOD[4])))),

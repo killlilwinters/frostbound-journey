@@ -622,7 +622,7 @@ CREATURES = {
         egg=('#685938', [('#85744b', 6), ('#4a4029', 4)], ([
             '.......hh.......', '......hhhh......', '......pppo......', '......pkpo......', '......pppp......', '.......cc.......', '....cccccccc....', '....c.cccc.c....', '......cccc......', '...ggggggggg....', '..ggggggggggg...', '.....bybyb......',
             '.....ybyby......', '....iiiiiii.....', '................', '................'], dict(h='#493b2d', p='#bdb3a5', o='#1d1815', k='#54493f', c='#475359', g='#989fa2', b='#4a4029', y='#9c8b60', i='#9cbac4'))),
-        spawns=(45, 1, 1), fear=8, tags=['frostbound:frost_legion']),
+        spawns=(90, 1, 1), fear=8, tags=['frostbound:frost_legion']),
 }
 _key = CREATURES['frozen_prima']['loot'][2]['entries'][0]
 _rosin = CREATURES['fiddle_cricket']['loot'][1]['entries'][0]

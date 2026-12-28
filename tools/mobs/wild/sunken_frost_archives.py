@@ -721,7 +721,7 @@ CREATURES = {
         egg=('#4a4a42', [('#5a5a50', 6), ('#3a3a34', 4)], ([
             '.....rrrrr......', '....oooooo......', '.....mmmmm......', '...gggggggg.....', '..gggggggg......', '....iiiiii......', '....ikiiki......', '....iiiiii......', '.....pppp...w...', '....uuuuuu.ww...', '....uuyuu..w....', '..dddddddddw....',
             '..dppppppd......', '...iiiiii.......', '................', '................'], dict(r='#6a3634', o='#8d6d3a', m='#4c5b3c', g='#64734d', i='#a7bfc0', k='#0f0f0d', p='#cfc2a0', u='#56402e', y='#a98a50', d='#705846', w='#d2dcda'))),
-        spawns=(50, 1, 1), fear=8, tags=['frostbound:frost_legion']),
+        spawns=(100, 1, 1), fear=8, tags=['frostbound:frost_legion']),
 }
 ITEMS = {}
 WORDS = {

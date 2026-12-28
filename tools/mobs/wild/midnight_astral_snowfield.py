@@ -575,7 +575,7 @@ CREATURES = {
                 'out': ('A star goes out', loan('block.amethyst_cluster.break', 1, .7), loan('block.candle.extinguish', 1, .7)), 'touch': ('A line holds', loan('block.amethyst_block.hit', 1, .6), loan('entity.player.hurt_freeze', .6, 1.2)),
                 'step': ('Footsteps', loan('block.snow.step', .7, .6))},
         loot=[drop('minecraft:paper', 0, 2), drop('minecraft:lapis_lazuli', 0, 2), drop('chartmakers_dividers', 1, 1, chance=.06)],
-        spawns=(60, 1, 1), fear=8, tags=['frostbound:frost_legion', 'minecraft:undead'],
+        spawns=(120, 1, 1), fear=8, tags=['frostbound:frost_legion', 'minecraft:undead'],
         egg=('#41465a', [('#323648', 7), ('#6a7087', 4)], ([
             '................', '................', '.....rrrrrr.....', '....rrrrrrrr....', '....rrhhhhrr....', '....rrhhhhrr....', '....rrhhhhrr....', '....rrhhhhrr....', '.....rrrrrr.....', '................',
             '......b.b.......', '.....b...b......', '.....b...b......', '................', '................', '................'], dict(r=RIME[1], h=HOLLOW[1], b=OLD_BRASS[4])))),

@@ -479,7 +479,7 @@ CREATURES = {
         egg=('#3f3732', [('#50463f', 6), ('#302926', 4)], ([
             '.......bb.......', '......pppp......', '.....pppppp.....', '....pppppppp....', '.....hhhhhh.....', '.....heheeh.....'.replace('heheeh', 'hehheh'), '.....ihhhhi.....', '......iiii......', '...ttttttttt....', '...t.tcct.tt....', '......cccc......', '......cycc......',
             '......cccc......', '......cycc......', '................', '................'], dict(b='#a98d56', p='#7a7669', h='#1c1817', e='#b9a16a', i='#a6bfc6', t='#decda3', c='#302926', y='#a98d56'))),
-        spawns=(55, 1, 1), fear=10, tags=['frostbound:frost_legion']),
+        spawns=(110, 1, 1), fear=10, tags=['frostbound:frost_legion']),
 }
 _round = CREATURES['the_snuffer']['loot'][2]['entries'][0]
 _round['modifier'] = [{'type': 'minecraft:set_name', 'name': {'translate': 'item.frostbound.evening_round'}, 'target': 'item_name'},

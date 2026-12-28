@@ -500,7 +500,7 @@ CREATURES = {
             B, B, '......hhhh......', '......hhhh......', '......gggg......', '....hhhhhhhh....', '.....iiiiii.....', '.....idiidi.....', '.....iiiiii.....', '......iddi......', '.....ggggg......',
                   '.......ggg......', '....pppppppp....',
             '....plplplpp....', B, B], dict(h='#2b2d2c', g='#5f7360', i='#a9b8b4', d='#14181a', p='#cfc6b2', l='#5d564a'))),
-        spawns=(36, 1, 1), fear=10),
+        spawns=(48, 1, 1), fear=10),
 }
 ITEMS = {}
 WORDS = {'item.frostbound.last_carol': 'The Last Carol', 'item.frostbound.last_carol.lore': 'For three voices'}

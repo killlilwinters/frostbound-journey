@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "frostbound:encruster",
-      "weight": 55,
+      "weight": 110,
       "count": 1
     }
   ]

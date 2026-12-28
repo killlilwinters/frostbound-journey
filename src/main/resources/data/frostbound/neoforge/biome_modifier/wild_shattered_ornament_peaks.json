@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "frostbound:the_shattered",
-      "weight": 60,
+      "weight": 120,
       "count": 1
     }
   ]

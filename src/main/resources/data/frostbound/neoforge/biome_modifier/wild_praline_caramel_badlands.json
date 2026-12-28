@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "frostbound:the_stranger",
-      "weight": 45,
+      "weight": 90,
       "count": 1
     }
   ]

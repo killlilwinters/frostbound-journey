@@ -555,7 +555,7 @@ CREATURES = {
             BLANK, '......iiii......', '....iiI..ii.....', BLANK, '................', '....kk....kk....', '....kk....kk....', '....dd....dd....', BLANK, '.....w..ww......',
             '...w......w.....', BLANK, '.......a........', '.....i..........',
             '................', BLANK], dict(i='#c6d9d9', I='#e4eeec', k='#130d0b', d='#2c1e19', w='#bdb5a8', a='#6f5a2c'))),
-        spawns=(60, 1, 2), fear=8),
+        spawns=(120, 1, 2), fear=8),
 }
 ITEMS = {
     'waffle': dict(name='Waffle', picture=waffle_picture),

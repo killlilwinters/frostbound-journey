@@ -498,7 +498,7 @@ CREATURES = {
         sounds={'tick': ('Something ticks', loan('block.note_block.hat', .7, .7)), 'tock': ('Something ticks louder', loan('block.note_block.hat', 1, .5)),
                 'strike': ('Frozen Jack strikes the hour', loan('block.bell.use', 1.6, .5)), 'stuck': ('A hammer has frozen fast', loan('block.glass.hit', .8, .6)),
                 'step': ('Frozen Jack moves on', loan('block.copper.step', .7, .7)), 'ring': ('Somebody rings', loan('block.note_block.bell', .4, .5))},
-        spawns=(60, 1, 1), fear=10,
+        spawns=(120, 1, 1), fear=10,
         loot=[drop('clockwork_scrap', 0, 2), drop('minecraft:raw_copper', 0, 2), drop('pendulum_bob', 1, 1, chance=.08)],
         egg=('#7b9d8e', [('#5d8176', 6), ('#8d674e', 4)], ([
             '................', '................', '................', '................', '.......b........', '......vvv.......', '.....vvvvv......', '....vvvvvvv.....', '......i.i.......',

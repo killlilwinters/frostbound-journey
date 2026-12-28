@@ -533,7 +533,7 @@ CREATURES = {
         egg=('#3a3642', [('#4e4957', 6), ('#29262f', 5)], ([
             '......s.........', '.......s........', '......ss........', '.....dddddd.....', '.....dddddd.....', '.....dedded.....', '.....dddddd.....', '......dddd......', '....dddddddd....', '....d.dddd.d....', '...dd.dddd.dd...', '...d..dddd..d...', '..k.k.d.dd.k.k..',
             BLANK, BLANK, BLANK], dict(s='#77727e', d='#231f29', e='#e6c999', k='#17141b'))),
-        spawns=(55, 1, 1), fear=10),
+        spawns=(110, 1, 1), fear=10),
 }
 ITEMS = {}
 WORDS = {'item.frostbound.the_last_mug': 'The Last Mug', 'item.frostbound.the_last_mug.lore': 'It was never emptied, so the story went on', 'entity.frostbound.long_arms': 'Long Arms'}

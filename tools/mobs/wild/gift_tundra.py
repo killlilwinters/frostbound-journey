@@ -623,7 +623,7 @@ CREATURES = {
         egg=('#343941', [('#4a515a', 6), ('#282c33', 5)], ([
             B, B, '......cccc......', '.....cccccc.....', '.....ffffff.....', '.....dedded.....', '.....dbbbbd.....', '......bbbb......', '......bbbb......', '.......bb.......', '.....ss.........', '....ssss........',
             '....ssss........', '.....ss.........', B, B], dict(c='#2b3038', f='#8d9693', d='#0c0e10', e='#a3b3ab', b='#b9c4c0', s='#7a6a55'))),
-        spawns=(45, 1, 1), fear=10),
+        spawns=(90, 1, 1), fear=10),
 }
 ITEMS = {}
 WORDS = {'entity.frostbound.goose_parcel': 'Goose Parcel', 'message.frostbound.in_the_sack': 'Strike the cloth',

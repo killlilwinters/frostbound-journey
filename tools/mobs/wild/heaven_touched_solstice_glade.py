@@ -633,7 +633,7 @@ CREATURES = {
         loot=[drop('minecraft:paper', 1, 3), drop('minecraft:string', 0, 2), drop('unanswered_letter', 1, 1, chance=.35)],
         egg=('#d3c9b3', [('#b5a88f', 6), ('#e6e4da', 4)], (['................', '................', '...oooooooooo...', '..opppopppppo...', '...qqqqq.qqqqq..', '...qkkqq.qqkkq..', '...qkkqq.qqkkq..', '...qqqqq.qqqqq..', '....ss.sss.s....', '....pppsppp.....', '.....ppspp......', '......sss.......', '......ppp.......', '.......s........', '......ppp.......',
              '................'], dict(o='#a69880', p='#d2c7af', q='#ece6d6', k='#262220', s='#8d8068'))),
-        spawns=(55, 1, 1), fear=8, tags=['frostbound:frost_legion']),
+        spawns=(110, 1, 1), fear=8, tags=['frostbound:frost_legion']),
 }
 ITEMS = {'unanswered_letter': dict(name='Unanswered Letter', picture=letter_picture, desc='Read it aloud, or give it to somebody who knows the way up')}
 WORDS = {

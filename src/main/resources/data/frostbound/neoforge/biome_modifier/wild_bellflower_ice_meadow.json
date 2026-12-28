@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "frostbound:last_dance",
-      "weight": 50,
+      "weight": 100,
       "count": 1
     }
   ]

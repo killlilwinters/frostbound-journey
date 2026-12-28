@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "frostbound:stale_man",
-      "weight": 60,
+      "weight": 120,
       "count": {
         "type": "minecraft:uniform",
         "min_inclusive": 1,

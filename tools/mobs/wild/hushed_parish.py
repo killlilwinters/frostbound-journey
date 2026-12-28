@@ -64,6 +64,7 @@ def sexton_crow():
     jaw = head.bone('jaw', (0, 11, -6.6))
     jaw.cube((-.5, 10.3, -9.8), (1, 1, 3), lambda f: f.material(HORN[:3], grain=.4))
     head.bone('hand_item_r', (0, 10.6, -10.2), (0, 90, 0))                                # here it carries what it has found
+    head.bone('hand_item_l', (0, 10.6, -10.2), (0, 90, 0))                                # stays empty, but whoever draws held things asks for it
     snow = head.bone('snow', (0, 14, -4.6))
     snow.cube((-2.5, 13.7, -7), (5, 2, 5), lambda f: f.material(RIME[2:], grain=.6, fall=.8))
     snow.cube((-1.5, 15.4, -6), (3, 1, 3), lambda f: f.material(RIME[2:], grain=.6))
@@ -447,7 +448,7 @@ CREATURES = {
         egg=('#3e3e45', [('#4f4f56', 7), ('#2f2f35', 6), ('#9db9bf', 3)], ([
             B, B, B, '...ii.....ii....', '..iIIIIIIIIIIi..', '..iiiiiiiiiiii..', '.hhiiiiiiiiiihh.', '.hhhhiiiiiihhhh.', '.hddh......hddh.', '.hddh......hddh.', '.rrrr......rrrr.', '.rrrrr....rrrrr.', '.rrrr......rrrr.', '.rrrr......rrrr.', B, B],
             dict(i='#9db9bf', I='#dde8e7', h='#606066', d='#0c0d10', r='#43434a'))),
-        spawns=(34, 1, 1), fear=12),
+        spawns=(50, 1, 1), fear=12),
 }
 
 

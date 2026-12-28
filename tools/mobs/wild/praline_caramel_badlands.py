@@ -834,7 +834,7 @@ CREATURES = {
         loot=[drop('minecraft:gold_nugget', 0, 3), drop('frostbound:butterscotch_band_block', 0, 1), drop('second_deed', 1, 1, chance=.08), drop('stopped_watch', 1, 1, chance=.05)],
         egg=('#75604e', [('#5e4b3d', 6), ('#b07a3b', 4)], (['................', '................', '.....ffffff.....', '.....ffffff.....', '.....oooooo.....', '..rffffffffffr..', '..a..dddddd..a..', '..a..dkddkd.....', '.....bbbbbb.....', '.....bbbbbb.....', '......b.bb......', '....w..b..w.....', '....wwwwwww.....',
              '....oowwwoo.....', '................', '................'], dict(f='#463a32', o='#6d3b31', r='#c8cac0', a='#cb9a58', d='#4a2f1a', k='#120d0a', b='#a8733a', w='#84704f'))),
-        spawns=(45, 1, 1), fear=8, tags=['frostbound:frost_legion']),
+        spawns=(90, 1, 1), fear=8, tags=['frostbound:frost_legion']),
 }
 ITEMS = {
     'jackalope_antler': dict(name='Jackalope Antler', picture=antler_picture, desc='Shed in good health. It grows back larger, they say'),

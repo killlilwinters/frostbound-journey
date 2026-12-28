@@ -104,7 +104,7 @@ public class Pallbearers extends WildMonster {
         parts = new Part[7];
         for (int k = 0; k < 4; k++) parts[k] = new Part(this, k, 0.62F, 1.85F);
         for (int k = 4; k < 7; k++) parts[k] = new Part(this, k, 0.95F, 0.75F);
-        setId(getId());
+        if (!level.isClientSide()) setId(getId());                                                              // a player's side has no number yet, it comes with the packet
     }
 
     static AttributeSupplier.Builder traits() {

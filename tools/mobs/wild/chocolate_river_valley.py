@@ -542,7 +542,7 @@ CREATURES = {
         egg=('#683b27', [('#532d1d', 6), ('#96613f', 5)], ([
             BLANK, BLANK, '.....cccccc.....', '...cclccccccc...', '.....cddcdd.....', '.....cddcdd.....', '.....cclccc.....', '...clcccccclc...', '..cclcbbbbclcc..', '..cc.cbbbbc.cc..', '..iii.cccc..cc..', '..iwi.clcc......', '..iiilccccc.....', '....cclccccc....', BLANK, BLANK],
             dict(c=COCOA[6], l=SHINE[1], d=HOLLOW[0], b=COCOA[3], i=IRON[1], w='#8b999c'))),
-        spawns=(55, 1, 1), fear=9),
+        spawns=(110, 1, 1), fear=9),
 }
 ITEMS = {'snow_truffle': dict(name='Snow Truffle', picture=truffle_picture, desc='Found by somebody with a better nose')}
 WORDS = {'item.frostbound.unlit_lantern': 'Unlit Lantern', 'item.frostbound.unlit_lantern.lore': 'It was to burn for one night, in his hand', 'entity.frostbound.chocolate_cast': 'Chocolate Cast'}

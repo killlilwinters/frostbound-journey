@@ -666,7 +666,7 @@ CREATURES = {
         egg=('#65584a', [('#8f8170', 6), ('#3f362e', 6)], ([
             BLANK, BLANK, '......gggg......', '.....hhhhhh.....', '.....hwwwwh.....', '..t..hdwwdh..t..', '..tt.hwwwwh.tt..', '..ttt.wwww.ttt..', '..tttrrrrrrttt..', '..ttrrrrrrrrtt..', '...tssssssssti..', '...irrrrrrrr.i..', '...i.rrrrrr.....', '.....yyyyyy.....', BLANK, BLANK],
             dict(g=GILT[2], h=TIMBER[4], w=OAK[7], d=HOLLOW[0], t=TIMBER[2], r=ROBE[2], s=OAK[5], i=ICE[7], y=GILT[2]))),
-        spawns=(50, 1, 1), fear=12),
+        spawns=(100, 1, 1), fear=12),
 }
 ITEMS = {'glass_float': dict(name='Glass Float', picture=glass_float, desc='Bosun Seals know what to do with it')}
 WORDS = {'entity.frostbound.breaker': 'Breaker', 'item.frostbound.nameboard': 'Nameboard of the Constance', 'item.frostbound.nameboard.lore': 'She was to bring them home'}

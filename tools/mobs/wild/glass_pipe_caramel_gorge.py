@@ -607,7 +607,7 @@ CREATURES = {
                 'valve': ('The valve flies open', loan('block.iron_trapdoor.open', 1, .8), loan('block.fire.extinguish', 1.2, 1.1)), 'fall': ('The Fitter falls on its face', loan('block.copper.fall', 1.2, .5), loan('item.armor.equip_leather', 1, .5)),
                 'fill': ('The Fitter fills up again', loan('entity.puffer_fish.blow_up', .7, .5))},
         loot=[drop('minecraft:copper_ingot', 0, 2), drop('minecraft:copper_nugget', 1, 4), drop('pressure_gauge', 1, 1, chance=.1)],
-        spawns=(50, 1, 1), fear=8, tags=['minecraft:undead', 'frostbound:frost_legion'],
+        spawns=(100, 1, 1), fear=8, tags=['minecraft:undead', 'frostbound:frost_legion'],
         egg=('#887757', [('#706145', 7), ('#a08f6c', 5)], ([
             '................', '.....cccccc.....', '....cCCCCCCc....', '....cbbbbbbc....', '....cbkkkkbc....', '....cbkkkkbc....', '....cbiiiibc....', '....cbbbbbbc....', '...cccccccccc...', '................',
             '.....bbbbbb.....', '.....bggorb.....', '.....bdnnrb.....', '.....bbbbbb.....', '................', '................'], dict(c=COPPER[4], C=COPPER[6], b=BRASS[4], k='#241f1b', i='#a9bab2', g=GREEN, o=OCHRE, r=RED, d=DIAL[2], n='#2b2420')))),

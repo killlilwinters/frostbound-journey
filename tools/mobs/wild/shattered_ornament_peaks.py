@@ -489,7 +489,7 @@ CREATURES = {
         sounds={'crack': ('Glass cracks', loan('block.glass.hit', 1, .7), loan('block.amethyst_cluster.break', .5, .6)), 'shatter': ('Glass shatters', loan('block.glass.break', 1, .9)),
                 'through': ('Somebody walks through a mirror', loan('block.amethyst_block.resonate', 1, 1.4)), 'step': ('Snow crunches', loan('block.snow.step', .8, .8)), 'cut': ('Glass is cut', loan('block.grindstone.use', .3, 1.8))},
         loot=[drop('minecraft:glass_pane', 0, 2), drop('green_ornament_glass', 0, 1), drop('glaziers_cutter', 1, 1, chance=.08)],
-        spawns=(60, 1, 1), fear=8, tags=['frostbound:frost_legion'],
+        spawns=(120, 1, 1), fear=8, tags=['frostbound:frost_legion'],
         egg=('#7486a0', [('#5f708a', 6), ('#b8c8d6', 6)], ([
             '................', '................', '.......d........', '......d.........', '......dd........', '........d.......', '.......d........', '.....ddd........', '...dd..d........', '.......dd.......',
             '.........d......', '........d.......', '........dd......', '................', '................', '................'], dict(d='#2c3648')))),

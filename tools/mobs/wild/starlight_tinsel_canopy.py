@@ -445,7 +445,7 @@ CREATURES = {
             '......s.g.......', '.......s........', '......g.s.......', '.......s........', '......s.s.......', '......gggg......', '......iiii......', '......oiio......', '......OiiO......', '.....w.ww.w.....', '....w..ww..w....',
             '....w..ww..w....', '.....w....w.....', '................', '................', '................'], dict(s='#e3eaee', g='#c9b06d', i='#86a8b9', o='#16222c', O='#0a1016', w='#bfd8e0')))),
 }
-CREATURES['garland'].update(spawns=(45, 1, 1), fear=8)
+CREATURES['garland'].update(spawns=(90, 1, 1), fear=8)
 _shears = CREATURES['garland']['loot'][-1]['entries'][0]
 _shears['modifier'] = [{'type': 'minecraft:set_name', 'name': {'translate': 'item.frostbound.trimmers_shears'}, 'target': 'item_name'},
                        {'type': 'minecraft:set_lore', 'lore': [{'translate': 'item.frostbound.trimmers_shears.lore', 'color': 'gray', 'italic': True}], 'mode': 'replace_all'}]

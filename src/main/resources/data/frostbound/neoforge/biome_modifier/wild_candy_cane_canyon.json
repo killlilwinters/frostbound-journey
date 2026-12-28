@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "frostbound:crookback",
-      "weight": 60,
+      "weight": 120,
       "count": 1
     }
   ]

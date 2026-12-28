@@ -104,7 +104,7 @@ sources that are free (CC0 or better) and you note the source; mono, short. You 
 | Ice Walker | 24 | 2 | .27 | the ordinary soldier of the Legion, weight 200 |
 | Snowball Goblin | 12 | 1 | .33 | |
 | Rime Weaver | 24 | 3.5 | .29 | a special one, weight 110 |
-| **your monster** | 20 to 40 | 2.5 to 5 | .2 to .32 | weight 40 to 90, one or two at a time (what comes as a group: weight for the group) |
+| **your monster** | 20 to 40 | 2.5 to 5 | .2 to .32 | by night 90 to 130, one at a time: an Ice Walker brings one or two more, so by heads that is about one in eight (by day as well, or below ground: 40 to 60) |
 | **your animal** | 4 to 20 | none | .2 to .3 | food like chicken or pork at best |
 
 - The special attack does at most 8 damage to somebody in no armor at normal difficulty, altogether, and does not come again for 7 to 10 seconds. It does not kill at full health, nor by falling: whoever is thrown up gets

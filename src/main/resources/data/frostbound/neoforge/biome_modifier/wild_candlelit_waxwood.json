@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "frostbound:the_snuffer",
-      "weight": 55,
+      "weight": 110,
       "count": 1
     }
   ]

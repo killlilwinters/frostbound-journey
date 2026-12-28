@@ -136,6 +136,7 @@ def keg_dog():
     jaw.cube((-2.5, 14.2, -22.4), (5, 2, 4), lambda f: f.material(WHITE[:4], grain=.5, fall=.5))
     jaw.bone('tongue', (0, 15.6, -21), (8, 0, 0)).cube((-1.5, 15.7, -23.6), (3, 1, 4), lambda f: f.material(ramp('#a2525a', '#c06d73', '#d08a8b', n=4), grain=.4), inflate=-.12)
     head.bone('hand_item_r', (0, 15.4, -22.4))
+    head.bone('hand_item_l', (0, 15.4, -22.4))                                             # stays empty, but whoever draws held things asks for it
     for side, sx in (('r', -1), ('l', 1)):
         def ear(f):
             f.material(RUST[:4], grain=.7, fall=1.0, streak=.4)
@@ -528,7 +529,7 @@ CREATURES = {
         egg=('#2a3543', [('#4a596a', 6), ('#dbe3e5', 5)], ([
             '...uuuuuuu......', '..uuuuuuuuu.....', '...bbbBbbb......', '...ihhhhhi..rr..', '...ieiiiei..rr..', '...iiiiiii...p..', '....uuuuu....p..', '..uuububuuu..p..', '..u.ububu.u.pp..', '..u.uuuuu.uup...', '..a.ububu....p..', '.aAa.uuuuu...p..', '.aAa.uu.uu...p..', '..a..uu.uu..ppp.', BLANK, BLANK],
             dict(u='#3a4757', b='#caa052', B='#ffe3a0', i='#93b7c6', h='#25404f', e='#dff6fa', r='#d59c48', p='#69717c', a='#b06a24', A='#ffd98f'))),
-        spawns=(50, 1, 1), fear=12),
+        spawns=(100, 1, 1), fear=12),
 }
 
 

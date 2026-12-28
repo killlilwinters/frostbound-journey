@@ -509,7 +509,7 @@ CREATURES = {
                 'burst': ('Rock candy bursts', loan('block.amethyst_block.break', 1, .8), loan('block.glass.break', .9, .8)), 'off': ('Rock candy comes off', loan('block.amethyst_cluster.break', .8, 1.3)), 'melt': ('Sugar dissolves', loan('block.fire.extinguish', .3, 1.5), loan('block.bubble_column.bubble_pop', 1, .9)),
                 'step': ('Crystals scrape', loan('block.amethyst_cluster.step', .5, .8))},
         loot=[drop('peppermint_crystals', 0, 2), drop('minecraft:sugar', 0, 2), drop('seed_string', 1, 1, chance=.08)],
-        spawns=(55, 1, 1), fear=8, tags=['minecraft:undead', 'frostbound:frost_legion'],
+        spawns=(110, 1, 1), fear=8, tags=['minecraft:undead', 'frostbound:frost_legion'],
         egg=('#8fb3a6', [('#7fa396', 7), ('#a9c8bd', 4)], ([
             '................', '..........m.....', '..........mm....', '.....w....mw....', '.....ww..mmw....', '....mww..mww.m..', '....mmw..mw.mm..', '....mmwwmmwmmw..', '.....mmwmmwmw...', '......mmmwmw....',
             '......gmmww.....', '................', '................', '................', '................', '................'], dict(m=MINT[4], w=MINT[7], g=MINT[1])))),

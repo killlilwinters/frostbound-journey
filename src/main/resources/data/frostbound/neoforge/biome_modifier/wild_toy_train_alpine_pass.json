@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "frostbound:the_switchman",
-      "weight": 50,
+      "weight": 100,
       "count": 1
     }
   ]

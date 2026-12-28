@@ -117,11 +117,18 @@ public abstract class WildMonster extends Monster implements Performer {
         acts.tick();
         if (acts.busy() || errand.busy()) return;
         LivingEntity target = getTarget();
+        if (target != null && atArmsLength(target) && goalSelector.getAvailableGoals().stream().anyMatch(g -> g.isRunning() && g.getGoal() instanceof MeleeAttackGoal)) getNavigation().stop();
         if (restLeft > 0) restLeft--;
         else if (target != null && target.isAlive() && ready(target) && perform(level)) {
             int rest = rest();
             restLeft = rest >= LONG && goalSelector.getAvailableGoals().stream().anyMatch(g -> g.getGoal() instanceof MeleeAttackGoal) ? rest * 2 : rest;
         }
+    }
+
+    /** Near enough to strike. The game would have it walk on until it stands in its victim, and most of these are broader than what they bump with: one would look out of the inside of a coat. */
+    private boolean atArmsLength(LivingEntity target) {
+        double near = (getBbWidth() + target.getBbWidth()) / 2 + 0.5;
+        return target.position().subtract(position()).horizontalDistanceSqr() < near * near;
     }
 
     @Override public boolean canFreeze() { return false; }

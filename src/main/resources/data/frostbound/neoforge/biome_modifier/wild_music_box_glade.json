@@ -4,7 +4,7 @@
   "spawners": [
     {
       "type": "frostbound:frozen_prima",
-      "weight": 45,
+      "weight": 90,
       "count": 1
     }
   ]

@@ -555,7 +555,7 @@ CREATURES = {
             BLANK, '.....hhhhh......', '....hssssh......', '..hhhhhhhhhhh...', '....ddddd...c...', '....deded...r...', '....ddddd...c...', '.....i.i....r...', '............c...', '............r...',
             '.....cr.........', '.....r..........',
             '.....c..........', '...ii..i.ii.....', BLANK, BLANK], dict(h='#463e3a', s='#bccac3', d='#0d0f10', e='#9fb7ae', i='#93a8a1', r=OLD_RED[1], c=OLD_CREAM[1]))),
-        spawns=(60, 1, 1), fear=10),
+        spawns=(120, 1, 1), fear=10),
 }
 ITEMS = {}
 WORDS = {'entity.frostbound.flung_crook': 'Flung Crook', 'item.frostbound.the_youngest': 'The Youngest', 'item.frostbound.the_youngest.lore': 'He had it under his coat'}

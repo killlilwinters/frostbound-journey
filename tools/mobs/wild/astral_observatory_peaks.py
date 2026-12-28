@@ -379,7 +379,7 @@ CREATURES = {
                 'fling': ('The Orrery lets go', loan('entity.breeze.shoot', .8, .7), loan('block.copper.break', .7, .6)), 'jam': ('Something is stuck in the rings', loan('block.anvil.land', .3, 1.3), loan('block.copper_grate.break', 1, .8)),
                 'tick': ('The Orrery ticks', loan('block.copper_bulb.turn_on', .7, .7)), 'ram': ('The Orrery rolls', loan('block.copper.hit', .9, .6)), 'step': ('Brass rolls', loan('block.copper.step', .5, .8))},
         loot=[drop('clockwork_scrap', 0, 2), drop('minecraft:gold_nugget', 0, 3), drop('brass_planet', 1, 1, chance=.08)],
-        spawns=(50, 1, 1), fear=8, tags=['frostbound:frost_legion'],
+        spawns=(100, 1, 1), fear=8, tags=['frostbound:frost_legion'],
         egg=('#867041', [('#6c5834', 7), ('#9d8650', 4)], ([
             '................', '......yyyy......', '....yy....yy....', '...y........y...', '...y........y...', '..y...oooo...y..', '..y..oooooo..y..', '..yyyoooooo..y..', '..y..oooooyyyy..', '..y...oooo...y..',
             '...y........y...', '...y........y...', '....yy....yy....', '......yyyy......', '................', '................'], dict(y=BRASS[7], o='#3a3226')))),

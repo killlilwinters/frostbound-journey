@@ -64,7 +64,7 @@ public class SnowGlobe extends Entity implements GeoEntity {
     public SnowGlobe(EntityType<? extends SnowGlobe> type, Level level) {
         super(type, level);
         panes = new Pane[] {new Pane(this, -1, 0), new Pane(this, 1, 0), new Pane(this, 0, -1), new Pane(this, 0, 1), new Pane(this, 0, 0)};
-        setId(getId());
+        if (!level.isClientSide()) setId(getId());                                                              // a player's side has no number yet, it comes with the packet
     }
 
     SnowGlobe(ServerLevel level, Globebearer bearer, Vec3 from, Vec3 to) {

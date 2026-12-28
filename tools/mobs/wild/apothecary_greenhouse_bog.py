@@ -718,7 +718,7 @@ CREATURES = {
                 'spill': ('The glass breaks, and it all comes back', loan('block.glass.break', 1, .8), loan('block.amethyst_block.chime', 1, .8)), 'boil': ('Bog Distiller boils over', loan('block.lava.extinguish', .8, .7), loan('block.brewing_stand.brew', 1.2, .5)),
                 'step': ('Iron legs tread', loan('block.iron.step', .6, .8))},
         loot=[drop('minecraft:glass_bottle', 0, 2), drop('minecraft:copper_ingot', 0, 1), drop('honey_drops', 1, 1, chance=.08)],
-        spawns=(55, 1, 1), fear=8, tags=['minecraft:undead', 'frostbound:frost_legion'],
+        spawns=(110, 1, 1), fear=8, tags=['minecraft:undead', 'frostbound:frost_legion'],
         egg=('#985f43', [('#7c4c37', 6), ('#6a9a86', 5)], ([
             '................', '......cccc......', '.....cgGGgcc....', '....cgGGGGg.cc..', '....cgwwwwg..c..', '.aa.cwwwwwwc.tt.', '.aa..cwwwwc..tt.', '.aabbbbbbbbbbtt.', '...cccccccccc...', '...ccnnnnnncc...',
             '...ccnlnlnncc...', '...ccnnnnnncc...', '....cccccccc....', '...i...ii...i...', '..i....ii....i..', '................'], dict(c=COPPER[4], g=PANE[2], G=PANE[4], w=WARM[3], a=AMBER[3], t=TEAL[3], b=BRASS[3], n=IRON[2], l='#b9dccb', i=IRON[1])))),

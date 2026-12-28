@@ -536,7 +536,7 @@ CREATURES = {
         egg=('#3d3a47', [('#4e4a59', 7), ('#282631', 4)], ([
             '................', '.....rrsrr......', '.....sssss......', '.....sssss......', '.....vvvvv......', '...ssssssss.....', '....i.ii.i......', '....ikiiki......', '....ikiiki......', '.....iiii.......', '......ll........', '.....svvs.......',
             '.....svvs.......', '................', '................', '................'], dict(r='#d3dedf', s='#1d1b24', v='#747057', i='#9cbac4', k='#0d1217', l='#c3cccd'))),
-        spawns=(50, 1, 1), fear=8, tags=['frostbound:frost_legion']),
+        spawns=(100, 1, 1), fear=8, tags=['frostbound:frost_legion']),
 }
 _card = CREATURES['last_dance']['loot'][-1]['entries'][0]
 _card['modifier'] = [{'type': 'minecraft:set_name', 'name': {'translate': 'item.frostbound.dance_card'}, 'target': 'item_name'},

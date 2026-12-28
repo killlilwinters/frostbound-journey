@@ -399,7 +399,7 @@ public final class SleighBellTrials {
             .thenSucceed();
     }
 
-    /** Whoever has been tripped lies for a moment and gets up again by themselves. */
+    /** Whoever has been tripped lies for a moment and gets up again by themselves, on both sides: in a world of one's own the server and the screen have a player each, with one number between them. */
     private static void fallen(GameTestHelper t) {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
         ServerPlayer one = reader(t, new Vec3(7.5, 2, 7.5));
@@ -407,7 +407,15 @@ public final class SleighBellTrials {
         t.assertTrue(one.getForcedPose() == Pose.SWIMMING && Fallen.lies(one), "They do not fall");
         for (int k = 0; k < TraceHound.LIES; k++) Fallen.tick(one);
         t.assertTrue(one.getForcedPose() == null && !Fallen.lies(one), "They never get up");
+        ServerPlayer same = reader(t, new Vec3(9.5, 2, 7.5));
+        int number = same.getId();
+        same.setId(one.getId());
+        for (ServerPlayer side : List.of(one, same)) Fallen.lay(side, TraceHound.LIES);
+        for (int k = 0; k < TraceHound.LIES; k++) for (ServerPlayer side : List.of(one, same)) Fallen.tick(side);
+        same.setId(number);
+        t.assertTrue(one.getForcedPose() == null && same.getForcedPose() == null, "One side gets up and leaves the other lying");
         home(t, one);
+        home(t, same);
         t.succeed();
     }
 }

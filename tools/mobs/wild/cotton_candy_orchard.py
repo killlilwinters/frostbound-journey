@@ -495,7 +495,7 @@ CREATURES = {
         egg=('#e2d1c1', [('#cdb9ab', 6), ('#f0e4d6', 5)], ([
             '................', '.......ff.......', '......pppp......', '.......ff.......', '................', '.....o...o......', '.....k...k......', '.....k...k......', '................', '...pppppppppp...', '....sssssssss...',
             '....s.s.s.s.s...', '................', '................', '................', '................'], dict(f='#f0e4d6', p='#573d4d', o='#a5948e', k='#3e2b38', s='#dfb1bd'))),
-        spawns=(65, 1, 1), fear=8),
+        spawns=(130, 1, 1), fear=8),
 }
 ITEMS = {'carding_comb': dict(name='Carding Comb', picture=carding_comb, desc='Combs a block of wool back into four pieces of string', handheld=True)}
 WORDS = {'entity.frostbound.carded_thread': 'Carded Thread'}
