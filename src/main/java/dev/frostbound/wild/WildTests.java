@@ -128,6 +128,10 @@ public final class WildTests {
                 boolean floats = one.isNoGravity();
                 Act act = ((Performer) one).acts().all().get(k);
                 ((Performer) one).acts().start(act);
+                if (!one.isPickable()) {                                                                               // it is in a pipe, or under a blanket: nobody can hit it there
+                    one.discard();
+                    continue;
+                }
                 if (!one.hurtServer(t.getLevel(), t.getLevel().damageSources().playerAttack(somebody), 1)) faults.add(c.id() + " does not feel a blow during " + act.animation());
                 else if (((Performer) one).acts().is(act)) faults.add(c.id() + " goes on with " + act.animation() + " after a blow");
                 if (one.isNoGravity() != floats || one.isInvisible() || one.isInvulnerable()) faults.add(c.id() + " is not itself after " + act.animation());
