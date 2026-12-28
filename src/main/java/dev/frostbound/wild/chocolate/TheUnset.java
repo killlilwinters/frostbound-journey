@@ -7,6 +7,7 @@ import dev.frostbound.registry.ModTags;
 import dev.frostbound.sweet.SweetBlocks;
 import dev.frostbound.wild.Act;
 import dev.frostbound.wild.Blows;
+import dev.frostbound.wild.Errand;
 import dev.frostbound.wild.WildMonster;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +24,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -62,13 +64,16 @@ import net.minecraft.world.phys.Vec3;
  */
 public class TheUnset extends WildMonster {
     static final Act SINK = Act.still("attack.sink", 26), FLOW = Act.looping("misc.flow", 90, false), SPREAD = Act.still("attack.spread", 28), RISE = Act.still("attack.rise", 30), GATHER = Act.still("misc.gather", 28),
-        STUCK = Act.still("misc.stuck", 60), MELT = Act.still("misc.melt", 60), SMASH = Act.still("attack.smash", 32), SLAP = Act.moving("attack.slap", 18);
+        STUCK = Act.still("misc.stuck", 60), PLATE = Act.still("misc.stuck_wide", 60), UNSTICK = Act.still("misc.unstick", 30), THAW = Act.still("misc.thaw", 26), MELT = Act.still("misc.melt", 66),
+        SEEP = Act.still("misc.melt_flat", 66), SMASH = Act.still("attack.smash", 32), SLAP = Act.moving("attack.slap", 18);
     /** How far the puddle spreads, and in which tick it sets. */
     static final double WIDE = 1.65;
     static final int SETS = 25;
     /** How long he stays hard. */
     static final int HARD = 190;
     private static final int MOST = 4;
+    /** So many ticks it takes him to draw back from whoever stands in it, while he gets up. */
+    private static final int BACK = 16;
     private static final RawAnimation COLD_IDLE = RawAnimation.begin().thenLoop("misc.cold");
     private static final EntityDataAccessor<Boolean> COLD = SynchedEntityData.defineId(TheUnset.class, EntityDataSerializers.BOOLEAN);
     private static final AttributeModifier STIFF = new AttributeModifier(Frostbound.id("unset_stiff"), -0.38, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL),
@@ -85,7 +90,7 @@ public class TheUnset extends WildMonster {
             .add(Attributes.STEP_HEIGHT, 1);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {SINK, FLOW, SPREAD, RISE, GATHER, STUCK, MELT, SMASH, SLAP}; }
+    @Override protected Act[] repertoire() { return new Act[] {SINK, FLOW, SPREAD, RISE, GATHER, STUCK, PLATE, UNSTICK, THAW, MELT, SEEP, SMASH, SLAP}; }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
@@ -134,7 +139,13 @@ public class TheUnset extends WildMonster {
     private boolean near(ServerLevel level, double far) { return isOnFire() || warmth(level, position(), (int) Math.round(far)) || !level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(far - 0.4), p -> !p.isSpectator() && burns(p)).isEmpty(); }
 
     /** A puddle, whatever it looks like at the moment. */
-    boolean flat() { return acts().is(FLOW) || acts().is(SPREAD) || acts().is(STUCK); }
+    boolean flat() { return acts().is(FLOW) || acts().is(SPREAD) || stuck(); }
+
+    /** Set where nobody was. A wide plate draws itself together before he can get up out of it. */
+    boolean stuck() { return acts().is(STUCK) || acts().is(PLATE); }
+
+    /** He runs, and can do nothing else. */
+    boolean melts() { return acts().is(MELT) || acts().is(SEEP); }
 
     private void cold(boolean cold, int howLong) {
         hard = howLong;
@@ -152,15 +163,16 @@ public class TheUnset extends WildMonster {
     /** He sets, in whatever shape he has at the moment. */
     void freeze(ServerLevel level) {
         if (!isAlive()) return;
-        if (acts().is(STUCK) || isCold()) {
+        if (stuck() || isCold()) {
             hard = Math.max(hard, HARD);
             return;
         }
         playSound(ChocolateLife.SET.get(), 1.2F, 1);
         crumbs(level, ParticleTypes.SNOWFLAKE, 16);
         if (flat() || acts().is(SINK) && acts().gone() > 16) {
+            boolean wide = acts().is(SPREAD) && acts().gone() > 8;
             cold(true, HARD);
-            acts().start(STUCK);
+            acts().start(wide ? PLATE : STUCK);
         } else {
             acts().stop();
             cold(true, HARD);
@@ -169,16 +181,17 @@ public class TheUnset extends WildMonster {
 
     /** From hard to soft, and from soft to nothing much. */
     void thaw(ServerLevel level) {
-        if (!isAlive() || acts().is(MELT)) return;
-        if (isCold() && !acts().is(STUCK)) {
+        if (!isAlive() || melts()) return;
+        if (isCold() && !stuck()) {
             cold(false, 0);
-            if (acts().is(SMASH) || acts().is(RISE)) acts().stop();
+            acts().start(THAW);
             playSound(ChocolateLife.MELT.get(), 1, 1.1F);
             crumbs(level, ParticleTypes.SMOKE, 8);
             dry = Math.max(dry, 50);                                                                              // one thing after another
         } else if (dry == 0) {
+            boolean low = flat();
             cold(false, 0);
-            acts().start(MELT);
+            acts().start(low ? SEEP : MELT);
             dry = 200;
             playSound(ChocolateLife.MELT.get(), 1.2F, 0.8F);
         }
@@ -198,6 +211,7 @@ public class TheUnset extends WildMonster {
         }
         if (isCold() && !acts().busy() && --hard <= 0) {                                                           // he never quite sets through
             cold(false, 0);
+            acts().start(THAW);
             playSound(ChocolateLife.SINK.get(), 0.7F, 1.4F);
         }
         change(RUNS, acts().is(FLOW));
@@ -236,6 +250,7 @@ public class TheUnset extends WildMonster {
     public void onAct(ServerLevel level, Act act, int gone) {
         LivingEntity target = getTarget();
         if (act == SINK) {
+            if (target != null && gone < 12) Errand.turn(this, target.position());                                 // one sees whom he means
             if (gone % 4 == 0) crumbs(level, chocolate(), 5);
         } else if (act == FLOW) {
             if (gone % 8 == 0) playSound(ChocolateLife.FLOW.get(), 0.8F, 0.9F + random.nextFloat() * 0.2F);
@@ -252,16 +267,20 @@ public class TheUnset extends WildMonster {
                 if (gone % 5 == 0) Blows.ring(level, position(), WIDE, chocolate(), 26);
                 if (gone % 4 == 0) for (LivingEntity one : standing()) one.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 6, 1, false, false, false), this);
             }
-        } else if (act == RISE) {
-            if (gone < 12) move(MoverType.SELF, aside.scale(1 / 12.0));
+        } else if (act == RISE || act == UNSTICK) {
+            if (gone < BACK) move(MoverType.SELF, aside.scale(Mth.smoothstep((gone + 1F) / BACK) - Mth.smoothstep((float) gone / BACK)));
+            LivingEntity first = casts.isEmpty() ? null : casts.getFirst().held();
+            if (act == RISE && first != null) Errand.turn(this, first.position());
             if (gone % 6 == 2) crumbs(level, chocolate(), 6);
-        } else if (act == STUCK) {
+        } else if (act == STUCK || act == PLATE) {
             if (gone == 11 || gone == 27 || gone == 45) playSound(ChocolateLife.CHIP.get(), 1, 0.7F);
-        } else if (act == MELT) {
+        } else if (act == MELT || act == SEEP) {
             if (gone % 7 == 0) {
                 crumbs(level, ParticleTypes.SMOKE, 3);
                 playSound(ChocolateLife.MELT.get(), 0.5F, 0.8F + random.nextFloat() * 0.3F);
             }
+        } else if (act == SMASH && gone < 17) {
+            if (target != null) Errand.turn(this, target.position());                                              // until the arm is all the way up; whoever goes round him now is safe
         } else if (act == SMASH && gone == 22) {
             playSound(ChocolateLife.SMASH.get(), 1.2F, 1);
             Vec3 at = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(1.2));
@@ -293,7 +312,7 @@ public class TheUnset extends WildMonster {
             Blows.chill(one, 3, this);
         }
         if (casts.isEmpty()) {
-            acts().start(STUCK);
+            acts().start(PLATE);
             return;
         }
         LivingEntity first = casts.getFirst().held();
@@ -325,9 +344,9 @@ public class TheUnset extends WildMonster {
         else if (act == FLOW) {
             acts().start(GATHER);
             playSound(ChocolateLife.SINK.get(), 1, 1.3F);
-        } else if (act == STUCK) {
+        } else if (act == STUCK || act == PLATE) {
             aside = Vec3.ZERO;
-            acts().start(RISE);
+            acts().start(UNSTICK);
             hard = Math.min(hard, 100);
             playSound(ChocolateLife.RISE.get(), 1.1F, 1);
         } else if (act == RISE && !casts.isEmpty() && casts.getFirst().held() != null) setTarget(casts.getFirst().held());
@@ -338,7 +357,7 @@ public class TheUnset extends WildMonster {
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean pick = source.getWeaponItem() != null && source.getWeaponItem().is(ItemTags.PICKAXES), fire = source.is(DamageTypeTags.IS_FIRE), frost = source.is(DamageTypeTags.IS_FREEZING);
         boolean ball = source.getDirectEntity() instanceof Snowball || source.getDirectEntity() instanceof PackedSnowball;
-        float times = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? 1 : fire ? 1.3F : acts().is(STUCK) ? 2 : acts().is(MELT) ? 1.5F : isCold() ? pick ? 2 : 1.25F : acts().is(FLOW) || acts().is(SPREAD) ? 0.25F : 0.4F;
+        float times = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? 1 : fire ? 1.3F : stuck() ? 2 : melts() ? 1.5F : isCold() ? pick ? 2 : 1.25F : acts().is(FLOW) || acts().is(SPREAD) ? 0.25F : 0.4F;
         boolean hard = isCold(), hurt = super.hurtServer(level, source, amount * times);
         if (!isAlive()) return hurt;
         if (ball || frost) freeze(level);

@@ -31,6 +31,7 @@ public final class ChocolateTrials {
         tests.register("wild_chocolate_unset_misses", () -> ChocolateTrials::misses);
         tests.register("wild_chocolate_unset_snowball", () -> ChocolateTrials::snowball);
         tests.register("wild_chocolate_unset_fire", () -> ChocolateTrials::fire);
+        tests.register("wild_chocolate_unset_seeps", () -> ChocolateTrials::seeps);
         tests.register("wild_chocolate_unset_powder_snow", () -> ChocolateTrials::powderSnow);
         tests.register("wild_chocolate_unset_pickaxe", () -> ChocolateTrials::pickaxe);
         tests.register("wild_chocolate_cast_opens", () -> ChocolateTrials::opens);
@@ -138,6 +139,8 @@ public final class ChocolateTrials {
             .thenExecute(() -> t.assertTrue(one.isCold() && one.acts().is(TheUnset.RISE) && pig.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0, "He does not get up, or it can walk"))
             .thenWaitUntil(() -> t.assertTrue(!one.acts().is(TheUnset.RISE), "He never stands"))
             .thenExecute(() -> t.assertTrue(one.distanceTo(pig) > 1 && one.getBbHeight() > 1.5, "He stands inside it: " + one.distanceTo(pig)))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(TheUnset.SMASH) && one.acts().gone() >= 17, "He does nothing with it: " + one.acts().now()))
+            .thenExecute(() -> t.assertTrue(pig.position().subtract(one.position()).multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, one.yBodyRot)) > 0.9, "He strikes past it"))
             .thenWaitUntil(() -> t.assertTrue(!ChocolateCast.holds(pig) && pig.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.1, "It never gets out"))
             .thenSucceed();
     }
@@ -150,7 +153,7 @@ public final class ChocolateTrials {
         sunk(t, one)
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(TheUnset.SPREAD), "It gets nowhere"))
             .thenExecute(() -> pig.setPos(t.absoluteVec(new Vec3(12, 2, 11.5))))
-            .thenWaitUntil(() -> t.assertTrue(one.acts().is(TheUnset.STUCK) && one.isCold(), "He is not stuck"))
+            .thenWaitUntil(() -> t.assertTrue(one.stuck() && one.isCold(), "He is not stuck"))
             .thenExecute(() -> {
                 t.assertFalse(ChocolateCast.holds(pig), "It is caught all the same");
                 float before = one.getHealth();
@@ -189,7 +192,7 @@ public final class ChocolateTrials {
                 t.assertTrue(one.isCold(), "He does not set");
                 for (int x = 6; x <= 8; x++) for (int z = 6; z <= 8; z++) if (x != 7 || z != 7) t.setBlock(new BlockPos(x, 2, z), Blocks.CAMPFIRE);
             })
-            .thenWaitUntil(() -> t.assertTrue(!one.isCold(), "A fire does nothing to him"))
+            .thenWaitUntil(() -> t.assertTrue(!one.isCold() && one.acts().is(TheUnset.THAW), "A fire does nothing to him, or one does not see it"))
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(TheUnset.MELT), "He does not run"))
             .thenExecute(() -> {
                 for (int x = 6; x <= 8; x++) for (int z = 6; z <= 8; z++) if (x != 7 || z != 7) t.setBlock(new BlockPos(x, 2, z), Blocks.AIR);
@@ -200,6 +203,20 @@ public final class ChocolateTrials {
                 one.hurtServer(t.getLevel(), t.getLevel().damageSources().magic(), 2);
                 t.assertTrue(Math.abs(before - one.getHealth() - 3) < 0.1, "It cost him " + (before - one.getHealth()));
             })
+            .thenSucceed();
+    }
+
+    /** Whoever leads the puddle past a fire has got rid of it: it boils, and it is only a puddle that does. */
+    private static void seeps(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        Pig pig = somebody(t, new Vec3(12, 2, 7.5));
+        TheUnset one = unset(t, new Vec3(2.5, 2, 7.5), pig);
+        t.onEachTick(() -> t.assertFalse(ChocolateCast.holds(pig), "It is caught all the same"));
+        sunk(t, one)
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(TheUnset.FLOW) && one.acts().gone() > 2, "It does not run"))
+            .thenExecute(() -> { for (int z = 5; z <= 9; z += 4) t.setBlock(new BlockPos(7, 2, z), Blocks.CAMPFIRE); })
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(TheUnset.SEEP) && one.melts(), "The fire does nothing to it: " + one.acts().now()))
+            .thenWaitUntil(() -> t.assertTrue(!one.acts().busy(), "He never pulls himself together"))
             .thenSucceed();
     }
 
