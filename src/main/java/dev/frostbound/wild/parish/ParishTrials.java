@@ -1,5 +1,6 @@
 package dev.frostbound.wild.parish;
 
+import dev.frostbound.citadel.CitadelTests;
 import dev.frostbound.keeper.HeadstoneBlock;
 import dev.frostbound.keeper.KeeperBlocks;
 import dev.frostbound.wild.WildTests;
@@ -9,6 +10,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,6 +31,7 @@ public final class ParishTrials {
 
     public static void register(DeferredRegister<Consumer<GameTestHelper>> tests) {
         tests.register("wild_parish_crow_grave", () -> ParishTrials::grave);
+        tests.register("wild_parish_crow_nods", () -> ParishTrials::nods);
         tests.register("wild_parish_crow_no_grave", () -> ParishTrials::noGrave);
         tests.register("wild_parish_crow_hurt", () -> ParishTrials::hurt);
         tests.register("wild_parish_crow_stone_gone", () -> ParishTrials::stoneGone);
@@ -79,6 +83,32 @@ public final class ParishTrials {
             .thenWaitUntil(() -> t.assertTrue(crow.acts().is(SextonCrow.TIDY) || crow.errand().busy() || crow.perform(t.getLevel()), "It does not come again"))
             .thenWaitUntil(() -> t.assertTrue(crow.acts().is(SextonCrow.SHAKE), "It does not bow again"))
             .thenExecute(() -> t.assertTrue(all(t, ItemEntity.class).size() <= 1, "It is a mint"))
+            .thenSucceed();
+    }
+
+    /** Somebody bows together with it. It turns round to them, on its feet, and nods. */
+    private static void nods(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        stone(t, new BlockPos(7, 2, 11), true);
+        SextonCrow crow = t.spawn(ParishLife.SEXTON_CROW.get(), new BlockPos(7, 2, 5));
+        ServerPlayer p = CitadelTests.fighter(t, t.absoluteVec(new Vec3(10.5, 2, 7.5)));
+        float[] was = {crow.getYRot()};
+        t.onEachTick(() -> {
+            float by = Math.abs(Mth.wrapDegrees(crow.getYRot() - was[0]));
+            was[0] = crow.getYRot();
+            t.assertTrue(!crow.acts().is(SextonCrow.NOD) || by < 35, "It snaps round by " + by);
+        });
+        bows(t, crow)
+            .thenWaitUntil(() -> t.assertTrue(crow.acts().is(SextonCrow.BOW), "It does not bow"))
+            .thenExecute(() -> p.setShiftKeyDown(true))
+            .thenWaitUntil(() -> t.assertTrue(crow.acts().is(SextonCrow.SHAKE), "The snow stays on its head"))
+            .thenExecute(() -> p.setShiftKeyDown(false))
+            .thenWaitUntil(() -> t.assertTrue(crow.acts().is(SextonCrow.NOD) && crow.acts().gone() > 10, "It does not nod"))
+            .thenExecute(() -> {
+                Vec3 to = p.position().subtract(crow.position()).multiply(1, 0, 1).normalize();
+                t.assertTrue(to.dot(Vec3.directionFromRotation(0, crow.yBodyRot)) > 0.8, "It nods to somebody else");
+                CitadelTests.leave(p);
+            })
             .thenSucceed();
     }
 
@@ -165,8 +195,15 @@ public final class ParishTrials {
         LivingEntity guest = guest(t, 10.5, 2, 7.5);
         Vec3[] at = new Vec3[1];
         int[] ticks = new int[1];
+        Vec3[] struck = new Vec3[1];
         double speed = guest.getAttributeValue(Attributes.MOVEMENT_SPEED);
         t.onEachTick(() -> {
+            if (struck[0] == null && guest.getHealth() < 40) {                                                     // the coffin has touched them, and not from two steps away; and then they fly a step
+                Vec3 ahead = Vec3.directionFromRotation(0, it.getYRot());
+                struck[0] = new Vec3(guest.xo, guest.yo, guest.zo);
+                double gap = Math.min(struck[0].subtract(it.position()).dot(ahead), guest.position().subtract(it.position()).dot(ahead)) - Pallbearers.FRONT - guest.getBbWidth() / 2;
+                t.assertTrue(gap > -0.25 && gap < 0.15, "It strikes from " + gap + " away");
+            }
             if (!held(guest)) return;
             ticks[0]++;
             if (at[0] == null) at[0] = guest.position();
@@ -177,6 +214,10 @@ public final class ParishTrials {
             .thenExecute(() -> t.assertTrue(guest.getHealth() == 40 && !held(guest), "It comes without a warning"))
             .thenWaitUntil(() -> t.assertTrue(held(guest), "They do not get hold of anybody: " + it.acts().now()))
             .thenExecute(() -> t.assertTrue(guest.getHealth() < 40 && guest.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0 && all(t, ColdGrasp.class).size() == 1, "There are no hands"))
+            .thenExecute(() -> {
+                double far = guest.position().subtract(struck[0]).horizontalDistance();
+                t.assertTrue(far > 0.4 && far < 1.4, "The coffin has shoved them by " + far);
+            })
             .thenWaitUntil(() -> t.assertTrue(!held(guest), "They never let go"))
             .thenExecute(() -> {
                 t.assertTrue(ticks[0] > 40 && ticks[0] < 66, "They have held on for " + ticks[0]);

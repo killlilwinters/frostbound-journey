@@ -52,7 +52,7 @@ import org.jspecify.annotations.Nullable;
  * Four figures, carved to carry a tomb that was never needed. The frost has burst the stone and kept the cloth; under the hoods there is nobody, and in the coffin of ice there is nobody either, only cold. They still carry it. They
  * walk in step, the one in front on the right has the bell, and it is he who says where to.
  *
- * <p>They are one creature with four bodies and one attack. The bell tolls once; two lines in the snow show the way they are going to take; then they run, the coffin in front of them. Whoever stands in the way is struck by it. If it
+ * <p>They are one creature with four bodies and one attack. The bell tolls once; two lines in the snow show the way they are going to take; then they run, the coffin in front of them. Whoever stands in the way is struck by it and shoved a step back. If it
  * strikes a wall or a tree instead, they are stunned. When they stop, those in front kneel, the lid flies open, and cold hands take whoever is right in front of it by the ankles, for three seconds at most. A blow of a friend on the
  * coffin shuts the lid at once; whoever is held can strike themselves free.
  *
@@ -73,6 +73,11 @@ public class Pallbearers extends WildMonster {
     /** Until this tick of the toll they turn; then it is decided where they run. */
     static final int FIXED = 15;
     private static final double PACE = 0.5, RUN = 9, VEER = 2.4, NOSE = 1.45;
+    /** They gather way and lose it again: so many ticks it takes for the nine blocks. */
+    private static final int STEPS = 21;
+    /** How far ahead of the middle the coffin ends while they run, how far to both sides somebody is in the way of the four, and how hard it shoves. */
+    static final double FRONT = 1.55;
+    private static final double LANE = 0.86, SHOVE = 0.42;
     /** How far the hands reach from the middle, how wide in degrees, and how many people there are hands for. */
     private static final double REACH = 3.7, WIDE = 74;
     private static final int HANDS = 2, SLOW = 4;
@@ -299,9 +304,9 @@ public class Pallbearers extends WildMonster {
         Vec3 at = position();
         float yaw = getYRot();
         int k = drags();
-        for (int i = 0; i < RUN / PACE; i++) {
+        for (int i = 0; i < STEPS; i++) {
             yaw += veer(k);
-            Vec3 next = at.add(Vec3.directionFromRotation(0, yaw).scale(PACE));
+            Vec3 next = at.add(Vec3.directionFromRotation(0, yaw).scale(pace(i)));
             double y = Room.ground(level(), next.x, at.y, next.z);
             Fit fit = Double.isFinite(y) ? fits(next = new Vec3(next.x, y, next.z), yaw) : Double.isNaN(y) ? Fit.EDGE : Fit.WALL;
             if (fit != Fit.YES) {
@@ -312,6 +317,8 @@ public class Pallbearers extends WildMonster {
         }
     }
 
+    static double pace(int step) { return Math.min(PACE, 0.14 + 0.12 * Math.min(step, STEPS - 1 - step)); }
+
     private static float veer(int missing) { return missing < 0 ? 0 : (float) (Room.SLOTS[missing][0] > 0 ? -VEER : VEER); }
 
     @Override
@@ -320,7 +327,7 @@ public class Pallbearers extends WildMonster {
             LivingEntity target = getTarget();
             if (gone < FIXED && target != null) turn(Room.toward(position(), target.position()), 6);
             if (gone == 3) playSound(ParishLife.KNELL.get(), 2, 1);
-            if (gone == 26) playSound(ParishLife.CLOSE.get(), 0.4F, 1.4F);                                         // something in there wants to come along
+            if (gone == 21) playSound(ParishLife.CLOSE.get(), 0.4F, 1.4F);                                         // something in there wants to come along
             if (gone >= FIXED && (gone - FIXED) % 3 == 0) {
                 if (gone == FIXED) decide();
                 lines(level);
@@ -330,12 +337,12 @@ public class Pallbearers extends WildMonster {
             if (gone == 4) playSound(ParishLife.OPEN.get(), 1.4F, 1);
             if (gone >= 5) level.sendParticles(ParticleTypes.SNOWFLAKE, nose().x, nose().y + 0.4, nose().z, 6, 0.5, 0.3, 0.5, 0.05);
         } else if (act == GRASP) {
-            if (gone == 2) grasp(level);
-            holds(level, gone, 10);
+            if (gone == 4) grasp(level);
+            holds(level, gone, 12);
             if (gone > 8 && grasps.isEmpty()) acts().start(CLOSE);
         } else if (act == CLOSE) {
             if (gone == 0) letGo();
-            if (gone == 3) playSound(ParishLife.CLOSE.get(), 1.3F, 1);
+            if (gone == 6) playSound(ParishLife.CLOSE.get(), 1.3F, 1);
         } else if (act == CRASH) {
             if (gone == 0) playSound(ParishLife.CRASH.get(), 1.5F, 1);
             if (gone % 10 == 5) level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 1.9, getZ(), 6, 0.7, 0.2, 0.7, 0.02);
@@ -383,14 +390,24 @@ public class Pallbearers extends WildMonster {
         }
         setYRot(yaw);
         yBodyRot = yHeadRot = yaw;
-        move(MoverType.SELF, new Vec3(way.x, 0, way.z));
+        Vec3 ahead = Vec3.directionFromRotation(0, yaw);
+        double step = way.horizontalDistance(), free = step;
+        List<LivingEntity> met = new ArrayList<>();
+        for (LivingEntity one : Blows.around(this, Room.at(before, yaw, 0, FRONT), 1.6, 2)) {                      // no farther than to where the ice touches them
+            Vec3 to = one.position().subtract(before);
+            double on = to.dot(ahead) - FRONT - one.getBbWidth() / 2, aside = Math.abs(to.x * ahead.z - to.z * ahead.x) - one.getBbWidth() / 2;
+            if (on > step || aside > LANE || to.dot(ahead) < -0.3) continue;
+            met.add(one);
+            free = Math.clamp(on, 0, free);
+        }
+        double goes = step < 1.0E-4 ? 0 : free / step;
+        move(MoverType.SELF, new Vec3(way.x * goes, 0, way.z * goes));
         setDeltaMovement(0, getDeltaMovement().y, 0);
         if (gone % 4 == 0) playSound(ParishLife.RUN.get(), 0.9F, 1);
         dust(level, position(), 3);
-        boolean struck = false;
-        for (LivingEntity one : Blows.around(this, nose().subtract(0, 1.2, 0), 1.05, 2)) struck |= blow(level, one, RAMS);
-        if (struck) stops(false);
-        else if (position().subtract(before).horizontalDistance() < 0.15) stops(gone > 2);
+        for (LivingEntity one : met) if (blow(level, one, RAMS)) Footing.push(level, one, ahead.scale(SHOVE), 1.6);
+        if (!met.isEmpty()) stops(false);
+        else if (position().subtract(before).horizontalDistance() < step * 0.4) stops(gone > 2);
     }
 
     private void stops(boolean hard) {
@@ -422,7 +439,7 @@ public class Pallbearers extends WildMonster {
         for (ColdGrasp one : List.copyOf(grasps)) if (one.victim() != null) blow(level, one.victim(), COLD);
     }
 
-    /** It hurts and does not push: nobody is thrown anywhere, least of all over an edge, and whoever does not step aside is still there when the lid opens. */
+    /** It hurts and throws nobody anywhere, least of all over an edge. Only the coffin shoves, by one step and where there is ground: whoever does not run then is still there when the lid opens. */
     private boolean blow(ServerLevel level, LivingEntity one, double times) {
         Vec3 was = one.getDeltaMovement();
         boolean hurt = Blows.strike(level, this, one, times, position(), 0);

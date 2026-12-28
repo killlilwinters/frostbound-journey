@@ -49,6 +49,8 @@ public class SextonCrow extends WildAnimal {
     /** How far it goes for a grave, and how far from the middle of the stone it stands. */
     private static final int REACH = 14;
     static final double BEFORE = 1.32;
+    /** How high the top of its head is while it bows. */
+    private static final double CROWN = 0.5;
     private static final int FOUND = 45, DROPS = 22, SNOW = 44, DAY = 24000;
 
     /** The stone it has in mind, and the thing that lies there now. */
@@ -97,10 +99,11 @@ public class SextonCrow extends WildAnimal {
             double y = Room.ground(level, p.getX() + 0.5, stone.getY(), p.getZ() + 0.5);
             if (!Double.isFinite(y) || Math.abs(y - stone.getY()) > 0.6 || !level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
             boolean slab = !level.getBlockState(p).getCollisionShape(level, p).isEmpty() && y > stone.getY() + 0.3;
-            if (goThen(new Vec3(p.getX() + 0.5, slab ? Math.ceil(y) : y, p.getZ() + 0.5), Vec3.atCenterOf(stone), () -> {
+            Vec3 spot = Vec3.atBottomCenterOf(stone).add(Vec3.atLowerCornerOf(front.getUnitVec3i()).scale(BEFORE)).with(Direction.Axis.Y, slab ? Math.ceil(y) : y);
+            if (errand().begin(spot, Vec3.atCenterOf(stone), 0.3, 1.1, 200, () -> {                               // on its own feet to where it is going to stand, and not pushed there afterward
                 grave = stone;
                 acts().start(brings ? LAY : TIDY);
-            })) return true;
+            }, this::letItBe)) return true;
             if (++tried >= 8) break;
         }
         return false;
@@ -175,7 +178,7 @@ public class SextonCrow extends WildAnimal {
         } else if (act == BOW) bows(level, gone);
         else if (act == SHAKE) {
             if (gone == 34) playSound(ParishLife.SHAKE.get(), 0.8F, 1);
-            if (gone >= 34 && gone < 42 && gone % 2 == 0) snow(level, position().add(0, 0.9, 0), 6);
+            if (gone >= 34 && gone < 42 && gone % 2 == 0) snow(level, position().add(Vec3.directionFromRotation(0, getYRot()).scale(0.3)).add(0, 0.95, 0), 7);       // where the cap of snow is
         } else if (act == BURY) {
             if (gone == 16) {
                 ItemStack held = getMainHandItem();
@@ -196,12 +199,12 @@ public class SextonCrow extends WildAnimal {
         if (gone >= 24) for (ServerPlayer one : level.players()) if (one.isShiftKeyDown() && !one.isSpectator() && one.distanceToSqr(this) < 8 * 8) bowed.add(one.getUUID());
         if (gone >= SNOW - 6 && gone < SNOW && grave != null) {
             double t = (gone - SNOW + 6) / 6.0;
-            Vec3 top = Vec3.atBottomCenterOf(grave).add(0, 1, 0), head = beak(0.62), at = top.lerp(head, t);
+            Vec3 top = Vec3.atBottomCenterOf(grave).add(0, 1, 0), head = beak(CROWN), at = top.lerp(head, t);
             snow(level, at, 5);
         }
         if (gone == SNOW) {
             playSound(ParishLife.PLOP.get(), 1.2F, 1);
-            snow(level, beak(0.62), 16);
+            snow(level, beak(CROWN), 16);
             for (ServerPlayer one : level.players()) if (one.distanceToSqr(this) < 16 * 16 && !one.isSpectator()) Advances.grant(List.of(one), "with_all_respect");
         }
     }
@@ -231,9 +234,7 @@ public class SextonCrow extends WildAnimal {
             grave = null;
             for (ServerPlayer one : level.players()) {
                 if (!bowed.contains(one.getUUID()) || one.distanceToSqr(this) > 10 * 10) continue;
-                setYRot((float) (Math.toDegrees(Math.atan2(one.getZ() - getZ(), one.getX() - getX())) - 90));
-                yBodyRot = yHeadRot = getYRot();
-                acts().start(NOD);
+                errand().begin(position(), one.position(), 0.7, 1, 60, () -> acts().start(NOD), () -> {});           // it turns round to them first, in its own time
                 break;
             }
             bowed.clear();
