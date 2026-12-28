@@ -20,9 +20,14 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LightLayer;
@@ -44,6 +49,7 @@ public final class WildTests {
         tests.register("wild_kicked", () -> WildTests::kicked);
         tests.register("wild_mortal", () -> WildTests::mortal);
         tests.register("wild_rare", () -> WildTests::rare);
+        tests.register("wild_rooted", () -> WildTests::rooted);
         tests.register(bus);
     }
 
@@ -140,6 +146,35 @@ public final class WildTests {
         }
         t.assertTrue(faults.isEmpty(), faults.size() + " faults: " + String.join(", ", faults));
         t.succeed();
+    }
+
+    /** Nobody stays rooted by something that is gone, or that has been left behind where nothing moves. */
+    private static void rooted(GameTestHelper t) {
+        floor(t, Blocks.SNOW_BLOCK);
+        Mob held = t.spawnWithNoFreeWill(EntityTypes.COW, 3, 2, 3), left = t.spawnWithNoFreeWill(EntityTypes.COW, 7, 2, 3), freed = t.spawnWithNoFreeWill(EntityTypes.COW, 11, 2, 3);
+        Mob holder = t.spawnWithNoFreeWill(EntityTypes.PIG, 3, 2, 8), goes = t.spawnWithNoFreeWill(EntityTypes.PIG, 11, 2, 8);
+        Entity asleep = EntityTypes.PIG.create(t.getLevel(), EntitySpawnReason.COMMAND);                             // it is in no world, so it never moves on
+        Identifier name = Frostbound.id("rooted_test");
+        Mob[] those = {held, left, freed};
+        Entity[] by = {holder, asleep, goes};
+        for (int k = 0; k < 3; k++) {
+            for (var what : List.of(Attributes.MOVEMENT_SPEED, Attributes.JUMP_STRENGTH)) {
+                var one = those[k].getAttribute(what);
+                if (one != null) one.addOrUpdateTransientModifier(new AttributeModifier(name, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            }
+            Rooted.by(those[k], name, by[k]);
+        }
+        goes.discard();
+        t.runAfterDelay(20, () -> {
+            t.assertTrue(held.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(name), "it was let go although its holder is there");
+            t.assertFalse(left.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(name), "it is held by something that stands still");
+            t.assertFalse(freed.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(name), "it is held by something that is gone");
+            holder.discard();
+        });
+        t.runAfterDelay(26, () -> {
+            t.assertFalse(held.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(name), "it is still held, and its holder is gone");
+            t.succeed();
+        });
     }
 
     /** Nobody sees two scenes on one day, nor the same one twice within the same few days; and what has not come off has not been seen. */

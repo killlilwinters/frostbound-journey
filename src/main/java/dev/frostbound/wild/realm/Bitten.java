@@ -74,6 +74,10 @@ final class Bitten {
         if (who.level().isClientSide()) return seems(who, with);
         Rimecracker one = by(who);
         if (one == null || one.blade() != with) return false;
+        if (one.isRemoved() || one.level() != who.level() || one.distanceToSqr(who) > 4 * Rimecracker.TETHER * Rimecracker.TETHER) {      // they are somewhere else at one stroke, and where he is nothing moves any more
+            one.letGo();
+            return false;
+        }
         if (who instanceof ServerPlayer player) player.sendOverlayMessage(Component.translatable("message.frostbound.blade_bitten"));
         return true;
     }

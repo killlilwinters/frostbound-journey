@@ -8,6 +8,7 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 import dev.frostbound.Frostbound;
 import dev.frostbound.sweet.SweetBlocks;
+import dev.frostbound.wild.Rooted;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -65,6 +66,7 @@ public class ChocolateCast extends Entity implements GeoEntity {
         if (!level.addFreshEntity(one)) return null;
         bind(who, Attributes.MOVEMENT_SPEED);
         bind(who, Attributes.JUMP_STRENGTH);
+        Rooted.by(who, HELD, one);
         who.setDeltaMovement(0, Math.min(0, who.getDeltaMovement().y), 0);
         who.needsSync = true;
         return one;

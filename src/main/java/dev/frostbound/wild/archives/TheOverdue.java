@@ -6,6 +6,7 @@ import dev.frostbound.tale.ArchiveBlocks;
 import dev.frostbound.wild.Act;
 import dev.frostbound.wild.Blows;
 import dev.frostbound.wild.Errand;
+import dev.frostbound.wild.Rooted;
 import dev.frostbound.wild.WildMonster;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -237,7 +238,9 @@ public class TheOverdue extends WildMonster {
         AttributeInstance legs = one.getAttribute(Attributes.MOVEMENT_SPEED);
         if (legs == null) return;
         legs.removeModifier(weight());
-        if (unpaid > 0) legs.addTransientModifier(new AttributeModifier(weight(), -0.08 * unpaid, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        if (unpaid <= 0) return;
+        legs.addTransientModifier(new AttributeModifier(weight(), -0.08 * unpaid, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        Rooted.by(one, weight(), this);
     }
 
     private void settle() {

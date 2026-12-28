@@ -9,6 +9,7 @@ import com.geckolib.util.GeckoLibUtil;
 import dev.frostbound.Frostbound;
 import dev.frostbound.survival.WarmthManager;
 import dev.frostbound.wild.Blows;
+import dev.frostbound.wild.Rooted;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
@@ -209,6 +210,7 @@ public class SnufferBell extends Entity implements GeoEntity {
         held.add(one);
         still(one, Attributes.MOVEMENT_SPEED);
         still(one, Attributes.JUMP_STRENGTH);
+        Rooted.by(one, UNDER, this);
         one.setDeltaMovement(0, Math.min(0, one.getDeltaMovement().y), 0);
         one.needsSync = true;
         if (!(one instanceof ServerPlayer player)) return;

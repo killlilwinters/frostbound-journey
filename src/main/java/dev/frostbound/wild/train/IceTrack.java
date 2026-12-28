@@ -2,6 +2,7 @@ package dev.frostbound.wild.train;
 
 import dev.frostbound.Frostbound;
 import dev.frostbound.wild.Blows;
+import dev.frostbound.wild.Rooted;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -210,6 +211,7 @@ public class IceTrack extends Entity {
         for (LivingEntity one : now) if (stuck.add(one)) {
             AttributeInstance speed = one.getAttribute(Attributes.MOVEMENT_SPEED);
             if (speed != null) speed.addOrUpdateTransientModifier(STUCK);
+            Rooted.by(one, FROZEN, this);
             one.playSound(TrainLife.STUCK.get(), 0.7F, 1);
             level.sendParticles(ParticleTypes.SNOWFLAKE, one.getX(), one.getY() + 0.2, one.getZ(), 10, 0.3, 0.1, 0.3, 0.02);
         }

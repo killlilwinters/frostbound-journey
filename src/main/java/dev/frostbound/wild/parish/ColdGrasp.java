@@ -7,6 +7,7 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 import dev.frostbound.Frostbound;
+import dev.frostbound.wild.Rooted;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -53,6 +54,7 @@ public class ColdGrasp extends Entity implements GeoEntity {
         setPos(victim.position());
         weigh(victim, Attributes.MOVEMENT_SPEED, true);
         weigh(victim, Attributes.JUMP_STRENGTH, true);
+        Rooted.by(victim, HELD, this);
         victim.setDeltaMovement(0, Math.min(0, victim.getDeltaMovement().y), 0);
         victim.needsSync = true;
     }
