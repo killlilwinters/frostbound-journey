@@ -215,11 +215,11 @@ def the_fitter():
 def pipe_ferret():
     pipe = [('frostbound:copper_pipe_joint', (2, 0, 0), (1, 1, 1)), ('frostbound:copper_pipe_joint', (2, 0, -5), (1, 1, 1)), ('frostbound:glass_fluid_pipe_item', (2, 0, -4), (1, 1, 4), dict(solid=False))]
     s = Stage('pipe_ferret', 25, dict(yaw=46, pitch=25, zoom=1.25), [('snow_block', (-5, -1, -7), (10, 1, 10)), ('stone', (3, 0, 1), (2, 1, 2)), ('stone', (2, 0, 2), (1, 1, 1)), ('snow_block', (3, 1, 1), (2, 1, 2)), ('spruce_log', (4, 0, -5), (1, 2, 1)), ('spruce_leaves', (3, 2, -6), (2, 1, 3)), ('spruce_leaves', (4, 3, -5), (1, 1, 1)), *pipe])
-    one, two = Actor((-1.7, 0, -1.6), -150, mob='pipe_ferret', width=.4), Actor((-3.6, 0, -4.6), -60, mob='pipe_ferret', width=.4)
+    one, two = Actor((-1.5, 0, -.94), -150, mob='pipe_ferret', width=.4), Actor((-3.6, 0, -4.6), -60, mob='pipe_ferret', width=.4)
     hatch, out = (1.5, 0, .5), (1.5, 0, -4.5)
     hear = lambda t, what, v=.8, p=1: s.hear(t, 'pipe_ferret.' + what, v, p)
     # it knows every hatch there is
-    t = one.go(.2, 3.2, (-1.3, 0, -.2), (.4, 0, .55), hatch, face=(2.5, 0, .5), clip=IDLE)
+    t = one.go(0, 3.2, (-1.3, 0, -.2), (.4, 0, .55), hatch, face=(2.5, 0, .5), clip=IDLE)
     t += .15
     one.do(t, 'pipe.sniff', yaw=-90)
     hear(t + .3, 'sniff'), hear(t + 1.15, 'hatch')
@@ -296,7 +296,7 @@ def pipe_ferret():
     three.head['end'] = round(k + 2, 3)
     four.do(k + 3, IDLE, offset=0)
     two.do(k + 3, IDLE)
-    s.data['duration'] = round(k + 4.4, 2)
+    s.data['duration'] = round(k + 3.9, 2)
     s.write(one, two, three, four)
 
 
