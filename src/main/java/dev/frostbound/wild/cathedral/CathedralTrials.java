@@ -66,8 +66,10 @@ public final class CathedralTrials {
         ServerPlayer p = watcher(t);
         List<RoseWindowMoth> all = moths(t, 4, 12);
         RoseWindow[] w = new RoseWindow[1];
+        Vec3[] sat = new Vec3[4];                                                                              // whoever is down first may well flutter off again before the last one is
         t.onEachTick(() -> {
             if (w[0] == null) return;
+            for (int k = 0; k < 4; k++) if (all.get(k).window == null && all.get(k).onGround()) sat[k] = all.get(k).position();
             if (all.getFirst().window != w[0]) {
                 t.assertTrue(w[0].part() == RoseWindow.Part.LEAVE, "They have given it up at " + w[0].part() + ": " + w[0].moths.stream().map(one -> t.relativeVec(one.position()) + " to " + t.relativeVec(w[0].seat(w[0].moths.indexOf(one)))).toList());
                 return;
@@ -94,9 +96,9 @@ public final class CathedralTrials {
             })
             .thenWaitUntil(() -> t.assertTrue(all.stream().allMatch(one -> one.window == null && !one.acts().busy()), "It never ends"))
             .thenWaitUntil(() -> {                                                                             // and each goes its own way into the snow
-                for (RoseWindowMoth one : all) {
-                    t.assertTrue(one.onGround(), "One of them stays in the air: " + t.relativeVec(one.position()));
-                    for (RoseWindowMoth other : all) t.assertTrue(one == other || one.distanceTo(other) > 1, "They sit on top of each other: " + one.distanceTo(other));
+                for (int k = 0; k < 4; k++) {
+                    t.assertTrue(sat[k] != null, "One of them stays in the air: " + t.relativeVec(all.get(k).position()));
+                    for (int j = 0; j < k; j++) t.assertTrue(sat[k].distanceTo(sat[j]) > 1, "They sit on top of each other: " + sat[k].distanceTo(sat[j]));
                 }
             })
             .thenExecute(() -> {
