@@ -8,7 +8,7 @@
     {"block": "frostbound:toasted_marshmallow_block", "at": [5, 0, 4]}, {"block": "snow", "at": [-2, 0, 1], "solid": false}, {"block": "snow", "at": [5, 0, -1], "solid": false}
   ],
   "actors": [
-    {"mob": "mallow_bear", "at": [-2.9, 0, -1.4], "yaw": -80,
+    {"mob": "mallow_bear", "at": [-2.45, 0, -1.4], "yaw": -80,
      "keys": [{"t": 0, "animation": "misc.idle", "walk_to": [-1.6, 0, -0.9], "speed": 1.9}, {"t": 0.01, "walk_to": [0.5, 0, 0.5], "speed": 1.7, "then": {"yaw": -90}},
               {"t": 2.65, "animation": "misc.sit", "at": [0.5, 0, 0.5], "yaw": -90}, {"t": 4.15, "animation": "misc.ready"}, {"t": 5.95, "animation": "misc.toast"}, {"t": 9.95, "animation": "misc.alight"},
               {"t": 11.95, "animation": "misc.blow"}, {"t": 13.95, "animation": "misc.regard"}, {"t": 15.45, "animation": "misc.eat"}, {"t": 17.85, "animation": "misc.up"},
