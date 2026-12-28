@@ -60,6 +60,12 @@ public class CaneCrane extends WildAnimal {
         acts().start(STAND);
     }
 
+    /** The syrup its foot is frozen to. Once it has come off it does not need it any more. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        return super.goesOn(level, act, gone) && (act != STAND && act != TUG || level.getBlockState(BlockPos.containing(spot).below()).is(ModBlocks.CHERRY_SYRUP_ICE) && position().distanceToSqr(spot) < 1.5);
+    }
+
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         if (act == STAND && gone < SHUFFLE) {                                                                     // walking ends somewhere near the syrup: the last step onto it

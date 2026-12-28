@@ -98,6 +98,18 @@ final class Constellation {
         return level.clip(new ClipContext(one, other, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by)).getType() == HitResult.Type.MISS;
     }
 
+    /** Is anybody there for whom it is drawn? */
+    boolean wanted(ServerLevel level) { return !near(level).isEmpty(); }
+
+    /** Has every star still ground under it? */
+    boolean stands(ServerLevel level) {
+        for (Vec3 spot : spots) {
+            BlockPos p = BlockPos.containing(spot.x, spot.y - HEIGHT - 0.01, spot.z), below = p.below();
+            if (level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getBlockState(below).getCollisionShape(level, below).max(Direction.Axis.Y) <= 1) return false;      // a fence is higher than its block
+        }
+        return true;
+    }
+
     // ------------------------------------------------------------------------- what happens
     /** All five leave the hand at once. */
     boolean take(ServerLevel level, Vec3 hand) {
@@ -160,7 +172,7 @@ final class Constellation {
         List<LivingEntity> all = new ArrayList<>();
         for (ServerPlayer p : level.players()) if (p.distanceToSqr(middle) < 64 && Blows.victim(by, p)) all.add(p);
         LivingEntity target = by.getTarget();
-        if (target != null && !all.contains(target) && target.distanceToSqr(middle) < 64 && Blows.victim(by, target)) all.add(target);
+        if (target != null && target.level() == level && !all.contains(target) && target.distanceToSqr(middle) < 64 && Blows.victim(by, target)) all.add(target);
         return all;
     }
 

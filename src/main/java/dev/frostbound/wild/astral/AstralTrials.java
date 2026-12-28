@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -29,6 +30,10 @@ public final class AstralTrials {
         tests.register("wild_astral_figure_star_out", () -> AstralTrials::starOut);
         tests.register("wild_astral_figure_block", () -> AstralTrials::block);
         tests.register("wild_astral_figure_dies", () -> AstralTrials::dies);
+        tests.register("wild_astral_star_snow_gone", () -> AstralTrials::starSnowGone);
+        tests.register("wild_astral_star_blocked", () -> AstralTrials::starBlocked);
+        tests.register("wild_astral_figure_left", () -> AstralTrials::left);
+        tests.register("wild_astral_figure_ground_gone", () -> AstralTrials::groundGone);
     }
 
     private static <T extends Entity> List<T> all(GameTestHelper t, Class<T> what) {
@@ -242,6 +247,69 @@ public final class AstralTrials {
             .thenIdle(3)
             .thenExecute(() -> {
                 t.assertTrue(!it.isAlive() && all(t, ChartStar.class).isEmpty(), "Its stars outlive it");
+                CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------- what they take is taken away
+    private static GameTestSequence fallen(GameTestHelper t, CometFox fox) {
+        return t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(fox.onGround(), "It hangs in the air"))
+            .thenWaitUntil(() -> t.assertTrue(fox.perform(t.getLevel()), "No star falls for it"));
+    }
+
+    /** The snow it has its head in is taken away. */
+    private static void starSnowGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        CometFox fox = t.spawn(AstralLife.COMET_FOX.get(), new BlockPos(3, 2, 7));
+        fallen(t, fox)
+            .thenWaitUntil(() -> t.assertTrue(fox.acts().is(CometFox.STUCK), "It does not jump"))
+            .thenExecute(() -> t.getLevel().setBlockAndUpdate(BlockPos.containing(fox.position().add(0, -0.5, 0)), Blocks.STONE.defaultBlockState()))
+            .thenIdle(8)
+            .thenExecute(() -> t.assertFalse(fox.acts().busy() || fox.carries(), "It digs in stone"))
+            .thenSucceed();
+    }
+
+    /** Somebody puts a block on the star while it creeps up to it. */
+    private static void starBlocked(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        CometFox fox = t.spawn(AstralLife.COMET_FOX.get(), new BlockPos(3, 2, 7));
+        fallen(t, fox)
+            .thenWaitUntil(() -> t.assertTrue(fox.acts().is(CometFox.STALK), "It does not get there"))
+            .thenExecute(() -> t.getLevel().setBlockAndUpdate(BlockPos.containing(fox.star().position().add(0, 0.5, 0)), Blocks.STONE.defaultBlockState()))
+            .thenIdle(8)
+            .thenExecute(() -> t.assertTrue(!fox.acts().busy() && fox.star() == null, "It goes on as if nothing had happened"))
+            .thenIdle(35)
+            .thenExecute(() -> t.assertTrue(all(t, FallingStar.class).isEmpty(), "The star is still there"))
+            .thenSucceed();
+    }
+
+    /** The one for whom it draws leaves the game: no picture for nobody. */
+    private static void left(GameTestHelper t) {
+        TheStarless it = starless(t);
+        ServerPlayer p = player(t);
+        t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
+            .thenWaitUntil(() -> still(t, it))
+            .thenExecute(() -> CitadelTests.leave(p))
+            .thenIdle(8)
+            .thenExecute(() -> t.assertTrue(it.picture() == null && !it.acts().busy() && all(t, ChartStar.class).isEmpty(), "It draws for nobody"))
+            .thenSucceed();
+    }
+
+    /** The ground under one of the stars is dug away. */
+    private static void groundGone(GameTestHelper t) {
+        TheStarless it = starless(t);
+        ServerPlayer p = player(t);
+        t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
+            .thenWaitUntil(() -> still(t, it))
+            .thenExecute(() -> {
+                Vec3 star = t.relativeVec(it.picture().star(2).position());
+                t.setBlock(BlockPos.containing(star.x, 1.5, star.z), Blocks.AIR);
+            })
+            .thenIdle(8)
+            .thenExecute(() -> {
+                t.assertTrue(it.picture() == null && it.acts().is(TheStarless.ERASED) && all(t, ChartStar.class).isEmpty(), "A star hangs over nothing");
                 CitadelTests.leave(p);
             })
             .thenSucceed();

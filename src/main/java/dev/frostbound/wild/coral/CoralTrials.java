@@ -1,5 +1,6 @@
 package dev.frostbound.wild.coral;
 
+import dev.frostbound.citadel.CitadelTests;
 import dev.frostbound.tale.ReefBlocks;
 import dev.frostbound.wild.WildTests;
 import java.util.ArrayList;
@@ -8,8 +9,11 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -42,6 +46,12 @@ public final class CoralTrials {
         tests.register("wild_coral_lure_guest", () -> CoralTrials::guest);
         tests.register("wild_coral_lure_no_way", () -> CoralTrials::noWay);
         tests.register("wild_coral_lure_place", () -> CoralTrials::place);
+        tests.register("wild_coral_chandelier_ground_gone", () -> CoralTrials::groundGone);
+        tests.register("wild_coral_lure_unloaded", () -> CoralTrials::unloaded);
+        tests.register("wild_coral_lure_stands_still", () -> CoralTrials::standsStill);
+        tests.register("wild_coral_lure_taken_away", () -> CoralTrials::takenAway);
+        tests.register("wild_coral_lure_leaves", () -> CoralTrials::leaves);
+        tests.register("wild_coral_lure_prey_gone", () -> CoralTrials::preyGone);
     }
 
     // ------------------------------------------------------------------------------------------- the chandelier
@@ -391,6 +401,107 @@ public final class CoralTrials {
                 t.assertFalse(TheLure.bed(t.getLevel(), t.absolutePos(new BlockPos(10, 2, 10))), "It lies under the boards of somebody's floor");
                 t.assertFalse(TheLure.bed(t.getLevel(), t.absolutePos(new BlockPos(4, 2, 10))), "It lies against a step");
             })
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------- what it takes is taken away
+    /** The ground under the chandelier is dug away. It is over for all of them. */
+    private static void groundGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        List<ChandelierJelly> all = jellies(t, 5);
+        Chandelier[] one = {null};
+        t.startSequence()
+            .thenIdle(5)
+            .thenExecute(() -> {
+                t.assertTrue(all.getFirst().perform(t.getLevel()), "They find no place for it");
+                one[0] = all.getFirst().chandelier;
+            })
+            .thenWaitUntil(() -> t.assertTrue(is(one[0], Chandelier.Part.DUD), "They never light"))
+            .thenExecute(() -> {
+                Vec3 crown = t.relativeVec(one[0].place(one[0].all.getFirst()));
+                t.setBlock(BlockPos.containing(crown.x, 1.5, crown.z), Blocks.AIR);
+            })
+            .thenIdle(8)
+            .thenExecute(() -> t.assertTrue(all.stream().allMatch(j -> j.chandelier == null && !j.isLit() && !j.acts().busy() && j.place() == ChandelierJelly.ALONE), "They hang there as if nothing had happened"))
+            .thenSucceed();
+    }
+
+    private static boolean small(LivingEntity one) { return one.getScale() < 0.6; }
+
+    private static GameTestSequence swallowed(GameTestHelper t, TheLure lure, Pig pig) { return opened(t, lure).thenWaitUntil(() -> t.assertTrue(lure.acts().is(TheLure.CHOMP) && small(pig), "It gets nobody")); }
+
+    /** It is unloaded with somebody in its mouth: nobody stays small, and everybody can be seen. */
+    private static void unloaded(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        Pig pig = somebody(t, new Vec3(6.5, 2, 7.5));
+        TheLure lure = lure(t, new Vec3(3.5, 2, 7.5), pig);
+        swallowed(t, lure, pig)
+            .thenExecute(() -> lure.setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK))
+            .thenIdle(2)
+            .thenExecute(() -> t.assertTrue(asItWas(pig), "It has stayed in there: " + pig.getScale()))
+            .thenSucceed();
+    }
+
+    /** Somebody is taken away from there, and with nobody near it the lure no longer moves: it is still there, but it never opens its mouth. */
+    private static void standsStill(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        Pig pig = somebody(t, new Vec3(6.5, 2, 7.5));
+        TheLure lure = lure(t, new Vec3(3.5, 2, 7.5), pig);
+        swallowed(t, lure, pig)
+            .thenExecute(() -> lure.setNoAi(true))
+            .thenIdle(8)
+            .thenExecute(() -> t.assertTrue(asItWas(pig), "It has stayed in there: " + pig.getScale()))
+            .thenSucceed();
+    }
+
+    /** Whoever is somewhere else before the mouth is shut is not bitten, and it has nothing to chew. */
+    private static void takenAway(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        Pig pig = somebody(t, new Vec3(6.5, 2, 7.5));
+        TheLure lure = lure(t, new Vec3(3.5, 2, 7.5), pig);
+        opened(t, lure)
+            .thenWaitUntil(() -> t.assertTrue(lure.acts().is(TheLure.CHOMP), "It gets nobody"))
+            .thenExecute(() -> pig.setPos(t.absoluteVec(new Vec3(11.5, 2, 7.5))))
+            .thenIdle(9)
+            .thenExecute(() -> {
+                t.assertTrue(pig.getHealth() == 40 && asItWas(pig), "It bites from afar: " + pig.getHealth());
+                t.assertFalse(lure.acts().is(TheLure.CHOMP) || lure.acts().is(TheLure.SPIT), "It chews on nothing");
+            })
+            .thenSucceed();
+    }
+
+    /** A player leaves the game in its mouth. They are as large as ever, and nothing of it is saved with them. */
+    private static void leaves(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        TheLure lure = t.spawn(CoralLife.THE_LURE.get(), new Vec3(3.5, 2, 7.5));
+        ServerPlayer p = CitadelTests.fighter(t, t.absoluteVec(new Vec3(8, 2, 7.5)));
+        lure.setTarget(p);
+        opened(t, lure)
+            .thenWaitUntil(() -> t.assertTrue(lure.acts().is(TheLure.INHALE), "It does not breathe in"))
+            .thenExecute(() -> p.setPos(t.absoluteVec(new Vec3(4.4, 2, 7.5))))                                          // nobody at the other end of this connection lets themselves be drawn there
+            .thenWaitUntil(() -> t.assertTrue(lure.acts().is(TheLure.CHOMP) && small(p), "It gets nobody"))
+            .thenExecute(() -> {
+                t.assertTrue(p.getAttribute(Attributes.SCALE).getPermanentModifiers().isEmpty(), "It is saved with them");
+                CitadelTests.leave(p);
+                t.assertTrue(p.getScale() == 1 && !p.isInvisible(), "They have left as they were in there: " + p.getScale());
+            })
+            .thenIdle(9)
+            .thenExecute(() -> t.assertFalse(lure.acts().is(TheLure.CHOMP) || lure.acts().is(TheLure.SPIT), "It chews on nothing"))
+            .thenSucceed();
+    }
+
+    /** Nobody is there any more: it stops breathing in. */
+    private static void preyGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        Pig pig = somebody(t, new Vec3(8, 2, 7.5));
+        TheLure lure = lure(t, new Vec3(3.5, 2, 7.5), pig);
+        lure.targetSelector.removeAllGoals(goal -> true);
+        opened(t, lure)
+            .thenWaitUntil(() -> t.assertTrue(lure.acts().is(TheLure.INHALE), "It does not breathe in"))
+            .thenExecute(pig::discard)
+            .thenIdle(8)
+            .thenExecute(() -> t.assertFalse(lure.acts().is(TheLure.INHALE), "It breathes in and nobody is there"))
+            .thenWaitUntil(() -> t.assertTrue(lure.isHidden(), "It does not go back into the ice"))
             .thenSucceed();
     }
 }

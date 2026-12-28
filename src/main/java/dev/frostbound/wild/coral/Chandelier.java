@@ -65,6 +65,9 @@ final class Chandelier {
             && level.noCollision(one, new AABB(foot.x - wide, foot.y + CROWN - RING_DOWN - 0.2, foot.z - wide, foot.x + wide, foot.y + CROWN + 1, foot.z + wide));
     }
 
+    /** Is there still room for it, and ground under it? One of them asks for all, and before they hang there each one that waits. */
+    boolean fits(ServerLevel level, ChandelierJelly asks) { return part != Part.GATHER && asks != all.getFirst() || fits(level, asks, BlockPos.containing(foot)); }
+
     /** 0 is the crown, 1 hangs lowest, and all the others are the ring. */
     private void arrange() {
         int ring = all.size() - 2;
