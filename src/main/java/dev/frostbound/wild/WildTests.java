@@ -9,12 +9,14 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -32,6 +34,15 @@ public final class WildTests {
     }
 
     /** A floor for the arena (15 x 8 x 15, the walls are barriers), so that animals and plants feel at home. */
+    /** Light is spread by another thread, and with hundreds of tests at once it comes seconds late: so this one waits for it. */
+    public static void shines(GameTestHelper t, BlockPos at) {
+        BlockPos p = t.absolutePos(at);
+        for (int k = 0; k < 600 && t.getLevel().getBrightness(LightLayer.BLOCK, p) == 0; k++) {
+            t.getLevel().getChunkSource().getLightEngine().tryScheduleUpdate();
+            LockSupport.parkNanos(5_000_000);
+        }
+    }
+
     public static void floor(GameTestHelper t, Block of) {
         for (int x = 1; x < 14; x++) for (int z = 1; z < 14; z++) t.setBlock(new BlockPos(x, 1, z), of);
     }

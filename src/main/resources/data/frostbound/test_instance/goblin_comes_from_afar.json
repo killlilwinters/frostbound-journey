@@ -6,5 +6,6 @@
   "max_ticks": 1200,
   "setup_ticks": 1,
   "required": true,
+  "padding": 48,
   "sky_access": true
 }

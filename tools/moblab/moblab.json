@@ -1,4 +1,6 @@
 {
+  "blend_mode": "crossfade",
+  "blend": 4,
   "namespace": "frostbound",
   "vanillaJar": "run/pack/prod/mc/versions/26.4.1/26.4.1.jar",
   "registries": [

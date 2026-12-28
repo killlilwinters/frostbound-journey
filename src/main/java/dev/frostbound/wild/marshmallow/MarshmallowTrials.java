@@ -242,7 +242,10 @@ public final class MarshmallowTrials {
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(begins(t, tale, one), "It does not begin"))
             .thenWaitUntil(() -> t.assertTrue(tale.arms() != null && tale.arms().length() > 2, "The arms do not come: " + tale.acts().now()))
-            .thenExecute(() -> t.setBlock(new BlockPos(7, 2, 9), Blocks.TORCH))
+            .thenExecute(() -> {
+                t.setBlock(new BlockPos(7, 2, 9), Blocks.TORCH);
+                WildTests.shines(t, new BlockPos(6, 2, 8));
+            })
             .thenWaitUntil(() -> t.assertTrue(tale.acts().is(TallTale.BURNT) && tale.size() < 0.7F && tale.arms() == null, "The light does nothing to it: " + tale.acts().now() + " " + tale.size()))
             .thenExecute(() -> {
                 float before = tale.getHealth();
