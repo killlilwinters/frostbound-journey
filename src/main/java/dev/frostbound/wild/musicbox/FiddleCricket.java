@@ -85,7 +85,7 @@ public class FiddleCricket extends WildAnimal {
     @Override public boolean isFood(ItemStack stack) { return stack.is(Items.WHEAT_SEEDS); }
 
     /** Rarely: there is other music in this glade. */
-    @Override protected int urge() { return 160; }
+    @Override protected int urge() { return 300; }
 
     @Override protected int rest() { return Concert.REST; }
 

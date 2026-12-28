@@ -27,5 +27,9 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<dev.frostbound.gift.GiftMemory>> GIFT_MEMORY = ATTACHMENTS.register("gift_memory",
         () -> AttachmentType.builder(() -> dev.frostbound.gift.GiftMemory.NONE).serialize(dev.frostbound.gift.GiftMemory.CODEC).copyOnDeath().build());
 
+    /** Which scenes of the fairy-tale animals somebody has seen, and when. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<dev.frostbound.wild.SceneMemory>> SCENE_MEMORY = ATTACHMENTS.register("scene_memory",
+        () -> AttachmentType.builder(() -> dev.frostbound.wild.SceneMemory.NONE).serialize(dev.frostbound.wild.SceneMemory.CODEC).copyOnDeath().build());
+
     private ModAttachments() {}
 }

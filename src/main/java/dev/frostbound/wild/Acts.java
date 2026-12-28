@@ -13,6 +13,9 @@ import org.jspecify.annotations.Nullable;
 
 /** Which act a creature is in and how far it has got. The number of the act is sent to the clients; both sides count its ticks. */
 public final class Acts {
+    /** So often it looks whether everything an act takes is still there. */
+    public static final int ASKED = 4;
+
     private final Mob mob;
     private final Performer performer;
     private final EntityDataAccessor<Integer> data;
@@ -76,6 +79,11 @@ public final class Acts {
         if (act == null) return;
         gone++;
         if (!(mob.level() instanceof ServerLevel level)) return;
+        if (gone > 0 && gone % ASKED == 0 && !performer.goesOn(level, act, gone)) {
+            stop();
+            performer.brokenOff(level, act);
+            return;
+        }
         if (gone < act.ticks()) performer.onAct(level, act, gone);
         if (now() != act || gone < act.ticks() - 1) return;
         stop();

@@ -94,8 +94,6 @@ public class KegDog extends WildAnimal {
 
     @Override public boolean isFood(ItemStack stack) { return stack.is(ItemTags.WOLF_FOOD); }
 
-    @Override protected int urge() { return 45; }
-
     // ------------------------------------------------------------------------- somebody is freezing
     /** So cold that one's hands do not obey any more, or badly hurt. */
     static boolean needs(Player p) { return p.isAlive() && !p.isSpectator() && !p.isCreative() && (WarmthManager.get(p) < WarmthManager.COLD || p.getHealth() <= Math.min(8, p.getMaxHealth() * 0.4F)); }

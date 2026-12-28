@@ -263,7 +263,9 @@ public class WishHart extends WildAnimal {
     @Override protected boolean inTheMood() { return !isDim() && super.inTheMood(); }
 
     /** With a letter on its head it does not wait long before it tries again. */
-    @Override protected int urge() { return letter() == GIVEN || letter() == FOUND ? 4 : 60; }
+    @Override protected int urge() { return asked() ? 4 : super.urge(); }
+
+    @Override protected boolean asked() { return letter() == GIVEN || letter() == FOUND; }
 
     @Override
     protected void customServerAiStep(ServerLevel level) {
