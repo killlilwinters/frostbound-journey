@@ -175,7 +175,7 @@ def columns():
     return out
 
 
-def cloud(rains=1.5, back=10.0, long=16.0):
+def cloud(rains=1.3, back=11.25, long=16.0):
     """The blocks that go: from the first second on, and again from {@code back} on."""
     skin = np.array(Image.open(ROOT / 'src/main/resources/assets/frostbound/textures/block/cloud_block.png').convert('RGBA'))[:16, :16]
     r = Rig('scene_cloud', 64, seed=3, visible=(6, 6))
@@ -190,7 +190,7 @@ def cloud(rains=1.5, back=10.0, long=16.0):
     for k, (x, y, z) in enumerate(all_):
         b = f'b{k}'
         root.bone(b, (16 * x, 16 * y - 8, 16 * z)).cube((16 * x - 8, 16 * y - 16, 16 * z - 8), (16, 16, 16), block, share='block')
-        t, u = rains * k / len(all_), back + (len(all_) - 1 - k) * .05
+        t, u = rains * k / len(all_), back + k * .05
         a.scale(b, (0, FULL), (t + .001, FULL), (t + .16, NONE), (u, NONE), (u + .2, FULL), (long, FULL))
         a.pos(b, (0, NONE), (t + .001, NONE), (t + .16, (0, -9, 0)), (t + .2, NONE), (long, NONE))
         still.scale(b, (0, FULL), (1, FULL))
@@ -224,6 +224,6 @@ def sweet():
 
 
 if __name__ == '__main__':
-    for rig in (traveler('scene_traveler', 'a'), traveler('scene_friend', 'b'), cloud(), shadow(), sweet()):
+    for rig in (traveler('scene_traveler', 'a'), cloud(), shadow(), sweet()):
         rig.bake().export(ASSETS)
         print(rig.name, sum(len(b.cubes) for b in rig.bones), 'cubes')
