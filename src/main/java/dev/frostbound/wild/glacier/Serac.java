@@ -214,6 +214,15 @@ public class Serac extends WildMonster {
         } else if (act == NOD && gone == 0) playSound(GlacierLife.GRIND.get(), 1, 1.4F);
     }
 
+    /** Somebody has built a wall where the crack runs, or dug the ground away: then it stays up. */
+    @Override public boolean goesOn(ServerLevel level, Act act, int gone) { return super.goesOn(level, act, gone) && (act != TOPPLE || gone <= AIM || ground(level, way) != null); }
+
+    @Override
+    protected void letItBe() {
+        if (crack != null) crack.discard();
+        crack = null;
+    }
+
     @Override
     public void onActEnd(ServerLevel level, Act act) {
         if (act == TOPPLE) shatter(level);

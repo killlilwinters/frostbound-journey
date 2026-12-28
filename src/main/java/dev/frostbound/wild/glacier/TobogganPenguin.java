@@ -72,12 +72,15 @@ public class TobogganPenguin extends WildAnimal {
         return slope != null && new Party(slope, all).begin(level);
     }
 
-    @Override protected void letItBe() { if (party != null) party.end(); }
+    @Override protected void letItBe() { if (party != null) party.end(null); }
+
+    @Override public boolean goesOn(ServerLevel level, Act act, int gone) { return super.goesOn(level, act, gone) && (party == null || party.holds(level)); }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (party != null && lies()) setDeltaMovement(0, getDeltaMovement().y, 0);                                  // the blow alone says where it goes now, and not the slope
         boolean hurt = super.hurtServer(level, source, amount);
-        if (hurt && party != null) party.end();
+        if (hurt && party != null) party.end(this);
         return hurt;
     }
 

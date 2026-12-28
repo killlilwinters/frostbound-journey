@@ -1,5 +1,7 @@
 package dev.frostbound.wild.orchard;
 
+import java.util.function.BiConsumer;
+import dev.frostbound.wild.Act;
 import dev.frostbound.cotton.Cotton;
 import dev.frostbound.cotton.Flavor;
 import dev.frostbound.citadel.CitadelTests;
@@ -41,6 +43,11 @@ public final class OrchardTrials {
         tests.register("wild_orchard_keys", () -> OrchardTrials::keys);
         tests.register("wild_orchard_dies", () -> OrchardTrials::dies);
         tests.register("wild_orchard_ledge", () -> OrchardTrials::ledge);
+        tests.register("wild_orchard_admirer_hurt", () -> t -> interrupted(t, SugarGlider.ADMIRE, (one, other) -> pain(t, one)));
+        tests.register("wild_orchard_robbed_hurt", () -> t -> interrupted(t, SugarGlider.ROBBED, (one, other) -> pain(t, one)));
+        tests.register("wild_orchard_thief_hurt", () -> t -> interrupted(t, SugarGlider.ROBBED, (one, other) -> pain(t, other)));
+        tests.register("wild_orchard_by_hand", () -> OrchardTrials::byHand);
+        tests.register("wild_orchard_stem_cut", () -> OrchardTrials::stemCut);
     }
 
     // ------------------------------------------------------------------------------------------- the glider
@@ -313,6 +320,70 @@ public final class OrchardTrials {
         hooked(t, carder, pig)
             .thenExecute(() -> thread[0] = carder.thread())
             .thenWaitUntil(() -> t.assertTrue(thread[0].isRemoved(), "It never ends"))
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------------------------- the glider is disturbed
+    private static void pain(GameTestHelper t, SugarGlider one) { t.assertTrue(one.hurtServer(t.getLevel(), t.getLevel().damageSources().magic(), 1), "It does not feel it"); }
+
+    private static GameTestSequence together(GameTestHelper t, SugarGlider one, SugarGlider other, Act when) {
+        return t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround() && other.onGround(), "It hangs in the air"))
+            .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It sees no way"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(when) && one.acts().gone() > 5, "It never comes to that"))
+            .thenExecute(() -> t.assertTrue(other.mark() == one, "The other one does not want any"));
+    }
+
+    /** One of them is struck: it is over for both, and neither has anything to do with the other any more. */
+    private static void interrupted(GameTestHelper t, Act when, BiConsumer<SugarGlider, SugarGlider> blow) {
+        WildTests.floor(t, Blocks.GRASS_BLOCK);
+        tree(t, 2, 7, Flavor.PINK);
+        tree(t, 11, 7, Flavor.PINK);
+        SugarGlider one = glider(t, new Vec3(3.5, 2, 5.5)), other = glider(t, new Vec3(7.5, 2, 11.5));
+        together(t, one, other, when)
+            .thenExecute(() -> blow.accept(one, other))
+            .thenIdle(10)
+            .thenExecute(() -> {
+                t.assertFalse(one.acts().busy() || other.acts().busy() || other.errand().busy(), "They go on: " + one.acts().now() + ", " + other.acts().now());
+                t.assertTrue(other.mark() == null && one.mark() == null && !one.isNoGravity(), "The other one still waits for the tail");
+            })
+            .thenSucceed();
+    }
+
+    /** Somebody has been quicker than the thief: there is nothing left for it, and it goes its own way again. */
+    private static void byHand(GameTestHelper t) {
+        WildTests.floor(t, Blocks.GRASS_BLOCK);
+        tree(t, 2, 7, Flavor.PINK);
+        tree(t, 11, 7, Flavor.PINK);
+        SugarGlider one = glider(t, new Vec3(3.5, 2, 5.5)), other = glider(t, new Vec3(7.5, 2, 11.5));
+        Player player = t.makeMockPlayer(GameType.SURVIVAL);
+        together(t, one, other, SugarGlider.ADMIRE)
+            .thenExecute(() -> {
+                one.mobInteract(player, InteractionHand.MAIN_HAND);
+                t.assertTrue(one.acts().is(SugarGlider.ROBBED) && player.getInventory().contains(s -> s.is(Cotton.RIPS.get())), "One gets nothing from it");
+            })
+            .thenIdle(10)
+            .thenExecute(() -> t.assertTrue(other.mark() == null && !other.errand().busy() && !other.acts().busy(), "The other one still waits for the tail"))
+            .thenSucceed();
+    }
+
+    /** It sits up there and looks across, and the stem under its paws is cut. */
+    private static void stemCut(GameTestHelper t) {
+        WildTests.floor(t, Blocks.GRASS_BLOCK);
+        tree(t, 2, 7, Flavor.PINK);
+        tree(t, 11, 7, Flavor.PINK);
+        SugarGlider one = glider(t, new Vec3(3.5, 2, 5.5));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It hangs in the air"))
+            .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It sees no way"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(SugarGlider.PEER), "It never gets up there"))
+            .thenExecute(() -> {
+                BlockPos foot = t.relativePos(one.flight().from());
+                for (int y = 0; y <= 5; y++) t.setBlock(foot.above(y), Blocks.AIR);
+            })
+            .thenIdle(10)
+            .thenExecute(() -> t.assertTrue(!one.acts().busy() && !one.isNoGravity(), "It holds on to nothing: " + one.acts().now()))
+            .thenWaitUntil(() -> t.assertTrue(one.onGround() && one.getHealth() == one.getMaxHealth(), "It stays up there, or got hurt"))
             .thenSucceed();
     }
 }

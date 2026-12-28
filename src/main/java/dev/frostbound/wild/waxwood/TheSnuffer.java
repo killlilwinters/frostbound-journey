@@ -257,6 +257,18 @@ public class TheSnuffer extends WildMonster {
         }
     }
 
+    /** There is nothing to put out where somebody has taken the candle away. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        return super.goesOn(level, act, gone) && (act != SNUFF || gone > 18 || light != null && Snuffed.get(level.getServer()).burns(level, light));
+    }
+
+    @Override
+    protected void letItBe() {
+        light = null;
+        if (bell != null) bell.back(true);
+    }
+
     @Override
     public void onActEnd(ServerLevel level, Act act) {
         if (act == SNUFF) light = null;

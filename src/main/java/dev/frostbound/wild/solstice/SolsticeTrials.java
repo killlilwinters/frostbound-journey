@@ -59,6 +59,10 @@ public final class SolsticeTrials {
         tests.register("wild_solstice_spared", () -> SolsticeTrials::spared);
         tests.register("wild_solstice_tired", () -> SolsticeTrials::tired);
         tests.register("wild_solstice_near", () -> SolsticeTrials::near);
+        tests.register("wild_solstice_struck", () -> SolsticeTrials::struck);
+        tests.register("wild_solstice_struck_found", () -> SolsticeTrials::struckFound);
+        tests.register("wild_solstice_light_gone", () -> SolsticeTrials::lightGone);
+        tests.register("wild_solstice_peace", () -> SolsticeTrials::peace);
     }
 
     private static final BlockPos LIGHT = new BlockPos(8, 2, 7);
@@ -675,6 +679,88 @@ public final class SolsticeTrials {
             .thenExecute(() -> {
                 t.assertTrue(it.isAlive(), "It is gone");
                 CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------- disturbed
+    private static int paper(GameTestHelper t, ServerPlayer p) {
+        return p.getInventory().countItem(Items.PAPER) + all(t, ItemEntity.class).stream().filter(i -> i.getItem().is(Items.PAPER)).mapToInt(i -> i.getItem().getCount()).sum();
+    }
+
+    /** With somebody's letter on its head it is hurt by nobody in particular. The letter lies there, once; they may ask again; and it does not set out again by itself. */
+    private static void struck(GameTestHelper t) {
+        WishHart hart = hart(t, true);
+        ServerPlayer p = player(t, 3.5, 5.5);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.PAPER, 3));
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(hart.onGround(), "It hangs in the air"))
+            .thenWaitUntil(() -> {
+                if (hart.letter() == WishHart.NOTHING) hart.mobInteract(p, InteractionHand.MAIN_HAND);
+                t.assertTrue(hart.letter() == WishHart.GIVEN && hart.acts().is(WishHart.CLIMB) && hart.getY() > floor(t) + 1, "It does not carry it up");
+            })
+            .thenExecute(() -> {
+                t.assertTrue(paper(t, p) == 2, "There are " + paper(t, p) + " besides the one it carries");
+                hart.hurtServer(t.getLevel(), t.getLevel().damageSources().magic(), 1);
+                t.assertTrue(!hart.climbs() && hart.letter() == WishHart.NOTHING && hart.given().isEmpty() && WishHart.mayWish(p), "It keeps the letter");
+            })
+            .thenExecuteFor(260, () -> {
+                t.assertTrue(paper(t, p) == 3, "There are " + paper(t, p) + " sheets");
+                t.assertFalse(hart.climbs() || hart.errand().busy(), "It sets out again as if nothing had happened");
+            })
+            .thenExecute(() -> {
+                t.assertTrue(hart.onGround() && !hart.inTheMood(), "It hangs in the air, or is in the mood again already");
+                CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
+
+    /** The same with one it has found in the snow, struck while it bows to it: the letter does not stay behind either. */
+    private static void struckFound(GameTestHelper t) {
+        WishHart hart = hart(t, true);
+        begins(t, hart)
+            .thenWaitUntil(() -> t.assertTrue(hart.acts().is(WishHart.PICK) && hart.acts().gone() > 4, "It does not bow"))
+            .thenExecute(() -> hart.hurtServer(t.getLevel(), t.getLevel().damageSources().magic(), 1))
+            .thenIdle(3)
+            .thenExecute(() -> t.assertTrue(!hart.acts().busy() && hart.letter() == WishHart.NOTHING && all(t, RisenLetter.class).isEmpty(), "Its letter still lies there"))
+            .thenSucceed();
+    }
+
+    /** The light goes out while it walks round it. */
+    private static void lightGone(GameTestHelper t) {
+        WishHart hart = hart(t, true);
+        halfway(t, hart)
+            .thenExecute(() -> t.setBlock(LIGHT, Blocks.AIR))
+            .thenIdle(10)
+            .thenExecute(() -> t.assertTrue(!hart.climbs() && !hart.acts().busy() && !hart.isNoGravity() && hart.letter() == WishHart.NOTHING, "It walks round nothing: " + hart.acts().now()))
+            .thenWaitUntil(() -> t.assertTrue(hart.onGround(), "It hangs in the air"))
+            .thenIdle(25)
+            .thenExecute(() -> t.assertTrue(hart.getHealth() == hart.getMaxHealth() && all(t, LightTread.class).isEmpty() && all(t, RisenLetter.class).isEmpty(), "Something of it stays there, or it has hurt itself"))
+            .thenSucceed();
+    }
+
+    /** It has made its peace with one of them. That one stands in the way when it goes for somebody else, and it blows past them. */
+    private static void peace(GameTestHelper t) {
+        TheUnanswered it = swirl(t);
+        ServerPlayer friend = victim(t, 12.5, 12.5), other = victim(t, 9.5, 7.5);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.onGround() && it.listen(t.getLevel(), friend), "It does not listen"))
+            .thenWaitUntil(() -> {
+                if (!it.acts().busy() && t.getTick() > PROTECTED) {
+                    it.setTarget(other);
+                    it.perform(t.getLevel());
+                }
+                t.assertTrue(it.acts().is(TheUnanswered.GATHER) && it.acts().gone() >= 24, "It does not begin");
+            })
+            .thenExecute(() -> {
+                Vec3 between = it.position().lerp(other.position(), 0.5);
+                friend.teleportTo(between.x, other.getY(), between.z);
+            })
+            .thenWaitUntil(() -> t.assertTrue(it.owner() != null, "It takes nothing"))
+            .thenExecute(() -> {
+                t.assertTrue(it.owner() == other && isIt(friend.getMainHandItem()) && friend.getHealth() == friend.getMaxHealth(), "It has forgotten its peace");
+                CitadelTests.leave(friend);
+                CitadelTests.leave(other);
             })
             .thenSucceed();
     }

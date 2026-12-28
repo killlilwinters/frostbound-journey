@@ -46,6 +46,9 @@ public class TrufflePig extends WildAnimal {
     /** In this tick of the digging the truffle flies out, and in this one of the meal it is gone. */
     private static final int FOUND = 56, BITE = 11;
 
+    /** Where it digs, and with the nose to which side. */
+    private BlockPos bank = BlockPos.ZERO;
+    private Direction ahead = Direction.NORTH;
     /** Until when it digs up nothing because somebody has robbed it, in the time of the world. */
     private long offended;
 
@@ -106,8 +109,19 @@ public class TrufflePig extends WildAnimal {
 
     private void begin(Direction ahead) {
         if (!(level() instanceof ServerLevel level) || !bank(level, blockPosition(), ahead, ahead.getClockWise())) return;    // something has been built here in the meantime
+        bank = blockPosition();
+        this.ahead = ahead;
         entityData.set(TAKEN, false);
         acts().start(DIG);
+    }
+
+    /** Something to dig in as long as it digs, and the river until it has bathed. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        Direction right = ahead.getClockWise();
+        BlockPos river = bank.relative(right).below();
+        if ((act == DIG || act == ROLL) && !(level.getFluidState(river).isSource() && level.getBlockState(river).is(SweetBlocks.LIQUID_CHOCOLATE))) return false;
+        return super.goesOn(level, act, gone) && (act != DIG || bank(level, bank, ahead, right));
     }
 
     // ------------------------------------------------------------------------- the scene

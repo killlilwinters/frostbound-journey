@@ -95,6 +95,7 @@ public class SugarGlider extends WildAnimal {
     /** What its tail is made of, when it is made of sugar. */
     public Flavor flavor() { return Flavor.values()[Math.floorMod(entityData.get(FLAVOR), Flavor.values().length)]; }
     @Nullable Flight flight() { return flight; }
+    @Nullable SugarGlider mark() { return mark; }
 
     // ------------------------------------------------------------------------- two stems and a free line
     private static boolean stem(Level level, BlockPos p) { return level.getBlockState(p).is(Cotton.PAPER_STEM.get()); }
@@ -272,6 +273,17 @@ public class SugarGlider extends WildAnimal {
         }
     }
 
+    /** The bark it holds on to, and those who are at its tail. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        BlockPos foot = flight == null ? null : act == CLIMB || act == PEER || act == LEAP && gone < LEAP.ticks() - PUSH ? flight.from : act == CATCH && gone > REACHES || act == DESCEND ? flight.to : null;
+        if (foot != null && !stem(level, foot.above(Mth.floor(getY() - foot.getY() + 0.3)))) return false;
+        if ((act == ROBBED || act == OUTRAGED) && !thieves.stream().allMatch(one -> one.isAlive() && one.mark == this)) return false;
+        return super.goesOn(level, act, gone);
+    }
+
+    @Override protected void letItBe() { if (flight != null) fall(); }
+
     /** The tree is gone. It opens its skin and comes down where it is. */
     private void fall() {
         flight = null;
@@ -304,7 +316,6 @@ public class SugarGlider extends WildAnimal {
         } else if (act == ROBBED) {
             acts().start(OUTRAGED);
             for (SugarGlider one : thieves) if (one.acts().is(NIBBLE) || !one.acts().busy() && one.mark == this) one.acts().start(INNOCENT);
-            thieves.clear();
         } else if (act == INNOCENT) mark = null;
         else if (act == TREAT) heal(1);
     }
@@ -321,6 +332,11 @@ public class SugarGlider extends WildAnimal {
             one.mark = this;
             thieves.add(one);
         }
+    }
+
+    /** Is there still anything to be had here for this one? Only while it comes down, admires itself and is robbed; if it is frightened in the middle of that there is not. */
+    private boolean feeds(SugarGlider one) {
+        return isAlive() && !isRemoved() && thieves.contains(one) && distanceToSqr(one) < 400 && (acts().is(DESCEND) || acts().is(ADMIRE) || acts().is(ROBBED) || acts().is(OUTRAGED));
     }
 
     private void seen(ServerLevel level) {
@@ -349,8 +365,20 @@ public class SugarGlider extends WildAnimal {
             setNoGravity(false);
             flight = null;
         }
-        if (mark != null && (!mark.isAlive() || mark.distanceToSqr(this) > 400)) mark = null;
+        if (mark != null && !mark.feeds(this)) {
+            mark = null;
+            if (errand().busy()) errand().stop();
+            if (acts().is(NIBBLE) || acts().is(INNOCENT)) acts().stop();
+        }
         if (!onGround() && !aloft() && getDeltaMovement().y < -0.12) setDeltaMovement(getDeltaMovement().multiply(1, 0.75, 1));      // it never quite falls
+    }
+
+    /** Whoever is struck at its meal has had enough of it. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt) mark = null;
+        return hurt;
     }
 
     /** It has not much else to wait for while the others are at it. */

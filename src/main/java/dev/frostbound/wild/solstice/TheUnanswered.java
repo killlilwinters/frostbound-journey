@@ -182,6 +182,7 @@ public class TheUnanswered extends WildMonster {
         setDeltaMovement(way.x * GUST, getDeltaMovement().y, way.z * GUST);
         if (gone % 2 == 0) level.sendParticles(paper(), getX(), getY() + 0.8, getZ(), 3, 0.3, 0.5, 0.3, 0.05);
         for (LivingEntity one : Blows.around(this, position().add(way.scale(0.4)), 0.75, 2)) {
+            if (!canAttack(one)) continue;                                                                        // it has made its peace with this one, and blows past
             setDeltaMovement(way.x * 0.1, getDeltaMovement().y, way.z * 0.1);
             snatch(level, one);
             return;

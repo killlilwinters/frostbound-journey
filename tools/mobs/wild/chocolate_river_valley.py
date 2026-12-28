@@ -550,7 +550,8 @@ SEEN = [dict(id='well_set', title='Well Set', text='Watch a Truffle Pig wait for
         dict(id='finders_keepers', title='Finders, Keepers', text='Take a truffle from under the nose of a pig that cannot do anything about it', icon='snow_truffle')]
 TESTS = {'wild_chocolate_pig': 900, 'wild_chocolate_pig_no_river': 400, 'wild_chocolate_pig_robbed': 800, 'wild_chocolate_unset_casts': 600, 'wild_chocolate_unset_misses': 400,
          'wild_chocolate_unset_snowball': 400, 'wild_chocolate_unset_fire': 400, 'wild_chocolate_unset_seeps': 400, 'wild_chocolate_unset_powder_snow': 400, 'wild_chocolate_unset_pickaxe': 400, 'wild_chocolate_cast_opens': 400,
-         'wild_chocolate_unset_dies': 400}
+         'wild_chocolate_unset_dies': 400,
+         'wild_chocolate_pig_dug_away': 500, 'wild_chocolate_pig_drained': 600, 'wild_chocolate_unset_softens': 600}
 
 
 def make():
