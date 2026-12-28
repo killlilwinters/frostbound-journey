@@ -639,17 +639,17 @@ def _(g): quadruped(g)
 
 @gait('sexton_crow')
 def _(g):
-    pos, speed = walks(1.2, 1.4)
-    twos(g, cos(pos) * .8 * speed, ('leg_r', 1), ('leg_l', -1))
-    g.turn('body', 0, 0, sin(pos) * .1 * speed)
-    g.turn('neck', cos(pos * 2) * .16 * speed)
+    pos, speed = walks(2.4, 2.2)
+    twos(g, cos(pos) * .75 * speed, ('leg_r', 1), ('leg_l', -1))
+    g.turn('body', 0, 0, sin(pos) * .08 * speed)
+    g.turn('neck', cos(pos * 2) * .11 * speed)
 
 
 @gait('pallbearers')
 def _(g):
-    pos, speed = walks(.6662, 1.5)
+    pos, speed = walks(1.4, 2.4)
     for k in range(4):
-        twos(g, cos(pos) * .7 * speed, (f'foot_{k}r', 1), (f'foot_{k}l', -1))
+        twos(g, cos(pos) * .72 * speed, (f'foot_{k}r', 1), (f'foot_{k}l', -1))
         g.turn(f'gown_{k}', speed * .06, 0, sin(pos) * .05 * speed)
         g.turn(f'chest_{k}', 0, 0, sin(pos) * .04 * speed)
     g.turn('coffin', 0, 0, sin(pos - .5) * -.025 * speed)

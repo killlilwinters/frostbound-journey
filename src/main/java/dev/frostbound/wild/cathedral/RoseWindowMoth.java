@@ -41,6 +41,8 @@ public class RoseWindowMoth extends WildAnimal {
     private static final double TOGETHER = 16;
 
     @Nullable RoseWindow window;
+    @Nullable StainedLight light() { return light; }
+
     /** By the clock of the world: until then it has had enough. */
     long tired;
     private @Nullable StainedLight light;
@@ -128,6 +130,13 @@ public class RoseWindowMoth extends WildAnimal {
         return false;
     }
 
+    /** For the window there has to be room as long as it hangs there. Whoever is alone needs the ground, and the snow its light lies on. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (window != null) return window.fits(level);
+        return super.goesOn(level, act, gone) && !level.noBlockCollision(this, getBoundingBox().move(0, -1, 0)) && (light == null || light.lies(level));
+    }
+
     /** One of them has something better to do, or is afraid: there is no window with a hole in it. */
     @Override protected void letItBe() { if (window != null) window.end(false); }
 
@@ -146,14 +155,26 @@ public class RoseWindowMoth extends WildAnimal {
         if (light != null && !acts().is(SPREAD) && !acts().is(FLAKE)) dark();
     }
 
-    /** The last hand's breadth to where it belongs, and then not a hair away from there. */
+    /** The last bit of the way to where it belongs, slower and slower, and it turns while it still glides; and then not a hair away from there. */
     void settle(Vec3 seat, float yaw) {
         setDeltaMovement(Vec3.ZERO);
         Vec3 off = seat.subtract(position());
-        if (off.lengthSqr() > 1.0E-6) move(MoverType.SELF, off.scale(Math.min(1, 0.09 / off.length())));
-        setYRot(net.minecraft.util.Mth.approachDegrees(getYRot(), yaw, 20));
+        double far = off.length();
+        if (far > 1.0E-3) move(MoverType.SELF, far < 0.012 ? off : off.scale(Math.min(0.15, far * 0.2) / far));
+        float round = net.minecraft.util.Mth.wrapDegrees(yaw - getYRot());
+        setYRot(Math.abs(round) < 1 ? yaw : getYRot() + Math.clamp(round * 0.22F, -12, 12));
         setXRot(0);
         yBodyRot = yHeadRot = getYRot();
+    }
+
+    /** It is over. They do not all drop out of the air: each of them flies off its own way and sits down somewhere in the snow. */
+    void scatter(ServerLevel level, Vec3 way) {
+        double a = Math.atan2(way.z, way.x);
+        for (int k = 0; k < 8; k++) {
+            double b = a + (k % 2 == 0 ? 0.45 : -0.45) * ((k + 1) / 2), far = 3 + random.nextDouble();
+            BlockPos p = Footing.near(level, BlockPos.containing(getX() + Math.cos(b) * far, getY() - 1, getZ() + Math.sin(b) * far), 2, 6, 2);
+            if (p != null && errand().begin(Vec3.atBottomCenterOf(p), null, 0.7, 0.9, 140, () -> {}, () -> {})) return;
+        }
     }
 
     @Override
@@ -169,7 +190,7 @@ public class RoseWindowMoth extends WildAnimal {
             if (gone != 82) return;
             BlockPos on = BlockPos.containing(position().add(getForward().multiply(1, 0, 1).normalize().scale(1.2)));
             light = new StainedLight(Vec3.atBottomCenterOf(on), 0.6);
-            light.show(level, 0);
+            light.show(level, 0, 9);
             playSound(CathedralLife.CHORD.get(), 0.6F, 1.2F);
         } else if (act == FLAKE) {
             if (gone < 28 && gone % 2 == 0) level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 1.9 - gone * 0.045, getZ(), 1, 0, 0, 0, 0);

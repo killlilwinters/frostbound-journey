@@ -127,6 +127,14 @@ def feelers(a, *keys):
     return a
 
 
+def tuck(a, *keys):
+    """Its legs: 0 as when it flies, 1 flat under the body, so that from the front there is only glass and fur."""
+    for side in 'rl':
+        for k in range(3):
+            a.rot(f'leg_{k}{side}', *[(t, (38 + 40 * how, 0, 0)) for t, how in keys])
+    return a
+
+
 def flutter(a, start, end, beat=.1, top=58, low=-26):
     keys, t, up = [], start, True
     while t < end - 1e-6:
@@ -157,35 +165,49 @@ def moves_of_the_moth(r):
         # into its place: it swings up into the plane, lays the wings down and it clicks
         if k < 3:
             a = r.anim(f'window.enter_{k}', 1.0, HOLD)
-            a.rot('root', (0, NO), (.45, (90, 0, roll * .8)), (.62, (90, 0, roll * 1.04 + 4)), (.75, flat), (1, flat))
+            a.rot('root', (0, NO), (.12, (-12, 0, 0)), (.56, (90, 0, roll)), (.66, (90, 0, roll + 4)), (.75, flat), (1, flat))
+            a.pos('root', (0, NO), (.3, (0, 0, -5)), (.56, (0, 0, -3)), (.75, NO), (1, NO))
             open_wings(a, *flutter(a, 0, .5), (.58, 34, .7), (.72, -5, -.02), (.82, 2, 0), (1, 0, 0))
             feelers(a, (0, 0), (.6, 0), (.85, 1), (1, 1))
+            tuck(a, (0, 0), (.4, 1), (1, 1))
         else:
-            # the last one has it the wrong way round. It is very sure of itself. Then it notices that it is looking at the edge
+            # the last one has it the wrong way round. It is very sure of itself: once, and once more, harder. Then it notices that it is looking at the edge
             a = r.anim('window.wrong', 4.0, HOLD)
-            a.rot('root', (0, NO), (.45, (90, 0, roll + 150)), (.62, (90, 0, roll + 186)), (.75, (90, 0, roll + 180)), (2.35, (90, 0, roll + 180)), (2.5, (90, 0, roll + 190)), (3.1, (90, 0, roll + 30)), (3.3, (90, 0, roll - 7)),
-                  (3.45, flat), (4, flat))
-            open_wings(a, *flutter(a, 0, .5), (.58, 34, .7), (.72, -5, -.02), (.82, 2, 0), (2.3, 0, 0), (2.42, 30, .8), *[(t, u, 1) for t, u, _ in flutter(a, 2.5, 3.2)], (3.25, 24, .5), (3.42, -5, 0), (3.52, 2, 0), (4, 0, 0))
-            feelers(a, (0, 0), (.6, 0), (.85, 1), (1.3, 1), (1.5, 0), (1.62, .2), (1.74, 0), (3.3, 0), (3.6, 1), (4, 1))
-            a.rot('head', (0, NO), (1.3, NO), (1.5, (-6, 34, 0)), (1.8, (-6, 34, 0)), (1.98, (-6, -34, 0)), (2.25, (-6, -34, 0)), (2.4, (-20, 0, 0)), (3.0, NO), (4, NO))
+            back = roll + 180
+            a.rot('root', (0, NO), (.12, (-12, 0, 0)), (.56, (90, 0, back)), (.66, (90, 0, back + 5)), (.75, (90, 0, back + 3)), (1.0, (84, 0, back + 9)), (1.14, (84, 0, back + 9)), (1.28, (90, 0, back - 5)), (1.42, (90, 0, back - 3)),
+                  (2.55, (90, 0, back - 3)), (2.72, (80, 0, back + 6)), (3.26, (84, 0, roll - 4)), (3.45, flat), (4, flat))
+            a.pos('root', (0, NO), (.3, (-3, 0, -7)), (.56, (-3, 0, -5)), (.75, (-2.6, 0, -3.4)), (1.0, (-5, 0, -7)), (1.14, (-5, 0, -7)), (1.28, (-2, 0, -3.2)), (1.42, (-2.6, 0, -3.4)),
+                  (2.55, (-2.6, 0, -3.4)), (2.75, (-7, 0, -8)), (3.2, (-5, 0, -7)), (3.45, NO), (4, NO))
+            open_wings(a, *flutter(a, 0, .5), (.58, 34, .7), (.72, -4, 0), (.82, 1, 0), (.98, 16, .1), (1.14, 16, .1), (1.28, -4, 0), (1.36, 3, 0), (1.44, 0, 0), (2.5, 0, 0), (2.62, 30, .6),
+                       *[(t, u, .8) for t, u, _ in flutter(a, 2.7, 3.2)], (3.28, 24, .4), (3.42, -4, 0), (3.52, 2, 0), (4, 0, 0))
+            feelers(a, (0, 0), (.6, 0), (.85, 1), (1.5, 1), (1.66, 0), (1.76, .25), (1.86, 0), (3.3, 0), (3.6, 1), (4, 1))
+            tuck(a, (0, 0), (.4, 1), (4, 1))
+            a.rot('head', (0, NO), (1.5, NO), (1.66, (-6, 34, 0)), (1.92, (-6, 34, 0)), (2.08, (-6, -34, 0)), (2.34, (-6, -34, 0)), (2.48, (-20, 0, 0)), (3.0, NO), (4, NO))
         a = r.anim(f'window.hold_{k}', 2.0, True)
-        a.rot('root', (0, flat), (2, flat)).wave('fore_r', (0, 0, .8)).wave('fore_l', (0, 0, -.8), phase=.05)
+        a.rot('root', (0, flat), (2, flat)).wave('fore_r', (0, 0, .8)).wave('fore_l', (0, 0, -.8), phase=.05).wave('tail', (0, 5, 0), phase=.23 * k)
         feelers(a, (0, 1), (2, 1))
-        if k < 3:                                                                         # the other three look at it, and say nothing
+        tuck(a, (0, 1), (2, 1))
+        if k < 3:                                                                         # the other three look at it, one after the other, then at each other, and say nothing
             a = r.anim(f'window.stare_{k}', 4.0, HOLD)
             a.rot('root', (0, flat), (4, flat))
-            open_wings(a, (0, 0, 0), (3.4, 0, 0), (3.46, 5, 0), (3.6, 0, 0), (4, 0, 0))
+            open_wings(a, (0, 0, 0), (.74, 0, 0), (.79, 5, 0), (.9, 0, 0), (1.27, 0, 0), (1.32, 7, 0), (1.45, 0, 0), (3.44, 0, 0), (3.5, 5, 0), (3.64, 0, 0), (4, 0, 0))
             toward = {0: -40, 1: 0, 2: 40}[k]
-            feelers(a, (0, 1), (.95, 1), (1.15, .3), (3.5, .3), (3.8, 1), (4, 1))
-            a.rot('head', (0, NO), (1.0 + k * .12, NO), (1.2 + k * .12, (-24, toward, 0)), (3.3, (-24, toward, 0)), (3.6, NO), (4, NO))
+            late = k * .13
+            feelers(a, (0, 1), (.8 + late, 1), (1.0 + late, .3), (3.5, .3), (3.8, 1), (4, 1))
+            tuck(a, (0, 1), (4, 1))
+            a.rot('head', (0, NO), (.85 + late, NO), (1.05 + late, (-24, toward, 0)), (1.95 + late, (-24, toward, 0)), (2.1 + late, (-20, -toward * .5, 0)), (2.3 + late, (-20, -toward * .5, 0)), (2.45 + late, (-24, toward, 0)),
+                  (3.35, (-24, toward, 0)), (3.7, NO), (4, NO))
         a = r.anim(f'window.shine_{k}', 7.0, HOLD)                                        # and now the light comes through, and the whole window goes round once
         a.rot('root', (0, flat), (7, flat)).rot('wheel', (0, NO), (.7, NO), (6.1, (0, 360, 0)), (7, (0, 360, 0)))
         open_wings(a, (0, 0, 0), (.15, -3, 0), (.4, 0, 0), (7, 0, 0))
         feelers(a, (0, 1), (7, 1))
+        tuck(a, (0, 1), (7, 1))
         a = r.anim(f'window.leave_{k}', .8, HOLD)
-        a.rot('root', (0, flat), (.12, (90, 0, roll)), (.55, (30, 0, roll * .3)), (.8, NO))
+        a.rot('root', (0, flat), (.12, (94, 0, roll)), (.66, (-8, 0, 0)), (.8, NO))
+        a.pos('root', (0, NO), (.3, (0, 0, -7)), (.8, NO))
         open_wings(a, (0, 0, 0), *flutter(a, .1, .8), (.8, 14, 1))
         feelers(a, (0, 1), (.3, 0), (.8, 0))
+        tuck(a, (0, 1), (.3, 1), (.8, 0))
 
     # nobody else is there. It opens the wings to the light and turns until something colored falls on the snow
     a = r.anim('solo.spread', 5.0, HOLD)
@@ -351,6 +373,12 @@ def moves_of_the_downspout(r):
         a.scale('jet', *(jet or ((0, NO), (long, NO))))
         return a
 
+    def shuffles(a, start, end):
+        step = (end - start) / 4
+        for k, (paw, x) in enumerate((('leg_fr', -20), ('leg_hl', 12), ('leg_fl', -20), ('leg_hr', 12))):
+            t = start + step * k
+            a.rot(paw, (0, NO), (t, NO), (t + step * .5, (x, 0, 0)), (t + step, NO), (a.length, NO)).pos(paw, (0, NO), (t, NO), (t + step * .5, (0, 1.3, 0)), (t + step, NO), (a.length, NO))
+
     act('misc.sit', 2.0, True, awake=False)                                               # not a breath
     a = act('misc.idle', 3.0, True)
     a.wave('chest', (1.6, 0, 0)).wave('neck', (3, 0, 0), phase=.1).wave('head', (-2, 0, 0), phase=.2).wave('tail', (0, 6, 0)).wave('tail_tip', (0, 10, 0), phase=.15).wave('wing_r', (0, 0, 2)).wave('wing_l', (0, 0, -2))
@@ -364,32 +392,34 @@ def moves_of_the_downspout(r):
     a.rot('neck', (0, NO), (.35, NO), (.42, (0, 13, 0)), (.62, (0, 13, 0)), (.7, (0, -14, 0)), (.9, (0, -14, 0)), (1.0, (-6, 0, 0)), (1.2, NO))
     a.rot('head', (0, NO), (.42, (0, 8, 0)), (.62, (0, 8, 0)), (.7, (0, -10, 0)), (.9, (0, -10, 0)), (1.0, (-10, 0, 0)), (1.2, NO))
     a.rot('wing_r', (0, NO), (.8, NO), (.92, (0, 26, 18)), (1.2, NO)).rot('wing_l', (0, NO), (.8, NO), (.92, (0, -26, -18)), (1.2, NO))
+    shuffles(a, .64, 1.2)                                                                 # now it turns round to whoever is there, one paw after the other
 
     # it fills up. The neck goes back, the throat grows, and something gurgles that has been frozen for a long time
     a = act('attack.swell', 1.6)
-    a.rot('chest', (0, NO), (.4, (-10, 0, 0)), (1.5, (-16, 0, 0)), (1.6, (-16, 0, 0))).rot('neck', (0, NO), (.4, (-26, 0, 0)), (1.0, (-34, 0, 0)), (1.6, (-38, 0, 0)))
-    a.rot('head', (0, NO), (.4, (16, 0, 0)), (1.6, (26, 0, 0))).rot('jaw', (0, NO), (.4, (-20, 0, 0)), (1.35, (-22, 0, 0)), (1.6, (-14, 0, 0)))
+    shuffles(a, .04, .72)
+    a.rot('chest', (0, NO), (.4, (-10, 0, 0)), (1.44, (-18, 0, 0)), (1.6, (-10, 0, 0))).rot('neck', (0, NO), (.4, (-26, 0, 0)), (1.0, (-34, 0, 0)), (1.44, (-44, 0, 0)), (1.6, (-28, 0, 0)))
+    a.rot('head', (0, NO), (.4, (16, 0, 0)), (1.44, (30, 0, 0)), (1.6, (20, 0, 0))).rot('jaw', (0, NO), (.4, (-20, 0, 0)), (1.44, (-22, 0, 0)), (1.6, (-10, 0, 0)))
     a.scale('throat', (0, WHOLE), (.5, (1.25, 1.3, 1.05)), (.7, (1.15, 1.2, 1.05)), (1.0, (1.55, 1.7, 1.15)), (1.15, (1.42, 1.55, 1.15)), (1.6, (1.8, 2.1, 1.25)))
-    a.rot('wing_r', (0, NO), (.5, (0, 34, 22)), (1.6, (0, 46, 28))).rot('wing_l', (0, NO), (.5, (0, -34, -22)), (1.6, (0, -46, -28))).rot('tail', (0, NO), (1.6, (-24, 0, 0)))
+    a.rot('wing_r', (0, NO), (.5, (0, 34, 22)), (1.44, (0, 48, 30)), (1.6, (0, 38, 24))).rot('wing_l', (0, NO), (.5, (0, -34, -22)), (1.44, (0, -48, -30)), (1.6, (0, -38, -24))).rot('tail', (0, NO), (1.44, (-26, 0, 0)), (1.6, (-14, 0, 0)))
 
-    # and spits: a thin hard jet that goes from one side to the other
-    a = act('attack.gutter', 1.4, jet=((0, NO), (.06, (1, 1, 4)), (1.3, (1, 1, 4)), (1.4, NO)))
-    a.rot('chest', (0, (-16, 0, 0)), (.08, (6, 0, 0)), (1.4, (4, 0, 0)))
-    side = [(.1 + .1 * k, (2, (14 if k % 2 else -14) * (1 - k * .02), 0)) for k in range(12)]
-    a.rot('neck', (0, (-38, 0, 0)), *side, (1.4, (0, 0, 0))).rot('head', (0, (26, 0, 0)), (.08, (-4, 0, 0)), (1.4, (-4, 0, 0))).rot('jaw', (0, (-14, 0, 0)), (.06, (14, 0, 0)), (1.3, (12, 0, 0)), (1.4, (2, 0, 0)))
-    a.scale('throat', (0, (1.8, 2.1, 1.25)), (.1, (1.3, 1.4, 1.1)), (1.4, WHOLE)).rot('wing_r', (0, (0, 46, 28)), (.1, (0, 10, 4)), (1.4, NO)).rot('wing_l', (0, (0, -46, -28)), (.1, (0, -10, -4)), (1.4, NO))
-    a.rot('tail', (0, (-24, 0, 0)), (.1, (8, 0, 0)), (1.4, NO))
+    # and spits: a thin hard jet that begins behind them, comes down the one side, goes back and comes down the other. The head goes with it
+    a = act('attack.gutter', 1.4)
+    a.rot('chest', (0, (-10, 0, 0)), (.14, (7, 0, 0)), (.24, (5, 0, 0)), (1.0, (5, 0, 0)), (1.4, (4, 0, 0)))
+    side = [(.14, (6, 0, 0)), (.24, (1, -4, 0)), (.36, (3, -17, 0)), (.5, (4, -20, 0)), (.62, (0, 7, 0)), (.74, (2, 18, 0)), (.86, (4, 20, 0)), (1.02, (3, 18, 0))]
+    a.rot('neck', (0, (-28, 0, 0)), *side, (1.4, (0, 0, 0))).rot('head', (0, (20, 0, 0)), (.14, (-7, 0, 0)), (.26, (-4, 0, 0)), (1.0, (-4, 0, 0)), (1.4, (-4, 0, 0))).rot('jaw', (0, (-10, 0, 0)), (.12, (15, 0, 0)), (1.0, (12, 0, 0)), (1.14, (-4, 0, 0)), (1.4, (2, 0, 0)))
+    a.scale('throat', (0, (1.8, 2.1, 1.25)), (.2, (1.4, 1.5, 1.1)), (1.1, WHOLE), (1.4, WHOLE)).rot('wing_r', (0, (0, 38, 24)), (.2, (0, 6, 2)), (.34, (0, 13, 6)), (1.4, NO)).rot('wing_l', (0, (0, -38, -24)), (.2, (0, -6, -2)), (.34, (0, -13, -6)), (1.4, NO))
+    a.rot('tail', (0, (-14, 0, 0)), (.2, (9, 0, 0)), (.5, (0, 10, 0)), (.8, (0, -10, 0)), (1.4, NO))
 
     # that was only the gutter. Now what goes through it
     a = act('attack.gulp', 1.0)
-    a.rot('chest', (0, (4, 0, 0)), (.5, (-22, 0, 0)), (1, (-26, 0, 0))).rot('neck', (0, NO), (.5, (-44, 0, 0)), (1, (-50, 0, 0))).rot('head', (0, (-4, 0, 0)), (.5, (30, 0, 0)), (1, (38, 0, 0)))
-    a.rot('jaw', (0, (2, 0, 0)), (.3, (-22, 0, 0)), (1, (-20, 0, 0))).scale('throat', (0, WHOLE), (.3, (1.4, 1.5, 1.1)), (.42, (1.3, 1.4, 1.1)), (.7, (1.9, 2.2, 1.3)), (.8, (1.8, 2.1, 1.3)), (1, (2.2, 2.6, 1.4)))
-    a.rot('wing_r', (0, NO), (.6, (0, 60, 40)), (1, (0, 66, 46))).rot('wing_l', (0, NO), (.6, (0, -60, -40)), (1, (0, -66, -46))).rot('tail', (0, NO), (1, (-34, 0, 0)))
-    a = act('attack.flush', 1.2, jet=((0, NO), (.06, (2.6, 2.6, 4)), (.95, (2.4, 2.4, 4)), (1.1, NO), (1.2, NO)))
-    a.rot('chest', (0, (-26, 0, 0)), (.08, (12, 0, 0)), (.9, (10, 0, 0)), (1.2, NO)).rot('neck', (0, (-50, 0, 0)), (.08, (6, 0, 0)), *[(.16 + .08 * k, (4 + 2 * (k % 2), 1.5 if k % 2 else -1.5, 0)) for k in range(10)], (1.2, NO))
-    a.rot('head', (0, (38, 0, 0)), (.08, (-10, 0, 0)), (.9, (-8, 0, 0)), (1.2, NO)).rot('jaw', (0, (-20, 0, 0)), (.06, (22, 0, 0)), (.95, (20, 0, 0)), (1.2, NO))
-    a.scale('throat', (0, (2.2, 2.6, 1.4)), (.12, (1.5, 1.6, 1.1)), (.9, WHOLE), (1.2, WHOLE)).rot('wing_r', (0, (0, 66, 46)), (.1, (0, 8, 0)), (1.2, NO)).rot('wing_l', (0, (0, -66, -46)), (.1, (0, -8, 0)), (1.2, NO))
-    a.rot('tail', (0, (-34, 0, 0)), (.1, (12, 0, 0)), (1.2, NO))
+    a.rot('chest', (0, (4, 0, 0)), (.5, (-22, 0, 0)), (.84, (-28, 0, 0)), (1, (-18, 0, 0))).rot('neck', (0, NO), (.5, (-44, 0, 0)), (.84, (-54, 0, 0)), (1, (-36, 0, 0))).rot('head', (0, (-4, 0, 0)), (.5, (30, 0, 0)), (.84, (40, 0, 0)), (1, (28, 0, 0)))
+    a.rot('jaw', (0, (2, 0, 0)), (.3, (-22, 0, 0)), (.84, (-22, 0, 0)), (1, (-10, 0, 0))).scale('throat', (0, WHOLE), (.3, (1.4, 1.5, 1.1)), (.42, (1.3, 1.4, 1.1)), (.7, (1.9, 2.2, 1.3)), (.8, (1.8, 2.1, 1.3)), (1, (2.2, 2.6, 1.4)))
+    a.rot('wing_r', (0, NO), (.6, (0, 60, 40)), (.84, (0, 68, 48)), (1, (0, 50, 34))).rot('wing_l', (0, NO), (.6, (0, -60, -40)), (.84, (0, -68, -48)), (1, (0, -50, -34))).rot('tail', (0, NO), (.84, (-36, 0, 0)), (1, (-20, 0, 0)))
+    a = act('attack.flush', 1.2)
+    a.rot('chest', (0, (-18, 0, 0)), (.14, (14, 0, 0)), (.26, (10, 0, 0)), (.9, (10, 0, 0)), (1.2, NO)).rot('neck', (0, (-36, 0, 0)), (.14, (9, 0, 0)), *[(.22 + .08 * k, (4 + 2 * (k % 2), 1.5 if k % 2 else -1.5, 0)) for k in range(9)], (1.2, NO))
+    a.rot('head', (0, (28, 0, 0)), (.14, (-12, 0, 0)), (.26, (-8, 0, 0)), (.9, (-8, 0, 0)), (1.2, NO)).rot('jaw', (0, (-10, 0, 0)), (.12, (24, 0, 0)), (.95, (20, 0, 0)), (1.2, NO))
+    a.scale('throat', (0, (2.2, 2.6, 1.4)), (.12, (1.5, 1.6, 1.1)), (.9, WHOLE), (1.2, WHOLE)).rot('wing_r', (0, (0, 50, 34)), (.2, (0, 2, -4)), (.36, (0, 12, 4)), (1.2, NO)).rot('wing_l', (0, (0, -50, -34)), (.2, (0, -2, 4)), (.36, (0, -12, -4)), (1.2, NO))
+    a.rot('tail', (0, (-20, 0, 0)), (.2, (13, 0, 0)), (1.2, NO))
 
     # somebody has stopped it up. It cannot spit, and it cannot swallow
     a = act('misc.choke', 3.2)
@@ -468,8 +498,9 @@ COIN = 'item.frostbound.coin_from_the_gutter'
 CREATURES['downspout']['loot'].append(named(COIN, 'minecraft:gold_nugget', .08))
 ITEMS = {'glass_scale': dict(name='Glass Scale', picture=scale, desc='It belongs in a window')}
 WORDS = {COIN: 'Coin from the Gutter', COIN + '.lore': 'Somebody threw it up there for luck'}
-TESTS = {'wild_cathedral_window': 1600, 'wild_cathedral_window_no_room': 200, 'wild_cathedral_window_hurt': 900, 'wild_cathedral_moth_alone': 700, 'wild_cathedral_spout_walls': 500, 'wild_cathedral_spout_misses': 400,
-         'wild_cathedral_spout_chokes': 500, 'wild_cathedral_spout_dies': 400, 'wild_cathedral_spout_torch': 400, 'wild_cathedral_spout_ledge': 1200}
+TESTS = {'wild_cathedral_window': 1600, 'wild_cathedral_window_no_room': 200, 'wild_cathedral_window_hurt': 900, 'wild_cathedral_moth_alone': 700, 'wild_cathedral_spout_walls': 500, 'wild_cathedral_spout_turns': 300, 'wild_cathedral_spout_misses': 400,
+         'wild_cathedral_spout_chokes': 500, 'wild_cathedral_spout_dies': 400, 'wild_cathedral_spout_torch': 400, 'wild_cathedral_spout_ledge': 1200,
+         'wild_cathedral_window_built_in': 900, 'wild_cathedral_window_partner': 900, 'wild_cathedral_moth_snow_gone': 700, 'wild_cathedral_spout_ledge_gone': 500, 'wild_cathedral_spout_nobody': 400}
 SEEN = dict(id='rose_window', title='The Missing Pane', text='Watch four moths put a window together', icon='illuminated_stained_glass_rose_mosaic')
 
 

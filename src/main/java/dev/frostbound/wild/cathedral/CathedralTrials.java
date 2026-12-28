@@ -31,11 +31,17 @@ public final class CathedralTrials {
         tests.register("wild_cathedral_window", () -> CathedralTrials::window);
         tests.register("wild_cathedral_window_no_room", () -> CathedralTrials::windowNoRoom);
         tests.register("wild_cathedral_window_hurt", () -> CathedralTrials::windowHurt);
+        tests.register("wild_cathedral_window_built_in", () -> CathedralTrials::windowBuiltIn);
+        tests.register("wild_cathedral_window_partner", () -> CathedralTrials::windowPartner);
         tests.register("wild_cathedral_moth_alone", () -> CathedralTrials::alone);
+        tests.register("wild_cathedral_moth_snow_gone", () -> CathedralTrials::snowGone);
         tests.register("wild_cathedral_spout_walls", () -> CathedralTrials::walls);
+        tests.register("wild_cathedral_spout_turns", () -> CathedralTrials::turns);
         tests.register("wild_cathedral_spout_misses", () -> CathedralTrials::misses);
         tests.register("wild_cathedral_spout_chokes", () -> CathedralTrials::chokes);
         tests.register("wild_cathedral_spout_dies", () -> CathedralTrials::dies);
+        tests.register("wild_cathedral_spout_ledge_gone", () -> CathedralTrials::ledgeGone);
+        tests.register("wild_cathedral_spout_nobody", () -> CathedralTrials::nobody);
         tests.register("wild_cathedral_spout_torch", () -> CathedralTrials::torch);
         tests.register("wild_cathedral_spout_ledge", () -> CathedralTrials::ledge);
     }
@@ -87,6 +93,12 @@ public final class CathedralTrials {
                 t.assertTrue(w[0].light().on().size() > 8, "The light falls on " + w[0].light().on().size());
             })
             .thenWaitUntil(() -> t.assertTrue(all.stream().allMatch(one -> one.window == null && !one.acts().busy()), "It never ends"))
+            .thenWaitUntil(() -> {                                                                             // and each goes its own way into the snow
+                for (RoseWindowMoth one : all) {
+                    t.assertTrue(one.onGround(), "One of them stays in the air: " + t.relativeVec(one.position()));
+                    for (RoseWindowMoth other : all) t.assertTrue(one == other || one.distanceTo(other) > 1, "They sit on top of each other: " + one.distanceTo(other));
+                }
+            })
             .thenExecute(() -> {
                 t.assertTrue(w[0].light().on().isEmpty() && all.stream().noneMatch(one -> one.isNoGravity() && one.hangs()), "Something is left of it");
                 t.assertFalse(all.getFirst().perform(t.getLevel()), "They begin again at once");
@@ -128,6 +140,71 @@ public final class CathedralTrials {
             .thenIdle(40)
             .thenExecute(() -> {
                 t.assertTrue(all.stream().allMatch(one -> one.window == null), "They begin again");
+                CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
+
+    private static void free(GameTestHelper t, List<RoseWindowMoth> all, RoseWindow w) {
+        t.assertTrue(all.stream().allMatch(one -> one.window == null && !one.acts().busy() && !one.hangs()), "They hang there as if nothing had happened");
+        t.assertTrue(w.light().on().isEmpty(), "The light is still there");
+    }
+
+    /** While the light falls somebody puts a block where the window hangs. */
+    private static void windowBuiltIn(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        ServerPlayer p = watcher(t);
+        List<RoseWindowMoth> all = moths(t, 4, 9);
+        RoseWindow[] w = new RoseWindow[1];
+        gathers(t, all)
+            .thenExecute(() -> w[0] = all.getFirst().window)
+            .thenWaitUntil(() -> t.assertTrue(w[0].part() == RoseWindow.Part.SHINE && !w[0].light().on().isEmpty(), "They do not get that far: " + w[0].part()))
+            .thenExecute(() -> t.getLevel().setBlockAndUpdate(BlockPos.containing(w[0].middle().add(Vec3.directionFromRotation(0, w[0].yaw()).scale(1.2))), Blocks.STONE.defaultBlockState()))
+            .thenIdle(8)
+            .thenExecute(() -> {
+                free(t, all, w[0]);
+                CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
+
+    /** One of the four is gone while they put it together. */
+    private static void windowPartner(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        ServerPlayer p = watcher(t);
+        List<RoseWindowMoth> all = moths(t, 4, 9);
+        RoseWindow[] w = new RoseWindow[1];
+        gathers(t, all)
+            .thenExecute(() -> w[0] = all.getFirst().window)
+            .thenWaitUntil(() -> t.assertTrue(w[0].part() == RoseWindow.Part.WRONG, "They do not get that far: " + w[0].part()))
+            .thenExecute(() -> {
+                RoseWindowMoth one = w[0].moths.get(1);
+                one.discard();
+                all.remove(one);
+            })
+            .thenIdle(4)
+            .thenExecute(() -> {
+                free(t, all, w[0]);
+                CitadelTests.leave(p);
+            })
+            .thenSucceed();
+    }
+
+    /** Somebody digs away the snow the colored light lies on. */
+    private static void snowGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        ServerPlayer p = watcher(t);
+        RoseWindowMoth one = moths(t, 1, 9).getFirst();
+        t.startSequence().thenIdle(10)
+            .thenWaitUntil(() -> t.assertTrue(one.errand().busy() || one.acts().busy() || one.perform(t.getLevel()), "It does nothing"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(RoseWindowMoth.FLAKE), "No flake falls"))
+            .thenExecute(() -> {
+                t.assertTrue(one.light() != null && !one.light().on().isEmpty(), "Nothing colored falls on the snow");
+                t.getLevel().setBlockAndUpdate(one.light().on().keySet().iterator().next().below(), Blocks.AIR.defaultBlockState());
+            })
+            .thenIdle(8)
+            .thenExecute(() -> {
+                t.assertTrue(!one.acts().busy() && one.light() == null, "The light hangs in the air");
                 CitadelTests.leave(p);
             })
             .thenSucceed();
@@ -203,6 +280,44 @@ public final class CathedralTrials {
             .thenSucceed();
     }
 
+    /** Somebody stands behind it. It turns round to them on its feet and not from one moment to the next, and has them in front of it when the ring stands still; and the jet draws the wall without a gap. */
+    private static void turns(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        Downspout it = spout(t, 4, 2, 7);
+        LivingEntity guest = guest(t, 10.5, 2, 7.5);
+        float[] was = {Float.NaN};
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.onGround() && guest.onGround(), "They hang in the air"))
+            .thenExecute(() -> {
+                it.setTarget(guest);
+                Vec3 away = it.position().subtract(guest.position());
+                float yaw = (float) Math.toDegrees(Math.atan2(-away.x, away.z));
+                it.setYRot(yaw);
+                it.yBodyRot = it.yHeadRot = yaw;
+                was[0] = yaw;
+                t.assertTrue(it.perform(t.getLevel()), "It does not fill");
+                t.onEachTick(() -> {
+                    float by = Math.abs(net.minecraft.util.Mth.wrapDegrees(it.getYRot() - was[0]));
+                    was[0] = it.getYRot();
+                    t.assertTrue(!it.acts().is(Downspout.SWELL) || by < 2 * Downspout.GRINDS + 1, "It snaps round by " + by);
+                });
+            })
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Downspout.SWELL) && it.acts().gone() >= Downspout.FIXED, "It does not get that far"))
+            .thenExecute(() -> {
+                Vec3 to = guest.position().subtract(it.position()).multiply(1, 0, 1).normalize();
+                t.assertTrue(to.dot(Vec3.directionFromRotation(0, it.getYRot())) > 0.99, "It looks past them");
+                int leaps = 0;                                                                                     // once it goes back from the one side to the other, and that takes two ticks
+                Vec3 last = null;
+                for (int k = 1; k < 28; k++) {
+                    Vec3 at = Downspout.draws(it.aim(), it.position(), k);
+                    if (at != null && last != null && at.subtract(last).horizontalDistance() > 1.2) leaps++;
+                    if (at != null) last = at;
+                }
+                t.assertTrue(last != null && leaps <= 2, "The jet jumps " + leaps + " times");
+            })
+            .thenSucceed();
+    }
+
     /** Two steps aside as soon as the ring no longer moves. */
     private static void misses(GameTestHelper t) {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
@@ -234,6 +349,7 @@ public final class CathedralTrials {
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(Downspout.SWELL) || !it.sits() && !it.acts().busy() && it.perform(t.getLevel()), "It does not fill"))
             .thenIdle(20)
             .thenExecute(() -> {
+                t.onEachTick(() -> { if (it.acts().is(Downspout.CHOKE)) t.assertTrue(it.getY() < floor + 3.8, "It leaps into the air because it chokes: " + (it.getY() - floor)); });
                 Vec3 mouth = it.position().add(it.getForward().scale(3)).add(0, 0.6, 0);
                 Snowball ball = new Snowball(t.getLevel(), mouth.x, mouth.y, mouth.z, new ItemStack(Items.SNOWBALL));
                 ball.setOwner(t.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL));
@@ -268,6 +384,39 @@ public final class CathedralTrials {
             })
             .thenIdle(40)
             .thenExecute(() -> t.assertTrue(guest.getHealth() == guest.getMaxHealth(), "It pours out of a dead one"))
+            .thenSucceed();
+    }
+
+    /** Somebody breaks the ledge it sits on, when the wall already stands: it comes down, and there is no water and no ice. */
+    private static void ledgeGone(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        opened(t);
+        for (int y = 2; y <= 4; y++) t.setBlock(new BlockPos(2, y, 7), CathedralBlocks.CATHEDRAL_MOSSY_ASHLAR.get());
+        Downspout it = spout(t, 5, 2, 7);
+        LivingEntity guest = guest(t, 9.5, 2, 7.5);
+        t.startSequence()
+            .thenExecute(() -> {
+                it.settle(t.getLevel());
+                it.setTarget(guest);
+            })
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Downspout.SWELL) || !it.sits() && !it.acts().busy() && it.perform(t.getLevel()), "It does not fill"))
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Downspout.GULP) && ice(t) > 0, "There is no wall"))
+            .thenExecute(() -> { for (int y = 2; y <= 4; y++) t.setBlock(new BlockPos(2, y, 7), Blocks.AIR); })
+            .thenIdle(14)
+            .thenExecute(() -> t.assertTrue(!it.acts().busy() && it.aim() == null && ice(t) == 0 && guest.getHealth() == guest.getMaxHealth(), "It goes on while it falls: " + it.acts().now() + ", " + ice(t)))
+            .thenSucceed();
+    }
+
+    /** Whoever it was after is gone before the wall is done. */
+    private static void nobody(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        Downspout it = spout(t, 3, 2, 7);
+        LivingEntity guest = guest(t, 9.5, 2, 7.5);
+        swells(t, it, guest)
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Downspout.GUTTER) && ice(t) > 2, "There is no wall"))
+            .thenExecute(guest::discard)
+            .thenIdle(8)
+            .thenExecute(() -> t.assertTrue(!it.acts().busy() && it.aim() == null && ice(t) == 0, "It builds for nobody: " + it.acts().now() + ", " + ice(t)))
             .thenSucceed();
     }
 

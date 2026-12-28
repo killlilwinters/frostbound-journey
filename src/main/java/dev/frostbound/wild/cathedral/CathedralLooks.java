@@ -81,16 +81,14 @@ public final class CathedralLooks {
             state.addGeckolibData(STILL, one.sits());
             BlockPos aim = one.aim();
             float gone = one.acts().gone() + partialTick;
-            boolean thin = one.acts().is(Downspout.GUTTER) && gone > 1 && gone < 26, thick = one.acts().is(Downspout.FLUSH) && gone > 1 && gone < 21;
+            Vec3 draws = aim != null && one.acts().is(Downspout.GUTTER) ? Downspout.draws(aim, one.position(), gone) : null;
+            boolean thin = draws != null, thick = one.acts().is(Downspout.FLUSH) && gone > 1 && gone < 21;
             if (aim == null || !thin && !thick) {
                 state.addGeckolibData(THICK, 0F);
                 return;
             }
             Vec3 at = one.getPosition(partialTick), mouth = one.mouth().subtract(one.position()), middle = Vec3.atBottomCenterOf(aim).subtract(at);
-            if (thin) {                                                                                           // from behind them round both sides, now here, now there
-                double front = Math.atan2(-middle.z, -middle.x), off = Math.PI - gone / 26 * (Math.PI - Math.toRadians(50)), side = ((int) gone / 2) % 2 == 0 ? 1 : -1;
-                middle = middle.add(Math.cos(front + off * side) * 2.1, 0.6 + (gone % 2) * 0.5, Math.sin(front + off * side) * 2.1);
-            }
+            if (thin) middle = draws.subtract(at);
             state.addGeckolibData(MOUTH, mouth);
             state.addGeckolibData(END, middle);
             state.addGeckolibData(THICK, thin ? 0.07F : 0.2F * Math.clamp(Math.min(gone / 3, (21 - gone) / 4), 0.2F, 1));

@@ -24,8 +24,11 @@ final class StainedLight {
     /** Round the window, one after the other. There is no blue among them: it would lie between the red and the snow. */
     private static final Tint[] ROUND = {Tint.RUBY, Tint.GOLD, Tint.EMERALD, Tint.AMETHYST};
 
-    /** Which sector of the window falls on it; -1 for the middle. */
-    private final Map<BlockPos, Integer> on = new LinkedHashMap<>();
+    /** @param sector which one of the window falls on it; -1 for the middle
+     *  @param far how far from the middle it is */
+    record Spot(int sector, double far) {}
+
+    private final Map<BlockPos, Spot> on = new LinkedHashMap<>();
     private final Vec3 middle;
     private final double wide;
 
@@ -34,18 +37,29 @@ final class StainedLight {
         this.wide = wide;
     }
 
-    Map<BlockPos, Integer> on() { return on; }
+    Map<BlockPos, Spot> on() { return on; }
     Vec3 middle() { return middle; }
 
-    /** @param turned by how many sectors the window has gone round */
-    void show(ServerLevel level, int turned) {
+    /** @param turned by how many sectors the window has gone round
+     *  @param reach so far from the middle the light has got */
+    void show(ServerLevel level, int turned, double reach) {
         if (on.isEmpty()) find(level);
         for (var one : on.entrySet()) {
-            int sector = one.getValue();
+            int sector = one.getValue().sector;
+            if (one.getValue().far > reach) continue;
             Tint tint = sector < 0 ? Tint.GOLD : ROUND[(sector + turned) % ROUND.length];
-            if (bare(level, one.getKey())) tell(level, one.getKey(), CathedralBlocks.STAINED_LIGHT_SNOW.get().defaultBlockState().setValue(StainedLightBlock.TINT, tint));
+            BlockPos p = one.getKey();
+            tell(level, p, bare(level, p) && ground(level, p) ? CathedralBlocks.STAINED_LIGHT_SNOW.get().defaultBlockState().setValue(StainedLightBlock.TINT, tint) : level.getBlockState(p));
         }
     }
+
+    /** Has nobody dug away what it lies on? */
+    boolean lies(ServerLevel level) { return on.keySet().stream().allMatch(p -> ground(level, p)); }
+
+    private static boolean ground(ServerLevel level, BlockPos p) { return !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty(); }
+
+    /** Beyond {@code reach} there is only snow again. */
+    void fade(ServerLevel level, double reach) { on.forEach((p, spot) -> { if (spot.far > reach && level.isLoaded(p)) tell(level, p, level.getBlockState(p)); }); }
 
     void gone(ServerLevel level) {
         for (BlockPos p : on.keySet()) if (level.isLoaded(p)) tell(level, p, level.getBlockState(p));
@@ -59,7 +73,7 @@ final class StainedLight {
             double r = Math.hypot(dx, dz);
             if (r > wide) continue;
             BlockPos p = Footing.near(level, at.offset(dx, 0, dz), 1, 3, 1);
-            if (p != null && bare(level, p)) on.put(p, r < 0.8 ? -1 : Math.floorMod((int) Math.floor(Math.atan2(dz, dx) / (Math.PI / 2) + 0.25), 4));
+            if (p != null && bare(level, p)) on.put(p, new Spot(r < 0.8 ? -1 : Math.floorMod((int) Math.floor(Math.atan2(dz, dx) / (Math.PI / 2) + 0.25), 4), r));
         }
     }
 
