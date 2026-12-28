@@ -12,14 +12,18 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -34,7 +38,7 @@ public class FiddleCricket extends WildAnimal {
     /** With so many ticks it goes on until somebody says otherwise: the concert has the clock. */
     private static final int LONG = 2000;
     static final Act WAIT = Act.looping("misc.wait", LONG, true), TUNE = Act.still("misc.tune", 40), PLAY = Act.looping("misc.play", LONG, true), LOOK = Act.still("misc.look", 76), LAST = Act.still("misc.last", 24),
-        BOW = Act.still("misc.bow", 48), HUSH = Act.looping("misc.hush", LONG, true);
+        BOW = Act.still("misc.bow", 48), HUSH = Act.looping("misc.hush", LONG, true), SECOND = Act.looping("misc.play_second", LONG, true), BASS = Act.looping("misc.play_bass", LONG, true);
     static final Act WAIT_LATE = Act.looping("misc.wait_late", LONG, true), TUNE_LATE = Act.still("misc.tune_late", 40), COUNT = Act.looping("misc.count", LONG, true), DREAM = Act.looping("misc.dream", LONG, true),
         START = Act.still("misc.start", 16), TING = Act.still("misc.ting", 32), PROUD = Act.still("misc.proud", 24), BOW_LATE = Act.still("misc.bow_late", 72), HUSH_LATE = Act.looping("misc.hush_late", LONG, true);
     private static final EntityDataAccessor<Boolean> LATE = SynchedEntityData.defineId(FiddleCricket.class, EntityDataSerializers.BOOLEAN);
@@ -53,7 +57,7 @@ public class FiddleCricket extends WildAnimal {
         return createAnimalAttributes().add(Attributes.MAX_HEALTH, 4).add(Attributes.MOVEMENT_SPEED, 0.25).add(Attributes.STEP_HEIGHT, 1).add(Attributes.SAFE_FALL_DISTANCE, 12);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {WAIT, TUNE, PLAY, LOOK, LAST, BOW, HUSH, WAIT_LATE, TUNE_LATE, COUNT, DREAM, START, TING, PROUD, BOW_LATE, HUSH_LATE}; }
+    @Override protected Act[] repertoire() { return new Act[] {WAIT, TUNE, PLAY, LOOK, LAST, BOW, HUSH, WAIT_LATE, TUNE_LATE, COUNT, DREAM, START, TING, PROUD, BOW_LATE, HUSH_LATE, SECOND, BASS}; }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
@@ -65,6 +69,16 @@ public class FiddleCricket extends WildAnimal {
     public boolean isLate() { return entityData.get(LATE); }
 
     void late(boolean late) { entityData.set(LATE, late); }
+
+    /** Of those who come into the world together the first has the triangle, so that nobody's fiddle has to turn into one later. */
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData group) {
+        late(group == null && level.getEntitiesOfClass(FiddleCricket.class, getBoundingBox().inflate(MEET), FiddleCricket::isLate).isEmpty());
+        return super.finalizeSpawn(level, difficulty, reason, group);
+    }
+
+    /** It has got there and looks out for the others. The last hand's breadth it still hops. */
+    boolean waits() { return acts().is(WAIT) || acts().is(WAIT_LATE); }
 
     @Override protected RawAnimation loop() { return isLate() ? IDLE_LATE : IDLE; }
 
