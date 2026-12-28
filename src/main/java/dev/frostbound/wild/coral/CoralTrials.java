@@ -194,11 +194,11 @@ public final class CoralTrials {
 
     private static boolean asItWas(Pig pig) { return !pig.isInvisible() && Math.abs(pig.getScale() - 1) < 0.01 && pig.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof Curious); }
 
-    /** A pig comes round a wall on its own legs, puts its nose to the thing, and only then the mouth opens. It is swallowed, comes out again as it was, and goes its way. Nothing of it hurts. */
+    /** A pig sees it past the end of a wall and comes on its own legs, puts its nose to the thing, and only then the mouth opens. It is swallowed, comes out again as it was, and goes its way. Nothing of it hurts. */
     private static void guest(GameTestHelper t) {
         WildTests.floor(t, Blocks.PACKED_ICE);
-        for (int z = 3; z <= 6; z++) t.setBlock(new BlockPos(7, 2, z), Blocks.STONE);
-        Pig pig = t.spawn(EntityTypes.PIG, new Vec3(10.5, 2, 5.5));
+        for (int z = 1; z <= 4; z++) t.setBlock(new BlockPos(7, 2, z), Blocks.STONE);
+        Pig pig = t.spawn(EntityTypes.PIG, new Vec3(10.5, 2, 4.5));
         TheLure lure = t.spawn(CoralLife.THE_LURE.get(), new Vec3(3.5, 2, 7.5));
         boolean[] gone = {false};
         t.onEachTick(() -> {

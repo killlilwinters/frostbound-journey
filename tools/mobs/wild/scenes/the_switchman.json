@@ -1,5 +1,6 @@
 {
- "duration": 15.2,
+ "night": true,
+  "duration": 15.2,
  "camera": {"yaw": 24, "pitch": 22, "zoom": 1.1},
  "blocks": [
   {"block": "minecraft:snow_block", "at": [-6, -1, -5], "size": [16, 1, 11]},
