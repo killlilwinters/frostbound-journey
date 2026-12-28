@@ -1,6 +1,8 @@
 """chocolate_river_valley: the creatures of this land. What each entry means stands in tools/mobs/wildkit.py.
 
 The Truffle Pig has a nose for what lies under the snow and none for what happens next. The Unset is the figure the tasting house casts for every solstice. It was poured at a quarter to twelve."""
+import math
+
 from wildkit import *
 
 LAND = 'chocolate_river_valley'
@@ -44,6 +46,9 @@ TRUFFLE = ramp('#2e1d18', '#443029', '#5b443a', '#76604f', n=6)
 SHELL = ('coat_back', 'coat_front', 'coat_head', 'coat_ear_r', 'coat_ear_l', 'coat_fr', 'coat_fl', 'coat_hr', 'coat_hl')
 LEGS = ('leg_fr', 'leg_fl', 'leg_hr', 'leg_hl')
 NOSE = -17.5
+# where the pieces of the shell sit before it bursts, and where they go (pixels, and pixels a second)
+SHARDS = [((-4, 14.6, 5), (-17, 132, 34)), ((4, 14.6, 5), (22, 150, 28)), ((0, 15, 0), (6, 172, -8)), ((-4, 14.6, -3), (-30, 140, -10)), ((4, 14.6, -3), (31, 128, -14)), ((-6.4, 9, 4), (-44, 92, 14)), ((6.4, 9, 4), (46, 84, 10)),
+          ((-6.4, 9, -3), (-40, 104, -16)), ((6.4, 9, -3), (42, 98, -20)), ((0, 11, 8.4), (-6, 96, 46)), ((-3, 14.4, -9), (-26, 150, -26)), ((3, 14.4, -9), (24, 160, -22))]
 
 
 def truffle_pig():
@@ -120,6 +125,8 @@ def truffle_pig():
     coat_head = head.bone('coat_head', (0, 10, -9))
     coat_head.cube((-4, 6, -12), (8, 8, 7), mask, inflate=.52)
     coat_head.cube((-2.5, 6.6, -15.4), (5, 4, 4), lambda f: (glossy(f), [f.front.__setitem__((1, x), C(COCOA[0])) for x in (1, 3)]), inflate=.4)
+    for k, (at, _) in enumerate(SHARDS):                                                     # it bursts into more pieces than it was put on in, and they lie about for a while
+        r.bone(f'shard_{k}', None, at).cube((at[0] - 2, at[1] - .5, at[2] - 2.5), (4, 1, 5), glossy, share='coat_ear', inflate=.1)
     truffle = r.bone('truffle', None, (0, 0, NOSE))                                          # not on it: it lies there whatever the pig does
 
     def lump(f):
@@ -137,6 +144,7 @@ def moves_of_the_pig(r):
         for bone in SHELL:
             a.scale(bone, (0, WHOLE if coated else GONE), (long, WHOLE if coated else GONE))
         a.scale('truffle', (0, WHOLE if found else GONE), (long, WHOLE if found else GONE))
+        for k in range(len(SHARDS)): a.scale(f'shard_{k}', (0, GONE), (long, GONE))
         return a
     a = act('misc.idle', 4.0, True)
     a.wave('body', (0, .25, 0), channel='position').wave('head', (2.5, 0, 0), phase=.1).wave('ear_r', (0, 0, 4), cycles=2, phase=.2).wave('ear_l', (0, 0, -4), cycles=2, phase=.3).wave('tail', (0, 14, 0), cycles=4, steps=6)
@@ -144,7 +152,8 @@ def moves_of_the_pig(r):
 
     # there is something. There. No, there. It digs with the nose, and backward with the feet
     a = act('misc.dig', 3.4)
-    a.scale('truffle', (0, GONE), (2.78, GONE), (2.8, WHOLE), (3.4, WHOLE)).pos('truffle', (0, (0, -3, 0)), (2.78, (0, -3, 0)), (2.95, (0, 5.5, 0)), (3.12, NONE), (3.22, (0, 1, 0)), (3.3, NONE), (3.4, NONE))
+    a.scale('truffle', (0, GONE), (2.5, GONE), (2.6, WHOLE), (3.4, WHOLE)).pos('truffle', (0, (0, -4, 0)), (2.7, (0, -4, 0)), (2.98, (0, 5, 0)), (3.2, NONE), (3.28, (0, .8, 0)), (3.36, NONE), (3.4, NONE))
+    keep(a, 'truffle', (0, (-70, 0, 30)), (2.7, (-70, 0, 30)), (3.2, NONE))
     sniff = [(0, NONE), (.3, (34, -14, 0)), (.55, (30, -10, 0)), (.8, (34, 12, 0)), (1.05, (30, 8, 0)), (1.25, (38, 0, 0))]
     for k in range(6):
         sniff += [(1.4 + .22 * k, (46, 0, (5, -5)[k % 2])), (1.51 + .22 * k, (32, 0, 0))]
@@ -157,41 +166,54 @@ def moves_of_the_pig(r):
     keep(a, 'ear_l', (0, NONE), (2.72, (10, 0, 0)), (2.9, (-34, 0, 0)), (3.2, (6, 0, 0)), (3.4, NONE))
 
     # such a day calls for a bath. Over it goes, and once the other way
-    a = act('misc.roll', 3.0, found=True)
-    keep(a, 'root', (0, NONE), (.3, (0, 0, -8)), (.62, (0, 0, 96)), (1.0, (0, 0, 172)), (1.35, (0, 0, 196)), (1.7, (0, 0, 160)), (2.05, (0, 0, 190)), (2.4, (0, 0, 84)), (2.7, (0, 0, -7)), (2.85, (0, 0, 3)), (3.0, NONE))
-    keep(a, 'root', (0, NONE), (.3, NONE), (.62, (-4, 6, 0)), (1.0, (-7, 14, 0)), (2.05, (-7, 14, 0)), (2.4, (-4, 6, 0)), (2.7, NONE), channel='pos')     # the river is on its right
+    a = act('misc.roll', 4.0, found=True)                                                  # it gathers itself, lets itself fall, and gets up again with much less of a hurry
+    side, back = (-4, 6, 0), (-7, 14, 0)
+    keep(a, 'root', (0, NONE), (.35, (0, 0, -9)), (.6, (0, 0, -11)), (1.0, (0, 0, 97)), (1.1, (0, 0, 86)), (1.2, (0, 0, 93)), (1.65, (0, 0, 174)), (2.05, (0, 0, 198)), (2.4, (0, 0, 160)), (2.75, (0, 0, 190)), (3.15, (0, 0, 92)), (3.3, (0, 0, 86)),
+         (3.72, (0, 0, -7)), (3.88, (0, 0, 2.5)), (4.0, NONE))
+    keep(a, 'root', (0, NONE), (.6, NONE), (1.0, side), (1.1, (-4, 7.2, 0)), (1.2, side), (1.65, back), (2.75, back), (3.15, side), (3.3, side), (3.72, NONE), channel='pos')     # the river is on its right
+    keep(a, 'body', (0, NONE), (.35, (0, 0, 0)), (.55, (7, 0, 0)), (.8, (-6, 0, 0)), (1.2, NONE), (3.3, NONE), (3.55, (6, 0, 0)), (3.8, (-3, 0, 0)), (4.0, NONE))
+    keep(a, 'body', (0, NONE), (.55, (0, -1.6, 0)), (.75, NONE), (3.72, NONE), (3.82, (0, -.9, 0)), (3.95, NONE), channel='pos')
     for k, leg in enumerate(LEGS):
-        keep(a, leg, (0, NONE), (.62, (-20 if k < 2 else 20, 0, 0)), *[(.9 + .16 * j, ((-38, 34)[(j + k) % 2], 0, 0)) for j in range(8)], (2.4, (10, 0, 0)), (2.7, NONE))
+        keep(a, leg, (0, NONE), (.55, ((8, 8, -8, -8)[k], 0, 0)), (.95, (-20 if k < 2 else 20, 0, 0)), *[(1.3 + .17 * j, ((-38, 34)[(j + k) % 2], 0, 0)) for j in range(9)], (3.15, (14 if k % 2 else -14, 0, 0)), (3.7, NONE))
     for k, bone in enumerate(SHELL):
-        a.scale(bone, (0, GONE), (1.0 + .1 * k, GONE), (1.04 + .1 * k, WHOLE), (3.0, WHOLE))
-    keep(a, 'head', (0, (16, 0, 0)), (.62, (-14, 0, 0)), (1.3, (-24, 12, 0)), (1.9, (-24, -12, 0)), (2.7, NONE))
+        a.scale(bone, (0, GONE), (1.2 + .15 * k, GONE), (1.5 + .15 * k, WHOLE), (4.0, WHOLE))
+    keep(a, 'head', (0, (16, 0, 0)), (.35, (6, 10, 0)), (.6, (10, 0, 0)), (.95, (-14, 0, 0)), (1.8, (-24, 14, 0)), (2.5, (-24, -14, 0)), (3.15, (-6, 0, 0)), (3.7, (8, 0, 0)), (4.0, NONE))
+    a.wave('tail', (0, 20, 0), cycles=7, steps=4)
 
     # it stands very straight, for it knows how it looks. Then it remembers the truffle, and by now it is chocolate
     a = act('misc.set', 4.2, coated=True, found=True)
-    keep(a, 'head', (0, NONE), (.4, (-20, 0, 0)), (1.0, (-18, 0, 0)), (1.5, (-18, 0, 0)), (1.75, (-10, 0, 0)), (1.82, (-11, 0, 0)), (4.2, (-11, 0, 0)))
+    keep(a, 'head', (0, NONE), (.4, (-20, 0, 0)), (1.0, (-18, 0, 0)), (1.5, (-18, 0, 0)), (1.75, (-10, 0, 0)), (1.82, (-11, 0, 0)), *[(t + d, (-11 + v, 0, 0)) for t in (2.4, 3.1, 3.7) for d, v in ((0, 0), (.14, 5), (.45, 0))], (4.2, (-11, 0, 0)))
     keep(a, 'body', (0, NONE), (.4, (-4, 0, 0)), (1.75, (-3, 0, 0)), (4.2, (-3, 0, 0)))
     shake, still = [(0, NONE), (2.3, NONE)], []
     for t, how in ((2.4, .5), (3.1, .8), (3.7, 1.2)):
-        shake += [(t + .07 * k, (0, 0, how * (1 if k % 2 else -1) * 1.6)) for k in range(5)] + [(t + .38, NONE)]
+        shake += [(t + .07 * k, (0, 0, how * (1 if k % 2 else -1) * 3)) for k in range(6)] + [(t + .46, NONE)]
     keep(a, 'root', *shake)
-    keep(a, 'tail', (0, NONE), (1.75, NONE), *[(1.9 + .12 * k, (0, (30, -30)[k % 2], 0)) for k in range(18)], (4.2, NONE))      # the tail is the only thing that was not in it
+    keep(a, 'tail', (0, NONE), (.6, (0, 13, 0)), (1.2, (0, -13, 0)), (1.75, NONE), *[(t + .12 * k, (0, (26, -26)[k % 2], 0)) for t in (2.4, 3.1, 3.7) for k in range(3)], (4.2, NONE))      # the tail is the only thing that was not in it
     keep(a, 'leg_fr', (0, NONE), (.4, (4, 0, 0)), (4.2, (4, 0, 0)))
 
     # and out
-    a = act('misc.crack', 1.6, found=True)
-    fly = dict(coat_back=(0, 7, 13), coat_front=(-13, 9, -3), coat_head=(6, 13, -9), coat_ear_r=(-10, 8, -4), coat_ear_l=(10, 8, -4), coat_fr=(-9, 3, -6), coat_fl=(9, 3, -6), coat_hr=(-9, 3, 7), coat_hl=(9, 3, 7))
-    for bone, (x, y, z) in fly.items():
-        a.scale(bone, (0, WHOLE), (.3, (1.05, 1.05, 1.05)), (.62, (.6, .6, .6)), (.75, GONE), (1.6, GONE))
-        a.pos(bone, (0, NONE), (.28, NONE), (.5, (x, y, z)), (.75, (x * 1.5, y * .1 - 4, z * 1.5)), (1.6, (x * 1.5, -4, z * 1.5)))
-        a.rot(bone, (0, NONE), (.28, NONE), (.75, (z * 9, x * 6, x * 9)), (1.6, (z * 9, x * 6, x * 9)))
-    keep(a, 'body', (0, (-3, 0, 0)), (.24, (6, 0, 0)), (.36, (-9, 0, 0)), (.55, NONE), *[(.7 + .08 * k, (0, 0, (9, -9)[k % 2])) for k in range(7)], (1.35, NONE))
-    keep(a, 'head', (0, (-11, 0, 0)), (.24, (14, 0, 0)), (.36, (-24, 0, 0)), (.6, NONE), *[(.74 + .08 * k, (0, 0, (-14, 14)[k % 2])) for k in range(7)], (1.4, (10, 0, 0)))
+    a = act('misc.crack', 2.4, found=True)
+    a.dense = True
+    for bone in SHELL: a.scale(bone, (0, WHOLE), (.22, (1.05, 1.05, 1.05)), (.28, (1.09, 1.09, 1.09)), (.3, GONE), (2.4, GONE))
+    for k, ((x, y, z), (vx, vy, vz)) in enumerate(SHARDS):
+        g = 512                                                                                # they fall as everything falls in the game, land, hop once, lie there, and the ground takes them
+        lands = (vy + math.sqrt(vy * vy + 2 * g * (y - .6))) / g
+        way = [(.28 + lands * j / 7, (vx * lands * j / 7, vy * lands * j / 7 - g / 2 * (lands * j / 7) ** 2, vz * lands * j / 7)) for j in range(8)]
+        end, (ex, ey, ez) = way[-1]
+        way += [(end + .07, (ex + vx * .03, ey + 1.6, ez + vz * .03)), (end + .15, (ex + vx * .05, ey, ez + vz * .05)), (1.95 + .02 * k, (ex + vx * .05, ey, ez + vz * .05)), (2.15 + .02 * k, (ex + vx * .05, ey - 1.6, ez + vz * .05))]
+        a.pos(f'shard_{k}', (0, NONE), *way, (2.4, way[-1][1]))
+        whole = 360 * (1 if vz > 0 else -1)
+        a.rot(f'shard_{k}', (0, NONE), (.28, NONE), (end, (whole, k * 77 % 180 - 90, 0)), (2.4, (whole, k * 77 % 180 - 90, 0)))
+        big = 1.15 + .13 * (k % 4)
+        a.scale(f'shard_{k}', (0, GONE), (.24, GONE), (.29, (big, 1, big)), (2.16 + .02 * k, (big, 1, big)), (2.4, GONE))
+    keep(a, 'body', (0, (-3, 0, 0)), (.24, (6, 0, 0)), (.36, (-9, 0, 0)), (.55, NONE), *[(.7 + .08 * k, (0, 0, (9, -9)[k % 2])) for k in range(7)], (1.35, NONE), (2.4, NONE))
+    keep(a, 'head', (0, (-11, 0, 0)), (.24, (14, 0, 0)), (.36, (-24, 0, 0)), (.6, NONE), *[(.74 + .08 * k, (0, 0, (-14, 14)[k % 2])) for k in range(7)], (1.4, NONE), (1.6, (12, 26, 0)), (1.85, (12, 26, 0)), (2.1, (14, -14, 0)), (2.4, (10, 0, 0)))
     keep(a, 'ear_r', (0, NONE), (.66, NONE), *[(.78 + .08 * k, (0, 0, (-46, 30)[k % 2])) for k in range(6)], (1.45, NONE))
     keep(a, 'ear_l', (0, NONE), (.66, NONE), *[(.78 + .08 * k, (0, 0, (-30, 46)[k % 2])) for k in range(6)], (1.45, NONE))
 
     # with its eyes shut, or it would be, if one could see it
     a = act('misc.eat', 2.2, found=True)
-    a.scale('truffle', (0, WHOLE), (.5, WHOLE), (.55, GONE), (2.2, GONE))
+    a.scale('truffle', (0, WHOLE), (.46, WHOLE), (.58, GONE), (2.2, GONE))
     keep(a, 'head', (0, (10, 0, 0)), (.45, (44, 0, 0)), (.6, (44, 0, 0)), (.95, (-14, 0, 0)), *[(1.05 + .13 * k, (-14 + 5 * (k % 2), 0, 0)) for k in range(7)], (2.2, NONE))
     keep(a, 'body', (0, NONE), (.45, (9, 0, 0)), (.95, NONE))
     keep(a, 'snout', (0, NONE), (.95, NONE), *[(1.05 + .13 * k, (0, 0, (8, -8)[k % 2])) for k in range(7)], (2.2, NONE))

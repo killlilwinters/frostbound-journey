@@ -36,7 +36,7 @@ public final class OrchardLooks {
     static float turned(LivingEntity one, float partialTick) {
         if (Minecraft.getInstance().level == null || one instanceof Carder) return 0;
         for (CardedThread thread : one.level().getEntitiesOfClass(CardedThread.class, one.getBoundingBox().inflate(2.5))) if (thread.victim() == one) return thread.turned(partialTick) % 360;
-        return 0;
+        return CardedThread.loose(one, partialTick);
     }
 
     /** The animations only know a pink tail. Here it gets the color of the tree it comes from. */
@@ -122,10 +122,19 @@ public final class OrchardLooks {
             double wide = victim.getBbWidth() / 2 + 0.06, low = victim.getBbHeight() * 0.42, rounds = 1.5 + 3 * (1 - wound);
             List<Vec3> way = new ArrayList<>();
             float yaw = Mth.rotLerp(partialTick, carder.yBodyRotO, carder.yBodyRot);
-            Vec3 ahead = Vec3.directionFromRotation(0, yaw), hand = carder.getPosition(partialTick).add(ahead.scale(1.0)).add(new Vec3(-ahead.z, 0, ahead.x).scale(0.3)).add(0, 1.55 + 0.25 * Mth.sin((thread.tickCount + partialTick) * 0.4F), 0);
+            Vec3 ahead = Vec3.directionFromRotation(0, yaw);
+            float age = thread.tickCount + partialTick, winds = Math.clamp((age - CardedThread.FLIES - 2) / 5, 0, 1);                                              // thrown from low down in front of it, and then up to where it winds
+            Vec3 hand = carder.getPosition(partialTick).add(ahead.scale(1.4 - 0.4 * winds)).add(new Vec3(-ahead.z, 0, ahead.x).scale(0.3)).add(0, 0.95 + winds * (0.6 + 0.25 * Mth.sin(age * 0.4F)), 0);
             Vec3 to = hand.subtract(at);
+            if (age < CardedThread.FLIES) {
+                Vec3 end = at.add(0, low, 0).subtract(hand).scale(age / CardedThread.FLIES);
+                List<Vec3> thrown = new ArrayList<>();
+                for (int k = 0; k <= 8; k++) thrown.add(hand.add(end.scale(k / 8.0)).add(0, 0.12 * Math.sin(k * Math.PI / 4), 0).subtract(here));
+                state.way = thrown;
+                return;
+            }
             double first = Math.atan2(to.z, to.x);                                                                 // where it leaves them
-            int bits = (int) (rounds * 10);
+            int bits = (int) (rounds * 10 * Math.clamp((age - CardedThread.FLIES) / 5, 0, 1));
             for (int k = bits; k >= 0; k--) {
                 double a = first + (turned > 0 ? 1 : -1) * k * Math.PI / 5;
                 way.add(at.add(Math.cos(a) * wide, low + 0.05 * k / 2.0 % 0.42, Math.sin(a) * wide));

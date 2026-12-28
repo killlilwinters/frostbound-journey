@@ -59,8 +59,12 @@ public final class OrchardTrials {
         for (int z = 6; z <= 8; z++) for (int y = 2; y <= 3; y++) t.setBlock(new BlockPos(7, y, z), Blocks.STONE);
         SugarGlider one = glider(t, new Vec3(9.5, 2, 3.5));
         double[] high = new double[1];
+        float[] looked = {Float.NaN};
         t.onEachTick(() -> {
             t.assertFalse(one.isInWall(), "It is inside a block");
+            boolean flies = one.flight() != null && one.acts().busy() && one.acts().gone() > 0 && !one.acts().is(SugarGlider.ADMIRE);
+            if (flies && !Float.isNaN(looked[0])) t.assertTrue(net.minecraft.util.Mth.degreesDifferenceAbs(looked[0], one.getYRot()) < 15, "It turns round at one go in " + one.acts().now());
+            looked[0] = flies ? one.getYRot() : Float.NaN;
             high[0] = Math.max(high[0], t.relativeVec(one.position()).y);
             if (one.acts().is(SugarGlider.CLIMB) && one.acts().gone() > 0) t.assertTrue(t.getLevel().getBlockState(BlockPos.containing(one.position().add(Vec3.directionFromRotation(0, one.getYRot()).scale(0.6))))
                 .is(Cotton.PAPER_STEM.get()), "It climbs up nothing at all");
@@ -71,7 +75,7 @@ public final class OrchardTrials {
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(SugarGlider.CLIMB), "It never gets to the stem"))
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(SugarGlider.GLIDE), "It never leaps"))
             .thenExecute(() -> t.assertTrue(high[0] > 4.5, "It has only climbed to " + high[0]))
-            .thenWaitUntil(() -> t.assertTrue(one.acts().is(SugarGlider.CATCH) && one.acts().gone() > 0, "It never arrives"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(SugarGlider.CATCH) && one.acts().gone() > 6, "It never arrives"))
             .thenExecute(() -> t.assertTrue(t.relativeVec(one.position()).x > 9.5 == t.relativePos(one.flight().to()).getX() > 9, "It has arrived somewhere else"))
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(SugarGlider.ADMIRE), "It never comes down"))
             .thenExecute(() -> t.assertTrue(one.flavor() == (t.relativePos(one.flight().from()).getX() == 2 ? Flavor.LILAC : Flavor.LEMON), "That is not from this tree"))

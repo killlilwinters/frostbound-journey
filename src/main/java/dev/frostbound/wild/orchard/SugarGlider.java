@@ -4,6 +4,7 @@ import dev.frostbound.citadel.Advances;
 import dev.frostbound.cotton.Cotton;
 import dev.frostbound.cotton.Flavor;
 import dev.frostbound.wild.Act;
+import dev.frostbound.wild.Errand;
 import dev.frostbound.wild.WildAnimal;
 import dev.frostbound.wild.tinsel.Footing;
 import java.util.ArrayList;
@@ -41,25 +42,39 @@ import org.jspecify.annotations.Nullable;
  * <p>There have to be two stems it can hold on to and a free line between them, or there is no flight. If nobody else is there it eats its tail itself.
  */
 public class SugarGlider extends WildAnimal {
-    static final Act CLIMB = Act.looping("misc.climb", 120, true), PEER = Act.still("misc.peer", 32), LEAP = Act.still("misc.leap", 8), GLIDE = Act.still("misc.glide", 60), CATCH = Act.still("misc.catch", 14),
+    static final Act CLIMB = Act.looping("misc.climb", 120, true), PEER = Act.still("misc.peer", 32), LEAP = Act.still("misc.leap", 12), GLIDE = Act.still("misc.glide", 60), CATCH = Act.still("misc.catch", 24),
         DESCEND = Act.looping("misc.descend", 120, true), ADMIRE = Act.still("misc.admire", 60), ROBBED = Act.still("misc.robbed", 72), OUTRAGED = Act.still("misc.outraged", 32), NIBBLE = Act.still("misc.nibble", 72),
         INNOCENT = Act.still("misc.innocent", 32), TREAT = Act.still("misc.treat", 60);
     private static final EntityDataAccessor<Integer> FLAVOR = SynchedEntityData.defineId(SugarGlider.class, EntityDataSerializers.INT);
     private static final int REACH = 9;
     /** How far from stem to stem, how far from the bark its middle is, how fast it climbs and flies, and how far it comes down for every block it flies. */
     private static final double NEAREST = 5, FARTHEST = 15, BARK = 0.28, UP = 0.11, DOWN = 0.13, FLIES = 0.3, SINKS = 0.14;
+    /** Of the {@link #LEAP} so many ticks are already flight, and so many of the {@link #CATCH} still are. */
+    private static final int PUSH = 8, REACHES = 5;
     /** When the thieves bite, in ticks of {@link #ROBBED}. */
     private static final int[] BITES = {14, 30, 46};
 
     /** One flight: the two stems, on which side of them it hangs, where it lets go and where it holds on again. */
     record Flight(BlockPos from, Direction off, BlockPos to, Direction on, Vec3 leap, Vec3 land) {
         /** It dives a little first, and comes up again before it lands. */
-        Vec3 at(double t) { return leap.lerp(land, t).add(0, -0.5 * Math.sin(Math.PI * t) * (1 - t * 0.4), 0); }
-        int ticks() { return Math.clamp((int) (leap.distanceTo(land) / FLIES), 28, GLIDE.ticks() - 4); }
+        Vec3 at(double t) { return leap.lerp(land, t).add(0, -Math.sin(Math.PI * t) * (0.5 * (1 - t) + t * (leap.y - land.y + 0.45) / Math.PI), 0); }
+        int ticks() { return Math.clamp((int) (leap.distanceTo(land) / FLIES) + 7, 30, PUSH + GLIDE.ticks()); }
+
+        /** How much of the way lies behind it after so many ticks: it gathers speed first, and brakes with its whole skin at the end. */
+        double along(int tick) {
+            int all = ticks();
+            double gone = 0, whole = 0;
+            for (int k = 1; k <= all; k++) {
+                double fast = Math.min(1, Math.min(k / 9.0, (all - k + 1.5) / 8));
+                whole += fast;
+                if (k <= tick) gone += fast;
+            }
+            return tick >= all ? 1 : gone / whole;
+        }
     }
 
     private @Nullable Flight flight;
-    private Vec3 leapt = Vec3.ZERO;
+    private int flown;
     private final List<SugarGlider> thieves = new ArrayList<>();
     /** Whose tail it is after. */
     private @Nullable SugarGlider mark;
@@ -140,6 +155,7 @@ public class SugarGlider extends WildAnimal {
     private void begin(ServerLevel level, Flight way) {
         if (flight(level, way.from, way.to) == null) return;                                                       // somebody has cut it down in the meantime
         flight = way;
+        flown = 0;
         entityData.set(FLAVOR, crown(level, way.from).ordinal());
         look(way.off.getOpposite());
         acts().start(CLIMB);
@@ -161,8 +177,6 @@ public class SugarGlider extends WildAnimal {
         yBodyRot = yHeadRot = yaw;
     }
 
-    private void look(Vec3 to) { look((float) (Mth.atan2(to.z - getZ(), to.x - getX()) * Mth.RAD_TO_DEG) - 90); }
-
     // ------------------------------------------------------------------------- up, across, and down again
     /** Acts in which it holds on to something or flies. */
     private boolean aloft() { return acts().is(CLIMB) || acts().is(PEER) || acts().is(LEAP) || acts().is(GLIDE) || acts().is(CATCH) || acts().is(DESCEND); }
@@ -183,18 +197,17 @@ public class SugarGlider extends WildAnimal {
                 fall();
                 return;
             }
-            double y = Math.min(flight.leap.y, gone < 3 ? flight.from.getY() + 0.3 * (gone + 1) : getY() + UP);
+            double y = Math.min(flight.leap.y, getY() + Math.max(0.025, UP * Math.min(1, Math.min((gone + 1) / 7.0, (flight.leap.y - getY()) / 0.5))));          // it sets off gently, and is slow again when it is up
             setPos(flight.leap.x, y, flight.leap.z);
             if (gone % 5 == 0) playSound(OrchardLife.CLIMB.get(), 0.5F, 1.4F + random.nextFloat() * 0.2F);
             if (y >= flight.leap.y) acts().start(PEER);
         } else if (act == LEAP) {
-            if (gone == 0) {
-                look(flight.land);
-                playSound(OrchardLife.LEAP.get(), 0.8F, 1.5F);
-            }
+            if (gone == LEAP.ticks() - PUSH) playSound(OrchardLife.LEAP.get(), 0.8F, 1.5F);
+            if (gone >= LEAP.ticks() - PUSH) fly(level);
         } else if (act == GLIDE) glide(level, gone);
-        else if (act == CATCH && gone == 0) {
-            look(flight.on.getOpposite());
+        else if (act == CATCH && gone < REACHES) fly(level);
+        else if (act == CATCH && gone == REACHES) {
+            look(flight.on);
             setPos(flight.land);
             playSound(OrchardLife.CATCH.get(), 0.8F, 1.3F);
             level.sendParticles(sugar(), getX(), getY() + 0.3, getZ(), 6, 0.2, 0.2, 0.2, 0.02);
@@ -205,40 +218,55 @@ public class SugarGlider extends WildAnimal {
             }
             double down = flight.to.getY() + 0.25;
             if (gone % 5 == 0) playSound(OrchardLife.CLIMB.get(), 0.4F, 1.2F + random.nextFloat() * 0.2F);
-            setPos(flight.land.x, Math.max(down, getY() - DOWN), flight.land.z);
+            setPos(flight.land.x, Math.max(down, getY() - DOWN * Math.clamp(Math.min((gone + 1) / 6.0, (getY() - down) / 0.5), 0.2, 1)), flight.land.z);
             if (getY() <= down) {
                 setNoGravity(false);
                 acts().start(ADMIRE);
             }
+        } else if (act == ADMIRE && gone == 0 && flight != null) {                                                  // a hop away from the stem: there has to be room behind it for such a tail
+            boolean room = Footing.stands(level, flight.to.relative(flight.on, 2), 2);
+            setDeltaMovement(Vec3.directionFromRotation(0, yBodyRot).scale(room ? 0.17 : 0.08).add(0, 0.2, 0));
+            needsSync = true;
         } else if (act == ADMIRE && gone == 14) playSound(OrchardLife.SPIN.get(), 0.6F, 1.6F);
         else if (act == ROBBED || act == TREAT) {
             for (int k = 0; k < BITES.length; k++) if (gone == BITES[k]) {
                 playSound(OrchardLife.NIBBLE.get(), 0.9F, 1.3F + 0.1F * k);
-                Vec3 tail = tail();
+                Vec3 tail = tail(k);
                 level.sendParticles(sugar(), tail.x, tail.y, tail.z, 9, 0.15, 0.15, 0.15, 0.04);
             }
         } else if (act == OUTRAGED) {
             if (gone % 7 == 1) playSound(OrchardLife.SCOLD.get(), 1, 1.5F + random.nextFloat() * 0.2F);
         }
-        if (act == NIBBLE && mark != null && gone < NIBBLE.ticks() - 6) look(mark.position());
+        if (act == NIBBLE && mark != null && gone < NIBBLE.ticks() - 6) Errand.turn(this, mark.position());
+    }
+
+    /**
+     * One tick farther. It has climbed with its face to the bark, and when it sits below the other stem later it has its back to that: it is the same way that it looks both times. So it never turns round; the animations take it
+     * off the bark over its shoulder, and it lies in the air with its nose to where it is going.
+     */
+    private boolean fly(ServerLevel level) {
+        flown++;
+        Vec3 to = flight.at(flight.along(flown)), back = flight.leap.subtract(flight.land);
+        if (!level.noCollision(this, box(to))) {
+            fall();
+            return false;
+        }
+        float way = (float) (Mth.atan2(back.z, back.x) * Mth.RAD_TO_DEG) - 90;
+        look(Mth.rotLerp(Math.clamp(Math.min(flown, flight.ticks() - flown) / 8F, 0, 1), flight.on.toYRot(), way));
+        setPos(to);
+        return true;
     }
 
     private void glide(ServerLevel level, int gone) {
-        double t = Math.min(1, (gone + 1) / (double) flight.ticks());
-        Vec3 to = flight.at(t);
-        if (!level.noCollision(this, box(to))) {
-            fall();
-            return;
-        }
-        look(to.add(flight.land.subtract(flight.leap).normalize()));
-        setPos(to);
+        if (!fly(level)) return;
+        Vec3 to = position();
         if (gone == 6) playSound(OrchardLife.SPIN.get(), 0.8F, 1.2F);
         if (gone % 2 == 0 && gone < 30) {
             Vec3 tail = to.subtract(flight.land.subtract(flight.leap).normalize().scale(0.7)).add(0, 0.3, 0);
             Flavor f = flavor();
             level.sendParticles(new DustParticleOptions(f.rgb, 0.8F), tail.x, tail.y, tail.z, 2, 0.2, 0.12, 0.2, 0);
         }
-        if (t >= 1) {
+        if (flown >= flight.ticks() - REACHES) {
             if (!stem(level, flight.to.above(Mth.floor(flight.land.y - flight.to.getY() + 0.3)))) fall();
             else acts().start(CATCH);
         }
@@ -253,8 +281,11 @@ public class SugarGlider extends WildAnimal {
 
     private ItemParticleOption sugar() { return new ItemParticleOption(ParticleTypes.ITEM, Cotton.CANDY.get(flavor()).get().asItem()); }
 
-    /** Its tail stands up behind it. */
-    private Vec3 tail() { return position().subtract(Vec3.directionFromRotation(0, yBodyRot).scale(0.45)).add(0, 0.55, 0); }
+    /** Its tail stands up over its head, and they bite into it from the side they are on, first one and then the other. */
+    private Vec3 tail(int bite) {
+        Vec3 top = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(0.1)).add(0, 0.8, 0);
+        return thieves.isEmpty() ? top : top.lerp(thieves.get(bite % thieves.size()).getEyePosition(), 0.4);
+    }
 
     @Override
     public void onActEnd(ServerLevel level, Act act) {
@@ -282,10 +313,10 @@ public class SugarGlider extends WildAnimal {
     private void call(ServerLevel level) {
         thieves.clear();
         Vec3 ground = new Vec3(flight.land.x, flight.to.getY(), flight.land.z), look = Vec3.directionFromRotation(0, yBodyRot), side = new Vec3(-look.z, 0, look.x);
-        // it comes down with its back to the stem, so they come from both sides
+        if (Footing.stands(level, flight.to.relative(flight.on, 2), 2)) ground = ground.add(look.scale(0.9));          // that is where it is going to sit, and they come from both sides
         for (SugarGlider one : level.getEntitiesOfClass(SugarGlider.class, getBoundingBox().inflate(12, 5, 12), o -> o != this && !o.isBaby() && !o.acts().busy() && !o.errand().busy() && o.onGround())) {
             if (thieves.size() >= 2) break;
-            Vec3 at = ground.add(side.scale(thieves.isEmpty() ? 0.95 : -0.95)).subtract(look.scale(0.15));
+            Vec3 at = ground.add(side.scale(thieves.isEmpty() ? 1.05 : -1.05)).subtract(look.scale(0.15));
             if (!one.errand().begin(at, ground.subtract(look.scale(0.3)), 0.45, 1.3, 130, () -> {}, () -> one.mark = null)) continue;
             one.mark = this;
             thieves.add(one);

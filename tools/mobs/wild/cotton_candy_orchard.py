@@ -115,7 +115,7 @@ def sugar_glider():
     def cling(a, long, down=False):
         """On a trunk, with the bark under its belly."""
         turn = 90 if down else -90
-        a.rot('root', (0, (turn, 0, 0)), (long, (turn, 0, 0))).pos('root', (0, (0, 6 if not down else 5, -4)), (long, (0, 6 if not down else 5, -4)))
+        a.rot('root', (0, (turn, 0, 0)), (long, (turn, 0, 0))).pos('root', (0, (0, 5, 4) if down else (0, 6, -4)), (long, (0, 5, 4) if down else (0, 6, -4)))              # head down it has the bark behind it
     SPREAD = {'web_r': (0, 0, 84), 'web_l': (0, 0, -84), 'leg_fr': (-14, 0, 78), 'leg_fl': (-14, 0, -78), 'leg_hr': (14, 0, 78), 'leg_hl': (14, 0, -78)}
     legs = ('leg_fr', 'leg_fl', 'leg_hr', 'leg_hl')
 
@@ -139,20 +139,22 @@ def sugar_glider():
 
     a = r.anim('misc.peer', 1.6, HOLD)                                                    # over its shoulder. How far is that? The hindquarters are ready before the head is
     cling(a, 1.6)
-    a.rot('head', (0, NONE), (.2, (-34, 0, 0)), (.4, (-34, 34, 0)), (.65, (-34, 34, 0)), (.8, (-34, -34, 0)), (1.0, (-34, -34, 0)), (1.12, (-20, 0, 0)), (1.6, (-20, 0, 0)))
-    a.rot('body', (0, NONE), (1.0, NONE), *[(1.05 + .08 * k, (0, 9 if k % 2 else -9, 0)) for k in range(6)], (1.55, (4, 0, 0)), (1.6, (4, 0, 0)))
+    a.rot('head', (0, NONE), (.2, (-50, 0, 0)), (.4, (-62, 52, 0)), (.68, (-62, 52, 0)), (.85, (-62, -52, 0)), (1.08, (-62, -52, 0)), (1.22, (-30, 0, 0)), (1.6, (-20, 0, 0)))
+    a.rot('body', (0, NONE), (.4, (0, 14, 0)), (.68, (0, 14, 0)), (.85, (0, -14, 0)), (1.05, (0, -10, 0)), *[(1.1 + .08 * k, (0, 9 if k % 2 else -9, 0)) for k in range(5)], (1.55, (4, 0, 0)), (1.6, (4, 0, 0)))
     a.rot('tail', (0, NONE), (.5, (-16, 10, 0)), (1.0, (-10, -10, 0)), (1.6, (-30, 0, 0)))
     sugar(a, (0, 0), (1.6, 0))
 
-    a = r.anim('misc.leap', .4, HOLD)                                                     # off, round, and open
-    a.rot('root', (0, (-90, 180, 0)), (.12, (-46, 180, 0)), (.4, (0, 180, 0))).pos('root', (0, (0, 6, 4)), (.14, (0, 6, 2)), (.4, (0, 3, 0)))
+    # off, over its shoulder, and open. It goes on looking to where the bark was; it is its body that lies the other way round in the air: on its back and then half round, which is the way a cat falls
+    LEVEL = (-180, 0, 180)
+    a = r.anim('misc.leap', .6, HOLD)
+    a.rot('root', (0, (-90, 0, 0)), (.18, (-84, 0, 0)), (.6, LEVEL)).pos('root', (0, (0, 6, -4)), (.18, (0, 4.8, -4.4)), (.34, (0, 5.6, -1)), (.6, (0, 3, 0)))
     for bone, turn in SPREAD.items():
-        a.rot(bone, (0, NONE), (.12, NONE), (.32, tuple(v * 1.12 for v in turn)), (.4, turn))
-    a.rot('head', (0, NONE), (.4, (-6, 0, 0))).rot('tail', (0, (-30, 0, 0)), (.2, (22, 0, 0)), (.4, (4, 0, 0)))
-    sugar(a, (0, 0), (.4, 0))
+        a.rot(bone, (0, NONE), (.18, (-26 if 'h' in bone else 0, 0, 0)), (.26, NONE), (.5, tuple(v * 1.12 for v in turn)), (.6, turn))
+    a.rot('head', (0, (-20, 0, 0)), (.3, (-26, 0, 0)), (.6, (-6, 0, 0))).rot('tail', (0, (-30, 0, 0)), (.18, (-40, 0, 0)), (.36, (22, 0, 0)), (.6, (4, 0, 0)))
+    sugar(a, (0, 0), (.6, 0))
 
     a = r.anim('misc.glide', 3.0, HOLD)                                                   # and what is that in the air? It is sweet
-    a.pos('root', (0, (0, 3, 0)), (3, (0, 3, 0)))
+    a.pos('root', (0, (0, 3, 0)), (3, (0, 3, 0))).rot('root', (0, LEVEL), (3, LEVEL))
     for bone, turn in SPREAD.items():
         sign = 1 if bone.endswith('r') else -1
         a.rot(bone, *[(t, tuple(v + (-sign * w if i == 2 and 'web' in bone else 0) for i, v in enumerate(turn))) for t, w in [(.15 * k, 4 * math.sin(k * 1.9)) for k in range(21)]])
@@ -161,13 +163,16 @@ def sugar_glider():
     a.rot('tail', *[(.2 * k, (4 + 6 * math.sin(k * 1.2), 7 * math.sin(k * .9), 0)) for k in range(16)]).rot('tail_2', *[(.2 * k, (5 * math.sin(k * 1.2 - 1), 8 * math.sin(k * .9 - 1), 0)) for k in range(16)])
     sugar(a, (0, 0), (.12, 0), (.45, .9), (.55, 1.0), (.8, 1.9), (.9, 2), (1.15, 2.9), (1.25, 3), (3, 3))
 
-    a = r.anim('misc.catch', .7, HOLD)                                                    # flat against the paper. It slides a little
-    a.rot('root', (0, NONE), (.08, (-60, 0, 0)), (.16, (-92, 0, 0)), (.7, (-90, 0, 0))).pos('root', (0, (0, 3, 0)), (.1, (0, 7, -3)), (.18, (0, 7, -4)), (.45, (0, 5.6, -4)), (.7, (0, 6, -4)))
+    a = r.anim('misc.catch', 1.2, HOLD)                                                   # it stands up against the air, and has it: flat against the paper. It slides a little. Then it turns round on the bark, head down
+    a.rot('root', (0, LEVEL), (.26, (-262, 0, 180)), (.34, (-273, 0, 180)), (.5, (-270, 0, 180)), (.74, (-270, 0, 180)), (1.12, (-270, 0, 0)), (1.2, (-270, 0, 0)))
+    a.pos('root', (0, (0, 3, 0)), (.26, (0, 6.6, 3.6)), (.32, (0, 7, 4)), (.52, (0, 5.6, 4)), (.74, (0, 6, 4)), (1.12, (0, 5, 4)), (1.2, (0, 5, 4)))
     for bone, turn in SPREAD.items():
-        a.rot(bone, (0, turn), (.16, turn), (.4, tuple(v * .5 for v in turn)), (.7, NONE))
-    a.rot('tail', (0, NONE), (.14, (-40, 0, 0)), (.3, (18, 0, 0)), (.5, (-14, 0, 0)), (.7, (-6, 0, 0))).rot('tail_2', (0, NONE), (.2, (-30, 0, 0)), (.38, (14, 0, 0)), (.7, NONE))
-    a.scale('body', (0, FULL), (.14, FULL), (.2, (1.14, .8, 1.06)), (.34, (.98, 1.05, 1)), (.5, FULL), (.7, FULL))
-    sugar(a, (0, 3), (.7, 3))
+        ways = [(.78 + .09 * k, (24 * (1 if (k + ('l' in bone[-1]) + ('h' in bone)) % 2 else -1), 0, 0)) for k in range(4)] if 'leg' in bone else []
+        a.rot(bone, (0, turn), (.26, tuple(v * 1.1 for v in turn)), (.48, tuple(v * .5 for v in turn)), (.7, NONE), *ways, (1.2, NONE))
+    a.rot('tail', (0, NONE), (.24, (-34, 0, 0)), (.4, (18, 0, 0)), (.58, (-14, 0, 0)), (.74, (-6, 0, 0)), (.92, (-6, 26, 0)), (1.2, (-14, 0, 0))).rot('tail_2', (0, NONE), (.3, (-30, 0, 0)), (.48, (14, 0, 0)), (.74, NONE), (.95, (0, 22, 0)), (1.2, NONE))
+    a.rot('head', (0, (-10, 0, 0)), (.3, NONE), (.72, NONE), (.9, (-16, -30, 0)), (1.2, (-30, 0, 0)))
+    a.scale('body', (0, FULL), (.26, FULL), (.32, (1.14, .8, 1.06)), (.46, (.98, 1.05, 1)), (.6, FULL), (1.2, FULL))
+    sugar(a, (0, 3), (1.2, 3))
 
     a = r.anim('misc.descend', .4, True)                                                  # head first
     cling(a, .4, True)
@@ -188,7 +193,8 @@ def sugar_glider():
     sugar(a, (0, 3), (3, 3))
 
     a = r.anim('misc.robbed', 3.6, HOLD)                                                  # was there something? No. And there? No. It feels lighter
-    sit(a, 3.6, 'head', 'tail', 'body')
+    sit(a, 3.6, 'head', 'tail', 'body', 'leg_fr', 'leg_fl')
+    a.rot('leg_fr', (0, (-20, -30, 0)), (.5, (-20, -30, 0)), (.75, (24, 0, 0)), (3.6, (24, 0, 0))).rot('leg_fl', (0, (-20, 30, 0)), (.5, (-20, 30, 0)), (.75, (24, 0, 0)), (3.6, (24, 0, 0)))
     bites = (.7, 1.5, 2.3)
     a.rot('body', (0, (-66, 0, 0)), *[k for t in bites for k in ((t, (-64, 0, 0)), (t + .08, (-57, 0, 0)), (t + .25, (-64, 0, 0)))], (3.6, (-58, 0, 0)))
     a.rot('head', (0, (32, 0, 0)), (.8, (32, 0, 0)), (.95, (36, 62, 0)), (1.3, (36, 62, 0)), (1.5, (34, 0, 0)), (1.62, (34, 0, 0)), (1.76, (36, -62, 0)), (2.15, (36, -62, 0)), (2.3, (34, 0, 0)), (2.45, (28, 0, 0)), (2.8, (28, 0, 0)), (3.05, (74, 0, 0)), (3.6, (74, 0, 0)))
@@ -368,16 +374,16 @@ def carder():
     a.rot('arm_r', (0, (-14, 0, 0)), (.4, (-104, 0, 20)), (.55, (-104, 0, 26)), (.95, (-112, 0, -16)), (1.3, (-128, 0, -8)))
     a.rot('arm_l', (0, (-12, 0, 0)), (.4, (-104, 0, -20)), (.55, (-104, 0, -26)), (.95, (-112, 0, 16)), (1.3, (-60, 0, 10)))
     a.rot('fore_r', (0, NONE), (.4, (20, 0, 0)), (1.3, (-10, 0, 0))).rot('fore_l', (0, NONE), (.4, (20, 0, 0)), (1.3, (10, 0, 0)))
-    a.rot('leg_r', (0, NONE), (1.0, NONE), (1.3, (14, 0, 0))).rot('leg_l', (0, NONE), (1.0, NONE), (1.3, (-12, 0, 0)))
+    a.rot('leg_r', (0, NONE), (.9, NONE), (1.3, (-6, 0, 0))).rot('leg_l', (0, NONE), (.9, NONE), (1.3, (6, 0, 0)))
     loose(a, 2)
     empty(a)
 
     a = r.anim('attack.hook', .4, HOLD)                                                   # over, and into whatever stands there
-    a.rot('chest', (0, (-18, 14, 0)), (.12, (26, -16, 0)), (.24, (30, -18, 0)), (.4, (8, 0, 0)))
+    a.rot('chest', (0, (-18, 14, 0)), (.12, (26, -16, 0)), (.24, (30, -18, 0)), (.4, (-4, 0, 0)))
     a.rot('head', (0, (16, -14, 24)), (.12, (-14, 10, 0)), (.4, (-6, 0, 0)))
     a.rot('arm_r', (0, (-128, 0, -8)), (.12, (-58, 0, 6)), (.24, (-50, 0, 6)), (.4, (-52, 0, 4)))
     a.rot('arm_l', (0, (-60, 0, 10)), (.4, (-34, 0, -6))).rot('fore_r', (0, (-10, 0, 0)), (.12, (44, 0, 0)), (.24, (48, 0, 0)), (.4, (0, 0, 0))).rot('fore_l', (0, (10, 0, 0)), (.4, NONE))
-    a.rot('leg_r', (0, (14, 0, 0)), (.14, (-30, 0, 0)), (.4, (-16, 0, 0))).rot('leg_l', (0, (-12, 0, 0)), (.14, (26, 0, 0)), (.4, (14, 0, 0)))
+    a.rot('leg_r', (0, (-6, 0, 0)), (.14, (-11, 0, 0)), (.4, (-14, 0, 0))).rot('leg_l', (0, (6, 0, 0)), (.14, (9, 0, 0)), (.4, (11, 0, 0)))
     a.pos('root', (0, NONE), (.14, (0, -1.2, 0)), (.4, (0, -.4, 0)))
     a.rot('lock_b', (0, NONE), (.14, (-24, 0, 0)), (.4, NONE)).rot('wisp', (0, NONE), (.12, (-16, 0, 0)), (.3, (10, 0, 0)), (.4, NONE))
     empty(a)
@@ -390,6 +396,7 @@ def carder():
         a.rot(f'fore_{side}', *[(.1 * k, (6 - 34 * math.sin(k * math.pi / 4 + phase), 0, 0)) for k in range(9)])
     a.rot('leg_r', (0, (-22, 0, 0)), (.8, (-22, 0, 0))).rot('leg_l', (0, (16, 0, 0)), (.8, (16, 0, 0)))
     a.pos('root', (0, (0, -.6, 0)), (.8, (0, -.6, 0)))
+    a.scale('skein', (0, (.7, .7, .7)), (.8, (.7, .7, .7)))                                    # the renderer lets it grow with what it has got
     a.rot('skein', *[(.1 * k, (0, 0, 0 if k == 8 else 45 * k)) for k in range(8)], (.799, (0, 0, 360)), (.8, NONE))
     loose(a)
 
@@ -406,7 +413,7 @@ def carder():
     shut = lambda t, k=0.0: (t, (-46 + k, 0, 24))
     shut_l = lambda t, k=0.0: (t, (-46 + k, 0, -24))
     pulls = (.6, 1.1, 1.6)
-    a.rot('chest', (0, (8, 0, 0)), (.3, (18, 0, 0)), *[k for t in pulls for k in ((t, (18, 0, 0)), (t + .12, (-4, 0, 5)), (t + .3, (18, 0, 0)))], (2.1, (20, 0, 0)), (2.22, (-14, 0, 0)), (2.5, NONE))
+    a.rot('chest', (0, (-4, 0, 0)), (.3, (18, 0, 0)), *[k for t in pulls for k in ((t, (18, 0, 0)), (t + .12, (-4, 0, 5)), (t + .3, (18, 0, 0)))], (2.1, (20, 0, 0)), (2.22, (-14, 0, 0)), (2.5, NONE))
     a.rot('head', (0, (-6, 0, 0)), (.3, (26, 0, 0)), *[k for t in pulls for k in ((t, (26, 0, 0)), (t + .12, (12, 0, -12)), (t + .3, (26, 0, 0)))], (2.1, (30, 0, 0)), (2.3, (-8, 0, 0)), (2.5, NONE))
     a.rot('arm_r', (0, (-52, 0, 4)), shut(.3), *[k for t in pulls for k in (shut(t), (t + .12, (-60, 0, 15)), shut(t + .3))], shut(2.1), (2.22, (-80, 0, -30)), (2.5, (-14, 0, 0)))
     a.rot('arm_l', (0, (-34, 0, -6)), shut_l(.3), *[k for t in pulls for k in (shut_l(t), (t + .12, (-60, 0, -15)), shut_l(t + .3))], shut_l(2.1), (2.22, (-80, 0, 30)), (2.5, (-12, 0, 0)))

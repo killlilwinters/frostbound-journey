@@ -45,31 +45,54 @@ public final class TrainLooks {
     private static final class DogRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderers.Walker<KegDog, R> {
         private static final DataTicket<Boolean> BUSY = DataTicket.create("frostbound_keg_dog_busy", Boolean.class);
 
-        DogRenderer(EntityRendererProvider.Context context) { super(context, TrainLife.KEG_DOG.get(), Gait.QUADRUPED, 0.6F, false, true); }
+        DogRenderer(EntityRendererProvider.Context context) { super(context, TrainLife.KEG_DOG.get(), Gait.NONE, 0.6F, false, true); }
 
         @Override
         public void addRenderData(KegDog dog, @Nullable Void related, R state, float partialTick) {
             super.addRenderData(dog, related, state, partialTick);
-            state.addGeckolibData(BUSY, dog.acts().busy());
+            state.addGeckolibData(BUSY, dog.acts().still());
         }
 
         @Override
         public void extractRenderState(KegDog dog, R state, float partialTick) {
             super.extractRenderState(dog, state, partialTick);
             if (dog.acts().still()) state.xRot = state.yRot = state.walkAnimationSpeed = 0;
-            else state.walkAnimationSpeed *= 0.8F;
         }
 
-        /** The keg swings when it runs. */
+        /**
+         * A dog has four legs and puts them down one after the other: hind, fore, hind, fore. When it hurries the two that stand crosswise come down together. A paw is on the ground longer than it is in the air, and in the
+         * air it is lifted. The shoulders roll, the head nods, the keg swings behind all of it.
+         */
         @Override
         public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
             super.adjustModelBonesForRender(pass, bones);
             R state = pass.renderState();
             GeoRenderers.show(bones, "keg", !state.isBaby);
             if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
-            float pos = state.walkAnimationPos * 0.6662F, speed = Math.min(1, state.walkAnimationSpeed);
-            GeoRenderers.turn(bones, "keg", Mth.cos(pos * 2) * 0.2F * speed, 0, Mth.sin(pos) * 0.25F * speed);
-            GeoRenderers.turn(bones, "body", Mth.cos(pos * 2) * 0.03F * speed, 0, 0);
+            float pos = state.walkAnimationPos * 1.1F, speed = Math.min(1, state.walkAnimationSpeed), much = Math.min(1, speed * 2.2F), trot = Math.max(0, speed - 0.75F) * 4;
+            leg(bones, "leg_hl", pos, much, trot);
+            leg(bones, "leg_fl", pos - (1 + trot) * Mth.HALF_PI, much, trot);
+            leg(bones, "leg_hr", pos - Mth.PI, much, trot);
+            leg(bones, "leg_fr", pos - (3 + trot) * Mth.HALF_PI, much, trot);
+            float twice = Mth.cos(pos * 2 - 0.6F) * much, once = Mth.sin(pos) * much;
+            lift(bones, "body", twice * (0.4F + trot * 0.5F));
+            GeoRenderers.turn(bones, "body", twice * 0.025F, once * 0.03F, once * 0.045F);
+            GeoRenderers.turn(bones, "neck", Mth.cos(pos * 2 - 1.4F) * 0.07F * much, once * -0.03F, once * -0.045F);
+            GeoRenderers.turn(bones, "keg", Mth.cos(pos * 2 - 1.9F) * 0.16F * much, 0, Mth.sin(pos - 0.7F) * 0.24F * much);
+            GeoRenderers.turn(bones, "tail", twice * 0.08F, Mth.sin(pos - 0.5F) * 0.22F * much, 0);
+            GeoRenderers.turn(bones, "ear_r", 0, 0, (0.5F + 0.5F * Mth.cos(pos * 2 - 2.2F)) * 0.22F * much);
+            GeoRenderers.turn(bones, "ear_l", 0, 0, (0.5F + 0.5F * Mth.cos(pos * 2 - 2.2F)) * -0.22F * much);
+        }
+
+        /** Down in front, slowly back under it, and quickly forward again through the air. */
+        private static void leg(BoneSnapshots bones, String leg, float pos, float much, float trot) {
+            float step = pos - 0.3F + 0.3F * Mth.cos(pos);
+            GeoRenderers.turn(bones, leg, Mth.cos(step) * -(0.52F + trot * 0.2F) * much, 0, 0);
+            lift(bones, leg, Math.max(0, -Mth.sin(step)) * 1.7F * much);
+        }
+
+        private static void lift(BoneSnapshots bones, String bone, float much) {
+            bones.ifPresent(bone, b -> b.setTranslateY(b.getTranslateY() + much));
         }
     }
 
@@ -114,10 +137,14 @@ public final class TrainLooks {
 
     /** One sees through it, and its lamps shine by themselves. */
     private static final class PaleRenderer<R extends EntityRenderState & GeoRenderState> extends GeoEntityRenderer<PaleTrain, R> {
-        private static final DataTicket<Float> THERE = DataTicket.create("frostbound_pale_train_there", Float.class), SLOPE = DataTicket.create("frostbound_pale_train_slope", Float.class);
+        private static final DataTicket<Float> THERE = DataTicket.create("frostbound_pale_train_there", Float.class), SLOPE = DataTicket.create("frostbound_pale_train_slope", Float.class),
+            ROLLED = DataTicket.create("frostbound_pale_train_rolled", Float.class);
+        private static final String[] WHEELS = {"wheel_r0", "wheel_l0", "wheel_r1", "wheel_l1", "wheel_r2", "wheel_l2"};
+        private final float radius;
 
         PaleRenderer(EntityRendererProvider.Context context, EntityType<? extends PaleTrain> type, boolean lamps) {
             super(context, type);
+            radius = lamps ? 0.25F : 0.1875F;
             if (lamps) withRenderLayer(new AutoGlowingGeoLayer<>(this));
         }
 
@@ -131,6 +158,7 @@ public final class TrainLooks {
         public void addRenderData(PaleTrain train, @Nullable Void related, R state, float partialTick) {
             super.addRenderData(train, related, state, partialTick);
             state.addGeckolibData(SLOPE, train.getXRot(partialTick));
+            state.addGeckolibData(ROLLED, train.rolled(partialTick));
         }
 
         @Override
@@ -138,6 +166,11 @@ public final class TrainLooks {
             super.adjustModelBonesForRender(pass, bones);
             Float slope = pass.renderState().getGeckolibData(SLOPE);
             if (slope != null) GeoRenderers.turn(bones, "root", -slope * Mth.DEG_TO_RAD, 0, 0);
+            Float rolled = pass.renderState().getGeckolibData(ROLLED);
+            if (rolled == null) return;
+            float turn = rolled / radius % Mth.TWO_PI;                                                              // as far as it has come, and not a hair farther
+            for (String wheel : WHEELS) GeoRenderers.turn(bones, wheel, turn, 0, 0);
+            for (String rod : new String[] {"rod_r", "rod_l"}) bones.ifPresent(rod, b -> b.setTranslateY(b.getTranslateY() + 1.5F * Mth.cos(turn) - 1.5F).setTranslateZ(b.getTranslateZ() - 1.5F * Mth.sin(turn)));
         }
     }
 

@@ -547,10 +547,19 @@ def _(g): pass
 
 @gait('keg_dog')
 def _(g):
-    quadruped(g)
-    pos, speed = walks(.6662)
-    g.turn('keg', cos(pos * 2) * .2 * speed, 0, sin(pos) * .25 * speed)
-    g.turn('body', cos(pos * 2) * .03 * speed)
+    pos, speed = walks(1.1)
+    much, trot = least(1, speed * 2.2), most(0, speed - .75) * 4
+    for leg, lag in (('hl', 0), ('fl', (trot + 1) * (PI / 2)), ('hr', PI), ('fr', (trot + 3) * (PI / 2))):
+        step = pos - lag - .3 + cos(pos - lag) * .3
+        g.turn('leg_' + leg, -(cos(step) * (trot * .2 + .52) * much))
+        g.lift('leg_' + leg, most(0, -sin(step)) * 1.7 * much)
+    twice, once = cos(pos * 2 - .6) * much, sin(pos) * much
+    g.lift('body', twice * (trot * .5 + .4))
+    g.turn('body', twice * .025, once * .03, once * .045)
+    g.turn('neck', cos(pos * 2 - 1.4) * .07 * much, once * -.03, once * -.045)
+    g.turn('keg', cos(pos * 2 - 1.9) * .16 * much, 0, sin(pos - .7) * .24 * much)
+    g.turn('tail', twice * .08, sin(pos - .5) * .22 * much)
+    for ear, way in (('r', 1), ('l', -1)): g.turn('ear_' + ear, 0, 0, (cos(pos * 2 - 2.2) * .5 + .5) * .22 * way * much)
 
 
 @gait('the_switchman')
@@ -645,7 +654,7 @@ def _(g): quadruped(g)
 
 
 # Which clips leave the gait running: all of them but the acts it stands still for; those who drop it for every act they have say so here.
-EVERY_ACT = {'bookworm', 'muff_bee', 'truffle_pig', 'mallow_bear', 'fiddle_cricket', 'frozen_prima', 'postal_owl', 'lantern_squirrel', 'keg_dog', 'wick_mouse', 'coverlet', 'wish_hart'}
+EVERY_ACT = {'bookworm', 'muff_bee', 'truffle_pig', 'mallow_bear', 'fiddle_cricket', 'frozen_prima', 'postal_owl', 'lantern_squirrel', 'wick_mouse', 'coverlet', 'wish_hart'}
 ALWAYS = {'crookback', 'cane_crane', 'the_starless', 'geode_tortoise', 'prism', 'bosun_seal', 'the_figurehead', 'serac', 'tall_tale', 'the_orrery', 'sugar_glider', 'carder', 'bauble_hermit', 'patchwork_lamb', 'hollow_caroler',
           'trace_hound', 'parcel_goose', 'jackalope', 'the_stranger', 'the_unset', 'waffle_golem', 'stale_man', 'the_unanswered', 'rimecracker'}
 ACT = re.compile(r'Act\.(still|moving|looping)\("([^"]+)",[^;]*?(true|false)?\)')

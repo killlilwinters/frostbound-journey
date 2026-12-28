@@ -4,6 +4,7 @@ import dev.frostbound.citadel.CitadelTests;
 import dev.frostbound.registry.ModItems;
 import dev.frostbound.survival.WarmthManager;
 import dev.frostbound.wild.WildTests;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -36,6 +37,7 @@ public final class TrainTrials {
         tests.register("wild_train_switch_dodged", () -> TrainTrials::dodged);
         tests.register("wild_train_switch_thrown", () -> TrainTrials::thrown);
         tests.register("wild_train_switch_ground", () -> TrainTrials::ground);
+        tests.register("wild_train_dog_scent", () -> TrainTrials::scent);
         tests.register("wild_train_switch_wall", () -> TrainTrials::wall);
         tests.register("wild_train_switch_dies", () -> TrainTrials::dies);
         tests.register("wild_train_switch_pain", () -> TrainTrials::pain);
@@ -102,6 +104,31 @@ public final class TrainTrials {
             .thenSucceed();
     }
 
+    /** With its nose down and not straight ahead; once it stands and asks the wind; and it begins to dig where the scent ends. */
+    private static void scent(GameTestHelper t) {
+        KegDog dog = dog(t, new BlockPos(3, 2, 3));
+        Vec3 from = t.absoluteVec(new Vec3(3.5, 2, 3.5)), to = t.absoluteVec(new Vec3(10.5, 2, 9.5)), line = to.subtract(from).normalize();
+        double[] aside = {0, 0};
+        boolean[] stood = {false};
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(dog.onGround() && dog.scent().follow(t.getLevel(), to, () -> dog.acts().start(KegDog.SNIFF)), "There is no way to wind"))
+            .thenWaitUntil(() -> {
+                Vec3 off = dog.position().subtract(from);
+                double side = off.x * line.z - off.z * line.x;
+                aside[0] = Math.min(aside[0], side);
+                aside[1] = Math.max(aside[1], side);
+                stood[0] |= dog.acts().is(KegDog.WIND);
+                t.assertTrue(dog.acts().is(KegDog.SNIFF), "It is not there: " + t.relativeVec(dog.position()) + " " + dog.acts().now());
+            })
+            .thenExecute(() -> {
+                t.assertTrue(aside[1] > 0.7 && aside[0] < -0.7, "It goes straight: " + aside[0] + " to " + aside[1]);
+                t.assertTrue(stood[0], "It never asks the wind");
+                t.assertTrue(dog.position().distanceTo(to) < 1, "It stops " + dog.position().distanceTo(to) + " blocks away");
+            })
+            .thenWaitUntil(() -> t.assertTrue(dog.acts().is(KegDog.DIG), "It does not dig"))
+            .thenSucceed();
+    }
+
     /** Hurt with it in its mouth, it lets go of it. */
     private static void hurt(GameTestHelper t) {
         KegDog dog = dog(t, new BlockPos(7, 2, 7));
@@ -161,12 +188,23 @@ public final class TrainTrials {
         TheSwitchman man = man(t);
         Villager one = person(t, VICTIM.add(-1, 0, 0));
         double[] at = {0};
+        Vec3[] stood = {Vec3.ZERO};
+        List<PaleTrain> train = new ArrayList<>();
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(begins(t, man, one), "There is no room for rails"))
             .thenWaitUntil(() -> t.assertTrue(man.track() != null && man.track().holds(one) && slow(one), "The rails do not get to them: " + man.acts().now() + " " + (man.track() == null ? "" : man.track().blocks(IceTrack.OUT).stream().map(p -> t.relativePos(p).toShortString()).toList())))
             .thenWaitUntil(() -> t.assertTrue(man.acts().is(TheSwitchman.WHISTLE), "He does not whistle"))
             .thenExecute(() -> at[0] = one.position().x + one.position().z)
             .thenWaitUntil(() -> t.assertTrue(one.getHealth() < one.getMaxHealth(), "No train comes: " + man.acts().now()))
+            .thenExecute(() -> train.addAll(man.train()))
+            .thenWaitUntil(() -> t.assertTrue(train.getFirst().stands(), "It never brakes"))
+            .thenExecute(() -> stood[0] = train.getLast().position())
+            .thenIdle(6)
+            .thenExecute(() -> {
+                t.assertTrue(train.size() == 3 && train.stream().allMatch(car -> car.isAlive() && car.stands() && car.there() > 0.9F), "It is gone as soon as it stands");
+                t.assertTrue(train.getLast().position().equals(stood[0]), "The last wagon rolls on");
+                t.assertTrue(train.stream().noneMatch(car -> car.getBoundingBox().intersects(one.getBoundingBox())), "They stand inside the train");
+            })
             .thenWaitUntil(() -> nothingLeft(t, one))
             .thenIdle(10)
             .thenExecute(() -> {

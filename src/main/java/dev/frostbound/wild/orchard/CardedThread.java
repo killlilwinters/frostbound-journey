@@ -2,6 +2,8 @@ package dev.frostbound.wild.orchard;
 
 import dev.frostbound.wild.Blows;
 import dev.frostbound.wild.patchwork.Falls;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -40,6 +42,8 @@ public class CardedThread extends Entity {
     /** At this distance it tears, in blocks; and it does not go through walls for longer than half a second. */
     static final double LONGEST = 12;
     private static final int BLOWS = 2, HIDDEN = 10;
+    /** So many ticks it is on its way from the comb to whoever it is meant for. */
+    static final int FLIES = 3;
     /** How much is wound up at the beginning; how much more or less it is after every tick in which they walk, stand still, or pull. */
     static final float BEGIN = 0.3F, WALKS = 0.015F, STANDS = -0.009F, PULLS = -0.016F;
     /** For how many ticks one spins when one has been let go. */
@@ -131,6 +135,10 @@ public class CardedThread extends Entity {
             return;
         }
         setPos(middle());
+        if (age <= FLIES) {
+            was = victim.position();
+            return;
+        }
         float now = wound() + turns();
         was = victim.position();
         astray(now);
@@ -231,8 +239,31 @@ public class CardedThread extends Entity {
         woundBefore = wound;
         wound += ((spins() ? 1 : wound()) - wound) * 0.25F;
         turnedBefore = turned;
+        if (tickCount <= FLIES) return;
         turned += (entityData.get(LEFT) ? -1 : 1) * (spins() ? 34 : 4 + 26 * wound);
         if (victim() instanceof Player one && one.isLocalPlayer()) mine = this;
+    }
+
+    /** Whoever has been turned does not stand straight again at one go: they turn on, slower and slower, until they look where they want to. */
+    private record Loose(float from, float to, float ticks, int since) {
+        static Loose of(float from, boolean spun, int now) {
+            if (!spun) return new Loose(from, Math.round(from / 360) * 360, 12, now);
+            float to = from > 0 ? Mth.ceil((from + 250) / 360) * 360 : Mth.floor((from - 250) / 360) * 360;
+            return new Loose(from, to, Math.abs(to - from) * 2 / 34, now);                                          // it begins as fast as they were spinning
+        }
+    }
+
+    private static final Map<LivingEntity, Loose> LOOSE = new WeakHashMap<>();
+
+    static float loose(LivingEntity one, float partialTick) {
+        Loose last = LOOSE.get(one);
+        if (last == null) return 0;
+        float left = 1 - (one.tickCount + partialTick - last.since) / last.ticks;
+        if (left <= 0 || left > 1.2F) {
+            LOOSE.remove(one);
+            return 0;
+        }
+        return last.to + (last.from - last.to) * left * left;
     }
 
     float wound(float partialTick) { return Mth.lerp(partialTick, woundBefore, wound); }
@@ -243,6 +274,8 @@ public class CardedThread extends Entity {
     @Override
     public void onClientRemoval() {
         super.onClientRemoval();
+        LivingEntity one = victim();
+        if (one != null && one.isAlive() && turned != 0) LOOSE.put(one, Loose.of(turned % 360, spins(), one.tickCount));
         if (mine == this) mine = null;
     }
 

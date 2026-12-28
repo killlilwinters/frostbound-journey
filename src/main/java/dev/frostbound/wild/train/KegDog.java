@@ -1,10 +1,12 @@
 package dev.frostbound.wild.train;
 
+import com.geckolib.animation.RawAnimation;
 import dev.frostbound.Frostbound;
 import dev.frostbound.citadel.Advances;
 import dev.frostbound.registry.ModItems;
 import dev.frostbound.survival.WarmthManager;
 import dev.frostbound.wild.Act;
+import dev.frostbound.wild.Errand;
 import dev.frostbound.wild.WildAnimal;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -52,7 +54,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class KegDog extends WildAnimal {
     static final Act SNIFF = Act.still("misc.sniff", 32), DIG = Act.still("misc.dig", 60), FIND = Act.still("misc.find", 40), SNEEZE = Act.still("misc.sneeze", 28), PUT = Act.still("misc.put", 24),
-        PROUD = Act.looping("misc.proud", 80, true), LIE = Act.still("misc.lie", 24), WARM = Act.looping("misc.warm", 60, true), GIVE = Act.still("misc.give", 40), UP = Act.still("misc.up", 20);
+        PROUD = Act.looping("misc.proud", 80, true), LIE = Act.still("misc.lie", 24), WARM = Act.looping("misc.warm", 60, true), GIVE = Act.still("misc.give", 40), UP = Act.still("misc.up", 20),
+        TRACK = Act.looping("misc.track", 32, false), WIND = Act.still("misc.wind", 40), RISE = Act.still("misc.rise", 14);
+    private static final RawAnimation CARRY = RawAnimation.begin().thenLoop("misc.carry");
     static final ResourceKey<LootTable> FINDS = ResourceKey.create(Registries.LOOT_TABLE, Frostbound.id("gameplay/keg_dog_finds"));
     static final int MUGS = 3;
     /** How far it smells somebody, and how near it has to be to warm them. */
@@ -66,6 +70,8 @@ public class KegDog extends WildAnimal {
     private @Nullable Player charge;
     private boolean given;
     private int lying;
+    /** Made while the object is: it must not get a value here. */
+    private Scent scent;
 
     public KegDog(EntityType<? extends KegDog> type, Level level) { super(type, level); }
 
@@ -74,12 +80,16 @@ public class KegDog extends WildAnimal {
             .add(Attributes.SAFE_FALL_DISTANCE, 6);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {SNIFF, DIG, FIND, SNEEZE, PUT, PROUD, LIE, WARM, GIVE, UP}; }
+    @Override protected Act[] repertoire() { return new Act[] {SNIFF, DIG, FIND, SNEEZE, PUT, PROUD, LIE, WARM, GIVE, UP, TRACK, WIND, RISE}; }
+
+    /** With something in its mouth it goes with its head up, and does not pant. */
+    @Override protected RawAnimation loop() { return getMainHandItem().isEmpty() ? super.loop() : CARRY; }
 
     @Override
     protected void registerGoals() {
         super.registerGoals();
         goalSelector.addGoal(2, new Rescue(this));
+        goalSelector.addGoal(2, scent = new Scent(this));
     }
 
     @Override public boolean isFood(ItemStack stack) { return stack.is(ItemTags.WOLF_FOOD); }
@@ -123,13 +133,14 @@ public class KegDog extends WildAnimal {
 
         @Override
         public boolean canUse() {
-            if (dog.isBaby() || dog.isLeashed() || dog.acts().busy() || !(dog.level() instanceof ServerLevel level)) return false;
+            if (dog.isBaby() || dog.isLeashed() || dog.acts().busy() && !dog.acts().is(TRACK) || !(dog.level() instanceof ServerLevel level)) return false;
             if (dog.charge == null && --look <= 0) {
                 look = 10;
                 dog.charge = dog.lost(level);
                 if (dog.charge != null) {
                     if (dog.distanceToSqr(dog.charge) > 25) dog.playSound(TrainLife.BARK.get(), 1.4F, 1);
                     dog.errand().forget();
+                    dog.scent.lose();
                     dog.given = false;
                     dog.lying = 0;
                 }
@@ -153,13 +164,15 @@ public class KegDog extends WildAnimal {
                 dog.enough(p, patience <= 0 ? 400 : 1200);
                 return;
             }
-            dog.getLookControl().setLookAt(p, 30, 30);
             Vec3 place = dog.beside(p);
             double far = dog.position().distanceToSqr(place);
             if (far < 0.36 || dog.distanceToSqr(p) < 2.4 && dog.getNavigation().isDone()) {
                 dog.getNavigation().stop();
                 dog.lieDown(p);
-            } else if (patience % 10 == 0 || dog.getNavigation().isDone()) {
+                return;
+            }
+            dog.getLookControl().setLookAt(p, 30, 30);
+            if (patience % 10 == 0 || dog.getNavigation().isDone()) {
                 boolean way = far > 2.2 && dog.getNavigation().moveTo(place.x, place.y, place.z, 1.5);
                 if (!way) dog.getMoveControl().setWantedPosition(place.x, place.y, place.z, 1.2);
             }
@@ -183,15 +196,13 @@ public class KegDog extends WildAnimal {
         return best;
     }
 
-    /** Along them, not across, with the head where the hands are. */
+    /** Along them, not across, with the head where the hands are. First it turns, and then it lies down. */
     private void lieDown(Player p) {
         Vec3 to = p.position().subtract(position());
         float yaw = (float) (net.minecraft.util.Mth.atan2(to.z, to.x) * net.minecraft.util.Mth.RAD_TO_DEG);                 // they are on its left, or on its right, whichever is less of a turn
         float other = yaw + 180;
         if (net.minecraft.util.Mth.degreesDifferenceAbs(getYRot(), other) < net.minecraft.util.Mth.degreesDifferenceAbs(getYRot(), yaw)) yaw = other;
-        setYRot(yaw);
-        yBodyRot = yHeadRot = yaw;
-        acts().start(LIE);
+        if (Errand.turn(this, position().add(Vec3.directionFromRotation(0, yaw)))) acts().start(LIE);
     }
 
     private void enough(@Nullable Player p, int rest) {
@@ -232,7 +243,7 @@ public class KegDog extends WildAnimal {
     // ------------------------------------------------------------------------- what else has been lost
     @Override
     public boolean perform(ServerLevel level) {
-        if (acts().busy() || errand().busy() || isBaby() || !onGround()) return false;
+        if (acts().busy() || errand().busy() || scent.on() || isBaby() || !onGround()) return false;
         if (charge != null) return true;                                                                          // it is on its way to somebody: that is its scene
         if (!getMainHandItem().isEmpty()) return bring(level);
         for (int k = 0; k < 24; k++) {
@@ -240,7 +251,11 @@ public class KegDog extends WildAnimal {
             for (int down = 0; down < 5; down++, p = p.below()) {
                 if (!snow(level, p)) continue;
                 Vec3 place = Vec3.atBottomCenterOf(p), ahead = place.subtract(position()).multiply(1, 0, 1);
-                if (goThen(place, place.add(ahead.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : ahead.normalize()), () -> acts().start(SNIFF))) return true;
+                if (scent.follow(level, place, () -> acts().start(SNIFF))) return true;
+                if (k > 15 && goThen(place, place.add(ahead.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : ahead.normalize()), () -> acts().start(SNIFF))) {               // no room to wind: then straight there
+                    acts().start(TRACK);
+                    return true;
+                }
                 break;
             }
         }
@@ -248,7 +263,7 @@ public class KegDog extends WildAnimal {
     }
 
     /** Snow under its feet, and nothing else: room for a dog, and nothing it would run its head into. */
-    private static boolean snow(ServerLevel level, BlockPos feet) {
+    static boolean snow(ServerLevel level, BlockPos feet) {
         BlockState at = level.getBlockState(feet), ground = level.getBlockState(feet.below());
         if (!at.isAir() && !at.is(Blocks.SNOW) || !ground.isFaceSturdy(level, feet.below(), Direction.UP) || !level.getBlockState(feet.above()).isAir()) return false;
         return at.is(Blocks.SNOW) && at.getCollisionShape(level, feet).isEmpty() || ground.is(BlockTags.SNOW) && at.isAir();
@@ -270,17 +285,16 @@ public class KegDog extends WildAnimal {
         }
         Vec3 way = position().subtract(p.position()).multiply(1, 0, 1), spot = p.position().add(way.lengthSqr() < 0.01 ? new Vec3(1.7, 0, 0) : way.normalize().scale(1.7));
         if (distanceToSqr(p) < 6 || !goThen(new Vec3(spot.x, p.getY(), spot.z), p.position(), () -> acts().start(PUT))) {
-            if (distanceToSqr(p) < 6) face(p.position());
-            acts().start(PUT);
+            if (!errand().begin(position(), distanceToSqr(p) < 6 ? p.position() : null, 0.7, 1, 60, () -> acts().start(PUT), this::letItBe)) acts().start(PUT);
         }
         return true;
     }
 
-    private void face(Vec3 what) {
-        float yaw = (float) (net.minecraft.util.Mth.atan2(what.z - getZ(), what.x - getX()) * net.minecraft.util.Mth.RAD_TO_DEG) - 90;
-        setYRot(yaw);
-        yBodyRot = yHeadRot = yaw;
-    }
+    /** The nose comes up again. */
+    @Override
+    protected void letItBe() { if (acts().is(TRACK)) acts().stop(); }
+
+    Scent scent() { return scent; }
 
     private void putDown(ServerLevel level) {
         ItemStack what = getMainHandItem();
@@ -297,7 +311,11 @@ public class KegDog extends WildAnimal {
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         Vec3 nose = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(1.2));
-        if (act == SNIFF) {
+        if (act == TRACK) {
+            if (gone == 6 || gone == 20) playSound(TrainLife.SNIFF.get(), 0.5F, 1.1F);
+        } else if (act == WIND) {
+            if (gone == 13 || gone == 25) playSound(TrainLife.SNIFF.get(), 0.7F, 1.25F);
+        } else if (act == SNIFF) {
             if (gone == 8 || gone == 19) playSound(TrainLife.SNIFF.get(), 0.8F, 1);
         } else if (act == DIG) {
             boolean digs = gone < 16 || gone >= 20 && gone < 36 || gone >= 40 && gone < 55;
@@ -338,11 +356,14 @@ public class KegDog extends WildAnimal {
 
     @Override
     public void onActEnd(ServerLevel level, Act act) {
-        if (act == SNIFF) acts().start(DIG);
+        if (act == TRACK) {
+            if (scent.on() || errand().busy()) acts().start(TRACK);
+        } else if (act == SNIFF) acts().start(DIG);
         else if (act == DIG) acts().start(FIND);
         else if (act == FIND) acts().start(SNEEZE);
         else if (act == SNEEZE) bring(level);
         else if (act == PUT) acts().start(PROUD);
+        else if (act == PROUD) acts().start(RISE);
         else if (act == LIE) {
             refill(level);
             acts().start(given || mugs <= 0 || charge == null ? WARM : GIVE);
@@ -376,7 +397,7 @@ public class KegDog extends WildAnimal {
     }
 
     @Override
-    protected boolean inTheMood() { return super.inTheMood() && charge == null; }
+    protected boolean inTheMood() { return super.inTheMood() && charge == null && !scent.on(); }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
