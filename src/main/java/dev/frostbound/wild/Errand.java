@@ -98,9 +98,18 @@ public final class Errand extends Goal {
             return;
         }
         if (mob.getNavigation().isDone()) {
-            if (far < 2.6) mob.getMoveControl().setWantedPosition(spot.x, spot.y, spot.z, speed);                  // a path ends a little before its last block does
+            if (far < last()) mob.getMoveControl().setWantedPosition(spot.x, spot.y, spot.z, speed);                  // a path ends a little before its last block does
             else if (patience % 10 == 0) mob.getNavigation().moveTo(way(spot), speed);                           // none: it stands there until it has had enough
         }
+    }
+
+    /**
+     * So near, squared, may a path end before its goal; the rest it walks straight. For the game a wide animal stands on several blocks at once and has arrived when their middle is less than half its own width away: that can be a good
+     * two blocks from the spot. Nothing is in the way there, for it has room on all of them.
+     */
+    private double last() {
+        double wide = mob.getBbWidth(), off = wide < 1 ? 0 : (int) (wide + 1) * 0.5 + wide / 2;
+        return Math.max(2.6, 2 * off * off);
     }
 
     /**

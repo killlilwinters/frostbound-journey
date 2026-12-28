@@ -142,6 +142,45 @@ def hold(a, bone, size):
     return a.scale(bone, (0, size), (a.length, size))
 
 
+def frame(r, bone, pose, upto=None):
+    """Where a bone is, with everything it hangs on, as a matrix; upto: seen from this bone. riglib's own signs."""
+    b, m = r.by_name[bone], np.eye(4)
+    while b is not None and b.name != upto:
+        p = list(pose.get(b.name, ())) + [0] * 6
+        m = riglib._trans(p[3:6]) @ riglib._around(b.pivot, [b.rot[k] + p[k] for k in range(3)]) @ m
+        b = r.by_name[b.parent] if b.parent else None
+    return m
+
+
+def torn(r, a, side, grip, off, there, *before):
+    """The corner goes with the hand that has hold of it since `grip`: it comes off at `off` and is where the morsel is going to be at `there`, when the one takes the place of the other.
+    before: how far it has been bent until then, as (second, degrees)."""
+    corner, arm, sx = r.by_name[f'corner_{side}'], f'arm_{side}', -1 if side == 'r' else 1
+    now, held = frame(r, arm, a.pose(there), 'body'), frame(r, arm, a.pose(grip), 'body')
+    m = now[:3, :3] @ held[:3, :3].T
+    turn = tuple(map(float, (-np.degrees(np.arctan2(m[2, 1], m[2, 2])), np.degrees(np.arcsin(np.clip(-m[2, 0], -1, 1))), -np.degrees(np.arctan2(m[1, 0], m[0, 0])))))
+    assert np.allclose(riglib._around((0, 0, 0), turn)[:3, :3], m, atol=1e-6)
+    middle, morsel = np.array((sx * 4.5, 14, 0)), (now @ [sx * 7.6, 1, 0, 1])[:3]
+    way = morsel - corner.pivot - m @ (middle - corner.pivot)
+    last = before[-1][1] if before else 0
+    a.rot(corner.name, (0, NONE), *[(t, (0, 0, sx * w)) for t, w in before], (off, (0, 0, sx * last)), (there, turn), (a.length, turn))
+    a.pos(corner.name, (0, NONE), (off, NONE), (there, tuple(map(float, way))), (a.length, tuple(map(float, way))))
+    a.scale(corner.name, (0, WHOLE), (off, WHOLE), (there - .001, (1, 1, .7)), (there, NONE), (a.length, NONE))
+
+
+def lets_go(r, a, bone, hangs, off, deep):
+    """What is soaked gets long, lets go, and falls straight down, as fast as things fall, whatever the arm does."""
+    keys = [(0, NONE), (off, NONE)]
+    for k in range(1, 9):
+        t, fallen = off + k * .025, 16 * .04 * (k * .5) ** 2
+        turned = frame(r, r.by_name[bone].parent, a.pose(t))[:3, :3]
+        keys.append((t, tuple(float(v) for v in turned.T @ (0, -min(fallen, deep), 0))))
+        if fallen >= deep:
+            break
+    a.scale(bone, (0, NONE), (.499, NONE), (.5, WHOLE), (hangs, WHOLE), (off - .02, (.8, 1.7, .85)), (off + .04, WHOLE), (t, WHOLE), (t + .001, NONE), (a.length, NONE))
+    return a.pos(bone, *keys, (a.length, keys[-1][1]))
+
+
 def moves_of_the_golem(r):
     """The scene, in seven acts. Whatever has come off stays off until misc.grow."""
     def act(name, long, off='', bite=(0, 0), wet=(0, 0), raw=(0, 0)):
@@ -184,25 +223,24 @@ def moves_of_the_golem(r):
     a.rot('leg_l', (0, NONE), (1.06, NONE), (GONE + .1, (0, 0, -16)), (1.4, NONE), (1.8, NONE))
     a.rot('arm_l', (0, (0, 0, -4)), (.98, (0, 0, -8)), (GONE + .1, (0, 0, -52)), (1.4, (0, 0, -10)), (1.8, (0, 0, -4)))
     a.pos('butter', (0, NONE), (1.1, NONE), (GONE + .12, (1.1, 0, 0)), (1.5, NONE), (1.8, NONE)).rot('butter', (0, NONE), (1.1, NONE), (1.28, (0, 18, 0)), (1.8, NONE))
-    switch(a, 'corner_r', (0, True), (GONE, False))
-    switch(a, 'piece_r', (0, False), (GONE, True))
+    torn(r, a, 'r', 1.06, 1.1, 1.2, (.55, 0), (.66, 7), (.78, 3), (.88, 3), (.98, 13), (1.06, 6))
+    switch(a, 'piece_r', (0, False), (1.2, True))
 
     # into the cocoa with it. One does not hurry such a thing. One should have
-    low, high = (-86, 0, 0), (-44, 0, 0)
+    low, high = (-86, 0, 0), (-92, 0, 0)
     a = act('misc.dip', 3.2, off='r', bite=(1, 0), wet=(1, 0))
     a.rot('body', (0, (7, 0, 0)), (.1, (-4, 0, 0)), (.55, BOW), (.9, (48, 0, 0)), (1.15, BOW), (1.4, (49, 0, 0)), (1.65, BOW), (2.0, BOW), (2.35, (28, 0, 0)), (3.2, (30, 0, 0)))
-    a.rot('arm_r', (0, (-84, -14, 0)), (.1, (-96, -8, 0)), (.55, low), (.9, (-92, 0, 0)), (1.15, low), (1.4, (-92, 0, 0)), (1.65, low), (2.0, low), (2.35, high), (2.6, high), (2.68, (-49, 0, 0)), (3.2, (-46, 0, 0)))
+    a.rot('arm_r', (0, (-84, -14, 0)), (.1, (-96, -8, 0)), (.55, low), (.9, (-92, 0, 0)), (1.15, low), (1.4, (-92, 0, 0)), (1.65, low), (2.0, low), (2.35, high), (2.62, high), (2.7, (-101, 0, 0)), (2.86, (-90, 0, 0)), (3.2, (-90, 0, 0)))
     a.rot('arm_l', (0, (0, 0, -4)), (.55, (30, 0, -22)), (2.0, (30, 0, -22)), (2.35, (8, 0, -8)), (3.2, (-4, 0, -4)))
     a.pos('butter', (0, NONE), (.45, NONE), (.75, (0, 0, -1.2)), (1.9, (0, 0, -1.2)), (2.6, (0, 0, -.4)), (3.2, (0, 0, -.4)))
-    a.rot('soaked_r', (0, NONE), (2.35, NONE), (2.58, (0, 0, -20)), (2.8, (30, 0, -34)), (3.2, (30, 0, -34)))
-    a.pos('soaked_r', (0, NONE), (2.4, NONE), (2.58, (.4, -.4, 0)), (2.66, (.5, -2, 0)), (2.8, (.6, -9, 0)), (3.2, (.6, -9, 0)))
+    a.rot('soaked_r', (0, NONE), (2.2, NONE), (2.62, (52, 0, 0)), (2.8, (70, 0, 24)), (3.2, (70, 0, 24)))             # it hangs down before it goes
+    lets_go(r, a, 'soaked_r', 2.25, 2.62, 11)
     switch(a, 'raw_r', (0, True), (.5, False))
-    switch(a, 'soaked_r', (0, False), (.5, True), (2.8, False))
 
     # it looks at where the corner was. It looks at the cocoa. There is a good second in which nothing happens
     a = act('misc.stare', 2.1, off='r', bite=(1, 0))
     a.rot('body', (0, (30, 0, 0)), (.55, (30, 0, 0)), (.8, (22, 0, 0)), (1.15, (22, 0, 0)), (1.4, (40, 0, 0)), (1.75, (40, 0, 0)), (1.9, (-7, 0, 0)), (2.1, NONE))
-    a.rot('arm_r', (0, (-46, 0, 0)), (.55, (-46, 0, 0)), (.8, (-84, -20, 0)), (1.15, (-84, -20, 0)), (1.4, (-38, 0, 4)), (1.75, (-38, 0, 4)), (1.92, (-18, 0, 10)), (2.1, (-10, 0, 6)))
+    a.rot('arm_r', (0, (-90, 0, 0)), (.55, (-90, 0, 0)), (.8, (-84, -20, 0)), (1.15, (-84, -20, 0)), (1.4, (-38, 0, 4)), (1.75, (-38, 0, 4)), (1.92, (-18, 0, 10)), (2.1, (-10, 0, 6)))
     a.rot('arm_l', (0, (-4, 0, -4)), (1.15, (-4, 0, -4)), (1.4, (-36, 0, -4)), (1.75, (-36, 0, -4)), (1.95, (10, 0, -18)), (2.1, (0, 0, -4)))
     a.scale('body', (0, WHOLE), (1.2, WHOLE), (1.5, (1.03, .93, 1)), (1.75, (1.03, .93, 1)), (1.9, (.98, 1.05, 1)), (2.1, WHOLE))
     a.pos('butter', (0, (0, 0, -.4)), (1.4, (0, 0, -1)), (1.8, (0, 0, -1)), (2.1, NONE))
@@ -214,24 +252,26 @@ def moves_of_the_golem(r):
     a.rot('body', (0, NONE), (.25, (0, 0, -4)), (.34, (0, 0, 8)), (.46, (0, 0, -9)), (.6, NONE), (.92, BOW), (1.05, BOW), (1.2, (6, 0, 0)), (1.32, (-8, 0, 0)), (1.5, NONE), (1.9, (6, 0, 0)))
     a.rot('arm_r', (0, (-10, 0, 6)), (.92, (24, 0, 26)), (1.3, (-20, 0, 12)), (1.9, (-10, 0, 6)))
     a.pos('butter', (0, NONE), (.95, NONE), (1.1, (0, 0, -1.1)), (1.3, (0, 0, .7)), (1.6, NONE), (1.9, NONE))
-    switch(a, 'corner_l', (0, True), (.4, False))
-    switch(a, 'piece_l', (0, False), (.4, True))
+    torn(r, a, 'l', .34, .36, .45, (.25, 0), (.34, 8))
+    switch(a, 'piece_l', (0, False), (.45, True))
     switch(a, 'raw_l', (0, True), (.98, False))
     switch(a, 'soaked_l', (0, False), (.98, True))
 
-    # and that is what it was all about. Three bites, one for each pocket it has over
+    # and that is what it was all about. Two bites for the soft half, which cannot wait, and one for the dry one in the other hand
     a = act('misc.eat', 2.3, off='rl', bite=(1, 1), wet=(0, 1))
     mouth = (-66, 60, 0)
     bites = (.35, .75, 1.15)
     chew, reach = [(0, (6, 0, 0))], [(0, (-76, 22, 0)), (.3, mouth)]
+    for t in bites[:2]:
+        reach += [(t, mouth), (t + .14, (-74, 40, 0))]
     for t in bites:
         chew += [(t - .08, (-4, 0, 0)), (t, (9, 0, 0)), (t + .16, (0, 0, 0))]
-        reach += [(t, mouth), (t + .14, (-74, 40, 0))]
     a.rot('body', *chew, (1.5, (0, 0, 8)), (1.7, (0, 0, -8)), (1.9, (0, 0, 7)), (2.1, (0, 0, -4)), (2.3, NONE))
-    a.rot('arm_l', *reach, (1.5, (10, 0, -26)), (1.7, (10, 0, -8)), (1.9, (10, 0, -26)), (2.3, (0, 0, -4)))
-    a.rot('arm_r', (0, (-10, 0, 6)), (1.3, (-10, 0, 6)), (1.5, (10, 0, 8)), (1.7, (10, 0, 26)), (1.9, (10, 0, 8)), (2.3, (0, 0, 4)))
-    a.scale('piece_l', (0, WHOLE), (.349, WHOLE), (.35, (.8, .7, 1)), (.749, (.8, .7, 1)), (.75, (.6, .4, .9)), (1.149, (.6, .4, .9)), (1.15, NONE), (2.3, NONE))
-    switch(a, 'piece_r', (0, True), (1.3, False))                                         # the dry half it has let fall
+    a.rot('arm_l', *reach, (1.15, (-20, 10, -8)), (1.5, (10, 0, -26)), (1.7, (10, 0, -8)), (1.9, (10, 0, -26)), (2.3, (0, 0, -4)))
+    a.rot('arm_r', (0, (-10, 0, 6)), (.72, (-10, 0, 6)), (1.06, (-66, -60, 0)), (1.17, (-66, -60, 0)), (1.5, (10, 0, 8)), (1.7, (10, 0, 26)), (1.9, (10, 0, 8)), (2.3, (0, 0, 4)))
+    switch(a, 'soaked_l', (0, True), (.35, False))
+    switch(a, 'piece_l', (0, True), (.75, False))
+    switch(a, 'piece_r', (0, True), (1.15, False))
     a.rot('butter', (0, NONE), (1.4, NONE), (1.6, (0, -14, 0)), (1.8, (0, 14, 0)), (2.0, (0, -10, 0)), (2.3, NONE))
 
     # nothing a warm waffle cannot get over: it holds its breath, and they are back, first the one and then the other
@@ -282,7 +322,8 @@ def stale_man():
     """Cut out with a cutter and never fetched. It is as flat as it was on the tray, its arms stand out to the sides, and what has broken off it in a hundred winters is ice now."""
     r = Rig('stale_man', 128, seed=619, visible=(3, 3))
     root = r.bone('root')
-    torso = root.bone('torso', (0, 10, 0))
+    board = root.bone('board', (0, 0, 0))                                                    # all that stands up; the heap does not
+    torso = board.bone('torso', (0, 10, 0))
 
     def chest(f):
         dough(f)
@@ -323,7 +364,7 @@ def stale_man():
         arm.cube((sx * 15.5 - .5, 15, -2), (1, 3, 4), clear if sx < 0 else dough, share=f'tip_{side}', inflate=.1)
         for k, (x, long) in enumerate(((7, 2), (9, 3), (12, 4), (14, 2)) if sx > 0 else ((6, 2), (8, 4), (11, 2), (13, 3))):          # what ran down has frozen as it hung
             arm.cube((sx * x - .5, 14 - long, (-1, .3, -.6, .5)[k] - .5), (1, long, 1), lambda f: f.material(ICE[2:], grain=.5, fall=-1.2).alpha(205), share=f'icicle_{long}', inflate=-.14)
-        leg = root.bone(f'leg_{side}', (sx * 2.6, 10, 0), (0, 0, -sx * 7))
+        leg = board.bone(f'leg_{side}', (sx * 2.6, 10, 0), (0, 0, -sx * 7))
         leg.cube((sx * 2.8 - 2.5, 1, -2), (5, 9, 4), lambda f: (dough(f), spill(f, 'front', ((1, 6), (2, 6), (4, 6), (0, 7)))), share='leg_' + side, inflate=.05)
         leg.cube((sx * 2.8 - 3, .2, -2), (6, 2, 4), clear if sx > 0 else dough, share='foot_' + side)
 
@@ -368,36 +409,47 @@ def moves_of_the_stale_man(r):
     a.rot('leg_r', (0, NONE), (.95, NONE), (1.25, (0, 0, 55)), (1.4, (0, 0, 60))).rot('leg_l', (0, NONE), (.95, NONE), (1.25, (0, 0, -55)), (1.4, (0, 0, -60)))
     a.pos('leg_r', (0, NONE), (1.0, NONE), (1.3, (0, -4.5, 0)), (1.4, (0, -5, 0))).pos('leg_l', (0, NONE), (1.0, NONE), (1.3, (0, -4.5, 0)), (1.4, (0, -5, 0)))
     for bone in whole:
-        a.scale(bone, (0, WHOLE), (1.22, WHOLE), (1.36, (.5, .5, .5)), (1.38, NONE), (1.4, NONE))
-    a.scale('heap', (0, NONE), (1.18, NONE), (1.32, (1.25, .7, 1.25)), (1.4, WHOLE))
+        a.scale(bone, (0, WHOLE), (1.12, WHOLE), (1.34, (.3, .3, .4)), (1.38, NONE), (1.4, NONE))
+    a.scale('heap', (0, NONE), (1.06, NONE), (1.28, (1.2, .75, 1.2)), (1.4, WHOLE))
 
     # the heap runs: every piece of it hops by itself
     a = act('misc.run', .4, True, heap=True)
     for k in range(5):
-        a.wave(f'bit_{k}', (0, 1.3, 0), base=(0, 1.3, 0), phase=k * .23, channel='position', steps=8)
-        a.wave(f'bit_{k}', (14, 0, 11), phase=k * .23 + .2, steps=8)
+        a.wave(f'bit_{k}', (0, 1.7, 0), base=(0, 1.7, 0), phase=k * .23, channel='position', steps=8)
+        a.wave(f'bit_{k}', (24, 0, 18), phase=k * .23 + .2, steps=8)
 
-    # one piece on top of the other, in the wrong order at first; and then the arms go wide open
-    a = act('attack.rise', 1.4)
-    a.scale('heap', (0, WHOLE), (.12, (1.1, .6, 1.1)), (.4, (.7, .5, .7)), (.5, NONE), (1.4, NONE))
-    for k, bone in enumerate(('leg_r', 'leg_l')):
-        t = .1 + .1 * k
-        a.scale(bone, (0, NONE), (t, NONE), (t + .06, (.9, .5, .9)), (t + .18, (1, 1.12, 1)), (t + .26, WHOLE), (1.4, WHOLE))
-    a.scale('torso', (0, NONE), (.3, NONE), (.36, (.9, .6, .9)), (.5, WHOLE), (1.4, WHOLE))
-    a.pos('torso', (0, (0, -7, 0)), (.3, (0, -7, 0)), (.46, (0, 2.5, 0)), (.56, (0, -.6, 0)), (.62, NONE), (1.4, NONE))
-    a.rot('torso', (0, NONE), (.62, NONE), (1.05, (-9, 0, 0)), (1.4, (-11, 0, 0)))
-    a.scale('head', (0, NONE), (.62, NONE), (.66, WHOLE), (1.4, WHOLE)).pos('head', (0, (0, 9, 0)), (.62, (0, 9, 0)), (.76, (0, -1, 0)), (.84, NONE), (1.4, NONE))
-    a.rot('head', (0, (0, 170, 0)), (.76, (0, 170, 0)), (.92, (0, 170, 0)), (1.08, (0, -8, 0)), (1.16, NONE), (1.4, (6, 0, 0)))                       # the wrong way round, and it notices
-    for side, sx, t in (('r', 1, .5), ('l', -1, .58)):
-        a.scale(f'arm_{side}', (0, NONE), (t, NONE), (t + .08, (.5, 1.2, 1.2)), (t + .18, WHOLE), (1.4, WHOLE))
-        a.rot(f'arm_{side}', (0, (0, 0, -sx * 40)), (t + .18, (0, 0, -sx * 30)), (1.05, (0, sx * 26, sx * 8)), (1.4, (0, sx * 32, sx * 10)))
+    # it lies there and waits for the rest, and does not lie quite still
+    a = act('misc.gather', .8, True, heap=True)
+    lying = (-90, 0, 0), (0, 2.1, -6)                                                       # so that nothing has to come down from above when it is seen again
+    a.rot('board', (0, lying[0]), (.8, lying[0])).pos('board', (0, lying[1]), (.8, lying[1]))
+    for k in range(5):
+        a.wave(f'bit_{k}', (0, .35, 0), base=(0, .35, 0), phase=k * .23, channel='position', steps=8)
+        a.wave(f'bit_{k}', (5, 0, 4), phase=k * .23 + .2, steps=8)
 
-    # it has waited so long for somebody
-    a = act('attack.embrace', .8)
-    a.rot('torso', (0, (-11, 0, 0)), (.06, (-14, 0, 0)), (.16, (17, 0, 0)), (.42, (15, 0, 0)), (.8, NONE))
-    a.rot('head', (0, (6, 0, 0)), (.16, (12, 0, 0)), (.42, (12, 0, 14)), (.8, NONE))
+    # the heap comes apart into a man who lies on his back. He gets up without bending anything, puts his head right, and then the arms go wide open
+    a = act('attack.rise', 1.6)
+    a.scale('heap', (0, WHOLE), (.14, (1.08, .85, 1.08)), (.42, (1.15, .3, 1.15)), (.5, NONE), (1.6, NONE))
+    board = lambda t: -90 * (1 - min(1, max(0, (t - .56) / .44)) ** 2 * (3 - 2 * min(1, max(0, (t - .56) / .44))))          # degrees
+    times = [round(.55 + .05 * k, 2) for k in range(10)]
+    a.rot('board', (0, lying[0]), *[(t, (board(t), 0, 0)) for t in times], (1.07, (5, 0, 0)), (1.16, (-1.5, 0, 0)), (1.24, NONE), (1.6, NONE))
+    a.pos('board', (0, lying[1]), *[(t, (0, 2.1 * float(np.sin(np.radians(-board(t)))), board(t) / 15)) for t in times], (1.6, NONE))
+    for bone in whole:
+        a.scale(bone, (0, (.45, .45, .8)), (.3, WHOLE), (1.6, WHOLE))
+    a.pos('torso', (0, (0, -8, 0)), (.1, (0, -8, 0)), (.34, (0, .8, 0)), (.44, NONE), (1.6, NONE)).rot('torso', (0, NONE), (1.22, NONE), (1.5, (-11, 0, 0)), (1.6, (-11, 0, 0)))
+    a.pos('head', (0, (0, -9, 0)), (.18, (0, -9, 0)), (.42, (0, 1, 0)), (.5, NONE), (1.6, NONE))
+    a.rot('head', (0, (0, 0, 40)), (.18, (0, 0, 40)), (.42, (0, 0, 26)), (1.1, (0, 0, 26)), (1.17, (0, 0, -4)), (1.24, NONE), (1.6, (6, 0, 0)))
+    for side, sx, t in (('r', 1, .14), ('l', -1, .2)):
+        a.pos(f'arm_{side}', (0, (sx * 9, 0, 0)), (t, (sx * 9, 0, 0)), (t + .24, (-sx * .8, 0, 0)), (t + .32, NONE), (1.6, NONE))
+        a.rot(f'arm_{side}', (0, (0, 0, -sx * 34)), (t, (0, 0, -sx * 34)), (t + .28, (0, 0, -sx * 9)), (1.24, (0, 0, -sx * 9)), (1.48, (0, sx * 35, sx * 11)), (1.6, (0, sx * 32, sx * 10)))
+        a.pos(f'leg_{side}', (0, (sx * 1.6, 3, 0)), (.08, (sx * 1.6, 3, 0)), (.32, NONE), (1.6, NONE))
+
+    # it has waited so long for somebody. It draws back a little, comes, and does not let go at once
+    a = act('attack.embrace', 1.2)
+    a.rot('torso', (0, (-11, 0, 0)), (.12, (-18, 0, 0)), (.4, (16, 0, 0)), (.58, (12, 0, 0)), (.75, (15, 0, 0)), (.92, (-5, 0, 0)), (1.2, NONE))
+    a.rot('head', (0, (6, 0, 0)), (.12, (-4, 0, 0)), (.4, (10, 0, 6)), (.58, (12, 0, 16)), (.75, (12, 0, 16)), (.95, (-4, 0, 0)), (1.2, NONE))
     for side, sx in (('r', 1), ('l', -1)):
-        a.rot(f'arm_{side}', (0, (0, sx * 32, sx * 10)), (.06, (0, sx * 38, sx * 10)), (.16, (0, -sx * 84, sx * 2)), (.42, (0, -sx * 80, sx * 2)), (.8, (0, 0, -sx * 9)))
+        a.rot(f'arm_{side}', (0, (0, sx * 32, sx * 10)), (.13, (0, sx * 46, sx * 12)), (.4, (0, -sx * 80, sx * 2)), (.58, (0, -sx * 87, sx * 2)), (.75, (0, -sx * 80, sx * 2)), (.92, (0, sx * 14, sx * 4)),
+              (1.2, (0, 0, -sx * 9)))
 
 
 def stale_crumb():

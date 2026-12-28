@@ -89,13 +89,19 @@ public final class GlacierTrials {
         List<TobogganPenguin> all = three(t, 12, 3, 5, 7);
         Map<BlockPos, BlockState> before = blocks(t);
         Party[] party = {null};
-        boolean[] begun = {false};
+        boolean[] begun = {false}, met = {false};
         t.onEachTick(() -> {
             for (TobogganPenguin one : all) {
                 t.assertFalse(one.isInWall(), "One of them is in the snow at " + t.relativeVec(one.position()));
                 t.assertTrue(one.getHealth() == one.getMaxHealth(), "It hurts");
             }
-            if (party[0] == null || begun[0] || party[0].part() == Party.Part.GATHER) return;
+            if (party[0] == null) return;
+            TobogganPenguin bowled = party[0].line.get(all.size() - 2), last = party[0].line.getLast();
+            if (!met[0] && bowled.acts().is(TobogganPenguin.BOWLED)) {
+                met[0] = true;
+                t.assertTrue(bowled.position().distanceTo(last.position()) < 1, "It falls over although the other one is still " + bowled.position().distanceTo(last.position()) + " away");
+            }
+            if (begun[0] || party[0].part() == Party.Part.GATHER) return;
             begun[0] = true;
             for (int k = 0; k < all.size(); k++) {
                 double off = party[0].line.get(k).position().distanceTo(party[0].slope.at(-k * Slope.ROOM));
@@ -115,6 +121,7 @@ public final class GlacierTrials {
                 t.assertTrue(party[0].seen() && party(all) == null, "The last one is not down yet");
             })
             .thenExecute(() -> {
+                t.assertTrue(met[0], "Nobody has been bowled over");
                 for (TobogganPenguin one : all) t.assertTrue(t.relativeVec(one.position()).y < 2.2 && one.onGround() && !one.acts().busy(), "One of them has stayed at " + t.relativeVec(one.position()));
                 unchanged(t, before);
             })
@@ -218,6 +225,8 @@ public final class GlacierTrials {
         Player friend = t.makeMockPlayer(GameType.SURVIVAL);
         float[] had = {0};
         Growler[] stone = {null};
+        boolean[] shaken = {false};
+        t.onEachTick(() -> shaken[0] |= tower.acts().is(Serac.STRUCK));
         topples(t, tower)
             .thenWaitUntil(() -> t.assertTrue(tower.acts().is(Serac.ALONE) && tower.loose().size() == 3, "It does not burst"))
             .thenIdle(6)
@@ -234,6 +243,7 @@ public final class GlacierTrials {
             .thenWaitUntil(() -> t.assertTrue(stone[0].isRemoved(), "It does not burst"))
             .thenExecute(() -> t.assertTrue(had[0] - tower.getHealth() >= Serac.LOSS + Serac.OWN_GOAL, "It cost it only " + (had[0] - tower.getHealth())))
             .thenWaitUntil(() -> t.assertTrue(tower.loose().isEmpty() && !tower.acts().busy(), "The others do not come back"))
+            .thenExecute(() -> t.assertTrue(shaken[0], "It does not notice that it has been hit"))
             .thenExecute(() -> t.assertTrue(tower.standing() != Serac.ALL && Serac.tall(tower.standing()) < Serac.tall(Serac.ALL), "It is as tall as before"))
             .thenSucceed();
     }

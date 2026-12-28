@@ -2,10 +2,10 @@ package dev.frostbound.wild.candycane;
 
 import dev.frostbound.wild.Act;
 import dev.frostbound.wild.Blows;
+import dev.frostbound.wild.Errand;
 import dev.frostbound.wild.WildMonster;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -26,7 +26,8 @@ import org.jspecify.annotations.Nullable;
  * with everybody who stands in the way. If it hits a tree or a wall instead it is stuck, and until he has pulled it out he stands there with empty hands and feels every blow.
  */
 public class Crookback extends WildMonster {
-    static final Act JAB = Act.moving("attack.jab", 10), THROW = Act.still("attack.throw", 34), HAUL = Act.looping("misc.haul", 160, true), STUCK = Act.still("misc.stuck", 72), COUNT = Act.still("attack.count", 18);
+    static final Act JAB = Act.moving("attack.jab", 10), THROW = Act.still("attack.throw", 34), HAUL = Act.looping("misc.haul", 160, true), STUCK = Act.still("misc.stuck", 72), COUNT = Act.still("attack.count", 18),
+        CATCH = Act.still("misc.catch", 16);
     /** Ticks of the throw: until when he still follows his victim with his eyes, and when it leaves his hand. */
     static final int AIM = 18, LET_GO = 26;
     /** How high over the ground it flies. */
@@ -47,7 +48,7 @@ public class Crookback extends WildMonster {
             .add(Attributes.KNOCKBACK_RESISTANCE, 0.4).add(Attributes.STEP_HEIGHT, 1);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {JAB, THROW, HAUL, STUCK, COUNT}; }
+    @Override protected Act[] repertoire() { return new Act[] {JAB, THROW, HAUL, STUCK, COUNT, CATCH}; }
 
     @Override
     protected void registerGoals() {
@@ -57,8 +58,14 @@ public class Crookback extends WildMonster {
 
     @Override protected int rest() { return 160 + random.nextInt(40); }
 
-    /** Where the crook is held, for the rope. */
-    Vec3 hand(float partialTick) { return getPosition(partialTick).add(Vec3.directionFromRotation(0, yBodyRot).scale(0.7)).add(0, 1.15, 0); }
+    /** Where his hands are when he hauls, for the rope. */
+    Vec3 hand(float partialTick) { return getPosition(partialTick).add(Vec3.directionFromRotation(0, yBodyRot).scale(0.72)).add(0, 1.36, 0); }
+
+    /** Where the crook has to go when it comes back and is this far away: over its last two blocks it swings to his right side, where he takes it, and does not run into his chest. */
+    Vec3 taking(double far) { return hand(1).add(Vec3.directionFromRotation(0, yBodyRot + 90).scale(0.5 * Math.clamp((2.4 - far) / 1.2, 0, 1))); }
+
+    /** Where his right hand is at the moment he lets go. It goes past him on that side and not through him. */
+    private Vec3 release() { return position().add(Vec3.directionFromRotation(0, yBodyRot).scale(1.09)).add(Vec3.directionFromRotation(0, yBodyRot + 90).scale(0.4)).add(0, 1.44, 0); }
 
     @Nullable FlungCrook crook() { return crook; }
 
@@ -78,12 +85,12 @@ public class Crookback extends WildMonster {
             if (crook == null || crook.isRemoved()) acts().stop();
             else if (crook.isStuck()) acts().start(STUCK);                                                        // it has flown for longer than he has swung
             else {
-                face(crook.position());
+                Errand.turn(this, crook.position());
                 if (gone % 12 == 2) playSound(CandyCaneLife.HAUL.get(), 0.9F, 0.8F + random.nextFloat() * 0.15F);
             }
         } else if (act == STUCK) {
             if (crook == null || crook.isRemoved()) return;
-            face(crook.position());
+            Errand.turn(this, crook.position());
             if (gone == TUG_1 || gone == TUG_2) crook.tugged();
             if (gone == TUG_3) crook.comeLoose();
         } else if (act == COUNT && gone == 10) {
@@ -102,10 +109,10 @@ public class Crookback extends WildMonster {
         }
         if (gone <= AIM) {
             aim = target.position().add(0, LOW - 0.05, 0);
-            face(aim);
+            Errand.turn(this, aim);
         }
         if (gone % 6 == 3 && gone < LET_GO) playSound(CandyCaneLife.SWING.get(), 1.0F, 0.6F + gone * 0.02F);
-        Vec3 from = hand(1), low = new Vec3(from.x, getY() + LOW, from.z), way = aim.subtract(low).normalize();                  // as flat as the ground is: past somebody it flies on
+        Vec3 from = release(), low = new Vec3(from.x, getY() + LOW, from.z), way = aim.subtract(low).normalize();                  // as flat as the ground is: past somebody it flies on
         if (gone >= 6 && gone < LET_GO && gone % 3 == 0) {                                                        // once he has made up his mind the line is a thick one
             double far = Math.min(FlungCrook.RANGE, level.clip(FlungCrook.sight(low, low.add(way.scale(FlungCrook.RANGE)), this)).getLocation().distanceTo(low));
             Blows.line(level, low.add(0, -0.2, 0), low.add(way.scale(far)).add(0, -0.2, 0), gone < AIM ? ParticleTypes.SNOWFLAKE : ParticleTypes.CLOUD, gone < AIM ? 0.8 : 0.35);
@@ -119,7 +126,7 @@ public class Crookback extends WildMonster {
 
     @Override
     public void onActEnd(ServerLevel level, Act act) {
-        if (act == JAB || act == COUNT || crook == null || crook.isRemoved()) return;
+        if (act == JAB || act == COUNT || act == CATCH || crook == null || crook.isRemoved()) return;
         if (act == HAUL) crook.discard();                                                                         // it has been long enough
         else acts().start(act == THROW && crook.isStuck() ? STUCK : HAUL);
     }
@@ -128,13 +135,7 @@ public class Crookback extends WildMonster {
     void fetched(boolean somebody) {
         crook = null;
         if (somebody) acts().start(COUNT);
-        else if (acts().is(HAUL)) acts().stop();
-    }
-
-    private void face(Vec3 what) {
-        float yaw = (float) (Mth.atan2(what.z - getZ(), what.x - getX()) * Mth.RAD_TO_DEG) - 90;
-        setYRot(yaw);
-        yBodyRot = yHeadRot = yaw;
+        else if (acts().is(HAUL) || acts().is(STUCK)) acts().start(CATCH);
     }
 
     // ------------------------------------------------------------------------- what it is to be hit

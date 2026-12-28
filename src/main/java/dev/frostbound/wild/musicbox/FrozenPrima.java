@@ -44,8 +44,10 @@ import net.minecraft.world.phys.Vec3;
  * the way the music is over at once.
  */
 public class FrozenPrima extends WildMonster {
-    static final Act START = Act.still("attack.start", 24), SPIN = Act.looping("attack.spin", 100, true), SLOW = Act.still("attack.slow", 30), DOWN = Act.still("attack.down", 70), WIND = Act.still("attack.wind", 44),
+    static final Act START = Act.still("attack.start", 24), SPIN = Act.still("attack.spin", 130), DOWN = Act.still("attack.down", 70), WIND = Act.still("attack.wind", 44),
         RATTLE = Act.still("attack.rattle", 50), CHOP = Act.still("attack.chop", 14);
+    /** For so long the tune plays as it should. The rest of the act it gets slower: all of it is one act, because nobody who is turning can pass from one into the next without a jolt. */
+    static final int PLAYS = 100;
     private static final EntityDataAccessor<Boolean> WOUND = SynchedEntityData.defineId(FrozenPrima.class, EntityDataSerializers.BOOLEAN);
     private static final RawAnimation UNWOUND = RawAnimation.begin().thenLoop("misc.unwound");
     /** How far her hand gets, how fast she drifts, by how many degrees a tick she can change her way. */
@@ -72,7 +74,7 @@ public class FrozenPrima extends WildMonster {
             .add(Attributes.FOLLOW_RANGE, 20).add(Attributes.STEP_HEIGHT, 1).add(Attributes.KNOCKBACK_RESISTANCE, 0.7);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {START, SPIN, SLOW, DOWN, WIND, RATTLE, CHOP}; }
+    @Override protected Act[] repertoire() { return new Act[] {START, SPIN, DOWN, WIND, RATTLE, CHOP}; }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
@@ -102,7 +104,7 @@ public class FrozenPrima extends WildMonster {
     void wound(boolean wound) { entityData.set(WOUND, wound); }
 
     /** Does the tune play? Then nothing gets at her. */
-    public boolean turns() { return acts().is(SPIN) || acts().is(SLOW); }
+    public boolean turns() { return acts().is(SPIN); }
 
     @Override protected RawAnimation loop() { return isWound() ? IDLE : UNWOUND; }
 
@@ -142,19 +144,20 @@ public class FrozenPrima extends WildMonster {
                 playSound(MusicBoxLife.WHIRL.get(), 1, 1);
                 ice(level, 20);
             }
-        } else if (act == SPIN) {
+        } else if (act == SPIN && gone < PLAYS) {
             if (gone == 0) {
                 swept.clear();
                 blocked = 0;
             }
             if (gone % 4 == 0) pluck(TUNE[gone / 4 % TUNE.length], 1, 0);
             if (gone % 5 == 0) Blows.ring(level, position(), REACH, ParticleTypes.SNOWFLAKE, 8);
-            drift(level, DRIFT);
+            drift(level, DRIFT * Math.min(1, (gone + 1) / 7.0));                                                      // brass on ice: it takes a moment to get going
             if (acts().is(SPIN)) sweep(level);
-        } else if (act == SLOW) {
-            for (int k = 0; k < LAST.length; k++) if (LAST[k] == gone) pluck(TUNE[(25 + k) % TUNE.length], 1 - k * 0.1F, 1 + k * 1.6F);
-            drift(level, DRIFT * (1 - gone / 30.0));
-            if (gone < 16 && acts().is(SLOW)) sweep(level);
+        } else if (act == SPIN) {
+            int late = gone - PLAYS;
+            for (int k = 0; k < LAST.length; k++) if (LAST[k] == late) pluck(TUNE[(25 + k) % TUNE.length], 1 - k * 0.1F, 1 + k * 1.6F);
+            drift(level, DRIFT * (1 - late / (double) (SPIN.ticks() - PLAYS)));
+            if (late < 16 && acts().is(SPIN)) sweep(level);
         } else if (act == DOWN) {
             if (gone == 0) playSound(MusicBoxLife.RUN_DOWN.get(), 1, 1);
             if (gone == 8) playSound(MusicBoxLife.CLICK.get(), 0.8F, 0.5F);
@@ -171,8 +174,7 @@ public class FrozenPrima extends WildMonster {
     @Override
     public void onActEnd(ServerLevel level, Act act) {
         if (act == START) acts().start(SPIN);
-        else if (act == SPIN) acts().start(SLOW);
-        else if (act == SLOW) stopped();
+        else if (act == SPIN) stopped();
         else if (act == DOWN) {
             pain = 0;
             acts().start(WIND);

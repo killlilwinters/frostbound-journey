@@ -117,6 +117,7 @@ public final class WaxwoodTrials {
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(mouse.onGround(), "It hangs in the air"))
             .thenExecute(() -> t.assertTrue(mouse.perform(t.getLevel()) && mouse.acts().is(WickMouse.OWN) && !mouse.errand().busy(), "It thinks it can get through glass"))
+            .thenWaitUntil(() -> t.assertTrue(mouse.acts().is(WickMouse.NOTICE) && mouse.isLit(), "It smells nothing: " + mouse.acts().now()))
             .thenWaitUntil(() -> t.assertTrue(mouse.acts().is(WickMouse.CONTENT) && !mouse.isLit(), "Its tail still burns"))
             .thenExecute(() -> t.assertFalse(burns(t, CANDLE), "It has lit the candle through the glass"))
             .thenExecute(() -> t.assertFalse(mouse.perform(t.getLevel()), "It lights things with a tail that is out"))
@@ -266,7 +267,10 @@ public final class WaxwoodTrials {
             .thenExecute(() -> t.assertTrue(victim.getHealth() == victim.getMaxHealth(), "It hurts before it is down"))
             .thenWaitUntil(() -> t.assertTrue(SnufferBell.isHeld(victim), "It does not catch whoever stands still"))
             .thenWaitUntil(() -> {
-                held[0]++;
+                if (++held[0] == 30) {
+                    Vec3 to = one.bell().position().subtract(one.position()).multiply(1, 0, 1).normalize();
+                    t.assertTrue(one.acts().is(TheSnuffer.PRESS) && to.dot(Vec3.directionFromRotation(0, one.yBodyRot)) > 0.95, "He does not look at what he holds down");
+                }
                 t.assertFalse(SnufferBell.isHeld(victim), "It never lets go");
             })
             .thenExecute(() -> {

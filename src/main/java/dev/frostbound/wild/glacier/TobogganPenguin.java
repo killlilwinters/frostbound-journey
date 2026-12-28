@@ -30,8 +30,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class TobogganPenguin extends WildAnimal {
     static final Act WAIT = Act.looping("misc.wait", 1200, true), TAP = Act.looping("misc.tap", 1200, true), PEER = Act.still("misc.peer", 44), AFTER_YOU = Act.still("misc.after_you", 56), BOW = Act.still("misc.bow", 36),
-        SHOVE = Act.still("misc.shove", 24), JOLT = Act.still("misc.jolt", 14), FLOP = Act.still("misc.flop", 12), SLIDE = Act.looping("misc.slide", 400, true), RISE = Act.still("misc.rise", 26),
-        SLIP = Act.still("misc.slip", 26), SLIDE_BACK = Act.looping("misc.slide_back", 400, true), RISE_BACK = Act.still("misc.rise_back", 52), BOWLED = Act.still("misc.bowled", 48), COMPOSE = Act.still("misc.compose", 48);
+        SHOVE = Act.still("misc.shove", 24), DUST = Act.still("misc.dust", 44), JOLT = Act.still("misc.jolt", 12), TEETER = Act.looping("misc.teeter", 400, true), FLOP = Act.still("misc.flop", 16), SLIDE = Act.looping("misc.slide", 400, true), RISE = Act.still("misc.rise", 34),
+        SLIP = Act.still("misc.slip", 26), SLIDE_BACK = Act.looping("misc.slide_back", 400, true), RISE_BACK = Act.still("misc.rise_back", 64), BOWLED = Act.still("misc.bowled", 74), COMPOSE = Act.still("misc.compose", 56);
     static final double MEET = 16;
 
     @Nullable Party party;
@@ -43,7 +43,7 @@ public class TobogganPenguin extends WildAnimal {
         return createAnimalAttributes().add(Attributes.MAX_HEALTH, 8).add(Attributes.MOVEMENT_SPEED, 0.2).add(Attributes.STEP_HEIGHT, 1).add(Attributes.SAFE_FALL_DISTANCE, 8);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {WAIT, TAP, PEER, AFTER_YOU, BOW, SHOVE, JOLT, FLOP, SLIDE, RISE, SLIP, SLIDE_BACK, RISE_BACK, BOWLED, COMPOSE}; }
+    @Override protected Act[] repertoire() { return new Act[] {WAIT, TAP, PEER, AFTER_YOU, BOW, SHOVE, DUST, JOLT, TEETER, FLOP, SLIDE, RISE, SLIP, SLIDE_BACK, RISE_BACK, BOWLED, COMPOSE}; }
 
     @Override
     protected void registerGoals() {
@@ -141,10 +141,23 @@ public class TobogganPenguin extends WildAnimal {
     }
 
     // ------------------------------------------------------------------------- for the one who draws it
-    private float tilt, tiltBefore;
+    /** How far it gets on its back while it turns round once, in blocks. */
+    private static final float ROUND = 3.3F;
+
+    private float tilt, tiltBefore, lag, lagBefore, spin, spinBefore;
+    private boolean steep;
 
     /** How steep it goes downhill, in radians, while it slides. Seen from what it does, not from what it wants. */
     float tilt(float partial) { return Mth.lerp(partial, tiltBefore, tilt); }
+
+    /** How far behind its box its belly lies, in blocks: {@link Slope} says why. */
+    float lag(float partial) { return Mth.lerp(partial, lagBefore, lag); }
+
+    /** On its back it turns round as far as it slides, in degrees, and when it lies there it only finishes that round. */
+    float spin(float partial) { return Mth.lerp(partial, spinBefore, spin); }
+
+    /** Not on its feet, so they do not walk. */
+    boolean lies() { return acts().is(FLOP) || acts().is(SLIDE) || acts().is(RISE) || acts().is(SLIP) || acts().is(SLIDE_BACK) || acts().is(RISE_BACK) || acts().is(BOWLED); }
 
     @Override
     public void tick() {
@@ -154,6 +167,17 @@ public class TobogganPenguin extends WildAnimal {
         double flat = Math.sqrt(Mth.square(getX() - xo) + Mth.square(getZ() - zo));
         boolean slides = acts().is(SLIDE) || acts().is(SLIDE_BACK) || acts().is(FLOP);
         float to = slides && flat > 0.02 ? (float) Math.clamp(Mth.atan2(yo - getY(), flat), -0.2, 0.95) : 0;
-        tilt += (to - tilt) * 0.35F;
+        tilt += (to - tilt) * 0.45F;
+        boolean onBelly = slides || acts().is(SLIP);
+        steep = onBelly && (steep || tilt > 0.3F);
+        lagBefore = lag;
+        lag = Mth.approach(lag, onBelly && (!steep || tilt > 0.1F) ? (float) Slope.WIDTH : 0, 0.03F);
+        spinBefore = spin;
+        if (acts().is(SLIDE_BACK)) spin += (float) flat / ROUND * 360;
+        else if (spin > 0) {
+            float left = 360 - spin % 360;
+            if (left > 359) spin = spinBefore = 0;
+            else spin += Math.min(left, 2 + left * 0.12F);
+        }
     }
 }

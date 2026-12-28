@@ -30,16 +30,19 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A piece of a {@link Serac}, on its own for a while. First it shoots away over the ice and takes the feet from under whoever is in its way; then it comes back. A blow does not break it, it sends it off, in the
+ * A piece of a {@link Serac}, on its own for a while. First it shoots away over the ice and takes the feet from under whoever is in its way; then it comes back, from one corner onto the other, as one walks a heavy cupboard. A blow does not break it, it sends it off, in the
  * direction one looks. Then it is the one who has struck it who throws: it bursts on a wall, on another piece or on the foot of the tower, and in a deep hole. At the third blow it bursts anyway.
  */
 public class Growler extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Integer> PIECE = SynchedEntityData.defineId(Growler.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> WALKS = SynchedEntityData.defineId(Growler.class, EntityDataSerializers.BOOLEAN);
     private static final RawAnimation ONE = RawAnimation.begin().thenLoop("misc.idle"), TWO = RawAnimation.begin().thenLoop("misc.two"), THREE = RawAnimation.begin().thenLoop("misc.three");
     static final double STRUCK = 0.85;
-    /** Faster than this it hurts, itself or others. How it comes home, and for how long it may be stuck. */
-    private static final double HARD = 0.24, HOME = 0.17;
-    private static final int GLIDES = 44, STUCK = 60, HOP = 8, BLOWS = 3;
+    /** Faster than this it hurts, itself or others. How it comes home, how soon it is as fast as that, and for how long it may be stuck. */
+    private static final double HARD = 0.24, HOME = 0.14, SOONER = 0.012;
+    private static final int GLIDES = 44, STUCK = 60, HOP = 10, BLOWS = 3;
+    /** From one corner onto the other and back, in blocks. */
+    static final float STEP = 0.62F;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private final Set<LivingEntity> met = new HashSet<>();
@@ -47,7 +50,8 @@ public class Growler extends Entity implements GeoEntity {
     private Vec3 pace = Vec3.ZERO, from = Vec3.ZERO;
     private @Nullable DamageSource by;
     private int age, glides = GLIDES, blows, stuck, hop = -1;
-    private double fell;
+    private double fell, walks;
+    private float went, wentBefore, rocks, rocksBefore;
 
     public Growler(EntityType<? extends Growler> type, Level level) { super(type, level); }
 
@@ -60,7 +64,11 @@ public class Growler extends Entity implements GeoEntity {
         setYRot(tower.getYRot());
     }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(PIECE, 1); }
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder data) {
+        data.define(PIECE, 1);
+        data.define(WALKS, false);
+    }
 
     int piece() { return entityData.get(PIECE); }
 
@@ -70,7 +78,10 @@ public class Growler extends Entity implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!(level() instanceof ServerLevel level)) return;
+        if (!(level() instanceof ServerLevel level)) {
+            rock();
+            return;
+        }
         if (tower == null || !tower.isAlive() || tower.isRemoved() || tower.level() != level || ++age > 400) {
             melt();
             return;
@@ -80,8 +91,25 @@ public class Growler extends Entity implements GeoEntity {
         else home(level);
     }
 
+    /** For the one who draws it: does it walk, and how far has it got? Slower than it glides, faster than nothing. */
+    private void rock() {
+        float far = (float) Math.sqrt(Mth.square(getX() - xo) + Mth.square(getZ() - zo));
+        wentBefore = went;
+        rocksBefore = rocks;
+        went += far;
+        rocks = Mth.approach(rocks, entityData.get(WALKS) && far > 0.02F ? 1 : 0, 0.15F);
+    }
+
+    /** How far it has come from one corner to the other, in turns. */
+    float went(float partial) { return Mth.lerp(partial, wentBefore, went) / STEP; }
+
+    /** How much of that one sees, from 0 to 1. */
+    float rocks(float partial) { return Mth.lerp(partial, rocksBefore, rocks); }
+
     private void glide(ServerLevel level) {
         glides--;
+        walks = 0;
+        entityData.set(WALKS, false);
         double before = getY(), fast = pace.horizontalDistance();
         move(MoverType.SELF, pace.add(0, -0.35, 0));
         fell = onGround() ? 0 : fell + before - getY();
@@ -110,7 +138,8 @@ public class Growler extends Entity implements GeoEntity {
             playSound(GlacierLife.KNOCK.get(), 0.7F, 0.8F);
         }
         BlockPos under = getBlockPosBelowThatAffectsMyMovement();
-        pace = pace.scale(onGround() && level.getBlockState(under).getFriction(level, under, this) > 0.9F ? 0.975 : 0.94);
+        boolean ice = onGround() && level.getBlockState(under).getFriction(level, under, this) > 0.9F;
+        pace = pace.scale(by == null ? ice ? 0.93 : 0.9 : ice ? 0.975 : 0.94);                                     // broken off it is rough underneath, and stays where people are; whoever strikes it strikes it flat
         setYRot(getYRot() + (float) fast * 14);
         if (pace.horizontalDistance() < 0.05) glides = Math.min(glides, 8);
     }
@@ -120,8 +149,14 @@ public class Growler extends Entity implements GeoEntity {
         for (LivingEntity one : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.1), e -> Blows.victim(tower, e) && !met.contains(e))) {
             met.add(one);
             for (Growler other : tower.loose()) other.met.add(one);                                                // one of them is enough for anybody
-            if (Blows.strike(level, tower, one, 0.4, position(), 0)) Footing.push(level, one, pace.normalize().scale(0.45).add(0, 0.2, 0), Footing.GLIDE * 0.45);
+            if (Blows.strike(level, tower, one, 0.4, position(), 0)) Footing.push(level, one, aside(one).scale(0.45).add(0, 0.2, 0), Footing.GLIDE * 0.45);
         }
+    }
+
+    /** Forward with it, but out of its way as well: it is not to run over whoever it has just thrown down. */
+    private Vec3 aside(LivingEntity one) {
+        Vec3 way = pace.normalize(), off = one.position().subtract(position()).multiply(1, 0, 1), side = off.subtract(way.scale(off.dot(way)));
+        return way.add(side.lengthSqr() < 1.0E-4 ? new Vec3(-way.z, 0, way.x) : side.normalize()).normalize();
     }
 
     private void home(ServerLevel level) {
@@ -129,15 +164,17 @@ public class Growler extends Entity implements GeoEntity {
         boolean turn = tower.waitsFor(piece());
         Vec3 to = tower.position().subtract(position());
         double far = to.horizontalDistance();
+        entityData.set(WALKS, true);
         if (turn && far < 1.45 && Math.abs(to.y) < 1.3) {
             hop = 0;
             from = position();
             playSound(GlacierLife.KNOCK.get(), 0.6F, 1.3F);
             return;
         }
-        Vec3 step = far < (turn ? 0.1 : 1.7) ? Vec3.ZERO : to.multiply(1, 0, 1).scale(Math.min(HOME, far) / far), before = position();
+        Vec3 step = far < (turn ? 0.1 : 1.7) ? Vec3.ZERO : to.multiply(1, 0, 1).scale(Math.min(walks = Math.min(HOME, walks + SOONER), far) / far), before = position();
         move(MoverType.SELF, step.add(0, -0.35, 0));
-        stuck = step != Vec3.ZERO && position().subtract(before).horizontalDistance() < 0.03 ? stuck + 1 : Math.max(0, stuck - 1);
+        if (step == Vec3.ZERO) walks = 0;
+        stuck = step.length() > 0.05 && position().subtract(before).horizontalDistance() < 0.03 ? stuck + 1 : Math.max(0, stuck - 1);
         if (stuck > 12) move(MoverType.SELF, new Vec3(-to.z, 0, to.x).normalize().scale((stuck / 24) % 2 == 0 ? 0.15 : -0.15));  // round whatever is in the way
         if (stuck > STUCK) {
             melt();
@@ -149,9 +186,11 @@ public class Growler extends Entity implements GeoEntity {
 
     /** Up onto the others, in a bow. */
     private void hop(ServerLevel level) {
+        entityData.set(WALKS, false);
         double t = ++hop / (double) HOP;
         Vec3 top = tower.summit();
-        setPos(from.x + (top.x - from.x) * t, from.y + (top.y - from.y) * t + Math.sin(Math.PI * t) * 0.5, from.z + (top.z - from.z) * t);
+        double over = t * t * (3 - 2 * t), up = 1 - (1 - t) * (1 - t);                                             // first up, then over: there are others standing where it wants to get to
+        setPos(from.x + (top.x - from.x) * over, from.y + (top.y - from.y) * up + Math.sin(Math.PI * t) * 0.45, from.z + (top.z - from.z) * over);
         setYRot(Mth.approachDegrees(getYRot(), tower.getYRot(), 30));
         if (hop < HOP) return;
         boolean fits = tower.take(this);

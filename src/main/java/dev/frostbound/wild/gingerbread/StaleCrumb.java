@@ -31,7 +31,7 @@ public class StaleCrumb extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Integer> PART = SynchedEntityData.defineId(StaleCrumb.class, EntityDataSerializers.INT);
     /** Each shows one kind of piece and hides the others. */
     private static final RawAnimation HEAD = RawAnimation.begin().thenLoop("misc.head"), ARM = RawAnimation.begin().thenLoop("misc.arm"), LEG = RawAnimation.begin().thenLoop("misc.leg");
-    private static final double SPEED = 0.42, HURRY = 0.55;
+    private static final double SPEED = 0.33, HURRY = 0.42;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private @Nullable StaleMan whose;
@@ -69,14 +69,15 @@ public class StaleCrumb extends Entity implements GeoEntity {
             return;
         }
         boolean home = whose.collects();
-        Vec3 goal = home ? whose.position() : whose.follow(3 + part() * 2, mirrored);
+        Vec3 goal = home ? whose.position() : whose.follow(3 + (StaleMan.LEG_L - part()) * 2, mirrored);                    // the legs are the first to go, and the head comes last
         if (!whose.clear(position(), goal)) {                                                                     // where the largest piece has got through there is a way
             mirrored = false;
             goal = whose.wayFrom(position());
         }
         Vec3 to = goal.subtract(position());
         double far = to.horizontalDistance();
-        if (home && far < 0.7 && Math.abs(to.y) < 1.5) {
+        if (home && far < 0.3 && Math.abs(to.y) < 1.5) {
+            whose.joins();
             discard();                                                                                            // it is part of him again
             return;
         }

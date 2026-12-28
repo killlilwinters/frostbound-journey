@@ -58,6 +58,7 @@ public final class SolsticeTrials {
         tests.register("wild_solstice_two", () -> SolsticeTrials::two);
         tests.register("wild_solstice_spared", () -> SolsticeTrials::spared);
         tests.register("wild_solstice_tired", () -> SolsticeTrials::tired);
+        tests.register("wild_solstice_near", () -> SolsticeTrials::near);
     }
 
     private static final BlockPos LIGHT = new BlockPos(8, 2, 7);
@@ -109,8 +110,13 @@ public final class SolsticeTrials {
         WishHart hart = hart(t, true);
         ServerPlayer p = player(t, 12.5, 12.5);
         double[] high = {0};
-        int[] bare = {0, 0};
+        int[] bare = {0, 0}, lay = {0};
+        double[] jump = {0};
+        Vec3[] last = {null};
         t.onEachTick(() -> {
+            if (hart.acts().is(WishHart.PICK) && hart.acts().gone() < 18 && all(t, RisenLetter.class).stream().anyMatch(l -> l.distanceTo(hart) < 2.6)) lay[0]++;
+            if (hart.climbs() && last[0] != null) jump[0] = Math.max(jump[0], hart.position().distanceTo(last[0]));
+            last[0] = hart.climbs() ? hart.position() : null;
             if (!hart.climbs() || hart.way() == null) return;
             double up = hart.getY() - floor(t);
             high[0] = Math.max(high[0], up);
@@ -121,6 +127,7 @@ public final class SolsticeTrials {
         begins(t, hart)
             .thenWaitUntil(() -> t.assertTrue(hart.acts().is(WishHart.CLIMB), "It does not go up: " + hart.acts().now()))
             .thenExecute(() -> t.assertTrue(hart.letter() == WishHart.FOUND && hart.position().distanceTo(hart.way().at(0)) < 1, "It has no letter, or began somewhere else"))
+            .thenExecute(() -> t.assertTrue(lay[0] > 10 && all(t, RisenLetter.class).isEmpty(), "Nothing lay where it bowed, or it still lies there: " + lay[0]))
             .thenWaitUntil(() -> t.assertTrue(hart.acts().is(WishHart.OFFER), "It never gets there"))
             .thenExecute(() -> t.assertTrue(Math.abs(hart.getY() - floor(t) - hart.way().top()) < 0.2 && high[0] > 2, "It is at " + (hart.getY() - floor(t)) + " and not at " + hart.way().top()))
             .thenIdle(30)
@@ -132,6 +139,7 @@ public final class SolsticeTrials {
                 t.assertTrue(hart.getHealth() == hart.getMaxHealth() && Math.abs(hart.getY() - floor(t)) < 0.1, "It has hurt itself");
                 t.assertTrue(bare[1] > 60 && bare[0] * 20 < bare[1], "It walks on nothing: " + bare[0] + " of " + bare[1] + " ticks");
                 t.assertTrue(all(t, LightTread.class).isEmpty(), "Its light stays there");
+                t.assertTrue(jump[0] < 0.16, "It does not walk, it jumps: " + jump[0]);
                 CitadelTests.leave(p);
             })
             .thenSucceed();
@@ -145,6 +153,24 @@ public final class SolsticeTrials {
             .thenExecute(() -> { for (int k = 0; k < 5; k++) t.assertFalse(hart.perform(t.getLevel()), "It climbs up nothing"); })
             .thenExecute(() -> t.assertFalse(hart.errand().busy() || hart.acts().busy() || hart.letter() != WishHart.NOTHING, "It has begun all the same"))
             .thenSucceed();
+    }
+
+    /** A path of the game ends beside the spot for one as wide as this. From wherever it stands it walks the last bit, too, and does not stop two steps before it. */
+    private static void near(GameTestHelper t) {
+        WishHart hart = hart(t, false);
+        GameTestSequence all = t.startSequence().thenWaitUntil(() -> t.assertTrue(hart.onGround(), "It hangs in the air"));
+        double[][] off = {{1.18, 1.18}, {1.5, 1.5}, {1.6, 0.9}, {-1.18, 1.18}, {-1.5, -1.5}, {0.9, 1.6}};
+        for (double[] one : off) {
+            boolean[] there = {false, false};
+            Vec3 spot = t.absoluteVec(new Vec3(7.12, 2, 7.12));
+            all.thenExecute(() -> {
+                    hart.snapTo(spot.x + one[0], spot.y, spot.z + one[1]);
+                    t.assertTrue(hart.errand().begin(spot, null, 0.7, 1.1, 200, () -> there[0] = true, () -> there[1] = true), "There is no way");
+                })
+                .thenWaitUntil(() -> t.assertTrue(there[0] || there[1], "It stands there"))
+                .thenExecute(() -> t.assertTrue(there[0] && hart.position().distanceTo(spot) < 0.75, "It has given up %.1f %.1f from it".formatted(hart.getX() - spot.x, hart.getZ() - spot.z)));
+        }
+        all.thenSucceed();
     }
 
     /** Somebody has built something into the light. When it is gone the way is free again. */
@@ -354,10 +380,16 @@ public final class SolsticeTrials {
 
     /** While it has the thing it stays near and out of reach, opens now and then, and the thing exists once. */
     private static void taken(GameTestHelper t) {
+        int[] looks = {0};
         TheUnanswered it = swirl(t);
         ServerPlayer p = victim(t, 9.5, 7.5);
         robbed(t, it, p)
-            .thenExecuteFor(150, () -> t.assertTrue(count(t, p) == 1 && it.owner() == p, "There are " + count(t, p)))
+            .thenExecuteFor(150, () -> {
+                t.assertTrue(count(t, p) == 1 && it.owner() == p, "There are " + count(t, p));
+                Vec3 to = p.position().subtract(it.position()).multiply(1, 0, 1).normalize();
+                if (to.dot(Vec3.directionFromRotation(0, it.yBodyRot)) > 0.5) looks[0]++;
+            })
+            .thenExecute(() -> t.assertTrue(looks[0] > 100, "It turns its back on whom it has robbed: " + looks[0]))
             .thenExecute(() -> CitadelTests.leave(p))
             .thenIdle(2)
             .thenExecute(() -> t.assertTrue(it.owner() == null && it.shown().isEmpty(), "It carries it about for nobody"))

@@ -148,6 +148,9 @@ public final class ObservatoryTrials {
                 double now = angle(it, guest), step = Math.IEEEremainder(now - turned[1], Math.PI * 2);
                 turned[0] += step;
                 turned[1] = now;
+                double high = guest.getY() - it.getY();
+                if (it.acts().gone() < 40) t.assertTrue(high < 0.13, "It hangs in the air already, " + high);
+                else if (it.acts().gone() > 64) t.assertTrue(high > 0.25, "It never loses the ground, " + high);
             })
             .thenExecute(() -> {
                 t.assertTrue(turned[0] > Math.PI * 1.5, "It has gone round only " + turned[0]);
