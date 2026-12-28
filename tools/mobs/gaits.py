@@ -345,8 +345,8 @@ def _(g):
 # ------------------------------------------------------------------------------------------------ marshmallow, music box
 @gait('mallow_bear')
 def _(g):
-    quadruped(g)
-    pos, speed = walks(.6662)
+    pos, speed = walks(.95, .6)                # the renderer takes four tenths of its walking speed away
+    for k, leg in enumerate(('hr', 'fr', 'hl', 'fl')): g.turn('leg_' + leg, cos(pos - k * PI / 2) * 2.4 * speed)
     g.turn('body', 0, 0, sin(pos) * .07 * speed)
     g.turn('head', 0, 0, sin(pos) * -.05 * speed)
 
