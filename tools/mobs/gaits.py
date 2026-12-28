@@ -38,6 +38,7 @@ def size(v): return X('math.abs(%s)' % x(v))
 SPIN = 14             # degrees a tick: the letters of the Unanswered at their quietest
 POS, SPEED, SECONDS = X('query.walk_pos'), X('query.walk_speed'), X('query.life_time')
 AGE = SECONDS * 20
+LOOKS = X('query.head_pitch'), X('query.head_yaw')
 ROLLED = POS * 0.25          # blocks covered: below a quarter of a block a tick the game counts four times the way
 PI = math.pi
 
@@ -45,6 +46,10 @@ PI = math.pi
 class Gait:
     def __init__(self): self.bones = {}
     def turn(self, bone, a=0, b=0, c=0): self.add(bone, 'rotation', (a, b, c), 180 / PI)
+    def looks(self):
+        """The head turns to what it looks at, as in GeoRenderers. Moblab does that by itself only for creatures without a gait of their own."""
+        self.turn('head', LOOKS[0] * (PI / 180), LOOKS[1] * (PI / 180))
+
     def lift(self, bone, y): self.add(bone, 'position', (0, y, 0), 1)
 
     def add(self, bone, what, values, unit):
@@ -114,12 +119,14 @@ def _(g):
         g.add('seg_%d' % (k + 1), 'position', (0, less(up), less(along)), 1)
         g.turn('seg_%d' % (k + 1), less(tilt))
     g.turn('head', tilt[0] * -.8 * speed)
+    g.looks()
     g.turn('ribbon', sin(pos + 5.6) * .25 * speed, sin(pos * .5) * .2 * speed)
     twos(g, sin(pos) * speed, ('arm_r', .6), ('arm_l', -.6))
 
 
 @gait('the_overdue')
 def _(g):
+    g.looks()
     pos, speed = walks(.5, 1.6)
     heave, late = sin(pos), sin(pos - .7)
     g.turn('body', heave * .04 * speed)
@@ -280,6 +287,7 @@ def _(g):
     g.turn('body', sin(pos - 1.1) * .1 * speed, 0, sin(pos * .5) * .03 * speed)
     g.turn('chest', heave * -.3 - speed * .05)
     g.turn('head', heave * .2)
+    g.looks()
     g.turn('rear', sin(pos - 1.7) * .24 * speed - speed * .08)
     g.turn('tail', sin(pos - 2.4) * .32 * speed)
     g.turn('arm_r', heave * .3, cos(pos) * .7 * speed)
@@ -288,6 +296,7 @@ def _(g):
 
 @gait('the_figurehead')
 def _(g):
+    g.looks()
     pos, speed = walks(.7, 2)
     g.turn('hull', sin(pos) * .09 * speed - speed * .03, 0, sin(pos * .5) * .12 * speed)
 

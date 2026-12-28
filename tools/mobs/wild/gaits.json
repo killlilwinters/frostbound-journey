@@ -176,8 +176,8 @@
    },
    "head": {
     "rotation": [
-     "math.cos((query.walk_pos*2+0)*57.29578)*(0-0.13)*(0-0.8)*math.min(1,query.walk_speed*2)*57.29578",
-     0,
+     "(math.cos((query.walk_pos*2+0)*57.29578)*(0-0.13)*(0-0.8)*math.min(1,query.walk_speed*2)*57.29578+query.head_pitch*0.01745*57.29578)",
+     "query.head_yaw*0.01745*57.29578",
      0
     ]
    },
@@ -231,8 +231,8 @@
    },
    "head": {
     "rotation": [
-     "math.sin(query.walk_pos*1.4*57.29578)*math.min(1,query.walk_speed*2.5)*0.2*57.29578",
-     0,
+     "(math.sin(query.walk_pos*1.4*57.29578)*math.min(1,query.walk_speed*2.5)*0.2*57.29578+query.head_pitch*0.01745*57.29578)",
+     "query.head_yaw*0.01745*57.29578",
      0
     ]
    },
@@ -2242,6 +2242,13 @@
  },
  "the_figurehead": {
   "bones": {
+   "head": {
+    "rotation": [
+     "query.head_pitch*0.01745*57.29578",
+     "query.head_yaw*0.01745*57.29578",
+     0
+    ]
+   },
    "hull": {
     "rotation": [
      "(math.sin(query.walk_pos*0.7*57.29578)*0.09*math.min(1,query.walk_speed*2)-math.min(1,query.walk_speed*2)*0.03)*57.29578",
@@ -2314,6 +2321,13 @@
  },
  "the_overdue": {
   "bones": {
+   "head": {
+    "rotation": [
+     "(query.head_pitch*0.01745*57.29578+math.sin(query.walk_pos*0.5*57.29578)*(0-0.08)*math.min(1,query.walk_speed*1.6)*57.29578)",
+     "query.head_yaw*0.01745*57.29578",
+     0
+    ]
+   },
    "body": {
     "rotation": [
      "math.sin(query.walk_pos*0.5*57.29578)*0.04*math.min(1,query.walk_speed*1.6)*57.29578",
@@ -2324,13 +2338,6 @@
    "torso": {
     "rotation": [
      "(math.sin(query.walk_pos*0.5*57.29578)*0.09+0.06)*math.min(1,query.walk_speed*1.6)*57.29578",
-     0,
-     0
-    ]
-   },
-   "head": {
-    "rotation": [
-     "math.sin(query.walk_pos*0.5*57.29578)*(0-0.08)*math.min(1,query.walk_speed*1.6)*57.29578",
      0,
      0
     ]
