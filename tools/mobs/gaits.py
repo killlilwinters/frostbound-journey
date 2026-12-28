@@ -162,8 +162,8 @@ def _(g):
     g.turn('body', goes * .14, 0, sin(AGE * .21) * .12 * goes)
     g.turn('wing_r', 0, 0, (beat * .75 + .35) * goes)
     g.turn('wing_l', 0, 0, -(beat * .75 + .35) * goes)
-    for row in 'fmh':
-        for side in 'rl': g.turn('leg_' + row + side, (sin(AGE * .4 + ord(row)) * .12 + .45) * goes)
+    for k, row in enumerate('fmh'):
+        for side in 'rl': g.turn('leg_' + row + side, (sin(AGE * .7 + k * 1.3 + (PI if side == 'l' else 0)) * .42 + .3) * goes)
 
 
 @gait('last_dance')
@@ -672,6 +672,7 @@ def _(g): quadruped(g)
 
 # Which clips leave the gait running: all of them but the acts it stands still for; those who drop it for every act they have say so here.
 EVERY_ACT = {'bookworm', 'muff_bee', 'truffle_pig', 'mallow_bear', 'fiddle_cricket', 'frozen_prima', 'postal_owl', 'lantern_squirrel', 'wick_mouse', 'coverlet', 'wish_hart'}
+WALKS_ON = {'fiddle_cricket': ('misc.wait', 'misc.wait_late')}          # but not for these: the last hand's breadth to its place it hops
 ALWAYS = {'crookback', 'cane_crane', 'the_starless', 'geode_tortoise', 'prism', 'bosun_seal', 'the_figurehead', 'serac', 'tall_tale', 'the_orrery', 'sugar_glider', 'carder', 'bauble_hermit', 'patchwork_lamb', 'hollow_caroler',
           'trace_hound', 'parcel_goose', 'jackalope', 'the_stranger', 'the_unset', 'waffle_golem', 'stale_man', 'the_unanswered', 'rimecracker'}
 ACT = re.compile(r'Act\.(still|moving|looping)\("([^"]+)",[^;]*?(true|false)?\)')
@@ -697,7 +698,7 @@ def main():
         if mob not in ALWAYS and g.bones:
             acts = {}
             for m in ACT.finditer(text): acts[m.group(2)] = m.group(1) == 'still' or m.group(3) == 'true'
-            row['clips'] = [c for c in clips if c not in acts or mob not in EVERY_ACT and not acts[c]]
+            row['clips'] = [c for c in clips if c not in acts or mob not in EVERY_ACT and not acts[c] or c in WALKS_ON.get(mob, ())]
         out[mob] = row
     longest = max(len(s) for r in out.values() for b in r['bones'].values() for v in b.values() for s in v if isinstance(s, str))
     path = ROOT / 'tools/mobs/wild/gaits.json'
