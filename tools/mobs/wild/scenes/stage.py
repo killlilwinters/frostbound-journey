@@ -11,6 +11,7 @@ IDLE = 'misc.idle'
 
 def toward(a, b): return math.degrees(math.atan2(a[0] - b[0], a[2] - b[2]))
 def near(old, new): return old + (new - old + 180) % 360 - 180
+def ease(u): return u * u * (3 - 2 * u)
 def r3(p): return [round(v, 3) for v in p]
 
 
@@ -68,6 +69,7 @@ class Actor:
         soft = min(soft, long / 2)
         top = total / (long - soft)
         self.do(t0, clip, **what)
+        stood, round_ = self.yaw, min(.45, long / 2)
         n = max(3, round(long / step))
         j = 0
         for k in range(1, n + 1):
@@ -81,8 +83,12 @@ class Actor:
             ahead = line[min(j + 3, len(line) - 1)]
             back_ = line[max(j - 1, 0)]
             yaw = toward(back_, ahead) + (180 if back else 0)
-            if face is not None and long - t < .3:
-                yaw = toward(here, face) if isinstance(face, (list, tuple)) else face
+            # nobody turns round in a single frame, neither when it sets out nor when it is there
+            if t < round_:
+                yaw = stood + (near(stood, yaw) - stood) * ease(t / round_)
+            if face is not None and long - t < round_:
+                to = toward(here, face) if isinstance(face, (list, tuple)) else face
+                yaw += (near(yaw, to) - yaw) * ease(1 - (long - t) / round_)
             self.key(t0 + t, at=here, yaw=yaw)
         return t1
 
