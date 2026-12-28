@@ -70,7 +70,7 @@ public final class ArchivesTrials {
             })
             .thenWaitUntil(() -> t.assertTrue(worm.acts().is(Bookworm.READ) && worm.word() != null && worm.word().there() == 100, "It has nothing to say: " + worm.acts().now()))
             .thenExecute(() -> t.assertTrue(writing(t).size() == 1 && !writing(t).getFirst().isPickable(), "There are " + writing(t).size() + " words"))
-            .thenWaitUntil(() -> t.assertTrue(!worm.acts().busy() && writing(t).isEmpty(), "It never ends"))
+            .thenWaitUntil(() -> t.assertTrue(!worm.acts().is(Bookworm.READ) && writing(t).isEmpty(), "It never ends"))          // it may have gone for the next book already
             .thenExecute(() -> {
                 var it = t.getLevel().getServer().getAdvancements().get(Frostbound.id("story/loose_letters"));
                 boolean seen = it != null && watcher.getAdvancements().getOrStartProgress(it).isDone();
