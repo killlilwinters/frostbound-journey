@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_ornament",
+  "function": "frostbound:wild_ornament_swap_bauble_gone",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 1500,
+  "setup_ticks": 1,
+  "required": true,
+  "padding": 8
+}

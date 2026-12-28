@@ -501,7 +501,8 @@ ITEMS = {'carding_comb': dict(name='Carding Comb', picture=carding_comb, desc='C
 WORDS = {'entity.frostbound.carded_thread': 'Carded Thread'}
 SEEN = dict(id='spun_on_the_way', title='Spun on the Way', text='Watch a Sugar Glider arrive with more tail than it left with', icon='cotton_candy_rips')
 TESTS = {'wild_orchard_glides': 900, 'wild_orchard_glides_no_line': 200, 'wild_orchard_one_tree': 200, 'wild_orchard_robbed': 1200, 'wild_orchard_tree_felled': 700, 'wild_orchard_spun': 500, 'wild_orchard_stands_still': 500,
-         'wild_orchard_steps_aside': 400, 'wild_orchard_cut': 400, 'wild_orchard_friend': 400, 'wild_orchard_keys': 500, 'wild_orchard_dies': 400, 'wild_orchard_ledge': 500}
+         'wild_orchard_steps_aside': 400, 'wild_orchard_cut': 400, 'wild_orchard_friend': 400, 'wild_orchard_keys': 500, 'wild_orchard_dies': 400, 'wild_orchard_ledge': 500,
+         'wild_orchard_admirer_hurt': 1200, 'wild_orchard_robbed_hurt': 1200, 'wild_orchard_thief_hurt': 1200, 'wild_orchard_by_hand': 1200, 'wild_orchard_stem_cut': 700}
 
 
 def make():

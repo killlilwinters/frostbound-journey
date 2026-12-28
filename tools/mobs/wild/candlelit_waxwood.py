@@ -489,7 +489,8 @@ WORDS = {'wild.frostbound.snuffer.under': 'Knock five times, or crouch and lift 
 SEEN = dict(id='own_tail', title='Burning at Both Ends', text='Watch a Wick Mouse light a candle and then put itself out', icon='taper_candle_sapling')
 TESTS = {'wild_waxwood_mouse': 900, 'wild_waxwood_mouse_no_way': 400, 'wild_waxwood_mouse_no_candle': 300, 'wild_waxwood_lights_death': 900, 'wild_waxwood_lights_unloaded': 900, 'wild_waxwood_lights_later': 100, 'wild_waxwood_relit': 600,
          'wild_waxwood_torch': 300, 'wild_waxwood_bell': 400, 'wild_waxwood_bell_miss': 300, 'wild_waxwood_bell_roof': 200, 'wild_waxwood_bell_dies': 300, 'wild_waxwood_bell_unloaded': 300, 'wild_waxwood_bell_friend': 300,
-         'wild_waxwood_bell_light': 300, 'wild_waxwood_bell_player': 500}
+         'wild_waxwood_bell_light': 300, 'wild_waxwood_bell_player': 500,
+         'wild_waxwood_candle_gone': 400, 'wild_waxwood_bell_roof_late': 300}
 
 THINGS = [snuffer_bell]
 

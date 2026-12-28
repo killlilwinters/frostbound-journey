@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A round window, and nobody to hold it. First it is decided where it is to hang and who gets which quarter; each of them flies to its own place, and whoever is there first waits there, wings beating. When all four are there, the
- * first three swing up into the plane, one after the other: click, click, click. The fourth one has it the wrong way round. The three look at it. It turns. Click. And then the light comes through, falls on the snow in colors, and
+ * first three swing up into the plane, one after the other: click, click, click. The fourth one has it the wrong way round, and tries once more, harder. The three look at it. It turns. Click. And then the light comes through, falls on the snow in colors, and
  * the whole window goes round once.
  *
  * <p>If one of them is hurt, or does not come, it is no window, and they let it be.
@@ -31,7 +31,8 @@ final class RoseWindow {
     private static final double RADIUS = 9 / 16.0, FEET = 0.25, HIGH = 2.4;
     /** Half as wide as the room it needs. */
     private static final double HALF = 1.3;
-    static final int NEXT = 14, CLICK = 15, REST = 4800;
+    static final int NEXT = 14, CLICK = 15, AGAIN = 26, REST = 4800;
+    private static final double WHOLE = 99;
     private static final int[] COLORS = {0x9C5552, 0xB0935A, 0x5B8A70, 0x7B6592};
 
     final List<RoseWindowMoth> moths = new ArrayList<>();
@@ -102,6 +103,9 @@ final class RoseWindow {
 
     private static boolean roomy(ServerLevel level, Vec3 at) { return level.noBlockCollision(null, new AABB(at.x - HALF, at.y - HALF - 0.2, at.z - HALF, at.x + HALF, at.y + HALF, at.z + HALF)); }
 
+    /** Has nobody built anything into it since? */
+    boolean fits(ServerLevel level) { return roomy(level, middle); }
+
     /** Each takes the nearest place there still is, and all of them have to be able to get to theirs. */
     private boolean gather(List<RoseWindowMoth> all) {
         List<RoseWindowMoth> left = new ArrayList<>(all);
@@ -114,7 +118,7 @@ final class RoseWindow {
         for (int k = 0; k < 4; k++) {
             RoseWindowMoth one = moths.get(k);
             int seat = k;
-            if (one.errand().begin(seat(k), null, 0.7, 1.1, 300, () -> arrived(seat), () -> end(false))) {
+            if (one.errand().begin(seat(k), null, 0.9, 1.1, 300, () -> arrived(seat), () -> end(false))) {
                 one.window = this;
                 continue;
             }
@@ -139,7 +143,7 @@ final class RoseWindow {
     /** Asked by each of them, once a tick; the one at the top keeps the time. */
     void tick(ServerLevel level, RoseWindowMoth asks) {
         if (over) return;
-        for (RoseWindowMoth one : moths) if (!one.isAlive() || one.isRemoved() || one.level() != level || one.window != this || part != Part.GATHER && !one.acts().busy()) {
+        for (RoseWindowMoth one : moths) if (!one.isAlive() || one.isRemoved() || one.level() != level || one.window != this || one.isLeashed() || one.isPassenger() || part != Part.GATHER && !one.acts().busy()) {
             end(false);
             return;
         }
@@ -151,7 +155,7 @@ final class RoseWindow {
         if (k != 0) return;
         switch (part) {
             case GATHER -> {
-                for (int i = 0; i < 4; i++) if (!there[i] || moths.get(i).position().distanceToSqr(seat(i)) > 0.0016) return;
+                for (int i = 0; i < 4; i++) if (!there[i] || moths.get(i).position().distanceToSqr(seat(i)) > 0.0016 || Math.abs(Mth.wrapDegrees(moths.get(i).getYRot() - yaw)) > 2) return;
                 next(Part.ENTER);
             }
             case ENTER -> {
@@ -166,7 +170,7 @@ final class RoseWindow {
                     moths.get(3).acts().start(RoseWindowMoth.WRONG);
                     for (int i = 0; i < 3; i++) moths.get(i).acts().start(RoseWindowMoth.STARE[i]);
                 }
-                if (clock == CLICK) moths.get(3).playSound(CathedralLife.WRONG.get(), 1, 1);
+                if (clock == CLICK || clock == AGAIN) moths.get(3).playSound(CathedralLife.WRONG.get(), 1, clock == AGAIN ? 0.9F : 1);
                 if (clock == 69) click(3, 1.3F);
                 if (clock++ >= 78) next(Part.SHINE);
             }
@@ -196,7 +200,8 @@ final class RoseWindow {
         for (int i = 0; i < 4; i++) if (clock == 4 + 7 * i || clock == 84 + 7 * i) moths.get(i).playSound(CathedralLife.CHORD.get(), 0.9F, (float) Math.pow(2, (chord[i] - 5) / 12.0));
         if (clock == 6) for (ServerPlayer one : level.players()) if (one.distanceToSqr(middle) < 20 * 20 && !one.isSpectator()) Advances.grant(List.of(one), "rose_window");
         if (clock >= 6 && clock < 132) {
-            if (clock % 9 == 6) light.show(level, Math.clamp((clock - 14) / 27, 0, 4));                             // again and again: somebody may have come only now
+            if (clock < 15 ? clock % 3 == 0 : clock < 126 && clock % 9 == 6) light.show(level, Math.clamp((clock - 14) / 27, 0, 4), clock < 15 ? 0.5 + 0.2 * (clock - 6) : WHOLE);     // from the middle; and then again and again: somebody may have come only now
+            if (clock >= 126 && clock % 3 == 0) light.fade(level, 1.7 - 0.2 * (clock - 126));
             if (clock % 2 == 0) {
                 int k = clock / 2 % 4;
                 Vec3 p = middle.add(seat(k).subtract(middle).multiply(0.8, 0.8, 0.8)), down = light.middle().subtract(middle).scale(moths.getFirst().getRandom().nextDouble());
@@ -216,7 +221,10 @@ final class RoseWindow {
             one.errand().forget();
             if (one.acts().busy()) one.acts().stop();
             one.tired = one.level().getGameTime() + (played ? REST : 400);
-            if (one.level() instanceof ServerLevel level) light.gone(level);
+            if (!(one.level() instanceof ServerLevel level)) continue;
+            light.gone(level);
+            int k = moths.indexOf(one);
+            if (played && one.isAlive()) one.scatter(level, k == 0 ? ahead(yaw).reverse() : k == 2 ? ahead(yaw) : seat(k).subtract(middle));
         }
     }
 }

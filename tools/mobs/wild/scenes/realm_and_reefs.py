@@ -1,322 +1,446 @@
 """The scenes of the Stocking Stoat, the Rimecracker, the Cloud Sheep and the Thunderray, written out for Moblab.
 
     python tools/mobs/wild/scenes/props.py
-    python tools/mobs/wild/scenes/realm_and_reefs.py
+    python tools/mobs/wild/scenes/realm_and_reefs.py [stoat nutcracker sheep ray]
 
-Times are those of the acts in the game. Ways are curves, and whoever goes one starts slowly and stops slowly."""
-import json
+Times, speeds and distances are those of the Java. Moblab looks from -z, and a yaw of 0 looks there, too; -90 is +x. Whoever changes a time there changes it here too."""
 import math
-import pathlib
 import random
+import sys
 
-HERE = pathlib.Path(__file__).resolve().parent
-W, IDLE = 'misc.walk', 'misc.idle'
+from stage import IDLE, Actor, Stage, ease, near, toward
 
-
-def toward(a, b):
-    """Moblab looks from -z, and there is where a yaw of 0 looks, too; -90 is +x."""
-    return math.degrees(math.atan2(a[0] - b[0], a[2] - b[2]))
-
-
-class Actor:
-    def __init__(self, at, yaw=0, **what):
-        self.head = {**what, 'at': list(at), 'yaw': yaw}
-        self.at, self.yaw, self.keys = list(at), yaw, []
-
-    def key(self, t, **what):
-        if 'at' in what:
-            self.at = [round(v, 3) for v in what['at']]
-        if 'yaw' in what:
-            self.yaw = what['yaw'] = round(self.yaw + (what['yaw'] - self.yaw + 180) % 360 - 180, 1)
-        if self.keys and abs(self.keys[-1]['t'] - t) < 1e-6:
-            self.keys[-1].update(what)
-        else:
-            assert not self.keys or t > self.keys[-1]['t'], (t, self.keys[-1])
-            self.keys.append({'t': round(t, 3), **what})
-        return self
-
-    def do(self, t, clip, **what): return self.key(t, animation=clip, at=self.at, yaw=what.pop('yaw', self.yaw), **what)
-
-    def stay(self, t): return self.key(t, at=self.at, yaw=self.yaw)
-
-    def go(self, t0, t1, *through, legs=None, loop=1.7, clip=IDLE, then=IDLE, face=None, soft=.35, turn=True):
-        """Along a curve through all these places."""
-        p = [self.at, *through]
-        p = [[2 * p[0][i] - p[1][i] for i in range(3)], *p, [2 * p[-1][i] - p[-2][i] for i in range(3)]]
-        line = []
-        for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
-            for k in range(24):
-                u = k / 24
-                line.append([.5 * (2 * b[i] + (c[i] - a[i]) * u + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * u * u + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * u ** 3) for i in range(3)])
-        line.append(list(through[-1]))
-        way = [0]
-        for a, b in zip(line, line[1:]):
-            way.append(way[-1] + math.dist(a, b))
-        long, last = t1 - t0, self.yaw
-        start = dict(animation=clip, at=self.at, yaw=self.yaw)
-        if legs:
-            start |= dict(while_moving=legs, distance_per_loop=round(way[-1] / max(1, round(way[-1] / loop)), 4))
-        self.key(t0, **start)
-        soft = min(soft, long / 2)
-        n = max(2, round(long / .1))
-        for k in range(1, n + 1):
-            t = long * k / n
-            full = long - soft                                                                # as far as one gets at full speed
-            s = t * t / 2 / soft if t < soft else full - (long - t) ** 2 / 2 / soft if t > long - soft else t - soft / 2
-            s *= way[-1] / full
-            i = next((i for i in range(len(way) - 1) if way[i + 1] >= s - 1e-9), len(way) - 2)
-            u = 0 if way[i + 1] == way[i] else (s - way[i]) / (way[i + 1] - way[i])
-            at = [line[i][c] + (line[i + 1][c] - line[i][c]) * u for c in range(3)]
-            if turn and math.dist(line[i][::2], line[i + 1][::2]) > 1e-4:
-                last = toward(line[i], line[i + 1])
-            if face is not None and long - t < .3:
-                last = self.yaw + ((face - self.yaw + 180) % 360 - 180) * (1 - (long - t) / .4)
-            self.key(t0 + t, at=at, yaw=last)
-        self.key(t1, animation=then, yaw=face if face is not None else self.yaw, **({'while_moving': None} if legs else {}))
-        return self
-
-    def json(self): return {**self.head, 'keys': self.keys}
-
-
-def person(who, at, yaw): return Actor(at, yaw, mob=who, scale=.94, animation=IDLE)
-
-
-def bits(rng, n, at, t, color, up=2.2, wide=1.6, size=(.05, .11), long=.7, spread=.25):
-    return [dict(at=[round(at[i] + rng.uniform(-spread, spread) * (1 if i != 1 else 2), 2) for i in range(3)], velocity=[round(rng.uniform(-wide, wide), 2), round(rng.uniform(.2, up), 2), round(rng.uniform(-wide, wide), 2)],
-                 gravity=9, start=round(t + rng.uniform(0, .06), 2), end=round(t + rng.uniform(.6, 1) * long, 2), color=rng.choice(color), scale=round(rng.uniform(*size), 3)) for _ in range(n)]
-
-
-def arc(item, a, b, t0, t1, high=.4, scale=.5, **more):
-    """A thing that flies from one hand to another."""
-    one = Actor(a, 0, **({'mob': item, 'animation': IDLE} if item.startswith('scene_') else {'item': item}), scale=scale, **more)
-    one.head |= dict(start=t0, end=t1)
-    for k in range(1, 7):
-        u = k / 6
-        one.key(t0 + (t1 - t0) * u, at=[a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + 4 * high * u * (1 - u), a[2] + (b[2] - a[2]) * u], yaw=0)
-    return one
-
-
-def cues(who, **sounds):
-    """What is to be heard, as in the game: name=[(time, pitch), ...]."""
-    return sorted((dict(t=round(t, 2), sound=f'frostbound:entity.{who}.{name}', volume=.8, pitch=pitch) for name, all_ in sounds.items() for t, pitch in all_), key=lambda c: c['t'])
-
-
-def write(name, long, blocks, actors, particles=(), sounds=()):
-    out = dict(duration=long, blocks=blocks, actors=[a.json() for a in actors])
-    if particles:
-        out['particles'] = list(particles)
-    if sounds:
-        out['sounds'] = list(sounds)
-    lines = json.dumps(out, separators=(', ', ': ')).replace('"actors": [', '\n "actors": [').replace('{"mob"', '\n  {"mob"').replace('{"item"', '\n  {"item"').replace('"particles": [', '\n "particles": [').replace('"blocks"', '\n "blocks"').replace('"sounds"', '\n "sounds"')
-    (HERE / f'{name}.json').write_text(lines + '\n', encoding='utf-8', newline='\n')
-    print(name, long, 's', len(actors), 'actors', len(particles), 'bits')
-
-
-def block(name, at, size=None): return {'block': name, 'at': at, **({'size': size} if size else {})}
+TICK = .05
 
 
 # ------------------------------------------------------------------------------------------------------ the stoat
 def stoat():
-    under, shelf = [1.5, 0, 1.4], [-1.72, 0, .5]
-    rng = random.Random(5)
-    it = Actor([3.4, 0, -1.8], 60, mob='stocking_stoat', animation=IDLE)
-    it.go(0, 2.2, [2.7, 0, -.3], under, face=180)
-    it.do(2.4, 'misc.sniff').do(4.0, 'misc.leap_1').do(5.5, 'misc.sock_idle').stay(7.1)
-    it.go(7.1, 10.7, [.6, 0, .1], [-.5, 0, -.5], shelf, clip='misc.sock_hop', then='misc.bump', face=toward(shelf, [-3, 0, .5]), soft=.15)
-    it.do(12.0, 'misc.lost', yaw=90).key(14.8, animation='misc.wrong_end', at=it.at, yaw=-60)
-    it.do(17.6, 'misc.wriggle')
-    fwd = math.radians(-60)
-    out = [it.at[0] - math.sin(fwd) * .5, 0, it.at[2] - math.cos(fwd) * .5]
-    it.key(19.7, animation='misc.drag', at=out, yaw=120, snap=True)
-    it.key(19.75, snap=False)
-    it.go(19.75, 22.95, [-.6, 0, -.7], [.7, 0, -.1], under, clip='misc.drag', then='misc.hang_1', face=180)
-    it.do(24.15, 'misc.admire').do(26.75, 'misc.carry')
-    stand = [-3.8, 0, -1.8]
-    near = [stand[0] + 1.05, 0, stand[2] + .75]
-    it.go(26.95, 30.35, [1.0, 0, -.1], [-.9, 0, -1.1], near, clip='misc.carry', then='misc.give', face=toward(near, [stand[0] + .1, 0, stand[2] + .3]))
-    it.do(32.15, IDLE)
-    hung = Actor(under, 180, mob='stocking_stoat', animation='misc.hung')
-    hung.key(0).key(4.72, hidden=True).key(23.45, hidden=False)
+    s = Stage('stocking_stoat', 25.4, {'yaw': -24, 'pitch': 21, 'zoom': 1.12}, [
+        ('spruce_planks', [-4, -1, -3], [8, 1, 5]), ('spruce_planks', [-4, 0, 2], [8, 3, 1]), ('spruce_log', [-4, 0, 1], [1, 3, 1]), ('frostbound:red_gift_block', [1.2, 0, -1], [1, 1, 1]), ('frostbound:green_gift_block', [3, 0, 1], [1, 1, 1]),
+        ('frostbound:gold_gift_block', [3, 0, 0], [1, 1, 1]), ('frostbound:gold_gift_block', [3, 1, 1], [1, 1, 1])])
+    under, wall, shelf = [-.5, 0, 1.4], 180, [.7, 0, -.93]
+    it = Actor([.8, 0, -1.7], 40, mob='stocking_stoat', variant='green', animation=IDLE)
+    t = it.go(0, 4.2, [0, 0, -.4], under, face=wall)
+    hear = lambda at, name, volume=.8, pitch=1.0: s.hear(at, 'stocking_stoat.' + name, volume, pitch)
+    it.do(t, 'misc.sniff')
+    for k in range(4):
+        hear(t + (2 + 9 * k) * TICK, 'sniff', .7, (1.35, 1.5, 1.4, 1.55)[k])
+    t += 1.6
+    it.do(t, 'misc.leap_1')
+    gone_in = t + .7
+    hear(t + .35, 'leap', .7, 1.2), hear(gone_in, 'lost', .9, 1.1)
+    t += 1.5
+    hops = t
+    t = it.go(t, 1.33, [-.2, 0, .1], shelf, clip='misc.sock_hop', face=-90)                # a stocking does not see where it is going
+    for k in range(int((t - hops) / .6)):
+        hear(hops + .1 + .6 * k, 'hop', .7)
+    it.do(t, 'misc.bump')
+    bump = t + .25
+    hear(bump, 'bump', .8, 1.2)
+    for k in range(9):
+        s.puff(bump + .01 * k, [1.18, .5, shelf[2]], [-.6 - .1 * k, .4 + .13 * k, .25 * (k - 4)], .35, .05, 'd9c78a', 4)
+    t += 1.3
+    it.do(t, 'misc.lost').key(t + 2.8, animation='misc.wrong_end', at=shelf, yaw=-269.9)     # in it goes round once more, so that it has room when it comes out
+    for k, pitch in enumerate((1.1, .95, 1.2, 1.0)):
+        hear(t + (6 + 14 * k) * TICK, 'lost', .7, pitch)
+    t += 2.8
+    wrong = t
+    hear(t + 1.1, 'out', .8, 1.3)
+    t += 2.8
+    it.do(t, 'misc.wriggle').do(t + .7).key(t + 1.7, at=[shelf[0] - .5, 0, shelf[2]], yaw=it.yaw)
+    hear(t + .6, 'out', .8, 1.1)
+    t += 2.7
+    t = it.go(t, 1.94, [-.1, 0, -.3], under, clip='misc.drag', face=wall)
+    it.do(t, 'misc.hang_1')
+    hangs = t + .5
+    hear(hangs, 'leap', .7, .9)
+    t += 1.2
+    it.do(t, 'misc.admire')
+    t += 2.6
+    stands = [-2.1, 0, .85]
+    before = [stands[0] + 1.15, 0, stands[2] - .4]                                                 # so that one sees both their faces
+    t = it.go(t, 3.0, [-.45, 0, .8], before, clip='misc.carry', face=stands)
+    it.do(t, 'misc.give')
+    lays = t + .5
+    hear(lays, 'give', .8, 1.4)
+    f = math.radians(it.yaw)
+    ground = [before[0] - math.sin(f) * .55, .03, before[2] - math.cos(f) * .55]
+    it.do(t + 1.8, IDLE)
+    hung = Actor(under, wall, mob='stocking_stoat', variant='green', animation='misc.hung')
+    hung.key(gone_in, hidden=True).key(hangs, hidden=False)
 
-    # somebody who has been standing about, and cannot believe it
-    who = person('scene_traveler', [-3.2, 0, -3.3], 110)
-    who.do(0, IDLE).do(4.6, IDLE).do(5.2, 'misc.look', yaw=toward(who.at, under)).stay(6.6)
-    who.go(6.6, 8.0, [-3.75, 0, -2.6], stand, legs=W, face=toward(stand, [.4, 0, 0]), then='misc.look')
-    who.do(10.4, IDLE, yaw=toward(stand, shelf)).key(10.9, at=stand, yaw=toward(stand, shelf))
-    who.do(15.6, 'misc.laugh').do(18.0, 'misc.bent').do(24.4, 'misc.bent', yaw=toward(stand, [.6, 0, -.4])).do(30.2, 'misc.bent', yaw=toward(stand, near))
-    who.do(31.8, 'misc.take').do(34.2, 'misc.take', offset=2.39)
-    lip, palm = [stand[0] + .7, .1, stand[2] + .58], [stand[0] + .48, 1.0, stand[2] + .4]
-    candy = arc('scene_sweet', lip, lip, 30.86, 32.35, high=0, scale=1)
-    held = arc('scene_sweet', lip, palm, 32.35, 33.1, high=.12, scale=1)
-    for t in (33.2, 35.0):
-        held.key(t, at=palm, yaw=0)
-    held.head['end'] = 35.0
-    write('stocking_stoat', 35, [block('spruce_planks', [-5, -1, -4], [9, 1, 6]), block('spruce_planks', [-5, 0, 2], [9, 3, 1]), block('frostbound:red_gift_block', [-3, 0, 0]), block('frostbound:green_stocking', [-1, 1, 1])],
-          [it, hung, who, candy, held], bits(rng, 10, [-2, .7, .5], 10.95, ['cfa956', 'a2342e'], long=.5),
-          cues('stocking_stoat', sniff=[(2.5 + .45 * k, 1.4) for k in range(3)], leap=[(4.35, 1.2), (22.95, .9)], hop=[(7.2 + .6 * k, 1) for k in range(6)], bump=[(10.75, 1.2)],
-               lost=[(5.5, 1.1), (12.3, 1.1), (13.0, .9), (13.7, 1.2)], out=[(15.9, 1.3), (18.2, 1.1)], give=[(31.2, 1.4)]))
+    who = Actor([-3.0, 0, -2.2], -60, player=True, skin='teal')
+    who.go(.3, 3.2, [-2.7, 0, -.6], stands, face=[.6, 0, -.2])
+    who.look(0, it)
+    who.turn(gone_in + 1.2, gone_in + 1.7, [.8, 0, .2]).turn(bump + .3, bump + .8, shelf)
+    for a, b in ((wrong + .75, .32), (wrong + 1.3, .3), (wrong + 1.85, .9)):                 # doubled up with laughter: that is what it has noticed
+        who.put(a, crouch=True).put(a + b, crouch=False)
+    who.turn(hangs - 1.4, hangs - .8, under)
+    takes = lays + .85
+    who.put(lays + .15, crouch=True).put(takes + .2, crouch=False)
+    sweet = Actor(ground, it.yaw + 90, mob='scene_sweet', animation=IDLE, start=round(lays, 3))
+    sweet.key(takes - .1, at=ground).key(takes + .05, at=[(ground[0] + stands[0]) / 2, .75, (ground[2] + stands[2]) / 2]).key(takes + .1, held_by={'actor': 1, 'bone': 'hand_r', 'offset': [0, -.05, -.1]})
+    who.look(takes + .3, [stands[0] + .5, 1.0, stands[2] + .2]).look(takes + .7, it)
+    s.data['duration'] = round(takes + 1.4, 2)
+    s.data['shots'] = [{'from': 0, 'to': round(hops + 1.2, 2)}, {'from': round(hops + 1.2, 2), 'to': round(hangs - 1.6, 2)}, {'from': round(hangs - 1.6, 2), 'to': s.data['duration']}]
+    s.write(it, who, hung, sweet)
 
 
 # ------------------------------------------------------------------------------------------------------ the nutcracker
 def nutcracker():
+    s = Stage('rimecracker', 21, {'yaw': -20, 'pitch': 14, 'zoom': 1.1}, [
+        ('snow_block', [-7, -1, -3], [14, 1, 7]), ('packed_ice', [3, 0, 3], [2, 1, 1]), ('packed_ice', [4, 1, 3], [1, 1, 1]), ('spruce_log', [-3, 0, 3], [1, 4, 1]), ('spruce_leaves', [-4, 2, 3], [1, 1, 1]), ('spruce_leaves', [-2, 2, 3], [1, 1, 1]),
+        ('spruce_leaves', [-3, 4, 3], [1, 1, 1]), ('frostbound:frostbell', [1, 0, 3], [1, 1, 1], {'solid': False}), ('snow', [-6, 0, 2], [1, 1, 1], {'solid': False}), ('snow', [5, 0, 2], [1, 1, 1], {'solid': False})])
     rng = random.Random(9)
     ICE = ['bcd3da', '9dbcc6', 'd8e6e8']
-    start, near = [-2.4, 0, 0], [-.05, 0, 0]
-    it = Actor(start, -90, mob='rimecracker', animation=IDLE, hand='bite')
-    it.do(0, IDLE).do(2.6, 'attack.raise').go(3.8, 5.8, [-1.2, 0, .12], near, clip='attack.gape', then='attack.gape', face=-90)
-    it.do(6.0, 'attack.catch', item='minecraft:iron_sword').do(6.8, 'misc.hold').do(8.8, 'attack.chop').do(10.3, 'misc.hold').do(12.3, 'misc.pulled').key(12.42, item=None)
-    it.do(14.5, 'attack.shut').do(15.5, 'attack.crack').do(16.2, 'attack.shut', offset=.2).do(17.1, 'attack.crack').key(17.3, hidden=True)
+    SWORD = 'minecraft:iron_sword'
+    hear = lambda at, name, volume=1.0, pitch=1.0: s.hear(at, 'rimecracker.' + name, volume, pitch)
+    clip = lambda name: 'misc.two_off+' + name
 
-    a = person('scene_traveler', [4.4, 0, 1.9], 100)
-    a.head |= dict(item='minecraft:iron_sword', hand='hand_r')
-    at = [1.6, 0, 0]
-    a.go(0, 2.3, [3.0, 0, .9], at, legs=W, face=90, then=IDLE)
-    a.do(3.0, 'misc.ready').do(3.5, 'misc.guard').do(5.1, 'misc.guard').do(5.68, 'misc.strike').key(6.0, item=None)
-    a.do(6.08, 'misc.tug').do(9.08, 'misc.tug').do(9.76, 'misc.reel')
-    a.key(10.2, at=[1.95, 0, .05], yaw=90).stay(11.06).do(11.06, IDLE).do(12.3, 'misc.grab').key(12.72, item='minecraft:iron_sword')
-    a.go(13.1, 14.0, [1.62, 0, .03], legs=W, clip='misc.guard', then='misc.guard', face=90, turn=False).do(15.12, 'misc.hit').do(16.02, 'misc.guard').do(16.72, 'misc.hit').do(17.62, 'misc.lower').do(18.32, IDLE)
-    a.do(22.4, 'misc.bow').do(24.2, IDLE)
+    def splinters(t, at, n, up, wide, size):
+        for _ in range(n):
+            s.puff(t + rng.uniform(0, .05), [at[i] + rng.uniform(-.3, .3) * (2 if i == 1 else 1) for i in range(3)], [rng.uniform(-wide, wide), rng.uniform(.2, up), rng.uniform(-wide, wide)], rng.uniform(.5, .9), rng.uniform(*size), rng.choice(ICE), 9)
+    # it is not the first time tonight that somebody has struck him: two pieces of his ice are off
+    it = Actor([-2.7, 0, 0], -90, mob='rimecracker', animation=clip(IDLE), hand='bite')
+    raises = .7
+    it.do(raises, clip('attack.raise'))
+    for k in range(4):
+        hear(raises + .3 * k, 'creak', 1, .6 + .12 * k)
+    gapes = raises + 1.2
+    hear(gapes, 'lever', 1, .7), hear(gapes + .5, 'creak', .8, 1.1)
+    bites = it.go(gapes, 2.33, [-.55, 0, 0], clip=clip('attack.gape'), face=-90)
+    it.do(bites, clip('attack.catch'), item=SWORD)
+    hear(bites, 'seize', 1, .8)
+    it.do(bites + .8, clip('misc.hold'))
+    closer = it.go(bites + 1.0, 2.33, [.35, 0, 0], clip=clip('misc.hold'), face=-90)
+    chops = closer + .1
+    it.do(chops, clip('attack.chop'))
+    hear(chops + .4, 'creak', 1, .8), hear(chops + .95, 'chop', 1, .7)
+    it.do(chops + 1.5, clip('misc.hold'))
+    pulled = chops + 2.0
+    it.do(pulled, clip('misc.pulled'), item=None)
+    hear(pulled, 'lever', 1, .9), hear(pulled + .05, 'spit', .8, .9)
+    splinters(pulled, [.35, 1.2, 0], 5, 1.5, 1, (.05, .09))
+    first, last = pulled + .95, pulled + 1.6
+    it.do(first, hurt=True)
+    s.hear(first, 'rimecracker.hurt')
+    splinters(first, [.75, 1.6, 0], 10, 2, 1.4, (.05, .11))
+    it.do(last, hidden=True)
+    hear(last, 'death'), hear(last, 'thaw', 1, .8)
+    splinters(last, [.35, 1.3, 0], 40, 3, 2.2, (.08, .2))
 
-    b = person('scene_friend', [-4.8, 0, 2.4], 150)
-    hold = [-1.42, 0, 0]
-    b.do(0, IDLE).do(6.0, IDLE).do(6.5, 'misc.look', yaw=toward(b.at, near)).stay(9.2)
-    b.go(9.2, 11.75, [-3.9, 0, 1.2], [-2.7, 0, .25], hold, legs='misc.run', loop=2.5, face=-90, then='misc.lever')
-    b.do(14.15, IDLE).go(14.8, 16.2, [-1.75, 0, -.5], [-1.45, 0, -1.25], legs=W, face=toward([-1.45, 0, -1.25], near)).do(19.0, IDLE).do(22.7, 'misc.bow').do(24.5, IDLE)
+    a = Actor([4.7, 0, 1.2], 80, player=True, skin='teal', item=SWORD)
+    a.go(0, 3.6, [3.4, 0, .6], [2.35, 0, 0], face=90)
+    a.look(0, it)
+    a.put(bites - .1, swing=True).put(bites, item=None)
+    a.go(bites + .35, 2.0, [2.75, 0, .1], back=True, face=90)                                # it is gone, and he comes nearer
+    a.look(bites + .4, [1.2, .9, 0]).look(bites + 1.1, it)
+    a.do(chops + .95, hurt=True)
+    s.hear(chops + .95, 'minecraft:entity.player.hurt')
+    a.put(chops + .97, crouch=True).put(chops + 1.3, crouch=False)
+    a.go(chops + 1.35, 3.0, [3.3, 0, .15], back=True, face=90)
+    a.put(pulled, item=SWORD).look(pulled, [2.6, .9, 0]).look(pulled + .3, it)
+    a.go(pulled + .3, 4.3, [2.5, 0, 0], face=90, soft=.15)
+    a.put(first - .1, swing=True).put(last - .1, swing=True)
 
-    guard = Actor(near, -90, mob='thawed_guard', animation='misc.thanks')
-    guard.do(0, IDLE, hidden=True).key(17.3, animation='misc.thanks', hidden=False).do(26.7, IDLE)
-    blade = arc('minecraft:iron_sword', [.72, 1.6, 0], [1.2, 1.15, -.2], 12.42, 12.72, high=.35, scale=.8)
-    write('rimecracker', 27, [block('snow_block', [-6, -1, -3], [12, 1, 7]), block('packed_ice', [4, 0, 3]), block('blue_ice', [5, 0, 3]), block('packed_ice', [5, 1, 3]), {**block('frostbound:frostbell', [-3, 0, 3]), 'solid': False}, {**block('frostbound:frostbell', [2, 0, 3]), 'solid': False}],
-          [it, a, b, guard, blade], bits(rng, 14, [.35, 1.7, 0], 15.52, ICE) + bits(rng, 8, [.35, 1.7, 0], 17.12, ICE) + bits(rng, 42, [-.05, 1.1, 0], 17.24, ICE, up=3.4, wide=2.4, size=(.08, .2), long=1.1, spread=.4),
-          cues('rimecracker', creak=[(2.6 + .3 * k, .6 + .12 * k) for k in range(4)] + [(4.3, 1.1), (5.3, 1.1), (9.2, .8)], seize=[(6.0, .8)], chop=[(9.76, .7)], lever=[(12.3, .9)], spit=[(12.42, .9)], snap=[(14.5, .8), (16.2, .9)],
-               crack=[(15.5, .8), (17.12, .6), (21.0, 1.5)], thaw=[(17.3, .8)]))
+    b = Actor([-4.7, 0, 2.2], -60, player=True, skin='orange')
+    b.look(0, it)
+    comes = pulled - 1.35
+    b.go(comes, 4.6, [-3.4, 0, 1.4], [-1.7, 0, .3], [-.85, 0, 0], face=-90)
+    b.put(pulled - .1, swing=True)
+    b.go(last + .7, 2.6, [-1.3, 0, .9], [-.6, 0, 1.75], [.5, 0, 1.9], [1.25, 0, 1.75], face=[.7, 0, 0])
+
+    # the one who has stood in it
+    guard = Actor([.35, 0, 0], -90, mob='thawed_guard', animation='misc.thanks', start=round(last, 3))
+    guard.do(last)
+    b.look(last + .1, guard), a.look(last + .1, guard)
+    hear(last + 3.7, 'crack', 1, 1.5)
+    half = last + 6.3
+    nut = Actor([1.05, 1.0, 0], 0, item='frostbound:walnut_halves', scale=.45, start=round(half, 3))
+    at, v = [1.05, 1.0, 0], [.08, .12, 0]
+    for k in range(1, 9):                                                                     # an item of the game: thrown, and drawn to whoever is near enough
+        at = [at[i] + v[i] for i in range(3)]
+        v = [v[0] * .98, (v[1] - .04) * .98, 0]
+        nut.key(half + k * TICK, at=at, yaw=9 * k)
+    nut.key(half + .6, at=[2.35, .9, 0], yaw=130).key(half + .65, held_by={'actor': 1, 'bone': 'hand_l', 'offset': [0, -.05, -.1]}, yaw=130)
+    s.hear(half + .6, 'minecraft:entity.item.pickup', .3, 1.6)
+    a.look(half + .7, [2.2, .9, -.4]).look(half + 1.3, guard)
+    a.put(last + .9, item=None)                                                               # nobody needs that any more
+    for one, late in ((a, 0), (b, .3)):
+        one.put(last + 7.6 + late, crouch=True).put(last + 8.1 + late, crouch=False)
+    goes = last + 9.4
+    guard.do(goes, 'misc.march').key(goes + .75, at=guard.at, yaw=-270)
+    ends = goes + .75 + 4.3 / 2.2
+    guard.key(ends, at=[-3.95, 0, 0], yaw=-270).key(ends + .02, hidden=True)
+    for k in range(int((ends - goes) / .4)):
+        hear(goes + .4 * k, 'march', .6)
+    for _ in range(64 - len(s.particles)):
+        s.puff(ends - .05 + rng.uniform(0, .1), [-3.95 + rng.uniform(-.3, .3), 1.3 + rng.uniform(-.9, .9), rng.uniform(-.3, .3)], [rng.uniform(-.5, .5), rng.uniform(-.5, .3), rng.uniform(-.5, .5)], .9, .07, 'eef4f6')
+    s.data['duration'] = round(ends + 1.3, 2)
+    s.data['shots'] = [{'from': 0, 'to': round(comes - .3, 2)}, {'from': round(comes - .3, 2), 'to': round(last + 4.4, 2)}, {'from': round(last + 4.4, 2), 'to': round(goes - .1, 2)}, {'from': round(goes - .1, 2), 'to': s.data['duration']}]
+    s.write(it, a, b, guard, nut)
 
 
 # ------------------------------------------------------------------------------------------------------ the sheep
 def sheep():
-    it = Actor([-3.2, 0, 1.2], -100, mob='cloud_sheep', animation=IDLE)
-    it.go(0, 3.0, [-1.8, 0, .9], [-.3, 0, .1], face=-62)
-    it.do(4.0, 'misc.graze').do(7.4, 'misc.swell').do(9.8, 'misc.rise').stay(10.1)
-
-    def ease(u): return u * u * (3 - 2 * u)
+    s = Stage('cloud_sheep', 19.4, {'yaw': -22, 'pitch': 13, 'zoom': 1.12}, [
+        ('frostbound:cloud_block', [-5, -1, -3], [10, 1, 7]), ('frostbound:cotton_candy_cloud_pink', [1, 0, 3], [3, 1, 1]), ('frostbound:cotton_candy_cloud_pink', [2, 1, 3], [1, 1, 1]), ('frostbound:cloud_block', [-4, 0, 3], [2, 1, 1]),
+        ('frostbound:mint_tuft', [-2, 0, 2], [1, 1, 1], {'solid': False})])
+    rng = random.Random(3)
+    hear = lambda at, name, volume=.8, pitch=1.0: s.hear(at, 'cloud_sheep.' + name, volume, pitch)
+    place = [-.2, 0, .3]
+    it = Actor([-3.1, 0, 1.4], -70, mob='cloud_sheep', animation=IDLE)
+    grazes = it.go(0, 2.3, [-1.6, 0, 1.0], place, face=-62)
+    it.do(grazes, 'misc.graze')
+    for k, pitch in enumerate((.9, 1.0, .85)):
+        hear(grazes + .5 + k, 'graze', .8, pitch)
+    swells = grazes + 3.4
+    it.do(swells, 'misc.swell')
+    hear(swells + .5, 'rumble', .7, 1.7), hear(swells + 1.7, 'rumble', .7, 1.4)
+    rises = swells + 2.4
+    it.do(rises, 'misc.rise').do(rises + .3)
+    hear(rises + .3, 'rise', .8, 1.2)
     for k in range(1, 21):                                                                    # as CloudSheep.hover does it
-        it.key(10.1 + .1 * k, at=[it.at[0], 2.2 * ease(k / 20), it.at[2]], yaw=-62)
-    it.do(12.4, 'misc.rain').stay(15.2)
+        it.key(rises + .3 + .1 * k, at=[place[0], 2.2 * ease(k / 20), place[2]], yaw=-62)
+    rains = rises + 2.6
+    it.do(rains, 'misc.rain').do(rains + 2.8)
     for k in range(1, 15):
-        it.key(15.2 + .1 * k, at=[it.at[0], 2.2 * (1 - ease(k / 14)), it.at[2]], yaw=-62)
-    it.do(16.8, 'misc.landed').do(19.4, 'misc.idle_small')
+        it.key(rains + 2.8 + .1 * k, at=[place[0], 2.2 * (1 - ease(k / 14)), place[2]], yaw=-62)
+    lands = rains + 4.4
+    it.do(lands, 'misc.landed').do(lands + 2.6, 'misc.idle_small')
+    hear(lands, 'landed', .8, 1.3)
+    for k in range(8):
+        hear(rains + .2 + .5 * k, 'rain', .5, 1.3)
 
-    who = person('scene_traveler', [4.0, 0, -2.0], -40)
-    stand, below = [1.75, 0, -.45], [.42, 0, -.1]
-    who.do(0, IDLE).do(4.4, IDLE).do(4.9, IDLE, yaw=toward(who.at, [-.3, 0, .1])).stay(6.2)
-    who.go(6.2, 8.4, [3.1, 0, -1.6], stand, legs=W, face=toward(stand, [-.3, 0, .1]))
-    who.do(10.6, 'misc.up').do(11.3, 'misc.gaze').stay(12.5)
-    who.do(12.5, 'misc.gaze').do(13.3, 'misc.palm').do(14.5, 'misc.soaked').do(16.9, IDLE).do(17.5, 'misc.laugh').do(19.9, 'misc.bent')
-    write('cloud_sheep', 21.4, [block('frostbound:cloud_block', [-5, -1, -3], [6, 1, 7]), block('frostbound:cloud_block', [1, -1, -3], [4, 1, 5]), block('frostbound:cotton_candy_cloud_pink', [1, -1, 2], [4, 1, 2]), block('frostbound:cotton_candy_cloud_pink', [2, 0, 3], [3, 1, 1])],
-          [it, who], sounds=cues('cloud_sheep', graze=[(4.6, .9), (5.6, 1), (6.6, .9)], rumble=[(7.9, 1.7), (9.1, 1.4)], rise=[(10.1, 1.2)], rain=[(12.6 + .5 * k, 1.3) for k in range(8)], landed=[(16.8, 1.3)]))
+    who = Actor([3.4, 0, -1.1], 90, player=True, skin='purple')
+    stands, below = [1.75, 0, -.35], [.1, 0, .05]
+    who.go(swells - 1.4, 2.6, [2.6, 0, -.8], stands, face=place)
+    who.look(0, it)
+    steps = rises + 1.5
+    under = who.go(steps, 2.2, below, face=place)                                             # what is that? One has to have a look at it from below
+    who.look(steps + .3, [below[0] - .3, 3.0, below[2] + .3])
+    wet = rains + .75
+    who.look(wet, [below[0] + .5, 0, below[2] - .6]).put(wet, crouch=True).put(wet + .45, crouch=False)
+    who.go(wet + .5, 4.6, [1.2, 0, -.5], [2.2, 0, -.7], face=place, soft=.15)
+    dry = wet + 1.35
+    for k in range(7):                                                                        # and shakes the water off
+        who.put(dry + .11 * k, lookYaw=(-38, 38)[k % 2] * (1 - k / 9), lookPitch=14)
+    who.look(dry + .8, it)
+    for a, b in ((lands + 1.9, .3), (lands + 2.4, .3)):
+        who.put(a, crouch=True).put(a + b, crouch=False)
+    for k in range(24):                                                                       # he drips for quite a while
+        t = wet + .2 + .16 * k
+        at, _ = who.where(t)
+        s.puff(t, [at[0] + rng.uniform(-.28, .28), rng.uniform(.8, 1.7), at[2] + rng.uniform(-.28, .28)], [0, 0, 0], .42, .045, '8fb8c9', 9)
+    # what falls out of its belly: hardest at first, and it ends where it lands
+    long = .36
+    for k in range(44):
+        t = t0 = rains + .2 + rng.uniform(0, long)
+        keys, first = [], None
+        while t + long < rains + 3.9:
+            at, _ = it.where(t)
+            x, z = at[0] + max(-.62, min(.62, rng.gauss(0, .3))), at[2] + max(-.62, min(.62, rng.gauss(0, .3)))
+            here, _ = who.where(t + long)
+            floor = 1.75 if math.hypot(x - here[0], z - here[2]) < .3 else 0
+            top = at[1] + .3
+            if top - floor > .5 and (t < rains + 3.2 or k % 2):
+                a, b = dict(zip(('from', 'to'), ([x, top, z], [x, top - .3, z]))), dict(zip(('from', 'to'), ([x, floor + .28, z], [x, floor, z])))
+                a, b = ({n: [round(v, 3) for v in p] for n, p in q.items()} for q in (a, b))
+                keys += [dict(t=round(t, 3), **a, width=.05), dict(t=round(t + long, 3), **b, width=.05), dict(t=round(t + long + .001, 3), **b, width=0)]
+                first = first or a
+            t += long + .02
+        if keys:
+            s.strips.append({**first, 'width': 0, 'color': '86b2c6e0', 'start': round(t0 - .01, 3), 'end': round(keys[-1]['t'], 3), 'keys': keys})
+    for k in range(36):
+        t = rains + .6 + .09 * k
+        s.puff(t, [place[0] + rng.uniform(-.6, .6), .04, place[2] + rng.uniform(-.6, .6)], [rng.uniform(-.7, .7), 1.1, rng.uniform(-.7, .7)], .2, .04, 'a5c8d6', 9)
+    sugar = Actor([place[0] + .75, .16, place[2] - .5], 20, item='minecraft:sugar', scale=.45, start=round(rains + 3.0, 3))
+    sugar.key(rains + 3.0, at=[place[0], 1.9, place[2]]).key(rains + 3.2, at=[place[0] + .3, 1.7, place[2] - .2]).key(rains + 3.4, at=[place[0] + .55, 1.1, place[2] - .35]).key(rains + 3.6, at=[place[0] + .75, .16, place[2] - .5])
+    # and the sugar is his
+    there = who.go(lands + 2.9, 2.0, [1.75, 0, -.75], face=place)
+    sugar.key(there, at=[place[0] + .75, .16, place[2] - .5]).key(there + .12, at=[1.35, .7, -.5]).key(there + .15, held_by={'actor': 1, 'bone': 'hand_l', 'offset': [0, -.05, -.1]})
+    s.hear(there + .1, 'minecraft:entity.item.pickup', .3, 1.6)
+    who.look(there - .5, [place[0] + .75, .1, place[2] - .5]).look(there + .5, it)
+    s.data['duration'] = round(there + 1.5, 2)
+    s.data['shots'] = [{'from': 0, 'to': round(swells - .1, 2)}, {'from': round(swells - .1, 2), 'to': round(rains + 3.0, 2)}, {'from': round(rains + 3.0, 2), 'to': s.data['duration']}]
+    s.write(it, who, sugar)
 
 
 # ------------------------------------------------------------------------------------------------------ the ray
+def covers(ray, yaw, at, more):
+    """Thunderray.covers"""
+    f = math.radians(yaw)
+    x, z = at[0] - ray[0], at[2] - ray[2]
+    ahead, side = -math.sin(f) * x - math.cos(f) * z, abs(-math.cos(f) * x + math.sin(f) * z)
+    return side < .6 + more and -1 - more < ahead < 1.95 + more or side < 1.35 + more and abs(ahead) < .9 + more or side < 2.5 + more and abs(ahead) < .65 + more or side < .2 + more and -3.8 - more < ahead < 0
+
+
 def ray():
-    rng = random.Random(4)
+    s = Stage('thunderray', 20, {'yaw': -30, 'pitch': 30, 'zoom': 1.1}, [])
     C = [.5, 0, .5]                                                                           # the middle of the bowl
-    BELOW, RAINS = -4.6 - .4, 7.4
-    under = lambda x, z: [x, BELOW, z]
-    it = Actor(under(5.5, 4.5), 90, mob='thunderray', animation='attack.shadow')
-    shade = Actor([5.0, .02, 3.6], 90, mob='scene_shadow', animation=IDLE)
-    who = person('scene_traveler', [-6.3, 0, -3.6], -60)
+    hear = lambda at, name, volume=1.0, pitch=1.0: s.hear(at, 'thunderray.' + name, volume, pitch)
+    rng = random.Random(4)
+    shows = 1.7                                                                               # it has felt somebody's steps
+    rains = shows + 3.0
+    shade = Actor([4.2, .03, 1.4], 40, mob='scene_shadow', animation=IDLE)
+    shade.go(0, 5.0, [3.4, .03, 3.2], [.6, .03, 4.0], [-1.7, .03, 2.8], [-1.3, .03, 1.0], [C[0], .03, C[2]], soft=.5)
+    shade.do(rains).key(rains + .9, scale=.5, at=shade.at, yaw=shade.yaw).key(rains + 1.1, scale=.001, at=shade.at, yaw=shade.yaw)
+    legs = dict(while_moving='misc.walk', distance_per_loop=1.7)
+    who = Actor([-3.9, 0, -2.0], -60, mob='scene_traveler', scale=.94, animation=IDLE)
+    t = who.go(0, 2.7, [-2.0, 0, -1.2], [C[0], 0, C[2]], face=-150, **legs)
+    who.do(t, 'misc.startle', while_moving=None).do(t + .6, 'misc.watch')
+    for k in range(4):
+        hear(shows + .75 * k, 'thunder', .8 if k < 3 else 1, .7 if k < 3 else .55)
+    s.ring(shows + 1.7, rains + .5, C, 3.4, 'b9c7d6')
 
-    # it circles, somebody comes, it has felt their steps
-    way = [[3.2, 0, 4.2], [-.6, 0, 4.0], [-3.2, 0, 1.6], [-2.4, 0, -1.4], [.2, 0, -.9], [C[0], 0, C[2]]]
-    shade.do(0, IDLE, scale=.001).key(.7, scale=1, at=shade.at, yaw=90)
-    shade.go(.7, 5.4, *[[x, .02, z] for x, _, z in way], soft=.5)
-    it.go(.7, 5.4, *[under(x, z) for x, _, z in way], clip='attack.shadow', then='attack.shadow', soft=.5)
-    first = [-.9, 0, -.4]
-    who.go(0, 3.0, [-4.4, 0, -2.6], [-2.6, 0, -1.2], first, legs=W, face=-60)
-    who.do(3.5, 'misc.startle', yaw=toward(first, [-2.8, 0, .8])).do(4.1, 'misc.watch')
-    who.go(4.7, 5.7, [-.2, 0, .1], [C[0], 0, C[2]], legs=W, clip='misc.watch', then='misc.watch', face=-90)
-    it.stay(RAINS)
     # the ground rains away from under them, from outside to inside
-    who.do(7.3, 'misc.watch').do(RAINS + .1, 'misc.totter')
-    shade.stay(RAINS).key(RAINS + .9, scale=.45, at=shade.at, yaw=shade.yaw).key(RAINS + 1.25, scale=.001, at=shade.at, yaw=shade.yaw)
-    it.go(RAINS, 9.6, [C[0], -2.2, C[2]], clip='attack.rain', then='attack.rain', turn=False)
-    who.do(8.9, 'misc.drop')
-    for k in range(1, 8):
-        u = k / 7
-        who.key(8.9 + .7 * u, at=[C[0], -1.62 * u ** 2, C[2] + .12 * u], yaw=-90)
     cloud = Actor(C, 180, mob='scene_cloud', animation=IDLE)
-    cloud.do(0, IDLE).do(RAINS, 'misc.rain')
+    cloud.do(rains, 'misc.rain')
+    who.do(rains + .15, 'misc.totter')
+    for k in range(3):
+        hear(rains + .6 * k, 'pour', .9, 1.1)
+    for k in range(26):
+        a, r = rng.uniform(0, 6.3), rng.uniform(1.2, 3.2)
+        s.puff(rains + .04 * k, [C[0] + math.cos(a) * r, -.2, C[2] + math.sin(a) * r], [0, -.3, 0], .55, .06, rng.choice(['a9c3d0', 'c9dae3']), 7)
+    falls = rains + 1.25
+    who.do(falls, 'misc.drop')
+    for k in range(1, 9):
+        who.key(falls + k * TICK, at=[C[0], -16 * (k * TICK) ** 2, C[2]], yaw=who.yaw)
+    sits = falls + .4
+    it = Actor([C[0], -5.6, C[2]], shade.yaw, mob='thunderray', animation='attack.rain', hidden=True)
+    y = -5.6
+    for k in range(round((sits - rains) / TICK)):
+        y = min(-2.98, y + (.12 if k < 30 else .3))
+        if k % 2:
+            it.key(rains + (k + 1) * TICK, at=[C[0], y, C[2]], yaw=it.yaw, **({'hidden': False} if y > -4 and it.head.pop('unseen', 1) else {}))
 
-    # it weighs up who that is; then up, once round, and down where there is ground
-    ride = [(9.6, C[0], -2.2, C[2], it.yaw)]
-    for k in range(1, 12):
-        ride.append((9.6 + .1 * k, C[0], -2.2 + .05 * math.sin(k * 1.4), C[2], it.yaw))
-    R, y0, turned = 3.6, it.yaw, ride[-1][0]
-    first_yaw = -90
-    for k in range(1, 13):
-        u = k / 12
-        s = u * u * (3 - 2 * u)
-        ride.append((turned + .1 * k, C[0], -2.2 + 4.6 * s, C[2], y0 + ((first_yaw - y0 + 180) % 360 - 180) * s))
-    t = ride[-1][0]
-    for k in range(1, 43):                                                                    # a curve that opens, goes round and closes again
-        u = k / 42
-        a, r = -math.pi / 2 + u * 2.3 * math.pi, R * min(1, u * 3.4)
-        ride.append((t + .1 * k, C[0] + math.cos(a) * r + 0, 2.4 + .2 * math.sin(k * .2), C[2] + math.sin(a) * r, None))
-    t = ride[-1][0]
-    shore, a0 = [-4.6, .38, .9], ride[-1]
-    for k in range(1, 15):
-        u = k / 14
-        s = u * u * (3 - 2 * u)
-        ride.append((t + .1 * k, a0[1] + (shore[0] - a0[1]) * s, a0[2] + (shore[1] - a0[2]) * s, a0[3] + (shore[2] - a0[3]) * s - 1.0 * math.sin(math.pi * u), None))
-    lands = ride[-1][0]
-    it.key(9.6, animation='attack.carry')
-    who.do(9.6, 'misc.sit')
-    yaw = it.yaw
-    does = {12: 'misc.peer', 36: 'misc.pay', 52: 'misc.sit'}
-    for i, (t, x, y, z, w) in enumerate(ride[1:], 1):
-        if w is None:
-            nx, nz = (ride[i + 1][1], ride[i + 1][3]) if i + 1 < len(ride) else (x + x - ride[i - 1][1], z + z - ride[i - 1][3])
-            if math.hypot(nx - x, nz - z) > .015:
-                w = toward([x, 0, z], [nx, 0, nz])
-            else:
-                w = yaw
-        d = (w - yaw + 180) % 360 - 180
-        yaw += max(-14, min(14, d))
-        it.key(t, at=[x, y, z], yaw=yaw)
+    # it weighs up who that is; then up, once round, and down where there is ground: Thunderray.carry, tick by tick
+    WEIGHS, RISES, ROUND, R, HOVER = 22, 24, 84, 4, 2.2
+    at, yaw, pitch, turned, shore = [C[0], y, C[2]], it.yaw, 0, math.pi * 1.25, [5.5, 0, .5]
+    middle = [C[0], HOVER, C[2]]
+
+    def glide(to, fastest):
+        nonlocal at, yaw, pitch
+        way = [q - p for p, q in zip(at, to)]
+        far = math.hypot(*way)
+        v = [w * min(1, fastest / far) if far > 1e-3 else 0 for w in way]
+        at = [p + q for p, q in zip(at, v)]
+        if v[0] ** 2 + v[2] ** 2 > .0009:
+            yaw += max(-12, min(12, near(0, toward([0, 0, 0], v) - yaw)))
+        pitch += max(-4, min(4, max(-40, min(40, -v[1] * 90)) - pitch))
+
+    def shown(t, **more):
+        it.key(t, at=at, yaw=yaw, pitch=round(pitch, 1), **more)
+
+    def seated(t, **more):
         f = math.radians(yaw)
-        who.key(t, at=[x + math.sin(f) * .12, y + .58, z + math.cos(f) * .12], yaw=yaw, **({'animation': does[i]} if i in does else {}))
-    it.do(lands, 'attack.set_down')
-    off = [it.at[0] + .1, 0, it.at[2] - 1.75]
-    who.do(lands + .3, 'misc.off')
+        who.key(t, at=[at[0] + math.sin(f) * .2, at[1] + .58, at[2] + math.cos(f) * .2], yaw=yaw, **more)
+    shown(sits, animation='attack.carry')
+    seated(sits, animation='misc.sit')
+    hear(sits, 'catch', 1, .8)
+    does = {WEIGHS + RISES - 6: dict(animation='misc.peer'), WEIGHS + RISES + 26: dict(animation='misc.startle', hurt=True), WEIGHS + RISES + 38: dict(animation='misc.pay'), WEIGHS + RISES + 72: dict(animation='misc.sit')}
+    t0, k = sits, 0
+    while True:
+        k += 1
+        t = k - WEIGHS - RISES
+        if k <= WEIGHS:
+            at[1] += .02 if k % 8 < 4 else -.02
+        elif t < 0:
+            glide(middle, min(.42, .06 + .03 * (k - WEIGHS)))
+        elif t < ROUND:
+            part = t / ROUND
+            a, r = turned + part * math.pi * 2, R * min(1, part * 5)
+            glide([middle[0] + math.cos(a) * r, middle[1] + math.sin(t * .2) * .2, middle[2] + math.sin(a) * r], .75)
+        else:
+            to = [shore[0], .4, shore[2]]
+            glide(to, max(.1, min(.5, math.dist(at, to) * .16)))
+            if math.dist(at, to) ** 2 < .4:
+                break
+        if k % 2 == 0 or k in does:
+            shown(t0 + k * TICK), seated(t0 + k * TICK, **does.get(k, {}))
+    shock, pays = t0 + (WEIGHS + RISES + 26) * TICK, t0 + (WEIGHS + RISES + 38) * TICK
+    hear(shock, 'shock', .9, 1.3), hear(pays + .8, 'fare', 1, 1.2)
+    here, _ = who.where(shock)
+    for _ in range(14):
+        s.puff(shock + rng.uniform(0, .12), [here[i] + rng.uniform(-.35, .35) + (.5 if i == 1 else 0) for i in range(3)], [rng.uniform(-1.6, 1.6), rng.uniform(-.4, 1.6), rng.uniform(-1.6, 1.6)], .3, .05, rng.choice(['fff2b8', 'cfe6f2']))
+    coin = Actor(here, 0, item='minecraft:gold_nugget', scale=.4, start=round(pays + .1, 3), end=round(pays + .8, 3))
+    coin.key(pays + .1, held_by={'actor': 3, 'bone': 'arm_r', 'offset': [0, -.62, -.12]})
+
+    down = t0 + k * TICK
+    shown(down, animation='attack.set_down'), seated(down, animation='misc.sit')
+    for k in range(1, 13):
+        glide([shore[0], .1, shore[2]], .12)
+        if k % 2 == 0:
+            shown(down + k * TICK), seated(down + k * TICK)
+    off = down + .6
+    free = [[math.floor(at[0]) + .5 + x, 0, math.floor(at[2]) + .5 + z] for x in range(-4, 5) for z in range(-4, 5)]
+    f = math.radians(yaw)
+    left = lambda p: -math.cos(f) * (p[0] - at[0]) + math.sin(f) * (p[2] - at[2])
+    free = [p for p in free if not covers(at, yaw, p, .4) and math.hypot(p[0] - C[0], p[2] - C[2]) >= 4.4 and -6 < p[0] < 9 and -6 < p[2] < 7]
+    to = min(free, key=lambda p: math.hypot(p[0] - at[0], p[2] - at[2]) + (.6 if left(p) < 0 else 0))
+    print('set down at', [round(v, 2) for v in at], 'yaw', round(yaw), '-> beside it at', to)
     a = who.at
-    for k in range(1, 8):
-        u = k / 7
-        who.key(lands + .3 + .7 * u, at=[a[0] + (off[0] - a[0]) * u, a[1] * (1 - u * u) + .5 * u * (1 - u), a[2] + (off[2] - a[2]) * u], yaw=who.yaw)
-    who.do(lands + 1.0, IDLE).key(lands + 1.5, at=off, yaw=toward(off, it.at))
-    leaves = lands + 1.0
-    it.go(leaves, leaves + 3.0, [-3.4, .6, 2.6], [-.9, .2, 4.2], [2.0, -2.0, 4.6], [3.6, -5.2, 3.6], clip=IDLE, then=IDLE)
-    who.do(lands + 2.0, 'misc.wave').do(lands + 3.8, IDLE)
-    back = RAINS + 10.0
-    puffs = bits(rng, 30, [.9, .1, 4.4], leaves + 1.75, ['f3f6f9', 'dfe6ee'], up=1.6, wide=1.4, size=(.1, .24), long=1, spread=.9) + bits(rng, 26, [.5, .1, .5], RAINS + .2, ['a9c3d0', 'dfe6ee'], up=.8, wide=1.0, long=1.6, spread=1.6)
-    layers = []
+    who.do(off, 'misc.off')
+    high, up, goes, far = .58, .36, 1, 0
+    for k in range(1, 12):
+        far += goes / 6.78
+        goes *= .91
+        high = max(0, high + up)
+        up = (up - .08) * .98
+        who.key(off + k * TICK, at=[a[0] + (to[0] - a[0]) * min(1, far), high, a[2] + (to[2] - a[2]) * min(1, far)], yaw=who.yaw)
+    who.do(off + .75, IDLE).key(off + 1.25, at=who.at, yaw=toward(who.at, at))
+
+    # a coin is a coin: it goes down again and lets them be
+    dives = down + 1.0
+    glide([shore[0], .1, shore[2]], .12)
+    shown(dives, animation=IDLE)
+    v, high = 0, at[1]
+    for k in range(1, 40):
+        v = max(-.26, v - .016)
+        f = math.radians(yaw)
+        at = [at[0] - math.sin(f) * .17, at[1] + v, at[2] - math.cos(f) * .17]
+        pitch = min(56, pitch + 5)
+        if k % 2 == 0:
+            shown(dives + k * TICK)
+        if k % 2 and at[1] > high - 2.2 and len(s.particles) < 61:
+            for _ in range(2):
+                s.puff(dives + k * TICK, [at[0] + rng.uniform(-.8, .8), .15, at[2] + rng.uniform(-.8, .8)], [rng.uniform(-.3, .3), .35, rng.uniform(-.3, .3)], .7, rng.uniform(.12, .22), 'f3f6f9')
+        if at[1] < high - 3.3:
+            break
+    it.key(dives + (k + 1) * TICK, hidden=True)
+    hear(dives + .7, 'regrow', 1, .6)
+    who.do(dives + .9, 'misc.wave').do(dives + 2.7, IDLE)
+    back = dives + 1.0                                                                        # Cloud.release
+    print('the cloud is owed from', round(back - rains, 2), 'on; props.cloud has to say the same')
+    for k in range(8):
+        hear(back + .4 * k, 'regrow', .5, .9 + .04 * k)
+    s.data['duration'] = end = round(back + 5.2, 1)
+    cuts = [0, round(rains - .2, 2), round(sits + 1.0, 2), round(down - .5, 2), round(back, 2), end]
+    s.data['shots'] = [{'from': a, 'to': b, **view} for a, b, view in zip(cuts, cuts[1:], ({'pitch': 34, 'zoom': 1.05}, {'pitch': 48, 'zoom': 1.35}, {}, {'pitch': 26, 'zoom': 1.3}, {'zoom': 1.3}))]
     hole = {(x, z): min(3, 4 - max(abs(x), abs(z))) for x in range(-3, 4) for z in range(-3, 4) if abs(x) + abs(z) <= 5}
+    # where the blocks that go touch those that stay the picture has seams: a thread of cloud over each of them, before it rains and when everything is whole again
+    for x, z in hole:
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, z + dz) in hole:
+                continue
+            mx, mz = x + .5 + dx / 2, z + .5 + dz / 2
+            for t0, t1 in ((0, rains), (back + 3.9, end)):
+                s.strips.append({'from': [mx - abs(dz) * .5, .012, mz - abs(dx) * .5], 'to': [mx + abs(dz) * .5, .012, mz + abs(dx) * .5], 'flat': True, 'width': .07, 'color': 'f2f5faff', 'start': round(t0, 3), 'end': round(t1, 3)})
     for y in range(4):
-        for z in range(-5, 7):
-            row, x = [], -7
-            while x < 7:
+        for z in range(-6, 7):
+            row, x = [], -6
+            while x < 15:
                 if hole.get((x, z), 0) > y:
                     x += 1
                     continue
                 n = x
-                while n < 7 and hole.get((n, z), 0) <= y:
+                while n < 15 and hole.get((n, z), 0) <= y:
                     n += 1
-                layers.append(block('frostbound:cloud_block', [x, -1 - y, z], [n - x, 1, 1]))
+                s.data['blocks'].append({'block': 'frostbound:cloud_block', 'at': [x, -1 - y, z], 'size': [n - x, 1, 1], 'solid': False})
                 x = n
-    write('thunderray', round(max(lands + 4.6, back + 4.6), 1), layers, [cloud, shade, it, who], puffs,
-          cues('thunderray', thunder=[(RAINS - 3 + .75 * k, .7 if k < 3 else .55) for k in range(4)], pour=[(RAINS + .6 * k, 1.1) for k in range(4)], catch=[(9.6, 1)], fare=[(13.9, 1.2)], regrow=[(back + .4 * k, 1) for k in range(8)]))
+    s.write(cloud, shade, it, who, coin)
 
 
-stoat()
-nutcracker()
-sheep()
-ray()
+if __name__ == '__main__':
+    for name in sys.argv[1:] or ('stoat', 'nutcracker', 'sheep', 'ray'):
+        globals()[name]()

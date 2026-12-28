@@ -271,8 +271,10 @@ def _(g): pass
 
 @gait('geode_tortoise')
 def _(g):
-    pos, speed = walks(1.1, 1.5)
-    for k, leg in enumerate(('hr', 'fr', 'hl', 'fl')): g.turn('leg_' + leg, cos(pos - k * PI / 2) * .6 * speed)
+    pos, speed = walks(2, 3.5)
+    for k, leg in enumerate(('hr', 'fr', 'hl', 'fl')):
+        g.turn('leg_' + leg, cos(pos - k * PI / 2) * .62 * speed)
+        g.lift('leg_' + leg, most(0, sin(pos - k * PI / 2)) * .9 * speed)
     g.turn('body', 0, 0, sin(pos) * .05 * speed)
     g.turn('neck', sin(pos * 2) * .08 * speed)
 
@@ -429,10 +431,10 @@ def _(g):
 
 @gait('bauble_hermit')
 def _(g):
-    pos, speed = walks(1.3, 1.6)
+    pos, speed = walks(2.2, 2)
     for k in range(3):
         phase = pos + k * PI
-        swing = cos(phase) * .35 * speed
+        swing = cos(phase) * .5 * speed
         g.turn('leg_%dr' % k, 0, swing, most(0, sin(phase)) * .45 * speed)
         g.turn('leg_%dl' % k, 0, swing, most(0, sin(phase + PI)) * -.45 * speed)
     g.turn('body', 0, 0, sin(pos) * .05 * speed)
@@ -504,8 +506,10 @@ def _(g):
 
 @gait('trace_hound')
 def _(g):
-    quadruped(g)
-    pos, speed = walks(.6662)
+    pos, speed = walks(.8)
+    twos(g, cos(pos) * 1.05 * speed, ('leg_hr', 1), ('leg_fl', 1), ('leg_hl', -1), ('leg_fr', -1))
+    g.looks()
+    g.lift('root', size(sin(pos)) * .7 * speed)
     for k, leg in enumerate(('hr', 'hl', 'fl', 'fr')): g.turn('shin_' + leg, most(0, sin(pos + k % 2 * PI)) * .9 * speed)
 
 
@@ -545,7 +549,8 @@ def _(g):
 # ------------------------------------------------------------------------------------------------ tinsel, toybox, train
 @gait('lantern_squirrel')
 def _(g):
-    pos, speed = walks(1.1, 1.4)
+    pos, speed = walks(1.3, 1.4)
+    g.lift('root', most(0, sin(pos + .9)) * 1.8 * speed)
     for side in 'rl':
         g.turn('leg_h' + side, sin(pos) * .9 * speed)
         g.turn('leg_f' + side, sin(pos + .5) * -.9 * speed)
@@ -644,17 +649,17 @@ def _(g): quadruped(g)
 
 @gait('sexton_crow')
 def _(g):
-    pos, speed = walks(1.2, 1.4)
-    twos(g, cos(pos) * .8 * speed, ('leg_r', 1), ('leg_l', -1))
-    g.turn('body', 0, 0, sin(pos) * .1 * speed)
-    g.turn('neck', cos(pos * 2) * .16 * speed)
+    pos, speed = walks(2.4, 2.2)
+    twos(g, cos(pos) * .75 * speed, ('leg_r', 1), ('leg_l', -1))
+    g.turn('body', 0, 0, sin(pos) * .08 * speed)
+    g.turn('neck', cos(pos * 2) * .11 * speed)
 
 
 @gait('pallbearers')
 def _(g):
-    pos, speed = walks(.6662, 1.5)
+    pos, speed = walks(1.4, 2.4)
     for k in range(4):
-        twos(g, cos(pos) * .7 * speed, (f'foot_{k}r', 1), (f'foot_{k}l', -1))
+        twos(g, cos(pos) * .72 * speed, (f'foot_{k}r', 1), (f'foot_{k}l', -1))
         g.turn(f'gown_{k}', speed * .06, 0, sin(pos) * .05 * speed)
         g.turn(f'chest_{k}', 0, 0, sin(pos) * .04 * speed)
     g.turn('coffin', 0, 0, sin(pos - .5) * -.025 * speed)
@@ -674,8 +679,8 @@ def _(g):
 
 @gait('rimecracker')
 def _(g):
-    pos, speed = walks(.62, 1.2)
-    twos(g, cos(pos) * speed, ('leg_r', .6), ('leg_l', -.6), ('arm_r', -.2), ('arm_l', .2))
+    pos, speed = walks(1, 2.4)
+    twos(g, cos(pos) * speed, ('leg_r', .5), ('leg_l', -.5), ('arm_r', -.2), ('arm_l', .2))
     g.turn('torso', 0, 0, sin(pos) * .07 * speed)
 
 
@@ -691,6 +696,7 @@ ALWAYS = {'pull_along_duck', 'bog_distiller', 'tonic_toad', 'crookback', 'cane_c
 OFF_ITS_FEET = {'toboggan_penguin': {'misc.' + w for w in ('flop', 'slide', 'rise', 'slip', 'slide_back', 'rise_back', 'bowled')}}
 # But not for these: acts one stands still for and yet begins with a step, or the last hand's breadth to a place that is hopped.
 WALKS_ON = {'wick_mouse': {'misc.sniff'}, 'the_snuffer': {'attack.snuff', 'attack.fling'}, 'fiddle_cricket': {'misc.wait', 'misc.wait_late'}}
+WITHOUT = {'trace_hound': ('attack.run', 'attack.halt'), 'postal_owl': ('misc.fly',)}      # and here a clip moves the legs by itself
 ACT = re.compile(r'Act\.(still|moving|looping)\("([^"]+)",[^;]*?(true|false)?\)')
 
 
@@ -716,6 +722,7 @@ def main():
             acts = {}
             for m in ACT.finditer(text): acts[m.group(2)] = m.group(1) == 'still' or m.group(3) == 'true'
             row['clips'] = [c for c in clips if c not in acts or mob not in EVERY_ACT and not acts[c] or c in WALKS_ON.get(mob, ())]
+        if mob in WITHOUT: row['clips'] = [c for c in row.get('clips', clips) if c not in WITHOUT[mob]]
         out[mob] = row
     longest = max(len(s) for r in out.values() for b in r['bones'].values() for v in b.values() for s in v if isinstance(s, str))
     path = ROOT / 'tools/mobs/wild/gaits.json'

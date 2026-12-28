@@ -9,9 +9,12 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
@@ -22,6 +25,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -41,11 +45,18 @@ public abstract class WildMonster extends Monster implements Performer {
     private final Acts acts = new Acts(this, ACT, repertoire());
     /** Made while the object is: it must not get a value here. */
     private Errand errand;
-    private int restLeft = 20 + random.nextInt(180);
+    private int restLeft = 40;
 
     protected WildMonster(EntityType<? extends WildMonster> type, Level level) {
         super(type, level);
         xpReward = 8;
+    }
+
+    /** Not every fight begins with the same thing. */
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance how, EntitySpawnReason why, @Nullable SpawnGroupData group) {
+        restLeft = 20 + random.nextInt(180);
+        return super.finalizeSpawn(level, how, why, group);
     }
 
     /** Every act it knows, always in the same order. */

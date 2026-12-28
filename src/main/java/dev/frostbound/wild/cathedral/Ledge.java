@@ -4,6 +4,7 @@ import dev.frostbound.tale.CathedralBlocks;
 import dev.frostbound.wild.tinsel.Footing;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.DoubleFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -55,17 +56,23 @@ final class Ledge {
 
     /** Where it is at {@code t} of its leap, 0 to 1. */
     static Vec3 arc(Vec3 from, Vec3 to, double t) {
-        double high = 1.2 + 0.08 * from.distanceTo(to), up = Math.max(from.y, to.y) + high;
+        double up = Math.max(from.y, to.y) + 1.2 + 0.08 * from.distanceTo(to);
         double y = (1 - t) * (1 - t) * from.y + 2 * t * (1 - t) * (2 * up - (from.y + to.y) / 2) + t * t * to.y;
         return new Vec3(from.x + (to.x - from.x) * t, y, from.z + (to.z - from.z) * t);
     }
 
+    /** The same for one that topples over the edge: forward first, only {@code hop} above it, and then down like a stone. */
+    static Vec3 tumble(Vec3 from, Vec3 to, double t, double hop) {
+        double drop = Math.max(0, from.y - to.y), push = 2 * (hop + Math.sqrt(hop * hop + hop * drop)), along = t * (2 - t);
+        return new Vec3(from.x + (to.x - from.x) * along, from.y + push * t - (push + from.y - to.y) * t * t, from.z + (to.z - from.z) * along);
+    }
+
     /** Is there nothing in its way? It is broad, and it does not go through walls. */
-    static boolean clear(ServerLevel level, Entity who, Vec3 from, Vec3 to) {
-        for (int k = 1; k <= 24; k++) {
-            Vec3 at = arc(from, to, k / 24.0);
-            if (!level.noBlockCollision(who, who.getType().getDimensions().makeBoundingBox(at.add(0, 0.01, 0)).deflate(0.02, 0, 0.02))) return false;
-        }
+    static boolean clear(ServerLevel level, Entity who, Vec3 from, Vec3 to) { return clear(level, who, t -> arc(from, to, t)); }
+
+    static boolean clear(ServerLevel level, Entity who, DoubleFunction<Vec3> way) {
+        for (int k = 1; k <= 32; k++)
+            if (!level.noBlockCollision(who, who.getType().getDimensions().makeBoundingBox(way.apply(k / 32.0).add(0, 0.01, 0)).deflate(0.02, 0, 0.02))) return false;
         return true;
     }
 

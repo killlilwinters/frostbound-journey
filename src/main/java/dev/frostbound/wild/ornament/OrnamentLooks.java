@@ -34,7 +34,7 @@ public final class OrnamentLooks {
 
     private static Identifier picture(String of, @Nullable Integer color) { return Frostbound.id("textures/entity/" + of + "_" + Bauble.of(color == null ? 0 : color).file() + ".png"); }
 
-    /** Six legs. With its house on it plods forward; without it runs sideways, as crabs do that are in a hurry. */
+    /** Six legs. With its house on it plods forward; without it scuttles half sideways, as crabs do that are in a hurry. */
     private static final class HermitRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderers.Walker<BaubleHermit, R> {
         HermitRenderer(EntityRendererProvider.Context context) { super(context, OrnamentLife.BAUBLE_HERMIT.get(), Gait.NONE, 0.35F, true, false); }
 
@@ -55,11 +55,11 @@ public final class OrnamentLooks {
             R state = pass.renderState();
             boolean bare = Boolean.TRUE.equals(state.getGeckolibData(BARE));
             GeoRenderers.show(bones, "shell", !bare);
-            float pos = state.walkAnimationPos * (bare ? 1.6F : 1.3F), speed = Math.min(1, state.walkAnimationSpeed * 1.6F);
-            if (bare) GeoRenderers.turn(bones, "root", 0, 1.2F * Math.min(1, speed * 2), 0);
+            float pos = state.walkAnimationPos * 2.2F, speed = Math.min(1, state.walkAnimationSpeed * 2);
+            if (bare) GeoRenderers.turn(bones, "root", 0, 0.6F * Math.min(1, speed * 1.5F), 0);
             for (int k = 0; k < 3; k++) {
                 float phase = pos + k * Mth.PI;
-                float lift = Math.max(0, Mth.sin(phase)) * 0.45F * speed, other = Math.max(0, Mth.sin(phase + Mth.PI)) * 0.45F * speed, swing = Mth.cos(phase) * 0.35F * speed;
+                float lift = Math.max(0, Mth.sin(phase)) * 0.45F * speed, other = Math.max(0, Mth.sin(phase + Mth.PI)) * 0.45F * speed, swing = Mth.cos(phase) * 0.5F * speed;
                 GeoRenderers.turn(bones, "leg_" + k + "r", 0, swing, lift);
                 GeoRenderers.turn(bones, "leg_" + k + "l", 0, swing, -other);
             }

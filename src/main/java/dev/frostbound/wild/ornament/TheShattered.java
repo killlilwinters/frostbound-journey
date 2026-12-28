@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * blade in the wrong hand, leave no trace in the snow and do not breathe. The fifth one is he.
  */
 public class TheShattered extends WildMonster {
-    static final Act SPLIT = Act.still("misc.split", 26), RING = Act.looping("misc.ring", 100, true), CLOSE = Act.still("misc.close", 26), BROKEN = Act.still("misc.broken", 50), SWING = Act.moving("attack.swing", 16);
+    static final Act SPLIT = Act.still("misc.split", 26), RISE = Act.still("misc.rise", 18), RING = Act.looping("misc.ring", 100, true), RING_BACK = Act.looping("misc.ring_back", 100, true), CLOSE = Act.still("misc.close", 38), BROKEN = Act.still("misc.broken", 50), SWING = Act.moving("attack.swing", 16);
     private static final EntityDataAccessor<Boolean> IMAGE = SynchedEntityData.defineId(TheShattered.class, EntityDataSerializers.BOOLEAN);
 
     private @Nullable MirrorRing ring;
@@ -42,7 +42,7 @@ public class TheShattered extends WildMonster {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 28).add(Attributes.ATTACK_DAMAGE, 4).add(Attributes.MOVEMENT_SPEED, 0.26).add(Attributes.FOLLOW_RANGE, 24).add(Attributes.STEP_HEIGHT, 1);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {SPLIT, RING, CLOSE, BROKEN, SWING}; }
+    @Override protected Act[] repertoire() { return new Act[] {SPLIT, RISE, RING, RING_BACK, CLOSE, BROKEN, SWING}; }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder data) {
@@ -56,6 +56,16 @@ public class TheShattered extends WildMonster {
     @Nullable MirrorRing ring() { return ring; }
 
     void ring(@Nullable MirrorRing ring) { this.ring = ring; }
+
+    /** The game makes everything visible that has just come into the world. The pictures would be there before the real one, and one would know it by that. */
+    @Override
+    protected void updateInvisibilityStatus() {
+        super.updateInvisibilityStatus();
+        if (acts().is(RISE) && acts().gone() < MirrorRing.HIDDEN) setInvisible(true);
+    }
+
+    /** It goes round, one way or the other. */
+    boolean circles() { return acts().is(RING) || acts().is(RING_BACK); }
 
     @Override
     protected void registerGoals() {
@@ -100,7 +110,26 @@ public class TheShattered extends WildMonster {
             if (gone == 9 || gone == 15) playSound(OrnamentLife.CRACK.get(), 0.8F, 1 + gone * 0.03F);
         } else if (act == SWING && gone == 8) {
             for (LivingEntity victim : Blows.before(this, 2.6, 110)) if (hasLineOfSight(victim)) Blows.strike(level, this, victim, 1, position(), 0.3);
-        } else if (ring != null && (act == RING || act == CLOSE)) ring.tick(level, act == CLOSE, gone);
+        } else if (ring != null) ring.tick(level, act, gone);
+    }
+
+    /** There has to be somebody it is meant for: in the ring, or at least near it. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        if (!super.goesOn(level, act, gone)) return false;
+        if (act == SPLIT) return near(position(), 14);
+        return ring == null || act == CLOSE || ring.holds() || near(middle, MirrorRing.RADIUS + 2.5);
+    }
+
+    private boolean near(Vec3 at, double far) {
+        LivingEntity target = getTarget();
+        return target != null && target.isAlive() && target.level() == level() && target.distanceToSqr(at) < far * far;
+    }
+
+    /** Nobody is left to play this with: it is one again. */
+    @Override
+    protected void letItBe() {
+        if (ring != null && !isImage() && level() instanceof ServerLevel level) ring.dissolve(level);
     }
 
     @Override
@@ -108,7 +137,7 @@ public class TheShattered extends WildMonster {
         if (act == SPLIT) {
             MirrorRing made = new MirrorRing(this, middle);
             if (made.open(level)) ring = made;
-        } else if (act == RING && ring != null) ring.close(level);
+        } else if (act == RISE && ring != null) ring.go();
         else if (act == CLOSE && ring != null) ring.dissolve(level);
     }
 

@@ -53,6 +53,7 @@ public class FrozenJack extends WildMonster {
         final double[][] ground = new double[RAYS][FAR + 1];
         final Set<LivingEntity> met = new HashSet<>();
         double wide;
+        int known;
 
         Ring(Vec3 at) { this.at = at; }
     }
@@ -156,14 +157,16 @@ public class FrozenJack extends WildMonster {
         playSound(ClockworkLife.STRIKE.get(), 1.4F, 1.0F);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(BlockPos.containing(at).below())), at.x, at.y + 0.1, at.z, 26, 0.4, 0.05, 0.4, 0.12);
         Ring ring = new Ring(at);
-        for (int k = 0; k < RAYS; k++) {
-            double a = Math.PI * 2 * k / RAYS, y = at.y;
-            for (int d = 0; d <= FAR; d++) {
-                y = Double.isNaN(y) ? y : ground(level, at.x + Math.cos(a) * d, y, at.z + Math.sin(a) * d);
-                ring.ground[k][d] = y;
-            }
-        }
+        for (int k = 0; k < RAYS; k++) ring.ground[k][0] = ground(level, at.x, at.y, at.z);
         rings.add(ring);
+    }
+
+    /** It feels its way over the ground as it goes: a wall that somebody has put up in front of it by then stops it as well. */
+    private static void feel(ServerLevel level, Ring ring, int far) {
+        for (; ring.known < Math.min(FAR, far); ring.known++) for (int k = 0; k < RAYS; k++) {
+            double a = Math.PI * 2 * k / RAYS, y = ring.ground[k][ring.known], d = ring.known + 1;
+            ring.ground[k][ring.known + 1] = Double.isNaN(y) ? y : ground(level, ring.at.x + Math.cos(a) * d, y, ring.at.z + Math.sin(a) * d);
+        }
     }
 
     /** The ground at the next step of a ray: one block up or two down it follows, a wall or a drop is the end of it. */
@@ -189,6 +192,7 @@ public class FrozenJack extends WildMonster {
         ring.wide += FAST;
         if (ring.wide > FAR) return false;
         int far = (int) Math.round(ring.wide);
+        feel(level, ring, far + 2);
         BlockParticleOption crumbs = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SNOW_BLOCK.defaultBlockState());
         for (int k = 0; k < RAYS; k++) {
             double y = ring.ground[k][far], a = Math.PI * 2 * k / RAYS;

@@ -50,7 +50,7 @@ def sexton_crow():
     crape.cube((-2, 7.2, -5.2), (4, 1, 4), lambda f: f.material(CRAPE, grain=.6), inflate=.12)
     for k, (x, long) in enumerate(((-1.3, 4), (.5, 3))):
         end = crape.bone(f'ribbon_{k}', (x, 7.8, -5.4), (6, 0, -7 + 16 * k))
-        end.cube((x - .5, 7.8 - long, -5.38), (1, long, 0), lambda f: f.material(CRAPE, grain=.7), share=f'ribbon_{long}')
+        end.cube((x - .5, 7.8 - long, -5.95), (1, long, 1), lambda f: f.material(CRAPE, grain=.7), share=f'ribbon_{long}', inflate=-.2)
     head = neck.bone('head', (0, 10.6, -3.4), (6, 0, 0))
 
     def face(f):
@@ -92,42 +92,44 @@ def moves_of_the_crow(r):
 
     # one eye first. Then the beak, once, twice, and the third time there is something
     a = act('misc.dig', 3.2)
-    a.rot('neck', (0, NO), (.2, (30, 0, 0)), (.8, (30, 0, 0)), (.95, (-16, 0, 0)), (1.08, (74, 0, 0)), (1.2, (26, 0, 0)), (1.34, (76, 0, 0)), (1.46, (20, 0, 0)), (1.62, (80, 0, 0)), (1.9, (80, 0, 0)), (2.0, (66, 0, 0)), (2.1, (80, 0, 0)),
-          (2.28, (-22, 0, 0)), (2.5, (-6, 0, 0)), (3.2, NO))
-    a.rot('trunk', (0, NO), (.2, (10, 0, 0)), (.95, (-4, 0, 0)), (1.08, (30, 0, 0)), (1.2, (18, 0, 0)), (1.34, (32, 0, 0)), (1.46, (16, 0, 0)), (1.62, (36, 0, 0)), (2.1, (36, 0, 0)), (2.28, (-16, 0, 0)), (2.6, NO), (3.2, NO))
-    a.rot('head', (0, NO), (.2, (0, 40, 24)), (.5, (0, 40, 24)), (.62, (0, -36, -20)), (.82, (0, -36, -20)), (.95, NO), (2.5, NO), (2.7, (-6, 0, 12)), (3.2, NO))
-    a.rot('tail', (0, NO), (.95, NO), (1.08, (-24, 0, 0)), (1.62, (-28, 0, 0)), (2.1, (-34, 0, 0)), (2.28, (20, 0, 0)), (2.7, NO), (3.2, NO))
+    a.rot('neck', (0, NO), (.2, (30, 0, 0)), (.8, (30, 0, 0)), (.95, (-16, 0, 0)), (1.08, (74, 0, 0)), (1.2, (26, 0, 0)), (1.34, (76, 0, 0)), (1.46, (20, 0, 0)), (1.62, (80, 0, 0)), (1.9, (80, 0, 0)), (2.0, (66, 0, 0)), (2.12, (83, 0, 0)),
+          (2.48, (-22, 0, 0)), (2.7, (-6, 0, 0)), (3.2, NO))
+    a.rot('trunk', (0, NO), (.2, (10, 0, 0)), (.95, (-4, 0, 0)), (1.08, (30, 0, 0)), (1.2, (18, 0, 0)), (1.34, (32, 0, 0)), (1.46, (16, 0, 0)), (1.62, (36, 0, 0)), (2.12, (38, 0, 0)), (2.5, (-16, 0, 0)), (2.8, NO), (3.2, NO))
+    a.rot('head', (0, NO), (.2, (0, 40, 24)), (.5, (0, 40, 24)), (.62, (0, -36, -20)), (.82, (0, -36, -20)), (.95, NO), (2.5, NO), (2.66, (-6, 0, 14)), (2.86, (-6, 0, 14)), (3.02, (-4, 0, -8)), (3.2, NO))
+    a.rot('tail', (0, NO), (.95, NO), (1.08, (-24, 0, 0)), (1.62, (-28, 0, 0)), (2.12, (-34, 0, 0)), (2.54, (20, 0, 0)), (2.85, NO), (3.2, NO))
     for side, sx in (('r', 1), ('l', -1)):
-        a.rot(f'wing_{side}', (0, NO), (1.9, NO), (2.02, (0, 0, sx * 24)), (2.12, (0, 0, sx * 8)), (2.28, (0, 0, sx * 52)), (2.6, NO), (3.2, NO))
+        a.rot(f'wing_{side}', (0, NO), (1.9, NO), (2.02, (0, 0, sx * 24)), (2.14, (0, 0, sx * 8)), (2.4, (0, 0, sx * 52)), (2.54, (0, 0, sx * 20)), (2.66, (0, 0, sx * 34)), (2.9, NO), (3.2, NO))
 
     # down with it, gently. It is not a thing one drops
     a = act('misc.lay', 2.0)
-    a.rot('trunk', (0, NO), (.7, (26, 0, 0)), (1.2, (28, 0, 0)), (1.8, NO), (2, NO)).rot('neck', (0, NO), (.7, (60, 0, 0)), (.95, (72, 0, 0)), (1.2, (72, 0, 0)), (1.8, NO), (2, NO))
+    a.rot('trunk', (0, NO), (.7, (26, 0, 0)), (1.2, (28, 0, 0)), (1.8, NO), (2, NO)).rot('neck', (0, NO), (.7, (60, 0, 0)), (.95, (66, 0, 0)), (1.2, (66, 0, 0)), (1.8, NO), (2, NO))
     a.rot('jaw', (0, NO), (.95, NO), (1.08, (24, 0, 0)), (1.3, (24, 0, 0)), (1.5, NO), (2, NO)).rot('tail', (0, NO), (.7, (-20, 0, 0)), (1.2, (-20, 0, 0)), (1.8, NO), (2, NO))
 
     # it does not lie straight. From the left, from the right; a push with the beak, half an inch. Now
     a = act('misc.tidy', 3.0)
     a.rot('head', (0, NO), (.15, (6, 0, 26)), (.6, (6, 0, 26)), (.78, (6, 0, -26)), (1.2, (6, 0, -26)), (1.4, NO), (2.1, NO), (2.3, (4, 0, 20)), (2.7, (4, 0, 20)), (3, NO))
-    a.rot('neck', (0, NO), (.15, (16, 0, 0)), (1.2, (16, 0, 0)), (1.5, (68, 18, 0)), (1.62, (72, -8, 0)), (1.76, (72, -8, 0)), (2.1, (10, 0, 0)), (2.7, (10, 0, 0)), (3, NO))
+    a.rot('neck', (0, NO), (.15, (16, 0, 0)), (1.2, (16, 0, 0)), (1.5, (62, 18, 0)), (1.62, (65, -8, 0)), (1.76, (65, -8, 0)), (2.1, (10, 0, 0)), (2.7, (10, 0, 0)), (3, NO))
     a.rot('trunk', (0, NO), (1.2, (4, 0, 0)), (1.5, (28, 0, 0)), (1.76, (28, 0, 0)), (2.1, NO), (3, NO)).rot('tail', (0, NO), (1.3, NO), (1.5, (-20, 0, 0)), (1.76, (-20, 0, 0)), (2.1, NO), (3, NO))
 
+    LOW, HANG = (34, 52, -26), -86                                                        # trunk, neck and head at the bottom of it: the beak is just over what lies there. HANG: the ribbons hang straight down
     # and a bow. In the middle of it the snow comes down from the stone. It has decided not to notice
-    a = act('misc.bow', 4.4, snow=((0, NO), (2.2, NO), (2.24, (1.25, .6, 1.25)), (2.4, WHOLE), (4.4, WHOLE)))
-    low = [(2.2, 0), (2.28, 9), (2.42, -2), (2.56, 0), (3.9, 0)]
-    a.rot('trunk', (0, NO), (.5, (-10, 0, 0)), (1.2, (34, 0, 0)), *[(t, (34 + d * .4, 0, 0)) for t, d in low], (4.4, (34, 0, 0))).rot('neck', (0, NO), (.5, (-12, 0, 0)), (1.2, (30, 0, 0)), *[(t, (30 + d, 0, 0)) for t, d in low], (4.4, (30, 0, 0)))
-    a.rot('head', (0, NO), (1.2, (-14, 0, 0)), (4.4, (-14, 0, 0))).rot('tail', (0, NO), (.5, (8, 0, 0)), (1.2, (-14, 0, 0)), (4.4, (-14, 0, 0)))
+    a = act('misc.bow', 4.4, snow=((0, NO), (2.12, NO), (2.18, (.5, .2, .5)), (2.34, (1.06, .8, 1.06)), (2.46, WHOLE), (4.4, WHOLE)))
+    low = [(2.16, 0), (2.28, 8), (2.46, -2), (2.6, 0), (3.1, 1.6), (3.6, -.6), (4.0, 1)]
+    a.rot('trunk', (0, NO), (.5, (-10, 0, 0)), (1.3, (LOW[0], 0, 0)), *[(t, (LOW[0] + d * .4, 0, 0)) for t, d in low], (4.4, (LOW[0], 0, 0))).rot('neck', (0, NO), (.5, (-12, 0, 0)), (1.4, (LOW[1], 0, 0)), *[(t, (LOW[1] + d, 0, 0)) for t, d in low], (4.4, (LOW[1], 0, 0)))
+    a.rot('head', (0, NO), (1.5, (LOW[2], 0, 0)), (4.4, (LOW[2], 0, 0))).rot('tail', (0, NO), (.5, (8, 0, 0)), (1.4, (-14, 0, 0)), (2.7, (-14, 0, 0)), (2.85, (-14, 14, 0)), (3.0, (-14, -14, 0)), (3.15, (-14, 0, 0)), (4.4, (-14, 0, 0)))
     for side, sx in (('r', 1), ('l', -1)):
         a.rot(f'wing_{side}', (0, NO), (.5, (0, 0, sx * 10)), (1.2, (0, sx * 12, sx * 30)), (3.9, (0, sx * 12, sx * 28)), (4.4, (0, sx * 12, sx * 28)))
-    a.rot('ribbon_0', (0, NO), (1.2, (-60, 0, 0)), (1.5, (-88, 0, 0)), (1.8, (-78, 0, 0)), (4.4, (-80, 0, 0))).rot('ribbon_1', (0, NO), (1.25, (-56, 0, 0)), (1.6, (-90, 0, 0)), (1.9, (-76, 0, 0)), (4.4, (-80, 0, 0)))
+    a.rot('ribbon_0', (0, NO), (.5, (14, 0, 0)), (1.35, (HANG + 26, 0, 0)), (1.6, (HANG - 10, 0, 0)), (1.9, (HANG, 0, 0)), (4.4, (HANG, 0, 0))).rot('ribbon_1', (0, NO), (.5, (10, 0, 0)), (1.4, (HANG + 30, 0, 0)), (1.7, (HANG - 12, 0, 0)), (2.0, (HANG, 0, 0)), (4.4, (HANG, 0, 0)))
 
     # up again, with all of it on its head. Then, quickly
-    a = act('misc.shake', 2.6, snow=((0, WHOLE), (1.7, WHOLE), (1.78, (1.3, .4, 1.3)), (1.86, NO), (2.6, NO)))
-    a.rot('trunk', (0, (34, 0, 0)), (.7, NO), (1.6, NO), *[(1.7 + .08 * k, (0, 12 if k % 2 else -12, 0)) for k in range(6)], (2.3, NO), (2.6, NO)).rot('neck', (0, (30, 0, 0)), (.7, (-6, 0, 0)), (1.6, (-6, 0, 0)), (2.6, NO))
-    a.rot('head', (0, (-14, 0, 0)), (.7, NO), (.95, NO), (1.05, (0, 58, 0)), (1.4, (0, 58, 0)), (1.6, NO), *[(1.7 + .08 * k, (0, -30 if k % 2 else 30, 14 if k % 2 else -14)) for k in range(6)], (2.3, NO), (2.6, NO))
+    a = act('misc.shake', 2.6, snow=((0, WHOLE), (1.72, WHOLE), (1.88, (.8, .6, .8)), (2.06, NO), (2.6, NO)))
+    a.pos('snow', (0, NO), (1.68, NO), (1.8, (1, .4, 0)), (1.9, (-1.4, .5, 0)), (2.06, (1.6, .2, 0)), (2.6, NO)).rot('snow', (0, NO), (1.68, NO), (1.8, (0, 0, -8)), (1.9, (0, 0, 14)), (2.06, (0, 0, -18)), (2.6, NO))
+    a.rot('trunk', (0, (LOW[0], 0, 0)), (.8, NO), (1.6, NO), *[(1.7 + .08 * k, (0, 12 if k % 2 else -12, 0)) for k in range(6)], (2.3, NO), (2.6, NO)).rot('neck', (0, (LOW[1], 0, 0)), (.85, (-6, 0, 0)), (1.6, (-6, 0, 0)), (2.6, NO))
+    a.rot('head', (0, (LOW[2], 0, 0)), (.75, NO), (.9, NO), (1.02, (0, 58, 0)), (1.2, (0, 58, 0)), (1.36, (0, -52, 0)), (1.5, (0, -52, 0)), (1.64, NO), *[(1.7 + .08 * k, (0, -30 if k % 2 else 30, 14 if k % 2 else -14)) for k in range(6)], (2.3, NO), (2.6, NO))
     a.rot('tail', (0, (-14, 0, 0)), (.7, NO), (1.6, NO), *[(1.7 + .08 * k, (0, -20 if k % 2 else 20, 0)) for k in range(6)], (2.3, NO), (2.6, NO))
     for side, sx in (('r', 1), ('l', -1)):
         a.rot(f'wing_{side}', (0, (0, sx * 12, sx * 28)), (.7, NO), (1.6, NO), (1.75, (0, 0, sx * 30)), (2.1, (0, 0, sx * 22)), (2.35, NO), (2.6, NO))
-        a.rot(f'ribbon_{0 if sx > 0 else 1}', (0, (-80, 0, 0)), (.7, (10, 0, 0)), (1.0, NO), (1.6, NO), (1.8, (-40, 0, 20)), (2.0, (-30, 0, -20)), (2.4, NO), (2.6, NO))
+        a.rot(f'ribbon_{0 if sx > 0 else 1}', (0, (HANG, 0, 0)), (.8, (14, 0, 0)), (1.1, NO), (1.6, NO), (1.8, (-40, 0, 20)), (2.0, (-30, 0, -20)), (2.4, NO), (2.6, NO))
     # from one who has bowed to another
     a = act('misc.nod', 1.4)
     a.rot('neck', (0, NO), (.3, (-8, 0, 0)), (.6, (40, 0, 0)), (.95, (40, 0, 0)), (1.25, NO), (1.4, NO)).rot('trunk', (0, NO), (.3, (-4, 0, 0)), (.6, (14, 0, 0)), (.95, (14, 0, 0)), (1.25, NO), (1.4, NO))
@@ -301,18 +303,21 @@ def moves_of_the_pallbearers(r):
 
     # one stroke of the bell. They stand still, and draw back what they carry
     a = act('attack.knell', 1.5)
-    a.rot('arm_0', (0, NO), (.18, (-58, 0, 0)), (.34, (-20, 0, 0)), (.5, (-52, 0, 0)), (.8, (-30, 0, 0)), (1.5, (-24, 0, 0))).rot('bell', (0, NO), (.18, (40, 0, 0)), (.32, (-46, 0, 0)), (.5, (38, 0, 0)), (.66, (-24, 0, 0)), (.85, (12, 0, 0)), (1.5, NO))
+    a.rot('arm_0', (0, NO), (.18, (-58, 0, 0)), (.34, (-20, 0, 0)), (.5, (-52, 0, 0)), (.8, (-30, 0, 0)), (1.2, (-26, 0, 0)), (1.5, (12, 0, 0))).rot('bell', (0, NO), (.18, (40, 0, 0)), (.32, (-46, 0, 0)), (.5, (38, 0, 0)), (.66, (-24, 0, 0)), (.85, (12, 0, 0)), (1.5, NO))
     all_(a, 'head', (0, NO), (.3, (-4, 0, 0)), (.5, (-16, 0, 0)), (1.5, (-20, 0, 0)))
-    all_(a, 'chest', (0, NO), (.6, NO), (1.1, (-13, 0, 0)), (1.5, (-16, 0, 0)))
-    a.pos('coffin', (0, NO), (.6, NO), (1.1, (0, .6, 5)), (1.42, (0, .8, 6.5)), (1.5, (0, .8, 6))).rot('coffin', (0, NO), (.6, NO), (1.2, (-3, 0, 0)), (1.5, (-3, 0, 0)))
-    a.rot('lid', (0, NO), (1.1, NO), (1.16, (-3, 0, 0)), (1.22, NO), (1.32, (-4, 0, 0)), (1.38, NO), (1.5, NO))                                 # something knocks
+    all_(a, 'chest', (0, NO), (.5, NO), (1.05, (-15, 0, 0)), (1.18, (-16, 0, 0)), (1.5, (15, 0, 0)))                      # lean back, and into it: when it says run they are already falling forward
+    a.pos('coffin', (0, NO), (.5, NO), (1.05, (0, .7, 6)), (1.2, (0, .8, 6.5)), (1.5, (0, 0, -1))).rot('coffin', (0, NO), (.5, NO), (1.1, (-3, 0, 0)), (1.25, (-3, 0, 0)), (1.5, (1, 0, 0)))
+    for k in range(4):
+        a.rot(f'gown_{k}', (0, NO), (1.2, NO), (1.5, (9, 0, 0)))
+        a.rot(f'foot_{k}{"rl"[k % 2]}', (0, NO), (1.16 + .02 * k, NO), (1.5, (30, 0, 0)))
+    a.rot('lid', (0, NO), (.98, NO), (1.05, (-3, 0, 0)), (1.12, NO), (1.18, (-4, 0, 0)), (1.26, NO), (1.5, NO))                                 # something knocks
 
     a = act('attack.ram', .5, True)
     for k in range(4):
         a.wave(f'chest_{k}', (4, 0, 0), base=(24, 0, 0), phase=.12 * k, steps=8).wave(f'head_{k}', (3, 0, 0), base=(-20, 0, 0), phase=.12 * k, steps=8).wave(f'arm_{k}', (12, 0, 0), base=(34, 0, 0), phase=.25 * k, steps=8)
-        a.wave(f'gown_{k}', (6, 0, 0), base=(12, 0, 0), phase=.5 * (k % 2), steps=8)
+        a.wave(f'gown_{k}', (7, 0, 0), base=(13, 0, 0), phase=.5 * (k % 2), cycles=2, steps=6)
         for side, off in (('r', 0), ('l', .5)):
-            a.wave(f'foot_{k}{side}', (46, 0, 0), phase=off + .25 * k, steps=8)
+            a.wave(f'foot_{k}{side}', (58, 0, 0), base=(8, 0, 0), phase=off + .25 * k, cycles=2, steps=8).wave(f'foot_{k}{side}', (0, 1.3, 0), base=(0, 1.1, 0), phase=off + .25 * k + .25, channel='position', cycles=2, steps=8)
     a.wave('coffin', (0, .5, 0), base=(0, -.2, -4), channel='position', cycles=2, steps=6).wave('coffin', (1.2, 0, .8), base=(1, 0, 0), cycles=1).wave('lid', (-1.2, 0, 0), base=(-1.2, 0, 0), cycles=2, steps=6)
 
     # those in front go down on their knees, and the lid flies up like the lid of a piano
@@ -325,7 +330,7 @@ def moves_of_the_pallbearers(r):
     all_(a, 'chest', (0, (24, 0, 0)), (.22, (6, 0, 0)), (.7, (4, 0, 0)))
     all_(a, 'head', (0, (-20, 0, 0)), (.3, (24, 0, 0)), (.7, (22, 0, 0)))
 
-    a = act('attack.grasp', 3.0, hands=((0, (1, 1, .35)), (.18, WHOLE), (2.7, WHOLE), (3.0, (1, 1, .2))))
+    a = act('attack.grasp', 3.0, hands=((0, (1, 1, .35)), (.38, (1, 1, 1.04)), (.5, WHOLE), (2.7, WHOLE), (3.0, (1, 1, .6))))
     kneel(a, (0, 1), (0, 1), (3, 1))
     a.rot('arm_0', (0, (-38, 0, 0)), (3, (-38, 0, 0)))
     a.pos('coffin', (0, (0, -3.4, 2)), (3, (0, -3.4, 2))).rot('coffin', (0, (11, 0, 0)), (3, (11, 0, 0)))
@@ -338,12 +343,12 @@ def moves_of_the_pallbearers(r):
     all_(a, 'head', (0, (22, 0, 0)), (1.5, (26, 0, 0)), (3, (22, 0, 0)))
     all_(a, 'chest', (0, (4, 0, 0)), (3, (4, 0, 0)))
 
-    a = act('attack.close', 1.1, hands=((0, (1, 1, .2)), (.12, NO), (1.1, NO)))
-    kneel(a, (0, 1), (0, 1), (.4, 1), (.9, 0), (1.1, 0))
-    a.rot('arm_0', (0, (-38, 0, 0)), (.4, (-38, 0, 0)), (.9, NO), (1.1, NO))
-    a.rot('lid', (0, (-40, 0, 0)), (.16, NO), (.24, (-5, 0, 0)), (.32, NO), (1.1, NO)).pos('coffin', (0, (0, -3.4, 2)), (.16, (0, -3.8, 2)), (.4, (0, -3.4, 2)), (.9, NO), (1.1, NO)).rot('coffin', (0, (11, 0, 0)), (.4, (11, 0, 0)), (.9, NO), (1.1, NO))
+    a = act('attack.close', 1.1, hands=((0, (1, 1, .6)), (.26, (1, 1, .06)), (.3, NO), (1.1, NO)))
+    kneel(a, (0, 1), (0, 1), (.46, 1), (1.0, 0), (1.1, 0))
+    a.rot('arm_0', (0, (-38, 0, 0)), (.46, (-38, 0, 0)), (1.0, NO), (1.1, NO))
+    a.rot('lid', (0, (-40, 0, 0)), (.08, (-41, 0, 0)), (.15, (-34, 0, 0)), (.22, (-22, 0, 0)), (.3, NO), (.36, (-1.6, 0, 0)), (.42, NO), (1.1, NO)).pos('coffin', (0, (0, -3.4, 2)), (.28, (0, -3.4, 2)), (.34, (0, -4, 2)), (.48, (0, -3.4, 2)), (1.0, NO), (1.1, NO)).rot('coffin', (0, (11, 0, 0)), (.46, (11, 0, 0)), (1.0, NO), (1.1, NO))
     all_(a, 'head', (0, (22, 0, 0)), (.4, (22, 0, 0)), (1.1, NO))
-    all_(a, 'chest', (0, (4, 0, 0)), (.4, (8, 0, 0)), (1.1, NO))
+    all_(a, 'chest', (0, (4, 0, 0)), (.3, (4, 0, 0)), (.4, (10, 0, 0)), (1.1, NO))
 
     # stone, wood, a headstone: whatever it was, it has not given way
     a = act('misc.crash', 2.8)
@@ -457,8 +462,9 @@ BELL = 'item.frostbound.passing_bell'
 CREATURES['pallbearers']['loot'].append(named(BELL, 'minecraft:bell', .06))
 ITEMS = {}
 WORDS = {BELL: 'Passing Bell', BELL + '.lore': 'It has rung for everybody but them', 'entity.frostbound.cold_grasp': 'Cold Hands'}
-TESTS = {'wild_parish_crow_grave': 1500, 'wild_parish_crow_no_grave': 600, 'wild_parish_crow_hurt': 900, 'wild_parish_crow_stone_gone': 900, 'wild_parish_pall_holds': 600, 'wild_parish_pall_misses': 500, 'wild_parish_pall_crash': 500,
-         'wild_parish_pall_friend': 500, 'wild_parish_pall_free': 500, 'wild_parish_pall_dies': 500, 'wild_parish_pall_fall': 500, 'wild_parish_pall_ledge': 600, 'wild_parish_pall_round': 900}
+TESTS = {'wild_parish_crow_grave': 1500, 'wild_parish_crow_nods': 1200, 'wild_parish_crow_no_grave': 600, 'wild_parish_crow_hurt': 900, 'wild_parish_crow_stone_gone': 900, 'wild_parish_pall_holds': 600, 'wild_parish_pall_misses': 500, 'wild_parish_pall_crash': 500,
+         'wild_parish_pall_friend': 500, 'wild_parish_pall_free': 500, 'wild_parish_pall_dies': 500, 'wild_parish_pall_fall': 500, 'wild_parish_pall_ledge': 600, 'wild_parish_pall_round': 900,
+         'wild_parish_crow_stone_gone_early': 900, 'wild_parish_crow_gift_gone': 900, 'wild_parish_crow_nods_to_nobody': 1200, 'wild_parish_pall_nobody': 500, 'wild_parish_pall_danger': 500}
 SEEN = dict(id='with_all_respect', title='With All Respect', text='Watch a Sexton Crow bow before a grave, whatever happens to it', icon='weathered_headstone')
 
 

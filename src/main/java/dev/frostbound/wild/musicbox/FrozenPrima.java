@@ -221,6 +221,9 @@ public class FrozenPrima extends WildMonster {
         }
     }
 
+    /** In the air she cannot turn. */
+    @Override public boolean goesOn(ServerLevel level, Act act, int gone) { return fallDistance < 1.5 && super.goesOn(level, act, gone); }
+
     // ------------------------------------------------------------------------- what comes back
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {

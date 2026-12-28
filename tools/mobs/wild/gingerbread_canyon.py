@@ -565,7 +565,8 @@ WORDS = {'entity.frostbound.stale_crumb': 'Stale Crumb', 'item.frostbound.place_
 SEEN = dict(id='a_moment_too_long', title='A Moment Too Long', text='Be there when a Waffle Golem dips itself into the cocoa', icon='waffle')
 TESTS = {'wild_gingerbread_golem': 900, 'wild_gingerbread_golem_no_way': 200, 'wild_gingerbread_golem_shears': 300,
          'wild_gingerbread_stale': 500, 'wild_gingerbread_stale_other_side': 500, 'wild_gingerbread_stale_both_sides': 500, 'wild_gingerbread_stale_stamped': 500, 'wild_gingerbread_stale_steps_aside': 500,
-         'wild_gingerbread_stale_dies': 300}
+         'wild_gingerbread_stale_dies': 300,
+         'wild_gingerbread_golem_bank': 900, 'wild_gingerbread_golem_mend': 300, 'wild_gingerbread_stale_ledge': 200, 'wild_gingerbread_stale_falls': 500}
 
 
 def make():

@@ -36,6 +36,8 @@ public final class GlacierTrials {
         tests.register("wild_glacier_serac_dies", () -> GlacierTrials::dies);
         tests.register("wild_glacier_serac_no_room", () -> GlacierTrials::noRoom);
         tests.register("wild_glacier_serac_edge", () -> GlacierTrials::edge);
+        tests.register("wild_glacier_slide_dug_away", () -> GlacierTrials::slideDugAway);
+        tests.register("wild_glacier_serac_walled", () -> GlacierTrials::walled);
     }
 
     // ------------------------------------------------------------------------- for the tests of the fjord as well
@@ -294,6 +296,42 @@ public final class GlacierTrials {
         topples(t, tower)
             .thenWaitUntil(() -> t.assertTrue(pig.getHealth() < 40, "It has not hit anybody"))
             .thenIdle(80)
+            .thenSucceed();
+    }
+
+    // ------------------------------------------------------------------------- what they need is taken away
+    /** They are on their way down and somebody digs the slope away: nobody glides on over the hole. */
+    private static void slideDugAway(GameTestHelper t) {
+        slope(t);
+        List<TobogganPenguin> all = three(t, 11, 4, 7, 10);
+        t.startSequence()
+            .thenWaitUntil(() -> setOut(t, all))
+            .thenWaitUntil(() -> t.assertTrue(party(all) != null && party(all).part() == Party.Part.SLIDE, "They do not slide"))
+            .thenIdle(12)
+            .thenExecute(() -> { for (int x = 5; x <= 8; x++) for (int z = 1; z < 14; z++) for (int y = 2; y <= 3; y++) t.setBlock(new BlockPos(x, y, z), Blocks.AIR); })
+            .thenIdle(10)
+            .thenExecute(() -> { for (TobogganPenguin one : all) t.assertTrue(one.party == null && !one.acts().busy() && !one.errand().busy(), "One of them goes on: " + one.acts().now()); })
+            .thenIdle(20)
+            .thenWaitUntil(() -> {
+                for (TobogganPenguin one : all) t.assertTrue(one.onGround() && !one.isInWall() && one.getHealth() == one.getMaxHealth(), "One of them has come to harm at " + t.relativeVec(one.position()));
+            })
+            .thenSucceed();
+    }
+
+    /** The crack runs, and somebody puts up a wall across it: it stays where it is, whole, and the crack closes. */
+    private static void walled(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        Pig pig = somebody(t, new Vec3(7.5, 2, 6.5));
+        Serac tower = tower(t, new Vec3(4.5, 2, 6.5), pig);
+        topples(t, tower)
+            .thenWaitUntil(() -> t.assertTrue(tower.crack() != null && tower.acts().gone() > Serac.AIM, "There is no crack"))
+            .thenExecute(() -> { for (int z = 5; z <= 8; z++) for (int y = 2; y <= 5; y++) t.setBlock(new BlockPos(6, y, z), Blocks.STONE); })
+            .thenIdle(10)
+            .thenExecute(() -> {
+                t.assertTrue(!tower.acts().is(Serac.TOPPLE) && tower.standing() == Serac.ALL && tower.crack() == null, "It falls all the same");
+                nothingLeft(t);
+                t.assertTrue(pig.getHealth() == 40, "It hurt all the same");
+            })
             .thenSucceed();
     }
 }

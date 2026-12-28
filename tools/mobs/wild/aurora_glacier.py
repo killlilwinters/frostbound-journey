@@ -542,7 +542,8 @@ ITEMS = {}
 WORDS = {'entity.frostbound.growler': 'Growler', 'entity.frostbound.glacier_crack': 'Crack in the Ice', 'item.frostbound.guides_rope': "Guide's Rope", 'item.frostbound.guides_rope.lore': 'The knots are good. Nobody has undone them'}
 SEEN = dict(id='after_you', title='After You', text='Watch the Toboggan Penguins be polite at the top of a slope', icon='minecraft:snow_block')
 TESTS = {'wild_glacier_slide': 1500, 'wild_glacier_slide_flat': 200, 'wild_glacier_slide_no_way': 200, 'wild_glacier_slide_broken_off': 900, 'wild_glacier_serac_falls': 500, 'wild_glacier_serac_misses': 500,
-         'wild_glacier_serac_curling': 700, 'wild_glacier_serac_dies': 400, 'wild_glacier_serac_no_room': 200, 'wild_glacier_serac_edge': 500}
+         'wild_glacier_serac_curling': 700, 'wild_glacier_serac_dies': 400, 'wild_glacier_serac_no_room': 200, 'wild_glacier_serac_edge': 500,
+         'wild_glacier_slide_dug_away': 900, 'wild_glacier_serac_walled': 400}
 
 
 def make():

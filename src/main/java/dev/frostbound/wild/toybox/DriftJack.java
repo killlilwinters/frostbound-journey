@@ -248,6 +248,17 @@ public class DriftJack extends WildMonster {
         yBodyRot = yHeadRot = getYRot();
     }
 
+    /** Whoever has put up a wall since it took aim is behind it. */
+    private void shorten(ServerLevel level) {
+        Vec3 from = muzzle(), way = aim.subtract(from);
+        HitResult wall = level.clip(new ClipContext(from, aim, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (wall.getType() == HitResult.Type.MISS) return;
+        double far = Math.max(1, wall.getLocation().distanceTo(from) - 0.3);
+        if (far >= way.length()) return;
+        aim = from.add(way.normalize().scale(far));
+        entityData.set(SPRUNG, (float) far);
+    }
+
     /** Everybody on the line, not only the one it was meant for. A shield stops it. */
     private void hit(ServerLevel level) {
         Vec3 from = muzzle(), way = aim.subtract(from);
@@ -268,7 +279,10 @@ public class DriftJack extends WildMonster {
 
     @Override
     public void onActEnd(ServerLevel level, Act act) {
-        if (act == HUSH) acts().start(POP);
+        if (act == HUSH) {
+            shorten(level);
+            acts().start(POP);
+        }
         else if (act == POP) outLeft = OUT;
         else if (act == LIMP) acts().start(SLINK);
         else if (act == SHUTTING || act == SLINK) shut();

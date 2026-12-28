@@ -209,7 +209,8 @@ public class TheUnset extends WildMonster {
             if (level.getBlockState(blockPosition()).is(Blocks.POWDER_SNOW)) freeze(level);
             else if (near(level, 2)) thaw(level);
         }
-        if (isCold() && !acts().busy() && --hard <= 0) {                                                           // he never quite sets through
+        if (isCold() && (!acts().busy() || acts().is(SMASH))) hard--;                                              // while he strikes as well, or he would stay hard as long as somebody is within reach
+        if (isCold() && !acts().busy() && hard <= 0) {                                                             // he never quite sets through
             cold(false, 0);
             acts().start(THAW);
             playSound(ChocolateLife.SINK.get(), 0.7F, 1.4F);

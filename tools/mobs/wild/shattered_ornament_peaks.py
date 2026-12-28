@@ -134,14 +134,18 @@ def hermit_moves(r):
     legs = [f'leg_{k}{s}' for k in range(3) for s in 'rl']
     none = (0, 0, 0)
 
-    def trip(a, start, end, step=.12, high=16):
-        """Six feet that shuffle on the spot."""
+    def trip(a, *spans, step=.12, high=16):
+        """Six feet that shuffle on the spot, once or several times."""
         for i, leg in enumerate(legs):
-            keys, t, up = [(0, none), (start, none)], start + step * (i % 2), True
-            while t < end - .01:
-                keys.append((t + step / 2, (0, 0, (high if leg.endswith('r') else -high) if up else 0)))
-                up, t = not up, t + step / 2
-            still(a, leg, *sorted(dict(keys + [(end, none)]).items()))
+            keys = [(0, none)]
+            for start, end in spans:
+                t, up = start + step * (i % 2), True
+                keys.append((start, none))
+                while t < end - .01:
+                    keys.append((t + step / 2, (0, 0, (high if leg.endswith('r') else -high) if up else 0)))
+                    up, t = not up, t + step / 2
+                keys.append((end, none))
+            still(a, leg, *sorted(dict(keys).items()))
 
     a = r.anim('misc.idle', 4.0, True)
     a.wave('body', (1.2, 0, 0)).wave('eye_r', (3, 0, 2), cycles=1, phase=.1).wave('eye_l', (3, 0, -2), cycles=1, phase=.45)
@@ -153,20 +157,21 @@ def hermit_moves(r):
     for side, (turn, move) in MODEST.items():
         a.rot(side, (0, turn), (2, turn)).pos(side, (0, move), (2, move))
 
-    a = r.anim('misc.show', 1.8, 'hold_on_last_frame')                                    # look at this
-    still(a, 'root', (0, none), (.12, (0, -8, 0)), (.5, (0, 140, 0)), (.75, (0, 132, 5)), (.95, (0, 134, -5)), (1.15, (0, 132, 5)), (1.35, (0, 134, 0)), (1.8, none))
-    still(a, 'shell', (0, none), (.5, (-10, 0, 0)), (.75, (-12, 0, 7)), (.95, (-12, 0, -7)), (1.15, (-12, 0, 7)), (1.35, (-8, 0, 0)), (1.8, none))
-    still(a, 'body', (0, none), (.5, (-10, 0, 0)), (1.35, (-10, 0, 0)), (1.8, none))
-    still(a, 'eye_r', (0, none), (.55, (-13, 0, 22)), (1.35, (-13, 0, 22)), (1.7, none))
-    still(a, 'eye_l', (0, none), (.6, (-13, 0, 34)), (1.35, (-13, 0, 34)), (1.7, none))
-    trip(a, .1, .55)
-    a = r.anim('misc.tap', 1.8, 'hold_on_last_frame')                                     # and the other one knocks on it. One hears from the ring what it is worth
-    still(a, 'body', (0, none), (.45, (8, 0, 0)), (1.2, (8, 0, 0)), (1.5, (-8, 0, 0)), (1.8, (-4, 0, 6)))
-    a.pos('body', (0, none), (.45, (0, 0, -2)), (1.2, (0, 0, -2)), (1.5, (0, .5, .8)), (1.8, (0, 0, 0)))
-    still(a, 'claw_r', (0, none), (.45, (-34, 16, 0)), (.62, (-40, 16, 0)), (.7, (4, 16, 0)), (.9, (-30, 16, 0)), (1.05, (-34, 16, 0)), (1.13, (4, 16, 0)), (1.35, (-16, 10, 0)), (1.8, none))
-    a.pos('claw_r', (0, none), (.6, (0, 1, 0)), (.7, (0, 0, -2)), (.9, (0, 1, 0)), (1.13, (0, 0, -2)), (1.4, (0, 0, 0)), (1.8, none))
-    still(a, 'eye_r', (0, none), (.4, (18, 0, 0)), (1.2, (18, 0, 0)), (1.45, (-10, 0, 0)), (1.8, (0, 0, 8)))
-    still(a, 'eye_l', (0, none), (.45, (22, 0, 0)), (1.2, (22, 0, 0)), (1.5, (-14, 0, 0)), (1.8, (0, 0, 14)))
+    a = r.anim('misc.show', 2.2, 'hold_on_last_frame')                                    # look at this. And it takes the knocks of the other one: at .95 and 1.35
+    still(a, 'root', (0, none), (.14, (0, -9, 0)), (.78, (0, 160, 0)), (.95, (0, 157, 0)), (1.02, (0, 157, 2)), (1.2, (0, 157, -1)), (1.35, (0, 157, 0)), (1.43, (0, 157, 3)), (1.65, (0, 157, 0)), (2.2, none))
+    still(a, 'shell', (0, none), (.75, (-8, 0, 0)), (.95, (-8, 0, 0)), (1.01, (1, 0, 2)), (1.13, (-13, 0, -2)), (1.24, (-6, 0, 1)), (1.35, (-8, 0, 0)), (1.41, (3, 0, -3)), (1.54, (-14, 0, 2)), (1.67, (-5, 0, -1)), (1.8, (-8, 0, 0)), (2.2, none))
+    still(a, 'body', (0, none), (.6, (-10, 0, 0)), (1.6, (-10, 0, 0)), (2.2, none))
+    still(a, 'eye_r', (0, none), (.75, (-13, 0, 22)), (.95, (-13, 0, 22)), (1.05, (-6, 0, 30)), (1.7, (-13, 0, 22)), (2.1, none))
+    still(a, 'eye_l', (0, none), (.8, (-13, 0, 34)), (1.35, (-13, 0, 34)), (1.45, (-6, 0, 42)), (1.7, (-13, 0, 34)), (2.1, none))
+    trip(a, (.12, .78), (1.66, 2.16))
+    a = r.anim('misc.tap', 2.2, 'hold_on_last_frame')                                     # and the other one waits until it has turned, and knocks on it. One hears from the ring what it is worth
+    still(a, 'body', (0, none), (.5, (-3, 0, -3)), (.8, (6, 0, 0)), (1.45, (7, 0, 0)), (1.8, (-8, 0, 0)), (2.2, (-4, 0, 6)))
+    a.pos('body', (0, none), (.5, (0, 0, .4)), (.8, (0, 0, -1.6)), (1.45, (0, 0, -1.6)), (1.8, (0, .5, .8)), (2.2, (0, 0, 0)))
+    still(a, 'claw_r', (0, none), (.55, (-10, 8, 0)), (.86, (-40, 14, 0)), (.95, (-6, 14, 0)), (1.0, (-10, 14, 0)), (1.2, (-36, 14, 0)), (1.35, (-6, 14, 0)), (1.4, (-10, 14, 0)), (1.7, (-16, 8, 0)), (2.2, none))
+    a.pos('claw_r', (0, none), (.86, (0, 1, .6)), (.95, (0, .4, -1.4)), (1.2, (0, 1, .4)), (1.35, (0, .4, -1.4)), (1.7, none), (2.2, none))
+    still(a, 'claw_l', (0, none), (.8, (12, 0, 0)), (1.5, (12, 0, 0)), (1.8, (-20, 0, 0)), (2.2, none))
+    still(a, 'eye_r', (0, none), (.3, (-8, 0, 0)), (.7, (18, 0, 0)), (1.45, (18, 0, 0)), (1.75, (-10, 0, 0)), (2.2, (0, 0, 8)))
+    still(a, 'eye_l', (0, none), (.36, (-8, 0, 0)), (.75, (22, 0, 0)), (1.45, (22, 0, 0)), (1.8, (-14, 0, 0)), (2.2, (0, 0, 14)))
     a = r.anim('misc.covet', 1.3, 'hold_on_last_frame')                                   # what the other one has is nicer. That is the trouble with baubles
     still(a, 'body', (0, (-4, 0, 6)), (.35, (-8, 0, 0)), (.6, (6, 0, 0)), (1.3, (6, 0, 0)))
     for side, late in (('r', 0), ('l', .12)):
@@ -186,13 +191,13 @@ def hermit_moves(r):
     lean, shove, glass = [(0, (-2, 0, 0))], [(0, none)], [(0, none)]
     for at, how in pulls:
         lean += [(at, (0, 0, 0)), (at + .14, (13 * how, 0, 4 * how)), (at + .3, (-5, 0, -3))]
-        shove += [(at, none), (at + .14, (0, .3, -1.9 * how)), (at + .3, (0, 0, .3))]
+        shove += [(at, none), (at + .14, (0, .5 * how, -.9 * how)), (at + .3, (0, 0, .3))]            # its claws hold on to the ground, and the two do not touch
         glass += [(at, none), (at + .14, (9 * how, 0, -4 * how)), (at + .3, (-3, 0, 2))]
     still(a, 'body', *lean, (1.15, (18, 0, 0)), (1.3, (-10, 0, 0)), (1.5, (0, 0, 0)))
     a.pos('body', *shove, (1.15, (0, -.6, 0)), (1.3, (0, 1.4, 0)), (1.5, none)).rot('shell', *glass, (1.5, none))
-    a.scale('shell', (0, (1, 1, 1)), (1.17, (1, 1, 1)), (1.18, (0, 0, 0)), (1.5, (0, 0, 0)))
+    a.scale('shell', (0, (1, 1, 1)), (1.149, (1, 1, 1)), (1.15, (0, 0, 0)), (1.5, (0, 0, 0)))           # from here on the bauble is a thing of its own
     for side, sx in (('r', 1), ('l', -1)):
-        still(a, f'claw_{side}', (0, (6, 0, 0)), (.25, (14, 16 * sx, 0)), (.6, (4, 0, 0)), (.95, (16, 20 * sx, 0)), (1.15, (10, 0, 0)), (1.28, (-54, 0, 0)), (1.5, (0, 0, 0)))
+        still(a, f'claw_{side}', (0, (6, 0, 0)), (.1, (26, 24 * sx, 0)), (.25, (32, 34 * sx, 0)), (.42, (22, 20 * sx, 0)), (.6, (34, 38 * sx, 0)), (.78, (22, 20 * sx, 0)), (.95, (38, 44 * sx, 0)), (1.1, (20, 14 * sx, 0)), (1.28, (-54, 0, 0)), (1.5, (0, 0, 0)))
         still(a, f'eye_{side}', (0, none), (.24, (20, 0, 0)), (.45, none), (.6, (24, 0, 0)), (.8, none), (.95, (30, 0, 6 * sx)), (1.2, (-30, 0, 0)), (1.5, none))
     still(a, 'belly', (0, none), (1.15, none), (1.28, (16, 0, 0)), (1.5, (-6, 0, 0)))
     a = r.anim('misc.bashful', 1.4, 'hold_on_last_frame')                                 # and there they stand
@@ -206,33 +211,40 @@ def hermit_moves(r):
     for side, late in (('r', 0), ('l', .06)):
         a.scale(f'eye_{side}', (0, (1, 1, 1)), (.45 + late, (1, 1, 1)), (.6 + late, (1, 1.5, 1)), (.95, (1, 1.5, 1)), (1.15, (1, .6, 1)), (1.4, (1, .7, 1)))
         still(a, f'eye_{side}', (0, none), (1.0, none), (1.2, (24, 0, 0)), (1.4, (24, 0, 0)))
-    a = r.anim('misc.in', 1.2, 'hold_on_last_frame')                                      # backward, by feel
-    a.scale('shell', (0, (0, 0, 0)), (.59, (0, 0, 0)), (.6, (1, 1, 1)), (1.2, (1, 1, 1)))
-    still(a, 'body', (0, (4, 0, 0)), (.3, (20, 0, 0)), (.55, (-14, 0, 0)), (.7, (8, 0, 7)), (.85, (6, 0, -7)), (1.0, (3, 0, 4)), (1.2, none))
-    a.pos('body', (0, none), (.55, (0, 1, 0)), (.65, (0, 0, -1.6)), (.8, (0, 0, -.8)), (1.0, none), (1.2, none))
-    still(a, 'belly', (0, (-12, 14, 0)), (.15, (4, -20, 0)), (.3, (4, 20, 0)), (.45, (14, 0, 0)), (.6, none))
-    still(a, 'shell', (0, none), (.6, none), (.72, (10, 0, -8)), (.86, (4, 0, 8)), (1.0, (4, 0, -4)), (1.2, none))
+    a = r.anim('misc.in', 1.4, 'hold_on_last_frame')                                      # backward, by feel. It jumps at .35 and sits at .8
+    a.scale('shell', (0, (0, 0, 0)), (.799, (0, 0, 0)), (.8, (1, 1, 1)), (1.4, (1, 1, 1)))
+    still(a, 'body', (0, (4, 0, 0)), (.24, (16, 0, 0)), (.42, (-16, 0, 0)), (.66, (10, 0, 0)), (.8, (-6, 0, 0)), (.92, (8, 0, 7)), (1.06, (6, 0, -7)), (1.22, (3, 0, 4)), (1.4, none))
+    a.pos('body', (0, (0, -.8, 0)), (.24, (0, -1.3, 0)), (.42, (0, .6, 0)), (.7, (0, .4, 0)), (.84, (0, -1.2, 0)), (.96, (0, .3, -1)), (1.1, (0, 0, -.6)), (1.25, none), (1.4, none))
+    for k, leg in enumerate(legs):                                                        # the legs hang while it is in the air
+        sx = 1 if leg.endswith('r') else -1
+        still(a, leg, (0, none), (.24, (0, 0, 8 * sx)), (.34, none), (.5 + .02 * k, (0, 0, -24 * sx)), (.76, (0, 0, -10 * sx)), (.84, (0, 0, 9 * sx)), (.95, none))
+    still(a, 'belly', (0, (-12, 14, 0)), (.1, (4, -18, 0)), (.22, (4, 18, 0)), (.42, (22, 0, 0)), (.66, (26, 0, 0)), (.8, none))
+    still(a, 'shell', (0, none), (.8, none), (.92, (10, 0, -8)), (1.06, (4, 0, 8)), (1.22, (4, 0, -4)), (1.4, none))
     for side, sx in (('r', 1), ('l', -1)):
         turn, move = MODEST[f'claw_{side}']
-        still(a, f'claw_{side}', (0, turn), (.3, tuple(v * .7 for v in turn)), (.6, (8, 0, 0)), (.9, (4, 0, 0)), (1.2, none))
-        still(a, f'claw_{side}', (0, move), (.3, move), (.6, none), channel='pos')
-        still(a, f'eye_{side}', (0, (24, 0, 0)), (.3, (-34, 0, 0)), (.6, (0, 0, 0)))
-    a = r.anim('misc.fit', 1.7, 'hold_on_last_frame')                                     # well? It turns before a mirror that is not there
-    still(a, 'root', (0, none), (.15, (0, 6, 0)), (.5, (0, -52, 0)), (.75, (0, -50, 0)), (1.15, (0, 50, 0)), (1.35, (0, 48, 0)), (1.7, none))
-    still(a, 'body', (0, none), (.2, (-14, 0, 0)), (1.4, (-14, 0, 0)), (1.7, none))
-    still(a, 'shell', (0, none), (.55, (-10, 0, 8)), (.7, (-10, 0, 2)), (1.2, (-10, 0, -8)), (1.35, (-10, 0, -2)), (1.7, none))
-    still(a, 'claw_r', (0, none), (.3, (-50, 0, 0)), (1.35, (-50, 0, 0)), (1.7, none))
-    still(a, 'claw_l', (0, none), (.3, (-34, 0, 0)), (1.35, (-34, 0, 0)), (1.7, none))
+        still(a, f'claw_{side}', (0, turn), (.2, turn), (.45, (-40, 20 * sx, 0)), (.7, (-46, 10 * sx, 0)), (.86, (12, 0, 0)), (1.1, (4, 0, 0)), (1.4, none))
+        still(a, f'claw_{side}', (0, move), (.2, move), (.45, none), channel='pos')
+        still(a, f'eye_{side}', (0, (24, 0, 0)), (.2, (-34, 0, 0)), (.6, (-30, 0, 6 * sx)), (.84, (14, 0, 0)), (1.0, none))
+        a.scale(f'eye_{side}', (0, (1, .7, 1)), (.3, (1, 1.2, 1)), (.84, (1, .7, 1)), (1.0, (1, 1, 1)), (1.4, (1, 1, 1)))
+    a = r.anim('misc.fit', 2.0, 'hold_on_last_frame')                                     # well? It turns before a mirror that is not there
+    still(a, 'root', (0, none), (.12, (0, 6, 0)), (.6, (0, -48, 0)), (.86, (0, -46, 0)), (1.42, (0, 46, 0)), (1.6, (0, 45, 0)), (2.0, none))
+    still(a, 'body', (0, none), (.25, (-14, 0, 0)), (1.6, (-14, 0, 0)), (2.0, none))
+    still(a, 'shell', (0, none), (.55, (-10, 0, 6)), (.72, (-10, 0, 10)), (.9, (-10, 0, 0)), (1.35, (-10, 0, -6)), (1.52, (-10, 0, -10)), (1.7, (-6, 0, 0)), (2.0, none))
+    still(a, 'claw_r', (0, none), (.35, (-50, 0, 0)), (.9, (-44, 0, 0)), (1.4, (-52, 0, 0)), (1.6, (-50, 0, 0)), (2.0, none))
+    still(a, 'claw_l', (0, none), (.42, (-34, 0, 0)), (1.0, (-40, 0, 0)), (1.6, (-34, 0, 0)), (2.0, none))
     for side in 'rl':
-        still(a, f'eye_{side}', (0, none), (.45, (-8, 0, -24)), (.8, (-8, 0, -24)), (1.1, (-8, 0, 24)), (1.35, (-8, 0, 24)), (1.7, none))
-    trip(a, .15, .5)
-    a = r.anim('misc.look_back', 2.4, 'hold_on_last_frame')                               # the old one was nicer after all
-    for side, late, sx in (('r', 0, -1), ('l', .18, 1)):                                  # it peers past its own bauble, left and right
-        still(a, f'eye_{side}', (0, none), (.3 + late, none), (.6 + late, (-24, 0, 52 * sx)), (1.9, (-24, 0, 52 * sx)), (2.1, (26, 0, 0)), (2.4, (10, 0, 0)))
-        a.scale(f'eye_{side}', (0, (1, 1, 1)), (.4 + late, (1, 1, 1)), (.9 + late, (1, 1.8, 1)), (1.8, (1, 1.8, 1)), (2.1, (1, .7, 1)), (2.4, (1, .9, 1)))
-        still(a, f'claw_{side}', (0, none), (1.75, none), (2.0, (12, 0, 0)), (2.4, (8, 0, 0)))
-    still(a, 'body', (0, none), (.6, (-6, 0, 0)), (1.75, (-6, 0, 0)), (1.9, (-10, 0, 0)), (2.1, (7, 0, 0)), (2.4, (3, 0, 0)))                   # a sigh
-    a.pos('body', (0, none), (1.7, none), (1.9, (0, .7, 0)), (2.15, (0, -1, 0)), (2.4, (0, -.5, 0)))
+        still(a, f'eye_{side}', (0, none), (.5, (-8, 0, -24)), (.86, (-8, 0, -24)), (1.3, (-8, 0, 24)), (1.6, (-8, 0, 24)), (2.0, none))
+    trip(a, (.1, .6), (.86, 1.42), (1.58, 1.98))
+    a = r.anim('misc.look_back', 3.3, 'hold_on_last_frame')                               # the old one was nicer after all. Both of them think so, and each of them sees that the other one does
+    still(a, 'root', (0, none), (.4, none), (1.1, (0, 152, 0)), (2.0, (0, 150, 0)), (2.12, (0, 154, 0)), (2.56, (0, -8, 0)), (2.76, none), (3.3, none))
+    trip(a, (.38, 1.1), (2.12, 2.6))
+    for side, late, sx in (('r', 0, -1), ('l', .1, 1)):                                   # first an eye past its own bauble, then all of it
+        still(a, f'eye_{side}', (0, none), (.1 + late, none), (.32 + late, (-24, 0, 46 * sx)), (.7, (-20, 0, 30 * sx)), (1.1, (8, 0, 6 * sx)), (1.95, (12, 0, 4 * sx)), (2.06, (-26, 0, 12 * sx)), (2.5, none), (2.9, (22, 0, 0)), (3.3, (14, 0, 0)))
+        a.scale(f'eye_{side}', (0, (1, 1, 1)), (.9 + late, (1, 1.1, 1)), (1.3 + late, (1, 1.75, 1)), (1.94, (1, 1.8, 1)), (2.06, (1, .5, 1)), (2.6, (1, .9, 1)), (3.3, (1, .85, 1)))
+    still(a, 'claw_r', (0, none), (1.25, none), (1.6, (-24, 10, 0)), (1.8, (-18, 10, 0)), (1.94, (-26, 10, 0)), (2.06, (20, 0, 0)), (2.7, (4, 0, 0)), (3.0, (13, 0, 0)), (3.3, (8, 0, 0)))    # it would like to have it back
+    still(a, 'claw_l', (0, none), (1.94, (4, 0, 0)), (2.06, (22, 0, 0)), (2.7, (4, 0, 0)), (3.05, (12, 0, 0)), (3.3, (8, 0, 0)))
+    still(a, 'body', (0, none), (.4, (-6, 0, 0)), (1.3, (6, 0, 0)), (1.94, (9, 0, 0)), (2.08, (-14, 0, 0)), (2.4, none), (2.75, (-9, 0, 0)), (3.0, (7, 0, 0)), (3.3, (3, 0, 0)))                 # caught. A sigh
+    a.pos('body', (0, none), (1.94, none), (2.06, (0, 1.6, .6)), (2.18, (0, -.6, 0)), (2.4, none), (2.75, (0, .7, 0)), (3.02, (0, -1, 0)), (3.3, (0, -.5, 0)))
 
 # ------------------------------------------------------------------------------------------------- the shattered
 SILVER = ramp('#64748e', '#8293ab', '#a2b2c5', '#c0cdd9', '#dee7ed', n=9)
@@ -367,33 +379,79 @@ def the_shattered():
     a.wave('head_top', (.35, .2, 0), channel='position', phase=.25).wave('head_top', (0, 0, 2.5), phase=.25).wave('head', (0, 9, 0), phase=.6)
     a.wave('torso', (1, 0, 0), cycles=1).wave('arm_l', (2, 0, 1.5), phase=.3).wave('arm_r', (2, 0, -1), base=(-4, 0, 0), phase=.2).wave('apron', (1.2, 0, 0), phase=.5)
 
-    a = r.anim('misc.split', 1.3, 'hold_on_last_frame')                                    # it folds up, and then every crack in it opens
+    SHARDS = (('chest_r', (-2.2, .6, -.9)), ('chest_l', (2.2, .2, -.8)), ('head_top', (1.6, 2.4, 0)), ('head_low', (-1.0, .6, 0)), ('waist', (0, -.4, .8)))
+    a = r.anim('misc.split', 1.3, 'hold_on_last_frame')                                    # it folds up, every crack in it opens, and then it bursts
     still(a, 'torso', (0, none), (.35, (22, 0, 0)), (.75, (26, 0, 0)), (.95, (-20, 0, 0)), (1.3, (-24, 0, 0)))
     still(a, 'head', (0, none), (.35, (26, 0, 0)), (.8, (30, 0, 0)), (1.0, (-34, 0, 0)), (1.3, (-38, 0, 0)))
     for side, sx in (('r', -1), ('l', 1)):
         still(a, f'arm_{side}', (0, none), (.35, (-62, sx * -22, 0)), (.78, (-68, sx * -26, 0)), (1.0, (-18, 0, sx * -82)), (1.3, (-10, 0, sx * -92)))
         still(a, f'leg_{side}', (0, none), (.35, (-14 if sx < 0 else 10, 0, 0)), (.95, (-14 if sx < 0 else 10, 0, 0)), (1.3, (-10 if sx < 0 else 14, 0, 0)))
-    for bone, way in (('chest_r', (-2.2, .6, -.9)), ('chest_l', (2.2, .2, -.8)), ('head_top', (1.6, 2.4, 0)), ('head_low', (-1.0, .6, 0)), ('waist', (0, -.4, .8))):
+    for bone, way in SHARDS:
         small = tuple(v * .12 for v in way)
-        still(a, bone, (0, none), (.45, small), (.6, none), (.75, small), (.95, tuple(v * .75 for v in way)), (1.3, way), channel='pos')
+        still(a, bone, (0, none), (.45, small), (.6, none), (.75, small), (.95, tuple(v * .75 for v in way)), (1.12, way), (1.3, tuple(v * 4 for v in way)), channel='pos')
+        a.scale(bone, (0, (1, 1, 1)), (1.12, (1, 1, 1)), (1.3, (.2, .2, .2)))
+    for bone, way in (('arm_r', (-7, 3, 0)), ('arm_l', (7, 3, 0)), ('rack', (0, 3, 7)), ('apron', (0, 0, -3)), ('leg_r', (-3, 0, 2)), ('leg_l', (3, 0, -2))):
+        a.pos(bone, (0, none), (1.12, none), (1.3, way)).scale(bone, (0, (1, 1, 1)), (1.12, (1, 1, 1)), (1.3, (.2, .2, .2)))
     for bone, turn in (('pane_a', (0, 0, 30)), ('pane_b', (0, 0, -6)), ('pane_c', (0, 0, -38))):
-        still(a, bone, (0, none), (.75, none), (1.05, turn), (1.3, tuple(v * 1.1 for v in turn)))
+        still(a, bone, (0, none), (.75, none), (1.05, turn), (1.3, tuple(v * 1.6 for v in turn)))
 
-    a = r.anim('misc.ring', 1.2, True)                                                     # round and round, a step to the side, and a step after it
-    a.pos('leg_l', (0, (0, 0, .07)), (1.2, (0, 0, .07)))                                       # they cross
-    a.wave('leg_r', (0, 0, 15), phase=0).wave('leg_l', (0, 0, 15), phase=.5).wave('root', (0, .2, 0), base=(0, -.2, 0), cycles=2, channel='position')
-    a.wave('torso', (0, 4, 1.5), base=(9, 0, 0), phase=.25).wave('head', (0, 3, 0), base=(-7, 0, 0), phase=.5)
-    a.wave('arm_r', (4, 0, 0), base=(-46, -7, 0), phase=.1).wave('arm_l', (4, 0, 0), base=(-30, 12, 0), phase=.6).wave('blade', (3, 0, 0), base=(24, -14, 0), phase=.3)
+    WIDE, GUARD = 9.5, {'arm_r': (-46, -7, 0), 'arm_l': (-30, 12, 0), 'blade': (24, -14, 0)}
+    a = r.anim('misc.rise', .9, 'hold_on_last_frame')                                      # nobody sees it before .25. Out of the dust the pieces come together again, and there are five
+    a.scale('root', (0, (.05, .05, .05)), (.24, (.3, .3, .3)), (.5, (1.03, 1.03, 1.03)), (.62, (1, 1, 1)), (.9, (1, 1, 1)))
+    still(a, 'torso', (0, (-24, 0, 0)), (.24, (-20, 0, 0)), (.55, (16, 0, 0)), (.9, (9, 0, 0)))
+    still(a, 'head', (0, (-38, 0, 0)), (.24, (-30, 0, 0)), (.6, (4, 0, 0)), (.9, (-7, 0, 0)))
+    for side, sx in (('r', -1), ('l', 1)):
+        still(a, f'arm_{side}', (0, (-10, 0, sx * -92)), (.24, (-10, 0, sx * -80)), (.6, tuple(v * 1.2 for v in GUARD[f'arm_{side}'])), (.9, GUARD[f'arm_{side}']))
+        still(a, f'leg_{side}', (0, none), (.3, none), (.65, (0, 0, sx * -WIDE)), (.9, (0, 0, sx * -WIDE)))
+        still(a, f'foot_{side}', (0, none), (.3, none), (.65, (0, 0, sx * WIDE)), (.9, (0, 0, sx * WIDE)))
+    still(a, 'blade', (0, none), (.24, none), (.65, (30, -14, 0)), (.9, GUARD['blade']))
+    a.pos('root', (0, none), (.3, none), (.65, (0, -.2, 0)), (.9, (0, -.2, 0)))
+    for k, (bone, way) in enumerate(SHARDS):
+        still(a, bone, (0, tuple(v * 5 for v in way)), (.24, tuple(v * 4 for v in way)), (.5 + .05 * k, tuple(v * -.12 for v in way)), (.62 + .05 * k, none), channel='pos')
+    for bone, turn in (('pane_a', (0, 0, 40)), ('pane_b', (0, 0, -10)), ('pane_c', (0, 0, -50))):
+        still(a, bone, (0, turn), (.3, turn), (.7, tuple(v * -.1 for v in turn)), (.85, none))
 
-    a = r.anim('misc.close', 1.3, 'hold_on_last_frame')                                    # all of them lift it, and all of them bring it down
-    still(a, 'torso', (0, (9, 0, 0)), (.4, (-14, 0, 0)), (.92, (-18, 0, 0)), (1.05, (30, 0, 0)), (1.3, (24, 0, 0)))
-    still(a, 'head', (0, (-7, 0, 0)), (.4, (8, 0, 0)), (.92, (12, 0, 0)), (1.05, (-22, 0, 0)), (1.3, (-16, 0, 0)))
-    still(a, 'arm_r', (0, (-46, -7, 0)), (.4, (-138, -6, 0)), (.92, (-150, -6, 0)), (1.05, (-52, -8, 0)), (1.3, (-44, -8, 0)))
-    still(a, 'arm_l', (0, (-30, 12, 0)), (.4, (-134, 12, 0)), (.92, (-146, 12, 0)), (1.05, (-50, 14, 0)), (1.3, (-40, 14, 0)))
-    still(a, 'blade', (0, (24, -14, 0)), (.4, (34, 0, 0)), (.92, (22, 0, 0)), (1.05, (34, 0, 0)), (1.3, (30, 0, 0)))
-    still(a, 'leg_r', (0, none), (.92, (6, 0, 0)), (1.05, (-34, 0, 0)), (1.3, (-30, 0, 0)))
-    still(a, 'leg_l', (0, none), (.92, (-4, 0, 0)), (1.05, (24, 0, 0)), (1.3, (20, 0, 0)))
-    a.pos('root', (0, (0, -.2, 0)), (.92, (0, 0, 0)), (1.05, (0, -1.2, -5)), (1.3, (0, -1, -5)))
+    # Round and round, always facing the middle: the leading foot out to the side, and the other one after it. A foot that stands on the ground goes back as fast as the ring goes on (WAY in MirrorRing.java)
+    PACE = .016 * 3.4 * 20 * 16                                                            # model units in a second
+    LONG, STANDS, LATER = .7, .6, .4
+    REACH = PACE * LONG * STANDS / 2
+
+    def foot(p):
+        """How far to the side it is, from where it stands on the average, and how high above the ground."""
+        p %= 1
+        if p < STANDS:
+            return REACH * (1 - 2 * p / STANDS), 0
+        u = (p - STANDS) / (1 - STANDS)
+        return REACH * (2 * u * u * (3 - 2 * u) - 1), np.sin(np.pi * u)
+    for name, to in (('misc.ring', 1), ('misc.ring_back', -1)):                            # toward its left, toward its right
+        a = r.anim(name, LONG, True)
+        keys = {}
+        for k in range(15):
+            p, low = k / 14, []
+            for side, sx, late in (('l', 1, 0 if to > 0 else LATER), ('r', -1, LATER if to > 0 else 0)):
+                aside, up = foot(p - late)
+                out = float(np.degrees(np.arcsin((sx * 12 * np.sin(np.radians(WIDE)) + to * aside) / 12)))
+                for bone, turn in ((f'leg_{side}', (-15 * up, 0, -out)), (f'shin_{side}', (27 * up, 0, 0)), (f'foot_{side}', (-12 * up, 0, out))):
+                    keys.setdefault(bone, []).append((LONG * p, tuple(float(v) for v in turn)))
+                if up < .01:
+                    low.append(12 * (1 - np.cos(np.radians(out))))
+            keys.setdefault('root', []).append((LONG * p, (0, -float(min(low)), 0)))
+        for bone, row in keys.items():
+            a.pos(bone, *row) if bone == 'root' else a.rot(bone, *row)
+        a.wave('torso', (0, 2.5 * to, 1.4 * to), base=(9, 0, 0), phase=.25).wave('head', (0, -2 * to, -1), base=(-7, 0, 0), phase=.35).wave('rack', (0, 0, 1.6 * to), phase=.05)
+        a.wave('arm_r', (3, 0, 0), base=GUARD['arm_r'], phase=.1).wave('arm_l', (3, 0, 0), base=GUARD['arm_l'], phase=.6).wave('blade', (2, 0, 0), base=GUARD['blade'], phase=.3)
+
+    a = r.anim('misc.close', 1.9, 'hold_on_last_frame')                                    # all of them lift it, and all of them bring it down. At 1.0 it lands; at 1.35 there is only one left, and it straightens up
+    still(a, 'torso', (0, (9, 0, 0)), (.4, (-14, 0, 0)), (.86, (-19, 0, 0)), (1.0, (31, 0, 0)), (1.15, (25, 0, 0)), (1.4, (27, 0, 0)), (1.9, none))
+    still(a, 'head', (0, (-7, 0, 0)), (.4, (8, 0, 0)), (.86, (13, 0, 0)), (1.0, (-22, 0, 0)), (1.15, (-16, 0, 0)), (1.4, (-18, 0, 0)), (1.9, none))
+    still(a, 'arm_r', (0, (-46, -7, 0)), (.4, (-138, -6, 0)), (.86, (-152, -6, 0)), (1.0, (-50, -8, 0)), (1.15, (-42, -8, 0)), (1.4, (-45, -8, 0)), (1.9, (-4, 0, 0)))
+    still(a, 'arm_l', (0, (-30, 12, 0)), (.44, (-134, 12, 0)), (.86, (-148, 12, 0)), (1.0, (-48, 14, 0)), (1.15, (-38, 14, 0)), (1.4, (-41, 14, 0)), (1.9, none))
+    still(a, 'blade', (0, (24, -14, 0)), (.4, (34, 0, 0)), (.86, (20, 0, 0)), (1.0, (34, 0, 0)), (1.3, (30, 0, 0)), (1.9, none))
+    still(a, 'rack', (0, none), (.45, (3, 0, 0)), (.95, (2, 0, 0)), (1.1, (-9, 0, 0)), (1.3, (3, 0, 0)), (1.9, none))
+    for side, sx, wind, hit in (('r', -1, (6, 0, 0), (-34, 0, 0)), ('l', 1, (-4, 0, 0), (24, 0, 0))):
+        still(a, f'leg_{side}', (0, (0, 0, sx * -WIDE)), (.4, (0, 0, sx * -4)), (.86, wind), (1.0, hit), (1.4, tuple(v * .9 for v in hit)), (1.9, none))
+        still(a, f'foot_{side}', (0, (0, 0, sx * WIDE)), (.4, (0, 0, sx * 4)), (.86, none), (1.0, tuple(-v * .8 for v in hit)), (1.4, tuple(-v * .7 for v in hit)), (1.9, none))
+    a.pos('root', (0, (0, -.2, 0)), (.86, none), (1.0, (0, -1.4, -5)), (1.4, (0, -1.2, -5)), (1.9, none))
 
     a = r.anim('misc.broken', 2.5, 'hold_on_last_frame')                                   # it was the right one
     still(a, 'torso', (0, (-10, 0, 0)), (.12, (-30, 0, 6)), (.45, (34, 0, -6)), (.7, (30, 0, -5)), (1.7, (34, 0, -5)), (2.1, (6, 0, 0)), (2.5, none))
@@ -478,7 +536,8 @@ ITEMS = {
 }
 WORDS = {'entity.frostbound.hermit_bauble': 'Empty Bauble'}
 SEEN = dict(id='fair_exchange', title='Fair Exchange', text='Watch two Bauble Hermits swap their baubles, and both of them look back', icon='gold_ornament_glass')
-TESTS = {'wild_ornament_swap': 1500, 'wild_ornament_swap_no_way': 200, 'wild_ornament_swap_broken_off': 1500, 'wild_ornament_ring_hits': 400, 'wild_ornament_ring_way_out': 400, 'wild_ornament_ring_found_out': 700}
+TESTS = {'wild_ornament_swap_bauble_gone': 1500, 'wild_ornament_swap_place_gone': 900, 'wild_ornament_ring_nobody': 400, 'wild_ornament_ring_floor_gone': 400,
+         'wild_ornament_swap': 1500, 'wild_ornament_swap_no_way': 200, 'wild_ornament_swap_broken_off': 1500, 'wild_ornament_ring_hits': 400, 'wild_ornament_ring_way_out': 400, 'wild_ornament_ring_found_out': 700}
 
 
 def make():

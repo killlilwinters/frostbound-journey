@@ -17,6 +17,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
@@ -41,19 +42,23 @@ import org.jspecify.annotations.Nullable;
  * look round whether anybody is watching, get out, stand there for a moment with nothing on, run past each other, and get in again. Then they part. And then both of them stop and look back.
  */
 public class BaubleHermit extends WildAnimal {
-    static final Act SHOW = Act.still("misc.show", 36), TAP = Act.still("misc.tap", 36), COVET = Act.still("misc.covet", 26), GLANCE = Act.still("misc.glance", 30), OUT = Act.still("misc.out", 30),
-        BASHFUL = Act.still("misc.bashful", 28), IN = Act.still("misc.in", 24), FIT = Act.still("misc.fit", 34), LOOK_BACK = Act.still("misc.look_back", 48);
+    static final Act SHOW = Act.still("misc.show", 44), TAP = Act.still("misc.tap", 44), COVET = Act.still("misc.covet", 26), GLANCE = Act.still("misc.glance", 30), OUT = Act.still("misc.out", 30),
+        BASHFUL = Act.still("misc.bashful", 28), IN = Act.still("misc.in", 28), FIT = Act.still("misc.fit", 40), LOOK_BACK = Act.still("misc.look_back", 66);
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(BaubleHermit.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> BARE = SynchedEntityData.defineId(BaubleHermit.class, EntityDataSerializers.BOOLEAN);
     private static final RawAnimation NOTHING_ON = RawAnimation.begin().thenLoop("misc.bare");
     /** How far away the other one may be, how far apart they stand, and how far to the side they jump. */
-    private static final double MEET = 14, APART = 0.55, ASIDE = 0.8;
+    private static final double MEET = 14, APART = 0.72, ASIDE = 0.8;
     /** Tick of {@link #OUT} in which it comes off, ticks of {@link #IN} in which it jumps and in which it is inside. */
-    private static final int POP = 23, HOP = 8, INSIDE = 12;
+    private static final int POP = 23, HOP = 7, INSIDE = 16;
+    /** Ticks of {@link #TAP} in which its claw is on the glass: by then the other one has turned round. */
+    private static final int KNOCK = 19, KNOCKS = 27;
 
     private @Nullable Swap swap;
     /** What it is about to get into. */
     private @Nullable HermitBauble wanted;
+    /** Where it has jumped off. */
+    private Vec3 from = Vec3.ZERO;
 
     public BaubleHermit(EntityType<? extends BaubleHermit> type, Level level) { super(type, level); }
 
@@ -143,6 +148,12 @@ public class BaubleHermit extends WildAnimal {
         if (swap != null) swap.end();
     }
 
+    /** A level place for two, and the bauble it is after: somebody may have broken it. Then it is over for both, and whoever has nothing on looks for another one. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int gone) {
+        return super.goesOn(level, act, gone) && (act != IN || wanted == null || !wanted.isRemoved()) && (swap == null || swap.stands(level));
+    }
+
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
@@ -162,7 +173,8 @@ public class BaubleHermit extends WildAnimal {
         private static final int CROSS = 6, DRESS = 7, PART = 9;
 
         private final BaubleHermit[] both;
-        private final Vec3[] spots = new Vec3[2], beside = new Vec3[2];
+        private final BlockPos place;
+        private final Vec3[] spots = new Vec3[2], beside = new Vec3[2], before = new Vec3[2];
         private final float[] yaws = new float[2];
         private final HermitBauble[] left = new HermitBauble[2];
         private final boolean[] here = new boolean[2];
@@ -170,10 +182,12 @@ public class BaubleHermit extends WildAnimal {
 
         Swap(BaubleHermit one, BaubleHermit other, Vec3 middle, Direction way) {
             both = new BaubleHermit[] {one, other};
+            place = BlockPos.containing(middle);
             for (int k = 0; k < 2; k++) {
                 Direction to = k == 0 ? way : way.getOpposite();
                 spots[k] = middle.relative(to, -APART);
                 beside[k] = spots[k].relative(to.getClockWise(), ASIDE);
+                before[k] = middle.relative(to, APART - 0.3).relative(to.getClockWise(), ASIDE);                       // a little in front of the other one's bauble: one gets in backward
                 yaws[k] = to.toYRot();
             }
         }
@@ -194,6 +208,12 @@ public class BaubleHermit extends WildAnimal {
             return true;
         }
 
+        /** Is their place still as it was, and is there still a bauble for whoever has nothing on? */
+        boolean stands(ServerLevel level) {
+            for (int k = 0; k < 2; k++) if (left[k] != null && left[k].isRemoved() && both[1 - k].isBare()) return false;
+            return part >= PART || level(level, place);
+        }
+
         void tick(ServerLevel level, BaubleHermit asks) {
             for (BaubleHermit h : both) {
                 if (h.isAlive() && !h.isRemoved() && h.swap == this) continue;
@@ -203,6 +223,10 @@ public class BaubleHermit extends WildAnimal {
             if (asks != both[0]) return;
             clock++;
             Act[] now = part < 0 ? null : PARTS[part];
+            if (part == CROSS && !stands(level)) {
+                end();
+                return;
+            }
             if (now == null) {
                 for (int k = 0; k < 2; k++) if (here[k]) wait(k);
                 if (here[0] && here[1]) next(level);
@@ -247,8 +271,8 @@ public class BaubleHermit extends WildAnimal {
                 int me = k;
                 if (part == CROSS) {                                                                                // past each other, each to where the other one lived
                     HermitBauble mine = h.wanted = left[1 - k];
-                    Vec3 to = beside[k].add(spots[1 - k].subtract(spots[k]));
-                    if (mine == null || mine.isRemoved() || !h.errand().begin(to, null, 0.3, 1.5, 80, () -> here[me] = true, h::letItBe)) {
+                    Vec3 back = before[k].add(Vec3.directionFromRotation(0, yaws[1 - k]).scale(4));                 // and there it turns its back to it
+                    if (mine == null || mine.isRemoved() || !h.errand().begin(before[k], back, 0.3, 1.25, 100, () -> here[me] = true, h::letItBe)) {
                         end();
                         return;
                     }
@@ -277,7 +301,7 @@ public class BaubleHermit extends WildAnimal {
     // ------------------------------------------------------------------------- what happens in each part
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
-        if (act == TAP && (gone == 14 || gone == 22) && swap != null) {
+        if (act == TAP && (gone == KNOCK || gone == KNOCKS) && swap != null) {
             BaubleHermit other = swap.both[swap.both[0] == this ? 1 : 0];
             other.playSound(OrnamentLife.RING.get(), 0.9F, other.color().note);
             level.sendParticles(ParticleTypes.NOTE, other.getX(), other.getY() + 1, other.getZ(), 0, other.color().ordinal() / 6.0, 0, 0, 1);
@@ -285,10 +309,9 @@ public class BaubleHermit extends WildAnimal {
             if (gone == 3 || gone == 10 || gone == 17) playSound(OrnamentLife.TUG.get(), 0.6F, 0.9F + gone * 0.02F);
             if (gone == POP) getOut(level);
         } else if (act == IN) {
-            if (gone == HOP) {
-                Vec3 to = wanted == null ? Vec3.ZERO : wanted.position().subtract(position()).multiply(1, 0, 1).scale(0.2);
-                setDeltaMovement(to.x, 0.25, to.z);
-            } else if (gone == INSIDE) getIn(level);
+            if (gone == INSIDE) getIn(level);
+            else if (gone >= HOP && gone < INSIDE && wanted != null) leap(gone);
+            else if (gone == HOP) setDeltaMovement(0, 0.25, 0);
         } else if (act == FIT && gone == 6) {
             playSound(OrnamentLife.RING.get(), 0.7F, color().note);
             for (ServerPlayer one : level.players()) if (swap != null && one.distanceToSqr(this) < 16 * 16 && !one.isSpectator()) Advances.grant(List.of(one), "fair_exchange");
@@ -306,6 +329,20 @@ public class BaubleHermit extends WildAnimal {
         Vec3 aside = Vec3.directionFromRotation(0, yBodyRot + 90).scale(0.15);
         setDeltaMovement(aside.x, 0.3, aside.z);
         if (swap != null) swap.left[swap.both[0] == this ? 0 : 1] = shell;
+    }
+
+    /** In a curve round to the front of the bauble and backward into it, so that it sits when it lands. */
+    private void leap(int gone) {
+        if (wanted == null) return;
+        if (gone == HOP) from = position();
+        double u = (gone - HOP + 1) / (double) (INSIDE - HOP), v = 1 - u;
+        Vec3 to = wanted.position(), front = to.add(Vec3.directionFromRotation(0, wanted.getYRot()).scale(0.3));
+        Vec3 at = from.scale(v * v).add(front.scale(2 * u * v)).add(to.scale(u * u)).add(0, 1.7 * u * v, 0);
+        setDeltaMovement(Vec3.ZERO);
+        move(MoverType.SELF, at.subtract(position()));
+        fallDistance = 0;
+        setYRot(yBodyRot + Mth.wrapDegrees(wanted.getYRot() - yBodyRot) / (INSIDE - gone));
+        yBodyRot = yHeadRot = getYRot();
     }
 
     /** Into the one it wanted; and if there is none, it has found another one under the snow. There are enough of them up here. */
