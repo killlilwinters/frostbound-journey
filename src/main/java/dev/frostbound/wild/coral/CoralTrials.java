@@ -474,9 +474,11 @@ public final class CoralTrials {
     private static void leaves(GameTestHelper t) {
         WildTests.floor(t, Blocks.PACKED_ICE);
         TheLure lure = t.spawn(CoralLife.THE_LURE.get(), new Vec3(3.5, 2, 7.5));
-        ServerPlayer p = CitadelTests.fighter(t, t.absoluteVec(new Vec3(4.4, 2, 7.5)));
+        ServerPlayer p = CitadelTests.fighter(t, t.absoluteVec(new Vec3(8, 2, 7.5)));
         lure.setTarget(p);
         opened(t, lure)
+            .thenWaitUntil(() -> t.assertTrue(lure.acts().is(TheLure.INHALE), "It does not breathe in"))
+            .thenExecute(() -> p.setPos(t.absoluteVec(new Vec3(4.4, 2, 7.5))))                                          // nobody at the other end of this connection lets themselves be drawn there
             .thenWaitUntil(() -> t.assertTrue(lure.acts().is(TheLure.CHOMP) && small(p), "It gets nobody"))
             .thenExecute(() -> {
                 t.assertTrue(p.getAttribute(Attributes.SCALE).getPermanentModifiers().isEmpty(), "It is saved with them");
