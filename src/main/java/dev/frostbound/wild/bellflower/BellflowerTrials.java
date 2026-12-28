@@ -19,6 +19,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Tried out without anybody watching. The names stand in TESTS of tools/mobs/wild/bellflower_ice_meadow.py as well. */
@@ -322,6 +323,11 @@ public final class BellflowerTrials {
             .thenExecute(() -> {
                 dance.mobInteract(friend, InteractionHand.MAIN_HAND);
                 t.assertTrue(one.getVehicle() == null && dance.acts().is(LastDance.FREED), "A friend cannot cut in");
+                hold.run();
+                one.setShiftKeyDown(true);
+                EventHooks.onEntityTeleportCommand(one, t.getLevel(), one.getX() + 3, one.getY(), one.getZ());
+                t.assertTrue(one.getVehicle() == null, "It holds on to somebody who has gone somewhere else");
+                one.setShiftKeyDown(false);
                 hold.run();
                 t.getLevel().getServer().getPlayerList().remove(one);
                 t.getLevel().getServer().getPlayerList().remove(friend);

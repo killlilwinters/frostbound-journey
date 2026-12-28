@@ -198,7 +198,8 @@ public class MuffBee extends WildAnimal {
     /** The stalk takes the place of the flower. Nobody else may be there already. */
     private boolean settle(ServerLevel level) {
         stalk = stands() ? BellflowerLife.FROSTBELL_STALK.get().create(level, EntitySpawnReason.TRIGGERED) : null;
-        if (stalk == null || flower == null) {
+        if (stalk == null || flower == null || !level.getEntitiesOfClass(FrostbellStalk.class, new net.minecraft.world.phys.AABB(flower)).isEmpty()) {              // another one may have been quicker
+            stalk = null;
             acts().stop();
             return false;
         }
