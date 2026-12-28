@@ -304,7 +304,7 @@ def downspout():
 def sexton_crow():
     stone, spot = [.5, 0, 2.5], [.5, 0, 2.5 - 1.32]
     s = Stage('sexton_crow', 1, {'yaw': -52, 'pitch': 12, 'zoom': 1.02}, [(SNOW, (-7, -1, -6), (15, 1, 14)), ('frostbound:weathered_headstone_0', (0, 0, 2), (1, 1, 1)), ('frostbound:weathered_headstone_1', (-3, 0, 3), (1, 1, 1)), ('frostbound:weathered_headstone_2', (3, 0, 4), (1, 1, 1)),
-                                                                     ('frostbound:weathered_headstone_3', (-1, 0, 6), (1, 1, 1)), ('frostbound:frosted_fern', (-2, 0, 4), (1, 1, 1)), ('frostbound:frosted_silver_grass', (2, 0, 3), (1, 1, 1)), ('frostbound:frosted_silver_grass', (-4, 0, 0), (1, 1, 1)),
+                                                                     ('frostbound:weathered_headstone_3', (-1, 0, 6), (1, 1, 1)), ('frostbound:frosted_fern', (-5, 0, 3), (1, 1, 1)), ('frostbound:frosted_silver_grass', (2, 0, 3), (1, 1, 1)), ('frostbound:frosted_silver_grass', (-4, 0, 0), (1, 1, 1)),
                                                                      ('spruce_log', (5, 0, 6), (1, 5, 1)), ('spruce_leaves', (4, 3, 5), (3, 2, 3))])
     rng = random.Random(3)
     who = [-.95, 0, -.3]
@@ -371,7 +371,7 @@ def sexton_crow():
     p.look(nod - .3, [spot[0], .8, spot[2]]).put(nod + 1.5, crouch=True).look(nod + 1.45, None, 34).put(nod + 2.1, crouch=False).look(nod + 2.05, [spot[0], .8, spot[2]])
     s.data['duration'] = round(nod + 3.6, 2)
     low = [0, .06, 1, .84]
-    s.data['shots'] = [{'from': 0, 'to': round(lay - .3, 2), 'yaw': -12, 'zoom': 1.15, 'crop': low}, {'from': round(lay - .3, 2), 'to': round(round_, 2), 'yaw': -52, 'pitch': 12, 'zoom': 1.08, 'crop': low}, {'from': round(round_, 2), 'to': s.data['duration'], 'yaw': -34, 'pitch': 12, 'zoom': 1.05, 'crop': low}]
+    s.data['shots'] = [{'from': 0, 'to': round(lay - .3, 2), 'yaw': -12, 'zoom': 1.15, 'crop': low}, {'from': round(lay - .3, 2), 'to': round(round_, 2), 'yaw': -52, 'pitch': 12, 'zoom': .95, 'crop': low}, {'from': round(round_, 2), 'to': s.data['duration'], 'yaw': -34, 'pitch': 12, 'zoom': .97, 'crop': low}]
     s.write(c, p, cookie)
 
 
