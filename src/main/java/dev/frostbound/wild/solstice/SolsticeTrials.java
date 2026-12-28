@@ -58,6 +58,7 @@ public final class SolsticeTrials {
         tests.register("wild_solstice_two", () -> SolsticeTrials::two);
         tests.register("wild_solstice_spared", () -> SolsticeTrials::spared);
         tests.register("wild_solstice_tired", () -> SolsticeTrials::tired);
+        tests.register("wild_solstice_near", () -> SolsticeTrials::near);
     }
 
     private static final BlockPos LIGHT = new BlockPos(8, 2, 7);
@@ -152,6 +153,24 @@ public final class SolsticeTrials {
             .thenExecute(() -> { for (int k = 0; k < 5; k++) t.assertFalse(hart.perform(t.getLevel()), "It climbs up nothing"); })
             .thenExecute(() -> t.assertFalse(hart.errand().busy() || hart.acts().busy() || hart.letter() != WishHart.NOTHING, "It has begun all the same"))
             .thenSucceed();
+    }
+
+    /** A path of the game ends beside the spot for one as wide as this. From wherever it stands it walks the last bit, too, and does not stop two steps before it. */
+    private static void near(GameTestHelper t) {
+        WishHart hart = hart(t, false);
+        GameTestSequence all = t.startSequence().thenWaitUntil(() -> t.assertTrue(hart.onGround(), "It hangs in the air"));
+        double[][] off = {{1.18, 1.18}, {1.5, 1.5}, {1.6, 0.9}, {-1.18, 1.18}, {-1.5, -1.5}, {0.9, 1.6}};
+        for (double[] one : off) {
+            boolean[] there = {false, false};
+            Vec3 spot = t.absoluteVec(new Vec3(7.12, 2, 7.12));
+            all.thenExecute(() -> {
+                    hart.snapTo(spot.x + one[0], spot.y, spot.z + one[1]);
+                    t.assertTrue(hart.errand().begin(spot, null, 0.7, 1.1, 200, () -> there[0] = true, () -> there[1] = true), "There is no way");
+                })
+                .thenWaitUntil(() -> t.assertTrue(there[0] || there[1], "It stands there"))
+                .thenExecute(() -> t.assertTrue(there[0] && hart.position().distanceTo(spot) < 0.75, "It has given up %.1f %.1f from it".formatted(hart.getX() - spot.x, hart.getZ() - spot.z)));
+        }
+        all.thenSucceed();
     }
 
     /** Somebody has built something into the light. When it is gone the way is free again. */
