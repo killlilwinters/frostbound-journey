@@ -27,6 +27,7 @@ public final class CoralTrials {
 
     public static void register(DeferredRegister<Consumer<GameTestHelper>> tests) {
         tests.register("wild_coral_chandelier", () -> CoralTrials::chandelier);
+        tests.register("wild_coral_chandelier_four", () -> CoralTrials::four);
         tests.register("wild_coral_chandelier_alone", () -> CoralTrials::tooFew);
         tests.register("wild_coral_chandelier_low", () -> CoralTrials::tooLow);
         tests.register("wild_coral_chandelier_hurt", () -> CoralTrials::hurt);
@@ -61,7 +62,7 @@ public final class CoralTrials {
         Chandelier[] one = {null};
         t.onEachTick(() -> {
             if (one[0] == null || one[0].part() != Chandelier.Part.GATHER) return;
-            for (ChandelierJelly j : all) t.assertTrue(!j.isLit() && j.place() == ChandelierJelly.ALONE, "It has begun, and not everybody is there");
+            for (ChandelierJelly j : all) t.assertTrue(!j.isLit() && j.place() == ChandelierJelly.ALONE && (!j.acts().busy() || j.acts().is(ChandelierJelly.WAIT)), "It has begun, and not everybody is there");
         });
         t.startSequence()
             .thenIdle(10)
@@ -81,6 +82,36 @@ public final class CoralTrials {
             })
             .thenWaitUntil(() -> t.assertTrue(all.stream().allMatch(j -> j.chandelier == null), "It is never over"))
             .thenExecute(() -> t.assertTrue(all.stream().noneMatch(j -> j.isLit() || j.acts().busy() || j.place() != ChandelierJelly.ALONE), "Something is left of it"))
+            .thenSucceed();
+    }
+
+    /** Four are only two in the ring, and those hang opposite each other: whoever goes over to the other one goes round all the same, and not through the string in the middle. */
+    private static void four(GameTestHelper t) {
+        WildTests.floor(t, Blocks.PACKED_ICE);
+        List<ChandelierJelly> all = jellies(t, 4);
+        Chandelier[] one = {null};
+        double[] near = {9}, step = {0};
+        Vec3[] last = {null};
+        t.onEachTick(() -> {
+            if (!is(one[0], Chandelier.Part.OVER) && !is(one[0], Chandelier.Part.POKE) && !is(one[0], Chandelier.Part.BACK)) return;
+            Vec3 at = one[0].all.get(2).position();
+            near[0] = Math.min(near[0], at.subtract(one[0].all.getFirst().position()).horizontalDistance());
+            if (last[0] != null) step[0] = Math.max(step[0], at.distanceTo(last[0]));
+            last[0] = at;
+        });
+        t.startSequence()
+            .thenIdle(10)
+            .thenExecute(() -> {
+                t.assertTrue(all.getFirst().perform(t.getLevel()), "They find no place for it");
+                one[0] = all.getFirst().chandelier;
+            })
+            .thenWaitUntil(() -> t.assertTrue(is(one[0], Chandelier.Part.POKE), "Nobody helps it"))
+            .thenExecute(() -> {
+                double far = one[0].all.get(2).position().distanceTo(one[0].late().position());
+                t.assertTrue(far > 0.8 && far < 1.1, "It pokes from " + far);
+            })
+            .thenWaitUntil(() -> t.assertTrue(is(one[0], Chandelier.Part.SHINE), "It never lights"))
+            .thenExecute(() -> t.assertTrue(near[0] > 1.6 && step[0] < 0.25, "It came as near to the middle as " + near[0] + ", and " + step[0] + " in one tick"))
             .thenSucceed();
     }
 
