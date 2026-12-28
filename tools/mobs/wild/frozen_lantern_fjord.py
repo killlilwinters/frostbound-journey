@@ -672,7 +672,7 @@ ITEMS = {'glass_float': dict(name='Glass Float', picture=glass_float, desc='Bosu
 WORDS = {'entity.frostbound.breaker': 'Breaker', 'item.frostbound.nameboard': 'Nameboard of the Constance', 'item.frostbound.nameboard.lore': 'She was to bring them home'}
 SEEN = dict(id='slow_clap', title='Slow Clap', text='Be there when a Bosun Seal performs with a glass float', icon='glass_float')
 TESTS = {'wild_fjord_show': 1500, 'wild_fjord_show_falls': 1500, 'wild_fjord_show_alone': 200, 'wild_fjord_show_no_way': 200, 'wild_fjord_show_broken_off': 600, 'wild_fjord_ticket': 700, 'wild_fjord_seats': 200, 'wild_fjord_snow': 200,
-         'wild_fjord_song_sweeps': 700, 'wild_fjord_song_holds': 700, 'wild_fjord_song_wall': 700, 'wild_fjord_song_edge': 700, 'wild_fjord_song_broken_off': 500, 'wild_fjord_song_dies': 500}
+         'wild_fjord_song_sweeps': 700, 'wild_fjord_song_holds': 700, 'wild_fjord_song_wall': 700, 'wild_fjord_song_edge': 700, 'wild_fjord_song_broken_off': 500, 'wild_fjord_song_dies': 500, 'wild_fjord_show_no_stage': 600, 'wild_fjord_show_no_seat': 600, 'wild_fjord_song_no_ice': 500}
 
 
 def make():

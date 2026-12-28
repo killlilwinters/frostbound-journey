@@ -104,7 +104,10 @@ public class BogDraught extends Entity implements GeoEntity {
                 if (age >= LASTS || age % 10 == 0 && top(level, position(), 0.3, 0.3) == null) dry();
                 else if (age % 2 == 0) meet(level);
             }
-            case FOAMS -> foam(level);
+            case FOAMS -> {
+                if (age % 4 == 0 && top(level, position(), 0.3, 0.3) == null) dry();                                 // the ground is gone from under it, and the other one stops foaming too
+                else foam(level);
+            }
             default -> { if (age >= DRYING) discard(); }
         }
     }

@@ -72,6 +72,9 @@ public class BosunSeal extends WildAnimal {
         return !crowd.isEmpty() && Show.begin(level, this, crowd.subList(0, Math.min(crowd.size(), Show.SEATS)));
     }
 
+    /** Everybody needs the ice under them. */
+    @Override public boolean goesOn(ServerLevel level, Act act, int gone) { return super.goesOn(level, act, gone) && (show == null || show.holds(level, this)); }
+
     @Override protected void letItBe() { if (show != null) show.end(); }
 
     @Override

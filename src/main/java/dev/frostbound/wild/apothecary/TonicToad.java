@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -94,6 +95,8 @@ public class TonicToad extends WildAnimal {
     /** The herb it is on its way to, or has in its mouth. */
     private @Nullable BlockPos plant;
     private @Nullable Herb eaten;
+    /** What somebody has given it, until the tonic is out. If nothing comes of it they get it back. */
+    private @Nullable Herb lent;
     private long brewed = -1;
     private int fading, cloudLeft;
     private boolean good;
@@ -227,6 +230,7 @@ public class TonicToad extends WildAnimal {
         Herb what = herb();
         if (what == null) return;
         playSound(ApothecaryLife.BURP.get(), 1.4F, 1);
+        lent = null;
         good = !isSpent();
         brewed = today();
         cloud = mouth(1.4);
@@ -258,6 +262,7 @@ public class TonicToad extends WildAnimal {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (lent != null && !acts().busy()) giveBack(level);
         if (cloudLeft > 0) hang(level);
         else if (!acts().busy() && herb() != null && ++fading >= FADES) {                                               // and the color goes down again, a little at a time
             fading = 0;
@@ -297,8 +302,24 @@ public class TonicToad extends WildAnimal {
         getLookControl().setLookAt(player);
         plant = null;
         eaten = what;
+        lent = player.hasInfiniteMaterials() ? null : what;
         acts().start(CHEW);
         return InteractionResult.SUCCESS_SERVER;
+    }
+
+    /** Frightened before it was done: up it comes again, and nothing of it stays in the glass. */
+    private void giveBack(ServerLevel level) {
+        if (lent == null) return;
+        spawnAtLocation(level, new ItemStack(lent.plant.get()));
+        lent = null;
+        entityData.set(HERB, -1);
+        entityData.set(STEP, 0);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (level() instanceof ServerLevel level) giveBack(level);
     }
 
     @Override

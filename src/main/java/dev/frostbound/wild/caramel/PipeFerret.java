@@ -192,6 +192,15 @@ public class PipeFerret extends WildAnimal {
     }
 
     // ------------------------------------------------------------------------- how it goes on
+    /** The other one, for what takes two; the hatch it is coming out of; and the ground, for while it is held it does not fall by itself. The first steps to its place may lead over anything. */
+    @Override
+    public boolean goesOn(ServerLevel level, Act act, int t) {
+        if (!super.goesOn(level, act, t)) return false;
+        if ((act == TUGGED || act == WAIT || act == LICKED) && other == null) return false;
+        if (act == OUT && way != null && !way.out().opens(level)) return false;
+        return act == RUN || held == null || shuffles() || PipeWays.firm(level, BlockPos.containing(held));
+    }
+
     @Override
     public void onAct(ServerLevel level, Act act, int t) {
         if (act == PULL) {
@@ -436,7 +445,8 @@ public class PipeFerret extends WildAnimal {
             for (BlockPos p : BlockPos.betweenClosed(round.offset(-3, -2, -3), round.offset(3, 2, 3))) if (level.isLoaded(p) && PipeWays.firm(level, p) && (best == null || p.distSqr(round) < best.distSqr(round))) best = p.immutable();
             if (best != null) return Vec3.atBottomCenterOf(best);
         }
-        return null;
+        BlockPos here = way.blocks().get(Math.min((int) gone, way.blocks().size() - 1));
+        return !level.isLoaded(here) || PipeNet.joins(level.getBlockState(here)) ? null : Vec3.atBottomCenterOf(here);              // no pipe round it any more and no ground anywhere: then it falls
     }
 
     /** Where it is safe to be found again: before the hatch, and not in it. */
@@ -505,6 +515,14 @@ public class PipeFerret extends WildAnimal {
         helper = false;
     }
 
+    /** Somebody has struck the other one: it is over for both. Only whoever is in the pipe has to get out of there first. */
+    private void frightened() {
+        if (inPipe()) return;
+        errand().forget();
+        if (acts().busy()) acts().stop();
+        end();
+    }
+
     /** It has not got there, or it has had enough of it. */
     @Override
     protected void letItBe() {
@@ -530,11 +548,13 @@ public class PipeFerret extends WildAnimal {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (inPipe() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;                   // nobody gets at it in there
+        Vec3 safe = safe();                                                                                                      // the blow ends the act, and then nobody knows any more
         boolean hurt = super.hurtServer(level, source, amount);
         if (hurt) {
-            Vec3 safe = safe();
             if (safe != null) setPos(safe);
+            PipeFerret with = other != null && other.other == this ? other : null;
             end();
+            if (with != null) with.frightened();
         }
         return hurt;
     }

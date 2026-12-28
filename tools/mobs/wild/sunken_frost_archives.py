@@ -742,4 +742,4 @@ WORDS = {
 }
 SEEN = dict(id='loose_letters', title='Food for Thought', text='Watch a Bookworm finish a book and hiccup', icon='stacked_tomes')
 TESTS = {'wild_archives_worm': 1000, 'wild_archives_worm_no_way': 200, 'wild_archives_worm_hurt': 700, 'wild_archives_words': 900, 'wild_archives_fine': 300, 'wild_archives_struck': 300, 'wild_archives_blot': 300, 'wild_archives_wall': 300,
-         'wild_archives_book': 900, 'wild_archives_hopes': 400, 'wild_archives_dies': 400, 'wild_archives_unloaded': 400}
+         'wild_archives_book': 900, 'wild_archives_hopes': 400, 'wild_archives_dies': 400, 'wild_archives_unloaded': 400, 'wild_archives_worm_no_floor': 1000, 'wild_archives_got_away': 300}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_apothecary",
+  "function": "frostbound:wild_apothecary_draught_no_ground",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 300,
+  "setup_ticks": 1,
+  "required": true,
+  "padding": 8
+}

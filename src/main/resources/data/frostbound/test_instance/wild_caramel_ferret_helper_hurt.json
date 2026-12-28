@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:function",
+  "environment": "frostbound:wild_caramel",
+  "function": "frostbound:wild_caramel_ferret_helper_hurt",
+  "structure": "frostbound:test/arena",
+  "max_ticks": 1200,
+  "setup_ticks": 1,
+  "required": true,
+  "padding": 8
+}

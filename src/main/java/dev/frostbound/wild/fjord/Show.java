@@ -126,6 +126,15 @@ final class Show {
         return true;
     }
 
+    /** Is there still ground where this one sits, and for the bosun also where it digs? */
+    boolean holds(ServerLevel level, BosunSeal one) {
+        if (one == bosun) return ground(level, stage) && ground(level, stage.add(front.scale(DIGS)));
+        int k = crowd.indexOf(one);
+        return k < 0 || ground(level, seats.get(k));
+    }
+
+    private static boolean ground(ServerLevel level, Vec3 at) { return Math.abs(Footing.ground(level, at.x, at.y, at.z, 1, 1) - at.y) < 0.3; }
+
     private static @Nullable List<Vec3> seats(ServerLevel level, Vec3 stage, Vec3 front, int many) {
         List<Vec3> all = new ArrayList<>();
         for (int k = 0; k < many; k++) {

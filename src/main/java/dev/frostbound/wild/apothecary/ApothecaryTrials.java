@@ -14,7 +14,10 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -32,6 +35,7 @@ public final class ApothecaryTrials {
         tests.register("wild_apothecary_tonic_no_way", () -> ApothecaryTrials::noWay);
         tests.register("wild_apothecary_tonic_picked", () -> ApothecaryTrials::picked);
         tests.register("wild_apothecary_tonic_by_hand", () -> ApothecaryTrials::byHand);
+        tests.register("wild_apothecary_tonic_given_back", () -> ApothecaryTrials::givenBack);
         tests.register("wild_apothecary_draught", () -> ApothecaryTrials::draught);
         tests.register("wild_apothecary_draught_between", () -> ApothecaryTrials::between);
         tests.register("wild_apothecary_draught_ladle", () -> ApothecaryTrials::ladle);
@@ -42,6 +46,7 @@ public final class ApothecaryTrials {
         tests.register("wild_apothecary_draught_dies", () -> ApothecaryTrials::dies);
         tests.register("wild_apothecary_draught_own", () -> ApothecaryTrials::own);
         tests.register("wild_apothecary_draught_edge", () -> ApothecaryTrials::edge);
+        tests.register("wild_apothecary_draught_no_ground", () -> ApothecaryTrials::noGround);
     }
 
     private static <T extends Entity> List<T> all(GameTestHelper t, Class<T> what) {
@@ -159,6 +164,34 @@ public final class ApothecaryTrials {
                 t.assertTrue(!brews && fed, "It brews twice a day: " + brews + ", or does not like it: " + fed);
             })
             .thenSucceed();
+    }
+
+    /** Struck while it chews, and another time when the color is coming up: what it was given lies on the ground, once each time, and nothing is left in the glass. */
+    private static void givenBack(GameTestHelper t) {
+        WildTests.floor(t, Blocks.GRASS_BLOCK);
+        TonicToad toad = t.spawn(ApothecaryLife.TONIC_TOAD.get(), new BlockPos(7, 2, 7));
+        Player guest = t.makeMockPlayer(GameType.SURVIVAL);
+        guest.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BogBlocks.GLACIER_MINT, 2));
+        Runnable feed = () -> {
+            toad.mobInteract(guest, InteractionHand.MAIN_HAND);
+            t.assertTrue(toad.acts().is(TonicToad.CHEW), "It does not take it");
+        }, blow = () -> t.assertTrue(toad.hurtServer(t.getLevel(), t.getLevel().damageSources().generic(), 1), "It feels nothing");
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(toad.onGround(), "It hangs in the air"))
+            .thenExecute(feed).thenIdle(10).thenExecute(blow).thenIdle(3)
+            .thenExecute(() -> back(t, toad, 1))
+            .thenIdle(25)
+            .thenExecute(feed)
+            .thenWaitUntil(() -> t.assertTrue(toad.acts().is(TonicToad.SWELL) && toad.step() > 0, "It never brews"))
+            .thenExecute(blow).thenIdle(3)
+            .thenExecute(() -> back(t, toad, 2))
+            .thenSucceed();
+    }
+
+    private static void back(GameTestHelper t, TonicToad toad, int many) {
+        int there = all(t, ItemEntity.class).stream().filter(e -> e.getItem().is(BogBlocks.GLACIER_MINT.asItem())).mapToInt(e -> e.getItem().getCount()).sum();
+        t.assertTrue(there == many, "There are " + there + " herbs and not " + many);
+        t.assertTrue(!toad.acts().busy() && toad.herb() == null && toad.step() == 0 && !toad.isSpent(), "It has kept something of it");
     }
 
     // ------------------------------------------------------------------------- the still
@@ -362,6 +395,24 @@ public final class ApothecaryTrials {
             .thenExecute(() -> begin(t, it, guest))
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(BogDistiller.BOIL), "It does not stand in it"))
             .thenExecute(() -> t.assertTrue(it.getHealth() <= it.getMaxHealth() - BogDistiller.ITS_OWN + 0.5F && !it.isLaden() && !guest.hasEffect(Distilled.EFFECT), "It does not mind: " + it.getHealth()))
+            .thenSucceed();
+    }
+
+    /** Somebody digs away what two of them foam on. Nothing goes up. */
+    private static void noGround(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        BogDistiller it = still(t, 2, 2, 2);
+        it.setNoAi(true);
+        LivingEntity guest = guest(t, 8, 2, 8.9);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(guest.onGround(), "They hang in the air"))
+            .thenExecute(() -> { for (int k = 0; k < 2; k++) t.getLevel().addFreshEntity(new BogDraught(t.getLevel(), it, k == 0, it.position().add(0, 2, 0), t.absoluteVec(new Vec3(7.5 + k, 2, 7.5)))); })
+            .thenWaitUntil(() -> t.assertTrue(foams(t), "They do not touch"))
+            .thenExecute(() -> { for (int x = 7; x <= 8; x++) t.setBlock(new BlockPos(x, 1, 7), Blocks.AIR); })
+            .thenIdle(6)
+            .thenExecute(() -> t.assertFalse(foams(t), "They foam in the air"))
+            .thenIdle(BogDraught.FUSE)
+            .thenExecute(() -> t.assertTrue(guest.getHealth() == guest.getMaxHealth() && !it.isLaden() && puddles(t).isEmpty(), "They go up all the same"))
             .thenSucceed();
     }
 

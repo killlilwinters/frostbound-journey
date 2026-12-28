@@ -618,4 +618,4 @@ SEEN = [dict(id='tight_fit', title='A Tight Fit', text='Watch a Pipe Ferret go i
         dict(id='off_steam', title='Letting Off Steam', text='Turn the valve on the back of the Fitter while the needle is in the red', icon='pressure_gauge')]
 TESTS = {'wild_caramel_ferret_two': 2600, 'wild_caramel_ferret_alone': 1600, 'wild_caramel_ferret_pulled': 1400, 'wild_caramel_ferret_apart': 200, 'wild_caramel_ferret_back': 1600, 'wild_caramel_ferret_broken': 1400, 'wild_caramel_ferret_saved': 1400,
          'wild_caramel_ferret_hurt': 1200, 'wild_caramel_fitter_burst': 400, 'wild_caramel_fitter_reach': 200, 'wild_caramel_fitter_away': 300, 'wild_caramel_fitter_cover': 300, 'wild_caramel_fitter_valve': 400, 'wild_caramel_fitter_early': 200, 'wild_caramel_fitter_edge': 600,
-         'wild_caramel_fitter_dies': 200}
+         'wild_caramel_fitter_dies': 200, 'wild_caramel_ferret_helper_hurt': 1200, 'wild_caramel_ferret_no_ground': 2600}

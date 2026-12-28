@@ -86,6 +86,9 @@ public class Bookworm extends WildAnimal {
     }
 
     // ------------------------------------------------------------------------- the play
+    /** Without a floor before the shelf it does not reach the books. */
+    @Override public boolean goesOn(ServerLevel level, Act act, int gone) { return super.goesOn(level, act, gone) && (shelf == null || Footing.stands(level, BlockPos.containing(spot), 1)); }
+
     private Vec3 mouth() { return position().add(Vec3.directionFromRotation(0, yBodyRot).scale(0.95)).add(0, 0.25, 0); }
 
     @Override
