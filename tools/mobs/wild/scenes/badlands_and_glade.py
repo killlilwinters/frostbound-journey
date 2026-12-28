@@ -230,6 +230,129 @@ def the_stranger():
     s.write()
 
 
+# ---------------------------------------------------------------------------------------------------------------- the Wish Hart
+def glade(s, x0, x1, z0, z1, pines=()):
+    s.block('snow_block', (x0, -1, z0), (x1 - x0, 1, z1 - z0))
+    for x, z, high in pines:
+        s.block('spruce_log', (x, 0, z), (1, high, 1))
+        for y in range(2, high + 1, 2):
+            r = max(1, min(2, (high - y) // 3 + 1))
+            for dx in range(-r, r + 1):
+                for dz in range(-r, r + 1):
+                    if (dx or dz or y == high) and abs(dx) + abs(dz) <= r: s.block('spruce_leaves', (x + dx, y, z + dz))
+
+
+def light(s, high):
+    """The light stands in the middle: two shafts, gold and a breath of green, from the snow up to where nobody sees any more."""
+    for z, x, width, color in ((.12, 0, 1.1, 'ffd07034'), (.04, .06, .62, 'ffe09a50'), (-.04, -.16, .24, 'b8e0a040'), (-.12, 0, .2, 'fff2ccb0')):
+        s.data['strips'].append({'from': [x, 0, z], 'to': [x, high, z], 'width': width, 'color': color})
+
+
+def wish_hart():
+    import sys
+    sys.path[:0] = [str(HERE.parent), str(HERE.parents[1])]
+    from heaven_touched_solstice_glade import Climb, BEAT, LONG, STAND
+    s = Scene('wish_hart', 25.6, {'yaw': 24, 'pitch': 9, 'zoom': 1.0})
+    glade(s, -9, 8, -5, 7, ((6, 5, 9),))
+    s.block('spruce_leaves', (1, 9, 2), (5, 1, 2))                        # a branch: under it there is room for one whole turn, and not for one and a half
+    s.block('spruce_leaves', (4, 9, 4), (2, 1, 1))
+    for x, z in ((-4, 4), (3, 4), (-8, -2), (5, -3)): s.block('frostbound:golden_snow_crocus', (x, 0, z), solid=False)
+    light(s, 16)
+    way = Climb(7)
+    R = way.up / (2 * math.pi)
+
+    def at(d):
+        a = math.pi + d / R
+        return [math.cos(a) * R, way.high(d if d <= way.up else 2 * way.up - d), math.sin(a) * R]
+
+    def ahead(d):
+        a = math.pi + d / R
+        return -math.sin(a), math.cos(a)
+
+    letter, stand = (-5.0, 0, 1.2), (-6.1, 0, .04)
+    hart = s.actor(stand, toward(stand, letter), mob='wish_hart')
+    risen = s.actor(letter, 35, mob='risen_letter')
+    p = s.actor((4.3, 0, .6), 90, player=True)
+    treads = [s.actor((0, -3, 0), 0, mob='light_tread') for _ in range(9)]
+    busy = [0] * 5
+    for one in treads: one.key(0, hidden=True)
+
+    def tread(t, d, beside, life=.9, who=None):
+        x, y, z = at(d)
+        if y < .12: return
+        ax, az = ahead(d)
+        one = who or treads[min(range(5), key=lambda k: busy[k])]
+        if not who: busy[treads.index(one)] = t + life
+        spot = [x + az * beside, y, z - ax * beside]
+        one.key(t, hidden=False, at=spot, yaw=toward((0, 0, 0), (ax, 0, az)), scale=1, animation='misc.show')
+        one.key(t + life - .3, scale=1).key(t + life - .02, scale=.15).key(t + life - .01, hidden=True)
+        if life < 1: s.sound(t, 'wish_hart.tread', .7, .9 + y * .05)
+
+    hart.stay(0, animation=IDLE, yaw=toward(stand, letter))
+    pick = .5
+    hart.stay(pick, animation='misc.pick')
+    risen.key(0, animation='misc.lie').stay(pick + 1.0, animation=IDLE).key(pick + 1.3, at=(letter[0] - .05, .3, letter[2] - .05)).key(pick + 1.31, hidden=True)
+    s.sound(pick + 1.3, 'wish_hart.pick')
+    s.puff(pick + 1.3, letter, 8, 'f4f4ee', .8, 1.2)
+    walk = pick + 2.8
+    begin = walk + 2.1
+    hart.go(walk, begin, (-3.6, 0, 1.6), (-1.98, 0, 1.7), tuple(at(0)), animation='misc.carry')
+
+    def stride(t0, down, names):
+        base = way.up if down else 0
+        hart.stay(t0, animation=names[0])
+        for k in range(1, way.end * 10 + 1):
+            d = base + way.after(k / 10)
+            ax, az = ahead(d)
+            hart.key(t0 + k / 10, at=at(d), yaw=turned(toward((0, 0, 0), (ax, 0, az))), **({'animation': names[1]} if k == 10 else {'animation': names[2]} if k == way.end * 10 - 10 else {}))
+        for t, leg in sorted((k + first, leg) for leg, first in BEAT.items() for k in range(way.end)):
+            hind = leg[4] == 'h'
+            if t:
+                over = base + (way.up if t > way.end - .5 else way.after(t + STAND / 2))
+                x = over if not down else 2 * way.up - over
+                tread(t0 + t, over + (-.6 if hind else .31) + (-.22 if down else .22) * way.steep(x), .135 if leg[5] == 'l' else -.135)
+
+    last = [hart.keys[-1].get('yaw', 0)]
+
+    def turned(yaw):
+        """Always on, never back round the other way."""
+        while yaw - last[0] > 180: yaw -= 360
+        while yaw - last[0] < -180: yaw += 360
+        last[0] = yaw
+        return round(yaw, 1)
+    real = s.sound
+    notes = []
+    s.sound = lambda *a: notes.append(a)
+    top = begin + way.end
+    stride(begin, False, ('misc.climb_on', 'misc.climb', 'misc.climb_off'))
+    for k, (x, beside) in enumerate(((-.6, .135), (.31, .135), (-.6, -.135), (.31, -.135))):
+        ax, az = ahead(way.up)
+        px, py, pz = at(way.up)
+        spot = [px + ax * x + az * beside, py, pz + az * x - ax * beside]
+        treads[5 + k].key(top + .01, hidden=False, at=spot, yaw=toward((0, 0, 0), (ax, 0, az)), scale=1, animation='misc.show').key(top + 3.8, scale=1).key(top + 4.1, scale=.15).key(top + 4.11, hidden=True)
+    hart.key(top + .01, animation='misc.offer')
+    ax, az = ahead(way.up)
+    x, y, z = at(way.up)
+    free = top + 1.2
+    up, spot = 0, (x, y + 2.3, z)
+    risen.key(free - .01, at=spot, yaw=turned(toward((0, 0, 0), (ax, 0, az)))).key(free, hidden=False, scale=1)
+    for k in range(1, 37):
+        up += min(.2, .02 + k * .004)
+        if k % 4 == 0: risen.key(free + k / 20, at=(spot[0], spot[1] + up, spot[2]), **({'scale': 1} if k == 28 else {'scale': .1} if k == 36 else {}))
+    risen.key(free + 1.81, hidden=True)
+    stride(top + 3.2, True, ('misc.down_on', 'misc.down', 'misc.down_off'))
+    s.sound = real
+    for note in sorted(notes)[::2]: s.sound(*note)
+    s.sound(free, 'wish_hart.offer', 1.6)
+    s.sound(free + 3.5, 'wish_hart.heard', 3)
+    end = top + 3.2 + way.end
+    hart.key(end + .01, animation=IDLE)
+    # somebody has been standing there all the time
+    for t, yaw, pitch in ((0, 8, 4), (begin, 0, 4), (begin + 2, 10, -8), (begin + 4, -6, -20), (begin + 6, -4, -28), (top, 6, -34), (free + .3, 6, -36), (free + 1.6, 4, -58), (top + 3.6, 6, -34), (top + 6, 8, -22), (end - 3, -8, -8), (end - .6, 4, 3)): p.stay(round(t, 2), yaw=90, lookYaw=yaw, lookPitch=pitch)
+    s.data['duration'] = round(end + 1.1, 1)
+    s.write()
+
+
 if __name__ == '__main__':
     import sys
     for what in sys.argv[1:] or ('jackalope', 'the_stranger', 'wish_hart', 'the_unanswered'): globals()[what]()

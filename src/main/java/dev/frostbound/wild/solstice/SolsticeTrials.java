@@ -109,8 +109,13 @@ public final class SolsticeTrials {
         WishHart hart = hart(t, true);
         ServerPlayer p = player(t, 12.5, 12.5);
         double[] high = {0};
-        int[] bare = {0, 0};
+        int[] bare = {0, 0}, lay = {0};
+        double[] jump = {0};
+        Vec3[] last = {null};
         t.onEachTick(() -> {
+            if (hart.acts().is(WishHart.PICK) && hart.acts().gone() < 18 && all(t, RisenLetter.class).stream().anyMatch(l -> l.distanceTo(hart) < 2.6)) lay[0]++;
+            if (hart.climbs() && last[0] != null) jump[0] = Math.max(jump[0], hart.position().distanceTo(last[0]));
+            last[0] = hart.climbs() ? hart.position() : null;
             if (!hart.climbs() || hart.way() == null) return;
             double up = hart.getY() - floor(t);
             high[0] = Math.max(high[0], up);
@@ -121,6 +126,7 @@ public final class SolsticeTrials {
         begins(t, hart)
             .thenWaitUntil(() -> t.assertTrue(hart.acts().is(WishHart.CLIMB), "It does not go up: " + hart.acts().now()))
             .thenExecute(() -> t.assertTrue(hart.letter() == WishHart.FOUND && hart.position().distanceTo(hart.way().at(0)) < 1, "It has no letter, or began somewhere else"))
+            .thenExecute(() -> t.assertTrue(lay[0] > 10 && all(t, RisenLetter.class).isEmpty(), "Nothing lay where it bowed, or it still lies there: " + lay[0]))
             .thenWaitUntil(() -> t.assertTrue(hart.acts().is(WishHart.OFFER), "It never gets there"))
             .thenExecute(() -> t.assertTrue(Math.abs(hart.getY() - floor(t) - hart.way().top()) < 0.2 && high[0] > 2, "It is at " + (hart.getY() - floor(t)) + " and not at " + hart.way().top()))
             .thenIdle(30)
@@ -132,6 +138,7 @@ public final class SolsticeTrials {
                 t.assertTrue(hart.getHealth() == hart.getMaxHealth() && Math.abs(hart.getY() - floor(t)) < 0.1, "It has hurt itself");
                 t.assertTrue(bare[1] > 60 && bare[0] * 20 < bare[1], "It walks on nothing: " + bare[0] + " of " + bare[1] + " ticks");
                 t.assertTrue(all(t, LightTread.class).isEmpty(), "Its light stays there");
+                t.assertTrue(jump[0] < 0.16, "It does not walk, it jumps: " + jump[0]);
                 CitadelTests.leave(p);
             })
             .thenSucceed();
