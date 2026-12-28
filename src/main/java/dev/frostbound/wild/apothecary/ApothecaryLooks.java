@@ -86,19 +86,12 @@ public final class ApothecaryLooks {
     private static final class DistillerRenderer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderers.Walker<BogDistiller, R> {
         DistillerRenderer(EntityRendererProvider.Context context) { super(context, ApothecaryLife.BOG_DISTILLER.get(), Gait.NONE, 0.6F, true, false); }
 
-        @Override
-        public void addRenderData(BogDistiller one, @Nullable Void related, R state, float partialTick) {
-            super.addRenderData(one, related, state, partialTick);
-            state.addGeckolibData(BUSY, one.acts().still());
-        }
-
         @Override public @Nullable RenderType getRenderType(R state, Identifier texture) { return state.isInvisible ? super.getRenderType(state, texture) : RenderTypes.entityTranslucent(texture); }
 
-        /** Three legs: one after the other, and all that is on top of them sways. */
+        /** Three legs: one after the other, and all that is on top of them sways. In its acts as well, for as long as it takes them to come to rest. */
         @Override
         public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
             R state = pass.renderState();
-            if (Boolean.TRUE.equals(state.getGeckolibData(BUSY))) return;
             GeoRenderers.turn(bones, "bulb", state.xRot * Mth.DEG_TO_RAD * 0.3F, Math.clamp(state.yRot, -50, 50) * Mth.DEG_TO_RAD, 0);
             float pos = state.walkAnimationPos * 0.9F, speed = Math.min(1, state.walkAnimationSpeed * 1.4F), third = Mth.TWO_PI / 3;
             GeoRenderers.turn(bones, "leg_r", Mth.cos(pos) * 0.6F * speed, 0, 0);

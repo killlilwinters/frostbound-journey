@@ -647,7 +647,7 @@ def _(g): quadruped(g)
 
 # Which clips leave the gait running: all of them but the acts it stands still for; those who drop it for every act they have say so here.
 EVERY_ACT = {'bookworm', 'muff_bee', 'truffle_pig', 'mallow_bear', 'fiddle_cricket', 'frozen_prima', 'postal_owl', 'lantern_squirrel', 'keg_dog', 'wick_mouse', 'coverlet', 'wish_hart'}
-ALWAYS = {'tonic_toad', 'crookback', 'cane_crane', 'the_starless', 'geode_tortoise', 'prism', 'bosun_seal', 'the_figurehead', 'serac', 'tall_tale', 'the_orrery', 'sugar_glider', 'carder', 'bauble_hermit', 'patchwork_lamb', 'hollow_caroler',
+ALWAYS = {'tonic_toad', 'bog_distiller', 'crookback', 'cane_crane', 'the_starless', 'geode_tortoise', 'prism', 'bosun_seal', 'the_figurehead', 'serac', 'tall_tale', 'the_orrery', 'sugar_glider', 'carder', 'bauble_hermit', 'patchwork_lamb', 'hollow_caroler',
           'trace_hound', 'parcel_goose', 'jackalope', 'the_stranger', 'the_unset', 'waffle_golem', 'stale_man', 'the_unanswered', 'rimecracker'}
 ACT = re.compile(r'Act\.(still|moving|looping)\("([^"]+)",[^;]*?(true|false)?\)')
 

@@ -388,7 +388,124 @@ def tonic_toad():
     s.write(*coats, one, two)
 
 
-ALL = dict(the_fitter=the_fitter, pipe_ferret=pipe_ferret, tonic_toad=tonic_toad)
+def bog_distiller():
+    s = Stage('bog_distiller', 18, dict(yaw=-24, pitch=21, zoom=1.05), [('snow_block', (-6, -1, -2), (12, 1, 7)), ('frostbound:bog_willow_log', (-5, 0, 4), (1, 3, 1)), ('frostbound:bog_willow_log', (4, 0, 4), (1, 3, 1)), ('spruce_leaves', (3, 3, 3), (3, 1, 2)), ('spruce_leaves', (-6, 3, 3), (3, 1, 2)),
+        ('frostbound:mossy_bog_planks', (-1, 0, 4), (3, 1, 1)), ('frostbound:mossy_bog_planks', (-1, 1, 4), (1, 1, 1)), ('frostbound:ember_thyme', (-3, 0, 4), (1, 1, 1), dict(solid=False)), ('frostbound:hearth_sage', (3, 0, 4), (1, 1, 1), dict(solid=False))])
+    it = Actor((-5.4, 0, 1.9), -80, mob='bog_distiller')
+    a, b = Actor((2.5, 0, .5), 90, player=True, skin=GOLD, item=SWORD), Actor((4.3, 0, 2.2), 75, player=True, skin=TEAL, item=SWORD)
+    hear = lambda t, what, v=1, p=1: s.hear(t, 'bog_distiller.' + what, v, p)
+    # it has got up to see to itself, and there is somebody
+    t0 = it.go(0, 2.0, (-3.9, 0, 1.2), (-2.2, 0, .5), face=a.at, clip=IDLE) + .1
+    for k in range(4):
+        hear(.2 + .45 * k, 'step', .4)
+    a.look(0, it)
+    b.look(0, it)
+
+    def dram(t, side, to):
+        """A measure from one of its two bottles, held up against the light, and thrown."""
+        it.do(t, 'draught.' + side)
+        hear(t + .4, 'tap', 1, .95 if side == 'amber' else 1.15)
+        go, down = t + 1.3, t + 2.0
+        hear(go, 'throw')
+        ahead = (it.at[0] + .73, 1.7, it.at[2] - .33)
+        flask = Actor(ahead, 180, mob='bog_draught', start=round(go, 3), animation='puddle.fly', **({} if side == 'amber' else {'variant': 'teal'}))
+        for k in range(1, 14):
+            u = k / 14
+            flask.key(go + k * .05, at=[p + (q - p) * u + (1.3 * math.sin(u * math.pi) if n == 1 else 0) for n, (p, q) in enumerate(zip(ahead, to))])
+        flask.key(down, at=to, animation='puddle.land')
+        hear(down, 'splash', 1, .95 if side == 'amber' else 1.1)
+        for k in range(5):
+            c = k * 1.25 + .3
+            s.puff(down, (to[0] + .4 * math.cos(c), .15, to[2] + .4 * math.sin(c)), (math.cos(c) * 1.4, 1.6, math.sin(c) * 1.4), .45, .08, 'dda646' if side == 'amber' else '4ba893', 6)
+        it.do(t + 1.9, IDLE)
+        return flask, down
+    # one of them does nothing at all
+    one, down = dram(t0, 'amber', (2.5, 0, -.5))
+    one.key(down + .5, animation=IDLE)
+    a.look(t0 + 1.35, one)
+    a.look(down + .1, (2.5, 0, -.6))
+    b.look(down + .1, (2.5, 0, -.6))
+    a.look(down + 1.3, it)
+    b.look(down + 1.5, it)
+    # but where it touches the other kind
+    t1 = t0 + 3.9
+    two, met = dram(t1, 'teal', (2.5, 0, 1.5))
+    met += .1
+    one.key(met, animation='puddle.react')
+    two.key(met, animation='puddle.react')
+    mid = (2.5, 0, .5)
+    hear(met, 'fizz', 1.3)
+    s.ring(met, met + 1.4, mid, 2.2, 'dda646')
+    for k in range(7):
+        s.puff(met + .3 + k * .15, (2.5 + .6 * math.cos(k * 2.4), .2, .5 + .9 * math.sin(k * 2.4)), (0, .7, 0), .6, .13)
+    a.look(met + .15, (2.4, 0, 1.6))
+    a.look(met + .65, (2.4, 0, -.7))
+    b.look(met + .2, (2.5, 0, 1))
+    b.go(met + .45, 2.6, (5.2, 0, 2.6), back=True, soft=.15)
+    boom = met + 1.4
+    a.go(boom - .3, 2.2, (2.95, 0, .35), back=True, soft=.12, t1=boom + .02)
+    for p in (one, two):
+        p.head['end'] = round(boom, 3)
+    hear(boom, 'burst', 1.4)
+    for k in range(16):
+        c = k * 2.4
+        s.puff(boom, (2.5 + .22 * k ** .7 * math.cos(c), .2 + k % 4 * .3, .5 + .22 * k ** .7 * math.sin(c)), (math.cos(c) * .8, 2.4 - k % 4 * .3, math.sin(c) * .8), .7, .26, 'e2ebd0' if k % 3 else 'eef3f4', 1.5)
+    # straight up with him, and some of his strength stays in the air
+    a.throw(boom + .05, (.03, .36, 0), hurt=True)
+    s.hear(boom + .05, 'minecraft:entity.player.hurt')
+    a.at = flight(a.at, (.03, .36, 0), .75)
+    a.do(boom + .8)
+    s.hear(boom + .55, 'minecraft:entity.player.small_fall', .6)
+    it.do(boom + .05, 'draught.draw')
+    hear(boom + .15, 'draw', 1.1)
+
+    def thread(t, back=False):
+        p, q = (a.at[0], 1, a.at[2]), (it.at[0] + .8, 1.75, it.at[2])
+        if back:
+            p, q = q, p
+        s.puff(t, p, (q[0] - p[0], q[1] - p[1] + 2, q[2] - p[2]), 1, .09, 'eeab80', 4)
+    for k in range(9):
+        thread(boom + .15 + k * .14)
+    a.look(boom + .8, None, 35)
+    a.do(boom + .9, crouch=True)                                                                     # his knees give way
+    laden = boom + 2.05
+    it.do(laden, 'misc.laden')
+    a.look(boom + 1.7, it)
+    a.do(laden - .3, crouch=None)
+    a.go(laden - .2, 1.2, (2.2, 0, .3), soft=.3, face=it.at)                                           # he tries to get there; it is slow going
+    for k in range(3):
+        thread(laden + .1 + k * .6)
+    # the other one has seen where it went, and runs round
+    b.look(boom + .3, a)
+    b.look(boom + .9, it)
+    blow = b.go(boom + .9, 5, (3.4, 0, 3.1), (0, 0, 2.9), (-2.0, 0, 2.7), (-3.9, 0, 1.8), (-3.75, 0, .5), face=it.at, soft=.25) + .1
+    b.put(blow, swing=True)
+    s.hear(blow + .08, 'minecraft:entity.player.attack.strong')
+    spill = blow + .12
+    it.do(spill, 'draught.spill', hurt=True)
+    s.hear(spill, 'bog_distiller.hurt')
+    hear(spill, 'spill', 1.2)
+    for k in range(7):
+        c = k * .9
+        s.puff(spill, (it.at[0], 1.6, it.at[2]), (math.cos(c) * 1.5, 1.4, math.sin(c) * 1.5), .6, .1, 'eeab80' if k % 2 else 'dff0ee', 6)
+    for k in range(7):
+        thread(spill + .05 + k * .09, True)
+    # and it all runs back to where it belongs
+    well = spill + 1.1
+    a.do(well)
+    a.look(well, None, 30)
+    a.look(well + .7, it)
+    a.put(well + .2, crouch=True), a.put(well + .45, crouch=None)
+    b.go(spill + .5, 2, (-4.4, 0, .5), back=True, face=it.at, soft=.2)
+    a.go(well + .75, 3.6, (1.2, 0, .45), (-.5, 0, .5), face=it.at)
+    end = spill + 2.5
+    it.do(end, IDLE)
+    it.turn(end + .1, end + .8, b.at)
+    s.data['duration'] = round(end + 1.4, 2)
+    s.write(it, one, two, a, b)
+
+
+ALL = dict(the_fitter=the_fitter, pipe_ferret=pipe_ferret, tonic_toad=tonic_toad, bog_distiller=bog_distiller)
 if __name__ == '__main__':
     for name in sys.argv[1:] or ALL:
         ALL[name]()

@@ -105,12 +105,7 @@
     ]
    }
   },
-  "speed": 2.29,
-  "clips": [
-   "misc.idle",
-   "misc.laden",
-   "attack.ladle"
-  ]
+  "speed": 2.29
  },
  "bookworm": {
   "bones": {
