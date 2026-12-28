@@ -27,8 +27,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class Encruster extends WildMonster {
     static final Act WIND = Act.still("seed.wind", 26), CAST = Act.still("seed.cast", 20), SWING = Act.moving("attack.swing", 18), CRACKED = Act.still("misc.cracked", 50);
-    /** Tick of {@link #WIND} from which on it no longer turns, and tick of {@link #CAST} in which they fly. */
-    static final int SETTLED = 12, FLY = 4;
+    /** Tick of {@link #WIND} from which on it no longer turns, and tick of {@link #CAST} in which they begin to fly, and in which the last of them are down. */
+    static final int SETTLED = 12, FLY = 4, DOWN = FLY + 3;
     static final double REACH = 7, WEDGE = 50;
     private static final double SEEDS = 0.67;
 
@@ -75,16 +75,23 @@ public class Encruster extends WildMonster {
             if (gone < SETTLED && target != null && target.isAlive()) face(target.position());
             if (gone % 6 == 1) playSound(GeyserLife.WIND.get(), 0.9F, 0.8F + gone * 0.02F);
             if (gone % 4 == 0) wedge(level);
-        } else if (act == CAST && gone == FLY) {
-            playSound(GeyserLife.CAST.get(), 1.2F, 1);
-            seeds(level);
+        } else if (act == CAST && gone >= FLY && gone <= DOWN) {                                                        // they need a moment to get there: a fourth of the way in every tick
+            if (gone == FLY) playSound(GeyserLife.CAST.get(), 1.2F, 1);
+            double from = REACH * (gone - FLY) / 4, to = REACH * (gone - FLY + 1) / 4;
+            seeds(level, from, to);
             for (LivingEntity one : Blows.before(this, REACH, WEDGE)) {
-                if (!hasLineOfSight(one) || Crust.inWarmWater(one)) continue;                                  // sugar in warm water is only sweet water
+                double far = one.position().subtract(position()).horizontalDistance();
+                if (far > to && gone < DOWN || far <= from && gone > FLY || !hasLineOfSight(one) || Crust.inWarmWater(one)) continue;                                  // sugar in warm water is only sweet water
                 Blows.strike(level, this, one, SEEDS, position(), 0);
                 Crust.grow(level, one, 2);
             }
         } else if (act == SWING && gone == 8) {
             for (LivingEntity one : Blows.before(this, 2.7, 90)) if (hasLineOfSight(one) && Blows.strike(level, this, one, 1, position(), 0.4)) Crust.grow(level, one, 1);
+        } else if (act == CRACKED && (gone == 1 || gone == 5 || gone == 10)) {                                         // it goes in three places, one after the other
+            playSound(GeyserLife.OFF.get(), 1, 0.9F - gone * 0.03F);
+            Vec3 hump = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(-0.35)).add(0, 1.7 - gone * 0.05, 0);
+            for (String tone : new String[] {"mint", "white"})
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, SweetBlocks.ROCK_CANDY.get(tone).get().defaultBlockState()), hump.x, hump.y, hump.z, 14, 0.25, 0.25, 0.25, 0.15);
         }
     }
 
@@ -99,9 +106,9 @@ public class Encruster extends WildMonster {
         }
     }
 
-    private void seeds(ServerLevel level) {
+    private void seeds(ServerLevel level, double from, double to) {
         BlockParticleOption mint = new BlockParticleOption(ParticleTypes.BLOCK, SweetBlocks.ROCK_CANDY.get("mint").get().defaultBlockState()), white = new BlockParticleOption(ParticleTypes.BLOCK, SweetBlocks.ROCK_CANDY.get("white").get().defaultBlockState());
-        for (double far = 1; far <= REACH; far += 0.75) for (int k = -2; k <= 2; k++) {
+        for (double far = Math.max(1, from); far < to; far += 0.6) for (int k = -2; k <= 2; k++) {
             Vec3 at = position().add(Vec3.directionFromRotation(0, yBodyRot + (float) (k * WEDGE / 5)).scale(far)).add(0, 1.1 - far * 0.09, 0);
             level.sendParticles((k & 1) == 0 ? mint : white, at.x, at.y, at.z, 2, 0.15, 0.15, 0.15, 0.05);
         }

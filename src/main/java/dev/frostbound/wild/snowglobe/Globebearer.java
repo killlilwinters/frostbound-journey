@@ -30,15 +30,15 @@ import org.jspecify.annotations.Nullable;
  * <p>He lifts it over his head and throws it over somebody ({@link SnowGlobe}). Then he goes up to it, puts both hands on the glass, and shakes it, to see how it snows.
  */
 public class Globebearer extends WildMonster {
-    static final Act HOIST = Act.still("globe.hoist", 32), THROW = Act.still("globe.throw", 20), SHAKING = Act.still("globe.shake", 50), STAGGER = Act.still("globe.stagger", 50), GROW = Act.still("globe.grow", 40), SWING = Act.moving("attack.swing", 18);
+    static final Act HOIST = Act.still("globe.hoist", 32), THROW = Act.still("globe.throw", 20), SHAKING = Act.still("globe.shake", 58), STAGGER = Act.still("globe.stagger", 50), GROW = Act.still("globe.grow", 40), SWING = Act.moving("attack.swing", 18);
     private static final EntityDataAccessor<Boolean> LADEN = SynchedEntityData.defineId(Globebearer.class, EntityDataSerializers.BOOLEAN);
     private static final RawAnimation BARE = RawAnimation.begin().thenLoop("misc.bare");
     /** Tick of {@link #HOIST} from which on the place no longer changes, and tick of {@link #THROW} in which it leaves his hands. */
     static final int SETTLED = 16, LET_GO = 5;
     /** How long it takes the cold to make him another. */
     private static final int BARE_FOR = 130;
-    /** How near he stands to it when he shakes it. */
-    private static final double ARMS_LENGTH = 2.1;
+    /** How near he stands to it when he shakes it: his palms are on the glass, and not in it. */
+    private static final double ARMS_LENGTH = 2.55;
 
     private @Nullable SnowGlobe globe;
     private Vec3 aim = Vec3.ZERO;
@@ -90,11 +90,11 @@ public class Globebearer extends WildMonster {
     @Override
     protected boolean ready(LivingEntity target) { return isLaden() && globe == null && onGround() && distanceToSqr(target) < 56 && Math.abs(target.getY() - getY()) < 3 && !target.isPassenger() && hasLineOfSight(target); }
 
-    /** It needs room over his head. */
+    /** It needs room over his head: up there it grows until a grown man fits into it. */
     @Override
     public boolean perform(ServerLevel level) {
         LivingEntity target = getTarget();
-        if (target == null || globe != null || !isLaden() || !level.noCollision(this, getBoundingBox().inflate(0.3, 0, 0.3).expandTowards(0, 1.9, 0).move(0, 0.1, 0))) return false;
+        if (target == null || globe != null || !isLaden() || !level.noCollision(this, getBoundingBox().inflate(0.4, 0, 0.4).expandTowards(0, 2.4, 0).move(0, 0.1, 0))) return false;
         settle(target);
         acts().start(HOIST);
         return true;
@@ -132,6 +132,10 @@ public class Globebearer extends WildMonster {
             level.addFreshEntity(globe);
         } else if (act == SHAKING && globe != null) {
             face(globe.position());
+            if (gone < 8) {                                                                                         // the last half step, with his hands already out
+                Vec3 aside = beside(globe).subtract(position()).multiply(0.3, 0, 0.3);
+                setDeltaMovement(aside.x, getDeltaMovement().y, aside.z);
+            }
             if (gone == 10 || gone == 24 || gone == 38) globe.shake(level, this);
         } else if (act == SWING && gone == 8) {
             for (LivingEntity victim : Blows.before(this, 2.6, 80)) if (hasLineOfSight(victim)) Blows.strike(level, this, victim, 1, position(), 0.4);
@@ -150,12 +154,17 @@ public class Globebearer extends WildMonster {
         if (globe != null && globe.isRemoved()) globe = null;
         if (globe != null) {
             if (globe.isClosed() && shaken == 0 && !acts().busy() && !errand().busy() && onGround()) {
-                Vec3 middle = globe.position(), way = position().subtract(middle).multiply(1, 0, 1);
-                Vec3 spot = middle.add((way.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : way.normalize()).scale(ARMS_LENGTH));
+                Vec3 spot = beside(globe);
                 shaken = 1;
-                if (!goThen(new Vec3(spot.x, getY(), spot.z), middle, 1.5, () -> { if (globe != null && distanceTo(globe) < 3.2) acts().start(SHAKING); })) shaken = 2;                      // no way to it: he can only look at it
+                if (!goThen(new Vec3(spot.x, getY(), spot.z), globe.position(), 1.5, () -> { if (globe != null && distanceTo(globe) < 3.4) acts().start(SHAKING); })) shaken = 2;                      // no way to it: he can only look at it
             }
         } else if (!isLaden() && !acts().busy() && ++bare >= BARE_FOR && onGround()) acts().start(GROW);
+    }
+
+    /** Where he stands to shake it, on his side of it. */
+    private Vec3 beside(SnowGlobe globe) {
+        Vec3 way = position().subtract(globe.position()).multiply(1, 0, 1);
+        return globe.position().add((way.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : way.normalize()).scale(ARMS_LENGTH));
     }
 
     /** It has been broken. If he stood close to it he has all of it in his face. */

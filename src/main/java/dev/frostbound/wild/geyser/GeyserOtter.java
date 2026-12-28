@@ -31,11 +31,11 @@ import org.jspecify.annotations.Nullable;
  * <p>In the air and in the water the server says where it goes ({@link #travel}); that is over as soon as its act is, whatever has ended it. No fall hurts it.
  */
 public class GeyserOtter extends WildAnimal {
-    static final Act PEER = Act.still("ride.peer", 44), WAIT = Act.looping("ride.wait", 60, true), BRACE = Act.still("ride.brace", 30), RISE = Act.looping("ride.rise", 12, true), SURF = Act.looping("ride.surf", 40, true),
+    static final Act PEER = Act.still("ride.peer", 62), WAIT = Act.looping("ride.wait", 60, true), BRACE = Act.still("ride.brace", 38), RISE = Act.looping("ride.rise", 12, true), TURN = Act.still("ride.turn", 16), SURF = Act.looping("ride.surf", 40, true),
         FLOAT = Act.looping("ride.float", 40, true), SPLASH = Act.still("ride.splash", 34), BOB = Act.looping("ride.bob", 40, true), LAND = Act.still("ride.land", 50), SHAKE = Act.still("ride.shake", 30);
     private static final int FAR = 11, POOL = 12;
-    /** Blocks per tick: how fast it comes down, and how fast it gets across at most. */
-    private static final double DOWN = 0.24, ACROSS = 0.2;
+    /** Blocks per tick: how fast it comes down, how fast it gets across at most, and how fast it swings from side to side meanwhile, once in two seconds as it rolls. */
+    private static final double DOWN = 0.24, ACROSS = 0.2, SWAY = 0.045;
     /** From the top of the water down to its feet while it lies in it on its back. */
     private static final double DRAUGHT = 0.18, SURFACE = 0.89;
 
@@ -51,12 +51,12 @@ public class GeyserOtter extends WildAnimal {
 
     static AttributeSupplier.Builder traits() { return createAnimalAttributes().add(Attributes.MAX_HEALTH, 10).add(Attributes.MOVEMENT_SPEED, 0.26).add(Attributes.STEP_HEIGHT, 1); }
 
-    @Override protected Act[] repertoire() { return new Act[] {PEER, WAIT, BRACE, RISE, SURF, FLOAT, SPLASH, BOB, LAND, SHAKE}; }
+    @Override protected Act[] repertoire() { return new Act[] {PEER, WAIT, BRACE, RISE, TURN, SURF, FLOAT, SPLASH, BOB, LAND, SHAKE}; }
 
     @Override public boolean isFood(ItemStack stack) { return stack.is(Items.COD) || stack.is(Items.SALMON); }
 
     @Nullable BlockPos vent() { return vent; }
-    boolean inFlight() { return acts().is(RISE) || acts().is(SURF) || acts().is(FLOAT); }
+    boolean inFlight() { return acts().is(RISE) || acts().is(TURN) || acts().is(SURF) || acts().is(FLOAT); }
 
     // ------------------------------------------------------------------------- up
     @Override
@@ -97,8 +97,8 @@ public class GeyserOtter extends WildAnimal {
             setDeltaMovement(aside.x, getDeltaMovement().y, aside.z);                                          // exactly over it
             if (act == PEER && gone == 12) playSound(GeyserLife.SNIFF.get(), 0.8F, 1);
             if (act == PEER && gone == 23) level.sendParticles(ParticleTypes.CLOUD, hole.x, hole.y, hole.z, 3, 0.05, 0.02, 0.05, 0.03);
-            if (act == WAIT && phase < 6) acts().start(BRACE);
-            else if (act == WAIT && gone % 15 == 4) playSound(GeyserLife.TAP.get(), 0.4F, 0.9F + random.nextFloat() * 0.2F);
+            if (act == WAIT && phase < 12) acts().start(BRACE);                                                // it needs half a second to get down on its belly
+            else if (act == WAIT && gone % 15 == 6) playSound(GeyserLife.TAP.get(), 0.4F, 0.9F + random.nextFloat() * 0.2F);
         } else if (act == RISE) {
             Vec3 now = getDeltaMovement();
             setDeltaMovement((hole.x - getX()) * 0.2, now.y, (hole.z - getZ()) * 0.2);                         // it stays in the jet
@@ -106,13 +106,15 @@ public class GeyserOtter extends WildAnimal {
             aloft++;
             if (now.y < 0.12 || verticalCollision) {
                 top = getY();
+                aloft = 0;
                 if (verticalCollision || getY() < hole.y + 4) choose(level);
-                else acts().start(SURF);
+                else acts().start(TURN);
             }
-        } else if (act == SURF) {
+        } else if (act == TURN || act == SURF) {
             carried = new Vec3((hole.x - getX()) * 0.2, (top + Math.sin(aloft * 0.3) * 0.35 - getY()) * 0.3, (hole.z - getZ()) * 0.2);
             aloft++;
             if (gone % 3 == 0) level.sendParticles(ParticleTypes.CLOUD, getX(), getY() - 0.1, getZ(), 2, 0.35, 0.05, 0.35, 0.04);
+            if (act == TURN) return;                                                                            // first over onto its back, then we shall see
             if (phase >= Vents.RUMBLE + Vents.BLAST - 4 || phase < Vents.RUMBLE) choose(level);               // the geyser has had enough
         } else if (act == FLOAT) down(level, gone);
         else if (act == SPLASH || act == BOB) {
@@ -149,7 +151,8 @@ public class GeyserOtter extends WildAnimal {
             waited++;
             if (waited > 6) over();                                                                             // twice as long as any of them has ever taken
             else acts().start(WAIT);
-        } else if (act == BRACE) acts().start(Vents.phase(level, vent) < Vents.RUMBLE + 6 ? BRACE : WAIT);
+        } else if (act == BRACE) acts().start(WAIT);                                                            // nothing came of it
+        else if (act == TURN) acts().start(SURF);
         else if (act == RISE || act == SURF || act == FLOAT) acts().start(act);
         else if (act == SPLASH) {
             bobbed = 0;
@@ -211,7 +214,9 @@ public class GeyserOtter extends WildAnimal {
         Vec3 way = landing.subtract(position()).multiply(1, 0, 1);
         double fast = Math.min(ACROSS, way.length() / Math.max(1, left * 0.8));
         way = way.lengthSqr() < 1.0E-4 ? Vec3.ZERO : way.normalize().scale(fast);
-        carried = new Vec3(way.x, -DOWN, way.z);
+        double begins = Mth.smoothstep(Math.min(1, aloft / 14F)), swings = Math.sin(aloft * Math.PI / 20) * SWAY * begins * Math.clamp((getY() - landing.y) / 4, 0, 1);      // like a leaf, and straight at the end
+        Vec3 side = Vec3.directionFromRotation(0, yBodyRot + 90).scale(swings);
+        carried = new Vec3(way.x * begins + side.x, -DOWN * begins * (1 + 0.2 * Math.sin(aloft * Math.PI / 10)), way.z * begins + side.z);
         resetFallDistance();
         if (pool && Vents.isPool(level, blockPosition()) && getY() < blockPosition().getY() + SURFACE) {
             landing = new Vec3(getX(), blockPosition().getY() + 0.5, getZ());

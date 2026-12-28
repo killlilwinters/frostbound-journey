@@ -93,6 +93,8 @@ public final class SnowglobeTrials {
         spring(t);
         SnowMacaque one = macaque(t, 5, 7), two = macaque(t, 3, 11);
         one.setTowel(true);
+        boolean[] together = new boolean[1];
+        t.onEachTick(() -> together[0] |= one.acts().is(SnowMacaque.OUT) && two.acts().is(SnowMacaque.OUT));
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(one.onGround() && two.onGround(), "They hang in the air"))
             .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It finds no bath"))
@@ -112,6 +114,7 @@ public final class SnowglobeTrials {
             .thenExecute(() -> {
                 well(t, one);
                 well(t, two);
+                t.assertFalse(together[0], "They climb through each other");
                 t.assertTrue(one.hasTowel() != two.hasTowel(), "There is not one towel any more");
             })
             .thenSucceed();
@@ -188,7 +191,13 @@ public final class SnowglobeTrials {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
         Globebearer it = bearer(t, 4, 7);
         LivingEntity guest = guest(t, 9.5, 2, 7.5);
-        double[] far = new double[1];
+        double[] far = new double[1], low = {9};
+        t.onEachTick(() -> {                                                                                    // over the guest it is above his head, until it is straight above him
+            SnowGlobe globe = it.globe();
+            if (globe == null || globe.isClosed()) return;
+            double aside = globe.position().subtract(guest.position()).horizontalDistance();
+            if (aside > 0.2 && aside < 1.7) low[0] = Math.min(low[0], globe.getY() - guest.getY());
+        });
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(it.onGround() && guest.onGround(), "They hang in the air"))
             .thenExecute(() -> begin(t, it, guest))
@@ -196,6 +205,7 @@ public final class SnowglobeTrials {
             .thenExecute(() -> t.assertTrue(guest.getHealth() == guest.getMaxHealth() && it.globe() == null, "It comes without a warning"))
             .thenWaitUntil(() -> t.assertTrue(caught(it), "It does not close"))
             .thenExecute(() -> t.assertTrue(it.globe().prisoners().contains(guest) && !it.isLaden(), "The guest is not in it"))
+            .thenExecute(() -> t.assertTrue(low[0] > 1.9, "It goes through the guest, " + low[0] + " above the ground"))
             .thenExecuteFor(85, () -> {
                 if (it.globe() != null) far[0] = Math.max(far[0], guest.position().subtract(it.globe().position()).horizontalDistance());
                 guest.setDeltaMovement(guest.getDeltaMovement().add(0.12, 0, 0));                              // it runs against the glass
@@ -252,7 +262,12 @@ public final class SnowglobeTrials {
             .thenWaitUntil(() -> t.assertTrue(it.onGround() && guest.onGround(), "They hang in the air"))
             .thenExecute(() -> begin(t, it, guest))
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(Globebearer.SHAKING), "He does not shake it"))
-            .thenExecute(() -> strike(t, it, friend, true))
+            .thenWaitUntil(() -> t.assertTrue(it.acts().gone() >= 10, "He does not get that far"))
+            .thenExecute(() -> {
+                double away = it.position().subtract(it.globe().position()).horizontalDistance();
+                t.assertTrue(away > 2.3 && away < 2.85, "His hands are not on the glass: " + away);
+                strike(t, it, friend, true);
+            })
             .thenIdle(8)
             .thenExecute(() -> {
                 t.assertTrue(it.globe() != null && it.globe().isCracked(), "It has no crack");

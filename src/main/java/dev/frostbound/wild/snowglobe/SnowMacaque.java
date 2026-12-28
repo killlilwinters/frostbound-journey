@@ -272,13 +272,14 @@ public class SnowMacaque extends WildAnimal {
         } else if (act == OUT) {
             held = null;
             acts().start(SHAKE);
+            if (other != null && other.thief && other.soaked >= 9 && other.acts().is(SOAK)) other.acts().start(OUT);        // and the thief after it: one at a time
         } else if (act == SHAKE) end();
     }
 
     private void soak(ServerLevel level) {
         soaked++;
         if (soaked >= 9) {                                                                                      // it has had its story
-            if (soaked >= 10) acts().start(OUT);
+            if (soaked >= 10 && !(thief && other != null && other.inWater())) acts().start(OUT);
             else acts().start(SOAK);
         } else if (thief) acts().start(INNOCENT);                                                              // the other one is still looking for it
         else if (other != null || soaked <= 2 && tempt(level)) acts().start(soaked < 8 ? SOAK : OUT);

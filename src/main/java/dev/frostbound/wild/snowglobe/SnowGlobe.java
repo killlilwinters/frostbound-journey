@@ -45,8 +45,8 @@ import org.jspecify.annotations.Nullable;
 public class SnowGlobe extends Entity implements GeoEntity {
     /** From the middle to the outside of the glass, and how high it is. */
     static final double HALF = 1.35, HIGH = 2.6;
-    private static final double THIN = 0.2, ROOM = 0.8, WITHIN = 1.15;
-    static final int FLIGHT = 12, LONGEST = 90, STRENGTH = 6;
+    private static final double THIN = 0.2, ROOM = 0.8, WITHIN = 1.15, ABOVE = 2.3;
+    static final int FLIGHT = 14, ACROSS = 10, LONGEST = 90, STRENGTH = 6;
     private static final int OUTSIDE = 3, INSIDE = 1, BETWEEN = 7, SHAKES = 14;
     private static final EntityDataAccessor<Boolean> CLOSED = SynchedEntityData.defineId(SnowGlobe.class, EntityDataSerializers.BOOLEAN), SHAKEN = SynchedEntityData.defineId(SnowGlobe.class, EntityDataSerializers.BOOLEAN),
         CRACKED = SynchedEntityData.defineId(SnowGlobe.class, EntityDataSerializers.BOOLEAN);
@@ -124,10 +124,20 @@ public class SnowGlobe extends Entity implements GeoEntity {
         else stand(level);
     }
 
+    /** High over there first, and then straight down over whoever stands there: it is put over them, and does not come through them. */
+    static Vec3 way(Vec3 from, Vec3 to, int flown) {
+        Vec3 over = to.add(0, ABOVE, 0);
+        if (flown < ACROSS) {
+            float t = flown / (float) ACROSS;
+            return from.lerp(over, t).add(0, Mth.sin(t * Mth.PI) * 0.8, 0);
+        }
+        float falls = Math.min(1, (flown - ACROSS) / (float) (FLIGHT - ACROSS));
+        return over.lerp(to, falls * falls);
+    }
+
     private void fly(ServerLevel level) {
         flown++;
-        float t = flown / (float) FLIGHT;
-        Vec3 next = from.lerp(to, t).add(0, Mth.sin(t * Mth.PI) * 1.1, 0);
+        Vec3 next = way(from, to, flown);
         if (flown < FLIGHT && level.clip(new ClipContext(position().add(0, 0.8, 0), next.add(0, 0.8, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) {
             shatter(level, false);
             return;

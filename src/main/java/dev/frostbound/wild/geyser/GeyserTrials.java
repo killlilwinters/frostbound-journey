@@ -31,6 +31,7 @@ public final class GeyserTrials {
         tests.register("wild_geyser_hurt_lets_go", () -> GeyserTrials::hurtLetsGo);
         tests.register("wild_geyser_clock", () -> GeyserTrials::clock);
         tests.register("wild_geyser_cast_hits", () -> GeyserTrials::castHits);
+        tests.register("wild_geyser_cast_flies", () -> GeyserTrials::castFlies);
         tests.register("wild_geyser_cast_misses", () -> GeyserTrials::castMisses);
         tests.register("wild_geyser_cast_behind", () -> GeyserTrials::castBehind);
         tests.register("wild_geyser_burst", () -> GeyserTrials::burst);
@@ -74,8 +75,12 @@ public final class GeyserTrials {
         for (int z = 3; z <= 13; z++) for (int y = 2; y <= 3; y++) t.setBlock(new BlockPos(7, y, z), Blocks.STONE);
         GeyserOtter one = otter(t, 12, 11);
         double[] top = new double[1];
+        boolean[] turned = new boolean[1];
         BlockPos vent = t.absolutePos(VENT);
-        t.onEachTick(() -> top[0] = Math.max(top[0], one.getY() - vent.getY() - 1));
+        t.onEachTick(() -> {
+            top[0] = Math.max(top[0], one.getY() - vent.getY() - 1);
+            turned[0] |= one.acts().is(GeyserOtter.TURN);
+        });
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It hangs in the air"))
             .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It finds no vent"))
@@ -84,6 +89,7 @@ public final class GeyserTrials {
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.RISE), "It does not go up"))
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.FLOAT), "It does not come down: " + one.acts().now()))
             .thenExecute(() -> t.assertTrue(top[0] > 16 && top[0] < 30, "It has been " + top[0] + " blocks high"))
+            .thenExecute(() -> t.assertTrue(turned[0], "It is on its back all of a sudden"))
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.BOB), "It does not come down in the pool: " + t.relativeVec(one.position()) + one.acts().now()))
             .thenExecute(() -> {
                 double under = t.absolutePos(new BlockPos(0, 1, 0)).getY() + 0.89 - one.getY();
@@ -213,6 +219,24 @@ public final class GeyserTrials {
             .thenSucceed();
     }
 
+    /** They fly: whoever stands close by has them before whoever stands farther away, and each of them once. */
+    private static void castFlies(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        Encruster it = encruster(t, 4, 7);
+        ServerPlayer near = hero(t, 6.8, 7.5), far = hero(t, 10.5, 7.8);
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.onGround(), "It hangs in the air"))
+            .thenExecute(() -> cast(t, it, far))
+            .thenWaitUntil(() -> t.assertTrue(Crust.of(near).stage() > 0, "It misses the near one"))
+            .thenExecute(() -> t.assertTrue(Crust.of(far).stage() == 0, "They are everywhere at once"))
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Encruster.CAST) && it.acts().gone() > Encruster.DOWN, "It does not throw"))
+            .thenExecute(() -> {
+                t.assertTrue(Crust.of(near).stage() == 2 && Crust.of(far).stage() == 2, "Steps " + Crust.of(near).stage() + " and " + Crust.of(far).stage());
+                leave(near, far);
+            })
+            .thenSucceed();
+    }
+
     /** Out of the wedge, or behind something, or in warm water. */
     private static void castMisses(GameTestHelper t) {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
@@ -223,7 +247,7 @@ public final class GeyserTrials {
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(it.onGround(), "It hangs in the air"))
             .thenExecute(() -> cast(t, it, bathes))
-            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Encruster.CAST) && it.acts().gone() > Encruster.FLY, "It does not throw"))
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Encruster.CAST) && it.acts().gone() > Encruster.DOWN, "It does not throw"))
             .thenExecute(() -> {
                 t.assertTrue(Crust.of(bathes).stage() == 0 && bathes.getHealth() == bathes.getMaxHealth(), "It grows in warm water");
                 t.assertTrue(Crust.of(aside).stage() == 0 && aside.getHealth() == aside.getMaxHealth(), "It throws round corners");
@@ -241,7 +265,7 @@ public final class GeyserTrials {
             .thenExecute(() -> cast(t, it, one))
             .thenIdle(16)
             .thenExecute(() -> { for (int z = 6; z <= 8; z++) for (int y = 2; y <= 4; y++) t.setBlock(new BlockPos(8, y, z), Blocks.STONE); })
-            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Encruster.CAST) && it.acts().gone() > Encruster.FLY, "It does not throw"))
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Encruster.CAST) && it.acts().gone() > Encruster.DOWN, "It does not throw"))
             .thenExecute(() -> {
                 t.assertTrue(Crust.of(one).stage() == 0 && one.getHealth() == one.getMaxHealth(), "It throws through stone");
                 leave(one);
