@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Tried out without anybody watching. The names stand in TESTS of tools/mobs/wild/starlight_tinsel_canopy.py as well. */
@@ -285,6 +286,13 @@ public final class TinselTrials {
         Garland garland = branch(t);
         ServerPlayer one = t.makeMockServerPlayerInLevel();
         one.snapTo(t.absoluteVec(new Vec3(8.5, 2, 7.5)));
+        garland.seize(one);
+        one.setShiftKeyDown(true);
+        one.stopRiding();
+        t.assertTrue(one.getVehicle() == garland, "One can simply step out");
+        EventHooks.onEntityTeleportCommand(one, t.getLevel(), one.getX(), one.getY(), one.getZ());                 // whoever goes somewhere else altogether is free, however tight it holds
+        t.assertTrue(one.getVehicle() == null, "Not even a teleport gets them off");
+        one.setShiftKeyDown(false);
         garland.seize(one);
         t.assertTrue(one.getVehicle() == garland && one.getEyeHeight() < 0.5, "It does not hold them, or their eyes are at " + one.getEyeHeight());
         t.startSequence()
