@@ -33,6 +33,7 @@ public final class CathedralTrials {
         tests.register("wild_cathedral_window_hurt", () -> CathedralTrials::windowHurt);
         tests.register("wild_cathedral_moth_alone", () -> CathedralTrials::alone);
         tests.register("wild_cathedral_spout_walls", () -> CathedralTrials::walls);
+        tests.register("wild_cathedral_spout_turns", () -> CathedralTrials::turns);
         tests.register("wild_cathedral_spout_misses", () -> CathedralTrials::misses);
         tests.register("wild_cathedral_spout_chokes", () -> CathedralTrials::chokes);
         tests.register("wild_cathedral_spout_dies", () -> CathedralTrials::dies);
@@ -87,6 +88,12 @@ public final class CathedralTrials {
                 t.assertTrue(w[0].light().on().size() > 8, "The light falls on " + w[0].light().on().size());
             })
             .thenWaitUntil(() -> t.assertTrue(all.stream().allMatch(one -> one.window == null && !one.acts().busy()), "It never ends"))
+            .thenWaitUntil(() -> {                                                                             // and each goes its own way into the snow
+                for (RoseWindowMoth one : all) {
+                    t.assertTrue(one.onGround(), "One of them stays in the air: " + t.relativeVec(one.position()));
+                    for (RoseWindowMoth other : all) t.assertTrue(one == other || one.distanceTo(other) > 1, "They sit on top of each other: " + one.distanceTo(other));
+                }
+            })
             .thenExecute(() -> {
                 t.assertTrue(w[0].light().on().isEmpty() && all.stream().noneMatch(one -> one.isNoGravity() && one.hangs()), "Something is left of it");
                 t.assertFalse(all.getFirst().perform(t.getLevel()), "They begin again at once");
@@ -200,6 +207,44 @@ public final class CathedralTrials {
             .thenExecute(() -> t.assertTrue(guest.isAlive() && guest.getHealth() >= guest.getMaxHealth() - 7 && friend.getHealth() == friend.getMaxHealth(), "It has cost " + (guest.getMaxHealth() - guest.getHealth()) + ", and the friend " + (friend.getMaxHealth() - friend.getHealth())))
             .thenWaitUntil(() -> t.assertTrue(ice(t) == 0, "The ice does not melt"))
             .thenExecute(() -> all(t).forEach((p, s) -> t.assertTrue(s == before.get(p), "At " + p + " there is " + s + " and not " + before.get(p))))
+            .thenSucceed();
+    }
+
+    /** Somebody stands behind it. It turns round to them on its feet and not from one moment to the next, and has them in front of it when the ring stands still; and the jet draws the wall without a gap. */
+    private static void turns(GameTestHelper t) {
+        WildTests.floor(t, Blocks.SNOW_BLOCK);
+        Downspout it = spout(t, 4, 2, 7);
+        LivingEntity guest = guest(t, 10.5, 2, 7.5);
+        float[] was = {Float.NaN};
+        t.startSequence()
+            .thenWaitUntil(() -> t.assertTrue(it.onGround() && guest.onGround(), "They hang in the air"))
+            .thenExecute(() -> {
+                it.setTarget(guest);
+                Vec3 away = it.position().subtract(guest.position());
+                float yaw = (float) Math.toDegrees(Math.atan2(-away.x, away.z));
+                it.setYRot(yaw);
+                it.yBodyRot = it.yHeadRot = yaw;
+                was[0] = yaw;
+                t.assertTrue(it.perform(t.getLevel()), "It does not fill");
+                t.onEachTick(() -> {
+                    float by = Math.abs(net.minecraft.util.Mth.wrapDegrees(it.getYRot() - was[0]));
+                    was[0] = it.getYRot();
+                    t.assertTrue(!it.acts().is(Downspout.SWELL) || by < 2 * Downspout.GRINDS + 1, "It snaps round by " + by);
+                });
+            })
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(Downspout.SWELL) && it.acts().gone() >= Downspout.FIXED, "It does not get that far"))
+            .thenExecute(() -> {
+                Vec3 to = guest.position().subtract(it.position()).multiply(1, 0, 1).normalize();
+                t.assertTrue(to.dot(Vec3.directionFromRotation(0, it.getYRot())) > 0.99, "It looks past them");
+                int leaps = 0;
+                Vec3 last = null;
+                for (int k = 1; k < 28; k++) {
+                    Vec3 at = Downspout.draws(it.aim(), it.position(), k);
+                    if (at != null && last != null && at.subtract(last).horizontalDistance() > 1.2) leaps++;
+                    if (at != null) last = at;
+                }
+                t.assertTrue(last != null && leaps <= 1, "The jet jumps " + leaps + " times");
+            })
             .thenSucceed();
     }
 

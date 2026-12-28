@@ -42,8 +42,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * It sits on a ledge and is made of stone, as all of them are. Only: everything else up there has been frozen for a long time, and from this one it drips.
  *
- * <p>It was made to spit what the roof could not hold, and it does that still, the way a mason does it: first the gutter, then the water. With a thin jet it draws a wall of ice round whoever stands there, from behind and round both
- * sides, open toward itself. Then it swallows, and pours. Before the wall there is a ring on the ground, and whoever leaves it is out of it. Whoever does not can run toward the spout, break the ice, or melt it. And if a friend throws
+ * <p>It was made to spit what the roof could not hold, and it does that still, the way a mason does it: first the gutter, then the water. With a thin jet it draws a wall of ice round whoever stands there, from behind them down the one
+ * side and then down the other, open toward itself. Then it swallows, and pours. Before the wall there is a ring on the ground, and whoever leaves it is out of it. Whoever does not can run toward the spout, break the ice, or melt it. And if a friend throws
  * something into its mouth while it fills, it chokes, and comes down from its ledge.
  */
 public class Downspout extends WildMonster {
@@ -55,8 +55,9 @@ public class Downspout extends WildMonster {
     private static final EntityDataAccessor<Boolean> SITS = SynchedEntityData.defineId(Downspout.class, EntityDataSerializers.BOOLEAN), FALLEN = SynchedEntityData.defineId(Downspout.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Optional<BlockPos>> AIM = SynchedEntityData.defineId(Downspout.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
 
-    /** Until this tick of the first act it still turns after its victim. */
+    /** Until this tick of the first act it still turns after its victim, and so many degrees a tick at most: it is of stone. */
     static final int FIXED = 16;
+    static final float GRINDS = 12;
     /** The wall stands between these two circles; the water is inside of the smaller one. */
     static final double INNER = 1.6, OUTER = 2.6, POOL = 1.9;
     /** In degrees, to both sides: so wide it leaves the wall open toward itself. */
@@ -179,6 +180,8 @@ public class Downspout extends WildMonster {
                 Vec3 off = target.position().subtract(position());
                 if (tickCount % 10 == 0 && off.horizontalDistance() < 3.4 && off.y < -2) down(level, target);
             }
+        } else if (alone > FORGETS && perched()) {
+            if (turn(homeYaw, 5)) sit(false);
         } else if (alone > FORGETS && !errand().busy() && alone % 40 == 1) back(level);
     }
 
@@ -197,10 +200,6 @@ public class Downspout extends WildMonster {
 
     /** Nobody is there anymore. Up again, or else it stays where it is and is a stone. */
     private void back(ServerLevel level) {
-        if (perched()) {
-            sit(false);
-            return;
-        }
         if (home != null && level.getBlockState(home.below()).isFaceSturdy(level, home.below(), net.minecraft.core.Direction.UP)) {
             Vec3 ledge = Vec3.atBottomCenterOf(home), foot = Vec3.atBottomCenterOf(new BlockPos(home.getX(), blockPosition().getY(), home.getZ()));
             Vec3 spot = alone > FORGETS + 200 ? null : Ledge.below(level, this, ledge, foot, 1.5, 5, true);
@@ -216,7 +215,6 @@ public class Downspout extends WildMonster {
     private void leap(Vec3 where) {
         from = position();
         to = where;
-        turn(where, 360);
         acts().start(LEAP);
         playSound(CathedralLife.LEAP.get(), 1, 1);
     }
@@ -227,10 +225,16 @@ public class Downspout extends WildMonster {
 
     private void turn(Vec3 to, float most) {
         float want = (float) (Mth.atan2(to.z - getZ(), to.x - getX()) * Mth.RAD_TO_DEG) - 90;
-        setYRot(Mth.approachDegrees(getYRot(), want, most));
-        yBodyRot = yHeadRot = getYRot();
+        turn(want, most);
         double flat = Math.hypot(to.x - getX(), to.z - getZ());
         setXRot((float) Math.clamp(-Mth.atan2(to.y + 0.4 - getY() - 0.8, flat) * Mth.RAD_TO_DEG, -15, 40));
+    }
+
+    /** @return does it look there now? */
+    private boolean turn(float want, float most) {
+        setYRot(Mth.approachDegrees(getYRot(), want, most));
+        yBodyRot = yHeadRot = getYRot();
+        return Math.abs(Mth.wrapDegrees(want - getYRot())) < 0.5F;
     }
 
     public Vec3 mouth() { return position().add(Vec3.directionFromRotation(0, getYRot()).scale(1.3)).add(0, 0.72, 0); }
@@ -261,20 +265,33 @@ public class Downspout extends WildMonster {
 
     private void aimAt(BlockPos at) {
         entityData.set(AIM, Optional.of(at));
-        turn(Vec3.atBottomCenterOf(at), 360);
+        turn(Vec3.atBottomCenterOf(at), GRINDS);
     }
 
-    /** Where the wall goes, from behind and round both sides. Toward the spout it is open, and three blocks wide. */
+    /** Where the wall goes: from behind them down the one side, and then down the other. Toward the spout it is open, and three blocks wide. */
     static List<BlockPos> ring(BlockPos middle, Vec3 spout) {
         double front = Math.atan2(spout.z - middle.getZ() - 0.5, spout.x - middle.getX() - 0.5);
         record Cell(BlockPos at, double off) {}
         List<Cell> all = new ArrayList<>();
         for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
-            double r = Math.hypot(dx, dz), off = Math.abs(Mth.wrapDegrees(Math.toDegrees(Math.atan2(dz, dx) - front)));
-            if (r >= INNER && r < OUTER && off > OPEN) all.add(new Cell(middle.offset(dx, 0, dz), off));
+            double r = Math.hypot(dx, dz), off = Mth.wrapDegrees(Math.toDegrees(Math.atan2(dz, dx) - front));
+            if (r >= INNER && r < OUTER && Math.abs(off) > OPEN) all.add(new Cell(middle.offset(dx, 0, dz), off));
         }
-        all.sort(Comparator.comparingDouble(c -> -c.off));
+        all.sort(Comparator.<Cell>comparingInt(c -> c.off > 0 || c.off < -179 ? 0 : 1).thenComparingDouble(c -> -Math.abs(c.off)));
         return all.stream().map(Cell::at).toList();
+    }
+
+    /** So many ticks for each piece of it. */
+    static int each(int cells) { return Math.max(1, 22 / Math.max(1, cells)); }
+
+    /** Where the thin jet comes down: on the piece of the wall that is just growing, from one to the next, so that one sees it draw. Null when it has not begun yet, or is done. */
+    static @Nullable Vec3 draws(BlockPos aim, Vec3 spout, float gone) {
+        List<BlockPos> cells = ring(aim, spout);
+        double at = (gone - 2) / each(cells.size());
+        if (gone < 1 || at > cells.size() + 1) return null;
+        at = Math.clamp(at, 0, cells.size() - 1);
+        int k = (int) at;
+        return Vec3.atBottomCenterOf(cells.get(k)).lerp(Vec3.atBottomCenterOf(cells.get(Math.min(k + 1, cells.size() - 1))), at - k).add(0, 1 + 0.5 * Math.sin(gone * 1.7), 0);
     }
 
     @Override
@@ -283,7 +300,8 @@ public class Downspout extends WildMonster {
         if (act == WAKE && gone == 7) {
             playSound(CathedralLife.WAKE.get(), 1.2F, 1);
             crumbs(level, 14);
-        } else if (act == LEAP) flies(level, gone);
+        } else if (act == WAKE && gone >= 13 && getTarget() != null) turn(getTarget().position(), 8);
+        else if (act == LEAP) flies(level, gone);
         else if (act == BITE && gone == 6) crumbs(level, 4);
         else if (act == CHOKE) chokes(level, gone);
         if (aim == null) return;
@@ -292,8 +310,8 @@ public class Downspout extends WildMonster {
             LivingEntity target = getTarget();
             if (gone < FIXED && target != null) {
                 BlockPos under = under(level, target);
-                if (under != null && under.distSqr(aim) < 40) aimAt(under);
-            }
+                aimAt(under != null && under.distSqr(aim) < 40 ? under : aim);
+            } else if (gone < FIXED) aimAt(aim);
             if (gone % 3 == 0) mark(level, middle);
             if (gone == FIXED) playSound(CathedralLife.SWELL.get(), 1.2F, 1.3F);
         } else if (act == GUTTER) {
@@ -302,7 +320,7 @@ public class Downspout extends WildMonster {
                 cells = ring(aim, position());
             }
             if (gone % 6 == 0) playSound(CathedralLife.JET.get(), 1, 1 + gone * 0.01F);
-            int each = Math.max(1, 22 / Math.max(1, cells.size()));
+            int each = each(cells.size());
             if (gone >= 2 && (gone - 2) % each == 0 && (gone - 2) / each < cells.size()) wall(level, cells.get((gone - 2) / each));
         } else if (act == GULP) {
             if (gone == 2) playSound(CathedralLife.GULP.get(), 1.4F, 1);
@@ -401,7 +419,10 @@ public class Downspout extends WildMonster {
 
     private void flies(ServerLevel level, int gone) {
         setDeltaMovement(Vec3.ZERO);
-        if (gone < 4) return;
+        if (gone < 4) {
+            turn(to, 45);
+            return;
+        }
         Vec3 at = Ledge.arc(from, to, Math.min(1, (gone - 3) / 14.0));
         if (!level.noBlockCollision(this, getDimensions(getPose()).makeBoundingBox(at.add(0, 0.01, 0)).deflate(0.02, 0, 0.02))) {
             acts().stop();                                                                                       // somebody has built something there: then it falls
