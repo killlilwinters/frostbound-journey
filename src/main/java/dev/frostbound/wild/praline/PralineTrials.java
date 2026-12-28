@@ -83,9 +83,11 @@ public final class PralineTrials {
     private static void duel(GameTestHelper t) {
         WildTests.floor(t, Blocks.PACKED_MUD);
         Jackalope a = hare(t, 3, 7), b = hare(t, 11, 7);
-        int[] air = {0, 0};
+        int[] air = {0, 0}, rose = {0, 0};
         float health = a.getHealth();
         t.onEachTick(() -> {
+            if (a.acts().is(Jackalope.UP)) rose[0]++;
+            if (b.acts().is(Jackalope.UP)) rose[1]++;
             if (a.meeting() == null || a.meeting().stage() != Meeting.Stage.HOPS) return;
             if (!a.onGround()) air[0]++;
             if (!b.onGround()) air[1]++;
@@ -105,6 +107,7 @@ public final class PralineTrials {
             .thenWaitUntil(() -> stage(t, a, Meeting.Stage.STARE))
             .thenExecute(() -> {
                 double apart = a.position().subtract(b.position()).horizontalDistance(), whole = 2 * (Meeting.BACKS + Meeting.HOPS * Meeting.STEP);
+                t.assertTrue(rose[0] >= 6 && rose[1] >= 6, "They bow before they stand upright: " + rose[0] + " and " + rose[1]);
                 t.assertTrue(its[0].hop() == Meeting.HOPS && Math.abs(apart - whole) < 0.3, its[0].hop() + " hops, " + apart + " blocks and not " + whole);
                 t.assertTrue(air[0] >= 40 && air[1] >= 40, "They slide: " + air[0] + " and " + air[1] + " ticks in the air");
                 Vec3 to = b.position().subtract(a.position()).multiply(1, 0, 1).normalize();
@@ -114,6 +117,9 @@ public final class PralineTrials {
             .thenWaitUntil(() -> stage(t, a, Meeting.Stage.FAN))
             .thenExecute(() -> t.assertTrue(a.distanceTo(b) < 2.2, "It fans from " + a.distanceTo(b)))
             .thenWaitUntil(() -> stage(t, a, Meeting.Stage.THANKS))
+            .thenExecute(() -> t.assertTrue(a.distanceTo(b) < 1.9, "They have moved apart already: " + a.distanceTo(b)))
+            .thenIdle(14)
+            .thenExecute(() -> t.assertTrue(a.distanceTo(b) > 2 * Meeting.APART - 0.35, "Their antlers get caught: " + a.distanceTo(b)))
             .thenWaitUntil(() -> t.assertTrue(its[0].isOver() && a.meeting() == null && b.meeting() == null && !a.acts().busy() && !b.acts().busy(), "It never ends"))
             .thenExecute(() -> t.assertTrue(a.getHealth() == health && b.getHealth() == health, "Somebody was hurt"))
             .thenSucceed();

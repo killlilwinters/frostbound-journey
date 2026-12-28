@@ -135,23 +135,32 @@ def moves_of_the_jackalope(r):
     def more(p, **q):
         return {**p, **q}
     PROUD = more(SIT, body=(-68, 0, 0), neck=(26, 0, 0), head=(30, 0, 0), ear_r=(16, 0, 0), ear_l=(16, 0, 0))
-    CREST = more(SIT, body=(-72, 0, 0), leg_fr=(20, 0, 10), leg_fl=(20, 0, -10), head=(26, 0, 0))
+    CREST = more(SIT, body=(-72, 0, 0), leg_fr=(20, 0, 10), leg_fl=(20, 0, -10), head=(26, 0, 0), ear_r=(22, 0, 0), ear_l=(22, 0, 0))
 
     a = r.anim('misc.idle', 5.0, True)
     a.wave('neck', (2, 0, 0)).wave('body', (1, 0, 0), phase=.12).wave('tail', (0, 5, 0), cycles=3)
     a.rot('ear_r', (0, Z), (1.6, Z), (1.75, (0, -34, 6)), (2.5, (0, -34, 6)), (2.7, Z), (5, Z)).rot('ear_l', (0, Z), (3.1, Z), (3.2, (-12, 0, 4)), (3.3, Z), (3.4, (-12, 0, 4)), (3.55, Z), (5, Z))
     a.rot('head', (0, Z), (1.7, Z), (1.95, (0, 10, 5)), (2.5, (0, 10, 5)), (2.8, Z), *[(3.7 + .1 * k, (3 if k % 2 else 0, 0, 0)) for k in range(7)], (5, Z))
 
-    # They have found each other. A bow, as deep as the antlers allow, and not a hair deeper than the other one's
-    a = r.anim('misc.bow', 1.5, HOLD)
-    poses(a, (0, {}), (.3, PROUD), (.55, PROUD), (.85, {'body': (12, 0, 0), 'neck': (30, 0, 0), 'head': (26, 0, 0), 'leg_fr': (-28, 0, 0), 'leg_fl': (18, 0, 0), 'ear_r': (-12, 0, 0), 'ear_l': (-12, 0, 0)}),
-          (1.1, {'body': (12, 0, 0), 'neck': (32, 0, 0), 'head': (28, 0, 0), 'leg_fr': (-28, 0, 0), 'leg_fl': (18, 0, 0), 'ear_r': (-16, 0, 0), 'ear_l': (-16, 0, 0)}), (1.5, {}))
-    held(a, 'body', (0, Z), (.3, LOW), (.55, LOW), (.85, (0, -1, 0)), (1.1, (0, -1, 0)), (1.5, Z), channel='pos')
+    # Up on its haunches, from all fours: a dip first, and a little too far at the end
+    a = r.anim('misc.up', .5, HOLD)
+    poses(a, (0, {}), (.1, {'body': (7, 0, 0), 'neck': (8, 0, 0), 'ear_r': (14, 0, 0), 'ear_l': (14, 0, 0)}), (.32, more(CREST, body=(-79, 0, 0), head=(18, 0, 0), leg_fr=(4, 0, 6), leg_fl=(10, 0, -6), ear_r=(-6, 0, 0), ear_l=(0, 0, 0))), (.42, more(CREST, ear_r=(32, 0, 0), ear_l=(28, 0, 0))), (.5, CREST))
+    held(a, 'body', (0, Z), (.1, (0, -.9, 0)), (.32, LOW), channel='pos')
 
-    # Back to back, upright, tails touching. Each of them looks as large as it can
+    # They have found each other, and stand before each other as tall as they are. Then a bow, as deep as the antlers allow, and not a hair deeper than the other one's
+    a = r.anim('misc.bow', 1.5, HOLD)
+    DEEP = {'body': (13, 0, 0), 'neck': (20, 0, 0), 'head': (14, 0, 0), 'leg_fr': (-30, 0, 0), 'leg_fl': (16, 0, 0), 'ear_r': (-10, 0, 0), 'ear_l': (-10, 0, 0)}
+    poses(a, (0, CREST), (.24, more(CREST, body=(-77, 0, 0), head=(16, 0, 0), ear_r=(12, 0, 0), ear_l=(12, 0, 0))), (.5, more(DEEP, body=(-22, 0, 0), leg_fr=(-52, 0, 4), leg_fl=(-20, 0, -4), ear_r=(20, 0, 0), ear_l=(24, 0, 0))), (.66, DEEP),
+          (.8, more(DEEP, neck=(23, 0, 0), head=(17, 0, 0), ear_r=(-22, 0, 0), ear_l=(-26, 0, 0))), (1.12, more(DEEP, neck=(23, 0, 0), head=(16, 0, 0), ear_r=(-16, 0, 0), ear_l=(-18, 0, 0))), (1.32, {'neck': (-5, 0, 0), 'ear_r': (8, 0, 0), 'ear_l': (10, 0, 0)}), (1.5, {}))
+    held(a, 'body', (0, LOW), (.24, LOW), (.66, (0, -1.3, 0)), (1.12, (0, -1.2, 0)), (1.36, Z), channel='pos')
+
+    # Back to back, upright, tails touching. The turn is a small jump on the spot. Each of them looks as large as it can, and one of them looks whether the other one is larger
     a = r.anim('misc.back', 1.4, HOLD)
-    poses(a, (0, {}), (.35, more(CREST, ear_r=(-14, 0, 0), ear_l=(-14, 0, 0))), (.5, more(CREST, ear_r=(22, 0, 0), ear_l=(22, 0, 0))), (.8, CREST), (.9, more(CREST, head=(26, 26, 0))), (1.08, more(CREST, head=(26, 26, 0))), (1.18, CREST), (1.4, {}))
-    held(a, 'body', (0, Z), (.35, LOW), (1.18, LOW), (1.4, Z), channel='pos')
+    TALL = more(CREST, ear_r=(44, 0, 0), ear_l=(44, 0, 0))
+    poses(a, (0, {}), (.08, {'body': (6, 0, 0), 'ear_r': (10, 0, 0), 'ear_l': (10, 0, 0)}), (.24, {'body': (-34, 0, 0), 'neck': (14, 0, 0), 'head': (10, 0, 0), 'leg_fr': (-30, 0, 8), 'leg_fl': (-24, 0, -8), 'leg_hr': (16, 0, 0), 'leg_hl': (22, 0, 0), 'ear_r': (6, 0, 14), 'ear_l': (6, 0, -14)}),
+          (.42, more(TALL, body=(-78, 0, 0), ear_r=(20, 0, 0), ear_l=(20, 0, 0))), (.56, more(TALL, ear_r=(54, 0, 0), ear_l=(54, 0, 0))), (.66, TALL), (.72, TALL), (.84, more(TALL, head=(24, 28, 4))), (1.04, more(TALL, head=(24, 30, 4))), (1.16, TALL), (1.4, {}))
+    held(a, 'body', (0, Z), (.42, LOW), (1.16, LOW), (1.4, Z), channel='pos')
+    held(a, 'root', (0, Z), (.08, Z), (.2, (0, 2.2, 0)), (.34, Z), channel='pos')
 
     # one hop: nine ticks. The hop itself is a real one; this is what the legs do meanwhile
     a = r.anim('misc.hop', .45, HOLD)
@@ -169,28 +178,34 @@ def moves_of_the_jackalope(r):
 
     # Nobody moves. One ear does
     a = r.anim('misc.stare', 2.0, HOLD)
-    poses(a, (0, AIM), (.7, AIM), (.8, more(AIM, ear_l=(-26, 0, -30))), (.95, AIM), (1.2, more(AIM, neck=(30, 0, 0), head=(9, 0, 0))), (2.0, more(AIM, neck=(31, 0, 0), head=(10, 0, 0))))
+    poses(a, (0, AIM), (.7, AIM), (.8, more(AIM, ear_l=(-26, 0, -30))), (.95, AIM), (1.2, more(AIM, neck=(30, 0, 0), head=(9, 0, 0))), (1.7, more(AIM, neck=(31, 0, 0), head=(10, 0, 0))), (2.0, AIM))
     held(a, 'body', (0, (0, -1, 0)), channel='pos')
     a.rot('tail', *[(.1 * k, (0, 7 if k % 2 else -7, 0)) for k in range(20)], (2.0, Z))
     a.rot('leg_hr', (0, Z), (1.3, Z), (1.5, (-14, 0, 0)), (1.7, Z), (2.0, Z))
 
-    # One stamps its foot. That is all. That is the whole of it
+    # One stamps its foot. That is all. That is the whole of it: up with the leg, and down with everything it weighs. Then it stands there, very tall
     a = r.anim('misc.stamp', 1.1, HOLD)
-    poses(a, (0, AIM), (.25, more(SIT, leg_hr=(-46, 0, 0), foot_r=(30, 0, 0), ear_r=(16, 0, 0), ear_l=(16, 0, 0))), (.42, more(SIT, leg_hr=(-50, 0, 0), foot_r=(34, 0, 0), ear_r=(18, 0, 0), ear_l=(18, 0, 0))), (.5, more(SIT, ear_r=(-20, 0, 0), ear_l=(-20, 0, 0))),
-          (.62, SIT), (1.1, SIT))
-    held(a, 'body', (0, (0, -1, 0)), (.25, LOW), channel='pos')
-    held(a, 'root', (0, Z), (.42, (0, .6, 0)), (.5, Z), (.56, (0, .5, 0)), (.64, Z), channel='pos')
+    poses(a, (0, AIM), (.24, more(SIT, body=(-64, 0, 0), leg_hr=(-46, 0, 0), foot_r=(30, 0, 0), ear_r=(16, 0, 0), ear_l=(16, 0, 0))), (.42, more(SIT, body=(-70, 0, 0), leg_hr=(-54, 0, 0), foot_r=(36, 0, 0), ear_r=(20, 0, 0), ear_l=(20, 0, 0))),
+          (.5, more(SIT, body=(-50, 0, 0), neck=(38, 0, 0), head=(26, 0, 0), leg_fr=(8, 0, 10), leg_fl=(8, 0, -10), ear_r=(2, 0, 0), ear_l=(2, 0, 0))), (.58, more(SIT, body=(-52, 0, 0), neck=(36, 0, 0), ear_r=(-38, 0, 8), ear_l=(-38, 0, -8))),
+          (.74, more(CREST, body=(-76, 0, 0), ear_r=(38, 0, 0), ear_l=(34, 0, 0))), (.9, CREST), (1.1, CREST))
+    held(a, 'body', (0, (0, -1, 0)), (.24, LOW), (.42, (0, .5, 0)), (.5, (0, -2.2, 0)), (.58, (0, -2.5, 0)), (.74, (0, .2, 0)), (.86, LOW), channel='pos')
+    held(a, 'root', (0, Z), (.24, (0, 0, -3)), (.42, (0, 0, -5)), (.5, Z))
 
     # And the other one is hit by nothing at all. It clutches its breast. It staggers. It looks whether everybody is looking. It staggers once more, and falls over like a chair
     STIFF = {'body': (-6, 0, 0), 'neck': (-22, 0, 0), 'head': (-16, 0, 0), 'leg_fr': (-12, 0, 0), 'leg_fl': (-26, 0, 0), 'leg_hr': (14, 0, 0), 'leg_hl': (26, 0, 0), 'foot_r': (50, 0, 0), 'foot_l': (50, 0, 0), 'ear_r': (-10, 0, 0), 'ear_l': (-10, 0, 0)}
     CLUTCH = more(CREST, leg_fr=(-58, -24, 0), leg_fl=(-52, 26, 0), head=(-4, 0, 0), ear_r=(-30, 0, 0), ear_l=(-30, 0, 0))
     WOE = more(CREST, leg_fr=(-150, 0, 14), leg_fl=(-44, 22, 0), head=(-14, 0, 12), ear_r=(-34, 0, 0), ear_l=(4, 0, -30))
     a = r.anim('misc.faint', 3.4, HOLD)
-    poses(a, (0, AIM), (.12, more(AIM, neck=(-6, 0, 0), ear_r=(20, 0, 0), ear_l=(20, 0, 0))), (.4, CLUTCH), (.95, CLUTCH), (1.2, WOE), (1.5, more(WOE, head=(18, 34, 4))), (1.75, more(WOE, head=(18, 34, 4))), (1.9, WOE), (2.25, more(WOE, head=(-22, 0, -12))), (2.5, STIFF),
-          (2.68, more(STIFF, leg_hr=(-14, 0, 0), leg_hl=(-4, 0, 0))), (2.8, STIFF), (3.0, STIFF), (3.05, more(STIFF, leg_hl=(4, 0, 0))), (3.12, STIFF), (3.18, more(STIFF, leg_hl=(10, 0, 0))), (3.26, STIFF), (3.4, STIFF))
-    held(a, 'root', (0, Z), (.4, Z), (.6, (0, 0, 9)), (.95, (0, 0, -7)), (1.3, (0, 0, 8)), (1.9, (0, 0, -9)), (2.2, (0, 0, -4)), (2.36, (0, 0, 20)), (2.52, (0, 0, 92)), (2.6, (0, 0, 84)), (2.68, (0, 0, 91)), (2.76, (0, 0, 90)))
-    held(a, 'root', (0, Z), (2.2, Z), (2.36, (0, 3.4, 0)), (2.52, (0, 3.9, 0)), (2.6, (0, 3.9, 0)), (2.68, (0, 3.1, 0)), channel='pos')
-    held(a, 'body', (0, (0, -1, 0)), (.4, LOW), (2.25, LOW), (2.5, Z), channel='pos')
+    poses(a, (0, AIM), (.1, more(AIM, body=(-30, 0, 0), neck=(-10, 0, 0), leg_fr=(-40, 0, 12), leg_fl=(-30, 0, -12), ear_r=(26, 0, 0), ear_l=(26, 0, 0))), (.32, more(CLUTCH, body=(-80, 0, 0))), (.46, CLUTCH), (.62, more(CLUTCH, leg_hl=(-20, 0, 0))), (.76, CLUTCH), (.9, more(CLUTCH, leg_hr=(-22, 0, 0))), (1.02, CLUTCH),
+          (1.24, WOE), (1.5, more(WOE, head=(18, 34, 4))), (1.76, more(WOE, head=(18, 36, 4))), (1.9, WOE), (2.02, more(WOE, leg_hl=(-20, 0, 0), leg_fr=(-160, 0, 20))), (2.16, more(WOE, head=(-22, 0, -8))), (2.34, more(WOE, body=(-58, 0, 0), head=(-24, 0, -12), leg_hr=(8, 0, 0), leg_hl=(12, 0, 0))), (2.56, STIFF),
+          (2.7, more(STIFF, leg_hr=(-10, 0, 0), leg_hl=(2, 0, 0), leg_fr=(-30, 0, 0), neck=(-12, 0, 0))), (2.84, STIFF), (3.0, STIFF), (3.05, more(STIFF, leg_hl=(4, 0, 0))), (3.12, STIFF), (3.18, more(STIFF, leg_hl=(10, 0, 0))), (3.26, STIFF), (3.4, STIFF))
+
+    def topple(a, *keys):
+        """Over to one side, about the edge it stands on: the farther it leans, the higher is its middle, and it is slow at first and then no longer."""
+        held(a, 'root', *((t, (0, 0, z)) for t, z in keys))
+        held(a, 'root', *((t, (0, 3.1 * abs(math.sin(math.radians(z))), 0)) for t, z in keys), channel='pos')
+    topple(a, (0, 0), (.32, 0), (.6, 9), (.9, -7), (1.24, 7), (1.9, -8), (2.12, -5), (2.26, 4), (2.36, 16), (2.46, 38), (2.54, 66), (2.6, 92), (2.69, 82), (2.78, 91), (2.84, 90))
+    held(a, 'body', (0, (0, -1, 0)), (.32, LOW), (2.3, LOW), (2.56, Z), channel='pos')
     LAID = ((0, 0, 90), (0, 3.1, 0))
 
     def laid(a):
@@ -201,13 +216,13 @@ def moves_of_the_jackalope(r):
     poses(a, (0, STIFF), (1.8, STIFF), (1.86, more(STIFF, leg_hl=(8, 0, 0))), (1.94, STIFF), (4.0, STIFF), only=tuple(b for b in ALL if b not in ('neck', 'head')))
     a.wave('neck', (1.5, 0, 0), base=STIFF['neck']).rot('head', (0, STIFF['head']), (4.0, STIFF['head']))
     # It lifts its head and looks how it is going. Somebody is looking back. It has not moved, and it never will again
-    a = laid(r.anim('misc.peek', 2.2, HOLD))
-    poses(a, (0, STIFF), (.5, more(STIFF, neck=(-4, 0, 14), head=(6, 12, 14), ear_r=(20, 0, 0))), (1.05, more(STIFF, neck=(-4, 0, 18), head=(6, 14, 18), ear_r=(24, 0, 0))), (1.1, more(STIFF, neck=(-4, 0, 18), head=(6, -16, 18), ear_r=(28, 0, 0))),
-          (1.55, more(STIFF, neck=(-4, 0, 18), head=(6, -16, 18), ear_r=(28, 0, 0))), (1.68, STIFF), (1.76, more(STIFF, head=(-6, 0, 0))), (1.84, STIFF), (2.2, STIFF))
+    a = laid(r.anim('misc.peek', 2.2, HOLD))                                              # lying on its side, to turn the head is to lift it, and to nod is to look from one to the other
+    def peers(nod, up=1.0, ear=26): return more(STIFF, neck=(-10, -34 * up, -22 * up), head=(nod, -18 * up, -36 * up), ear_r=(ear, 0, 0), ear_l=(ear * .4, 0, 0))
+    poses(a, (0, STIFF), (.12, more(STIFF, ear_r=(14, 0, 0))), (.42, peers(-6)), (.52, peers(-4, .92)), (.95, peers(-8, .95, 32)), (1.08, peers(20, .95, 32)), (1.5, peers(20, .95, 36)), (1.62, more(STIFF, neck=(-24, 6, 0), ear_r=(4, 0, 0))), (1.7, more(STIFF, neck=(-20, -6, 0))), (1.8, STIFF), (2.2, STIFF))
 
     # What have I done
     a = r.anim('misc.aghast', 1.6, HOLD)
-    poses(a, (0, SIT), (.16, more(SIT, body=(-66, 0, 0), ear_r=(34, 0, 0), ear_l=(34, 0, 0), leg_fr=(-40, 0, 20), leg_fl=(-40, 0, -20))), (.7, more(SIT, body=(-66, 0, 0), ear_r=(30, 0, 0), ear_l=(30, 0, 0), leg_fr=(-40, 0, 20), leg_fl=(-40, 0, -20))),
+    poses(a, (0, CREST), (.16, more(SIT, body=(-66, 0, 0), ear_r=(34, 0, 0), ear_l=(34, 0, 0), leg_fr=(-40, 0, 20), leg_fl=(-40, 0, -20))), (.7, more(SIT, body=(-66, 0, 0), ear_r=(30, 0, 0), ear_l=(30, 0, 0), leg_fr=(-40, 0, 20), leg_fl=(-40, 0, -20))),
           (.86, more(SIT, head=(22, 42, 0), leg_fr=(-126, 22, 0), leg_fl=(-126, -22, 0), ear_l=(-20, 0, 0))), (1.06, more(SIT, head=(22, 42, 0), leg_fr=(-126, 22, 0), leg_fl=(-126, -22, 0), ear_l=(-20, 0, 0))), (1.2, more(SIT, head=(22, -42, 0), leg_fr=(-126, 22, 0), leg_fl=(-126, -22, 0))),
           (1.4, more(SIT, head=(22, -42, 0), leg_fr=(-126, 22, 0), leg_fl=(-126, -22, 0))), (1.6, {}))
     held(a, 'body', (0, LOW), (1.4, LOW), (1.6, Z), channel='pos')
@@ -225,25 +240,25 @@ def moves_of_the_jackalope(r):
         a.rot(f'ear_tip_{side}', (0, Z), *[(t + .1, ((-26 if k % 2 else 30), 0, 0)) for k, t in enumerate(beats)], (3.1, Z), (3.2, Z))
     a.rot('head', (0, Z), (.25, BEND['head']), (1.3, BEND['head']), (1.45, (16, 40, 0)), (1.8, (16, 40, 0)), (1.95, BEND['head']), (2.95, BEND['head']), (3.2, Z))         # is anybody coming to help?
 
-    # A miracle. It gets up, one half after the other, and has never felt better
-    a = r.anim('misc.rise', 1.9, HOLD)
-    poses(a, (0, STIFF), (.2, more(STIFF, neck=(0, 0, 16), head=(8, 0, 10))), (.5, {'body': (-14, 0, 0), 'leg_fr': (-30, 0, 0), 'leg_fl': (-20, 0, 0)}), (.8, {}), *[(.9 + .08 * k, {'head': (0, 0, 16 if k % 2 else -16), 'body': (0, 0, 5 if k % 2 else -5), 'ear_r': (0, 0, 24 if k % 2 else -14),
-          'ear_l': (0, 0, 14 if k % 2 else -24)}) for k in range(6)], (1.42, {}), (1.6, more(PROUD, leg_fr=(6, 0, 8), leg_fl=(6, 0, -8))), (1.8, PROUD), (1.9, more(PROUD, body=(-60, 0, 0))))
-    held(a, 'root', (0, LAID[0]), (.2, (0, 0, 84)), (.5, (0, 0, 24)), (.7, (0, 0, -6)), (.8, Z))
-    held(a, 'root', (0, LAID[1]), (.2, (0, 3.1, 0)), (.5, (0, 1.2, 0)), (.8, Z), channel='pos')
+    # A miracle. It gets up, one half after the other, shakes itself, and has never felt better
+    a = r.anim('misc.rise', 2.2, HOLD)
+    poses(a, (0, STIFF), (.2, more(STIFF, neck=(-8, -26, -16), head=(4, -12, -24), leg_fr=(-30, 0, 0))), (.36, {'body': (-20, 0, 0), 'neck': (4, 0, 10), 'leg_fr': (-52, 0, 0), 'leg_fl': (-20, 0, 0), 'leg_hr': (-10, 0, 0), 'leg_hl': (20, 0, 0)}), (.56, {'body': (-14, 0, 0), 'leg_fr': (-24, 0, 0), 'leg_fl': (-6, 0, 0)}), (.78, {'body': (4, 0, 0)}),
+          *[(.9 + .08 * k, {'head': (0, 0, 16 if k % 2 else -16), 'body': (0, 0, 5 if k % 2 else -5), 'ear_r': (0, 0, 24 if k % 2 else -14), 'ear_l': (0, 0, 14 if k % 2 else -24)}) for k in range(6)], (1.42, {}), (1.52, {'body': (7, 0, 0), 'ear_r': (14, 0, 0), 'ear_l': (14, 0, 0)}),
+          (1.76, more(CREST, body=(-80, 0, 0), head=(16, 0, 0), ear_r=(-4, 0, 0), ear_l=(-4, 0, 0))), (1.94, more(CREST, ear_r=(32, 0, 0), ear_l=(28, 0, 0))), (2.06, CREST), (2.2, CREST))
+    held(a, 'body', (0, Z), (1.42, Z), (1.52, (0, -.9, 0)), (1.76, LOW), channel='pos')
+    topple(a, (0, 90), (.2, 83), (.36, 56), (.56, 16), (.7, -7), (.82, 0))
 
     # If nothing helps one can always lie down as well
     a = r.anim('misc.follow', 2.4, HOLD)
     poses(a, (0, {}), (.3, {'neck': (24, 0, 0), 'head': (18, 0, 0), 'ear_r': (-34, 0, 0), 'ear_l': (-34, 0, 0)}), (.9, {'neck': (30, 10, 0), 'head': (20, 0, 8), 'ear_r': (-40, 0, 0), 'ear_l': (-40, 0, 0)}), (1.15, more(CREST, leg_fr=(-150, 0, 14), head=(-10, 0, 0))),
-          (1.4, more(CREST, leg_fr=(-150, 0, 14), head=(-16, 0, 0))), (1.62, STIFF), (1.78, more(STIFF, leg_hr=(-10, 0, 0), leg_hl=(0, 0, 0))), (1.9, STIFF), (2.4, STIFF))
-    held(a, 'root', (0, Z), (1.4, (0, 0, -6)), (1.5, (0, 0, 24)), (1.64, (0, 0, 93)), (1.72, (0, 0, 85)), (1.8, LAID[0]))
-    held(a, 'root', (0, Z), (1.4, Z), (1.5, (0, 3.0, 0)), (1.64, (0, 3.7, 0)), (1.72, (0, 3.8, 0)), (1.8, LAID[1]), channel='pos')
+          (1.34, more(CREST, leg_fr=(-150, 0, 14), head=(-16, 0, 0))), (1.62, STIFF), (1.78, more(STIFF, leg_hr=(-10, 0, 0), leg_hl=(0, 0, 0))), (1.9, STIFF), (2.4, STIFF))
+    topple(a, (0, 0), (1.1, 0), (1.3, -6), (1.42, 9), (1.52, 34), (1.59, 62), (1.65, 92), (1.74, 83), (1.82, 90))
 
     # standing by, very straight, until the other one is there
     a = r.anim('misc.ready', 2.0, True)
     for b, v in CREST.items():
         a.rot(b, (0, v), (2.0, v))
-    a.pos('body', (0, LOW), (2.0, LOW)).wave('ear_r', (5, 0, 0), cycles=1).wave('ear_l', (5, 0, 0), phase=.3)
+    a.pos('body', (0, LOW), (2.0, LOW)).wave('body', (.8, 0, 0), base=CREST['body']).wave('ear_r', (5, 0, 0), base=CREST['ear_r']).wave('ear_l', (5, 0, 0), base=CREST['ear_l'], phase=.3)
 
 
 # -------------------------------------------------------------------------------------------------------- the stranger

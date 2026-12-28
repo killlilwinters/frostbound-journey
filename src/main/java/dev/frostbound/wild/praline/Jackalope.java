@@ -25,8 +25,8 @@ import org.jspecify.annotations.Nullable;
  */
 public class Jackalope extends WildAnimal {
     static final Act BOW = Act.still("misc.bow", 30), BACK = Act.still("misc.back", 28), HOP = Act.still("misc.hop", 9), WHIRL = Act.still("misc.whirl", 16), STARE = Act.still("misc.stare", 40), STAMP = Act.still("misc.stamp", 22),
-        FAINT = Act.still("misc.faint", 68), GONE = Act.looping("misc.gone", 600, true), PEEK = Act.still("misc.peek", 44), AGHAST = Act.still("misc.aghast", 32), FAN = Act.still("misc.fan", 64), RISE = Act.still("misc.rise", 38),
-        FOLLOW = Act.still("misc.follow", 48), READY = Act.looping("misc.ready", 600, true);
+        FAINT = Act.still("misc.faint", 68), GONE = Act.looping("misc.gone", 600, true), PEEK = Act.still("misc.peek", 44), AGHAST = Act.still("misc.aghast", 32), FAN = Act.still("misc.fan", 64), RISE = Act.still("misc.rise", 44),
+        FOLLOW = Act.still("misc.follow", 48), UP = Act.still("misc.up", 10), READY = Act.looping("misc.ready", 600, true);
     /** How far it looks for somebody to be insulted by. */
     private static final double REACH = 14;
 
@@ -38,7 +38,7 @@ public class Jackalope extends WildAnimal {
         return createAnimalAttributes().add(Attributes.MAX_HEALTH, 8).add(Attributes.MOVEMENT_SPEED, 0.29).add(Attributes.STEP_HEIGHT, 1).add(Attributes.SAFE_FALL_DISTANCE, 6);
     }
 
-    @Override protected Act[] repertoire() { return new Act[] {BOW, BACK, HOP, WHIRL, STARE, STAMP, FAINT, GONE, PEEK, AGHAST, FAN, RISE, FOLLOW, READY}; }
+    @Override protected Act[] repertoire() { return new Act[] {BOW, BACK, HOP, WHIRL, STARE, STAMP, FAINT, GONE, PEEK, AGHAST, FAN, RISE, FOLLOW, UP, READY}; }
 
     @Override public boolean isFood(ItemStack stack) { return stack.is(Items.CARROT) || stack.is(Items.GOLDEN_CARROT); }
 
@@ -65,6 +65,9 @@ public class Jackalope extends WildAnimal {
     }
 
     @Override public void onAct(ServerLevel level, Act act, int gone) { if (meeting != null) meeting.acts(level, this, act, gone); }
+
+    /** Up on its haunches first; and there it stays, very tall. */
+    @Override public void onActEnd(ServerLevel level, Act act) { if (act == UP) acts().start(READY); }
 
     void face(float yaw) {
         setYRot(yaw);
