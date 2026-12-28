@@ -6,7 +6,7 @@ Times, ways and distances are those of the acts in the game."""
 import math
 import sys
 
-from stage import Actor, IDLE, Stage, flight, toward
+from stage import Actor, IDLE, Stage, curve, flight, near, toward
 
 GOLD = {'jacket': 'b98a3c', 'scarf': 'd9d2c0', 'hair': '5a3a26'}
 TEAL = {'jacket': '3f7f7a', 'scarf': 'e8e0cf', 'hair': '2f2620'}
@@ -505,7 +505,221 @@ def bog_distiller():
     s.write(it, one, two, a, b)
 
 
-ALL = dict(the_fitter=the_fitter, pipe_ferret=pipe_ferret, tonic_toad=tonic_toad, bog_distiller=bog_distiller)
+# ------------------------------------------------------------------------------------------------ the downs
+def turf(x0, z0, w, d, plan):
+    """The hills are quilted: patches three blocks wide."""
+    return [('frostbound:quilted_turf_' + dict(g='green', c='cream', o='gold')[plan[(z - z0) // 3][(x - x0) // 3]], (x, -1, z), (min(3, x0 + w - x), 1, min(3, z0 + d - z))) for x in range(x0, x0 + w, 3) for z in range(z0, z0 + d, 3)]
+
+
+def patchwork_lamb():
+    s = Stage('patchwork_lamb', 19, dict(yaw=-20, pitch=24, zoom=1), turf(-6, -3, 12, 8, ['gogo', 'ogog', 'gogg']) + [
+        *[('frostbound:cream_painted_fence_inventory', (-3, 0, z), (1, 1, 1), dict(solid=False)) for z in (1, 2, 3)], ('frostbound:yellow_button_flower', (-1, 0, 3), (1, 1, 1), dict(solid=False)), ('frostbound:red_button_flower', (4, 0, 3), (1, 1, 1), dict(solid=False)),
+        ('spruce_log', (-5, 0, 4), (1, 2, 1)), ('spruce_leaves', (-6, 2, 3), (3, 1, 2)), ('spruce_leaves', (-5, 3, 4), (1, 1, 1))])
+    lamb, who = Actor((2.4, 0, -1.9), 70, mob='patchwork_lamb'), Actor((1.2, 0, 3.2), 0, player=True, skin=TEAL)
+    hear = lambda t, what, v=.8, p=1: s.hear(t, 'patchwork_lamb.' + what, v, p)
+    who.look(0, lamb)
+    # past the fence, and something holds it
+    t = lamb.go(0, 2.5, (.9, 0, -.6), (-.4, 0, .7), (-1.5, 0, 1.5), face=(-2.5, 0, 1.5), clip=IDLE) + .1
+    lamb.do(t, 'misc.snag', yaw=90)
+    hear(t + .4, 'snag', 1)
+    # it goes its way all the same. The smaller it is, the smaller are its steps
+    u = t + 1.2
+    lamb.do(u, 'misc.unravel')
+    way = curve([lamb.at, (-1.35, 0, .85), (-.4, 0, .3), (1.2, 0, .9), (2.6, 0, .5), (3.8, 0, -.4), (5.2, 0, -1)], 40)
+    step = [0]
+    for p, q in zip(way, way[1:]):
+        step.append(step[-1] + math.dist(p, q))
+    trail, far, yaw = [(0, list(lamb.at), 0)], 0.0, 90.0                                              # (when, where, how far along)
+
+    def place(d):
+        j = next(k for k in range(1, len(step)) if step[k] >= d)
+        f = (d - step[j - 1]) / (step[j] - step[j - 1])
+        return [p + (q - p) * f for p, q in zip(way[j - 1], way[j])], toward(way[j - 1], way[j])
+    for k in range(1, 101):
+        pace = .9 * (1 - .3 * k / 100) * (1 if k < 84 else 1 - .55 * min(1, (k - 84) / 14)) * min(1, k / 5)
+        far += (.23 * pace) ** 2 * 43.2 / 20
+        here, to = place(far)
+        yaw = near(yaw, to) if abs(near(yaw, to) - yaw) < 14 else yaw + math.copysign(14, near(yaw, to) - yaw)
+        if k % 3 == 0 or k == 100:
+            lamb.key(u + k / 20, at=here, yaw=yaw)
+        if math.dist(here, trail[-1][1]) > .4:
+            trail.append((u + k / 20, here, far))
+        if k % 14 == 2:
+            hear(u + k / 20, 'unravel', .7, .9 + k * .005)
+        if k % 14 == 9:
+            s.puff(u + k / 20, (here[0], .4, here[2]), (.3, .7, .2), .5, .05, 'd9ccac', 5)
+    n = u + 5
+    length = far
+    who.go(u + 2.2, 1.5, (2.2, 0, 2.6), (2.7, 0, 1.75), face=lamb.at)
+    who.do(u + 4.2, crouch=True)
+    # a draft
+    lamb.do(n, 'misc.notice')
+    hear(n + .7, 'notice', 1, 1.3), hear(n + 2, 'notice', 1, 1.6)
+    who.do(n + 1.6, crouch=None)
+    # and back again, along its own thread
+    w = n + 3
+    lamb.do(w, 'misc.rewind')
+    left = lambda t: length * max(0, min(1, (w + 4.35 - t) / 4.2))
+    for k in range(4, 88, 3):
+        here, to = place(left(w + k / 20))
+        lamb.key(w + k / 20, at=here, yaw=to)
+    lamb.key(w + 4.35, at=way[0], yaw=lamb.yaw)
+    for k in range(5, 88, 7):
+        hear(w + k / 20, 'wind', .5, .9 + k * .009)
+
+    # the thread: from the fence down to the ground, and along the way it has gone. The last piece hangs on the lamb
+    wool = ['d9ccac', 'b5706a', 'd9ccac', '8a9a6b', 'd9ccac', 'c9a562']
+    size = lambda t: .75 if t < n or t > w else .5
+
+    def tail(t):
+        at, turn = lamb.where(t)
+        z = size(t)
+        c = math.radians(turn)
+        return [round(at[0] + .42 * z * math.sin(c), 3), round(.42 * z, 3), round(at[2] + .42 * z * math.cos(c), 3)]
+    done = lambda d: w + .15 + 4.2 * (1 - d / length)                                                 # when it is back at a place so far along its way
+    points = [(t + .4, w + 4.4, [-2.36, .5, 1.5]), (t + .4, w + 4.4, [-1.95, .16, 1.5])]               # (from when, until when, where)
+    for k, (when, p, along) in enumerate(trail):
+        q, o = trail[min(k + 1, len(trail) - 1)][1], trail[max(k - 1, 0)][1]
+        aside, d = .09 * math.sin(k * 1.7) + .05 * math.sin(k * .9 + 2), math.dist(o, q)
+        points.append((max(when, u), done(along), [round(p[0] - (q[2] - o[2]) / d * aside, 3), .03, round(p[2] + (q[0] - o[0]) / d * aside, 3)]))
+
+    def piece(k, start, end, to=None):
+        """From one point to the next, or to the tail of the lamb wherever that is."""
+        if end - start < .02:
+            return
+        more = dict(to=to) if to else dict(to=tail(start), keys=[dict(t=round(start + .1 * n_, 3), to=tail(start + .1 * n_)) for n_ in range(1, int((end - start) / .1) + 2)])
+        s.strips.append({'from': points[k][2], 'start': round(start, 3), 'end': round(end, 3), 'width': .05, 'color': wool[k // 4 % 6], **more})
+    piece(0, points[0][0], points[0][1], points[1][2])
+    for k in range(1, len(points)):
+        born, dies, _ = points[k]
+        if k + 1 == len(points):
+            piece(k, born, dies)
+        else:
+            piece(k, born, points[k + 1][0])
+            piece(k, points[k + 1][0], points[k + 1][1], points[k + 1][2])
+            piece(k, points[k + 1][1], dies)
+    # a good shake, and everything is where it was. Nearly
+    x = w + 4.5
+    lamb.do(x, 'misc.wrong')
+    hear(x + .1, 'shake', 1, 1.2), hear(x + 2.3, 'notice', 1, 1)
+    who.go(w + 1.5, 2.2, (1.6, 0, 2.3), (.2, 0, 2.6), face=(-1.5, 0, 1.5))
+    who.do(x + 1.3, crouch=True)
+    who.do(x + 2.4, crouch=None)
+    lamb.do(x + 3, 'misc.idle_wrong')
+    lamb.turn(x + 3.1, x + 3.7, -150)
+    s.data['duration'] = round(x + 4.4, 2)
+    s.write(lamb, who)
+
+
+def coverlet():
+    s = Stage('coverlet', 15, dict(yaw=-24, pitch=22, zoom=1.05), [('snow_block', (-6, -1, -3), (12, 1, 7)), ('frostbound:quilted_turf_green', (-6, -1, 4), (3, 1, 2)), ('frostbound:quilted_turf_cream', (-3, -1, 4), (3, 1, 2)), ('frostbound:quilted_turf_gold', (0, -1, 4), (3, 1, 2)), ('frostbound:quilted_turf_green', (3, -1, 4), (3, 1, 2)),
+        *[('frostbound:cream_painted_fence_inventory', (-6, 0, z), (1, 1, 1), dict(solid=False)) for z in (1, 2, 3, 4)], ('spruce_log', (4, 0, 4), (1, 3, 1)), ('spruce_leaves', (3, 3, 3), (3, 1, 3)), ('spruce_leaves', (4, 4, 4), (1, 1, 1)), ('frostbound:yellow_button_flower', (1, 0, 4), (1, 1, 1), dict(solid=False))])
+    it, a, b = Actor((0, 0, 0), -90, mob='coverlet'), Actor((-5.2, 0, -.7), -90, player=True, skin=GOLD), Actor((4.2, 0, 1.6), 80, player=True, skin=TEAL)
+    hear = lambda t, what, v=1.2, p=1: s.hear(t, 'coverlet.' + what, v, p)
+    a.look(0, b), b.look(0, a)
+
+    def tufts(t, n):
+        for k in range(n):
+            c = k * 2.4 + t
+            s.puff(t, (1.45 * math.cos(c), .3, 1.45 * math.sin(c)), (.4 * math.cos(c), 1.3, .4 * math.sin(c)), .5, .06, ('889d62', 'dccfae', 'd4ad60')[k % 3], 6)
+    # a piece of meadow. Somebody is on his way across it
+    there = a.go(0, 3, (-3, 0, -.25), (-1.2, 0, 0), (0, 0, 0), soft=.3)
+    t0 = next(k['t'] for k in a.keys if k['at'][0] > -1.55)
+    it.do(t0, 'attack.tense')
+    hear(t0, 'tense', 1.2, .8), hear(t0 + .45, 'tense', 1.2, 1.05)
+    tufts(t0 + .3, 4)
+    a.look(t0 + .35, (1.4, 0, -1))
+    a.look(t0 + .75, (.8, 0, 1.4))
+    b.look(t0 + .3, (0, 0, 0))
+
+    def flies(v):
+        y, t = 0, 0
+        while True:
+            y, v, t = y + v, (v - .08) * .98, t + 1
+            if y <= 0 or t >= 80:
+                return t
+
+    def up(ticks):
+        v = .2
+        while flies(v) < ticks:
+            v += .03
+        return v
+    t = t0 + .9
+    a.do(max(there, t) + .02)
+    for name, ticks, pitch, turn, lean in (('throw', 16, .8, 25, 8), ('throw_high', 19, .95, 80, -14), ('throw_higher', 22, 1.1, 170, 22)):
+        it.do(t, 'attack.' + name)
+        go = t + .3
+        hear(go, 'throw', 1.3, pitch)
+        s.hear(go, 'minecraft:entity.player.hurt', .7)
+        tufts(go, 5)
+        a.do(go, hurt=True)
+        y, v, yaw = 0, up(ticks), a.yaw
+        for k in range(1, ticks + 1):
+            y, v = max(0, y + v), (v - .08) * .98
+            if k % 2 == 0 or k == ticks:
+                f = k / ticks
+                a.key(go + k / 20, at=(0, y, 0), yaw=yaw + turn * f * f * (3 - 2 * f), pitch=lean * math.sin(math.pi * f))
+        for k in range(2):
+            a.put(go + .3 + .3 * k, swing=True)
+        a.look(go + .05, None, 30 if ticks > 16 else 10)
+        t += ticks / 20
+    b.look(t0 + 1.2, a)
+    b.go(t - 1.2, 1.8, (3.3, 0, .9), face=(0, 0, 0))
+    # the fourth time it closes over him
+    it.do(t, 'attack.fold')
+    a.key(t + .45, at=(0, .12, 0), yaw=a.yaw)
+    hear(t + .3, 'fold', 1.2, .8)
+    a.look(t + .3, None, 20)
+    a.look(t + .7, b)
+    h = t + .8
+    it.do(h, 'attack.held')
+    base = toward((0, 0, 0), b.at)
+    a.do(h, yaw=base)
+    for k in range(3):
+        a.do(h + k + .3, yaw=base - 16)
+        a.do(h + k + .48, hurt=True, yaw=base + 4)
+        a.do(h + k + .62, yaw=base + 18)
+        a.do(h + k + .85, yaw=base)
+        hear(h + k + .5, 'fold', .8, 1.1)
+        s.hear(h + k + .5, 'minecraft:entity.player.hurt')
+        tufts(h + k + .5, 2)
+    b.look(h + .2, a)
+    b.go(h + .7, 2.2, (2.75, 0, .35), (2.0, 0, .1), face=(0, 0, 0))
+    b.put(h + 1.9, swing=True), b.put(h + 2.3, swing=True)
+    b.go(h + 2.75, 3, (3.1, 0, .5), back=True, face=(0, 0, 0), soft=.12)
+    # that was all it had in it
+    o = h + 3
+    it.do(o, 'attack.open')
+    a.do(o + .3), a.do(o + .4, at=(0, .03, 0))
+    m = o + .7
+    it.do(m, 'attack.limp')
+    hear(m, 'limp', 1, .8), hear(m + 1.9, 'spread', .7, 1.4)
+    a.look(m, (-1, 0, -1)), a.look(m + .6, (1, 0, 1)), a.look(m + 1.2, b)
+    a.put(m + .9, crouch=True), a.put(m + 1.25, crouch=None)
+    b.look(m + 1.4, a)
+    # and off with him
+    r = m + 2.6
+    it.do(r, 'misc.roll_up')
+    hear(r + .05, 'spread', 1, 1.2)
+    a.do(r + .5)
+    b.do(r + .3)
+    b.go(r + .35, 2.5, (3.5, 0, 1.3), soft=.12, back=True, face=(1.8, 0, 0))
+    way = (.32, .3, 0)
+    a.throw(r + .55, way, pitch=14)
+    a.at = flight(a.at, way, .85)
+    a.do(r + 1.4, pitch=0)
+    s.hear(r + 1.0, 'minecraft:entity.player.small_fall', .6)
+    it.do(r + 1.2, 'misc.rolled')
+    # they look at it, and it looks as if nothing had been
+    a.look(r + 1.1, None, 25)
+    a.turn(r + 1.7, r + 2.2, (0, 0, 0))
+    a.look(r + 1.8, (0, .4, 0)), b.look(r + 1.5, (0, .4, 0))
+    a.look(r + 2.7, b), b.look(r + 2.8, a)
+    s.data['duration'] = round(r + 3.4, 2)
+    s.write(it, a, b)
+
+
+ALL = dict(the_fitter=the_fitter, pipe_ferret=pipe_ferret, tonic_toad=tonic_toad, bog_distiller=bog_distiller, patchwork_lamb=patchwork_lamb, coverlet=coverlet)
 if __name__ == '__main__':
     for name in sys.argv[1:] or ALL:
         ALL[name]()

@@ -143,8 +143,9 @@ def patchwork_lamb():
             f.front[0, 1::2] = [mix(THREAD[1], cloth[3], .3) for _ in f.front[0, 1::2]]
         ear = head.bone(f'ear_{side}', (sx * 2.4, 13.4, -7), (0, 0, sx * 20))
         ear.cube((sx * 4.6 - 2.5, 12, -7.5), (5, 2, 1), flap, mirror=sx > 0)
-    wrong = head.bone('patch_wrong', (2, 13.4, -9.6), (0, 0, 17))
-    wrong.cube((-.8, 10.7, -10.1), (5, 5, 1), patch)
+    wrong = head.bone('patch_wrong', (1.5, 12.6, -9.6))                                    # over one eye and round the corner of its cheek
+    wrong.cube((-1.5, 10.6, -10.1), (4, 4, 1), patch)
+    wrong.cube((2.02, 10.6, -10.1), (1, 4, 4), patch, inflate=-.02)
 
     # -------------------------------------------------------------------------------------------------- how it moves
     SMALL = .5
@@ -208,7 +209,7 @@ def patchwork_lamb():
     wound(a, (0, 1), (.15, 1), (4.35, 0), (4.5, 0))
     a.rot('body', *[(.15 * k, (0, 0, 7 * (1 if k % 2 else -1) if 0 < k < 30 else 0)) for k in range(31)])
     a.rot('head', (0, (-8, 0, 0)), (.3, (12, 30, 0)), (1.6, (12, 26, 0)), (1.9, (12, -30, 0)), (3.4, (12, -26, 0)), (3.8, NONE), (4.5, NONE))
-    a.rot('ear_r', (0, (0, 0, 58)), (.4, (0, 0, 10)), (4.5, NONE)).rot('ear_l', (0, (0, 0, -58)), (.4, (0, 0, -10)), (4.5, NONE))
+    a.rot('ear_r', (0, (0, 0, 58)), (.4, (0, 0, 10)), (4.5, NONE)).rot('ear_l', (0, (0, 0, -58)), (.4, (0, 0, -10)), (4.5, NONE)).rot('tail', (0, (52, 0, 0)), (.35, (52, 0, 0)), (.8, (20, 0, 0)), (4.2, (20, 0, 0)), (4.5, NONE))
     usual(a, 4.5)
 
     a = r.anim('misc.wrong', 3.0, HOLD)                                                   # a good shake, and everything is where it was. Nearly
@@ -370,15 +371,20 @@ def coverlet():
                     y = height(x, z, t)
                     gx = (height(x + 4, z, t) - height(x - 4, z, t)) / 8
                     gz = (height(x, z + 4, t) - height(x, z - 4, t)) / 8
-                    on = there(x, z, t)
+                    on = there(x, z, t)                                                    # how much of the piece there is; what is missing has been taken from its far side
                     bow = min(.05, .5 * (abs(gx) + abs(gz))) + min(.08, .35 * abs(height(x + 4, z, t) + height(x - 4, z, t) - 2 * y) / 8 + .35 * abs(height(x, z + 4, t) + height(x, z - 4, t) - 2 * y) / 8)
                     dx, dy, rz = over(x, z, t) if over else NONE
-                    pos.append((t, (dx, y + dy, 0)))
+                    pos.append((t, (dx, y + dy, -(1 - on) * TILE / 2)))
                     rot.append((t, (math.degrees(math.atan(gz)), 0, rz - math.degrees(math.atan(gx)))))
-                    now = (math.hypot(1, gx) + bow if on else 0, 1 if on else 0, math.hypot(1, gz) + bow if on else 0)
-                    if size and (size[-1][1][1] > 0) != (now[1] > 0):                       # it is there or it is not. Nothing shrinks
-                        size.append((t - .002, size[-1][1]))
+                    now = (math.hypot(1, gx) + bow, 1, max(.001, (math.hypot(1, gz) + bow) * on))
+                    was = size[-1][1] if size else None
+                    if on <= 0 and (was is None or was == NONE):
+                        now = NONE
+                    elif was == NONE:                                                      # it comes out as a line, and goes as one
+                        size.append((size[-1][0] + .002, (now[0], 1, .001)))
                     size.append((t, now))
+                    if on <= 0 and now != NONE:
+                        size.append((t + .002, NONE))
                 pos, rot, size = thin(pos, .06), thin(rot, .8), thin(size, .012)
                 still = lambda keys, rest: all(max(abs(v - w) for v, w in zip(k[1], rest)) < 1e-3 for k in keys)
                 b = f't{i}{j}'
@@ -437,41 +443,51 @@ def coverlet():
         held_up(a, long, [(0, .96), (.2, .72), (.3, 1.12), (.48, .94), (.62, 1.0), (long, .96)], [(0, 0), (.2, 0), (.32, high), (.44, 5), (.54, 8), (.68, 1), (long, 0)], every(long, .05))
         hidden(a, long, 'roll', 'bundle')
 
-    a = r.anim('attack.fold', .8, HOLD)                                                   # the hem closes over whoever is in it
-    c = curve([(0, 1), (.4, 2.3)])
-    field(a, every(.8, .05), lambda x, z, t: 10.5 * c(t) * corner(x, z), lambda x, z, t: 1 if t < .42 and (max(abs(x), abs(z)) < half - TILE or t < .3) else 0)
+    def gathered(a, *keys):
+        """All of the cloth drawn in to the foot of the bundle, or let out of it again: 1 is spread out, 0 is no wider than what stands in the middle."""
+        a.scale('cloth', *[(t, NONE if p is None else (.36 + .64 * p, .6 + .4 * p, .36 + .64 * p)) for t, p in keys])
+
+    a = r.anim('attack.fold', .8, HOLD)                                                   # the hem closes over whoever is in it: the cloth runs in to the middle from all sides and stands up there
+    c = curve([(0, .96), (.4, 2.0)])
+    field(a, every(.8, .05), lambda x, z, t: 10.5 * c(t) * corner(x, z))
+    gathered(a, (0, 1), (.16, 1), (.46, 0), (.5, None), (.8, None))
     for s_ in STAKES:
-        a.scale(s_, (0, FULL), (.26, FULL), (.262, NONE), (.8, NONE))
-    a.scale('bundle', (0, NONE), (.24, NONE), (.26, (1, 1, 1)), (.8, FULL))
+        a.scale(s_, (0, FULL), (.1, FULL), (.28, (.7, .1, .7)), (.32, NONE), (.8, NONE))
+    a.scale('bundle', (0, NONE), (.16, NONE), (.17, (.5, .1, .5)), (.42, (1.02, .96, 1.02)), (.5, FULL), (.8, FULL))
     for k, name in enumerate(('front', 'back', 'left', 'right')):
-        a.rot(f'wall_{name}', (0, (84, 0, 0)), (.26, (60, 0, 0)), (.44 + .04 * k, (-6, 0, 0)), (.56 + .04 * k, (0, 0, 0)), (.8, NONE))
+        a.rot(f'wall_{name}', (0, (78, 0, 0)), (.17, (78, 0, 0)), (.44 + .04 * k, (-6, 0, 0)), (.56 + .04 * k, (0, 0, 0)), (.8, NONE))
         a.rot(f'lid_{name}', (0, NONE), (.44, NONE), (.62 + .03 * k, (-66, 0, 0)), (.8, (-58, 0, 0)))
     a.scale('cord', (0, NONE), (.55, NONE), (.6, (1.2, 1, 1.2)), (.72, (.98, 1, .98)), (.8, FULL))
     hidden(a, .8, 'roll')
 
     a = r.anim('attack.held', 1.0, True)                                                  # whoever is in there does not like it
     hidden(a, 1, 'roll', 'cloth', *STAKES)
-    a.rot('bundle', *[(.125 * k, (0, 0, 0) if k in (0, 8) else (3 * math.sin(k * 2.2), 0, 5 * math.cos(k * 2.2))) for k in range(9)])
-    for k, name in enumerate(('front', 'back', 'left', 'right')):
-        a.wave(f'wall_{name}', (2.5, 0, 0), phase=.25 * k, cycles=2, steps=6).rot(f'lid_{name}', (0, (-58, 0, 0)), (1, (-58, 0, 0)))
+    a.scale('bundle', (0, FULL), (.3, (1.05, .95, 1.05)), (.48, (.86, 1.08, .86)), (.6, (1.06, .96, 1.06)), (.74, (.98, 1.02, .98)), (1, FULL))            # it breathes in, and squeezes: that is when it hurts
+    a.rot('bundle', (0, NONE), (.12, (0, 0, 5)), (.3, (4, 0, -4)), (.48, NONE), (.6, (-6, 0, 4)), (.76, (4, 0, -5)), (.9, (-1, 0, 2)), (1, NONE))
+    for k, name in enumerate(('front', 'back', 'left', 'right')):                             # and somebody pushes from inside, now here and now there
+        kick = [(0, NONE), (.05 + .06 * k, NONE), (.13 + .06 * k, (11, 0, 0)), (.24 + .06 * k, (1, 0, 0)), (.48, (-3, 0, 0)), (.58 + .05 * (3 - k), (9, 0, 0)), (.72 + .05 * (3 - k), NONE), (1, NONE)]
+        a.rot(f'wall_{name}', *kick).rot(f'lid_{name}', (0, (-58, 0, 0)), (.3, (-50, 0, 0)), (.48, (-68, 0, 0)), (.62, (-48, 0, 0)), (1, (-58, 0, 0)))
 
     a = r.anim('attack.open', .7, HOLD)                                                   # it falls open
-    hidden(a, .7, 'roll', *STAKES)
-    a.scale('bundle', (0, FULL), (.42, FULL), (.44, NONE), (.7, NONE)).scale('cord', (0, FULL), (.06, (1.3, 1, 1.3)), (.1, NONE), (.7, NONE))
+    hidden(a, .7, 'roll')
+    a.scale('bundle', (0, FULL), (.12, FULL), (.46, (.6, .1, .6)), (.48, NONE), (.7, NONE)).scale('cord', (0, FULL), (.06, (1.3, 1, 1.3)), (.1, NONE), (.7, NONE))
     for k, name in enumerate(('front', 'back', 'left', 'right')):
-        a.rot(f'wall_{name}', (0, NONE), (.1, (-6, 0, 0)), (.42, (82, 0, 0)), (.7, (84, 0, 0))).rot(f'lid_{name}', (0, (-58, 0, 0)), (.2, NONE), (.7, NONE))
-    c = curve([(0, 1.6), (.4, .9), (.7, 0)])
-    field(a, every(.7, .05), lambda x, z, t: 10.5 * c(t) * corner(x, z), lambda x, z, t: 1 if t > .38 else 0)
+        a.rot(f'wall_{name}', (0, NONE), (.1, (-6, 0, 0)), (.42, (80, 0, 0)), (.7, (80, 0, 0))).rot(f'lid_{name}', (0, (-58, 0, 0)), (.2, NONE), (.7, NONE))
+    c = curve([(0, 2.0), (.12, 2.0), (.55, .8), (.7, .96)])                                  # the corners are still tied. They let go in what comes next
+    field(a, every(.7, .05), lambda x, z, t: 10.5 * c(t) * corner(x, z))
+    gathered(a, (0, None), (.1, None), (.12, 0), (.5, 1.03), (.6, 1), (.7, 1))
+    for s_ in STAKES:
+        a.scale(s_, (0, NONE), (.22, NONE), (.26, (.7, .1, .7)), (.5, (1, 1.08, 1)), (.6, FULL), (.7, FULL))
 
     def crumpled(x, z):
         """As one leaves a blanket in the morning."""
         return 5.4 * math.exp(-((x - 5) / 13) ** 2) + 3.6 * math.exp(-((z + 6) / 14) ** 2) - .9
 
     a = r.anim('attack.limp', 2.6, HOLD)                                                  # nobody in it. It lies there as it fell, and then it pulls itself straight
-    c, m = curve([(0, .96), (.3, 0)]), curve([(0, 0), (.3, 1.2), (.45, 1), (1.9, 1), (2.05, 1.15), (2.5, 0), (2.6, 0)])
-    field(a, every(2.6, .1), lambda x, z, t: 10.5 * c(t) * corner(x, z) + m(t) * crumpled(x, z))
+    c, m = curve([(0, .96), (.12, 1.02), (.42, 0)]), curve([(0, 0), (.12, 0), (.42, 1.2), (.56, 1), (1.9, 1), (2.05, 1.15), (2.5, 0), (2.6, 0)])
+    field(a, every(2.6, .05), lambda x, z, t: 10.5 * c(t) * corner(x, z) + m(t) * crumpled(x, z))
     for s_ in STAKES:
-        a.scale(s_, (0, FULL), (.25, (1, .001, 1)), (.3, NONE), (2.6, NONE))
+        a.scale(s_, (0, FULL), (.14, FULL), (.46, (.7, .1, .7)), (.5, NONE), (2.6, NONE))
     hidden(a, 2.6, 'roll', 'bundle')
 
     def folded(turn, late):
@@ -485,17 +501,19 @@ def coverlet():
         return over
 
     a = r.anim('misc.roll_up', 1.2, HOLD)                                                 # the sides in, and then from the far hem to the near one
-    edge = curve([(0, half + 9), (.36, half + 5), (.95, -half + 6)])
-    field(a, every(1.2, .05), lambda x, z, t: 0, lambda x, z, t: 1 if z < edge(t) - 2 and t < .94 else 0, folded(lambda t: smooth(t / .3), -.06))
-    a.pos('roll', (0, (0, -2, half)), (.36, (0, -2, half - 2)), (.95, (0, 0, -half + 8)), (1.05, (0, 1.5, -5)), (1.14, (0, 0, 0)), (1.2, NONE))
-    a.rot('roll', (0, NONE), (.36, NONE), (.95, (-560, 0, 0)), (1.14, (-720, 0, 0)), (1.2, (-720, 0, 0))).scale('roll', (0, NONE), (.36, NONE), (.38, (.74, .3, .3)), (.95, FULL), (1.2, FULL))
+    left = lambda z, edge: max(0.0, min(1.0, (edge - (z - TILE / 2)) / TILE))
+    edge = curve([(0, half + 2), (.3, half + 2), (.95, -half)])
+    field(a, every(1.2, .05), lambda x, z, t: 0, lambda x, z, t: left(z, edge(t)), folded(lambda t: smooth(t / .3), -.06))
+    a.pos('roll', (0, (0, -4, half)), (.3, (0, -4, half)), (.95, (0, 0, -half + 5)), (1.05, (0, 1.5, -5)), (1.14, (0, 0, 0)), (1.2, NONE))
+    a.rot('roll', (0, NONE), (.3, NONE), (.95, (-560, 0, 0)), (1.14, (-720, 0, 0)), (1.2, (-720, 0, 0))).scale('roll', (0, NONE), (.24, NONE), (.25, (.7, .04, .04)), (.42, (.74, .34, .34)), (.95, FULL), (1.2, FULL))
+    a.scale('cloth', (0, FULL), (.97, FULL), (.98, NONE), (1.2, NONE))
     hidden(a, 1.2, 'bundle', *STAKES)
 
     a = r.anim('misc.roll_out', .9, HOLD)
-    edge = curve([(0, -half + 2), (.1, -half + 8), (.5, half + 6)])
-    field(a, every(.9, .05), lambda x, z, t: 2.4 * middle(x, z) * math.sin(math.pi * min(1, max(0, (t - .7) / .2))), lambda x, z, t: 1 if z < edge(t) else 0, folded(lambda t: 1 - smooth((t - .5) / .28), .06))
-    a.pos('roll', (0, NONE), (.1, (0, 0, -half + 8)), (.5, (0, -2, half)), (.9, (0, -2, half))).rot('roll', (0, NONE), (.1, (-90, 0, 0)), (.5, (470, 0, 0)), (.9, (470, 0, 0)))
-    a.scale('roll', (0, FULL), (.1, FULL), (.48, (.74, .3, .3)), (.5, NONE), (.9, NONE))
+    edge = curve([(0, -half), (.18, -half + 3), (.52, half + 1)])
+    field(a, every(.9, .05), lambda x, z, t: 2.4 * middle(x, z) * math.sin(math.pi * min(1, max(0, (t - .7) / .2))), lambda x, z, t: left(z, edge(t)), folded(lambda t: 1 - smooth((t - .5) / .28), .06))
+    a.scale('cloth', (0, NONE), (.17, NONE), (.18, FULL), (.9, FULL)).pos('roll', (0, NONE), (.18, (0, 0, -half + 6)), (.52, (0, -2, half)), (.9, (0, -2, half))).rot('roll', (0, NONE), (.18, (-90, 0, 0)), (.52, (470, 0, 0)), (.9, (470, 0, 0)))
+    a.scale('roll', (0, FULL), (.18, FULL), (.46, (.74, .34, .34)), (.57, (.7, .04, .04)), (.58, NONE), (.9, NONE))
     hidden(a, .9, 'bundle', *STAKES)
 
     a = r.anim('misc.rolled', 2.0, True)                                                  # it lies on its loose end. The renderer turns it when it rolls
@@ -521,35 +539,6 @@ def thin(keys, slack):
         k = end
         keep.append((keys[k][0], tuple(round(v, 2) for v in keys[k][1])))
     return keep
-
-
-def loose_thread():
-    """What the lamb leaves behind, for those who look at the scene without the game (Moblab). In the game PatchworkLooks draws it along the way the lamb has really gone. It begins half a block up a fence post at the
-    middle of the model and runs along x, eight blocks far."""
-    r = Rig('loose_thread', 64, seed=3, visible=(6, 1))
-    bone, long, n = r.bone('root'), 4, 32
-    tones = [OAT, ROSE, OAT, SAGE, OAT, GOLD]
-    at = lambda k: (long * k, 1.4 * math.sin(k * .9) + .8 * math.sin(k * .45 + 2))
-
-    def paint(k):
-        return lambda f: f.material(tones[k // 5 % 6][2:5], grain=.4)
-    fall = bone.bone('fall')
-    fall.cube((-.35, 2.2, -.35), (1, 7, 1), paint(0), inflate=-.15, rot=(0, 0, 16), pivot=(0, 9, 0))
-    for k in range(n):
-        (x0, z0), (x1, z1) = at(k), at(k + 1)
-        yaw = math.degrees(math.atan2(z1 - z0, x1 - x0))
-        bone.bone(f's{k}').cube((x0, 2.1, z0 - .5), (long + 1, 1, 1), paint(k), inflate=-.17, rot=(0, -yaw, 0), pivot=(x0, 2, z0), share=f'c{k // 5 % 6}')
-    names = [f's{k}' for k in range(n)]
-    a = r.anim('misc.idle', 1, True)
-    a.scale('root', (0, FULL), (1, FULL))
-    for name, times in (('misc.lay', lambda k: .1 + 4.7 * k / n), ('misc.wind', lambda k: .15 + 4.2 * (1 - k / n))):
-        a = r.anim(name, 5.0 if name == 'misc.lay' else 4.5, HOLD)
-        for k, b in enumerate(names):
-            t = times(k)
-            before, after = (NONE, FULL) if name == 'misc.lay' else (FULL, NONE)
-            a.scale(b, (0, before), (t, before), (t + .01, after), (a.length, after))
-        a.dense = True
-    return r
 
 
 def wool(*tones):
@@ -591,11 +580,6 @@ CREATURES = {
 ITEMS = {}
 WORDS = {'item.frostbound.tossing_blanket': 'Tossing Blanket', 'item.frostbound.tossing_blanket.lore': 'Eight to the hem and one in the middle'}
 SEEN = dict(id='loose_thread', title='Loose Thread', text='Watch a Patchwork Lamb come undone and pull itself together', icon='thermal_knit_yarn')
-TESTS = {'wild_patchwork_lamb': 900, 'wild_patchwork_lamb_no_way': 200, 'wild_patchwork_lamb_helped': 600, 'wild_patchwork_lamb_bush_gone': 600, 'wild_patchwork_lies_ahead': 500, 'wild_patchwork_tossed': 600, 'wild_patchwork_ceiling': 500,
+TESTS = {'wild_patchwork_lamb': 900, 'wild_patchwork_lamb_no_way': 200, 'wild_patchwork_lamb_helped': 600, 'wild_patchwork_lamb_bush_gone': 600, 'wild_patchwork_lies_ahead': 500, 'wild_patchwork_tossed': 700, 'wild_patchwork_ceiling': 500,
          'wild_patchwork_stepped_off': 400, 'wild_patchwork_steers_aside': 400, 'wild_patchwork_corner': 400, 'wild_patchwork_friend': 500, 'wild_patchwork_shears': 400, 'wild_patchwork_dies': 500, 'wild_patchwork_not_level': 200,
          'wild_patchwork_dug_away': 300}
-
-
-def make():
-    """The thread, for the scenes in Moblab only."""
-    loose_thread().bake().export(ASSETS)

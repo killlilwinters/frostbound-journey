@@ -55,7 +55,7 @@ public class PatchworkLamb extends WildAnimal {
     private static final RawAnimation MISFIT_IDLE = RawAnimation.begin().thenLoop("misc.idle_wrong");
     private static final int REACH = 12;
     /** How far it walks on, and how far at least, or nobody would see what is going on. */
-    private static final double FAR = 9, NEAR = 5;
+    private static final double FAR = 9, NEAR = 5, PACE = 0.9;
     /** When it begins to wind itself up and when it is done, in ticks of {@link #REWIND}. */
     private static final int FROM = 3, UNTIL = 87;
 
@@ -148,6 +148,7 @@ public class PatchworkLamb extends WildAnimal {
             fluff(level, 4);
         } else if (act == UNRAVEL) {
             remember();
+            if (errand().busy()) getNavigation().setSpeedModifier(pace(gone));
             if (gone % 14 == 2) playSound(PatchworkLife.UNRAVEL.get(), 0.7F, 0.9F + gone * 0.005F);
             if (gone % 14 == 9) fluff(level, 2);
         } else if (act == NOTICE && (gone == 14 || gone == 40)) playSound(PatchworkLife.NOTICE.get(), 1, gone == 14 ? 1.3F : 1.6F);
@@ -164,6 +165,9 @@ public class PatchworkLamb extends WildAnimal {
             fluff(level, 10);
         }
     }
+
+    /** The smaller it is, the smaller are its steps; and the last ones are very small. */
+    static double pace(int gone) { return PACE * (1 - 0.3 * gone / UNRAVEL.ticks()) * (gone < 84 ? 1 : 1 - 0.55 * Math.min(1, (gone - 84) / 14.0)); }
 
     private void remember() {
         if (!trail.isEmpty() && trail.getLast().distanceToSqr(position()) < 0.0025) return;
@@ -204,7 +208,7 @@ public class PatchworkLamb extends WildAnimal {
         if (act == SNAG) {
             acts().start(UNRAVEL);
             remember();
-            if (onward == null || !errand().begin(onward, null, 0.7, 0.85, 120, () -> {}, () -> {})) mend(level);
+            if (onward == null || !errand().begin(onward, null, 0.7, PACE, 120, () -> {}, () -> {})) mend(level);
         } else if (act == UNRAVEL) {
             errand().forget();
             getNavigation().stop();
