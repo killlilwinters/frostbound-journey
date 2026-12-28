@@ -104,8 +104,8 @@ final class MirrorRing {
             if (one == null) continue;
             stand(one, place(level, real, middle, Math.PI * 2 * k / COUNT));
             one.setInvisible(true);
+            one.acts().start(TheShattered.RISE);                                                                  // first this, then into the world: whoever is near is told of it at once, and hidden is only what is rising
             if (one != real) level.addFreshEntity(one);
-            one.acts().start(TheShattered.RISE);
             cloud(level, one.position(), 18);
         }
         for (ServerPlayer p : level.players()) if (Blows.victim(real, p) && flat(p.position()) < RADIUS && Math.abs(p.getY() - middle.y) < 3) inside.add(p.getUUID());

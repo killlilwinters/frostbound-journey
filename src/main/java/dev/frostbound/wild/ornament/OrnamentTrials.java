@@ -115,7 +115,7 @@ public final class OrnamentTrials {
         TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
         t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
             .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheShattered.RISE) && images(t).size() == 4, "It does not put itself together again"))
-            .thenExecute(() -> t.assertTrue(it.isInvisible() && images(t).stream().allMatch(TheShattered::isInvisible), "One sees which of them has been there before"))
+            .thenExecute(() -> t.assertTrue(it.isInvisible() && images(t).stream().allMatch(TheShattered::isInvisible), "One sees which of them has been there before: it is " + (it.isInvisible() ? "hidden" : "seen") + " after " + it.acts().gone() + ", of the pictures " + images(t).stream().filter(i -> !i.isInvisible()).count() + " are seen"))
             .thenWaitUntil(() -> t.assertTrue(it.circles() && images(t).size() == 4, "There are " + images(t).size() + " pictures of it"))
             .thenExecute(() -> t.assertTrue(!it.isInvisible() && images(t).stream().allMatch(i -> !i.isInvisible() && i.acts().is(it.acts().is(TheShattered.RING) ? TheShattered.RING_BACK : TheShattered.RING)), "A picture does not step as in a mirror"))
             .thenExecute(() -> p.setHealth(20))
