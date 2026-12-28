@@ -157,14 +157,14 @@ public final class GeyserTrials {
             .thenSucceed();
     }
 
-    /** Somebody digs out the vent while it rides on the jet: there is nothing left to ride on. It comes down unhurt. */
+    /** Somebody digs out the vent on its way up: there is nothing left to ride on. It comes down unhurt. */
     private static void ventGone(GameTestHelper t) {
         vent(t);
         GeyserOtter one = otter(t, 8, 8);
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(one.onGround(), "It hangs in the air"))
             .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "It finds no vent"))
-            .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.TURN) && Vents.phase(t.getLevel(), t.absolutePos(VENT)) < Vents.RUMBLE + Vents.BLAST - 20, "It does not go up while there is enough of the jet left"))
+            .thenWaitUntil(() -> t.assertTrue(one.acts().is(GeyserOtter.RISE) && one.getY() > t.absolutePos(VENT).getY() + 6, "It does not go up"))
             .thenExecute(() -> t.setBlock(VENT, SweetBlocks.PEPPERMINT_STONE.get()))
             .thenIdle(10)
             .thenExecute(() -> t.assertTrue(one.vent() == null && !one.acts().busy(), "It rides on nothing: " + one.acts().now()))
