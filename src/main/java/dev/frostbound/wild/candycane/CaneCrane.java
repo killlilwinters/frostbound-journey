@@ -63,6 +63,7 @@ public class CaneCrane extends WildAnimal {
     @Override
     public void onAct(ServerLevel level, Act act, int gone) {
         if (act == STAND && gone < SHUFFLE) {                                                                     // walking ends somewhere near the syrup: the last step onto it
+            setDeltaMovement(0, getDeltaMovement().y, 0);                                                         // syrup is ice: it would slide on
             Vec3 off = spot.subtract(position()).multiply(1, 0, 1);
             if (off.lengthSqr() > 1.0E-4) move(MoverType.SELF, off.scale(1.0 / (SHUFFLE - gone)));
         }

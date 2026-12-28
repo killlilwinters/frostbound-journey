@@ -96,7 +96,7 @@ public final class CandyCaneTrials {
     /** One is caught, a second one stands beside the way back and is taken along. Both arrive, and it is never too much. */
     private static void catches(GameTestHelper t) {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
-        Pig far = somebody(t, new Vec3(11.5, 2, 7.5)), near = somebody(t, new Vec3(7.5, 2, 8.6));
+        Pig far = somebody(t, new Vec3(11.5, 2, 7.5)), near = somebody(t, new Vec3(7.5, 2, 6.4));                          // on his left: the crook leaves from his right hand
         Crookback shepherd = shepherd(t, new Vec3(2.5, 2, 7.5), far);
         near.setTarget(shepherd);
         t.onEachTick(() -> {
@@ -144,6 +144,7 @@ public final class CandyCaneTrials {
             .thenWaitUntil(() -> t.assertTrue(shepherd.acts().is(Crookback.THROW) && shepherd.acts().gone() > Crookback.AIM, "He is still aiming"))
             .thenExecute(() -> pig.setPos(pig.position().add(t.absoluteVec(new Vec3(-2, 0, 2)).subtract(t.absoluteVec(Vec3.ZERO)))))
             .thenWaitUntil(() -> t.assertTrue(shepherd.acts().is(Crookback.HAUL), "He does not haul it in"))
+            .thenWaitUntil(() -> t.assertTrue(shepherd.acts().is(Crookback.CATCH), "He does not take it out of the air"))
             .thenWaitUntil(() -> t.assertTrue(shepherd.crook() == null && !shepherd.acts().busy(), "It never comes back"))
             .thenExecute(() -> t.assertTrue(pig.getHealth() == 40, "It hurt all the same"))
             .thenSucceed();
