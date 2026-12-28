@@ -109,7 +109,8 @@ def comet_fox():
                         if name == 'bottom' or name in ('left', 'right') and y > h * .6:
                             ink = mix(ink, PELT[2], .22)
                         a[y, x] = C(ink)
-                        if t > .8 and f.rng.random() < .3:
+                        if t > .8:                                                         # all of it together: single lit cells among dark ones looked like a face
+                            f.rng.random()
                             f.lit[name][y, x] = True
         return paint
     tail = body.bone('tail', (0, 10, 5.6), (-14, 0, 0))
@@ -122,14 +123,15 @@ def comet_fox():
     def strand(f):
         f.material(LIGHT, grain=.6, fall=.9)
         for name in f.NAMES:
-            f.lit[name] |= f.rng.random(f.lit[name].shape) < .35
+            f.rng.random(f.lit[name].shape)
+            f.lit[name][:] = True
     for x, y, z, size in ((-1.6, 9.7, 19, (2, 2, 4)), (.6, 8.9, 19, (1, 2, 3)), (-.4, 8.1, 19, (2, 1, 5)), (-1.8, 8.3, 19, (1, 1, 2)), (.8, 10.9, 19, (1, 1, 2))):     # and it frays
         end.cube((x, y, z), size, strand)
 
     # what it sometimes has in its mouth, and what it always has on its nose
-    crumb = head.bone('catch', (0, 8.6, -13))
-    for size in ((3, 1, 1), (1, 3, 1), (1, 1, 3)):
-        crumb.cube(tuple(c - s / 2 for c, s in zip((0, 8.4, -13.4), size)), size, lambda f: f.material(LIGHT[1:], grain=.4).glow_all(), inflate=.02 * size[1])
+    crumb = head.bone('catch', (0, 8.6, -12.6))                                            # between its jaws, and it sticks out on both sides
+    for size in ((5, 1, 1), (1, 3, 1), (1, 1, 3)):
+        crumb.cube(tuple(c - s / 2 for c, s in zip((0, 8.3, -12.7), size)), size, lambda f: f.material(LIGHT[1:], grain=.4).glow_all(), inflate=.02 * size[1])
     cap = head.bone('cap', (0, 13, -8))
     cap.cube((-3, 12.6, -10.2), (6, 2, 5), lambda f: f.material(SNOW, grain=.6, fall=1).tatter(1), inflate=.06)
     cap.cube((-2, 14.6, -9), (3, 1, 3), lambda f: f.material(SNOW[2:], grain=.6))
@@ -140,6 +142,7 @@ def comet_fox():
 
 FEET = ('leg_fr', 'leg_fl', 'leg_hr', 'leg_hl')
 TAILS = ('tail', 'tail_1', 'tail_2')
+FLAG = 20
 
 
 def fox_moves(r):
@@ -157,24 +160,24 @@ def fox_moves(r):
 
     for name, catch in (('misc.idle', False), ('misc.carry', True)):
         a = act(name, 4.0, True, catch)
-        a.wave('body', (0, .18, 0), channel='position', cycles=2).wave('head', (1.5, 0, 0), base=(-9 if catch else 0, 0, 0), cycles=2, phase=.2)
+        a.wave('body', (0, .18, 0), channel='position', cycles=2).wave('head', (1.5, 0, 0), base=(-9 if catch else 0, 0, 0), cycles=2, phase=.2 if not catch else 0)
         for k, bone in enumerate(TAILS):
-            a.wave(bone, (2, 6 + 3 * k, 0), base=(8 if catch and k == 0 else 0, 0, 0), phase=-.12 * k)
+            a.wave(bone, (2, 6 + 3 * k, 0), base=(FLAG * 1.25 ** k if catch else 0, 0, 0), phase=-.12 * k)          # with a star in its mouth it carries the tail like a flag
         a.rot('ear_r', (0, none), (1.5, none), (1.6, (0, 0, -16)), (1.75, none), (4, none)).rot('ear_l', (0, none), (2.9, none), (3.0, (0, 0, 16)), (3.15, none), (4, none))
 
     a = act('misc.glimpse', 3.0)                                                           # there. It follows it with its nose, down and down, until it is in the snow
-    still(a, 'head', (0, none), (.14, (-58, 0, 0)), (.24, (-50, 0, 0)), (.7, (-52, 0, 0)), (2.5, (-6, 0, 0)), (2.72, (4, 0, 0)), (2.85, (-3, 0, 0)), (3.0, none))
-    still(a, 'body', (0, none), (.14, (-7, 0, 0)), (2.0, (-5, 0, 0)), (2.7, (6, 0, 0)), (3.0, (5, 0, 0)))
-    still(a, 'body', (0, none), (.14, (0, .7, 0)), (2.0, (0, .3, 0)), (2.7, (0, -.6, -.6)), (3.0, (0, -.5, -.6)), channel='pos')
+    still(a, 'head', (0, none), (.12, (5, 0, 0)), (.42, (-56, 0, 0)), (.6, (-47, 0, 0)), (.95, (-49, 0, 0)), (1.6, (-44, 0, 0)), (2.1, (-36, 0, 0)), (2.45, (-22, 0, 0)), (2.7, (2, 0, 0)), (2.82, (7, 0, 0)), (2.92, (-2, 0, 0)), (3.0, none))
+    still(a, 'body', (0, none), (.12, (2, 0, 0)), (.45, (-7, 0, 0)), (2.0, (-5, 0, 0)), (2.7, (6, 0, 0)), (3.0, (5, 0, 0)))
+    still(a, 'body', (0, none), (.12, (0, -.3, 0)), (.45, (0, .7, 0)), (2.0, (0, .3, 0)), (2.7, (0, -.6, -.6)), (3.0, (0, -.5, -.6)), channel='pos')
     for side, sx in (('r', 1), ('l', -1)):
-        still(a, f'ear_{side}', (0, none), (.1, (8, 0, 14 * sx)), (.22, (12, 0, 9 * sx)), (3.0, (12, 0, 9 * sx)))
-    stream(a, (0, none), (.2, (26, 0, 0)), (.5, (14, 0, 0)), (1.0, (16, 12, 0)), (1.5, (16, -12, 0)), (2.0, (18, 14, 0)), (2.5, (12, -14, 0)), (3.0, (-4, 0, 0)))
+        still(a, f'ear_{side}', (0, none), (.08, (8, 0, 14 * sx)), (.2, (12, 0, 9 * sx)), (3.0, (12, 0, 9 * sx)))
+    stream(a, (0, none), (.45, (20, 0, 0)), (.75, (14, 0, 0)), (1.0, (16, 12, 0)), (1.5, (16, -12, 0)), (2.0, (18, 14, 0)), (2.5, (12, -14, 0)), (3.0, (-4, 0, 0)))
     for leg, at in (('leg_fr', 1.3), ('leg_fl', 1.55), ('leg_fr', 1.8), ('leg_fl', 2.05)):                             # it cannot keep its feet still
         keys = a.tracks.get(leg, {}).get('rotation', [(0, none)])[:-1] or [(0, none)]
         a.rot(leg, *keys, (at, none), (at + .12, (-34, 0, 0)), (at + .24, none), (3.0, none))
 
     low = {'body': (0, -2.6, 0), 'legs': 1 - 2.6 / 7}
-    a = act('misc.stalk', 2.2)                                                             # two steps, stop. One step, stop. Nobody has seen it
+    a = act('misc.stalk', 2.2)                                                             # four small steps, stop, one paw in the air. Two more, stop. Nobody has seen it
     still(a, 'body', (0, (0, -.5, -.6)), (.3, low['body']), (2.2, low['body']), channel='pos')
     still(a, 'body', (0, (5, 0, 0)), (.3, (3, 0, 0)), (2.2, (3, 0, 0)))
     still(a, 'head', (0, none), (.3, (8, 0, 0)), (1.0, (6, 0, 0)), (1.1, (6, 0, 14)), (1.35, (6, 0, 14)), (1.45, (8, 0, 0)), (2.2, (8, 0, 0)))
@@ -183,9 +186,23 @@ def fox_moves(r):
         still(a, f'ear_{side}', (0, (12, 0, 9 * sx)), (.3, (26, 0, 12 * sx)), (2.2, (26, 0, 12 * sx)))
     for k, leg in enumerate(FEET):
         still(a, leg, (0, whole), (.3, (1, low['legs'], 1)), (2.2, (1, low['legs'], 1)), channel='scale')
-        still(a, leg, (0, none), (.3, (0, -2.6, 0)), (2.2, (0, -2.6, 0)), channel='pos')
-        up = k in (0, 3)
-        still(a, leg, (0, none), (.3, none), (.45, (-24 if up else 14, 0, 0)), (.62, (14 if up else -24, 0, 0)), (.8, none), (1.45, none), (1.6, (-22 if up else 12, 0, 0)), (1.78, none))
+        turns, lifts = [(0, none), (.3, none)], [(0, none), (.3, (0, -2.6, 0))]
+        t, up = .3, k in (0, 3)
+        for step in (.175, .175, .175, .175, 0, .2, .2):                                    # CometFox moves on in exactly these times, .14 to .16 of a block a step: the paw that stands goes back as far as the body goes on
+            if not step:
+                t = 1.45
+                turns.append((t - .02, turns[-1][1]))
+                lifts.append((t - .02, lifts[-1][1]))
+                continue
+            turns.append((t + step, (-15 if up else 15, 0, 0)))
+            lifts += [(t + step / 2, (0, -1.5 if up else -2.6, 0)), (t + step, (0, -2.6, 0))]
+            t, up = t + step, not up
+            if abs(t - 1.0) < .01 and k == 0:                                               # and so it stands
+                turns.append((1.14, (-34, 0, 0)))
+                lifts.append((1.14, (0, -1.4, 0)))
+        turns += [(t + .1, turns[-1][1]), (t + .25, none)]
+        still(a, leg, *turns)
+        still(a, leg, *lifts, channel='pos')
 
     a = act('misc.wiggle', 1.4)                                                            # the front stays. The back makes up its mind
     still(a, 'body', (0, low['body']), (.2, (0, -2.4, 0)), (1.4, (0, -2.4, .6)), channel='pos')
@@ -196,7 +213,7 @@ def fox_moves(r):
         side, t = -side, t + (.17 if t < .7 else .1)
     still(a, 'body', *sway, (1.24, (13, 0, 0)), (1.4, (6, 0, 0)))
     still(a, 'head', (0, (8, 0, 0)), (.2, (-9, 0, 0)), *[(t, (-9, -8 * v[1] / 9, 0)) for t, v in sway[2:]], (1.24, (-8, 0, 0)), (1.4, (-2, 0, 0)))
-    stream(a, (0, (-6, 0, 0)), (.2, (12, 0, 0)), *[(t, (12, -20 * v[1] / 9, 0)) for t, v in sway[2::2]], (1.26, (8, 0, 0)), (1.4, (-8, 0, 0)))
+    stream(a, (0, (-6, 0, 0)), (.4, (10, 0, 0)), *[(t, (10, -20 * v[1] / 9, 0)) for t, v in sway[4::2] if t < 1.05], (1.12, (4, 0, 0)), (1.4, (-8, 0, 0)))
     for side, sx in (('r', 1), ('l', -1)):
         still(a, f'ear_{side}', (0, (26, 0, 12 * sx)), (.2, (14, 0, 8 * sx)), (1.4, (14, 0, 8 * sx)))
     for k, leg in enumerate(FEET):
@@ -207,7 +224,7 @@ def fox_moves(r):
 
     a = act('misc.pounce', .7)                                                             # up on all four, over the top, and down on the nose
     still(a, 'root', (0, none), (.12, (-32, 0, 0)), (.3, (-14, 0, 0)), (.48, (48, 0, 0)), (.62, (88, 0, 0)), (.7, (92, 0, 0)))
-    still(a, 'root', (0, none), (.5, none), (.62, (0, -1, 0)), (.7, (0, -3.4, 0)), channel='pos')
+    still(a, 'root', (0, none), (.5, none), (.6, (0, -1, 0)), (.7, (0, -5, 0)), channel='pos')
     still(a, 'body', (0, (0, -2.6, 0)), (.1, none), (.7, none), channel='pos')
     still(a, 'body', (0, (6, 0, 0)), (.12, (-4, 0, 0)), (.34, (8, 0, 0)), (.7, none))
     still(a, 'head', (0, (-2, 0, 0)), (.12, (10, 0, 0)), (.34, (34, 0, 0)), (.62, (6, 0, 0)), (.7, none))
@@ -224,7 +241,7 @@ def fox_moves(r):
     lean = [(0, (92, 0, 0)), (.12, (86, 0, 0)), (.26, (91, 0, 0)), (.8, (90, 0, 0)), (.95, (90, 0, 9)), (1.1, (90, 0, -9)), (1.25, (90, 0, 9)), (1.4, (90, 0, -5)), (1.55, (90, 0, 0)), (2.2, (90, 0, 0)), (2.32, (82, 0, 12)), (2.45, (97, 0, -12)), (2.58, (82, 0, 12)),
             (2.71, (97, 0, -12)), (2.84, (84, 0, 8)), (3.0, (90, 0, 0)), (3.6, (90, 0, 0))]
     still(a, 'root', *lean)
-    still(a, 'root', (0, (0, -3.4, 0)), (.12, (0, -4.6, 0)), (.26, (0, -4, 0)), (2.2, (0, -4, 0)), (2.45, (0, -4.8, 0)), (2.7, (0, -4.2, 0)), (3.0, (0, -4.6, 0)), (3.6, (0, -4.6, 0)), channel='pos')
+    still(a, 'root', (0, (0, -5, 0)), (.12, (0, -7.8, 0)), (.3, (0, -7, 0)), (.8, (0, -7, 0)), (1.1, (0, -7.6, 0)), (1.5, (0, -7.2, 0)), (2.2, (0, -7.2, 0)), (2.45, (0, -8.4, 0)), (2.7, (0, -7.4, 0)), (3.0, (0, -8, 0)), (3.6, (0, -8, 0)), channel='pos')
     kick = [(.8, 1.5, .15), (2.2, 2.95, .1)]
     for k, leg in enumerate(FEET[2:]):
         keys = [(0, (18, 0, 0)), (.14, (40, 0, 0)), (.3, (12, 0, 0))]
@@ -238,21 +255,21 @@ def fox_moves(r):
         still(a, leg, *keys, (3.3, (12, 0, 0)), (3.4, (40, 0, 0)) if k else (3.4, (12, 0, 0)), (3.6, (12, 0, 0)))
     for leg in FEET[:2]:
         still(a, leg, (0, (26, 0, 0)), (.3, (40, 0, 0)), (2.2, (40, 0, 0)), (2.5, (18, 0, 0)), (2.8, (48, 0, 0)), (3.6, (40, 0, 0)))
-    stream(a, (0, (4, 0, 0)), (.16, (24, 0, 0)), (.36, (-6, 0, 0)), (.6, (3, 0, 0)), (1.1, (3, 14, 0)), (1.4, (3, -14, 0)), (1.7, (3, 0, 0)), (1.95, (3, 18, 0)), (2.2, (3, 0, 0)), (2.45, (12, -22, 0)), (2.7, (-8, 22, 0)), (3.0, (3, 0, 0)), (3.3, (3, 0, 0)), (3.6, (-3, 0, 0)))
+    stream(a, (0, (4, 0, 0)), (.2, (15, 0, 0)), (.5, (-5, 0, 0)), (.76, (3, 0, 0)), (1.1, (3, 14, 0)), (1.4, (3, -14, 0)), (1.7, (3, 0, 0)), (1.95, (3, 18, 0)), (2.2, (3, 0, 0)), (2.45, (12, -22, 0)), (2.7, (-8, 22, 0)), (3.0, (3, 0, 0)), (3.3, (3, 0, 0)), (3.6, (-3, 0, 0)))
     for side in 'rl':
         still(a, f'ear_{side}', (0, (-50, 0, 0)), (3.6, (-50, 0, 0)))
 
     a = act('misc.out', 1.3, cap=True)                                                     # and out it comes, rather suddenly, and sits
-    still(a, 'root', (0, (90, 0, 0)), (.16, (98, 0, 0)), (.34, (28, 0, 0)), (.5, (-24, 0, 0)), (.66, (-41, 0, 0)), (.8, (-37, 0, 0)), (1.3, (-38, 0, 0)))
-    still(a, 'root', (0, (0, -4.6, 0)), (.16, (0, -5, 0)), (.34, (0, 3, 1)), (.5, (0, 0, 2)), (.66, (0, -2.7, 2)), (.8, (0, -2.4, 2)), (1.3, (0, -2.45, 2)), channel='pos')
+    still(a, 'root', (0, (90, 0, 0)), (.2, (97, 0, 0)), (.46, (24, 0, 0)), (.64, (-24, 0, 0)), (.8, (-41, 0, 0)), (.95, (-37, 0, 0)), (1.3, (-38, 0, 0)))
+    still(a, 'root', (0, (0, -8, 0)), (.2, (0, -9, 0)), (.44, (0, 3.4, 1)), (.64, (0, 0, 2)), (.8, (0, -2.8, 2)), (.95, (0, -2.4, 2)), (1.3, (0, -2.45, 2)), channel='pos')
     still(a, 'body', (0, none), (1.3, none))
-    still(a, 'head', (0, none), (.34, (-16, 0, 0)), (.6, (44, 0, 0)), (.8, (34, 0, 0)), (1.3, (36, 0, 0)))
+    still(a, 'head', (0, none), (.42, (-16, 0, 0)), (.76, (44, 0, 0)), (.96, (33, 0, 0)), (1.3, (36, 0, 0)))
     for k, leg in enumerate(FEET):
         rest = (38, 0, 0) if k < 2 else (-54, 0, 0)
-        still(a, leg, (0, (40, 0, 0) if k < 2 else (12, 0, 0)), (.3, (-30, 0, 0) if k < 2 else (30, 0, 0)), (.55, rest), (1.3, rest))
-    stream(a, (0, (-3, 0, 0)), (.3, (-30, 0, 0)), (.6, (30, 0, 0)), (.85, (18, 0, 0)), (1.3, (20, 0, 0)))
+        still(a, leg, (0, (40, 0, 0) if k < 2 else (12, 0, 0)), (.38, (-30, 0, 0) if k < 2 else (30, 0, 0)), (.72, rest), (1.3, rest))
+    stream(a, (0, (-3, 0, 0)), (.38, (-16, 0, 0)), (.8, (27, 0, 0)), (1.08, (17, 0, 0)), (1.3, (20, 0, 0)))
     for side, sx in (('r', 1), ('l', -1)):
-        still(a, f'ear_{side}', (0, (-50, 0, 0)), (.4, (-40, 0, 0)), (.6, (0, 0, 30 * sx)), (.75, (0, 0, -6 * sx)), (.9, none))
+        still(a, f'ear_{side}', (0, (-50, 0, 0)), (.46, (-40, 0, 0)), (.76, (0, 0, 30 * sx)), (.92, (0, 0, -6 * sx)), (1.06, none))
     sits = {'root': ((-38, 0, 0), (0, -2.45, 2))}
 
     def sit(a, start=0, up=None):
@@ -269,33 +286,35 @@ def fox_moves(r):
     sit(a, up=2.95)
     still(a, 'head', (0, (36, 0, 0)), (.35, (36, 0, 0)), (.5, (48, 0, 16)), (.85, (48, 0, 16)), (1.0, (36, 0, 0)), (1.2, (14, 0, 0)), (1.32, (10, 0, 0)), (1.42, (66, 0, 0)), (1.55, (40, 0, 0)), (1.65, (38, 34, 12)), (1.75, (38, -34, -12)), (1.85, (38, 30, 10)),
           (1.95, (38, -20, -6)), (2.1, (36, 0, 0)), (2.35, (-20, 0, 0)), (2.6, (-20, 22, 0)), (2.9, (-20, -16, 0)), (3.1, (-12, 0, 0)), (3.3, none))
-    a.scale('cap', (0, whole), (1.42, whole), (1.5, (1.1, .7, 1.1)), (1.8, (.6, .5, .6)), (1.84, gone), (3.3, gone))
+    a.scale('cap', (0, whole), (1.42, whole), (1.5, (1.1, .7, 1.1)), (1.8, (.5, .35, .5)), (1.92, gone), (3.3, gone))
     a.pos('cap', (0, none), (1.42, none), (1.56, (0, 1.5, -1)), (1.84, (0, 1, -1)), (3.3, none))
     for side, sx in (('r', 1), ('l', -1)):
         still(a, f'ear_{side}', (0, none), (.45, (0, 0, 24 * sx)), (1.2, (-10, 0, 20 * sx)), (1.42, (-46, 0, 0)), (1.6, (0, 0, 20 * sx)), (1.7, (0, 0, -20)), (1.8, (0, 0, 20)), (1.95, none), (2.35, (10, 0, 8 * sx)), (3.3, none))
     stream(a, (0, (20, 0, 0)), (1.2, (22, 0, 0)), (1.44, (40, 0, 0)), (1.65, (10, 24, 0)), (1.85, (10, -24, 0)), (2.1, (18, 0, 0)), (2.4, (22, 12, 0)), (2.8, (22, -12, 0)), (3.3, none))
 
-    a = act('misc.proud', 3.0, catch=True, cap=True)                                       # it has got one. It can hardly believe it, but one must not show that
+    a = act('misc.proud', 3.0, catch=True, cap=True)                                       # it shakes the snow off, and there is one in its mouth. It can hardly believe it, but one must not show that
     sit(a, up=1.2)
-    a.scale('cap', (0, whole), (.72, whole), (.95, (.6, .5, .6)), (.97, gone), (3.0, gone))
-    still(a, 'head', (0, (36, 0, 0)), (.3, (44, 0, 0)), (.6, (44, 0, 0)), (.72, (34, 30, 0)), (.84, (34, -30, 0)), (.96, (34, 20, 0)), (1.1, (14, 0, 0)), (1.5, (-20, 0, 0)), (3.0, (-20, 0, 0)))
+    a.scale('cap', (0, whole), (.7, whole), (.8, (1.08, .75, 1.08)), (.98, (.5, .3, .5)), (1.08, gone), (3.0, gone))
+    a.pos('cap', (0, none), (.7, none), (.84, (0, .4, -.6)), (1.08, (0, -1.6, -2)), (3.0, none))
+    a.scale('catch', (0, gone), (.74, gone), (.9, (1.3, 1.3, 1.3)), (1.04, whole), (3.0, whole))
+    still(a, 'head', (0, (36, 0, 0)), (.3, (44, 0, 0)), (.6, (44, 0, 0)), (.72, (34, 30, 0)), (.84, (34, -30, 0)), (.96, (34, 20, 0)), (1.1, (14, 0, 0)), (1.5, (-20, 0, 0)), (2.6, (-20, 0, 0)), (3.0, (-9, 0, 0)))
     march = [(1.5 + .2 * k, k) for k in range(8)]
     for k, leg in enumerate(FEET):                                                          # knees up, one after the other
         first = a.tracks[leg]['rotation'][:3]
         a.rot(leg, *first, *[(t, (-38 if (n + (k in (1, 2))) % 2 == 0 else 6, 0, 0)) for t, n in march[:-1]], (3.0, none))
     still(a, 'body', (0, none), (1.5, none), *[(t, (0, 0, 3 * (-1) ** n)) for t, n in march[1:-1]], (3.0, none))
-    stream(a, (0, (20, 0, 0)), (.6, (26, 0, 0)), (.75, (20, 26, 0)), (.95, (20, -26, 0)), (1.2, (20, 0, 0)), (1.6, (34, 10, 0)), (2.0, (34, -10, 0)), (2.4, (34, 10, 0)), (2.8, (30, -6, 0)), (3.0, (26, 0, 0)))
+    stream(a, (0, (20, 0, 0)), (.6, (26, 0, 0)), (.75, (20, 26, 0)), (.95, (20, -26, 0)), (1.2, (20, 0, 0)), (1.6, (34, 10, 0)), (2.0, (34, -10, 0)), (2.4, (32, 10, 0)), (2.72, (24, -5, 0)), (3.0, (FLAG, 0, 0)))
     for side, sx in (('r', 1), ('l', -1)):
-        still(a, f'ear_{side}', (0, none), (.35, (12, 0, 9 * sx)), (3.0, (8, 0, 6 * sx)))
+        still(a, f'ear_{side}', (0, none), (.35, (12, 0, 9 * sx)), (2.7, (8, 0, 6 * sx)), (3.0, none))
 
     a = act('misc.lay', 1.8, catch=True)                                                   # for you. It takes a step back and waits what you say
-    a.scale('catch', (0, whole), (.68, whole), (.7, gone), (1.8, gone))
+    a.scale('catch', (0, whole), (.66, whole), (.76, gone), (1.8, gone))
     still(a, 'head', (0, (-9, 0, 0)), (.45, (52, 0, 0)), (.75, (56, 0, 0)), (1.05, (-6, 0, 0)), (1.2, (-8, 0, 20)), (1.6, (-8, 0, 20)), (1.8, none))
     still(a, 'body', (0, none), (.45, (12, 0, 0)), (.75, (12, 0, 0)), (1.05, (-3, 0, 0)), (1.8, none))
     still(a, 'body', (0, none), (.45, (0, -1, 0)), (.75, (0, -1, 0)), (1.05, none), channel='pos')
     for leg in FEET[:2]:
         still(a, leg, (0, none), (.45, (-16, 0, 0)), (.75, (-16, 0, 0)), (1.05, none))
-    stream(a, (0, (8, 0, 0)), (.5, (26, 0, 0)), (1.1, (22, 16, 0)), (1.3, (22, -16, 0)), (1.5, (22, 16, 0)), (1.8, none))
+    stream(a, (0, (FLAG, 0, 0)), (.5, (25, 0, 0)), (.85, (20, 14, 0)), (1.1, (18, -14, 0)), (1.35, (12, 8, 0)), (1.8, none))
     for side, sx in (('r', 1), ('l', -1)):
         still(a, f'ear_{side}', (0, none), (.5, (-24, 0, 10 * sx)), (1.05, (10, 0, 8 * sx)), (1.8, none))
 
@@ -424,7 +443,14 @@ def the_starless():
         leg.cube((-6.1, -.6, -1.1), (1, 10, 1), lambda f: f.material(OLD_BRASS[1:], grain=.7, fall=.8), share='point', inflate=-.06 - .02 * (sx > 0))
         leg.cube((-6.1, -2.6, -1.1), (1, 2, 1), lambda f: f.material(RIME, grain=.5), share='tip', inflate=-.2)
 
+    # what it has plucked out of the sky, before it lets go of them
+    few = r.by_name['fore_l'].bone('handful', (5.6, 7.4, 0))
+    for x, y, z in ((0, 7.4, 0), (-1.4, 8.2, -.7), (1.3, 7.9, .8), (-.6, 6.1, .9), (.9, 6.3, -1.1)):
+        few.cube((5.6 + x - .5, y - .5, z - .5), (1, 1, 1), lambda f: f.material(STAR[2:], grain=.4).glow_all(), share='pluck', inflate=.08)
     starless_moves(r)
+    for a in r.anims.values():
+        if 'handful' not in a.tracks:
+            a.scale('handful', (0, gone), (a.length, gone))
     return r
 
 
@@ -433,12 +459,13 @@ def starless_moves(r):
     a.wave('torso', (.8, 0, .6)).wave('neck', (1.6, 0, 0), phase=.1).wave('page', (3, 0, 2), base=(2, 0, 0), cycles=2).wave('hem', (.8, 0, 0), phase=.3)
     a.wave('arm_r', (1.5, 0, 1), phase=.2).wave('arm_l', (1.5, 0, -1), phase=.4).wave('leg_a', (0, 0, 2), cycles=1).wave('leg_b', (0, 0, -2), cycles=1)
 
-    a = r.anim('misc.plot', 1.8, 'hold_on_last_frame')                                     # it looks up. The arm goes up. Then it takes five stars out of the empty hood and throws them
+    a = r.anim('misc.plot', 1.8, 'hold_on_last_frame')                                     # it looks up. The arm goes up into the sky, takes five stars out of it, and throws them
     still(a, 'head', (0, none), (.3, (10, 0, 0)), (.75, (-34, 0, 0)), (1.1, (-34, 0, 0)), (1.3, (14, 0, 0)), (1.8, (6, 0, 0)))
-    still(a, 'torso', (0, none), (.3, (8, 0, 0)), (.75, (-10, 0, 0)), (1.1, (-13, 16, 0)), (1.22, (16, -20, 0)), (1.45, (8, -8, 0)), (1.8, (4, 0, 0)))
+    still(a, 'torso', (0, none), (.3, (8, 0, 0)), (.75, (-10, 0, 0)), (1.1, (-13, 16, 0)), (1.22, (16, -20, 0)), (1.45, (8, -10, 0)), (1.8, (4, -12, 0)))
     still(a, 'arm_l', (0, none), (.35, (-20, 0, 0)), (.75, (-150, 0, 10)), (1.1, (-172, 0, 14)), (1.22, (-62, 0, -22)), (1.4, (-40, 0, -14)), (1.8, (-22, 0, 0)))
     still(a, 'fore_l', (0, none), (.75, (-48, 0, 0)), (1.1, (-60, 0, 0)), (1.24, (-4, 0, 0)), (1.8, (-8, 0, 0)))
-    still(a, 'arm_r', (0, none), (.4, (-20, 0, 6)), (.9, (-96, 0, 10)), (1.8, (-104, 0, 8)))
+    still(a, 'arm_r', (0, none), (.4, (-20, 0, 6)), (.9, (-96, 0, 10)), (1.3, (-100, 0, 9)), (1.8, (-104, -20, 8)))
+    a.scale('handful', (0, gone), (.62, gone), (.8, (.7, .7, .7)), (.88, (.5, .5, .5)), (1.0, (1.25, 1.25, 1.25)), (1.08, whole), (1.14, whole), (1.17, gone), (1.8, gone))          # the tick in which TheStarless throws them
     still(a, 'fore_r', (0, none), (.9, (-14, 0, 0)), (1.8, (-10, 0, 0)))
     still(a, 'tool', (0, none), (.9, (24, 0, 0)), (1.8, (24, 0, 0)))
     still(a, 'page', (0, none), (.9, (4, 0, 0)), (1.25, (26, 0, 0)), (1.5, (2, 0, 0)), (1.8, (6, 0, 0)))
@@ -511,8 +538,12 @@ def chart_star():
     dots = aim.bone('dots', (0, 6, 0))
     for k in range(9):                                                                      # where it is going to be
         dots.cube((-.5, 5.5, -6.4 * (k + 1) - .5), (1, 1, 1), lambda f: f.material(STAR[:2], grain=.4).glow_all(), share='dot', inflate=-.2)
-    for name, length, loop, drawn in (('misc.idle', 2.0, True, 0), ('misc.join', .65, 'hold_on_last_frame', None), ('misc.joined', 2.0, True, 1)):
+    for name, length, loop, drawn in (('misc.idle', 2.0, True, 0), ('misc.join', .65, 'hold_on_last_frame', None), ('misc.joined', 2.0, True, 1), ('misc.shut', .7, 'hold_on_last_frame', 2)):
         a = r.anim(name, length, loop)
+        if drawn == 2:                                                                      # the picture is finished: it flares up, and the lines burn away from both ends
+            a.scale('star', (0, (1.05, 1.05, 1.05)), (.12, (1.9, 1.9, 1.9)), (.3, (1.3, 1.3, 1.3)), (.7, (.001, .001, .001))).rot('star', (0, none), (.7, (0, 120, 0)))
+            a.scale('line', (0, whole), (.1, (2.2, 2.2, 1)), (.26, whole), (.62, (.001, .001, 1)), (.7, (.001, .001, 1))).scale('dots', (0, gone), (.7, gone))
+            continue
         if loop is True:
             a.wave('star', (0, 0, 0), base=(1, 1, 1), channel='scale').rot('star', (0, none), (length, (0, 90, 0)))
             a.wave('star', tuple(.12 for _ in range(3)), base=((.8, .8, .8), None, (1.05, 1.05, 1.05))[drawn * 2], channel='scale')

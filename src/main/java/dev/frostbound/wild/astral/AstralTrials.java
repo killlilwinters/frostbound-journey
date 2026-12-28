@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -42,6 +43,7 @@ public final class AstralTrials {
         CometFox fox = t.spawn(AstralLife.COMET_FOX.get(), new BlockPos(3, 2, 7));
         fox.fate = true;
         Vec3[] seen = new Vec3[2];
+        float[] turned = new float[1];
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(fox.onGround(), "It hangs in the air"))
             .thenWaitUntil(() -> t.assertTrue(fox.perform(t.getLevel()), "No star falls for it"))
@@ -49,10 +51,17 @@ public final class AstralTrials {
                 t.assertTrue(fox.acts().is(CometFox.GLIMPSE) && fox.star() != null, "It does not look up");
                 seen[0] = fox.star().position();
                 seen[1] = fox.position();
+                turned[0] = fox.yBodyRot;
                 t.assertTrue(seen[0].distanceTo(seen[1]) > 4.5, "It has fallen on its head");
             })
+            .thenExecuteFor(45, () -> {
+                float now = fox.yBodyRot;
+                t.assertTrue(Math.abs(Mth.wrapDegrees(now - turned[0])) < 17, "It snaps round by " + Mth.wrapDegrees(now - turned[0]));
+                turned[0] = now;
+            })
+            .thenExecute(() -> t.assertTrue(fox.acts().is(CometFox.GLIMPSE) && off(fox, seen[0]) < 4, "It looks past the star, " + off(fox, seen[0]) + " degrees"))
             .thenWaitUntil(() -> t.assertTrue(fox.acts().is(CometFox.STALK), "It does not get there"))
-            .thenExecute(() -> t.assertTrue(Math.abs(fox.position().distanceTo(seen[0]) - 3) < 0.7, "It begins to creep " + fox.position().distanceTo(seen[0]) + " away from it"))
+            .thenExecute(() -> t.assertTrue(Math.abs(fox.position().distanceTo(seen[0]) - 3) < 0.5, "It begins to creep " + fox.position().distanceTo(seen[0]) + " away from it"))
             .thenWaitUntil(() -> t.assertTrue(fox.acts().is(CometFox.POUNCE), "It does not jump"))
             .thenExecute(() -> t.assertTrue(Math.abs(fox.position().distanceTo(seen[0]) - 2.2) < 0.5, "It jumps from " + fox.position().distanceTo(seen[0])))
             .thenWaitUntil(() -> t.assertTrue(fox.acts().is(CometFox.STUCK), "It does not come down"))
@@ -66,6 +75,11 @@ public final class AstralTrials {
             })
             .thenWaitUntil(() -> t.assertFalse(fox.acts().busy(), "It never stops"))
             .thenSucceed();
+    }
+
+    /** How far, in degrees, it looks past something. */
+    private static float off(Entity who, Vec3 what) {
+        return Math.abs(Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(what.z - who.getZ(), what.x - who.getX())) - 90 - who.getYRot()));
     }
 
     /** All round it is glass. No star, then. */
@@ -129,7 +143,9 @@ public final class AstralTrials {
             .thenWaitUntil(() -> still(t, it))
             .thenWaitUntil(() -> t.assertTrue(p.hasEffect(ModEffects.FLASH_FREEZE), "It never gets done"))
             .thenExecute(() -> t.assertTrue(p.getHealth() < 18 && p.getHealth() >= 14, "It has taken " + (20 - p.getHealth())))
-            .thenIdle(30)
+            .thenIdle(3)
+            .thenExecute(() -> t.assertTrue(all(t, ChartStar.class).size() == Constellation.COUNT && all(t, ChartStar.class).stream().noneMatch(Entity::isPickable), "Nobody sees the finished picture"))
+            .thenIdle(27)
             .thenExecute(() -> {
                 t.assertTrue(all(t, ChartStar.class).isEmpty() && it.picture() == null, "The stars stay for ever");
                 CitadelTests.leave(p);

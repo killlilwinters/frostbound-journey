@@ -152,7 +152,7 @@ final class Constellation {
         return switch (stars[k].line()) {
             case OPEN -> 0;
             case DRAWN -> Math.clamp((by.acts().gone() - 2 - k * EACH) / (double) STROKE, 0, 1);
-            case WHOLE -> 1;
+            case WHOLE, SHUT -> 1;
         };
     }
 
@@ -229,6 +229,7 @@ final class Constellation {
         }
         for (int k = 0; k < COUNT; k++) Blows.line(level, spots[k], spots[(k + 1) % COUNT], ParticleTypes.END_ROD, 0.8);
         level.playSound(null, middle.x, middle.y, middle.z, AstralLife.CLOSE.get(), by.getSoundSource(), 1.4F, 1.0F);
+        for (ChartStar one : stars) one.shut();
         over = true;
     }
 
