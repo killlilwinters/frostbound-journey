@@ -1,5 +1,6 @@
 package dev.frostbound.wild.ornament;
 
+import dev.frostbound.wild.Act;
 import dev.frostbound.wild.Blows;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,7 +33,12 @@ final class MirrorRing {
     static final double RADIUS = 3.4;
     /** Whoever stands closer to the middle than this is hit at the end. Near the glass one is safe. */
     private static final double REACH = 2.3;
-    private static final int COUNT = 5, HIDDEN = 5, STRIKE = 20;
+    /** For so many ticks after it has burst there is only dust. */
+    static final int HIDDEN = 5;
+    private static final int COUNT = 5, STRIKE = 20, GONE = 27;
+    /** How long they go round, how many ticks one step to the side takes, and how far they get with each tick: as far as their feet do. */
+    private static final int ROUND = 100, STEP = 7;
+    private static final double WAY = 0.016;
     /** More than this nobody loses in one ring, however many mirrors they break. */
     private static final double MOST = 8, CUT = 2;
     private static final BlockParticleOption GLASS = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ICE.defaultBlockState());
@@ -42,13 +48,14 @@ final class MirrorRing {
     private final TheShattered[] all = new TheShattered[COUNT];
     private final Set<UUID> inside = new HashSet<>();
     private final Map<UUID, Double> lost = new HashMap<>();
-    private double turned, way;
+    private double turned, way, pace;
+    private int time;
     private boolean over;
 
     MirrorRing(TheShattered real, Vec3 middle) {
         this.real = real;
         this.middle = middle;
-        way = real.getRandom().nextBoolean() ? 0.021 : -0.021;
+        way = real.getRandom().nextBoolean() ? WAY : -WAY;
     }
 
     boolean isOver() { return over; }
@@ -81,7 +88,7 @@ final class MirrorRing {
     }
 
     // ------------------------------------------------------------------------- what happens
-    /** It is gone, and for a moment there is only dust, here and in five places. */
+    /** It has burst, and for a moment there is only dust, here and in five places. Then five of it put themselves together. */
     boolean open(ServerLevel level) {
         List<Integer> free = new ArrayList<>();
         for (int k = 0; k < COUNT; k++) if (place(level, real, middle, Math.PI * 2 * k / COUNT) != null) free.add(k);
@@ -98,7 +105,7 @@ final class MirrorRing {
             stand(one, place(level, real, middle, Math.PI * 2 * k / COUNT));
             one.setInvisible(true);
             if (one != real) level.addFreshEntity(one);
-            one.acts().start(TheShattered.RING);
+            one.acts().start(TheShattered.RISE);
             cloud(level, one.position(), 18);
         }
         for (ServerPlayer p : level.players()) if (Blows.victim(real, p) && flat(p.position()) < RADIUS && Math.abs(p.getY() - middle.y) < 3) inside.add(p.getUUID());
@@ -117,13 +124,22 @@ final class MirrorRing {
         one.yBodyRot = one.yHeadRot = yaw;
     }
 
-    void tick(ServerLevel level, boolean closing, int gone) {
+    void tick(ServerLevel level, Act act, int gone) {
         if (over) return;
-        if (!closing) {
+        if (act == TheShattered.RISE) {
             if (gone == HIDDEN) for (TheShattered one : all) if (one != null) one.setInvisible(false);
-            if (gone > HIDDEN) walk(level);
-            if (gone % 9 == 0) trace(level);
+        } else if (act != TheShattered.CLOSE) {
+            if (++time >= ROUND) {
+                close(level);
+                return;
+            }
+            walk(level);
+            if (time % STEP == 0) trace(level);
         } else {
+            if (gone == GONE) {
+                dissolve(level);
+                return;
+            }
             if (gone % 3 == 0 && gone < STRIKE) {
                 Blows.ring(level, middle, REACH, ParticleTypes.SNOWFLAKE, 24);
                 for (TheShattered one : all) if (one != null && gone % 6 == 0) Blows.line(level, one.position().add(0, 0.1, 0), middle.add(0, 0.1, 0), GLASS, 0.7);
@@ -133,19 +149,27 @@ final class MirrorRing {
         mirrors(level);
     }
 
-    /** All of them a step to the side, or none of them. If there is something in the way they turn round. */
+    /** Round they go. What stands in a mirror moves the other way in it, and so its feet do as well. */
+    void go() {
+        for (TheShattered one : all) if (one != null) one.acts().start(way > 0 != one.isImage() ? TheShattered.RING : TheShattered.RING_BACK);
+    }
+
+    /** All of them a step to the side, or none of them; slowly at first, and slowly at the end. If there is something in the way they turn round. */
     private void walk(ServerLevel level) {
-        double next = turned + way;
+        pace = Math.min(Math.min(1, pace + 0.15), (ROUND - time) / 8.0);
+        double next = turned + way * pace;
         Vec3[] to = new Vec3[COUNT];
         for (int k = 0; k < COUNT; k++) {
             if (all[k] == null) continue;
             to[k] = place(level, real, middle, next + Math.PI * 2 * k / COUNT);
             if (to[k] == null) {
                 way = -way;
+                pace = 0;
                 return;
             }
         }
         turned = next;
+        if (real.acts().is(TheShattered.RING) != way > 0) go();
         for (int k = 0; k < COUNT; k++) if (all[k] != null) stand(all[k], to[k]);
     }
 

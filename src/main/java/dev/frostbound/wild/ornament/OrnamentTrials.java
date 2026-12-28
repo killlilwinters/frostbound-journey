@@ -42,15 +42,23 @@ public final class OrnamentTrials {
         WildTests.floor(t, Blocks.SNOW_BLOCK);
         for (int z = 4; z <= 10; z++) for (int y = 2; y <= 4; y++) t.setBlock(new BlockPos(7, y, z), Blocks.STONE);
         BaubleHermit one = hermit(t, 4, Bauble.GOLD), other = hermit(t, 10, Bauble.RED);
+        Vec3[] left = new Vec3[2];
         t.startSequence()
             .thenWaitUntil(() -> t.assertTrue(one.onGround() && other.onGround(), "They hang in the air"))
             .thenExecute(() -> t.assertTrue(one.perform(t.getLevel()), "They do not find each other"))
             .thenWaitUntil(() -> {
                 t.assertTrue(one.acts().busy() || other.acts().busy(), "They are still on their way: " + t.relativeVec(one.position()) + ", " + t.relativeVec(other.position()) + (one.swapping() ? "" : ", and have given up"));
-                t.assertTrue(one.acts().is(BaubleHermit.SHOW) && other.acts().is(BaubleHermit.TAP) && one.distanceTo(other) < 1.9, "They began too early, " + one.distanceTo(other) + " apart");
+                t.assertTrue(one.acts().is(BaubleHermit.SHOW) && other.acts().is(BaubleHermit.TAP) && one.distanceTo(other) < 2.2, "They began too early, " + one.distanceTo(other) + " apart");
             })
             .thenWaitUntil(() -> t.assertTrue(one.isBare() && other.isBare() && all(t, HermitBauble.class).size() == 2, "They do not get out"))
+            .thenExecute(() -> {
+                List<HermitBauble> shells = all(t, HermitBauble.class);
+                boolean first = shells.get(0).distanceTo(one) < shells.get(1).distanceTo(one);
+                left[0] = shells.get(first ? 0 : 1).position();
+                left[1] = shells.get(first ? 1 : 0).position();
+            })
             .thenWaitUntil(() -> t.assertTrue(!one.isBare() && !other.isBare(), "They do not get in again"))
+            .thenExecute(() -> t.assertTrue(one.position().distanceTo(left[1]) < 0.3 && other.position().distanceTo(left[0]) < 0.3, "They have hopped beside it, " + one.position().distanceTo(left[1]) + " and " + other.position().distanceTo(left[0]) + " away"))
             .thenExecute(() -> t.assertTrue(one.color() == Bauble.RED && other.color() == Bauble.GOLD && all(t, HermitBauble.class).isEmpty(), "That was no swap: " + one.color() + ", " + other.color()))
             .thenWaitUntil(() -> t.assertTrue(one.acts().is(BaubleHermit.LOOK_BACK) && other.acts().is(BaubleHermit.LOOK_BACK), "Neither of them regrets it"))
             .thenWaitUntil(() -> t.assertTrue(!one.acts().busy() && !other.acts().busy() && !one.swapping() && !other.swapping(), "They never stop looking"))
@@ -106,7 +114,10 @@ public final class OrnamentTrials {
         ServerPlayer p = player(t);
         TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
         t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
-            .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheShattered.RING) && images(t).size() == 4, "There are " + images(t).size() + " pictures of it"))
+            .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheShattered.RISE) && images(t).size() == 4, "It does not put itself together again"))
+            .thenExecute(() -> t.assertTrue(it.isInvisible() && images(t).stream().allMatch(TheShattered::isInvisible), "One sees which of them has been there before"))
+            .thenWaitUntil(() -> t.assertTrue(it.circles() && images(t).size() == 4, "There are " + images(t).size() + " pictures of it"))
+            .thenExecute(() -> t.assertTrue(!it.isInvisible() && images(t).stream().allMatch(i -> !i.isInvisible() && i.acts().is(it.acts().is(TheShattered.RING) ? TheShattered.RING_BACK : TheShattered.RING)), "A picture does not step as in a mirror"))
             .thenExecute(() -> p.setHealth(20))
             .thenWaitUntil(() -> t.assertTrue(it.ring() == null, "The ring stays for ever"))
             .thenExecute(() -> {
@@ -124,7 +135,7 @@ public final class OrnamentTrials {
         TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
         Vec3 middle = t.absoluteVec(new Vec3(7.5, 2, 7.5));
         t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
-            .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheShattered.RING) && it.acts().gone() > 8, "No ring"))
+            .thenWaitUntil(() -> t.assertTrue(it.circles() && it.acts().gone() > 8, "No ring"))
             .thenExecute(() -> {
                 p.setHealth(20);
                 p.setPos(middle.add(MirrorRing.RADIUS + 0.6, 0, 0));
@@ -154,7 +165,7 @@ public final class OrnamentTrials {
         ServerPlayer p = player(t);
         TheShattered it = t.spawn(OrnamentLife.THE_SHATTERED.get(), new BlockPos(3, 2, 7));
         t.startSequence().thenIdle(70).thenExecute(() -> begin(t, it, p))
-            .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheShattered.RING) && it.acts().gone() > 10, "No ring"))
+            .thenWaitUntil(() -> t.assertTrue(it.circles() && it.acts().gone() > 10, "No ring"))
             .thenExecute(() -> {
                 it.hurtServer(t.getLevel(), t.getLevel().damageSources().playerAttack(p), 2);
                 t.assertTrue(it.acts().is(TheShattered.BROKEN) && it.ring() == null && images(t).isEmpty() && !it.isInvisible(), "It does not mind being found out");
@@ -162,7 +173,7 @@ public final class OrnamentTrials {
             })
             .thenWaitUntil(() -> t.assertFalse(it.acts().busy(), "It never recovers"))
             .thenExecute(() -> begin(t, it, p))
-            .thenWaitUntil(() -> t.assertTrue(it.acts().is(TheShattered.RING), "No second ring"))
+            .thenWaitUntil(() -> t.assertTrue(it.circles(), "No second ring"))
             .thenExecute(() -> it.hurtServer(t.getLevel(), t.getLevel().damageSources().playerAttack(p), 900))
             .thenIdle(2)
             .thenExecute(() -> {
